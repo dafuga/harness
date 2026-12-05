@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "page": "HubNotificationSettingsDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubNotificationSettingsDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Intro description",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Quiet hours",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Quiet hours time field",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Last delivery status",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Turn off on this device action",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Save action",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Quiet hours card",
+      "component": "QuietHoursCard",
+      "target": "packages/hub/src/components/shared-primitives/QuietHoursCard.svelte",
+      "owner": "HubNotificationSettingsDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Delivery status card",
+      "component": "DeliveryStatusCard",
+      "target": "packages/hub/src/components/shared-primitives/DeliveryStatusCard.svelte",
+      "owner": "HubNotificationSettingsDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Quiet hours settings list",
+      "component": "QuietHoursSettingsList",
+      "target": "packages/hub/src/components/shared-primitives/QuietHoursSettingsList.svelte",
+      "owner": "HubNotificationSettingsDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Settings row",
+      "component": "SettingsRow",
+      "target": "packages/hub/src/components/shared-primitives/SettingsRow.svelte",
+      "owner": "HubNotificationSettingsDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Quiet hours toggle",
+      "component": "QuietHoursToggle",
+      "target": "packages/hub/src/components/shared-primitives/QuietHoursToggle.svelte",
+      "owner": "HubNotificationSettingsDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Label value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Time input",
+      "component": "TimeInput",
+      "target": "packages/hub/src/components/shared-primitives/TimeInput.svelte",
+      "owner": "HubNotificationSettingsDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Turn off button",
+      "component": "TurnOffButton",
+      "target": "packages/hub/src/components/shared-primitives/TurnOffButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Save button",
+      "component": "SaveButton",
+      "target": "packages/hub/src/components/shared-primitives/SaveButton.svelte",
+      "owner": "HubNotificationSettingsDialog",
+      "mark": "new-shared"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "page": "HubSignInPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubSignInPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Harness logo",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Google sign-in button",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sign-in helper text",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Brand mark",
+      "component": "BrandMark",
+      "target": "packages/hub/src/components/shared-primitives/BrandMark.svelte",
+      "owner": "HubSignInPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Social sign-in button",
+      "component": "SocialSignInButton",
+      "target": "packages/hub/src/components/shared-primitives/SocialSignInButton.svelte",
+      "owner": "HubSignInPage",
+      "mark": "new-shared"
+    }
+  ]
+}

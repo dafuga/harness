@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "page": "HubConfirmAnswerDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubConfirmAnswerDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Decision summary",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Answer actions",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "SectionHeading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "CancelButton",
+      "component": "CancelButton",
+      "target": "packages/hub/src/components/shared-primitives/CancelButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "ConfirmAnswerButton",
+      "component": "ConfirmAnswerButton",
+      "target": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
+      "owner": "HubConfirmAnswerDialog",
+      "mark": "new-shared"
+    }
+  ]
+}

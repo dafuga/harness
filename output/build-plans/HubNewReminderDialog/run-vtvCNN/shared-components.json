@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "page": "HubNewReminderDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubNewReminderDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Reminder title field",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Area selector",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Date and time fields",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Form actions",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Text input",
+      "component": "TextInput",
+      "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+      "owner": "s7weq1",
+      "mark": "reuse-existing",
+      "branch": "share/s7weq1-textinput-sizing",
+      "commit": "bafa3407f8d009c6f10f61de2d72548a60726063"
+    },
+    {
+      "part": "Area option button",
+      "component": "AreaOptionButton",
+      "target": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
+      "owner": "HubNewReminderDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Section heading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "Form field list",
+      "component": "FormFieldList",
+      "target": "packages/hub/src/components/shared-primitives/FormFieldList.svelte",
+      "owner": "HubNewReminderDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Labeled form row",
+      "component": "LabeledFormRow",
+      "target": "packages/hub/src/components/shared-primitives/LabeledFormRow.svelte",
+      "owner": "HubNewReminderDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Date and time list",
+      "component": "DateAndTimeList",
+      "target": "packages/hub/src/components/shared-primitives/DateAndTimeList.svelte",
+      "owner": "HubNewReminderDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Cancel button",
+      "component": "CancelButton",
+      "target": "packages/hub/src/components/shared-primitives/CancelButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Add reminder button",
+      "component": "AddReminderButton",
+      "target": "packages/hub/src/components/shared-primitives/AddReminderButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    }
+  ]
+}
