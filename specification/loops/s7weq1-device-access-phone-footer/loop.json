@@ -2,7 +2,7 @@
 	"name": "s7weq1-device-access-phone-footer",
 	"goal": "Keep the New Device Access phone footer at the approved 24px bottom inset without shifting desktop actions.",
 	"createdAt": "2026-12-05T07:55:40.595Z",
-	"updatedAt": "2026-12-05T07:55:54.925Z",
+	"updatedAt": "2026-12-05T07:57:07.930Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T07:57:06.431Z",
+			"evidence": "Harness recorded the committed 8df486fe83 regression. Desktop passed and phone failed the named footer assertion, expected 24px, received 16px, on harbor-mbp-2 with one headless worker."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T07:57:07.930Z",
+			"evidence": "Use the shared 24px spacing token for bottom padding in the phone-only approval footer."
 		},
 		{
 			"id": "green",
