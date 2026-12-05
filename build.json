@@ -3967,7 +3967,12 @@
           }
         ],
         "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
-        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b"
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/7s87393pep/main-2",
+          "doctor": "sbk6zejn71",
+          "rows": 2
+        }
       },
       {
         "name": "HubSignInPage",
