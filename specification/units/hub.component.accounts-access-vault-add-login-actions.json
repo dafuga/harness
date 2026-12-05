@@ -1,0 +1,143 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.accounts-access-vault-add-login-actions",
+	"uid": "u_eqhogfpe37",
+	"kind": "component",
+	"title": "VaultAddLoginActions",
+	"responsibility": "Draws the Review, Add and Deny buttons of an Add Login request and reports each press through a callback; performs no vault or Face ID operation.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/accounts-access/VaultAddLoginActions.svelte",
+			"packages/hub/src/components/accounts-access/VaultAddLoginActions.types.ts"
+		],
+		"symbols": [
+			"VaultAddLoginActions",
+			"example",
+			"VaultAddLoginActions.icon",
+			"VaultAddLoginActionsProps"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "VaultAddLoginActions.busy",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Optional flag, false by default; true disables all three buttons."
+			},
+			{
+				"name": "VaultAddLoginActions.onReview",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Review with Face ID is pressed; nothing happens without it."
+			},
+			{
+				"name": "VaultAddLoginActions.onAdd",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Add with Face ID is pressed; nothing happens without it."
+			},
+			{
+				"name": "VaultAddLoginActions.onDeny",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Deny is pressed; nothing happens without it."
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultAddLoginActions",
+				"type": "markup",
+				"description": "The three buttons in a column."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Sample props for previews: none required."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "VaultAddLoginActions.icon",
+				"inputs": [
+					{
+						"name": "VaultAddLoginActions.icon.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "VaultAddLoginActions.icon.kind",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultAddLoginActions.icon",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/accounts-access/VaultAddLoginActions.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/accounts-access/VaultAddLoginActions.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

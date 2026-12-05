@@ -1,0 +1,163 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.accounts-access-vault-add-login-dialog",
+	"uid": "u_yeb3uxxhzn",
+	"kind": "component",
+	"title": "VaultAddLoginDialog",
+	"responsibility": "Presents the Add Login request and its actions in a modal side sheet, and reports close and action presses to its caller; performs no vault operation.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.accounts-access-vault-add-login-actions",
+			"hub.component.accounts-access-vault-add-login-request",
+			"hub.component.shared-primitives-dialog-frame",
+			"hub.component.shared-primitives-page-header-actions",
+			"reports.component.shared-primitives-atoms-html-dialog",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/accounts-access/VaultAddLoginDialog.svelte",
+			"packages/hub/src/components/accounts-access/VaultAddLoginDialog.types.ts"
+		],
+		"symbols": [
+			"VaultAddLoginDialog",
+			"example",
+			"VaultAddLoginDialog.close",
+			"VaultAddLoginDialogProps"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "VaultAddLoginDialog.busy",
+				"type": "boolean",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional flag, false by default; true disables all three buttons."
+			},
+			{
+				"name": "VaultAddLoginDialog.onReview",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Review with Face ID is pressed; nothing happens without it."
+			},
+			{
+				"name": "VaultAddLoginDialog.onAdd",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Add with Face ID is pressed; nothing happens without it."
+			},
+			{
+				"name": "VaultAddLoginDialog.onDeny",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Deny is pressed; nothing happens without it."
+			},
+			{
+				"name": "VaultAddLoginDialog.open",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the modal is rendered and shown."
+			},
+			{
+				"name": "VaultAddLoginDialog.request",
+				"type": "{ summary: string; site: string; computer: string; timeLeft: string }",
+				"required": true,
+				"description": "Summary, site, computer and time left passed to the request section."
+			},
+			{
+				"name": "VaultAddLoginDialog.onClose",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback run on Close, a backdrop click or Escape; the caller closes by setting open to false."
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultAddLoginDialog",
+				"type": "markup",
+				"description": "The modal dialog, or nothing while closed."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Closed sample props with a sample request."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "VaultAddLoginDialog.close",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "VaultAddLoginDialog.close",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.accounts-access-vault-add-login-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.accounts-access-vault-add-login-request",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-dialog-frame",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/accounts-access/VaultAddLoginDialog.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/accounts-access/VaultAddLoginDialog.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
