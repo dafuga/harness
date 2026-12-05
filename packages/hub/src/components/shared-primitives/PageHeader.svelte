@@ -22,6 +22,7 @@
 	import PageHeaderPhoneConnection from './PageHeader.PhoneConnection.svelte';
 	import PageHeaderAccountMenu from './PageHeader.AccountMenu.svelte';
 	import PageHeaderGameSettings from './PageHeader.GameSettings.svelte';
+	import PageHeaderFilter from './PageHeader.Filter.svelte';
 
 	let {
 		title,
@@ -73,6 +74,8 @@
 			<PageHeaderAccountMenu {actions} {closeLabel} />
 		{:else if variant === 'game-settings-page'}
 			<PageHeaderGameSettings {actions} {closeLabel} />
+		{:else if variant === 'filter-dialog'}
+			<PageHeaderFilter {actions} {closeLabel} />
 		{:else if actions}
 			<hx-div class="page-header-actions">
 				{@render actions()}
