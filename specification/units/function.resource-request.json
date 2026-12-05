@@ -38,7 +38,7 @@
 				"name": "resourceRequest.service",
 				"type": "Pick<ResourceQueueService, 'home' | 'snapshot'> & { queue: Pick<ResourceQueueService['queue'], 'all'>; }",
 				"required": true,
-				"description": "Resource service view with a `home` path, asynchronous `snapshot()`, and `queue.all()`; it supplies the configuration path, live telemetry and jobs to inspect. Only running jobs without a `parentId` are subtracted from available CPU and memory."
+				"description": "Resource service view with a `home` path, asynchronous `snapshot()`, and `queue.all()`; it supplies the configuration path, live telemetry and jobs to inspect. Only active top-level running jobs without a `parentId` are subtracted from available CPU and memory; stale jobs whose owner and worker are absent from the process table are excluded."
 			},
 			{
 				"name": "resourceRequest.env",
@@ -105,7 +105,7 @@
 						"name": "resourceRequest.service",
 						"type": "Pick<ResourceQueueService, 'home' | 'snapshot'> & { queue: Pick<ResourceQueueService['queue'], 'all'>; }",
 						"required": true,
-						"description": "Resource service view with a `home` path, asynchronous `snapshot()`, and `queue.all()`; it supplies the configuration path, live telemetry and jobs to inspect. Only running jobs without a `parentId` are subtracted from available CPU and memory."
+						"description": "Resource service view with a `home` path, asynchronous `snapshot()`, and `queue.all()`; it supplies the configuration path, live telemetry and jobs to inspect. Only active top-level running jobs without a `parentId` are subtracted from available CPU and memory; stale jobs whose owner and worker are absent from the process table are excluded."
 					},
 					{
 						"name": "resourceRequest.env",
@@ -150,7 +150,17 @@
 	},
 	"dependencies": [
 		{
+			"unit": "function.process-descendants",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.resource-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.resource-identity",
 			"via": "import",
 			"origin": "derived"
 		},

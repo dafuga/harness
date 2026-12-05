@@ -6,7 +6,9 @@ import {
 } from '../../core/execution-runtimes/resourceTypes';
 import { memoryReserve } from '../../services/execution-runtimes/resource-queue-service/resource-policy/resourcePolicy';
 import type { ResourceQueueService } from '../../services/execution-runtimes/ResourceQueueService';
+import { processTable } from '../development-tooling/processDescendants';
 import { resourceConfig } from './resourceConfig';
+import { abandonedResources } from './resourceIdentity';
 /** Auto sizing uses current headroom, existing reservations and a per-worker RAM estimate. */
 export async function resourceRequest(
 	flags: Record<string, string>,
@@ -18,7 +20,14 @@ export async function resourceRequest(
 	const parent = env.HARNESS_RESOURCE_LEASE;
 	const sample = await service.snapshot(),
 		config = resourceConfig(service.home);
-	const running = service.queue.all().filter((j) => j.state === 'running' && !j.parentId);
+	let running = service.queue.all().filter((j) => j.state === 'running' && !j.parentId);
+	if (running.some((j) => Date.now() - j.heartbeatAt > 30000)) {
+		const rows = await processTable();
+		if (rows) {
+			const abandoned = new Set(abandonedResources(running, rows));
+			running = running.filter((j) => !abandoned.has(j.id));
+		}
+	}
 	const cpu =
 		sample.cpuAvailableCores -
 		(sample.usableCores * config.cpuReservePercent) / 100 -

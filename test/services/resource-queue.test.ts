@@ -143,9 +143,7 @@ test('parallel nested tasks share a bounded parent budget instead of each borrow
 		secondStarted = false,
 		release!: () => void;
 	await service.run(resourceRequestSchema.parse({}), async (context) => {
-		const hold = new Promise<void>((resolve) => {
-			release = resolve;
-		});
+		const hold = new Promise<void>((r) => void (release = r));
 		const first = service.run(
 			resourceRequestSchema.parse({}),
 			async () => {
@@ -157,9 +155,7 @@ test('parallel nested tasks share a bounded parent budget instead of each borrow
 		while (!firstStarted) await delay(10);
 		const second = service.run(
 			resourceRequestSchema.parse({}),
-			async () => {
-				secondStarted = true;
-			},
+			async () => void (secondStarted = true),
 			{ env: context.env }
 		);
 		await delay(80);
@@ -190,18 +186,14 @@ test('a queued sibling cannot block the descendant needed to release its ancesto
 				async (child) => {
 					sibling = service.run(
 						resourceRequestSchema.parse({}),
-						async () => {
-							order.push('sibling');
-						},
+						async () => void order.push('sibling'),
 						{ env: root.env }
 					);
 					while (!service.queue.all().some((j) => j.parentId === root.id && j.state === 'queued'))
 						await delay(5);
 					await service.run(
 						resourceRequestSchema.parse({}),
-						async () => {
-							order.push('descendant');
-						},
+						async () => void order.push('descendant'),
 						{ env: child.env, waitTimeoutMs: 1000 }
 					);
 				},
