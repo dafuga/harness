@@ -1,0 +1,122 @@
+{
+	"schemaVersion": 1,
+	"id": "script.module-relay-ssh",
+	"uid": "u_5ovyslmirh",
+	"kind": "script",
+	"title": "ssh",
+	"responsibility": "Owns the ssh build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/module-relay/ssh.ts"],
+		"symbols": ["nucRelay", "withRemoteStaging"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "withRemoteStaging.relay",
+				"type": "RemoteRelay",
+				"required": true
+			},
+			{
+				"name": "withRemoteStaging.work",
+				"type": "(path: string) => Promise<T>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "nucRelay",
+				"type": "RemoteRelay"
+			},
+			{
+				"name": "withRemoteStaging",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ModuleRelayError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "nucRelay",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "nucRelay",
+						"type": "RemoteRelay"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withRemoteStaging",
+				"inputs": [
+					{
+						"name": "withRemoteStaging.relay",
+						"type": "RemoteRelay",
+						"required": true
+					},
+					{
+						"name": "withRemoteStaging.work",
+						"type": "(path: string) => Promise<T>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withRemoteStaging",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.execution-runtimes-bounded-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-module-relay-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/module-relay/ssh.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/module-relay/ssh.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

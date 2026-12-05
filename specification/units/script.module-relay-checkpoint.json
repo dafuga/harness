@@ -1,0 +1,300 @@
+{
+	"schemaVersion": 1,
+	"id": "script.module-relay-checkpoint",
+	"uid": "u_wu2pn6db2f",
+	"kind": "script",
+	"title": "checkpoint",
+	"responsibility": "Owns the checkpoint build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/module-relay/checkpoint.ts"],
+		"symbols": [
+			"checkpointReceipt",
+			"checkCheckpoint",
+			"checkpointRef",
+			"receiptStored",
+			"acceptCheckpoint"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "checkpointReceipt.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "checkpointReceipt.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "checkCheckpoint.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "checkCheckpoint.receipt",
+				"type": "CheckpointReceipt",
+				"required": true
+			},
+			{
+				"name": "checkCheckpoint.task",
+				"type": "ModuleTask",
+				"required": true
+			},
+			{
+				"name": "checkpointRef.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "receiptStored.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "receiptStored.receipt",
+				"type": "CheckpointReceipt",
+				"required": true
+			},
+			{
+				"name": "acceptCheckpoint.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "acceptCheckpoint.receipt",
+				"type": "CheckpointReceipt",
+				"required": true
+			},
+			{
+				"name": "acceptCheckpoint.revision",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "checkpointReceipt",
+				"type": "unknown"
+			},
+			{
+				"name": "checkCheckpoint",
+				"type": "unknown"
+			},
+			{
+				"name": "checkpointRef",
+				"type": "unknown"
+			},
+			{
+				"name": "receiptStored",
+				"type": "unknown"
+			},
+			{
+				"name": "acceptCheckpoint",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ModuleRelayError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "checkpointReceipt",
+				"inputs": [
+					{
+						"name": "checkpointReceipt.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "checkpointReceipt.assignment",
+						"type": "Assignment",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkpointReceipt",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkCheckpoint",
+				"inputs": [
+					{
+						"name": "checkCheckpoint.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "checkCheckpoint.receipt",
+						"type": "CheckpointReceipt",
+						"required": true
+					},
+					{
+						"name": "checkCheckpoint.task",
+						"type": "ModuleTask",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkCheckpoint",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkpointRef",
+				"inputs": [
+					{
+						"name": "checkpointRef.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkpointRef",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "receiptStored",
+				"inputs": [
+					{
+						"name": "receiptStored.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "receiptStored.receipt",
+						"type": "CheckpointReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "receiptStored",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "acceptCheckpoint",
+				"inputs": [
+					{
+						"name": "acceptCheckpoint.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "acceptCheckpoint.receipt",
+						"type": "CheckpointReceipt",
+						"required": true
+					},
+					{
+						"name": "acceptCheckpoint.revision",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "acceptCheckpoint",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.stable-json",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-module-relay-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-protocol",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-queue",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-module-task-service-review-module-task",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/module-relay/checkpoint.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/module-relay/checkpoint.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
