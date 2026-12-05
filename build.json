@@ -3835,7 +3835,12 @@
         ],
         "existing": {},
         "way": "script-wire",
-        "step": "script-wire"
+        "step": "script-wire",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-0",
+          "doctor": "sbk6zejn71",
+          "rows": 1
+        }
       },
       {
         "name": "Area option button",
