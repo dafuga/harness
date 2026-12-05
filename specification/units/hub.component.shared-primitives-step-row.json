@@ -4,7 +4,7 @@
 	"uid": "u_ekvkrurw3w",
 	"kind": "component",
 	"title": "StepRow",
-	"responsibility": "Shows the titles of completed steps in a Hub plan detail list.",
+	"responsibility": "Renders ordered Plan Detail steps and their completed or incomplete markers.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -19,28 +19,37 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/StepRow.svelte"],
-		"symbols": ["StepRow", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/StepRow.svelte",
+			"packages/hub/src/components/shared-primitives/StepRow.types.ts"
+		],
+		"symbols": [
+			"StepRow",
+			"example",
+			"StepRowEntry",
+			"StepRowItem",
+			"StepRowProps"
+		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
 				"name": "StepRow.rows",
-				"type": "string[]",
+				"type": "StepRowItem[]",
 				"required": true,
-				"description": "Completed step titles in display order."
+				"description": "Ordered step strings and structured entries. Strings render as completed steps."
 			}
 		],
 		"outputs": [
 			{
 				"name": "StepRow",
 				"type": "markup",
-				"description": "An unordered list with a title and a decorative success icon for each entry."
+				"description": "A list of visible steps with decorative check or hollow-circle markers."
 			},
 			{
 				"name": "example",
-				"type": "unknown",
+				"type": "{ rows: string[] }",
 				"description": "A single completed step with the approved placeholder title."
 			}
 		],
