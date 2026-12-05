@@ -13,13 +13,14 @@ const itemShape = z.object({
 		.optional()
 });
 
-export async function trackerBuildCall(args: string[]) {
+/** `tracker check` exits 5 when it lists similar items; callers name such codes as answers. */
+export async function trackerBuildCall(args: string[], answers: number[] = [0]) {
 	const result = await new BoundedCommandAdapter().run('tracker', args, {
 		cwd: process.cwd(),
 		timeoutMs: 30_000,
 		maxBuffer: 4 * 1024 * 1024
 	});
-	if (result.code !== 0)
+	if (!answers.includes(result.code))
 		throw new ExpectedCliError(`Tracker ${args[0]} failed (exit ${result.code}).`);
 	return result.stdout.toString('utf8');
 }

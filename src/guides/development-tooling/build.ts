@@ -7,6 +7,7 @@ export const buildGuide: Guide = {
 	steps: [
 		'Run harness plan page <name> to find its saved design and infer data needs, page sections and shared controls. The receipt records the pictures, planning calls and actual cost.',
 		'Run harness design page <name> first. Approved designs are saved by exact name and revision; the plan command requires this manifest.',
+		'A page with no approved design is drawn by that command unattended: desktop, tablet and phone in light and dark, self-checked, corrected at most twice, then asked as Review the design (<version>)?; one that never passes opens a Design self-check failed item instead. --redraw draws an approved page again; --budget-usd caps one page (default 2). See harness info design.',
 		'Run a dry run in a Git checkout to resolve a component, page or feature at HEAD. Choose a registered ID if the name is ambiguous.',
 		'A live request records the inventory at build/<item>:build.json. Fetch that branch to read the same receipt from another checkout. Use the full tracker ID returned by the command.',
 		'A page with a published plan is built in dependency waves: parts whose parts below are built run at once (--concurrency, default 12), each attempt reserves --reserve-usd of the budget first, and a wave lands before its parents start. Pass --parts <names> to build a comma-separated subset of parts, and pass --concurrency on build continue to adjust the wave limit.',
@@ -41,6 +42,7 @@ export const buildGuide: Guide = {
 		'harness plan shared add packages/hub/src/components/shared-primitives/BrokerStatusList.svelte --commit <sha> --alias BrokerList --page VaultRequestsPage',
 		'harness plan shared release packages/hub/src/components/shared-primitives/BrokerList.svelte --page VaultRequestsPage',
 		'harness design page HubListDetailPage',
+		'harness design page HubTasksPage --redraw --mock',
 		'harness build page Lists --goal "Review the single list view" --dry-run',
 		'harness build component Picker --goal "Add a disabled state" --from picker-demo --mock',
 		'harness build continue picker-demo --mock --mock-review picker-demo',
