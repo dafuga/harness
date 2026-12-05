@@ -39,6 +39,8 @@ export interface WatchdogPane {
 	screen: string | null;
 	cwd?: string;
 	contextTokens?: number;
+	/** When Tracker last cleared this pane; earlier conversations and stop notes are over. */
+	contextSince?: number;
 	model?: string;
 	effort?: string;
 }

@@ -86,7 +86,7 @@ export function formatTrackerHostBrief(
 		trackerAnswerBrief(item),
 		`Start by running \`tracker start ${id}\`.`,
 		'Keep working through verification. Pause when the task is done, a true blocker prevents further work, or you file a context checkpoint.',
-		`At ${soft.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
+		`At ${soft.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause at the idle prompt without exiting. Tracker will clear the session (or start a fresh one) and continue the same item with the same model.`,
 		'',
 		completion,
 		'',

@@ -9,10 +9,21 @@ import { handoffRunOwnership } from './trackerHostWatchdogState';
 import { contextAlert } from './trackerHostWatchdogAlerts';
 import { clearContextCompaction, compactClaudeContext } from './trackerContextCompaction';
 import { hardStopContextHandoff, atHardContextLimit } from './trackerContextHardStop';
+import {
+	clearHandedOffPane,
+	readyToClear,
+	resumeClearedPane,
+	resumesInPlace
+} from './trackerContextResume';
 import { sessionHealthInterval } from './trackerSessionHealth';
-import { isContextCheckpoint, trackerContextCheckpointPrefix } from './trackerWatchdogContext';
-import { belowContextLimit, handoffKey, handoffTarget } from './trackerHandoffTarget';
-import type { TrackerHandoffAttempt, TrackerHandoffTarget } from './trackerWatchdogContext.types';
+import { isContextCheckpoint } from './trackerWatchdogContext';
+import { handoffRequestedNote, requestHandoff } from './trackerContextRequest';
+import { belowContextLimit, handoffTarget } from './trackerHandoffTarget';
+import type {
+	TrackerHandoffAttempt,
+	TrackerHandoffTarget,
+	TrackerHardStopHost
+} from './trackerWatchdogContext.types';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 
 const panes = new WatchdogPaneService();
@@ -29,17 +40,32 @@ export async function trackerContextHandoffs(
 	const handled = new Set<string>();
 	for (const pane of scan.panes) {
 		if (belowContextLimit(scan, pane)) clearContextCompaction(store, pane);
+		const host = { store, driver, items, now: scan.now, canRelaunch: scan.canRelaunch };
+		if (await resumeClearedPane(host, pane, signal)) {
+			handled.add(pane.key);
+			continue;
+		}
 		const target = handoffTarget(store, scan, pane);
 		if (!target) continue;
 		handled.add(pane.key);
-		const host = { store, driver, items, now: scan.now, canRelaunch: scan.canRelaunch };
-		if (target.cli === 'gemini' || atHardContextLimit(target))
-			await hardStopContextHandoff(host, target, signal);
-		else if (!target.requested && target.cli === 'claude' && target.contextLimit == null)
-			await compactClaudeContext(host, target, signal);
-		else await progressHandoff(host, target, signal);
+		await handOff(host, target, signal);
 	}
 	return handled;
+}
+
+/** A saved Claude hand-off is cleared in place; other sessions close for a fresh one. */
+async function handOff(
+	host: TrackerHardStopHost,
+	target: TrackerHandoffTarget,
+	signal: AbortSignal
+) {
+	const { requested, cli, contextLimit } = target;
+	if (cli === 'gemini' || (atHardContextLimit(target) && !readyToClear(host, target)))
+		await hardStopContextHandoff(host, target, signal);
+	else if (!requested && cli === 'claude' && contextLimit == null)
+		await compactClaudeContext(host, target, signal);
+	else if (resumesInPlace(target)) await clearHandedOffPane(host, target, signal);
+	else await progressHandoff(host, target, signal);
 }
 
 function handoffReady(item: TrackerItem, requested: number, node: string, now: number): boolean {
@@ -92,13 +118,6 @@ async function progressHandoff(
 		return;
 	}
 	await finishHandoff({ store, driver, items, now }, { target, attempt }, signal);
-}
-
-function handoffRequestedNote(confirmed: boolean, reason?: TrackerHandoffTarget['reason']) {
-	if (!confirmed) return 'Handoff prompt submission could not be verified.';
-	return reason === 'codex-quota'
-		? 'Codex quota reached 100%; requested checkpoint+stop handoff to preferred provider.'
-		: 'Requested a handoff note.';
 }
 
 async function finishHandoff(
@@ -189,25 +208,4 @@ function handoffAttempt(
 	const cli = panes.idlePrompt(pane);
 	const ownership = handoffRunOwnership(store, { id, runId, pane });
 	return cli && ownership ? { cli, runId, ...ownership } : undefined;
-}
-
-async function requestHandoff(
-	store: TrackerPersistenceService,
-	driver: TrackerWatchdogPort,
-	input: {
-		pane: WatchdogPane;
-		id: string;
-		cli: 'codex' | 'claude';
-		now: number;
-		reason?: TrackerHandoffTarget['reason'];
-	},
-	signal: AbortSignal
-): Promise<boolean> {
-	const { pane, id, cli, now, reason } = input;
-	const key = handoffKey(pane);
-	store.writeMeta({ [key]: String(now) });
-	const lead = reason === 'codex-quota' ? 'Codex quota reached 100% — do not spend credits. ' : '';
-	const next = reason === 'codex-quota' ? 'on the preferred provider' : 'with the same model';
-	const message = `${lead}Save a short checkpoint using tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include completed work, the exact worktree and branch, pending checks and the next step. Leave the item in progress and pause at the idle prompt. Tracker will continue the same item ${next} in a fresh session. Preserve the worktree.`;
-	return driver.nudge({ pane, cli, message, id: key, itemId: id }, signal);
 }

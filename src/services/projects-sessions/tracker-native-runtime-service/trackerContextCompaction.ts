@@ -65,8 +65,11 @@ export async function compactClaudeContext(
 
 /** The session is back under the limit: forget the tries and withdraw any alert about them. */
 export function clearContextCompaction(store: TrackerPersistenceService, pane: WatchdogPane) {
+	if (store.getMeta(compactionKey(pane))) withdrawContextAlerts(store, pane);
+}
+
+export function withdrawContextAlerts(store: TrackerPersistenceService, pane: WatchdogPane) {
 	const key = compactionKey(pane);
-	if (!store.getMeta(key)) return;
 	const alerts = Object.entries(readWatchdogAlerts(store)).filter(
 		([, { kind, identity }]) => kind !== 'context' || identity !== pane.key
 	);
