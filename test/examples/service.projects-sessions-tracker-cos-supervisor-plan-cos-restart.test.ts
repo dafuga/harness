@@ -2,9 +2,14 @@ import { test } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import {
-	planCosRestart,
+	planCosRestart as planCosRestartUnit,
 	cosHealthyAfter
 } from '../../src/services/projects-sessions/tracker-cos-supervisor/planCosRestart';
+import type { CosRestartPlan } from '../../src/services/projects-sessions/TrackerCosSupervisorService.types';
+
+type StartPlan = Extract<CosRestartPlan, { action: 'start' }>;
+const planCosRestart = (...args: Parameters<typeof planCosRestartUnit>): StartPlan =>
+	planCosRestartUnit(...args) as StartPlan;
 
 const NOW = 10_000_000;
 const symbol = 'planCosRestart';

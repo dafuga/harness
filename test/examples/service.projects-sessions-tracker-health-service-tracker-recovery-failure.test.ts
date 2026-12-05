@@ -65,7 +65,12 @@ test('exactly five minutes passes and the error is truncated', () => {
 });
 
 test('deliberately stopped or absent dispatch is ignored', () => {
-	const disabled = { autolaunch: { enabled: false, computers: st({}).autolaunch.computers } };
+	const disabled = {
+		autolaunch: {
+			enabled: false,
+			computers: (st({}) as { autolaunch: { computers: unknown } }).autolaunch.computers
+		}
+	};
 	const cases = [
 		['empty status', {}],
 		['autolaunch disabled', disabled],

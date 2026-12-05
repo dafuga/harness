@@ -40,7 +40,7 @@ test('builds command pins the model and disables paid credits', () => {
 			'gemini-x-high',
 			'--settings',
 			'{"useG1Credits":false,"modelProvider":""}',
-			'--print',
+			'--prompt-interactive',
 			'do it'
 		]
 	});
@@ -71,7 +71,11 @@ test('unavailable without agy or for egress-restricted items', () => {
 	const none = trackerGeminiCommand({} as never, request, 'p');
 	const restricted = { agy: '/a', egress: { items: ['i1'] } } as never;
 	const blocked = trackerGeminiCommand(restricted, request, 'p');
-	const allowed = trackerGeminiCommand(restricted, { ...request, itemId: 'i2' }, 'p');
+	const allowed = trackerGeminiCommand(
+		restricted,
+		{ ...(request as object), itemId: 'i2' } as never,
+		'p'
+	);
 	expect(none).toBeUndefined();
 	expect(blocked).toBeUndefined();
 	expect(allowed?.argv[0]).toBe('/a');
