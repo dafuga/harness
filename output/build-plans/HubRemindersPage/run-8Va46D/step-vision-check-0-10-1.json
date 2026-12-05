@@ -1,0 +1,50 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Reminder item\",\"description\":\"A single reminder entry, 568px wide and 64px tall. Shows a title text (for example 'Run the weekly approvals'), a meta text line with a timing label (such as 'Due now' or 'Today 18:00') and a second label (such as 'Atlas · Weekly' or 'Car'), plus two icon action buttons.\",\"contains\":[\"div: Run the weekly approvals\",\"span: Due now\",\"span: Atlas · Weekly\",\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Icon action button\",\"description\":\"Square icon-only action, 32px by 32px, showing a 16px icon with no text label. Each reminder item contains two of these, each as a separate action.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"New reminder button\",\"description\":\"Labelled button, 136px by 40px, reading 'New reminder'. It sits in the summary and new reminder bar next to the summary text '11 in the next 14 days · 2 due now'. Per the ordering note, it opens the Chief of Staff chat.\",\"contains\":[\"span: New reminder\"],\"holdsWhole\":[\"span\"],\"enlarged\":3}]",
+    "images": [
+      "1f76bd8e1b2f40d9eb9330fed21ba22a172dea16060847d078b474a00a6f6e34",
+      "22164c365e574965b4e208d2452b5b7aee225e18d9adcd2d627ddaf531d1008e",
+      "d3129517524d6fe2a22c22d29d1f6115f14ab3fdcab3b334d2282451f31ebc4d"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0005659,
+    "minutes": 0.14200115481666678,
+    "usage": {
+      "input_tokens": 2754,
+      "output_tokens": 581,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Reminder item",
+        "problem": "none",
+        "reason": "Shows the full row: title 'Run the weekly approvals', 'Due now' chip, 'Atlas · Weekly' label and both icon buttons, with no clipping or neighbouring parts."
+      },
+      {
+        "name": "Icon action button",
+        "problem": "none",
+        "reason": "Shows the whole circular icon button with its checkmark icon intact and no other parts beside it."
+      },
+      {
+        "name": "New reminder button",
+        "problem": "none",
+        "reason": "Shows the complete 'New reminder' button with its border and label, with no summary text or other parts beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

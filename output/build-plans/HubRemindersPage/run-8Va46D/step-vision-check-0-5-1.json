@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Reminder row\",\"description\":\"Reusable row control. Left side has a title and a meta line with a due label (such as Due now, Today 18:00, Tomorrow, or a weekday date) plus a tag or owner label. Right side has two small icon actions. The title is clickable.\",\"contains\":[\"div: Run the weekly approvals\",\"span: Due now\",\"span: Atlas · Weekly\",\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Ordering note\",\"description\":\"Helper paragraph below the groups that explains the order (due items first, then by time), that a title opens the detail dialog, and that New reminder opens the Chief of Staff chat.\",\"contains\":[\"p: Due first, then by time. A title opens the detai\"],\"holdsWhole\":[\"p\"],\"section\":true},{\"name\":\"Status chip\",\"description\":\"Small labelled element, 32px tall, holding a leading icon or dot and a short text label. Four appear in the top bar: 'Laptop overloaded' (160px wide, with a 16px icon), '3 need you' (112px wide, with an 8px dot), '2 reminders due' (144px wide, with a 16px icon) and '1 login needed' (136px wide, with a 16px icon).\",\"contains\":[\"svg\",\"span: Laptop overloaded\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Group heading\",\"description\":\"Heading element of a reminder group holding a bold group name and a plain count text. The Work group shows bold 'Work' with '7 · 2 due now'; the Personal group shows bold 'Personal' with '4'.\",\"contains\":[\"b: Work\",\"span: 7 · 2 due now\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Reminder list\",\"description\":\"The set of reminder item entries that follows the group heading inside a reminder group, all sharing the group's 568px width. The Work group holds seven entries and the Personal group holds four.\",\"contains\":[\"div: Run the weekly approvals\",\"span: Due now\",\"span: Atlas · Weekly\",\"svg\",\"div: Check the Birch payment balance\",\"span: Birch · Daily\",\"div: Renew the Cedar test build\",\"span: Today 18:00\",\"span: Cedar\",\"div: Review the Delta store listing\",\"span: Tomorrow 09:00\",\"span: Delta\",\"div: Send the Atlas invoice\",\"span: Wed 2 Dec\"],\"holdsWhole\":[\"div\",\"div\",\"div\",\"div\",\"div\",\"div\",\"div\"]}]",
+    "images": [
+      "1f76bd8e1b2f40d9eb9330fed21ba22a172dea16060847d078b474a00a6f6e34",
+      "9a4bd13e507dd07b32ae9fa3953b7b7c9235a078bcf4126e4dd4462fe54272bf",
+      "aece6b88b749678d46d3c101a9ad1e83f9e6cc74abbb5da0f04dc2acae6260d1",
+      "4144765f0a593de11677f76dc4c626e68201da9f2bf365a5b45e1d0c87bc7193",
+      "eebe01cae3496dd43fcd1b69b87e73c2f186f4c748426b8a880aa472b4ec2901"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.001265,
+    "minutes": 0.32219035076666674,
+    "usage": {
+      "input_tokens": 3645,
+      "output_tokens": 1801,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Reminder row",
+        "problem": "none",
+        "reason": "Shows one whole reminder row: title, Due now chip, Atlas · Weekly meta, and both icon actions, with no cut-off edges."
+      },
+      {
+        "name": "Ordering note",
+        "problem": "none",
+        "reason": "Shows the full helper paragraph with its left accent bar, and nothing beside it."
+      },
+      {
+        "name": "Status chip",
+        "problem": "none",
+        "reason": "Shows the whole pill with its monitor icon and the 'Laptop overloaded' label, with only margin around it."
+      },
+      {
+        "name": "Group heading",
+        "problem": "none",
+        "reason": "Shows the whole Work heading with bold 'Work' and '7 · 2 due now', with rounded edges intact."
+      },
+      {
+        "name": "Reminder list",
+        "problem": "none",
+        "reason": "Shows all seven Work entries, from Run the weekly approvals to Plan the Cedar January release, with no group heading or other extra content."
+      }
+    ]
+  },
+  "validation": "passed"
+}
