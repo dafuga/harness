@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-designs-design-canvas-list",
+	"uid": "u_tadyh2ufji",
+	"kind": "component",
+	"title": "HubDesignsDesignCanvasList",
+	"responsibility": "Owns the HubDesignsDesignCanvasList Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-item-list",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubDesignsDesignCanvasList.svelte",
+			"packages/hub/src/components/planning-collaboration/HubDesignsDesignCanvasList.types.ts"
+		],
+		"symbols": ["HubDesignsDesignCanvasList", "example", "HubDesignsDesignCanvasListProps"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubDesignsDesignCanvasList.props",
+				"type": "HubDesignsDesignCanvasListProps",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubDesignsDesignCanvasList",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "HubDesignsDesignCanvasListProps"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-item-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubDesignsDesignCanvasList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubDesignsDesignCanvasList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
