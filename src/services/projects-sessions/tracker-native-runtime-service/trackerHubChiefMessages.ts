@@ -10,6 +10,7 @@ import type { TrackerChiefChannel } from '../TrackerNotificationService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { pendingHubMessages, recordHubReceipt } from './trackerHubMessageNotes';
 import type { HubChiefDelivery } from './trackerHubChiefMessages.types';
+import { periodicTrackerDuplicateReview } from '../tracker-node-service/periodicTrackerDuplicateReview';
 
 const retryMs = 15_000;
 /** The receipt's session word: Chief of Staff is reached through a channel, not a pane. */
@@ -26,7 +27,9 @@ export function trackerHubChiefDelivery(input: HubChiefDelivery) {
 	const { store, channel } = input;
 	const now = input.now ?? Date.now;
 	const tried = new Map<string, number>();
+	const reviewDuplicates = periodicTrackerDuplicateReview(store, now);
 	return async () => {
+		await reviewDuplicates();
 		for (const { itemId, message } of pendingHubMessages(store, now())) {
 			if (message.target.kind !== 'cos') continue;
 			if ((tried.get(message.id) ?? -Infinity) > now() - retryMs) continue;

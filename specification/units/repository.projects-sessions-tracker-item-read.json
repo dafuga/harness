@@ -111,6 +111,12 @@
 				"required": true
 			},
 			{
+				"name": "TrackerItemReadRepository.candidates.now",
+				"type": "number",
+				"required": false,
+				"description": "Reference epoch timestamp used to include completions within the recent 14-day window."
+			},
+			{
 				"name": "TrackerItemReadRepository.list.filters",
 				"type": "TrackerItemListFilters",
 				"required": false,
@@ -489,7 +495,14 @@
 			},
 			{
 				"name": "TrackerItemReadRepository.candidates",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "TrackerItemReadRepository.candidates.now",
+						"type": "number",
+						"required": false,
+						"description": "Reference epoch timestamp used to include completions within the recent 14-day window."
+					}
+				],
 				"outputs": [
 					{
 						"name": "TrackerItemReadRepository.candidates",
@@ -1164,6 +1177,11 @@
 		},
 		{
 			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-check-tracker-item",
 			"via": "import",
 			"origin": "derived"
 		},

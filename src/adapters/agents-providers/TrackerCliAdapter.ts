@@ -4,6 +4,7 @@ import type { TrackerCliAdapterConfig, TrackerItemView } from './TrackerCliAdapt
 
 const itemId = /^[a-z0-9]{6,12}$/;
 const maxTitle = 240;
+const maxAddTitle = 70;
 
 /** Project-scoped tracker access through the local CLI. Only list, show, add and launch exist. */
 export class TrackerCliAdapter {
@@ -27,18 +28,28 @@ export class TrackerCliAdapter {
 		return view(row);
 	}
 
-	async add(title: string, note: string): Promise<{ id: string }> {
-		const clean = title.replace(/\s+/g, ' ').trim().slice(0, maxTitle);
+	async add(
+		title: string,
+		note: string,
+		{ parent, whyDifferent }: { parent?: string; whyDifferent?: string } = {}
+	): Promise<{ id: string }> {
+		const clean = title.replace(/\s+/g, ' ').trim();
 		if (!clean) throw new ProjectAssistantError('A tracker item needs a title.');
-		const text = note ? `${clean}\n\n${note.slice(0, 2000)}` : clean;
+		if ([...clean].length > maxAddTitle)
+			throw new ProjectAssistantError('A Tracker title must be 70 characters or fewer.');
+		if (parent) await this.show(parent);
 		const args = [
 			'add',
-			text,
 			'--owner',
 			this.config.owner,
 			'--agent',
 			this.config.agent,
-			'--json'
+			'--json',
+			...(note ? [`--notes=${note.slice(0, 2000)}`] : []),
+			...(parent ? [`--parent=${parent}`] : []),
+			...(whyDifferent === undefined ? [] : [`--new=${whyDifferent}`]),
+			'--',
+			clean
 		];
 		const created = rows(await this.json(args))[0];
 		if (!created || typeof created.id !== 'string')
