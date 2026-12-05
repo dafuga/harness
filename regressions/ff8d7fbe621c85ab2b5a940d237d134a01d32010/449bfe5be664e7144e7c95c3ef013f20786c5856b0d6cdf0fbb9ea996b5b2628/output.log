@@ -1,0 +1,53 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'bun run sync:shared && vitest run "$@"' -- test/components/shared-primitives/plan-step-row.test.ts
+[harness resources] CPU reserve is exhausted
+[harness resources] Waiting for CPU and memory reservations
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /tmp/harness-snapshot-cxG0Xi/source/packages/hub
+
+ ❯ test/components/shared-primitives/plan-step-row.test.ts (2 tests | 1 failed) 21ms
+   ✓ PlanStepRow shows the design step name 6ms
+   × PlanStepRow shows a hollow marker next to an incomplete step 13ms
+     → expected '<!--[--><li class="plan-step-row svel…' to match /<circle\b[^>]*fill="none"/
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/components/shared-primitives/plan-step-row.test.ts > PlanStepRow shows a hollow marker next to an incomplete step
+AssertionError: expected '<!--[--><li class="plan-step-row svel…' to match /<circle\b[^>]*fill="none"/
+
+- Expected: 
+/<circle\b[^>]*fill="none"/
+
++ Received: 
+"<!--[--><li class=\"plan-step-row svelte-1k2hun6\" data-harness-component=\"plan-step-row\"><svg class=\"plan-step-row-icon svelte-1k2hun6\" viewBox=\"0 0 10 10\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"5\" r=\"4.5\" fill=\"currentColor\"></circle></svg><span class=\"plan-step-row-text svelte-1k2hun6\">Mockups at four widths</span></li><!--]-->"
+
+ ❯ test/components/shared-primitives/plan-step-row.test.ts:23:15
+     21|  const { body } = render(PlanStepRow, { props: incomplete });
+     22|  expect(visibleText(body)).toBe('Mockups at four widths');
+     23|  expect(body).toMatch(/<circle\b[^>]*fill="none"/);
+       |               ^
+     24| });
+     25| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  08:26:47
+   Duration  1.86s (transform 826ms, setup 604ms, collect 696ms, tests 21ms, environment 0ms, prepare 139ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
+error: script "test:unit" exited with code 1
