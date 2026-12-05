@@ -34,7 +34,7 @@
 			},
 			{
 				"name": "PhoneTabBar.variant",
-				"type": "'default' | 'private-browsers'",
+				"type": "'default' | 'private-browsers' | 'hub-lists'",
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Icon and styling set; 'private-browsers' uses the designed icon set and bar styling. Defaults to undefined, which behaves as 'default'."
