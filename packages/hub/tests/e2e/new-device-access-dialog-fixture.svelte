@@ -4,9 +4,6 @@
 	import NewDeviceAccessDialog, {
 		example
 	} from '../../src/components/accounts-access/NewDeviceAccessDialog.svelte';
-	import Sidebar, {
-		example as sidebar
-	} from '../../src/components/shared-primitives/Sidebar.svelte';
 
 	let open = $state(false);
 	let busy = $state(false);
@@ -31,15 +28,10 @@
 	}
 </script>
 
-<hx-div class="fixture-screen">
-	<Sidebar {...sidebar}>
-		<hx-main class="fixture-main">
-			<hx-h1>Harness Hub</hx-h1>
-			<hx-p><hx-strong>MOCK</hx-strong></hx-p>
-			<hx-button type="button" onclick={() => (open = true)}>Review new device</hx-button>
-			<hx-p role="status">{result}</hx-p>
-		</hx-main>
-	</Sidebar>
+<!-- Test-only controls: a fixed region over the real Home page, transparent while the modal is open. -->
+<hx-div class="device-access-controls" class:is-under-modal={open} data-device-access-controls>
+	<hx-button type="button" onclick={() => (open = true)}>Review new device</hx-button>
+	<hx-p role="status">{result}</hx-p>
 </hx-div>
 
 <svelte:window
@@ -64,12 +56,21 @@
 />
 
 <style>
-	.fixture-screen {
+	.device-access-controls {
+		position: fixed;
+		z-index: 2147483000;
+		top: 0;
+		left: 0;
 		display: flex;
-		min-height: 100dvh;
-		background: var(--hx-color-background);
-		color: var(--hx-color-text);
+		align-items: center;
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-10);
 		font-family: var(--hx-font-family-body);
+	}
+
+	.device-access-controls.is-under-modal {
+		opacity: 0;
+		pointer-events: none;
 	}
 
 	:global(.device-dialog)::after {
@@ -78,15 +79,5 @@
 		inset: var(--hx-space-10) var(--hx-space-12) auto auto;
 		font: 700 10px var(--hx-font-family-body);
 		color: var(--hx-color-text-muted);
-	}
-
-	.fixture-main {
-		padding: var(--hx-space-24);
-	}
-
-	@media (max-width: 600px) {
-		.fixture-screen {
-			display: block;
-		}
 	}
 </style>

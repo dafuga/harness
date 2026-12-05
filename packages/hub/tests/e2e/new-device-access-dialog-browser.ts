@@ -43,14 +43,22 @@ export async function deviceAccessExample() {
 	return { script: script.code, css: css.source.toString() };
 }
 
-export async function loadDeviceAccessExample(
+/**
+ * Install before the fixture routes and Home navigation: same-origin requests continue to the
+ * server, and every other request is aborted. Later-registered fixture routes take precedence.
+ */
+export async function blockOutboundRoutes(page: Page, baseURL: string) {
+	const origin = new URL(baseURL).origin;
+	await page.route('**/*', (route) =>
+		new URL(route.request().url()).origin === origin ? route.fallback() : route.abort()
+	);
+}
+
+/** Mount the compiled Device Access harness over the Home page that is already loaded. */
+export async function mountDeviceAccessExample(
 	page: Page,
 	example: Awaited<ReturnType<typeof deviceAccessExample>>
 ) {
-	await page.route('**/*', (route) => route.abort());
-	await page.setContent(
-		'<!doctype html><html lang="en" data-theme="light"><meta name="viewport" content="width=device-width, initial-scale=1"><body></body></html>'
-	);
 	await page.addStyleTag({ content: example.css });
 	await page.addScriptTag({ content: example.script });
 }

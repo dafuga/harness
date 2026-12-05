@@ -1,7 +1,13 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { deviceAccessExample, loadDeviceAccessExample } from './new-device-access-dialog-browser';
+import {
+	blockOutboundRoutes,
+	deviceAccessExample,
+	mountDeviceAccessExample
+} from './new-device-access-dialog-browser';
+import { hubHomeFixture } from './hub-home-fixture';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 let example: Awaited<ReturnType<typeof deviceAccessExample>>;
 test.beforeAll(async () => {
@@ -45,10 +51,21 @@ async function expectActionsInside(page: Page, padding: number) {
 }
 
 for (const { name, width, height, method } of views) {
-	test(`device access approval in the ${name} layout`, async ({ page }, info) => {
+	test(`device access approval in the ${name} layout`, async ({ page, baseURL }, info) => {
 		await page.setViewportSize({ width, height });
-		await loadDeviceAccessExample(page, example);
-		const open = page.getByRole('button', { name: 'Review new device' });
+		await blockOutboundRoutes(page, baseURL!);
+		await chooseTheme(page, 'light');
+		await hubHomeFixture(page, 'default');
+		await Promise.all([
+			page.waitForResponse((response) => new URL(response.url()).pathname === '/api/hub-home'),
+			page.goto('/')
+		]);
+		await page
+			.getByRole('heading', { name: 'Home', exact: true, includeHidden: true })
+			.waitFor({ state: 'attached' });
+		await mountDeviceAccessExample(page, example);
+		const controls = page.locator('[data-device-access-controls]');
+		const open = controls.getByRole('button', { name: 'Review new device' });
 		const dialog = page.getByRole('dialog', { name: 'Give this new device access?' });
 		const field = dialog.getByRole('textbox', { name: 'Type the code shown on the new device' });
 		const approve = dialog.getByRole('button', { name: `Confirm with ${method}` });
@@ -75,7 +92,9 @@ for (const { name, width, height, method } of views) {
 			page.getByRole('heading', { name: 'Home', exact: true, includeHidden: true })
 		).toBeVisible();
 		if (name === 'desktop') {
-			await expect(page.locator('.sidebar-icon').first()).toHaveCSS('width', '16px');
+			await expect(
+				page.locator('.hs-sidebar').getByRole('button', { name: 'Home', includeHidden: true })
+			).toHaveAttribute('aria-current', 'page');
 		} else {
 			const denyBox = (await deny.boundingBox())!;
 			expect(height - denyBox.y - denyBox.height, 'phone footer bottom inset').toBe(24);
@@ -94,18 +113,18 @@ for (const { name, width, height, method } of views) {
 		await page.evaluate(() => window.postMessage('confirm-device-fixture', '*'));
 		await expect(dialog).toHaveCount(0);
 		await expect(open).toBeFocused();
-		await expect(page.getByRole('status')).toHaveText('Simulated approval');
+		await expect(controls.getByRole('status')).toHaveText('Simulated approval');
 
 		await open.click();
 		await expect(field).toHaveValue('');
 		await field.fill('876543');
 		await page.keyboard.press('Escape');
 		await expect(dialog).toHaveCount(0);
-		await expect(page.getByRole('status')).toHaveText('Dismissed');
+		await expect(controls.getByRole('status')).toHaveText('Dismissed');
 		await open.click();
 		await expect(field).toHaveValue('');
 		await deny.click();
 		await expect(dialog).toHaveCount(0);
-		await expect(page.getByRole('status')).toHaveText('Simulated denial');
+		await expect(controls.getByRole('status')).toHaveText('Simulated denial');
 	});
 }
