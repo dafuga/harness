@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+"""Report per-model, per-day token, cost, and throughput metrics from tracker runs and local CLI logs.
+
+Pricing sources (USD per 1M tokens):
+- Claude Haiku 5.5, Sonnet 5.5, Opus 5.5, Fable 5.2: tracker brief specification
+- OpenAI GPT-6 / GPT-5.6 / Terra: https://openai.com/api/pricing/
+- Google Gemini 3 / Gemini 4: https://ai.google.dev/gemini-api/docs/pricing
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import sys
+from typing import Any
+
+MANAGED_RE = re.compile(r"/managed/([0-9a-f]{16,64})(?:/|$)")
+MANAGED_DIR_RE = re.compile(r"managed-([0-9a-f]{16,64})-")
+EFFORT_SUFFIX_RE = re.compile(r"-(?:low|medium|high|max)$")
+
+# USD per 1M tokens: (input, cache_read, cache_write, output)
+MODEL_PRICING: dict[str, tuple[float, float, float, float]] = {
+    "claude-haiku-5-5": (0.10, 0.01, 0.125, 0.50),
+    "claude-sonnet-5-5": (2.00, 0.10, 2.50, 10.00),
+    "claude-opus-5-5": (4.00, 0.40, 5.00, 20.00),
+    "claude-fable-5-2": (8.00, 0.80, 10.00, 40.00),
+    "gpt-6-luna": (0.10, 0.01, 0.0625, 0.50),
+    "gpt-6.2-sol": (2.00, 0.10, 2.50, 10.00),
+    "gpt-6.2-astra": (8.00, 0.40, 10.00, 40.00),
+    "gpt-6.1-terra": (1.00, 0.05, 1.25, 5.00),
+    "gpt-5.6-terra": (2.00, 0.20, 2.50, 12.00),
+    "gemini-4-hydrogen": (1.50, 0.075, 0.0, 7.50),
+    "gemini-4-neon": (3.00, 0.15, 0.0, 15.00),
+    "gemini-3.8-flash": (0.75, 0.075, 0.0, 3.75),
+    "gemini-3.6-flash": (0.75, 0.075, 0.0, 3.75),
+    "gemini-3.5-flash-lite": (0.30, 0.03, 0.0, 2.50),
+    "gemini-3.1-pro": (2.00, 0.20, 0.0, 12.00),
+}
+
+
+@dataclass
+class UsageTotals:
+    input_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
+    output_tokens: int = 0
+    last_event_ms: int | None = None
+    model: str | None = None
+
+    def add(self, other: UsageTotals) -> None:
+        self.input_tokens += other.input_tokens
+        self.cache_read_tokens += other.cache_read_tokens
+        self.cache_write_tokens += other.cache_write_tokens
+        self.output_tokens += other.output_tokens
+        if other.last_event_ms is not None and (
+            self.last_event_ms is None or other.last_event_ms > self.last_event_ms
+        ):
+            self.last_event_ms = other.last_event_ms
+        if not self.model and other.model:
+            self.model = other.model
+
+
+def normalize_model(name: str | None) -> str:
+    if not name:
+        return "unknown"
+    return EFFORT_SUFFIX_RE.sub("", name.strip().lower())
+
+
+def parse_iso_ms(value: str | None) -> int | None:
+    if not value or not isinstance(value, str):
+        return None
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return int(dt.timestamp() * 1000)
+    except ValueError:
+        return None
+
+
+def extract_session_id(text: str | None) -> str | None:
+    if not text:
+        return None
+    match = MANAGED_RE.search(text) or MANAGED_DIR_RE.search(text)
+    return match.group(1) if match else None
+
+
+def compute_cost_usd(model: str, usage: UsageTotals) -> float | None:
+    prices = MODEL_PRICING.get(normalize_model(model))
+    if not prices:
+        return None
+    p_in, p_cr, p_cw, p_out = prices
+    return (
+        usage.input_tokens * p_in
+        + usage.cache_read_tokens * p_cr
+        + usage.cache_write_tokens * p_cw
+        + usage.output_tokens * p_out
+    ) / 1_000_000.0
+
+
+def load_claude_usage(claude_dir: Path) -> dict[str, UsageTotals]:
+    by_session: dict[str, dict[str, tuple[int, int, int, int, str | None, int | None]]] = defaultdict(dict)
+    if not claude_dir.exists():
+        return {}
+    for path in claude_dir.rglob("*.jsonl"):
+        path_sid = extract_session_id(str(path))
+        try:
+            with path.open("r", encoding="utf-8", errors="replace") as handle:
+                for line in handle:
+                    if '"usage"' not in line:
+                        continue
+                    try:
+                        record = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    sid = path_sid or extract_session_id(record.get("cwd"))
+                    if not sid:
+                        continue
+                    msg = record.get("message")
+                    if not isinstance(msg, dict):
+                        continue
+                    msg_id = msg.get("id")
+                    usage = msg.get("usage")
+                    if not isinstance(msg_id, str) or not isinstance(usage, dict):
+                        continue
+                    inp = int(usage.get("input_tokens") or 0)
+                    cw = int(usage.get("cache_creation_input_tokens") or 0)
+                    cr = int(usage.get("cache_read_input_tokens") or 0)
+                    out = int(usage.get("output_tokens") or 0)
+                    ts_ms = parse_iso_ms(record.get("timestamp"))
+                    model = msg.get("model") if isinstance(msg.get("model"), str) else None
+                    by_session[sid][msg_id] = (inp, cr, cw, out, model, ts_ms)
+        except OSError:
+            continue
+
+    result: dict[str, UsageTotals] = {}
+    for sid, msgs in by_session.items():
+        totals = UsageTotals()
+        for inp, cr, cw, out, model, ts_ms in msgs.values():
+            totals.input_tokens += inp
+            totals.cache_read_tokens += cr
+            totals.cache_write_tokens += cw
+            totals.output_tokens += out
+            if ts_ms is not None and (totals.last_event_ms is None or ts_ms > totals.last_event_ms):
+                totals.last_event_ms = ts_ms
+            if not totals.model and model:
+                totals.model = model
+        result[sid] = totals
+    return result
+
+
+def load_codex_usage(codex_dir: Path) -> dict[str, UsageTotals]:
+    result: dict[str, UsageTotals] = {}
+    if not codex_dir.exists():
+        return result
+    for path in codex_dir.rglob("*.jsonl"):
+        sid: str | None = None
+        model: str | None = None
+        last_event_ms: int | None = None
+        segments: list[tuple[int, int, int, int]] = []
+        prev_total = -1
+        cur_seg = (0, 0, 0, 0)
+        try:
+            with path.open("r", encoding="utf-8", errors="replace") as handle:
+                for line in handle:
+                    if "turn_context" not in line and "token_count" not in line:
+                        continue
+                    try:
+                        record = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    rtype = record.get("type")
+                    payload = record.get("payload")
+                    if not isinstance(payload, dict):
+                        continue
+                    if rtype == "turn_context":
+                        sid = sid or extract_session_id(payload.get("cwd"))
+                        if isinstance(payload.get("model"), str):
+                            model = payload["model"]
+                    elif rtype == "event_msg" and payload.get("type") == "token_count":
+                        ts_ms = parse_iso_ms(record.get("timestamp"))
+                        if ts_ms is not None and (last_event_ms is None or ts_ms > last_event_ms):
+                            last_event_ms = ts_ms
+                        info = payload.get("info")
+                        tot = info.get("total_token_usage") if isinstance(info, dict) else None
+                        if not isinstance(tot, dict):
+                            continue
+                        total_tokens = int(tot.get("total_tokens") or 0)
+                        inp = int(tot.get("input_tokens") or 0)
+                        cr = int(tot.get("cached_input_tokens") or 0)
+                        cw = int(tot.get("cache_write_input_tokens") or 0)
+                        out = int(tot.get("output_tokens") or 0)
+                        uncached_in = max(0, inp - cr)
+                        if prev_total >= 0 and total_tokens < prev_total:
+                            segments.append(cur_seg)
+                        cur_seg = (uncached_in, cr, cw, out)
+                        prev_total = total_tokens
+        except OSError:
+            continue
+        if not sid or prev_total < 0:
+            continue
+        segments.append(cur_seg)
+        totals = result.setdefault(sid, UsageTotals())
+        for u_in, cr, cw, out in segments:
+            totals.add(
+                UsageTotals(
+                    input_tokens=u_in,
+                    cache_read_tokens=cr,
+                    cache_write_tokens=cw,
+                    output_tokens=out,
+                    last_event_ms=last_event_ms,
+                    model=model,
+                )
+            )
+    return result
+
+
+def load_antigravity_parents(agy_dir: Path) -> dict[str, str]:
+    db_path = agy_dir / "conversation_summaries.db"
+    if not db_path.exists():
+        return {}
+    parents: dict[str, str] = {}
+    try:
+        con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        try:
+            for cid, pid in con.execute(
+                "SELECT conversation_id, parent_conversation_id FROM conversation_summaries WHERE parent_conversation_id != ''"
+            ):
+                parents[cid] = pid
+        finally:
+            con.close()
+    except sqlite3.Error:
+        pass
+    return parents
+
+
+def load_antigravity_usage(agy_dir: Path) -> dict[str, UsageTotals]:
+    brain_dir = agy_dir / "brain"
+    if not brain_dir.exists():
+        return {}
+    parents = load_antigravity_parents(agy_dir)
+    conv_sessions: dict[str, str] = {}
+    conv_usage: dict[str, UsageTotals] = {}
+
+    for transcript in brain_dir.glob("*/.system_generated/logs/transcript.jsonl"):
+        conv_id = transcript.parents[2].name
+        totals = UsageTotals()
+        sid: str | None = None
+        try:
+            with transcript.open("r", encoding="utf-8", errors="replace") as handle:
+                for line in handle:
+                    try:
+                        record = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if not sid and record.get("type") == "USER_INPUT":
+                        sid = extract_session_id(record.get("content"))
+                    if record.get("source") == "MODEL" and "output_tokens" in record:
+                        inp = int(record.get("input_tokens") or 0)
+                        cr = int(record.get("cache_read_tokens") or 0)
+                        out = int(record.get("output_tokens") or 0)
+                        ts_ms = parse_iso_ms(record.get("created_at"))
+                        totals.add(
+                            UsageTotals(
+                                input_tokens=max(0, inp - cr),
+                                cache_read_tokens=cr,
+                                cache_write_tokens=0,
+                                output_tokens=out,
+                                last_event_ms=ts_ms,
+                                model=record.get("model") if isinstance(record.get("model"), str) else None,
+                            )
+                        )
+        except OSError:
+            continue
+        if sid:
+            conv_sessions[conv_id] = sid
+        if totals.output_tokens > 0 or totals.input_tokens > 0:
+            conv_usage[conv_id] = totals
+
+    result: dict[str, UsageTotals] = {}
+    for conv_id, totals in conv_usage.items():
+        root_id = conv_id
+        seen = {root_id}
+        while root_id in parents and parents[root_id] not in seen:
+            root_id = parents[root_id]
+            seen.add(root_id)
+        sid = conv_sessions.get(conv_id) or conv_sessions.get(root_id)
+        if sid:
+            result.setdefault(sid, UsageTotals()).add(totals)
+    return result
+
+
+def load_tracker_runs(runs_file: Path | None, limit: int) -> list[dict[str, Any]]:
+    if runs_file is not None:
+        return json.loads(runs_file.read_text(encoding="utf-8"))
+    proc = subprocess.run(
+        ["tracker", "runs", "--limit", str(limit), "--json"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env=os.environ,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr.strip() or f"tracker runs exited with {proc.returncode}")
+    return json.loads(proc.stdout)
+
+
+def format_tokens(value: float) -> str:
+    if value >= 1_000_000:
+        return f"{value / 1_000_000:.2f}M"
+    if value >= 1_000:
+        return f"{value / 1_000:.1f}k"
+    return f"{round(value)}"
+
+
+def aggregate_metrics(
+    runs: list[dict[str, Any]],
+    usage_by_session: dict[str, UsageTotals],
+    days: int,
+    node_filter: str | None,
+) -> list[dict[str, Any]]:
+    cutoff_ms: int | None = None
+    if days > 0:
+        cutoff_dt = datetime.now(timezone.utc) - timedelta(days=days)
+        cutoff_ms = int(cutoff_dt.timestamp() * 1000)
+
+    buckets: dict[tuple[str, str], dict[str, Any]] = {}
+    for run in runs:
+        if node_filter and run.get("node") != node_filter:
+            continue
+        started_ms = run.get("started_at") or run.get("queued_at")
+        if not isinstance(started_ms, (int, float)):
+            continue
+        if cutoff_ms is not None and started_ms < cutoff_ms:
+            continue
+
+        sid = run.get("session_id")
+        usage = usage_by_session.get(sid) if isinstance(sid, str) else None
+        if usage is None:
+            if run.get("output_tokens") is None and run.get("input_tokens") is None:
+                continue
+            usage = UsageTotals(
+                input_tokens=int(run.get("input_tokens") or 0),
+                cache_read_tokens=int(run.get("cache_read_tokens") or 0),
+                cache_write_tokens=int(run.get("cache_write_tokens") or 0),
+                output_tokens=int(run.get("output_tokens") or 0),
+            )
+
+        day = datetime.fromtimestamp(started_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d")
+        model = normalize_model(run.get("model") or usage.model)
+        end_ms = run.get("ended_at") or usage.last_event_ms or run.get("activity_at")
+        duration_s = (
+            max(0.0, (end_ms - started_ms) / 1000.0)
+            if isinstance(end_ms, (int, float)) and end_ms > started_ms
+            else 0.0
+        )
+
+        cost = compute_cost_usd(model, usage)
+        bucket = buckets.setdefault(
+            (day, model),
+            {
+                "day": day,
+                "model": model,
+                "tasks": 0,
+                "input_tokens": 0,
+                "cache_tokens": 0,
+                "output_tokens": 0,
+                "cost_usd": 0.0,
+                "costed_tasks": 0,
+                "duration_s": 0.0,
+                "timed_output_tokens": 0,
+            },
+        )
+        bucket["tasks"] += 1
+        bucket["input_tokens"] += usage.input_tokens
+        bucket["cache_tokens"] += usage.cache_read_tokens + usage.cache_write_tokens
+        bucket["output_tokens"] += usage.output_tokens
+        if cost is not None:
+            bucket["cost_usd"] += cost
+            bucket["costed_tasks"] += 1
+        if duration_s > 0:
+            bucket["duration_s"] += duration_s
+            bucket["timed_output_tokens"] += usage.output_tokens
+
+    rows: list[dict[str, Any]] = []
+    for key in sorted(buckets.keys(), key=lambda item: (item[0], item[1]), reverse=True):
+        b = buckets[key]
+        tasks = b["tasks"]
+        rows.append(
+            {
+                "day": b["day"],
+                "model": b["model"],
+                "tasks": tasks,
+                "avg_input_tokens": b["input_tokens"] / tasks,
+                "avg_cache_tokens": b["cache_tokens"] / tasks,
+                "avg_output_tokens": b["output_tokens"] / tasks,
+                "avg_cost_usd": (b["cost_usd"] / b["costed_tasks"]) if b["costed_tasks"] else None,
+                "output_tokens_per_s": (
+                    (b["timed_output_tokens"] / b["duration_s"]) if b["duration_s"] > 0 else None
+                ),
+            }
+        )
+    return rows
+
+
+def render_markdown(rows: list[dict[str, Any]]) -> str:
+    lines = [
+        "| Date | Model | Tasks | Avg Input | Avg Cache | Avg Output | Cost/Task | Out tok/s |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    if not rows:
+        lines.append("| - | (no matching runs) | 0 | - | - | - | - | - |")
+    for row in rows:
+        cost_str = f"${row['avg_cost_usd']:.3f}" if row["avg_cost_usd"] is not None else "n/a"
+        tps_str = f"{row['output_tokens_per_s']:.1f}" if row["output_tokens_per_s"] is not None else "n/a"
+        lines.append(
+            f"| {row['day']} | {row['model']} | {row['tasks']} | "
+            f"{format_tokens(row['avg_input_tokens'])} | {format_tokens(row['avg_cache_tokens'])} | "
+            f"{format_tokens(row['avg_output_tokens'])} | {cost_str} | {tps_str} |"
+        )
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Report per-model, per-day task token/cost/speed metrics.")
+    parser.add_argument("--days", type=int, default=7, help="Look back N days (0 for all fetched runs).")
+    parser.add_argument("--limit", type=int, default=1000, help="Max tracker runs to fetch.")
+    parser.add_argument("--node", type=str, default=None, help="Filter tracker runs by node name.")
+    parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    parser.add_argument("--runs-file", type=Path, default=None, help="Read tracker runs JSON from file.")
+    parser.add_argument("--claude-dir", type=Path, default=Path.home() / ".claude" / "projects")
+    parser.add_argument("--codex-dir", type=Path, default=Path.home() / ".codex" / "sessions")
+    parser.add_argument("--antigravity-dir", type=Path, default=Path.home() / ".gemini" / "antigravity-cli")
+    args = parser.parse_args(argv)
+
+    usage_by_session: dict[str, UsageTotals] = {}
+    for loader, directory in (
+        (load_claude_usage, args.claude_dir),
+        (load_codex_usage, args.codex_dir),
+        (load_antigravity_usage, args.antigravity_dir),
+    ):
+        for sid, usage in loader(directory).items():
+            usage_by_session.setdefault(sid, UsageTotals()).add(usage)
+
+    runs = load_tracker_runs(args.runs_file, args.limit)
+    rows = aggregate_metrics(runs, usage_by_session, args.days, args.node)
+    if args.format == "json":
+        print(json.dumps(rows, indent=2))
+    else:
+        print(render_markdown(rows))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
