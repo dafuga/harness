@@ -3,9 +3,7 @@
 	"id": "examples-service.projects-sessions-tracker-host-supervisor-service-next-tracker-health-at",
 	"title": "service.projects-sessions-tracker-host-supervisor-service-next-tracker-health-at examples",
 	"kind": "headless",
-	"units": [
-		"service.projects-sessions-tracker-host-supervisor-service-next-tracker-health-at"
-	],
+	"units": ["service.projects-sessions-tracker-host-supervisor-service-next-tracker-health-at"],
 	"builds": [],
 	"states": [
 		{

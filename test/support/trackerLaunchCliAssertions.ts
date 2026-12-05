@@ -15,10 +15,10 @@ export async function verifyLaunchCliOptions(spoke: TrackerNodeFixture, id: stri
 		pinned: false
 	});
 	await fixtureTrackerJson(spoke, ['update', visualId, '--kind', 'coordinator']);
-	expect(await fixtureTrackerJson(spoke, ['pick', visualId])).toMatchObject({
-		task_type: 'coordinator',
-		model: 'claude-opus-5-5'
-	});
+	// Coordinator sessions are retired (#754), so coordinator work has no fixed Opus route.
+	const coordinator = await fixtureTrackerJson(spoke, ['pick', visualId]);
+	expect(coordinator).toMatchObject({ task_type: 'coordinator' });
+	expect(coordinator.model).not.toBe('claude-opus-5-5');
 	const launch = ['launch', short, '--project', 'Tracker', '--model', 'Fable:high'];
 	const rejected = await trackerProcess(spoke, [...launch, '--context-limit', '200000']).exited;
 	expect(rejected).toMatchObject({

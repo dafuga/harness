@@ -3,9 +3,7 @@
 	"id": "examples-service.projects-sessions-tracker-host-service-install-systemd-word",
 	"title": "service.projects-sessions-tracker-host-service-install-systemd-word examples",
 	"kind": "headless",
-	"units": [
-		"service.projects-sessions-tracker-host-service-install-systemd-word"
-	],
+	"units": ["service.projects-sessions-tracker-host-service-install-systemd-word"],
 	"builds": [],
 	"states": [
 		{

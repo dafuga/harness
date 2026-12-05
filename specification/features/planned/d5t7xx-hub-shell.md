@@ -1,3 +1,11 @@
+---
+status: planned
+shippedIn: null
+unitIds: []
+owner: null
+reviewedAt: null
+---
+
 # Hub web viewport shell
 
 The signed-in Work/Personal shell begins at the browser edges on desktop and phone. Desktop navigation spans the viewport height, while phones keep their bottom tabs. The main column retains its own content spacing. Home’s notification controls and connection status sit in the shell’s top bar. The Agents launcher gets its own strip above the phone tabs and stays clear of the scrollable page.
