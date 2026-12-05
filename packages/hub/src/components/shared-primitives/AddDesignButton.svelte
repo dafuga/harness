@@ -5,10 +5,19 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		onclick,
+		disabled = false
+	}: { label: string; onclick?: () => void; disabled?: boolean } = $props();
 </script>
 
-<hx-button class="add-design-button" type="button" data-harness-component="add-design-button"
+<hx-button
+	class="add-design-button"
+	type="button"
+	{onclick}
+	{disabled}
+	data-harness-component="add-design-button"
 	><hx-svg
 		class="add-design-icon"
 		viewBox="0 0 24 24"
@@ -61,5 +70,21 @@
 		font-size: 13px;
 		font-weight: var(--hx-style-weight-semibold);
 		white-space: nowrap;
+	}
+	@media (max-width: 640px) {
+		.add-design-button {
+			width: auto;
+			min-height: 44px;
+			padding: 0 16px;
+			border-radius: 10px;
+		}
+
+		.add-design-icon {
+			display: none;
+		}
+
+		.add-design-label {
+			font-size: 14px;
+		}
 	}
 </style>
