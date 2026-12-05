@@ -103,7 +103,8 @@ async function verifyPolledSource(
 	expect(requests.map(({ argv }) => argv.at(-1))).toEqual([
 		expect.stringContaining('repos/dafuga/buildflexity/issues?state=all'),
 		'repos/dafuga/buildflexity/issues/17/timeline?per_page=100',
-		expect.stringContaining('repos/dafuga/buildflexity/issues/comments?since=')
+		expect.stringContaining('repos/dafuga/buildflexity/issues/comments?since='),
+		'repos/dafuga/buildflexity/issues?state=open&labels=tracked&per_page=100'
 	]);
 	for (const { argv, profile, token } of requests) {
 		expect(argv.slice(0, 5)).toEqual(['api', '--hostname', 'github.com', '--method', 'GET']);
@@ -168,7 +169,7 @@ if (query.includes('/comments')) {
 		created_at: new Date(1799999900000).toISOString(),
 		body: 'Correction: retry is unavailable', user: { type: 'User', login: 'second-tester' }
 	}]]));
-} else if (query.includes('/timeline')) {
+} else if (query.includes('/timeline') || query.includes('labels=tracked')) {
 	process.stdout.write('[[]]');
 } else if (query.endsWith('/issues/17')) {
 	process.stdout.write(JSON.stringify(issue));
