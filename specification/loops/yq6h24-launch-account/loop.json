@@ -1,0 +1,65 @@
+{
+	"name": "yq6h24-launch-account",
+	"goal": "Prove managed Tracker workers and their provider preflights receive USER and LOGNAME from the operating system account on every host",
+	"createdAt": "2026-12-04T13:57:13.784Z",
+	"updatedAt": "2026-12-04T14:00:44.516Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-04T13:57:22.786Z",
+			"evidence": "Clean environment reproduced a Claude authentication failure. MB2 Aqua returned the Haiku challenge with USER and LOGNAME set from id -un. Managed native Codex and Docker commands currently omit both variables, and Claude only gets USER."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-04T13:57:24.863Z",
+			"evidence": "The existing managed-worker-roundtrip asserted missing USER for Codex and Docker and checked only USER for Claude. Make the disposable Claude preflight require both and assert both values in the existing worker invocation receipts."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-04T13:58:58.198Z",
+			"evidence": "Recorded red at c1691a560a with Vitest managed-worker-roundtrip. The Claude preflight rejected startup when LOGNAME was missing, where the fixture expected started."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-04T13:59:00.495Z",
+			"evidence": "Resolve the host account once with /usr/bin/id -un after building a supported managed command. Share USER and LOGNAME between the preflight and the tmux worker."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-04T14:00:44.516Z",
+			"evidence": "Immutable green at 70756b7865 with the unchanged managed-worker-roundtrip under the same runtime and clean environment as red c1691a560a. Twelve adjacent launcher and tmux tests, ESLint, and Prettier also passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
