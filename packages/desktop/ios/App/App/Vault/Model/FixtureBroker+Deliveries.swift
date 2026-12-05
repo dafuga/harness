@@ -3,7 +3,9 @@ import Foundation
 
 @available(iOS 17.0, *)
 extension FixtureBroker {
-    func decideVaultAdd(_ decision: VaultAddDecision, sign: BrokerClient.Sign) async throws -> VaultAddDelivery? {
+    func decideVaultAdd(
+        _ decision: VaultAddDecision, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign
+    ) async throws -> VaultAddDelivery? {
         guard let addFixture, decision.addId == addFixture.summary.id,
               decision.payloadSha256 == addFixture.summary.payloadSha256 else { throw BrokerError.http(409) }
         _ = try await sign(JSONEncoder().encode(decision))
@@ -27,7 +29,7 @@ extension FixtureBroker {
     }
 
     func decideImport(
-        _ decision: PasswordImportDecision, sign: BrokerClient.Sign
+        _ decision: PasswordImportDecision, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign
     ) async throws -> PasswordImportDelivery? {
         guard let importFixture, !importDelivered,
               decision.importId == importFixture.review.id,
@@ -45,7 +47,9 @@ extension FixtureBroker {
         }
     }
 
-    func upload(_ blob: Data, recipientID: String, sign: BrokerClient.Sign) async throws {
+    func upload(
+        _ blob: Data, recipientID: String, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign
+    ) async throws {
         throw BrokerError.transport
     }
 

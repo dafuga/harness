@@ -28,6 +28,7 @@ public enum BrokerError: LocalizedError {
 
 public enum BrokerPath: String, Sendable {
     case challenge = "/v1/device/challenge"
+    case decisionKey = "/v1/device/decision-key"
     case requests = "/v1/device/requests"
     case decision = "/v1/device/decision"
     case imports = "/v1/device/imports"
@@ -107,6 +108,13 @@ public enum BrokerProtocol {
         for device: BrokerSigner, path: BrokerPath, nonce: String, payload: Data
     ) -> Data {
         Data(["CB-DEVICE-V1", device.origin, path.rawValue, device.deviceID, nonce, fingerprint(payload)]
+            .joined(separator: "\n").utf8)
+    }
+
+    public static func decisionKeySigningInput(
+        for device: BrokerSigner, nonce: String, decisionKey: String
+    ) -> Data {
+        Data(["CB-DECISION-KEY-V1", device.origin, device.deviceID, nonce, decisionKey]
             .joined(separator: "\n").utf8)
     }
 
