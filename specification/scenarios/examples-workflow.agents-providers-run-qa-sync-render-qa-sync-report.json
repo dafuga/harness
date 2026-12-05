@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-workflow.agents-providers-run-qa-sync-render-qa-sync-report",
+	"title": "workflow.agents-providers-run-qa-sync-render-qa-sync-report examples",
+	"kind": "headless",
+	"units": ["workflow.agents-providers-run-qa-sync-render-qa-sync-report"],
+	"builds": [],
+	"states": [
+		{
+			"id": "empty",
+			"title": "An applied empty run prints one line",
+			"coverage": "required"
+		},
+		{
+			"id": "dry-run",
+			"title": "A dry run says nothing was written",
+			"coverage": "required"
+		},
+		{
+			"id": "all-lines",
+			"title": "Actions, warnings and errors each get lines in order",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/workflow.agents-providers-run-qa-sync-render-qa-sync-report.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["empty", "dry-run", "all-lines"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["empty", "dry-run", "all-lines"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["empty", "dry-run", "all-lines"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

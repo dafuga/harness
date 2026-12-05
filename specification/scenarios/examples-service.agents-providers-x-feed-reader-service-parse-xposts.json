@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-x-feed-reader-service-parse-xposts",
+	"title": "service.agents-providers-x-feed-reader-service-parse-xposts examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-x-feed-reader-service-parse-xposts"],
+	"builds": [],
+	"states": [
+		{
+			"id": "parses-counts",
+			"title": "A valid post gets numeric counts and loses the raw label",
+			"coverage": "required"
+		},
+		{
+			"id": "singular-missing-case",
+			"title": "Singular, differently-cased and missing figures are handled",
+			"coverage": "required"
+		},
+		{
+			"id": "drops-bad-address",
+			"title": "Posts without a well-formed id or author are dropped and order is kept",
+			"coverage": "required"
+		},
+		{
+			"id": "invalid-shape-empty",
+			"title": "Any malformed element or non-array yields an empty list",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-x-feed-reader-service-parse-xposts.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"parses-counts",
+				"singular-missing-case",
+				"drops-bad-address",
+				"invalid-shape-empty"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"parses-counts",
+				"singular-missing-case",
+				"drops-bad-address",
+				"invalid-shape-empty"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"parses-counts",
+				"singular-missing-case",
+				"drops-bad-address",
+				"invalid-shape-empty"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
