@@ -71,15 +71,15 @@ test('a passing mention never selects the coordinator or design route', () => {
 		expect(['coordinator', 'design'], title).not.toContain(trackerTaskType({ title }));
 });
 
-test('coordinator, design and deploy keep their routes with and without the preference', () => {
+test('design and deploy keep their routes with and without the preference; coordinator has no fixed route', () => {
 	for (const options of [on, off]) {
-		expect(chosen('Coordinate the release push', options)).toBe('coordinator claude-opus-5-5:high');
 		expect(chosen('Design mockups for the Hub', options)).toBe('design claude-fable-5-2:high');
 		expect(chosen('Deploy to preprod', options)).toBe('deploy claude-sonnet-5-5:high');
 		expect(chosen('Deploy BuildFlexity to production', options)).toBe(
 			'deploy claude-opus-5-5:high'
 		);
 	}
+	expect(trackerTaskType({ title: 'Coordinate the release push' })).toBe('coordinator');
 });
 
 test('everything else starts on the cheapest rung and climbs one per failed attempt', () => {
@@ -110,31 +110,32 @@ test('everything else starts on the cheapest rung and climbs one per failed atte
 });
 
 test('two failed Opus attempts send hard work to Fable, then Astra', () => {
-	const item = { title: 'Coordinate the release push' };
+	const item = { title: 'Fix a race condition', task_type: 'hard' as const };
+	const cfg = { autolaunch: { taskRoutes: { hard: ['opus:high'] } } };
 	const once = { failed: [failedOpus], incidents: [] };
-	expect(pickTrackerModel(item, { ...off, evidence: once }).rung.id).toBe('opus');
-	expect(pickTrackerModel(item, { ...off, evidence: struggled }).rung).toMatchObject({
+	expect(pickTrackerModel(item, { ...off, cfg, evidence: once }).rung.id).toBe('opus');
+	expect(pickTrackerModel(item, { ...off, cfg, evidence: struggled }).rung).toMatchObject({
 		model: 'claude-fable-5-2',
 		effort: 'high'
 	});
-	expect(retryTrackerModel(item, opus, { ...off, evidence: struggled }).id).toBe('fable');
+	expect(retryTrackerModel(item, opus, { ...off, cfg, evidence: struggled }).id).toBe('fable');
 	const fable = { model: 'claude-fable-5-2', effort: 'high' };
 	const both = { failed: [...struggled.failed, fable], incidents: [] };
-	expect(pickTrackerModel(item, { ...off, evidence: both }).rung).toMatchObject({
+	expect(pickTrackerModel(item, { ...off, cfg, evidence: both }).rung).toMatchObject({
 		model: 'gpt-6.2-astra',
 		effort: 'high',
 		cli: 'codex'
 	});
 	// Claude only: Astra waits until the preference ends.
-	expect(pickTrackerModel(item, { ...on, evidence: both }).rung.id).toBe('fable');
+	expect(pickTrackerModel(item, { ...on, cfg, evidence: both }).rung.id).toBe('fable');
 });
 
 test('lost Opus sessions climb but never count as Opus struggling', () => {
 	const lost = { ...failedOpus, lost: true };
 	const evidence = { failed: [lost, lost, lost], incidents: [] };
-	const coordinator = { title: 'Coordinate the release push' };
-	expect(pickTrackerModel(coordinator, { ...off, evidence }).rung.id).toBe('opus');
-	expect(retryTrackerModel(coordinator, opus, { ...off, evidence }).id).toBe('opus');
+	const deploy = { title: 'Deploy BuildFlexity to production' };
+	expect(pickTrackerModel(deploy, { ...off, evidence }).rung.id).toBe('opus');
+	expect(retryTrackerModel(deploy, opus, { ...off, evidence }).id).toBe('opus');
 	const sonnet = { model: 'claude-sonnet-5-5', effort: 'medium', lost: true };
 	expect(
 		pickTrackerModel(

@@ -1,5 +1,9 @@
 // @harness-uid u_rzpjc6wqqy
 import {
+	coordinatorRetiredReason,
+	isCoordinatorTask
+} from '../../../utils/agents-providers/trackerTaskType';
+import {
 	trackerReminderTitle,
 	trackerUnattendedHold
 } from '../../../utils/projects-sessions/trackerUnattendedHold';
@@ -66,7 +70,8 @@ export function startable(item: TrackerDispatchItem) {
 		item.kind === 'task' &&
 		(item.status === 'open' || item.status === 'in_progress') &&
 		!item.awaitingAnswer &&
-		!trackerReminderTitle(item.title)
+		!trackerReminderTitle(item.title) &&
+		!isCoordinatorTask(item)
 	);
 }
 
@@ -131,36 +136,24 @@ export function automaticRequestHold(
 	);
 }
 
-export function schedulingHold(
-	item: Pick<
-		TrackerDispatchItem,
-		| 'title'
-		| 'kind'
-		| 'status'
-		| 'agent'
-		| 'owner'
-		| 'deleted'
-		| 'awaitingAnswer'
-		| 'scheduleOff'
-		| 'scheduleHoldReason'
-		| 'recurring'
-		| 'parkedUntil'
-	>,
-	now: number
-): string | null {
+type HoldItem = Pick<TrackerDispatchItem, 'title' | 'kind' | 'status'> &
+	Partial<TrackerDispatchItem>;
+
+export function schedulingHold(item: HoldItem, now: number): string | null {
 	if (item.deleted || item.status === 'done' || item.status === 'ignored')
 		return 'item is inactive';
-	if (item.scheduleOff) return schedulePauseReason(item.scheduleHoldReason);
+	if (isCoordinatorTask(item)) return coordinatorRetiredReason;
+	if (item.scheduleOff) return item.scheduleHoldReason ?? 'automatic launch opted out';
 	if (item.kind !== 'task') return `item is a ${item.kind}; only tasks can launch`;
+	return itemStateHold(item, now);
+}
+
+function itemStateHold(item: HoldItem, now: number): string | null {
 	if (item.recurring) return 'recurring item';
 	if (item.awaitingAnswer) return 'waiting on Daniel';
 	if (item.status === 'blocked') return 'item is blocked';
 	if (Number(item.parkedUntil) > now) return 'item is parked';
 	return trackerUnattendedHold(item);
-}
-
-function schedulePauseReason(reason: string | undefined) {
-	return reason ?? 'automatic launch opted out';
 }
 
 export const finalReportPrefix = 'Final report:';
