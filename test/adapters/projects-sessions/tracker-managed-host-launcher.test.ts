@@ -199,12 +199,15 @@ function verifyWorkerInvocations(
 			'high'
 		],
 		image,
-		user: null,
 		secret: false,
 		brief: expect.stringContaining('First run tracker done.')
 	});
 	expect(Buffer.byteLength(docker[0].brief)).toBeLessThan(16_000);
 	expect(docker[0].cwd).toMatch(/\/effects\/[a-f0-9]{64}\/worktree$/);
-	verifyNativeInvocations(native[0], claude[0], { dockerWorktree: docker[0].cwd, client });
+	verifyNativeInvocations(native[0], claude[0], {
+		docker: docker[0],
+		accountHome: profiles.accountHome,
+		client
+	});
 	verifyTrackerCliUpgrade(trackerBinDirectory, profiles.native);
 }
