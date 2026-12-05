@@ -471,6 +471,20 @@
 			"note": "REGISTRY v1 layout"
 		},
 		{
+			"component": "ReminderRowActionButton",
+			"target": "packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte",
+				"packages/hub/test/components/shared-primitives/reminder-row-action-button.test.ts"
+			],
+			"owner": "HubRemindersPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "0e6132b41e8502e36fcff00cdcf2b41b07790772",
+			"receipt": "2bc568498b19e19f873ca2a0d6cbdbcde7656aee399a1034a84c5049f495f767",
+			"at": "2026-12-05T21:15:35.693Z"
+		},
+		{
 			"component": "SectionHeading",
 			"target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
 			"files": [
