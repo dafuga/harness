@@ -1,0 +1,69 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-cos-supervisor-plan-cos-restart",
+	"title": "service.projects-sessions-tracker-cos-supervisor-plan-cos-restart examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-cos-supervisor-plan-cos-restart"],
+	"builds": [],
+	"states": [
+		{
+			"id": "wait",
+			"title": "Waits until retryAt",
+			"coverage": "required"
+		},
+		{
+			"id": "first",
+			"title": "A first or long-lived death restarts at once",
+			"coverage": "required"
+		},
+		{
+			"id": "backoff",
+			"title": "Quick deaths back off exponentially with a cap",
+			"coverage": "required"
+		},
+		{
+			"id": "alert",
+			"title": "Alerts only on the fourth restart in a row",
+			"coverage": "required"
+		},
+		{
+			"id": "stop-resuming",
+			"title": "A resume that died quickly falls back to fresh",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-cos-supervisor-plan-cos-restart.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["wait", "first", "backoff", "alert", "stop-resuming"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["wait", "first", "backoff", "alert", "stop-resuming"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["wait", "first", "backoff", "alert", "stop-resuming"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

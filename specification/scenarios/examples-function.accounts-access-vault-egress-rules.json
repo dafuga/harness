@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.accounts-access-vault-egress-rules",
+	"title": "function.accounts-access-vault-egress-rules examples",
+	"kind": "headless",
+	"units": ["function.accounts-access-vault-egress-rules"],
+	"builds": [],
+	"states": [
+		{
+			"id": "full-ruleset",
+			"title": "Renders the exact drop-by-default ruleset",
+			"coverage": "required"
+		},
+		{
+			"id": "proxy-hosts",
+			"title": "Hosts are deduplicated across origins and redirects and sorted",
+			"coverage": "required"
+		},
+		{
+			"id": "bad-users",
+			"title": "Root, non-integer or shared users are rejected",
+			"coverage": "required"
+		},
+		{
+			"id": "bad-port",
+			"title": "The proxy port must be unprivileged",
+			"coverage": "required"
+		},
+		{
+			"id": "bad-resolver",
+			"title": "The resolver must be IPv4",
+			"coverage": "required"
+		},
+		{
+			"id": "no-origins",
+			"title": "At least one origin is required",
+			"coverage": "required"
+		},
+		{
+			"id": "inexact-origin",
+			"title": "Origins and redirects must be exact https origins",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.accounts-access-vault-egress-rules.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"full-ruleset",
+				"proxy-hosts",
+				"bad-users",
+				"bad-port",
+				"bad-resolver",
+				"no-origins",
+				"inexact-origin"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"full-ruleset",
+				"proxy-hosts",
+				"bad-users",
+				"bad-port",
+				"bad-resolver",
+				"no-origins",
+				"inexact-origin"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"full-ruleset",
+				"proxy-hosts",
+				"bad-users",
+				"bad-port",
+				"bad-resolver",
+				"no-origins",
+				"inexact-origin"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

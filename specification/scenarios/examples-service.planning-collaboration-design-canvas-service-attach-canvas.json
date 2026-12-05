@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.planning-collaboration-design-canvas-service-attach-canvas",
+	"title": "service.planning-collaboration-design-canvas-service-attach-canvas examples",
+	"kind": "headless",
+	"units": ["service.planning-collaboration-design-canvas-service-attach-canvas"],
+	"builds": [],
+	"states": [
+		{
+			"id": "records-artifact",
+			"title": "The canvas artifact is built, written to a temp JSON file and recorded through the tracker",
+			"coverage": "required"
+		},
+		{
+			"id": "keeps-existing-and-viewer",
+			"title": "Other pages and links on the stage are kept and a viewer link is added first",
+			"coverage": "required"
+		},
+		{
+			"id": "invalid-item-id",
+			"title": "A malformed item id is refused before any command runs",
+			"coverage": "required"
+		},
+		{
+			"id": "uncommitted-stops",
+			"title": "A canvas that is not committed never reaches the tracker",
+			"coverage": "required"
+		},
+		{
+			"id": "write-failure-cleans-up",
+			"title": "A failed tracker write propagates and still removes the temp folder",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.planning-collaboration-design-canvas-service-attach-canvas.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"records-artifact",
+				"keeps-existing-and-viewer",
+				"invalid-item-id",
+				"uncommitted-stops",
+				"write-failure-cleans-up"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"records-artifact",
+				"keeps-existing-and-viewer",
+				"invalid-item-id",
+				"uncommitted-stops",
+				"write-failure-cleans-up"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"records-artifact",
+				"keeps-existing-and-viewer",
+				"invalid-item-id",
+				"uncommitted-stops",
+				"write-failure-cleans-up"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

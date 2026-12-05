@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-xfeed",
+	"title": "service.agents-providers-xfeed examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-xfeed"],
+	"builds": [],
+	"states": [
+		{
+			"id": "requires-development-mock",
+			"title": "Construction is refused unless both development and mock are on",
+			"coverage": "required"
+		},
+		{
+			"id": "read-snapshot",
+			"title": "read returns parsed mock posts, and an empty list is a valid feed",
+			"coverage": "required"
+		},
+		{
+			"id": "read-failures",
+			"title": "Mock failure cases reject",
+			"coverage": "required"
+		},
+		{
+			"id": "assert-current-first",
+			"title": "The current-grant check runs first and its error stops the read",
+			"coverage": "required"
+		},
+		{
+			"id": "agent-tool-prepare",
+			"title": "The broker tool prepares a network read for a valid source",
+			"coverage": "required"
+		},
+		{
+			"id": "source-validation",
+			"title": "Only an object with exactly one known source key is accepted",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-xfeed.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"requires-development-mock",
+				"read-snapshot",
+				"read-failures",
+				"assert-current-first",
+				"agent-tool-prepare",
+				"source-validation"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"requires-development-mock",
+				"read-snapshot",
+				"read-failures",
+				"assert-current-first",
+				"agent-tool-prepare",
+				"source-validation"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"requires-development-mock",
+				"read-snapshot",
+				"read-failures",
+				"assert-current-first",
+				"agent-tool-prepare",
+				"source-validation"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
