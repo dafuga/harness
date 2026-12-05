@@ -14,9 +14,9 @@ The tester fails a mismatch both ways: nothing else is struck or dashed, and a c
 Style, read from the approved design by script and judged by the shared tester:
 - this part (e192): 1118x65px, background rgb(242,245,250), border-bottom 1px solid rgb(207,214,224), square corners, padding 16px 20px 16px 24px
 - button "Close" (e196): 32x32px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px
-- text "Agents" (e194): text rgb(13,26,38) 20px bold
-- text "3 working · 6 agents on 3 computers" (e195): text rgb(86,96,106) 13px regular
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+- text "Agents" (e194): text rgb(13,26,38) 20px, font-weight 650, letter-spacing normal, line-height 24px (1.2)
+- text "3 working · 6 agents on 3 computers" (e195): text rgb(86,96,106) 13px, font-weight 400, letter-spacing normal, line-height normal
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-surface) = #f2f5fa

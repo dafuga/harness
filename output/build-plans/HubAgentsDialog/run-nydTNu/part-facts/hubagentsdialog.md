@@ -44,7 +44,7 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 - e266 button "Not yet"
 - e270 text "Chief of Staff"
 - e271 text "Message Chief of Staff..."
-- e271 textbox "Message Chief of Staff..."
+- e271 textbox "Message Chief of Staff...", placeholder "Message Chief of Staff..."
 - e272 button "Send"
 - e194 text "Agents"
 - e195 text "3 working · 6 agents on 3 computers"
@@ -58,9 +58,14 @@ Look, read from the approved design by script and judged by the shared tester:
 - text "Approve Sat 09:00" (e265): background var(--hx-color-primary)
 - button "Approve Sat 09:00" (e265): background var(--hx-color-primary), filled yellow (hue 42)
 - button "Send" (e272): background var(--hx-color-primary), filled yellow (hue 42)
-- one box (e191) around the 47 rows from text "Agents" (e194) to button "Send" (e272)
-- one box (e203) around the 4 rows from text "Chief of Staff" (e205) to text "primary Mac · Opus 5.5 · 4m" (e208)
-- one box (e268) around the 3 rows from text "Chief of Staff" (e270) to button "Send" (e272)
+- one box (e191) around the 47 rows from text "Agents" (e194) to button "Send" (e272): 1120x832px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 16px
+- one box (e203) around the 4 rows from text "Chief of Staff" (e205) to text "primary Mac · Opus 5.5 · 4m" (e208): 339x86px, background rgb(228,232,237), radius 10px, padding 11px 12px 11px 12px
+- one box (e268) around the 3 rows from text "Chief of Staff" (e270) to button "Send" (e272): 710x50px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 12px, padding 6px 6px 6px 6px
+- a band (e192) behind the 3 rows from text "Agents" (e194) to button "Close" (e196): 1118x65px, background rgb(242,245,250), border-bottom 1px solid rgb(207,214,224), square corners, padding 16px 20px 16px 24px
+- a band (e200) behind the 28 rows from text "NEEDS YOU 1" (e202) to text "M82 · Haiku 5.5 · 1d" (e244): 360x765px, background rgb(242,239,227), border-right 1px solid rgb(207,214,224), square corners, padding 6px 10px 10px 10px
+- a band (e245) behind the 16 rows from text "Chief of Staff" (e248) to button "Send" (e272): 758x765px, background rgb(250,252,254), square corners
+- a band (e246) behind the 3 rows from text "Chief of Staff" (e248) to text "Needs you" (e250): 758x74px, border-bottom 1px solid rgb(207,214,224), square corners, padding 16px 24px 16px 24px, no background of its own (rgb(250,252,254) behind it)
+- a band (e267) behind the 3 rows from text "Chief of Staff" (e270) to button "Send" (e272): 758x83px, background rgb(242,245,250), border-top 1px solid rgb(207,214,224), square corners, padding 14px 24px 18px 24px
 - icon beside "Chief of Staff Message Chief of Staff..." (e273): <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>; 16x16px; colour var(--hx-color-primary-contrast) = #ffffff
 - icon beside "Agents 3 working · 6 agents on 3 computers" (e197): <svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>; 14x14px; colour var(--hx-color-chip-grey-text) = #33414f
 - 20px text: "Agents"
@@ -72,21 +77,21 @@ Look, read from the approved design by script and judged by the shared tester:
 - button "Send" (e272): its box is drawn 36x36px
 - button "Close" (e196): its box is drawn 32x32px
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. A box or band listed with its style is judged on its background, each side of its border and its corners: draw that box around those rows alone. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- text "Idle" (e234): 38x21px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(51,65,79) 11px bold
+- text "Idle" (e234): 38x21px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(51,65,79) 11px, font-weight 600, letter-spacing normal, line-height 15.4px (1.4)
 - button "Close" (e196): 32x32px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px
-- text "Offline" (e242): 55x21px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(51,65,79) 11px bold
+- text "Offline" (e242): 55x21px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(51,65,79) 11px, font-weight 600, letter-spacing normal, line-height 15.4px (1.4)
 - button "Send" (e272): 36x36px, background rgb(117,82,0), radius 9px
-- text "Working" (e220): 63x21px, background rgb(212,238,226), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 11px bold
-- text "Working" (e226): 63x21px, background rgb(212,238,226), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 11px bold
-- text "Working" (e214): 63x21px, background rgb(212,238,226), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 11px bold
-- text "Needs you" (e206): 76x21px, background rgb(243,221,225), radius pill, padding 3px 9px 3px 9px, text rgb(42,26,32) 11px bold
-- text "Needs you" (e250): 76x21px, background rgb(243,221,225), radius pill, padding 3px 9px 3px 9px, text rgb(42,26,32) 11px bold
-- text "Chief of Staff" (e270): 101x27px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius pill, padding 5px 10px 5px 10px, text rgb(13,26,38) 12px bold
-- and 36 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+- text "Working" (e220): 63x21px, background rgb(212,238,226), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 11px, font-weight 600, letter-spacing normal, line-height 15.4px (1.4)
+- text "Working" (e226): 63x21px, background rgb(212,238,226), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 11px, font-weight 600, letter-spacing normal, line-height 15.4px (1.4)
+- text "Working" (e214): 63x21px, background rgb(212,238,226), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 11px, font-weight 600, letter-spacing normal, line-height 15.4px (1.4)
+- text "Needs you" (e206): 76x21px, background rgb(243,221,225), radius pill, padding 3px 9px 3px 9px, text rgb(42,26,32) 11px, font-weight 600, letter-spacing normal, line-height 15.4px (1.4)
+- text "Needs you" (e250): 76x21px, background rgb(243,221,225), radius pill, padding 3px 9px 3px 9px, text rgb(42,26,32) 11px, font-weight 600, letter-spacing normal, line-height 15.4px (1.4)
+- text "Chief of Staff" (e270): 101x27px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius pill, padding 5px 10px 5px 10px, text rgb(13,26,38) 12px, font-weight 600, letter-spacing normal, line-height normal
+- and 37 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour. A placeholder is judged on its colour (::placeholder, opacity 1), a ring on its width within 1px and its colour: draw the ring as a box-shadow that only spreads (0 0 0 <width>), never as a border or an outline.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - text: var(--hx-color-text-muted) = #56606a (board #6f7683)
@@ -107,45 +112,46 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - border: var(--hx-gold) = #755200
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1700: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
-- text "Agents" (p1) at 16,21, 73x26px
-- text "3 working · 6 agents on 3 computers" (p2) at 16,51, 237x17px
-- text "NEEDS YOU 1" (p3) at 16,86, 91x15px
-- text "Chief of Staff" (p4) at 31,126, 103x18px
-- text "Needs you" (p5) at 289,127, 62x15px
-- text "Asks: approve the Nudge production window, S..." (p6) at 31,152, 316x17px
-- text "primary Mac · Opus 5.5 · 4m" (p7) at 31,175, 160x15px
-- text "WORKING 3" (p8) at 16,220, 80x15px
-- text "Grok Bot" (p9) at 31,260, 68x18px
-- text "Working" (p10) at 302,261, 49x15px
-- text "Running Nudge real-call tests on staging" (p11) at 31,286, 263x17px
-- text "the box · Sol 6.2 · 12m" (p12) at 31,309, 125x15px
-- text "Harness builder" (p13) at 31,362, 123x18px
-- text "Hub home redesign mockups" (p15) at 31,388, 189x17px
-- text "M82 · Opus 5.5 · 38m" (p16) at 31,411, 123x15px
-- text "Tracker keeper" (p17) at 31,464, 116x18px
-- text "Replaying spoke queues after the hub restart" (p19) at 31,490, 290x17px
-- text "the box · Terra 6.1 · 1h" (p20) at 31,513, 124x15px
-- text "IDLE 1" (p21) at 16,558, 42x15px
-- text "Research" (p22) at 31,598, 72x18px
-- text "Idle" (p23) at 329,599, 22x15px
-- text "Last: compared voice model latency" (p24) at 31,624, 232x17px
-- text "primary Mac · Sonnet 5.5 · 2h" (p25) at 31,647, 166x15px
-- text "OFFLINE 1" (p26) at 16,692, 69x15px
-- text "Release bot" (p27) at 31,732, 91x18px
-- text "Offline" (p28) at 311,733, 40x15px
-- text "Last seen yesterday 18:40" (p29) at 31,758, 169x17px
-- text "M82 · Haiku 5.5 · 1d" (p30) at 31,781, 112x15px
-- text "primary Mac · Opus 5.5" (p32) at 16,868, 141x16px
-- text "Morning brief is out. One thing needs you bef..." (p34) at 44,924, 240x37px
-- text "22:04" (p35) at 35,978, 33x15px
-- text "Grok Bot finished the staging call tests: 6 o..." (p36) at 44,1042, 253x77px
-- text "22:26" (p37) at 35,1136, 33x15px
-- text "What changed since the last production deploy?" (p38) at 72,1187, 257x37px
-- text "22:27" (p39) at 338,1241, 32x15px
-- text "Two commits: carrier-busy retry and a copy fi..." (p40) at 44,1292, 245x57px
-- text "22:28" (p41) at 35,1366, 33x15px
-- text "Approve Sat 09:00" (p42) at 38,1539, 130x17px
-- text "Not yet" (p43) at 261,1539, 50x17px
+- text "Agents" (p1) at 16,21, 73x26px: 22px, font-weight 700, letter-spacing normal, line-height 28px (1.27)
+- text "3 working · 6 agents on 3 computers" (p2) at 16,51, 237x17px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "NEEDS YOU 1" (p3) at 16,86, 91x15px: 12px, font-weight 700, letter-spacing 0.08em (0.96px), line-height 16px (1.33)
+- text "Chief of Staff" (p4) at 31,126, 103x18px: 16px, font-weight 700, letter-spacing normal, line-height 22px (1.38)
+- text "Needs you" (p5) at 289,127, 62x15px: 12px, font-weight 600, letter-spacing normal, line-height 16px (1.33)
+- text "Asks: approve the Nudge production window, S..." (p6) at 31,152, 316x17px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "primary Mac · Opus 5.5 · 4m" (p7) at 31,175, 160x15px: 12px, font-weight 400, letter-spacing normal, line-height 16px (1.33)
+- text "WORKING 3" (p8) at 16,220, 80x15px: 12px, font-weight 700, letter-spacing 0.08em (0.96px), line-height 16px (1.33)
+- text "Grok Bot" (p9) at 31,260, 68x18px: 16px, font-weight 700, letter-spacing normal, line-height 22px (1.38)
+- text "Working" (p10) at 302,261, 49x15px: 12px, font-weight 600, letter-spacing normal, line-height 16px (1.33)
+- text "Running Nudge real-call tests on staging" (p11) at 31,286, 263x17px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "the box · Sol 6.2 · 12m" (p12) at 31,309, 125x15px: 12px, font-weight 400, letter-spacing normal, line-height 16px (1.33)
+- text "Harness builder" (p13) at 31,362, 123x18px: 16px, font-weight 700, letter-spacing normal, line-height 22px (1.38)
+- text "Hub home redesign mockups" (p15) at 31,388, 189x17px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "M82 · Opus 5.5 · 38m" (p16) at 31,411, 123x15px: 12px, font-weight 400, letter-spacing normal, line-height 16px (1.33)
+- text "Tracker keeper" (p17) at 31,464, 116x18px: 16px, font-weight 700, letter-spacing normal, line-height 22px (1.38)
+- text "Replaying spoke queues after the hub restart" (p19) at 31,490, 290x17px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "the box · Terra 6.1 · 1h" (p20) at 31,513, 124x15px: 12px, font-weight 400, letter-spacing normal, line-height 16px (1.33)
+- text "IDLE 1" (p21) at 16,558, 42x15px: 12px, font-weight 700, letter-spacing 0.08em (0.96px), line-height 16px (1.33)
+- text "Research" (p22) at 31,598, 72x18px: 16px, font-weight 700, letter-spacing normal, line-height 22px (1.38)
+- text "Idle" (p23) at 329,599, 22x15px: 12px, font-weight 600, letter-spacing normal, line-height 16px (1.33)
+- text "Last: compared voice model latency" (p24) at 31,624, 232x17px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "primary Mac · Sonnet 5.5 · 2h" (p25) at 31,647, 166x15px: 12px, font-weight 400, letter-spacing normal, line-height 16px (1.33)
+- text "OFFLINE 1" (p26) at 16,692, 69x15px: 12px, font-weight 700, letter-spacing 0.08em (0.96px), line-height 16px (1.33)
+- text "Release bot" (p27) at 31,732, 91x18px: 16px, font-weight 700, letter-spacing normal, line-height 22px (1.38)
+- text "Offline" (p28) at 311,733, 40x15px: 12px, font-weight 600, letter-spacing normal, line-height 16px (1.33)
+- text "Last seen yesterday 18:40" (p29) at 31,758, 169x17px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "M82 · Haiku 5.5 · 1d" (p30) at 31,781, 112x15px: 12px, font-weight 400, letter-spacing normal, line-height 16px (1.33)
+- text "primary Mac · Opus 5.5" (p32) at 16,868, 141x16px: 13px, font-weight 400, letter-spacing normal, line-height 18px (1.38)
+- text "Morning brief is out. One thing needs you bef..." (p34) at 44,924, 240x37px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "22:04" (p35) at 35,978, 33x15px: 12px, font-weight 400, letter-spacing normal, line-height 16px (1.33)
+- text "Grok Bot finished the staging call tests: 6 o..." (p36) at 44,1042, 253x77px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "22:26" (p37) at 35,1136, 33x15px: 12px, font-weight 400, letter-spacing normal, line-height 16px (1.33)
+- text "What changed since the last production deploy?" (p38) at 72,1187, 257x37px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "22:27" (p39) at 338,1241, 32x15px: 12px, font-weight 400, letter-spacing normal, line-height 16px (1.33)
+- text "Two commits: carrier-busy retry and a copy fi..." (p40) at 44,1292, 245x57px: 14px, font-weight 400, letter-spacing normal, line-height 20px (1.43)
+- text "22:28" (p41) at 35,1366, 33x15px: 12px, font-weight 400, letter-spacing normal, line-height 16px (1.33)
+- text "Approve Sat 09:00" (p42) at 38,1539, 130x17px: 14px, font-weight 700, letter-spacing normal, line-height 20px (1.43)
+- text "Not yet" (p43) at 261,1539, 50x17px: 14px, font-weight 700, letter-spacing normal, line-height 20px (1.43)
+- text "Chief of Staff" (p44) at 37,1599, 84x16px: 13px, font-weight 600, letter-spacing normal, line-height 18px (1.38)
 - text "Message Chief of Staff..." (p45) at 28,1630, 282x42px
 - button "Close" (p46) at 330,20, 44x44px
 - button "Chief of StaffNeeds you Asks: approve the Nud..." (p47) at 16,110, 358x94px
@@ -156,14 +162,15 @@ Phone, read from the approved phone artboard by script and judged by the shared 
 - button "Release botOffline Last seen yesterday 18:40 ..." (p52) at 16,716, 358x94px
 - button "Approve Sat 09:00" (p42) at 16,1526, 174x44px
 - button "Not yet" (p43) at 198,1526, 176x44px
-- listbox "Chief of Staff" (p55) at 27,1593, 336x28px
-- option "Chief of Staff" (p56) at 27,1593, 104x28px
+- listbox "Chief of Staff" (p44) at 27,1593, 336x28px
+- option "Chief of Staff" (p44) at 27,1593, 104x28px
 - textbox "Message Chief of Staff..." (p45) at 28,1630, 282x42px
 - button "Send" (p58) at 319,1629, 44x44px
+Each text listed with a size is set at the phone size exactly as written here, not as on the desktop: the shared tester reads the same values from the built part there. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. The tester fails a text size more than 2px off, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse.
 These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
 - Agent list column: p3, p8, p9, p10, p11, p12, p13, p15, p16, p17, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29, p30
 - Chief of Staff chat header: p32
 - Chief of Staff message thread: p34, p35, p36, p37, p38, p39, p40, p41
 - Needs-you decision actions: p42, p43
-- Message composer: p45, p58
+- Message composer: p44, p45, p58
 At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
