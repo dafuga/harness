@@ -3,7 +3,7 @@
 <!-- @harness-uid u_dk4m7qzr2a -->
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
-	import { tick } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import HarnessIcon from '$reports/components/explorer-ui/HarnessIcon.svelte';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import type {
@@ -31,12 +31,14 @@
 		now,
 		send,
 		receipt,
+		avatar,
 		followScheme = false
 	}: {
 		source: HubDockSource;
 		now: number;
 		send: SendHomeChat;
 		receipt: (id: string) => Promise<HomeChatReceipt>;
+		avatar?: Snippet<[string]>;
 		/** Follows the visitor's color scheme; pages that are always dark keep the dock dark. */
 		followScheme?: boolean;
 	} = $props();
@@ -126,7 +128,7 @@
 			{#if model.asking.length}
 				<hx-span class="hd-stack" aria-hidden="true">
 					{#each model.asking.slice(0, 3) as { agent } (agent.id)}
-						<hx-span class="hd-avatar" data-state="needs-you">{initials(agent.name)}</hx-span>
+						{#if avatar}{@render avatar(initials(agent.name))}{:else}<hx-span class="hd-avatar" data-state="needs-you">{initials(agent.name)}</hx-span>{/if}
 					{/each}
 				</hx-span>
 			{/if}

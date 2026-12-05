@@ -37,6 +37,11 @@
 				"description": "Home view snapshot passed to the embedded HubHomeBoard when scope is not 'personal'."
 			},
 			{
+				"name": "HubPersonalBoardView.workBoard",
+				"type": "Component<BoardProps>",
+				"required": false
+			},
+			{
 				"name": "HubPersonalBoardView.scope",
 				"type": "HubScope",
 				"required": true,
@@ -139,6 +144,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
 			"via": "import",
 			"origin": "derived"
 		},

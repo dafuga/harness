@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-add-button",
+	"uid": "u_kjdworaygm",
+	"kind": "component",
+	"title": "AddButton",
+	"responsibility": "Displays the desktop New task button with a caller-supplied label.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-button"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/AddButton.svelte"],
+		"symbols": ["AddButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "AddButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Text displayed on the button and used as its accessible name."
+			},
+			{
+				"name": "AddButton.opensDialog",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "AddButton.showOnPhone",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "AddButton.onclick",
+				"type": "(event: MouseEvent & { currentTarget: HTMLButtonElement }) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "AddButton",
+				"type": "markup",
+				"description": "A native button hidden at widths of 600 pixels or less."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The approved New task button label."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/AddButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/AddButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

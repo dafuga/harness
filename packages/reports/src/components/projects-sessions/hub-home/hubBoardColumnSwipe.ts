@@ -11,13 +11,14 @@ const ids = boardColumns.map((column) => column.id);
 /** On a phone, where one column shows at a time, a sideways swipe moves to the next one. */
 export function boardColumnSwipe(
 	current: () => BoardColumnId,
-	select: (column: BoardColumnId) => void
+	select: (column: BoardColumnId) => void,
+	visible?: () => readonly BoardColumnId[] | undefined
 ): Attachment<HTMLElement> {
 	const phone = new MediaQuery('max-width: 700px');
 	return fromAction(swipeColumns, () => ({
 		enabled: phone.current,
 		onswipe: (gesture) => {
-			const next = swipeColumn(ids, current(), gesture);
+			const next = swipeColumn(visible?.() ?? ids, current(), gesture);
 			if (next) select(next);
 		}
 	}));

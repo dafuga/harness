@@ -49,6 +49,12 @@
 				"description": "Home view snapshot providing agents, computers, quota, and clock data."
 			},
 			{
+				"name": "HubPersonalWorkspace.workBoard",
+				"type": "Component<BoardProps>",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
 				"name": "HubPersonalWorkspace.personal",
 				"type": "PersonalWorkspaceSnapshot | null",
 				"required": false,

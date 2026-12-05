@@ -85,7 +85,7 @@ export async function boardHome(
 	await linkedComputersFixture(page, answer, chats);
 	await page.goto('/');
 	await openTasks(page);
-	await expect(page.locator('#hb-column-needs .hb-count')).toHaveText(String(1 + questions));
+	await expect(page.getByRole('group', { name: 'Filter by project' })).toContainText('garden-app');
 	return chats;
 }
 
@@ -96,10 +96,9 @@ export async function noSidewaysScroll(page: Page, width: number) {
 }
 
 export const columns = [
-	['Needs you', 1],
 	['To do', 7],
 	['In progress', 2],
-	['Waiting', 1],
+	['Blocked', 2],
 	['Done', 1]
 ] as const;
 

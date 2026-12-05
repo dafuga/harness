@@ -10,13 +10,14 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"hub.component.shared-primitives-initials-avatar",
 			"reports.component.projects-sessions-hub-home-hub-dock",
 			"reports.component.shared-primitives-atoms-html-div"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/HubAgentDock.svelte"],
-		"symbols": ["HubAgentDock"]
+		"symbols": ["HubAgentDock", "HubAgentDock.avatar"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -31,9 +32,34 @@
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubAgentDock.avatar",
+				"inputs": [
+					{
+						"name": "HubAgentDock.avatar.initials",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubAgentDock.avatar",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-initials-avatar",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-source",
 			"via": "import",

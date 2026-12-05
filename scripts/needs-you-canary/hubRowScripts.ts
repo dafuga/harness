@@ -27,7 +27,7 @@ export function rowLabelsScript(marker: string): string {
 			card.querySelector('button[id^="hh-ask-"]')?.click();
 			return [];
 		}
-		const search = document.querySelector('.hb-search');
+		const search = document.querySelector('.hb-board input[type="search"]');
 		const nonce = ${JSON.stringify(nonce)};
 		if (nonce && search && search.value !== nonce) {
 			search.value = nonce;

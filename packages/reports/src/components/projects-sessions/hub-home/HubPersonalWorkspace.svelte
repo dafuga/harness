@@ -27,6 +27,7 @@
 	import type { PersonalWorkspaceProps } from './hubPersonalWorkspace.types';
 	let {
 		view,
+		workBoard,
 		personal = null,
 		actions,
 		open,
@@ -57,7 +58,9 @@
 	);
 	const chatAgent = $derived(agents.find((agent) => agent.id === state.chatAgentId) ?? null);
 	const chatDrafts = $derived(
-		(personal?.drafts ?? []).filter((draft) => draft.agentId === state.chatAgentId).map(toOutgoingDraft)
+		(personal?.drafts ?? [])
+			.filter((draft) => draft.agentId === state.chatAgentId)
+			.map(toOutgoingDraft)
 	);
 	const chatMessages = $derived(
 		(personal?.messages ?? []).filter((msg) => msg.agentId === state.chatAgentId)
@@ -65,7 +68,9 @@
 	const selectedDetail = $derived(
 		state.detailAgentId ? buildAgentDetail(state.detailAgentId, view, personal) : null
 	);
-	const homeReplyPair = $derived(replyPairs.find((pair) => pair.task.id === state.homeReplyId) ?? null);
+	const homeReplyPair = $derived(
+		replyPairs.find((pair) => pair.task.id === state.homeReplyId) ?? null
+	);
 
 	export function showWorkTasks(): void {
 		if (scope === 'personal') state.scope = 'both';
@@ -126,6 +131,7 @@
 	{#if activePage === 'tasks'}
 		<HubPersonalBoardView
 			{view}
+			{workBoard}
 			{scope}
 			{replyPairs}
 			{open}

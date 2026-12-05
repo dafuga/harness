@@ -34,8 +34,7 @@ async function closeDialog(page: Page) {
 
 test('an empty Home explains itself and offers one next step', async ({ page }) => {
 	await home(page, 'empty');
-	await expect(column(page, 'Needs you')).toContainText('Nothing needs you');
-	for (const name of ['To do', 'In progress', 'Waiting', 'Done'] as const)
+	for (const name of ['To do', 'In progress', 'Blocked', 'Done'] as const)
 		await expect(column(page, name)).toContainText('Nothing here');
 	await expect(page.getByRole('link', { name: 'Connect a computer' })).toHaveAttribute(
 		'href',

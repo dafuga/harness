@@ -122,3 +122,13 @@
 		scrollbar-gutter: stable;
 	}
 }
+
+@media (width > 700px) {
+	.hh-home [data-tasks-board] .hb-columns {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+.hh-home [data-tasks-board] .hb-show-more {
+	flex: none;
+	align-self: stretch;
+}

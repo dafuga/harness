@@ -58,6 +58,12 @@
 				"description": "Async callback that fetches the delivery receipt for a sent chat message by ID."
 			},
 			{
+				"name": "HubDock.avatar",
+				"type": "Snippet<[string]>",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
 				"name": "HubDock.followScheme",
 				"type": "boolean",
 				"required": false,

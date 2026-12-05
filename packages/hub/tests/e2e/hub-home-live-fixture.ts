@@ -78,7 +78,7 @@ export function seedLiveDisposition(tracker: RecordedTracker) {
 /** The card of one task, found by its title in one column. */
 export const taskCard = (
 	page: Page,
-	name: 'To do' | 'In progress' | 'Waiting' | 'Done',
+	name: 'To do' | 'In progress' | 'Blocked' | 'Done',
 	title: string
 ) =>
 	column(page, name)
@@ -90,7 +90,7 @@ export const columnCount = (page: Page, name: 'In progress' | 'Done') =>
 
 async function openCard(
 	page: Page,
-	name: 'To do' | 'In progress' | 'Waiting',
+	name: 'To do' | 'In progress' | 'Blocked',
 	title: string,
 	check: { card?: RegExp; panel: RegExp }
 ) {
@@ -114,7 +114,7 @@ export async function expectLiveDisposition(page: Page, blockedTitle: string) {
 		card: /Queued #2,000/,
 		panel: /Waiting for a slot/
 	});
-	await openCard(page, 'Waiting', blockedTitle, {
+	await openCard(page, 'Blocked', blockedTitle, {
 		card: /Waiting on Daniel/,
 		panel: /Waiting on Daniel/
 	});

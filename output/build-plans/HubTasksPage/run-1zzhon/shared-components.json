@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "page": "HubTasksPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubTasksPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Overview counts",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Computers panel",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Quota panel",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Project filter chips",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Task search",
+      "mark": "page-specific"
+    },
+    {
+      "part": "New task button",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Task board columns",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Show more controls",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Live status line",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Agents dock",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Count tile",
+      "component": "CountTile",
+      "target": "packages/hub/src/components/shared-primitives/CountTile.svelte",
+      "owner": "HubTasksPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Computers card",
+      "component": "ComputersCard",
+      "target": "packages/hub/src/components/shared-primitives/ComputersCard.svelte",
+      "owner": "HubTasksPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Quota card",
+      "component": "QuotaCard",
+      "target": "packages/hub/src/components/shared-primitives/QuotaCard.svelte",
+      "owner": "HubTasksPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Section heading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "Label value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Tag chip",
+      "component": "TagChip",
+      "target": "packages/hub/src/components/shared-primitives/TagChip.svelte",
+      "owner": "GameMechanicsPage",
+      "mark": "reuse-planned"
+    },
+    {
+      "part": "Usage meter",
+      "component": "UsageMeter",
+      "target": "packages/hub/src/components/shared-primitives/UsageMeter.svelte",
+      "owner": "HubTasksPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Filter pill",
+      "component": "FilterPill",
+      "target": "packages/hub/src/components/shared-primitives/FilterPill.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Search input",
+      "component": "SearchInput",
+      "target": "packages/hub/src/components/shared-primitives/SearchInput.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Add button",
+      "component": "AddButton",
+      "target": "packages/hub/src/components/shared-primitives/AddButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Show more button",
+      "component": "ShowMoreButton",
+      "target": "packages/hub/src/components/shared-primitives/ShowMoreButton.svelte",
+      "owner": "HubTasksPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Task list",
+      "component": "TaskList",
+      "target": "packages/hub/src/components/shared-primitives/TaskList.svelte",
+      "owner": "HubTasksPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Task item",
+      "component": "TaskItem",
+      "target": "packages/hub/src/components/shared-primitives/TaskItem.svelte",
+      "owner": "HubTasksPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Agent launcher button",
+      "component": "AgentLauncherButton",
+      "target": "packages/hub/src/components/shared-primitives/AgentLauncherButton.svelte",
+      "owner": "HubTasksPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Initials avatar",
+      "component": "InitialsAvatar",
+      "target": "packages/hub/src/components/shared-primitives/InitialsAvatar.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    }
+  ]
+}

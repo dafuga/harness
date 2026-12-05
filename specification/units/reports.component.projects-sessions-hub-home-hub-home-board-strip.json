@@ -50,6 +50,12 @@
 				"description": "Callback invoked to open a Home section dialog such as quota details."
 			},
 			{
+				"name": "HubHomeBoardStrip.tag",
+				"type": "TasksBoardControls['tag']",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
 				"name": "HubHomeBoardStrip.showColumn",
 				"type": "(column: 'progress' | 'needs') => void",
 				"required": true,

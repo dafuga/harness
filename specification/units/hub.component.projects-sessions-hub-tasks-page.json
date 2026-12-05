@@ -1,0 +1,69 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.projects-sessions-hub-tasks-page",
+	"uid": "u_f66jrkljhj",
+	"kind": "component",
+	"title": "HubTasksPage",
+	"responsibility": "Owns the HubTasksPage Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.projects-sessions-hub-tasks-toolbar",
+			"hub.component.shared-primitives-tag-chip"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/projects-sessions/HubTasksPage.svelte"],
+		"symbols": ["HubTasksPage"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubTasksPage.props",
+				"type": "BoardProps",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubTasksPage",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.projects-sessions-hub-tasks-toolbar",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-tag-chip",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/HubTasksPage.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/HubTasksPage.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

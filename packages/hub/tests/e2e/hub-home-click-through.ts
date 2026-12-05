@@ -163,8 +163,10 @@ export async function expectAnswerDialogs(
 	await expect(other).toBeFocused();
 }
 
+const boardLane = (name: ColumnName) =>
+	name === 'Needs you' || name === 'Waiting' ? 'Blocked' : name;
 export const column = (page: Page, name: ColumnName) =>
-	page.getByRole('region', { name, exact: true });
+	page.getByRole('region', { name: boardLane(name), exact: true });
 export const needsYou = (page: Page) => column(page, 'Needs you');
 export const needCards = (page: Page) => needsYou(page).locator('.hb-card[data-needs]');
 export const rowOf = (page: Page, project: string) => needCards(page).filter({ hasText: project });
@@ -174,12 +176,11 @@ export const widget = (page: Page) =>
 export const cardPanel = (page: Page) =>
 	page.getByRole('dialog').filter({ has: page.locator('[data-harness-component="board-detail"]') });
 
-/** A phone shows one column at a time, picked from the five-part switch. */
 export async function showColumn(page: Page, name: ColumnName) {
 	await expect(page.locator('.hb-columns')).toBeVisible();
 	const picker = page.getByRole('group', { name: 'Show one column' });
 	if (await picker.isVisible())
-		await picker.getByRole('button', { name: new RegExp(name) }).click();
+		await picker.getByRole('button', { name: new RegExp(boardLane(name)) }).click();
 	await expect(column(page, name)).toBeVisible();
 }
 

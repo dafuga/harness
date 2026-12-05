@@ -25,6 +25,11 @@
 				"type": "(column: BoardColumnId) => void",
 				"required": true,
 				"description": "Shows the neighbouring column; not called when a swipe has no neighbour or is not a sideways swipe."
+			},
+			{
+				"name": "boardColumnSwipe.visible",
+				"type": "() => readonly BoardColumnId[] | undefined",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -51,6 +56,11 @@
 						"type": "(column: BoardColumnId) => void",
 						"required": true,
 						"description": "Shows the neighbouring column; not called when a swipe has no neighbour or is not a sideways swipe."
+					},
+					{
+						"name": "boardColumnSwipe.visible",
+						"type": "() => readonly BoardColumnId[] | undefined",
+						"required": false
 					}
 				],
 				"outputs": [

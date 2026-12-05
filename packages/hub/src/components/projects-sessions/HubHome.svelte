@@ -20,6 +20,7 @@
 	import type * as Home from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
+	import HubTasksPage from './HubTasksPage.svelte';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
@@ -185,6 +186,7 @@
 				/>
 			{:else}<HubPersonalWorkspace
 					bind:this={workspace}
+					workBoard={HubTasksPage}
 					{view}
 					personal={personal.snapshot}
 					actions={personal.actions}

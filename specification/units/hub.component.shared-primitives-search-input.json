@@ -1,0 +1,101 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-search-input",
+	"uid": "u_354bfdfvso",
+	"kind": "component",
+	"title": "SearchInput",
+	"responsibility": "Expose a named search field with the approved Hub search appearance and an editable query.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-input",
+			"reports.component.shared-primitives-atoms-svg-circle",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/SearchInput.svelte"],
+		"symbols": ["SearchInput", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "SearchInput.label",
+				"type": "string",
+				"required": true,
+				"description": "Accessible name and visible placeholder for the query."
+			},
+			{
+				"name": "SearchInput.value",
+				"type": "string",
+				"required": false,
+				"default": "",
+				"description": "Bindable query text. Defaults to an empty query."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SearchInput",
+				"type": "markup",
+				"description": "The search landmark and its native search field with a decorative icon."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The approved Tasks Board example with an empty query."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/SearchInput.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/SearchInput.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

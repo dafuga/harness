@@ -24,8 +24,10 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		const rows = needCards(page);
 		if (size === 'phone')
 			await expect(
-				page.getByRole('group', { name: 'Show one column' }).getByRole('button').first()
-			).toHaveText(/^\s*2\s*Needs you\s*$/);
+				page
+					.getByRole('group', { name: 'Show one column' })
+					.getByRole('button', { name: /Blocked/ })
+			).toHaveText(/^\s*2\s*Blocked\s*$/);
 		else await expect(needsYou(page).locator('.hb-column-head .hb-count')).toHaveText('2');
 		await expect(rowOf(page, 'harbor')).toContainText(/waiting \d+[mhd].*Ship harbor\?/s);
 		await expect(needsYou(page).getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
