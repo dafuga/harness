@@ -2,16 +2,29 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_j6dixzkpxp -->
 <script module lang="ts">
-	export const example = { text: 'Agree the five sections' };
+	import type { PlanStepRowProps } from './PlanStepRow.types';
+
+	export const example: PlanStepRowProps = { text: 'Agree the five sections' };
 </script>
 
 <script lang="ts">
-	let { text }: { text: string } = $props();
+	let { text, done = true }: PlanStepRowProps = $props();
 </script>
 
 <hx-li class="plan-step-row" data-harness-component="plan-step-row"
-	><hx-svg class="plan-step-row-icon" viewBox="0 0 10 10" aria-hidden="true"
-		><hx-svg-circle cx="5" cy="5" r="4.5" fill="currentColor" /></hx-svg
+	><hx-svg
+		class="plan-step-row-icon"
+		class:plan-step-row-icon-open={!done}
+		viewBox="0 0 10 10"
+		aria-hidden="true"
+		>{#if done}<hx-svg-circle cx="5" cy="5" r="4.5" fill="currentColor" />{:else}<hx-svg-circle
+				cx="5"
+				cy="5"
+				r="4.5"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1"
+			/>{/if}</hx-svg
 	><hx-span class="plan-step-row-text">{text}</hx-span></hx-li
 >
 
@@ -37,6 +50,10 @@
 		padding: 0;
 		border: 0;
 		color: var(--hx-color-success);
+	}
+
+	.plan-step-row-icon-open {
+		color: var(--hx-color-text-muted);
 	}
 
 	.plan-step-row-text {
