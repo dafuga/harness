@@ -10,7 +10,7 @@ const result={schemaVersion:1,status:'passed',mode:'focused',checks:[{id:'fixtur
 writeFileSync(process.env.FIXTURE_REPO+'/check.json',JSON.stringify(result));
 console.log(JSON.stringify(result));`;
 
-const fluoraTools = `#!/bin/sh
+const boundTools = `#!/bin/sh
 set -eu
 root="$HOME/.."
 test "$(pwd)" != "$(cd "$root/author" && pwd)"
@@ -18,12 +18,13 @@ bin=\${0##*/}
 case "$bin" in
   svelte-kit) test "$*" = sync ;;
   svelte-check) test "$*" = '--tsconfig ./tsconfig.json' || test "$*" = '--workspace extensions/chrome --tsconfig ./tsconfig.json' ;;
+  npm) test "$*" = 'ci --prefix pdf-conversion-worker --no-audit --no-fund' || test "$*" = 'ci --prefix model3d-worker --no-audit --no-fund' ;;
   vitest)
     sha=$(git rev-parse HEAD)
     base=$(git rev-parse origin/dev)
     case "$*" in
-      "run test/smoke.test.ts --maxWorkers=1")
-        test -f "$root/pass-fluora"
+      "run test/smoke.test.ts --maxWorkers=1" | "run src/utils/r2.cdnTtl.test.ts src/utils/r2.pdfConversionSigning.test.ts test/google-cdn-smoke.test.ts test/config/google-runtime.test.ts --maxWorkers=1")
+        test -f "$root/pass-smoke"
         tree=$(git rev-parse 'HEAD^{tree}')
         printf '{"commit":"%s","base":"%s","tree":"%s"}' "$sha" "$base" "$tree" > "$root/check.json"
         ;;
@@ -34,14 +35,14 @@ case "$bin" in
 esac
 `;
 
+export const isBoundFixture = (repo: string) =>
+	['dafuga/fluora', 'dafuga/buildflexity'].includes(repo);
+
 export function writeLandingCheckFixture(cwd: string, bin: string, repo: string) {
-	if (repo === 'dafuga/fluora') {
-		writeFileSync(
-			join(cwd, 'package.json'),
-			JSON.stringify({ name: 'fluora', scripts: { check: 'exit 99' } })
-		);
-		for (const tool of ['svelte-kit', 'svelte-check', 'vitest'])
-			writeFileSync(join(bin, tool), fluoraTools, { mode: 0o700 });
+	if (isBoundFixture(repo)) {
+		writeFileSync(join(cwd, 'package.json'), JSON.stringify({ scripts: { check: 'exit 99' } }));
+		for (const tool of ['svelte-kit', 'svelte-check', 'vitest', 'npm'])
+			writeFileSync(join(bin, tool), boundTools, { mode: 0o700 });
 		writeFileSync(join(bin, 'tracker'), '#!/bin/sh\nexit 0\n', { mode: 0o700 });
 		return;
 	}

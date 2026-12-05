@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, writeFileSync, readFileSync, realpathSync } from
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { withTempDir } from './temporary';
-import { writeLandingCheckFixture } from './trackerLandingCheckFixtures';
+import { isBoundFixture, writeLandingCheckFixture } from './trackerLandingCheckFixtures';
 import {
 	fixtureConfig,
 	fixtureTrackerJson,
@@ -80,7 +80,7 @@ function prepare(root: string, repo: string) {
 	git(publisher, 'commit', '-qm', 'sibling');
 	git(publisher, 'push', '-u', 'origin', 'dev');
 	const base = git(publisher, 'rev-parse', 'HEAD');
-	if (repo === 'dafuga/fluora') {
+	if (isBoundFixture(repo)) {
 		git(cwd, 'remote', 'set-url', 'origin', 'https://github.com/' + repo);
 		git(cwd, 'config', 'url.' + bare + '.insteadOf', 'https://github.com/' + repo);
 	}
@@ -138,7 +138,7 @@ export async function proveTrackerLandingCli(repo: string) {
 				'PR must target the repository default branch dev'
 			);
 			expect(existsSync(join(root, 'check.json'))).toBe(false);
-			if (repo === 'dafuga/fluora') assertFailedFluoraCheck(root, land);
+			if (isBoundFixture(repo)) assertFailedSmoke(root, repo, land);
 			const output = land();
 			expect(output.stderr).toBe('');
 			expect(output.status).toBe(0);
@@ -150,10 +150,10 @@ export async function proveTrackerLandingCli(repo: string) {
 	});
 }
 
-function assertFailedFluoraCheck(root: string, land: () => { stderr: string }) {
-	expect(land().stderr).toContain('fluora:smoke failed');
+function assertFailedSmoke(root: string, repo: string, land: () => { stderr: string }) {
+	expect(land().stderr).toContain(repo.split('/')[1] + ':smoke failed');
 	expect(existsSync(join(root, 'merged'))).toBe(false);
-	writeFileSync(join(root, 'pass-fluora'), '');
+	writeFileSync(join(root, 'pass-smoke'), '');
 }
 
 function assertLandingResult(root: string, checkout: ReturnType<typeof prepare>, stdout: string) {

@@ -133,7 +133,7 @@ test('startup refuses an unfenced role or competing API, sync or journal owner a
 	});
 }, 25_000);
 
-test.each(['fixture/project', 'dafuga/fluora'])(
+test.each(['fixture/project', 'dafuga/fluora', 'dafuga/buildflexity'])(
 	'a spoke inspects the hub queue and lands a rebased PR for %s with an exact pinned receipt',
 	proveTrackerLandingCli,
 	60000
