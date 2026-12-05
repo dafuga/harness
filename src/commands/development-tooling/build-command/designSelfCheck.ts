@@ -4,10 +4,29 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { uiDesignGuide } from '../../../guides/development-tooling/uiDesign';
-import type { CanvasBoard } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
+import type {
+	ArtboardSize,
+	CanvasBoard
+} from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { listDesigns } from '../../planning-collaboration/design-command/listDesigns';
+import {
+	chipConsistencyProblems,
+	crossSizeContentProblems,
+	noteProblems,
+	phoneListProblems,
+	sidebarProblems
+} from './designCrossSizeCheck';
 import { climb } from './designReferenceDrawing';
 import { shrunkPictures, withArtboardPage } from './designReferenceRender';
+import {
+	findCards,
+	findDesignerNotes,
+	findHeaderMeta,
+	findSidebar,
+	findStatusChips,
+	findTopIconBadges
+} from './designSelfCheckDefects';
+import type { BoardSnapshot } from './designSelfCheckDefects.types';
 import type { CheckRound, DesignProblem, Rendered, SelfCheckAsk } from './designSelfCheck.types';
 
 const themes = ['light', 'dark'] as const;
@@ -35,23 +54,72 @@ function listProblems({ service, canvas }: SelfCheckAsk): DesignProblem[] {
 	);
 }
 
-/** One PNG per artboard and theme, taken with the browser the whole run keeps open. */
+/** One PNG per artboard and theme, plus structural snapshots on light, using one browser. */
+async function inspectArtboard(
+	page: Parameters<Parameters<typeof withArtboardPage>[2]>[0],
+	artboard: string,
+	size: ArtboardSize
+): Promise<BoardSnapshot> {
+	const [notes, sidebar, cards, header, statusChips, topIconBadges] = await Promise.all([
+		findDesignerNotes(page),
+		findSidebar(page),
+		findCards(page),
+		findHeaderMeta(page),
+		findStatusChips(page),
+		findTopIconBadges(page)
+	]);
+	return {
+		artboard,
+		width: size.width,
+		height: size.height,
+		notes,
+		sidebar,
+		cards,
+		...header,
+		statusChips,
+		topIconBadges
+	};
+}
+
 async function renderThemes({ browser }: SelfCheckAsk, boards: CanvasBoard[], out: string) {
 	await mkdir(out, { recursive: true });
 	const made: Rendered[] = [];
+	const snapshots: BoardSnapshot[] = [];
 	for (const board of boards)
 		for (const theme of themes) {
 			const name = board.file.replace(/\.html$/, '');
 			const size = { width: board.width, height: board.height };
 			const path = join(out, name + '.' + theme + '.png');
-			const bytes = await withArtboardPage(browser, { html: board.html, size, theme }, (page) =>
-				page.screenshot()
+			const bytes = await withArtboardPage(
+				browser,
+				{ html: board.html, size, theme },
+				async (p) => {
+					if (theme === 'light') snapshots.push(await inspectArtboard(p, name, size));
+					return p.screenshot();
+				}
 			);
 			await writeFile(path, bytes);
 			const sha256 = createHash('sha256').update(bytes).digest('hex');
 			made.push({ ...size, artboard: name, theme, path, bytes, sha256 });
 		}
-	return made;
+	return { made, snapshots };
+}
+
+function structuralProblems(snapshots: BoardSnapshot[]): DesignProblem[] {
+	const all = [
+		...noteProblems(snapshots),
+		...sidebarProblems(snapshots),
+		...phoneListProblems(snapshots),
+		...chipConsistencyProblems(snapshots),
+		...crossSizeContentProblems(snapshots)
+	];
+	const seen = new Set<string>();
+	return all.filter((p) => {
+		const key = p.artboard + '\0' + p.problem;
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
 }
 
 /** An artboard whose two themes are the same picture supports only one of them. */
@@ -75,7 +143,7 @@ function reviewPrompt(target: string, made: Rendered[]) {
 	return [
 		'Check the rendered artboards of ' + target + ' against the UI design rules below.',
 		'The attached pictures are, in this order: ' + order + '.',
-		'Report only clear violations that can be seen in the pictures, and broken rendering: cut-off or overlapping text, unreadable contrast in either theme, horizontal overflow, empty icon boxes. Rules about code, audits or interaction cannot be judged from a picture. Do not report matters of taste. An empty findings list passes.',
+		'Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure. Report: (1) any designer or explanatory note drawn inside the page frame; (2) any desktop or tablet sidebar shorter than the artboard height; (3) any phone list hiding items without a visible "Show N more" control; (4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar); (5) cross-size content mismatches across Desktop, Tablet and Phone; (6) cut-off or overlapping text, unreadable contrast in either theme, horizontal overflow, empty icon boxes. Grouped category cards belonging to one list screen and compact top-bar icon badges on phone are valid. An empty findings list passes.',
 		uiDesignGuide.summary,
 		'Rules:\n- ' + uiDesignGuide.rules.join('\n- '),
 		'Anti-patterns:\n- ' + uiDesignGuide.antiPatterns.join('\n- ')
@@ -102,12 +170,13 @@ export async function selfCheck(ask: SelfCheckAsk): Promise<CheckRound> {
 	const { service, canvas, session, round } = ask;
 	const listed = listProblems(ask);
 	if (listed.length) return { round, problems: listed, pictures: [] };
-	const made = await renderThemes(
+	const { made, snapshots } = await renderThemes(
 		ask,
 		service.read(canvas).boards,
 		join(session.run, 'render-' + round)
 	);
 	const flat = oneTheme(made);
-	const problems = flat.length ? flat : await visionProblems(ask, made);
+	const structural = flat.length ? flat : structuralProblems(snapshots);
+	const problems = structural.length ? structural : await visionProblems(ask, made);
 	return { round, problems, pictures: made.map((shot) => shot.path) };
 }
