@@ -2,7 +2,7 @@
 	"name": "designs-artboard-fidelity",
 	"goal": "The Hub Designs page matches the approved desktop artboard: no project control or footer note, coloured review chips, an enabled New design button and the artboard sidebar.",
 	"createdAt": "2026-12-05T09:27:46.898Z",
-	"updatedAt": "2026-12-05T09:27:46.898Z",
+	"updatedAt": "2026-12-05T09:31:23.577Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -11,12 +11,16 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T09:31:22.379Z",
+			"evidence": "CoS note on wfgz1w 09:21 UTC: five mismatches against the approved Desktop artboard (project dropdown, grey review labels, disabled New design and footer, sidebar spacing, list gap)."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T09:31:23.577Z",
+			"evidence": "Existing view and browser tests asserted the mismatches themselves (disabled button, project picker, Review unavailable); they now pin the artboard behaviour."
 		},
 		{
 			"id": "red",
