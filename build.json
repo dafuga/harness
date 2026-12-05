@@ -3687,7 +3687,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.34498381,
   "inventoryMinutes": 0.026663156249999997,
   "taskBuild": {
@@ -4524,6 +4524,9 @@
           "props": "{ label }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/part-tester/HubConfirmAnswerDialog/run-SVGmqz/sheet.png"
     }
   }
 }
