@@ -23,6 +23,7 @@ export interface TrackerHostEffects {
 	watchdog?:
 		| (({ driver: string } | { tmux: string }) & {
 				chiefOfStaff?: true;
+				cosReceiptDirectory?: string;
 				idleWorkMinutes?: number;
 				transcriptRoots?: string[];
 		  })
