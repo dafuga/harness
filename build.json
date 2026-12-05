@@ -4145,7 +4145,12 @@
             }
           ]
         },
-        "checkpoint": "94d6dacf4ad4128a01aec61aa1757c8e9694e5d1"
+        "checkpoint": "94d6dacf4ad4128a01aec61aa1757c8e9694e5d1",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/g39g3g2xsg/layout-1",
+          "doctor": "sbk6zejn71",
+          "rows": 4
+        }
       },
       {
         "name": "SectionHeading",
