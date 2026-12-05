@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "page": "HubWorkDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubWorkDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sort controls",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Show done toggle",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Task list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "Close icon button",
+      "component": "CloseIconButton",
+      "target": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+      "owner": "sbk6ze",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "311df0af1cfd4fcbee3a89a0bad422ddf21f92f3"
+    },
+    {
+      "part": "Sort option button",
+      "component": "SortOptionButton",
+      "target": "packages/hub/src/components/shared-primitives/SortOptionButton.svelte",
+      "owner": "HubWorkDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Done filter toggle",
+      "component": "DoneFilterToggle",
+      "target": "packages/hub/src/components/shared-primitives/DoneFilterToggle.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Work item list",
+      "component": "WorkItemList",
+      "target": "packages/hub/src/components/shared-primitives/WorkItemList.svelte",
+      "owner": "HubWorkDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Work item row",
+      "component": "WorkItemRow",
+      "target": "packages/hub/src/components/shared-primitives/WorkItemRow.svelte",
+      "owner": "HubWorkDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Due time badge",
+      "component": "DueTimeBadge",
+      "target": "packages/hub/src/components/shared-primitives/DueTimeBadge.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    }
+  ]
+}

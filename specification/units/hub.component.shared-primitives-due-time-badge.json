@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-due-time-badge",
+	"uid": "u_mkps2fnvb7",
+	"kind": "component",
+	"title": "DueTimeBadge",
+	"responsibility": "Displays caller-formatted due time in a Work dialog badge.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-span"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/DueTimeBadge.svelte"],
+		"symbols": ["DueTimeBadge", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "DueTimeBadge.text",
+				"type": "string",
+				"required": true,
+				"description": "Formatted due time, such as in 25m."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DueTimeBadge",
+				"type": "markup",
+				"description": "An inline badge containing the supplied due time."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The 25-minute due time used in the approved Work dialog."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/DueTimeBadge.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/DueTimeBadge.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
