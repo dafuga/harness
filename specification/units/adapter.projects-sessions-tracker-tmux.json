@@ -15,6 +15,8 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/readClaudeCosReceipt.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/submitClaudeTrackerDraft.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/submitClaudeTrackerDraft.types.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerCodexPaneComposer.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerGeminiPaneComposer.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.ts",
@@ -25,7 +27,9 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedVerification.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerPaneMessage.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerResumeTranscripts.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxCapture.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxClose.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxPane.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorkerClient.ts",
@@ -39,15 +43,26 @@
 			"TrackerTmuxAdapter.captured",
 			"TrackerTmuxAdapter.windows",
 			"TrackerTmuxAdapter.nudge",
+			"TrackerTmuxAdapter.submitNudge",
 			"TrackerTmuxAdapter.closeIdle",
 			"TrackerTmuxAdapterConfig",
 			"TrackerTmuxPane",
+			"TrackerAddressedCli",
+			"TrackerTmuxNudgeResult",
 			"TrackerTmuxNudge",
 			"TrackerTmuxClose",
 			"readClaudeCosReceipts",
 			"CosReceipt",
 			"submitClaudeTrackerDraft",
+			"claudeComposerBox",
+			"claudeDraft",
 			"ClaudeComposer",
+			"paneControls",
+			"codexWorking",
+			"codexComposer",
+			"geminiComposerBox",
+			"geminiDraft",
+			"geminiComposerIdle",
 			"trackerManagedCodexUsage",
 			"CodexCounters",
 			"trackerManagedHostLauncher",
@@ -83,8 +98,12 @@
 			"managedBrief",
 			"confirmManagedStartupAbsent",
 			"probeManagedTmuxSession",
+			"trackerMessageVisible",
+			"trackerPaneDraft",
 			"hasClaudeConversation",
 			"findCodexConversation",
+			"listTrackerTmuxPanes",
+			"captureTrackerTmuxPane",
 			"closePaneNames",
 			"closePaneCandidate",
 			"killUnchangedPane",
@@ -102,7 +121,9 @@
 			"isTrackerWorkerClient",
 			"trackerWorkerClient",
 			"trackerGuestAuthFile",
+			"codexAccepted",
 			"sendTrackerTmuxNudge",
+			"guardTrackerPaneKeys",
 			"trackerTmuxCwd"
 		]
 	},
@@ -161,6 +182,16 @@
 				"description": "Lifetime for the identity checks and guarded write."
 			},
 			{
+				"name": "TrackerTmuxAdapter.submitNudge.input",
+				"type": "TrackerTmuxNudge",
+				"required": true
+			},
+			{
+				"name": "TrackerTmuxAdapter.submitNudge.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
 				"name": "TrackerTmuxAdapter.closeIdle.input",
 				"type": "TrackerTmuxClose",
 				"required": true
@@ -196,12 +227,74 @@
 			},
 			{
 				"name": "submitClaudeTrackerDraft.effects",
-				"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; gemini?: boolean; }",
+				"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; confirmed?: (pane: TrackerTmuxPane['pane']) => boolean; gemini?: boolean; }",
 				"required": true
 			},
 			{
 				"name": "submitClaudeTrackerDraft.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "claudeComposerBox.lines",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "claudeComposerBox.y",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "claudeComposerBox.prompt",
+				"type": "string",
+				"required": false,
+				"default": "❯"
+			},
+			{
+				"name": "claudeDraft.pane",
+				"type": "TrackerTmuxPane['pane']",
+				"required": true
+			},
+			{
+				"name": "claudeDraft.message",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "claudeDraft.options",
+				"type": "{ gemini?: boolean; allowCollapsed?: boolean }",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "codexComposer.lines",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "codexComposer.cursor",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "geminiComposerBox.lines",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "geminiComposerBox.cursor",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "geminiDraft.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "geminiComposerIdle.pane",
+				"type": "WatchdogPane",
 				"required": true
 			},
 			{
@@ -517,6 +610,36 @@
 				"required": true
 			},
 			{
+				"name": "trackerMessageVisible.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "trackerMessageVisible.cli",
+				"type": "TrackerAddressedCli",
+				"required": true
+			},
+			{
+				"name": "trackerMessageVisible.message",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDraft.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDraft.cli",
+				"type": "TrackerAddressedCli",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDraft.message",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "hasClaudeConversation.home",
 				"type": "string",
 				"required": true
@@ -534,6 +657,36 @@
 			{
 				"name": "findCodexConversation.attempt",
 				"type": "{ prior: string; worktree: string; since: number }",
+				"required": true
+			},
+			{
+				"name": "listTrackerTmuxPanes.sockets",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "listTrackerTmuxPanes.names",
+				"type": "RegExp",
+				"required": true
+			},
+			{
+				"name": "listTrackerTmuxPanes.command",
+				"type": "(socket: string, args: string[]) => ReturnType<PaneCommand>",
+				"required": true
+			},
+			{
+				"name": "captureTrackerTmuxPane.layout",
+				"type": "TrackerTmuxPane",
+				"required": true
+			},
+			{
+				"name": "captureTrackerTmuxPane.command",
+				"type": "PaneCommand",
+				"required": true
+			},
+			{
+				"name": "captureTrackerTmuxPane.withCwd",
+				"type": "boolean",
 				"required": true
 			},
 			{
@@ -659,12 +812,6 @@
 				"description": "Control-character-free message already checked by the caller."
 			},
 			{
-				"name": "trackerTmuxKeys.enter",
-				"type": "boolean",
-				"required": false,
-				"default": true
-			},
-			{
 				"name": "isTrackerWorkerClient.database",
 				"type": "string",
 				"required": true
@@ -705,21 +852,29 @@
 				"required": true
 			},
 			{
+				"name": "codexAccepted.pane",
+				"type": "TrackerTmuxPane['pane']",
+				"required": true
+			},
+			{
+				"name": "codexAccepted.draft",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "codexAccepted.canConfirm",
+				"type": "boolean",
+				"required": true
+			},
+			{
 				"name": "sendTrackerTmuxNudge.input",
 				"type": "TrackerTmuxNudge",
 				"required": true
 			},
 			{
-				"name": "sendTrackerTmuxNudge.id",
-				"type": "string",
-				"required": true,
-				"description": "The identifier of the targeted tmux pane."
-			},
-			{
-				"name": "sendTrackerTmuxNudge.raw",
-				"type": "string",
-				"required": true,
-				"description": "The captured tmux layout fingerprint compared before sending keys."
+				"name": "sendTrackerTmuxNudge.before",
+				"type": "TrackerTmuxPane",
+				"required": true
 			},
 			{
 				"name": "sendTrackerTmuxNudge.effects",
@@ -729,6 +884,26 @@
 			{
 				"name": "sendTrackerTmuxNudge.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "guardTrackerPaneKeys.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "guardTrackerPaneKeys.layout",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "guardTrackerPaneKeys.keys",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "guardTrackerPaneKeys.command",
+				"type": "(args: string[]) => Promise<{ code: number; stdout: string }>",
 				"required": true
 			},
 			{
@@ -907,6 +1082,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "TrackerTmuxAdapter.submitNudge",
+				"inputs": [
+					{
+						"name": "TrackerTmuxAdapter.submitNudge.input",
+						"type": "TrackerTmuxNudge",
+						"required": true
+					},
+					{
+						"name": "TrackerTmuxAdapter.submitNudge.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerTmuxAdapter.submitNudge",
+						"type": "Promise<TrackerTmuxNudgeResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerTmuxAdapter.closeIdle",
 				"inputs": [
 					{
@@ -978,7 +1176,7 @@
 					},
 					{
 						"name": "submitClaudeTrackerDraft.effects",
-						"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; gemini?: boolean; }",
+						"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; confirmed?: (pane: TrackerTmuxPane['pane']) => boolean; gemini?: boolean; }",
 						"required": true
 					},
 					{
@@ -991,6 +1189,146 @@
 					{
 						"name": "submitClaudeTrackerDraft",
 						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "claudeComposerBox",
+				"inputs": [
+					{
+						"name": "claudeComposerBox.lines",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "claudeComposerBox.y",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "claudeComposerBox.prompt",
+						"type": "string",
+						"required": false,
+						"default": "❯"
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeComposerBox",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "claudeDraft",
+				"inputs": [
+					{
+						"name": "claudeDraft.pane",
+						"type": "TrackerTmuxPane['pane']",
+						"required": true
+					},
+					{
+						"name": "claudeDraft.message",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "claudeDraft.options",
+						"type": "{ gemini?: boolean; allowCollapsed?: boolean }",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeDraft",
+						"type": "ClaudeComposer"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "codexComposer",
+				"inputs": [
+					{
+						"name": "codexComposer.lines",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "codexComposer.cursor",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexComposer",
+						"type": "{ row: number; draft: string } | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "geminiComposerBox",
+				"inputs": [
+					{
+						"name": "geminiComposerBox.lines",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "geminiComposerBox.cursor",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiComposerBox",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "geminiDraft",
+				"inputs": [
+					{
+						"name": "geminiDraft.pane",
+						"type": "WatchdogPane",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiDraft",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "geminiComposerIdle",
+				"inputs": [
+					{
+						"name": "geminiComposerIdle.pane",
+						"type": "WatchdogPane",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiComposerIdle",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -1624,6 +1962,62 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerMessageVisible",
+				"inputs": [
+					{
+						"name": "trackerMessageVisible.pane",
+						"type": "WatchdogPane",
+						"required": true
+					},
+					{
+						"name": "trackerMessageVisible.cli",
+						"type": "TrackerAddressedCli",
+						"required": true
+					},
+					{
+						"name": "trackerMessageVisible.message",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMessageVisible",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerPaneDraft",
+				"inputs": [
+					{
+						"name": "trackerPaneDraft.pane",
+						"type": "WatchdogPane",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDraft.cli",
+						"type": "TrackerAddressedCli",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDraft.message",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerPaneDraft",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "hasClaudeConversation",
 				"inputs": [
 					{
@@ -1664,6 +2058,67 @@
 					{
 						"name": "findCodexConversation",
 						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "listTrackerTmuxPanes",
+				"inputs": [
+					{
+						"name": "listTrackerTmuxPanes.sockets",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "listTrackerTmuxPanes.names",
+						"type": "RegExp",
+						"required": true
+					},
+					{
+						"name": "listTrackerTmuxPanes.command",
+						"type": "(socket: string, args: string[]) => ReturnType<PaneCommand>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "listTrackerTmuxPanes",
+						"type": "Promise<TrackerTmuxPane[]>"
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerHostProcessError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "captureTrackerTmuxPane",
+				"inputs": [
+					{
+						"name": "captureTrackerTmuxPane.layout",
+						"type": "TrackerTmuxPane",
+						"required": true
+					},
+					{
+						"name": "captureTrackerTmuxPane.command",
+						"type": "PaneCommand",
+						"required": true
+					},
+					{
+						"name": "captureTrackerTmuxPane.withCwd",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "captureTrackerTmuxPane",
+						"type": "Promise<TrackerTmuxPane>"
 					}
 				],
 				"errors": [],
@@ -1912,12 +2367,6 @@
 						"type": "string",
 						"required": false,
 						"description": "Control-character-free message already checked by the caller."
-					},
-					{
-						"name": "trackerTmuxKeys.enter",
-						"type": "boolean",
-						"required": false,
-						"default": true
 					}
 				],
 				"outputs": [
@@ -2015,6 +2464,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "codexAccepted",
+				"inputs": [
+					{
+						"name": "codexAccepted.pane",
+						"type": "TrackerTmuxPane['pane']",
+						"required": true
+					},
+					{
+						"name": "codexAccepted.draft",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "codexAccepted.canConfirm",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexAccepted",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "sendTrackerTmuxNudge",
 				"inputs": [
 					{
@@ -2023,16 +2500,9 @@
 						"required": true
 					},
 					{
-						"name": "sendTrackerTmuxNudge.id",
-						"type": "string",
-						"required": true,
-						"description": "The identifier of the targeted tmux pane."
-					},
-					{
-						"name": "sendTrackerTmuxNudge.raw",
-						"type": "string",
-						"required": true,
-						"description": "The captured tmux layout fingerprint compared before sending keys."
+						"name": "sendTrackerTmuxNudge.before",
+						"type": "TrackerTmuxPane",
+						"required": true
 					},
 					{
 						"name": "sendTrackerTmuxNudge.effects",
@@ -2048,7 +2518,40 @@
 				"outputs": [
 					{
 						"name": "sendTrackerTmuxNudge",
-						"type": "unknown"
+						"type": "Promise<TrackerTmuxNudgeResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "guardTrackerPaneKeys",
+				"inputs": [
+					{
+						"name": "guardTrackerPaneKeys.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "guardTrackerPaneKeys.layout",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "guardTrackerPaneKeys.keys",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "guardTrackerPaneKeys.command",
+						"type": "(args: string[]) => Promise<{ code: number; stdout: string }>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "guardTrackerPaneKeys",
+						"type": "Promise<boolean>"
 					}
 				],
 				"errors": [],

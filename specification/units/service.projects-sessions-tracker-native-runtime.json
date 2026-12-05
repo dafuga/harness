@@ -120,6 +120,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLegacyExitReceipt.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerPaneDeliveryAttempt.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.types.ts",
@@ -412,6 +413,9 @@
 			"legacyTrackerStartupProbe",
 			"trackerLegacySession",
 			"adoptTrackerHandLaunches",
+			"isAddressedTrackerCli",
+			"recordedPaneKey",
+			"trackerPaneDeliveryAttempt",
 			"trackerProviders",
 			"trackerQuotaPools",
 			"trackerRunQuotaPool",
@@ -1085,7 +1089,7 @@
 			},
 			{
 				"name": "trackerAlertAcknowledged.now",
-				"type": "unknown",
+				"type": "number",
 				"required": false
 			},
 			{
@@ -2405,6 +2409,41 @@
 			{
 				"name": "adoptTrackerHandLaunches.panes",
 				"type": "readonly WatchdogPane[]",
+				"required": true
+			},
+			{
+				"name": "isAddressedTrackerCli.cli",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "recordedPaneKey.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "recordedPaneKey.runId",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.deliver",
+				"type": "Deliver",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.input",
+				"type": "Parameters<Deliver>[0] & { identity: string; at: number; exhausted?: boolean }",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.signal",
+				"type": "AbortSignal",
 				"required": true
 			},
 			{
@@ -4807,7 +4846,7 @@
 					},
 					{
 						"name": "trackerAlertAcknowledged.now",
-						"type": "unknown",
+						"type": "number",
 						"required": false
 					}
 				],
@@ -7491,6 +7530,80 @@
 					{
 						"name": "adoptTrackerHandLaunches",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isAddressedTrackerCli",
+				"inputs": [
+					{
+						"name": "isAddressedTrackerCli.cli",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isAddressedTrackerCli",
+						"type": "cli is TrackerAddressedCli"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "recordedPaneKey",
+				"inputs": [
+					{
+						"name": "recordedPaneKey.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "recordedPaneKey.runId",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordedPaneKey",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt",
+				"inputs": [
+					{
+						"name": "trackerPaneDeliveryAttempt.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDeliveryAttempt.deliver",
+						"type": "Deliver",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDeliveryAttempt.input",
+						"type": "Parameters<Deliver>[0] & { identity: string; at: number; exhausted?: boolean }",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDeliveryAttempt.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerPaneDeliveryAttempt",
+						"type": "Promise<'delivered' | 'pending' | 'failed'>"
 					}
 				],
 				"errors": [],

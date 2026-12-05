@@ -544,31 +544,6 @@
 			"origin": "derived"
 		}
 	],
-	"helperContracts": [
-		{
-			"name": "trackerOpenDecision",
-			"source": "src/utils/projects-sessions/trackerOpenDecision.ts",
-			"inputs": [
-				{
-					"name": "trackerOpenDecision.item",
-					"type": "TrackerItemSnapshot",
-					"required": true
-				}
-			],
-			"output": "unknown",
-			"pure": true,
-			"consumers": [
-				{
-					"unit": "function.projects-sessions-plan-tracker-item-mutation",
-					"symbol": "guardOpenDecision"
-				},
-				{
-					"unit": "function.projects-sessions-plan-tracker-item-mutation",
-					"symbol": "resolvedBlock"
-				}
-			]
-		}
-	],
 	"runtime": {
 		"kind": "module",
 		"entry": "src/utils/projects-sessions/planTrackerItemMutation.ts",
