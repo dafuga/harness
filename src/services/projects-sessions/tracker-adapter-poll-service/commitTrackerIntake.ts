@@ -179,8 +179,8 @@ function newItemFields(
 		created_by: context.store.node,
 		agent: source.agent,
 		project: source.project,
-		owner: record.owner ?? source.owner,
-		model: record.model ?? source.model,
+		owner: source.owner,
+		model: source.model,
 		computer: dueOwner ?? source.computer,
 		...(source.every && { every: source.every, every_tz: source.every_tz }),
 		title: record.title,
@@ -188,8 +188,9 @@ function newItemFields(
 		...(instructions && { adapter_instructions: instructions }),
 		...(record.autoLaunch
 			? { due: time }
-			: { schedule_off: 1, schedule_hold_reason: record.holdReason ?? manualIntakeReason }),
-		...(dueOwner && { adapter_due_owner: dueOwner })
+			: { schedule_off: 1, schedule_hold_reason: manualIntakeReason }),
+		...(dueOwner && { adapter_due_owner: dueOwner }),
+		...record.overrides
 	};
 }
 

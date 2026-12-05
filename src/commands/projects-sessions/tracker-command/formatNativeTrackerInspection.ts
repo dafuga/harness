@@ -1,5 +1,4 @@
 // @harness-uid u_r7qgepnoax
-import type { TrackerAdapterPollResult } from '../../../services/projects-sessions/TrackerAdapterPollService.types';
 import type { TrackerPlacement } from '../../../utils/projects-sessions/trackerMachine.types';
 import {
 	formatNativeTrackerMachines,
@@ -11,7 +10,6 @@ import { formatNativeTrackerAlert } from './formatNativeTrackerAlert';
 import { formatNativeTrackerNotes } from './formatNativeTrackerNotes';
 import type {
 	NativeTrackerAdapter,
-	NativeTrackerAdapterReply,
 	NativeTrackerAlertReceipt,
 	NativeTrackerBackupList,
 	NativeTrackerInspection,
@@ -154,34 +152,6 @@ function formatBackupList({ status, files }: NativeTrackerBackupList): string {
 			(status.last_error ? `\n  last error ${status.last_error}` : '')
 		: status.note;
 	return [head, ...(rows.length ? rows : ['  (no backups yet)'])].join('\n');
-}
-
-export function formatNativeTrackerAdapterReply(reply: NativeTrackerAdapterReply): string {
-	if ('actions' in reply) return formatNativeTrackerAdapterRun(reply);
-	if (reply.removed) return `Removed ${reply.id}`;
-	if (reply.enabled_at !== undefined)
-		return `Enabled ${reply.id} at ${new Date(reply.enabled_at).toISOString()}`;
-	return `${reply.id} is ${reply.paused ? 'paused' : 'enabled'}`;
-}
-
-function formatNativeTrackerAdapterRun(
-	result: Extract<TrackerAdapterPollResult, { status: 'polled' }>
-): string {
-	const lines = result.actions.map((entry) => {
-		const { action, title, url, item_id, auto_launch, chief, reason } = entry;
-		const verb =
-			action === 'covered'
-				? 'already covered'
-				: [result.dry_run ? 'would' : '', action === 'held' ? 'hold' : action]
-						.filter(Boolean)
-						.join(' ');
-		const link = item_id && action !== 'create' ? ` → ${item_id.slice(0, 6)}` : '';
-		const route = action === 'held' ? 'held' : chief ? 'to Chief of Staff' : '';
-		const due =
-			auto_launch && !route ? ' [due for auto-launch]' : route && ` [${route}: ${reason}]`;
-		return `${verb} ${title} (${url})${link}${due}`;
-	});
-	return lines.join('\n') || 'No items to create or link.';
 }
 
 export function renderNativeTrackerLaunch(

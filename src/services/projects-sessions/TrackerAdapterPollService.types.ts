@@ -174,9 +174,8 @@ export interface TrackerAdapterIntakeRecord {
 	snapshotAt: number;
 	followUp?: { instructions: string; coveredItem?: string };
 	acceptanceInstructions?: string;
-	owner?: string;
-	model?: string;
-	holdReason?: string;
+	/** Item fields a source sets over its saved defaults. */
+	overrides?: Record<string, unknown>;
 }
 
 export interface TrackerAdapterCommentEvent extends TrackerAdapterEvent {
