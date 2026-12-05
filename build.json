@@ -3600,7 +3600,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.01594161,
   "inventoryMinutes": 0.07117433973333333,
   "taskBuild": {
     "plan": "output/build-plans/HubPlansPage/run-uPlqHy",
@@ -3870,11 +3870,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.12167290641666648
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed decb8e5f962662f0a936cc4b0cf63f6dcca5cfc1",
+            "costUsd": 0.01594161,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 3.4606216565500003
           }
         ],
         "module": "hub.component.shared-primitives-milestone-checklist",
         "registered": "2f41130db03d392638a080aa795979d897459212",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "decb8e5f962662f0a936cc4b0cf63f6dcca5cfc1"
       },
       {
         "name": "Open plan button",
