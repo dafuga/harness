@@ -1,5 +1,12 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	renameSync,
+	symlinkSync,
+	writeFileSync
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect } from 'vitest';
 
@@ -47,13 +54,38 @@ export function verifyTrackerCliUpgrade(tools: string, nativeProfile: string) {
 	]);
 }
 
+function expectedEnvironment(client: { node: string; apiPort: number }) {
+	const user = spawnSync('/usr/bin/id', ['-un'], { encoding: 'utf8' }).stdout.trim();
+	return {
+		image: null,
+		user,
+		logname: user,
+		claudeConfigDir: null,
+		secret: false,
+		client: { node: client.node, apiPort: client.apiPort },
+		legacy: '/dev/null/tracker',
+		guestAuthFile: null
+	};
+}
+
 export function verifyNativeInvocations(
 	codex: { cwd: string },
 	claude: { cwd: string },
-	{ dockerWorktree, client }: { dockerWorktree: string; client: { node: string; apiPort: number } }
+	{
+		docker,
+		accountHome,
+		client
+	}: { docker: { cwd: string }; accountHome: string; client: { node: string; apiPort: number } }
 ) {
-	const { node } = client;
+	const common = expectedEnvironment(client);
+	expect(existsSync(join(accountHome, '.claude-warmup-ran'))).toBe(true);
+	expect(docker).toMatchObject({
+		user: common.user,
+		logname: common.logname,
+		claudeConfigDir: null
+	});
 	expect(codex).toMatchObject({
+		...common,
 		argv: [
 			'--dangerously-bypass-approvals-and-sandbox',
 			'-m',
@@ -61,15 +93,10 @@ export function verifyNativeInvocations(
 			'-c',
 			'model_reasoning_effort="high"',
 			expect.stringContaining('def123abc4')
-		],
-		image: null,
-		user: null,
-		secret: false,
-		client: { node, apiPort: client.apiPort },
-		legacy: '/dev/null/tracker',
-		guestAuthFile: null
+		]
 	});
 	expect(claude).toMatchObject({
+		...common,
 		argv: [
 			'--dangerously-skip-permissions',
 			'--remote-control',
@@ -83,15 +110,9 @@ export function verifyNativeInvocations(
 			'--effort',
 			'high',
 			expect.stringContaining('def123abc4')
-		],
-		image: null,
-		user: spawnSync('/usr/bin/id', ['-un'], { encoding: 'utf8' }).stdout.trim(),
-		secret: false,
-		client: { node, apiPort: client.apiPort },
-		legacy: '/dev/null/tracker',
-		guestAuthFile: null
+		]
 	});
-	expect(codex.cwd).not.toBe(dockerWorktree);
+	expect(codex.cwd).not.toBe(docker.cwd);
 	expect(claude.cwd).not.toBe(codex.cwd);
 }
 
