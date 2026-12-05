@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-12-05T15:25:55.299Z","loop":"slot-line-sizes","step":"red","evidence":"loop record red at 66994a594c: expected the slot brief to contain 'fills it with a 738x60 px box'"}
 {"event":"step.completed","timestamp":"2026-12-05T15:27:41.525Z","loop":"slot-line-sizes","step":"implement","evidence":"fix commit: buildSlotBrief states each slot's filled box size, its offset in the part box and the gaps to its neighbours"}
 {"event":"step.completed","timestamp":"2026-12-05T15:28:19.781Z","loop":"slot-line-sizes","step":"green","evidence":"loop record green passed on the unchanged build-part-rows.test.ts at the fix commit; 40 slot and task brief tests pass"}
+{"event":"step.completed","timestamp":"2026-12-05T15:47:08.957Z","loop":"slot-line-sizes","step":"siblings","evidence":"siblings-a18cf984-bb3c-4554-b970-9839ff7e3ff5.json"}

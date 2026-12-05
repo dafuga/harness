@@ -2,7 +2,7 @@
 	"name": "slot-line-sizes",
 	"goal": "A part that leaves slots open is told each slot's size, place in its box and gaps",
 	"createdAt": "2026-12-05T15:23:00.171Z",
-	"updatedAt": "2026-12-05T15:28:19.781Z",
+	"updatedAt": "2026-12-05T15:47:08.957Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T15:47:08.957Z",
+			"evidence": "siblings-a18cf984-bb3c-4554-b970-9839ff7e3ff5.json"
 		},
 		{
 			"id": "verify",
