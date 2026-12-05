@@ -21,12 +21,14 @@ export function matchesWayfinderItem(
 
 /** Pull requests are not intake, and an enrolled Wayfinder source owns its new tickets. */
 export function leftToOtherIntake(
-	{ repository, wayfinderEnrolled }: TrackerAdapterIntakeContext,
+	context: TrackerAdapterIntakeContext,
 	source: TrackerAdapterSource,
 	issue: TrackerGithubIssue
 ): boolean {
 	if (issue.pull_request) return true;
 	return Boolean(
-		wayfinderEnrolled && isWayfinderIssue(issue) && !repository.link(source.id, String(issue.id))
+		context.wayfinderEnrolled &&
+		isWayfinderIssue(issue) &&
+		!context.repository.link(source.id, String(issue.id))
 	);
 }

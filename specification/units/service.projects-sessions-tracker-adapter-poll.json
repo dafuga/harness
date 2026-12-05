@@ -83,6 +83,7 @@
 			"TrackerAdapterOwner",
 			"isWayfinderIssue",
 			"matchesWayfinderItem",
+			"leftToOtherIntake",
 			"isWayfinderFrontier",
 			"planWayfinderTicket",
 			"readTrackerIssues",
@@ -398,6 +399,26 @@
 				"required": true
 			},
 			{
+				"name": "leftToOtherIntake.repository",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "leftToOtherIntake.wayfinderEnrolled",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "leftToOtherIntake.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "leftToOtherIntake.issue",
+				"type": "TrackerGithubIssue",
+				"required": true
+			},
+			{
 				"name": "isWayfinderFrontier.ticket",
 				"type": "TrackerWayfinderTicket",
 				"required": true
@@ -647,6 +668,10 @@
 			},
 			{
 				"name": "matchesWayfinderItem",
+				"type": "boolean"
+			},
+			{
+				"name": "leftToOtherIntake",
 				"type": "boolean"
 			},
 			{
@@ -1304,6 +1329,39 @@
 				"outputs": [
 					{
 						"name": "matchesWayfinderItem",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "leftToOtherIntake",
+				"inputs": [
+					{
+						"name": "leftToOtherIntake.repository",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "leftToOtherIntake.wayfinderEnrolled",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "leftToOtherIntake.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "leftToOtherIntake.issue",
+						"type": "TrackerGithubIssue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "leftToOtherIntake",
 						"type": "boolean"
 					}
 				],
