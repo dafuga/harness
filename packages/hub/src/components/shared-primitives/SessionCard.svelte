@@ -145,4 +145,19 @@
 	.session-card__host-name {
 		font-weight: 400;
 	}
+
+	@media (min-width: 900px) {
+		.session-card {
+			display: grid;
+			grid-template-columns:
+				minmax(0, 275fr)
+				minmax(0, 185fr)
+				minmax(0, 202fr)
+				minmax(0, 118fr)
+				minmax(0, 113fr)
+				auto;
+			align-items: center;
+			column-gap: 16px;
+		}
+	}
 </style>
