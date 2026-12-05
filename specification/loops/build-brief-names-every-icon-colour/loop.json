@@ -2,9 +2,11 @@
 	"name": "build-brief-names-every-icon-colour",
 	"goal": "A part's contract brief names every colour role its crop draws, the further colours of a multi-colour mark included (harness#905)",
 	"createdAt": "2026-12-05T13:45:26.990Z",
-	"updatedAt": "2026-12-05T13:54:52.947Z",
+	"updatedAt": "2026-12-05T14:25:16.400Z",
 	"template": "bug-fix",
-	"templateLineage": ["bug-fix"],
+	"templateLineage": [
+		"bug-fix"
+	],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -46,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T14:25:16.400Z",
+			"evidence": "siblings-3cd585a7-ee27-4763-a02c-cde648e19a84.json"
 		},
 		{
 			"id": "verify",
