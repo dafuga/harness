@@ -3736,6 +3736,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): packages/hub/src/components/shared-primitives/PageHeader.svelte [render] expected: the part renders; seen: failed to resolve \"extends\":\"./.svelte-kit/tsconfig.json\" in /Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/packages/hub/tsconfig.json",
             "cause": "differs",
             "minutes": 0.012430797216666664
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-g39g3g2xsg-page-header for hub.component.shared-primitives-page-header at 5d14905671deb7ec72a80f0a28521a608cfd9501",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.037016332633333274
           }
         ],
         "action": "edit",
