@@ -2,7 +2,7 @@
 	"name": "dw2h9n-hub-tasks",
 	"goal": "Deliver the approved Tasks Board through the existing Hub Tasks entry point, reuse registered parts, and prove desktop, tablet and phone states before the integration handoff.",
 	"createdAt": "2026-12-04T22:53:40.303Z",
-	"updatedAt": "2026-12-04T22:55:11.295Z",
+	"updatedAt": "2026-12-05T07:04:01.746Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -19,7 +19,9 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T07:04:01.746Z",
+			"evidence": "HubTasksPage is registered and wired into Tasks. The web board reuses shared controls and the existing four-lane projection, details, authorized snapshots and linked-computer fixture."
 		},
 		{
 			"id": "test",
