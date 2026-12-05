@@ -3859,7 +3859,8 @@
           "mark": "new-shared",
           "component": "MilestoneChecklist",
           "target": "packages/hub/src/components/shared-primitives/MilestoneChecklist.svelte",
-          "owner": "HubPlansPage"
+          "owner": "HubPlansPage",
+          "state": "build"
         },
         "stages": []
       },
