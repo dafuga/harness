@@ -76,6 +76,7 @@ test('the Designs index lists only the selected project and opens the pinned can
 	for (const [label, width, height] of [
 		['desktop', 1440, 900],
 		['tablet', 820, 900],
+		['compact-tablet', 641, 900],
 		['phone', 390, 844]
 	] as const) {
 		await page.setViewportSize({ width, height });
@@ -90,6 +91,8 @@ test('the Designs index lists only the selected project and opens the pinned can
 		if (process.env.DESIGNS_INDEX_PROOF_DIR)
 			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
 		await screenshot(page, label);
+		const title = await list.getByRole('button').first().locator('.canvas-title').boundingBox();
+		expect(title?.width, 'room for the canvas title beside its icon').toBeGreaterThan(64);
 	}
 
 	await picker.selectOption(borealis);

@@ -82,11 +82,13 @@
 		padding: 28px 32px;
 	}
 
-	@media (max-width: 640px) {
+	@media (max-width: 767px) {
 		.designs-sidebar {
 			display: none;
 		}
+	}
 
+	@media (max-width: 640px) {
 		.designs-header {
 			flex-wrap: wrap;
 			gap: 12px;

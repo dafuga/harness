@@ -43,15 +43,19 @@
 			id: name,
 			title,
 			artboardCount: artboards,
-			status: { text: 'Review unavailable', tone: 'warning' }
+			status: { text: 'Review unavailable', tone: 'neutral' }
 		})) ?? []
 	);
 
+	const home = resolve('/');
 	const navigation = [
-		{ label: 'Home', href: resolve('/') },
-		{ label: 'Tasks', href: resolve('/tracker-overview') },
-		{ label: 'Projects', href: resolve('/projects') },
-		{ label: 'Designs', href: resolve('/(planning-collaboration)/designs'), active: true }
+		{ label: 'Home', href: home },
+		{ label: 'Tasks', href: `${home}?page=tasks` },
+		{ label: 'Reminders', href: `${home}?page=reminders` },
+		{ label: 'Agents', href: `${home}?page=agents` },
+		{ label: 'Projects', href: `${home}?page=projects` },
+		{ label: 'Scheduled', href: `${home}?page=scheduled` },
+		{ label: 'Plans', href: `${home}?page=plans` }
 	];
 	const settings = { label: 'Settings', href: resolve('/settings') };
 
