@@ -44,7 +44,7 @@
 <style>
 	.step-list {
 		display: grid;
-		gap: var(--hx-space-4);
+		gap: var(--hx-space-8);
 		list-style: none;
 		margin: 0;
 		padding: 0;
