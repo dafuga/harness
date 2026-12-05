@@ -2,7 +2,7 @@
 	"name": "container-slot-pieces",
 	"goal": "A part cropped at other parts' whole crops leaves each one a slot and is not asked for their rows",
 	"createdAt": "2026-12-05T14:43:06.711Z",
-	"updatedAt": "2026-12-05T15:10:54.398Z",
+	"updatedAt": "2026-12-05T15:39:07.907Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T15:39:07.907Z",
+			"evidence": "siblings-b1531190-4793-4208-8c77-1fec7eb6465e.json"
 		},
 		{
 			"id": "verify",

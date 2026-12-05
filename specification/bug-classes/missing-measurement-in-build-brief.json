@@ -1,0 +1,128 @@
+{
+	"schemaVersion": 1,
+	"revision": "26adc820f19434c8d71a4edc264f0e349251f667",
+	"bugClass": {
+		"id": "missing-measurement-in-build-brief",
+		"title": "Build brief omits dimensions used by visual comparison",
+		"cause": "A generated worker brief fails to carry a measured size or distance for a slotted part, leaving the worker to guess spacing while a later pixel-based judge evaluates the result.",
+		"criteria": "Classify a site when a generated build brief for a part with slots omits a size or distance that a later automatic picture or pixel judge compares. Admit either missing dimensions in the brief or a mismatch between the brief's spacing instruction and the measured comparison target; require evidence that the worker must infer the value.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "slot",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "width",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "height",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "distance",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "spacing",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "pixel",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "svelte:component",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "measure",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "toMatchImageSnapshot",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "toHaveScreenshot",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "screenshot",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"slot",
+			"width",
+			"height",
+			"distance",
+			"spacing",
+			"pixel",
+			"measure",
+			"build brief",
+			"picture judge"
+		],
+		"pathHints": [
+			{
+				"contains": "output/build-plans/",
+				"weight": 5
+			},
+			{
+				"contains": "specification/designs/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			}
+		]
+	}
+}
