@@ -1,4 +1,4 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_f3x5qpaye6 -->
 <script module lang="ts">
@@ -11,15 +11,19 @@
 </script>
 
 <script lang="ts">
+	import DetailList from '$reports/components/shared-primitives/DetailList.svelte';
+	import type { VaultAddLoginRow } from './VaultAddLoginRequest.types';
+
 	let {
 		summary,
 		site,
 		computer,
 		timeLeft
 	}: { summary: string; site: string; computer: string; timeLeft: string } = $props();
-	const rows = $derived([
+	const rows: VaultAddLoginRow[] = $derived([
 		{ label: 'Site', value: site },
-		{ label: 'Computer', value: computer }
+		{ label: 'Computer', value: computer },
+		{ label: 'Time left', value: timeLeft, valueClass: 'request-time' }
 	]);
 </script>
 
@@ -27,15 +31,11 @@
 	<hx-h2>Login</hx-h2>
 	<hx-div class="request-card">
 		<hx-p class="request-summary">{summary}</hx-p>
-		<hx-dl>
-			{#each rows as row (row.label)}
-				<hx-div class="request-row"><hx-dt>{row.label}</hx-dt><hx-dd>{row.value}</hx-dd></hx-div>
-			{/each}
-			<hx-div class="request-row">
-				<hx-dt>Time left</hx-dt>
-				<hx-dd><hx-span class="request-time">{timeLeft}</hx-span></hx-dd>
-			</hx-div>
-		</hx-dl>
+		<DetailList {rows} rowKey={(row: VaultAddLoginRow) => row.label} className="request-rows">
+			{#snippet label(row: VaultAddLoginRow)}{row.label}{/snippet}
+			{#snippet children(row: VaultAddLoginRow)}<hx-span class={row.valueClass}>{row.value}</hx-span
+				>{/snippet}
+		</DetailList>
 	</hx-div>
 </hx-section>
 
@@ -64,12 +64,12 @@
 		line-height: normal;
 		overflow-wrap: anywhere;
 	}
-	dl {
+	.request-card :global(.request-rows) {
 		display: block;
 		margin: 0;
 		padding: 0;
 	}
-	.request-row {
+	.request-card :global(.request-rows .detail-row) {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -79,14 +79,14 @@
 		font-size: var(--hx-type-size-sm);
 		line-height: normal;
 	}
-	.request-row:last-child {
+	.request-card :global(.request-rows .detail-row:last-child) {
 		padding-bottom: 0;
 		border-bottom: 0;
 	}
-	dt {
+	.request-card :global(.request-rows dt) {
 		color: var(--hx-color-text-muted);
 	}
-	dd {
+	.request-card :global(.request-rows dd) {
 		color: var(--hx-color-text-dialog);
 		min-width: 0;
 		margin: 0;
@@ -122,8 +122,8 @@
 			font-size: 1.0625rem;
 			line-height: 1.35;
 		}
-		.request-row,
-		.request-row:last-child {
+		.request-card :global(.request-rows .detail-row),
+		.request-card :global(.request-rows .detail-row:last-child) {
 			min-height: var(--hx-space-44);
 			gap: var(--hx-space-12);
 			padding: 0;

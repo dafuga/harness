@@ -4,83 +4,120 @@
 	"uid": "u_f3x5qpaye6",
 	"kind": "component",
 	"title": "VaultAddLoginRequest",
-	"responsibility": "Owns the VaultAddLoginRequest Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows the Add Login request it is given: summary, site, computer and time left, as a card using the shared detail list.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-dd",
 			"reports.component.shared-primitives-atoms-html-div",
-			"reports.component.shared-primitives-atoms-html-dl",
-			"reports.component.shared-primitives-atoms-html-dt",
 			"reports.component.shared-primitives-atoms-html-h2",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
-			"reports.component.shared-primitives-atoms-html-span"
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-detail-list"
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/accounts-access/VaultAddLoginRequest.svelte"],
-		"symbols": ["VaultAddLoginRequest", "example"]
+		"source": [
+			"packages/hub/src/components/accounts-access/VaultAddLoginRequest.svelte",
+			"packages/hub/src/components/accounts-access/VaultAddLoginRequest.types.ts"
+		],
+		"symbols": [
+			"VaultAddLoginRequest",
+			"example",
+			"VaultAddLoginRequest.label",
+			"VaultAddLoginRequest.children",
+			"VaultAddLoginRow"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
+		"primitives": ["reports.component.shared-primitives-detail-list"],
 		"inputs": [
 			{
 				"name": "VaultAddLoginRequest.summary",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "One-line statement of what the request asks to add."
 			},
 			{
 				"name": "VaultAddLoginRequest.site",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Site the login belongs to, shown in the Site row."
 			},
 			{
 				"name": "VaultAddLoginRequest.computer",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Computer that asked, shown in the Computer row."
 			},
 			{
 				"name": "VaultAddLoginRequest.timeLeft",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Preformatted time remaining, shown as a pill in the Time left row; it does not count down."
 			}
 		],
 		"outputs": [
 			{
 				"name": "VaultAddLoginRequest",
-				"type": "markup"
+				"type": "markup",
+				"description": "The Login heading and request card."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Sample request values for previews."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "VaultAddLoginRequest.label",
+				"inputs": [
+					{
+						"name": "VaultAddLoginRequest.label.row",
+						"type": "VaultAddLoginRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultAddLoginRequest.label",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "VaultAddLoginRequest.children",
+				"inputs": [
+					{
+						"name": "VaultAddLoginRequest.children.row",
+						"type": "VaultAddLoginRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultAddLoginRequest.children",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-dd",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.shared-primitives-atoms-html-div",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-dl",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-dt",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -101,6 +138,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-detail-list",
 			"via": "import",
 			"origin": "derived"
 		}

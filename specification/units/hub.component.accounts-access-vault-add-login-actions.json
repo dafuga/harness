@@ -4,8 +4,8 @@
 	"uid": "u_eqhogfpe37",
 	"kind": "component",
 	"title": "VaultAddLoginActions",
-	"responsibility": "Owns the VaultAddLoginActions Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Draws the Review, Add and Deny buttons of an Add Login request and reports each press through a callback; performs no vault or Face ID operation.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -29,45 +29,51 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "VaultAddLoginActions.busy",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Optional flag, false by default; true disables all three buttons."
 			},
 			{
 				"name": "VaultAddLoginActions.onReview",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Review with Face ID is pressed; nothing happens without it."
 			},
 			{
 				"name": "VaultAddLoginActions.onAdd",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Add with Face ID is pressed; nothing happens without it."
 			},
 			{
 				"name": "VaultAddLoginActions.onDeny",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Deny is pressed; nothing happens without it."
 			}
 		],
 		"outputs": [
 			{
 				"name": "VaultAddLoginActions",
-				"type": "markup"
+				"type": "markup",
+				"description": "The three buttons in a column."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Sample props for previews: none required."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": [],
 		"snippets": [

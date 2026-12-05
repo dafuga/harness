@@ -4,8 +4,8 @@
 	"uid": "u_yeb3uxxhzn",
 	"kind": "component",
 	"title": "VaultAddLoginDialog",
-	"responsibility": "Owns the VaultAddLoginDialog Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Presents the Add Login request and its actions in a modal side sheet, and reports close and action presses to its caller; performs no vault operation.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -31,61 +31,70 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "VaultAddLoginDialog.busy",
 				"type": "boolean",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional flag, false by default; true disables all three buttons."
 			},
 			{
 				"name": "VaultAddLoginDialog.onReview",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Review with Face ID is pressed; nothing happens without it."
 			},
 			{
 				"name": "VaultAddLoginDialog.onAdd",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Add with Face ID is pressed; nothing happens without it."
 			},
 			{
 				"name": "VaultAddLoginDialog.onDeny",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional callback with no arguments, run when Deny is pressed; nothing happens without it."
 			},
 			{
 				"name": "VaultAddLoginDialog.open",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Whether the modal is rendered and shown."
 			},
 			{
 				"name": "VaultAddLoginDialog.request",
 				"type": "{ summary: string; site: string; computer: string; timeLeft: string }",
-				"required": true
+				"required": true,
+				"description": "Summary, site, computer and time left passed to the request section."
 			},
 			{
 				"name": "VaultAddLoginDialog.onClose",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional callback run on Close, a backdrop click or Escape; the caller closes by setting open to false."
 			}
 		],
 		"outputs": [
 			{
 				"name": "VaultAddLoginDialog",
-				"type": "markup"
+				"type": "markup",
+				"description": "The modal dialog, or nothing while closed."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Closed sample props with a sample request."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": [],
 		"snippets": [
