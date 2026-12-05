@@ -1,0 +1,78 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-tab-switcher",
+	"kind": "component",
+	"title": "TabSwitcher",
+	"responsibility": "Owns the TabSwitcher Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/TabSwitcher.svelte"],
+		"symbols": ["TabSwitcher", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TabSwitcher.tabs",
+				"type": "Array<{ label: string; selected: boolean }>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "TabSwitcher",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/TabSwitcher.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/TabSwitcher.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

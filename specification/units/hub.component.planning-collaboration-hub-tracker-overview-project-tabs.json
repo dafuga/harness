@@ -1,0 +1,74 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-tracker-overview-project-tabs",
+	"kind": "component",
+	"title": "HubTrackerOverviewProjectTabs",
+	"responsibility": "Owns the HubTrackerOverviewProjectTabs Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-tab-switcher",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubTrackerOverviewProjectTabs.svelte"
+		],
+		"symbols": ["HubTrackerOverviewProjectTabs", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubTrackerOverviewProjectTabs.tabs",
+				"type": "Array<{ label: string; selected: boolean }>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubTrackerOverviewProjectTabs",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-tab-switcher",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubTrackerOverviewProjectTabs.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubTrackerOverviewProjectTabs.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
