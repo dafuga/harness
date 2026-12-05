@@ -248,6 +248,7 @@
 			"contextCloseKey",
 			"trackerContextHandoffs",
 			"trackerAlertAcknowledged",
+			"trackerAlertDisposition",
 			"acknowledgeCosReceipt",
 			"TrackerAcknowledgementRow",
 			"staleDispatchHeartbeatKind",
@@ -311,6 +312,7 @@
 			"unsentCosAlerts",
 			"sendWatchdogAlerts",
 			"recordCosReceipts",
+			"conditionReceiptKey",
 			"cosReceiptReference",
 			"cosMessageVersioned",
 			"trackerHostEffectsSchema",
@@ -1082,6 +1084,21 @@
 				"required": true
 			},
 			{
+				"name": "trackerAlertAcknowledged.now",
+				"type": "unknown",
+				"required": false
+			},
+			{
+				"name": "trackerAlertDisposition.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerAlertDisposition.now",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "acknowledgeCosReceipt.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1597,8 +1614,8 @@
 				"required": true
 			},
 			{
-				"name": "sendWatchdogAlerts.alerts",
-				"type": "readonly TrackerWatchdogAlert[]",
+				"name": "sendWatchdogAlerts.source",
+				"type": "readonly TrackerWatchdogAlert[] | (() => readonly TrackerWatchdogAlert[])",
 				"required": true
 			},
 			{
@@ -1621,6 +1638,11 @@
 				"type": "readonly TrackerWatchdogAlert[]",
 				"required": false,
 				"default": []
+			},
+			{
+				"name": "conditionReceiptKey.alert",
+				"type": "TrackerWatchdogAlert",
+				"required": true
 			},
 			{
 				"name": "cosReceiptReference.alert",
@@ -4782,12 +4804,40 @@
 						"name": "trackerAlertAcknowledged.store",
 						"type": "TrackerPersistenceService",
 						"required": true
+					},
+					{
+						"name": "trackerAlertAcknowledged.now",
+						"type": "unknown",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerAlertAcknowledged",
 						"type": "(alert: TrackerWatchdogAlert)"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAlertDisposition",
+				"inputs": [
+					{
+						"name": "trackerAlertDisposition.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerAlertDisposition.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAlertDisposition",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -5845,8 +5895,8 @@
 						"required": true
 					},
 					{
-						"name": "sendWatchdogAlerts.alerts",
-						"type": "readonly TrackerWatchdogAlert[]",
+						"name": "sendWatchdogAlerts.source",
+						"type": "readonly TrackerWatchdogAlert[] | (() => readonly TrackerWatchdogAlert[])",
 						"required": true
 					},
 					{
@@ -5898,6 +5948,24 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "conditionReceiptKey",
+				"inputs": [
+					{
+						"name": "conditionReceiptKey.alert",
+						"type": "TrackerWatchdogAlert",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "conditionReceiptKey",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "cosReceiptReference",
@@ -9406,6 +9474,11 @@
 		},
 		{
 			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "helper.attention-timing-wall-clock-to-epoch-ms",
 			"via": "import",
 			"origin": "derived"
 		},
