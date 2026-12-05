@@ -4464,6 +4464,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 3.365315069916666
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 2bc568498b19e19f873ca2a0d6cbdbcde7656aee399a1034a84c5049f495f767: shared-5.png expected a border rgb(210,214,220) (light grey) on all four sides, as the design crop draws it; seen a border rgb(210,214,220) (light grey) on the bottom; eye review REAL: The \"Due now\" badge is the wrong colour: the design has a warm tan/peach fill with a tan border, but the built one is a paler yellow-green fill with an olive border. The two round action buttons also sit about 7px further left than in the design.",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 2.0111666914696496e-7
           }
         ],
         "module": "hub.component.shared-primitives-reminder-row",
