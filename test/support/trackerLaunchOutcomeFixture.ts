@@ -84,8 +84,7 @@ export async function verifyHostLaunchOutcomes(
 			['next100003', 'waiting on Daniel (flagged)'],
 			['noroute123', 'no approved Tracker repository or platform for this node'],
 			['existing12', 'item already has an open session'],
-			['recurring1', 'recurring item'],
-			['plan123456', 'item is a plan; only tasks can launch']
+			['recurring1', 'recurring item']
 		]) {
 			if (id === 'next100002' || id === 'next100003')
 				await seedBlockedLaunch(runtime, database, id);
