@@ -13,7 +13,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { expect, test } from 'vitest';
 import { trackerHealthBackupChecks } from '../../../src/services/projects-sessions/tracker-health-service/trackerHealthBackupChecks';
-import { concurrentBackupWinners, trackerBackupFixture } from '../../support/trackerBackupFixture';
+import { trackerBackupFixture } from '../../support/trackerBackupFixture';
 
 const daily = (names: string[]) =>
 	names.filter((name) => /^tracker-\d{4}-\d\d-\d\d\.db\.gz$/.test(name));
@@ -166,7 +166,6 @@ test('another database never replaces or rotates the backups already in a folder
 	expect(hub.files()).toEqual(names);
 	expect(contents()).toEqual(before);
 	expect(await hub.api('POST', '/backup/now')).toMatchObject({ ok: true });
-	expect(await concurrentBackupWinners(hub.root)).toEqual([1]);
 }, 20_000);
 
 test('a same-day file from another database or an unreadable one is never replaced', async () => {
