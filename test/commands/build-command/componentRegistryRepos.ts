@@ -27,7 +27,8 @@ export const pillClaim = (commit?: string): RegistryClaim => ({
 export const git = (cwd: string, ...args: string[]) =>
 	execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
-function write(root: string, files: Record<string, string>) {
+/** Write these files into a clone and stage them. */
+export function write(root: string, files: Record<string, string>) {
 	for (const [path, text] of Object.entries(files)) {
 		mkdirSync(dirname(join(root, path)), { recursive: true });
 		writeFileSync(join(root, path), text);

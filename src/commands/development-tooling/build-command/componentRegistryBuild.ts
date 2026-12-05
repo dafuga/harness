@@ -46,7 +46,10 @@ async function reuse(run: ListedRun, port: RegistryPort, part: BuildPart, row: R
 		return wait(part, row.owner, said(error));
 	}
 	const pin = { owner: row.owner, branch: row.branch, commit: row.commit };
-	part.registry = { ...mark, state: 'reuse', target: row.target, ...pin, reason: undefined };
+	const named = { component: row.component, target: row.target };
+	part.registry = { ...mark, state: 'reuse', ...named, ...pin, reason: undefined };
+	// Listed under another name since the plan was marked, the part is that component from here on.
+	part.component = row.component;
 	part.target = row.target;
 	part.refusal = undefined;
 	// Drawn behind this page only, it is taken as it is; otherwise it is judged at this page's crop.
@@ -123,6 +126,8 @@ export async function flipPassed(run: ListedRun, targets: string[], commit: stri
 			part.registry = { ...part.registry!, ...pin, reason: undefined };
 		} catch (error) {
 			part.registry!.reason = `not listed as existing yet: ${said(error)}`;
+			const text = `[build:${run.receipt.item}] ${part.component} is ${part.registry!.reason}`;
+			await run.ports.note(text).catch(() => undefined);
 		}
 	}
 }

@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { paint, rgbGap } from './pictureColour';
 import { contentFailures, sizeFailures } from './partPictureShape';
+import { innerFailures } from './pictureInner';
 import { pictureLimits as limits } from './pictureLimits';
 import type { PictureFacts, PictureMeasure, PictureSaid, Rgb } from './partPicture.types';
 import type { RowFailure } from './partTester.types';
@@ -124,7 +125,8 @@ export function differenceFailures({ difference, where }: PictureMeasure): Pictu
 /**
  * Pure: what a person would say differs between the design crop and the built picture, each as
  * the measured design value and the built one: size, background, colour areas, border and
- * corners, where the content sits, how heavy it is, and the picture as a whole.
+ * corners, where the content sits, in the part and in its one painted box when the contract
+ * states that, how heavy it is, and the picture as a whole.
  */
 export function pictureFailures(measure: PictureMeasure, row: string, viewport: string) {
 	const { design, seen } = measure;
@@ -135,6 +137,7 @@ export function pictureFailures(measure: PictureMeasure, row: string, viewport: 
 		...areaFailures(design, seen),
 		...frameFailures(design, seen),
 		...contentFailures(design, seen),
+		...innerFailures(measure),
 		// Contrast against another background is another measure: the background is told first.
 		...(ground.length ? [] : inkFailures(design, seen)),
 		...differenceFailures(measure)

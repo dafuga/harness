@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.shared-primitives-page-header-hub-settings-home-page",
+	"kind": "function",
+	"title": "HubSettingsHomePage",
+	"responsibility": "Owns the HubSettingsHomePage shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubSettingsHomePage.ts"
+		],
+		"symbols": ["HubSettingsHomePage"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "HubSettingsHomePage",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-page-header",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples/HubSettingsHomePage.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples/HubSettingsHomePage.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

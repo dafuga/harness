@@ -1,0 +1,49 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-page-header-detail-styles",
+	"uid": "u_aw5ke3crow",
+	"kind": "component",
+	"title": "PageHeaderDetailStyles",
+	"responsibility": "Owns the PageHeaderDetailStyles Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": []
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PageHeaderDetailStyles.svelte"],
+		"symbols": ["PageHeaderDetailStyles"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "PageHeaderDetailStyles",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeaderDetailStyles.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeaderDetailStyles.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

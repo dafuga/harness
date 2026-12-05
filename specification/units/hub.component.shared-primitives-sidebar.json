@@ -23,10 +23,43 @@
 	},
 	"owns": {
 		"source": [
+			"packages/hub/src/components/shared-primitives/Sidebar.DefaultIcon.svelte",
+			"packages/hub/src/components/shared-primitives/Sidebar.HubMembersIcon.svelte",
+			"packages/hub/src/components/shared-primitives/Sidebar.VaultRequestReviewIcon.svelte",
+			"packages/hub/src/components/shared-primitives/Sidebar.VaultRequestsIcon.svelte",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/HubBrowserViewerDialog.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/HubMembersPage.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/PrivateBrowserViewerPage.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/PrivateBrowsersPage.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestReviewDialog.ts",
+			"packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestsPage.ts",
 			"packages/hub/src/components/shared-primitives/Sidebar.svelte",
-			"packages/hub/src/components/shared-primitives/Sidebar.types.ts"
+			"packages/hub/src/components/shared-primitives/Sidebar.types.ts",
+			"packages/hub/src/lib/styles/sidebar-base.css",
+			"packages/hub/src/lib/styles/sidebar-variants.css"
 		],
-		"symbols": ["Sidebar", "example", "Sidebar.navIcon", "Sidebar.navLink", "SidebarItem"]
+		"symbols": [
+			"Sidebar.DefaultIcon",
+			"Sidebar.HubMembersIcon",
+			"Sidebar.VaultRequestReviewIcon",
+			"Sidebar.VaultRequestsIcon",
+			"example",
+			"examples",
+			"HubBrowserViewerDialog",
+			"HubMembersPage",
+			"PrivateBrowserViewerPage",
+			"PrivateBrowsersPage",
+			"VaultRequestReviewDialog",
+			"VaultRequestsPage",
+			"Sidebar",
+			"example",
+			"examples",
+			"Sidebar.navLink",
+			"SidebarVariant",
+			"SidebarItem",
+			"SidebarExample"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -48,6 +81,13 @@
 				"type": "SidebarItem | string",
 				"required": true,
 				"description": "The settings link. A string supplies the label for the default settings destination."
+			},
+			{
+				"name": "Sidebar.variant",
+				"type": "SidebarVariant",
+				"required": false,
+				"default": "default",
+				"description": "Selects the approved Sidebar layout and icons for Vault Requests, Vault Review, Members, or Private Browsers. Defaults to the standard Hub navigation."
 			},
 			{
 				"name": "Sidebar.children",
@@ -74,24 +114,6 @@
 		"operations": [],
 		"initialization": [],
 		"snippets": [
-			{
-				"name": "Sidebar.navIcon",
-				"inputs": [
-					{
-						"name": "Sidebar.navIcon.index",
-						"type": "number | undefined",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "Sidebar.navIcon",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
 			{
 				"name": "Sidebar.navLink",
 				"inputs": [

@@ -3,9 +3,9 @@ import { topLevel } from './propCompat';
 
 const quotes = new Set(['"', "'", '`']);
 
-/** The object a part's `<script module>` exports under a name, without its outer braces. */
-function exported(source: string, name: string): string | undefined {
-	const found = new RegExp(`export\\s+const\\s+${name}\\b[^=;]*=(?!>)\\s*\\{`).exec(source);
+/** The object that the declaration `declared` matches opens, without its outer braces. */
+function objectAfter(source: string, declared: RegExp): string | undefined {
+	const found = declared.exec(source);
 	if (!found) return undefined;
 	const start = found.index + found[0].length - 1;
 	let [depth, quote] = [0, ''];
@@ -19,8 +19,16 @@ function exported(source: string, name: string): string | undefined {
 	return undefined;
 }
 
+/** The object a part's `<script module>` exports under a name, without its outer braces. */
+export const exported = (source: string, name: string) =>
+	objectAfter(source, new RegExp(`export\\s+const\\s+${name}\\b[^=;]*=(?!>)\\s*\\{`));
+
+/** The object any `const` of a module names, exported or not, without its outer braces. */
+export const declaredObject = (source: string, name: string) =>
+	objectAfter(source, new RegExp(`(?:export\\s+)?const\\s+${name}\\b[^=;]*=(?!>)\\s*\\{`));
+
 /** Text as written, less what a formatter moves: spacing and a comma before a closing bracket. */
-const squeezed = (text: string) => text.replace(/\s+/g, '').replace(/,(?=[}\]])/g, '');
+export const squeezed = (text: string) => text.replace(/\s+/g, '').replace(/,(?=[}\]])/g, '');
 
 /** The entries of `examples` by page name, a getter under its own; none when it exports none. */
 function pageEntries(source: string): Map<string, string> {

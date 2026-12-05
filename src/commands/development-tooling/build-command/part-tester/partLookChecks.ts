@@ -3,6 +3,7 @@ import type { ContractRow, PartPaint, PartRows } from '../buildPartRows.types';
 import { hueFamily, hueGap, hueName } from './lookHue';
 import { iconFailures, tokenSaid } from './partIconChecks';
 import type { LookSaid, SeenLook } from './partLook.types';
+import { markFailures } from './partMarks';
 import { rowLabel } from './partOrder';
 import { linesSaid, shapeSaid, sizeSaid } from './partShapeChecks';
 import { sameColour } from './partStyleChecks';
@@ -33,7 +34,14 @@ function borderSaid(row: ContractRow, seen: SeenLook): LookSaid {
 		: [`${rowLabel(row)} with no dashed border, ${asDesigned}`, drawn];
 }
 
-/** A control the design fills with a colour shows that colour; one it leaves unfilled shows none. */
+/** The design's own token is on the row: its fill is whatever the theme makes of that token. */
+const tokenOn = (row: ContractRow, seen: SeenLook) =>
+	Boolean(row.look?.paint?.length) && Boolean(seen.paint?.painted.length);
+
+/**
+ * A control the design fills with a colour shows that colour; one it leaves unfilled shows none.
+ * A theme may make a wash of the token a design fills with: painted with it, the control passes.
+ */
 function fillSaid(row: ContractRow, seen: SeenLook): LookSaid {
 	const wanted = row.look?.fill;
 	if (wanted === 'none')
@@ -43,7 +51,7 @@ function fillSaid(row: ContractRow, seen: SeenLook): LookSaid {
 					`filled ${hueName(seen.fill.hue)}`
 				]
 			: undefined;
-	if (!wanted || !seen.hues) return undefined;
+	if (!wanted || !seen.hues || tokenOn(row, seen)) return undefined;
 	if (seen.hues.some((hue) => hueGap(hue, wanted.hue) <= hueFamily)) return undefined;
 	const shown = seen.hues.map(hueName).join(', ');
 	return [
@@ -99,5 +107,5 @@ export function lookFailures(wanted: PartRows, sight: PageSight, viewport: strin
 	for (const paint of wanted.paints ?? [])
 		if (sight.fills && !told.has(paint.id)) tell(paint.id, paintSaid(paint, sight));
 	const icons = iconFailures(wanted.icons, sight.icons, { check: 'look', viewport });
-	return [...failures, ...icons].slice(0, most);
+	return [...failures, ...icons, ...markFailures(wanted, sight, viewport)].slice(0, most);
 }

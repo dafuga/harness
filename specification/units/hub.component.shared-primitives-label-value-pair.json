@@ -1,11 +1,10 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-label-value-pair",
-	"uid": "u_pmhcwx4mni",
 	"kind": "component",
 	"title": "LabelValuePair",
-	"responsibility": "Displays a resource metric label and its value in a shared row.",
-	"responsibilityOrigin": "declared",
+	"responsibility": "Owns the LabelValuePair Svelte component.",
+	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -19,31 +18,27 @@
 		"symbols": ["LabelValuePair", "example"]
 	},
 	"contract": {
-		"origin": "declared",
+		"origin": "derived",
 		"inputs": [
 			{
 				"name": "LabelValuePair.label",
 				"type": "string",
-				"required": true,
-				"description": "The human-readable name of the metric."
+				"required": true
 			},
 			{
 				"name": "LabelValuePair.value",
 				"type": "string",
-				"required": true,
-				"description": "The formatted value to display alongside the label."
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "LabelValuePair",
-				"type": "markup",
-				"description": "A row displaying the supplied label and value."
+				"type": "markup"
 			},
 			{
 				"name": "example",
-				"type": "unknown",
-				"description": "Shows a sample label and value."
+				"type": "unknown"
 			}
 		],
 		"errors": [],

@@ -4,6 +4,7 @@ import { besideFailures } from './partBeside';
 import { iconFailures } from './partIconChecks';
 import { orderFailures, rowLabel } from './partOrder';
 import { groundFailures } from './partPhoneGround';
+import { phoneTypeFailures } from './partPhoneType';
 import type { PartReport, PhoneLooks, RowFailure, Viewport } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
 
@@ -11,6 +12,9 @@ const most = 12;
 const phone: Viewport = { width: 390, height: 844 };
 const check = 'phone' as const;
 const size = (view: Viewport) => `${view.width}x${view.height}`;
+const fold = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+const alike = (one: { value: string }, other: { value: string }) =>
+	fold(one.value) === fold(other.value);
 
 /** Pure: a document wider than the phone makes a person scroll sideways. */
 export function sidewaysFailures(target: string, sight: PageSight, view: Viewport): RowFailure[] {
@@ -28,7 +32,8 @@ export function sidewaysFailures(target: string, sight: PageSight, view: Viewpor
 /**
  * Pure: the page at the phone size against the approved phone artboard. Every row of that
  * artboard is shown, a desktop row it leaves out is not, and its rows keep its order from top to
- * bottom and side by side. `stacked` is the sight of the desktop rows at the phone size.
+ * bottom and side by side; a text is set as that artboard sets it (`phoneTypeFailures`).
+ * `stacked` is the sight of the desktop rows at the phone size.
  */
 export function phoneFailures(
 	wanted: PartRows,
@@ -53,8 +58,11 @@ export function phoneFailures(
 	const once = (shown: number) => (shown === 1 ? 'shown once' : `shown ${shown} times`);
 	const fewer = rows.flatMap((row, index) => {
 		const { ok, count } = shown.rows[index];
-		if (!ok || !row.times || count >= row.times) return [];
-		const expected = `${rowLabel(row)} shown ${row.times} times at the phone size, as the phone design has it`;
+		// A title and the label of a button are two rows of one text: both showings are counted.
+		const same = rows.filter((other) => other.kind === row.kind && alike(other, row));
+		const times = same.reduce((sum, other) => sum + (other.times ?? 1), 0);
+		if (!ok || same[0] !== row || row.kind !== 'text' || times < 2 || count >= times) return [];
+		const expected = `${rowLabel(row)} shown ${times} times at the phone size, as the phone design has it`;
 		return [{ ...{ row: row.id, check, viewport }, expected, seen: once(count) }];
 	});
 	const told = new Set<string>();
@@ -67,6 +75,7 @@ export function phoneFailures(
 	return [
 		...missing.slice(0, most),
 		...fewer.slice(0, most),
+		...phoneTypeFailures(rows, shown.rows, viewport),
 		...iconFailures(wanted.phone.icons, shown.icons, { check, viewport }),
 		...extra.slice(0, most),
 		...orderFailures(rows, shown.rows, viewport),

@@ -1,11 +1,17 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, PartRows, PhoneFacts, PhoneShare } from './buildPartRows.types';
 import type { BuildPartKind } from './buildTask.types';
+import { typeRule } from './buildTypeBrief';
+import { phoneTypeWords } from './part-tester/partTypeWords';
 
 const clip = (value: string) => (value.length > 48 ? value.slice(0, 45) + '...' : value);
 const label = (row: ContractRow) =>
 	`${row.kind === 'text' ? 'text' : row.role} "${clip(row.value)}"`;
 const place = ({ box }: ContractRow) => `at ${box.x},${box.y}, ${box.width}x${box.height}px`;
+/** How the phone artboard sets a text, when the contract stage read it: the values to write. */
+const type = ({ look }: ContractRow) => (look?.style ? `: ${phoneTypeWords(look.style)}` : '');
+const typed =
+	'Each text listed with a size is set at the phone size exactly as written here, not as on the desktop: the shared tester reads the same values from the built part there.';
 const sideways =
 	'At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.';
 
@@ -45,7 +51,8 @@ export function phoneBrief(kind: BuildPartKind, rows: PartRows): string[] {
 	return [
 		[
 			opening(kind, facts),
-			...facts.rows.map((row) => `- ${label(row)} (${row.id}) ${place(row)}`),
+			...facts.rows.map((row) => `- ${label(row)} (${row.id}) ${place(row)}${type(row)}`),
+			...(facts.rows.some((row) => row.look?.style) ? [`${typed} ${typeRule}`] : []),
 			...(left.length
 				? [
 						'It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):',

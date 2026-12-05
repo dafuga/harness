@@ -11,6 +11,7 @@ import { designTree, elementRole } from './buildDesignTree';
 import { shellRows } from './buildLayoutRows';
 import { onBoard } from './buildLayoutSlot';
 import { frameFields, partFrames, partSlots, slotFields } from './buildPartSlots';
+import { readTexts, type ReadText } from './buildRowText';
 
 const controls = new Set([
 	...['button', 'checkbox', 'combobox', 'link', 'menuitem', 'radio', 'searchbox'],
@@ -18,17 +19,30 @@ const controls = new Set([
 ]);
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-/** The rows one design element asks for: its own text, and itself as a control when it has a name. */
-function elementRows(element: DesignElement): ContractRow[] {
+/** The placeholder a field of the design tree holds, kept apart from its name. */
+function heldBy({ placeholder }: DesignElement): { placeholder?: string } {
+	const held = tidy(placeholder ?? '');
+	return held ? { placeholder: held } : {};
+}
+
+/**
+ * The rows one design element asks for: the text a person reads at it, and itself as a control
+ * when it has a name. Its text is its own; with elements drawn in its lines (`read`), theirs too.
+ */
+function elementRows(element: DesignElement, read?: ReadText): ContractRow[] {
 	// A `text` pseudo-element repeats its parent's own text; a glyph alone ("×") is an icon.
 	const own = element.tag === 'text' ? '' : tidy(element.text);
-	const text = /[\p{L}\p{N}]/u.test(own) ? own : '';
+	const text = /[\p{L}\p{N}]/u.test(own) ? (read?.value ?? own) : '';
 	const role = elementRole(element);
 	const name = tidy(element.label) || own;
 	const row = { id: element.id, box: element.rect };
+	const runs = read ? { runs: read.runs } : {};
+	const field = heldBy(element);
 	return [
-		...(text ? [{ ...row, kind: 'text' as const, value: text }] : []),
-		...(controls.has(role) && name ? [{ ...row, kind: 'control' as const, role, value: name }] : [])
+		...(text ? [{ ...row, kind: 'text' as const, value: text, ...runs }] : []),
+		...(controls.has(role) && name
+			? [{ ...row, kind: 'control' as const, role, value: name, ...field }]
+			: [])
 	];
 }
 
@@ -54,6 +68,7 @@ function citedIds(usedBy: string[]) {
  */
 export function buildPartRows(input: PartRowsInput): BuildRows {
 	const tree = designTree(input.elements);
+	const reads = readTexts(input.elements);
 	const plan = [...input.main, ...input.shared];
 	// A layout part of another artboard is not in this tree: its row gives its box, and no row.
 	const off = new Map(plan.filter(onBoard).map((part) => [part.name, part.rect]));
@@ -64,7 +79,8 @@ export function buildPartRows(input: PartRowsInput): BuildRows {
 	for (const part of visual.filter((row) => row.elementIds.length)) {
 		const elements = [...new Set(part.elementIds.flatMap(tree.under))];
 		for (const element of elements) held.add(element.id);
-		const rows = elements.flatMap(elementRows).map((row) => {
+		const read = elements.flatMap((element) => elementRows(element, reads.get(element.id)));
+		const rows = read.map((row) => {
 			const data = cited.filter(({ ids }) => tree.inside(ids, row.id)).map(({ row }) => row.name);
 			return data.length ? { ...row, data } : row;
 		});

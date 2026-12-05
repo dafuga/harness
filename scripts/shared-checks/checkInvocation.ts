@@ -7,7 +7,12 @@ import type { ResourceContext } from '../../src/core/execution-runtimes/resource
 import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
 import type { CheckSnapshot } from './checkExecution.types';
 import { runUnitAcrossHosts } from './checkPrimaryDispatch';
-import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
+import {
+	backgroundArguments,
+	checkEnvironment,
+	checkTypeConfig,
+	typeCheckArguments
+} from './checkScheduling';
 import { isRootUnitCheck, preferredUnitWorkers, unitWorkerArguments } from './checkUnitWorkers';
 import type { SharedCheck } from './sharedCheck.types';
 
@@ -56,9 +61,7 @@ export async function invokeCheck(
 		check.command[0] === 'tsc-files'
 			? checkTypeConfig(snapshot.directory, cwd, check.command.slice(1))
 			: undefined;
-	const args = config
-		? ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config]
-		: unitWorkerArguments(check, workers);
+	const args = config ? typeCheckArguments(cwd, config) : unitWorkerArguments(check, workers);
 	const env = checkEnvironment(context.env);
 	if (isRootUnitCheck(check) || check.id === 'test:e2e')
 		env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
