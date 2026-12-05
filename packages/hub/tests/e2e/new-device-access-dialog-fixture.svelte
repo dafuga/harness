@@ -1,6 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../reports/src/components/shared-primitives/atoms -->
-<script>
+<script lang="ts">
 	import NewDeviceAccessDialog, {
 		example
 	} from '../../src/components/accounts-access/NewDeviceAccessDialog.svelte';

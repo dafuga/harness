@@ -3,7 +3,9 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import CardFrame, {
 	example,
-	examples
+	HubAboutPage,
+	HubSettingsHomePage,
+	NewDeviceCodePage
 } from '../../../src/components/shared-primitives/CardFrame.svelte';
 
 /** The text a person reads in the rendered markup. */
@@ -56,9 +58,9 @@ test('CardFrame applies the named settings, about and new-device-code variants',
 
 test('CardFrame page examples render their named variant frames', () => {
 	const pages = [
-		{ props: examples.HubSettingsHomePage, appearance: 'settings' },
-		{ props: examples.HubAboutPage, appearance: 'about' },
-		{ props: examples.NewDeviceCodePage, appearance: 'new-device-code' }
+		{ props: HubSettingsHomePage, appearance: 'settings' },
+		{ props: HubAboutPage, appearance: 'about' },
+		{ props: NewDeviceCodePage, appearance: 'new-device-code' }
 	];
 	for (const { props, appearance } of pages) {
 		const { body } = render(CardFrame, { props });

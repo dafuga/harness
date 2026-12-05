@@ -1,3 +1,4 @@
+<!-- @harness-tier molecule -->
 <!-- @harness-uid u_ojypl7vd5g -->
 <!-- Loaded by CardFrame.svelte after its base rules; the settings rules are keyed by the data attribute and the settings class so they outrank the scoped base rule. -->
 <script lang="ts">

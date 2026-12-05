@@ -22,7 +22,9 @@
 		"symbols": [
 			"CardFrame",
 			"example",
-			"examples",
+			"HubSettingsHomePage",
+			"HubAboutPage",
+			"NewDeviceCodePage",
 			"CardFrameAppearance"
 		]
 	},
@@ -56,9 +58,19 @@
 				"description": "Uses the standard card appearance. Unchanged by the page examples below."
 			},
 			{
-				"name": "examples",
+				"name": "HubSettingsHomePage",
 				"type": "unknown",
-				"description": "Page-keyed example props keyed by page: HubSettingsHomePage ({ appearance: 'settings' }) for the account frame, HubAboutPage ({ appearance: 'about' }) for the feature frame, and NewDeviceCodePage ({ appearance: 'new-device-code' }) for the code frame. Exported for external consumers."
+				"description": "Page-keyed example props ({ appearance: 'settings' }) for the HubSettingsHomePage account frame. Exported for external consumers."
+			},
+			{
+				"name": "HubAboutPage",
+				"type": "unknown",
+				"description": "Page-keyed example props ({ appearance: 'about' }) for the HubAboutPage feature frame. Exported for external consumers."
+			},
+			{
+				"name": "NewDeviceCodePage",
+				"type": "unknown",
+				"description": "Page-keyed example props ({ appearance: 'new-device-code' }) for the NewDeviceCodePage code frame. Exported for external consumers."
 			}
 		],
 		"errors": [],
