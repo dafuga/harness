@@ -1,0 +1,132 @@
+{
+	"schemaVersion": 1,
+	"id": "helper.projects-sessions-tracker-open-decision",
+	"uid": "u_uuymk5y5m6",
+	"kind": "helper",
+	"title": "trackerOpenDecision",
+	"responsibility": "Owns the trackerOpenDecision helper unit.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/helpers/projects-sessions/trackerOpenDecision.ts"],
+		"symbols": ["trackerOpenDecision"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "trackerOpenDecision.item",
+				"type": "TrackerItemSnapshot",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerOpenDecision",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerOpenDecision",
+				"inputs": [
+					{
+						"name": "trackerOpenDecision.item",
+						"type": "TrackerItemSnapshot",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerOpenDecision",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-plan-tracker-item-mutation",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"helperContracts": [
+		{
+			"name": "trackerOpenDecision",
+			"source": "src/helpers/projects-sessions/trackerOpenDecision.ts",
+			"inputs": [
+				{
+					"name": "trackerOpenDecision.item",
+					"type": "TrackerItemSnapshot",
+					"required": true
+				}
+			],
+			"output": "unknown",
+			"pure": true,
+			"examples": [
+				{
+					"name": "A published unanswered flag is an open decision",
+					"call": "trackerOpenDecision({ id: \"a1\", title: \"Work\", needs_daniel: 1, resolved: 0, question: \"Proceed?\" })",
+					"input": [
+						{
+							"id": "a1",
+							"title": "Work",
+							"needs_daniel": 1,
+							"resolved": 0,
+							"question": "Proceed?"
+						}
+					],
+					"output": {
+						"question": "Proceed?"
+					}
+				},
+				{
+					"name": "A block that asked nothing has no open decision",
+					"call": "trackerOpenDecision({ id: \"a2\", title: \"Held\", status: \"blocked\", needs_daniel: 0 })",
+					"input": [
+						{
+							"id": "a2",
+							"title": "Held",
+							"status": "blocked",
+							"needs_daniel": 0
+						}
+					],
+					"output": null
+				}
+			],
+			"consumers": [
+				{
+					"unit": "function.projects-sessions-plan-tracker-item-mutation",
+					"symbol": "guardOpenDecision"
+				},
+				{
+					"unit": "function.projects-sessions-plan-tracker-item-mutation",
+					"symbol": "resolvedBlock"
+				}
+			]
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/helpers/projects-sessions/trackerOpenDecision.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/helpers/projects-sessions/trackerOpenDecision.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

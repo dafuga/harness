@@ -1,5 +1,5 @@
-// @harness-uid u_4pgfvaopdt
-import type { TrackerItemSnapshot } from './planTrackerItemMutation.types';
+// @harness-uid u_uuymk5y5m6
+import type { TrackerItemSnapshot } from '../../utils/projects-sessions/planTrackerItemMutation.types';
 
 /** @pure The unanswered question on an item, including one still under review. */
 export function trackerOpenDecision(item: TrackerItemSnapshot) {
