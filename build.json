@@ -3854,7 +3854,10 @@
           "component": "AreaOptionButton",
           "target": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
           "owner": "HubNewReminderDialog",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "716123a86437342dbbb0a3b1b5398614dff7864c",
+          "published": true
         },
         "stages": [
           {
@@ -3886,7 +3889,8 @@
         "module": "hub.component.shared-primitives-area-option-button",
         "registered": "edb8797acc66db2feb88e9826506fe314c722950",
         "scaffold": "atomic",
-        "checkpoint": "1db56aacd359fdddf437b73091326942d4969bd1"
+        "checkpoint": "1db56aacd359fdddf437b73091326942d4969bd1",
+        "landed": "a6881b2dd91757fe6d008afe8164e20d0fa55382"
       },
       {
         "name": "Section heading",
@@ -4202,7 +4206,8 @@
         ],
         "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions",
         "registered": "edb8797acc66db2feb88e9826506fe314c722950",
-        "checkpoint": "435e279318f287c4877ec68aad5b3d73e4c64eee"
+        "checkpoint": "435e279318f287c4877ec68aad5b3d73e4c64eee",
+        "landed": "a6881b2dd91757fe6d008afe8164e20d0fa55382"
       },
       {
         "name": "HubNewReminderDialog",
