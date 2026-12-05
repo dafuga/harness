@@ -1679,6 +1679,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.agents-providers-build-mock-switch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.process-descendants",
 			"via": "import",
 			"origin": "derived"
