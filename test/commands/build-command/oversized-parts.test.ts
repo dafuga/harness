@@ -1,0 +1,62 @@
+import { describe, expect, test } from 'vitest';
+import type { Elements } from '../../../src/commands/development-tooling/build-command/designCropCandidates.types';
+import {
+	coveredInside,
+	oversizedPart,
+	plannedAlike
+} from '../../../src/commands/development-tooling/build-command/oversizedParts';
+
+const item = (id: string, parent: string, tag: string, box: number[]) => {
+	const [x, y, width, height] = box;
+	const rect = { x, y, width, height };
+	const blank = { role: '', label: '', text: '', size: '', trimmed: false };
+	return { ...blank, id, parent, tag, rect, painted: false };
+};
+const row = (id: string, parent: string, y: number) => [
+	item(id, parent, 'li', [10, y, 200, 20]),
+	item(id + 'a', id, 'span', [10, y, 80, 20]),
+	item(id + 'b', id, 'b', [100, y, 20, 20])
+];
+const list = (painted: boolean): Elements => [
+	{ ...item('list', '-', 'ul', [0, 0, 220, 80]), painted },
+	...row('one', 'list', 10),
+	...row('two', 'list', 40),
+	...row('far', '-', 200)
+];
+const piece = (name: string, ids: string[], usedBy: string[] = []) => ({ name, ids, usedBy });
+
+describe('oversized parts', () => {
+	test('rows are split off only together with a frame', () => {
+		expect(oversizedPart(list(false), ['list'])).toBeUndefined();
+		const found = oversizedPart(list(true), ['list'])!;
+		expect(found.needs).toEqual([{ kind: 'row', instances: ['one', 'two'] }]);
+		expect(oversizedPart(list(true), ['one'])).toBeUndefined();
+	});
+
+	test('one kind of control is not too much, two kinds are', () => {
+		const strip: Elements = [
+			{ ...item('bar', '-', 'div', [0, 0, 300, 30]), painted: true },
+			item('save', 'bar', 'button', [0, 0, 60, 30]),
+			item('drop', 'bar', 'button', [80, 0, 60, 30]),
+			item('name', 'bar', 'input', [160, 0, 100, 30])
+		];
+		expect(oversizedPart(strip, ['save', 'drop'])).toBeUndefined();
+		expect(oversizedPart(strip, ['bar'])!.reason).toBe(
+			'holds more than one kind of control: button, input'
+		);
+		const bar = piece('Bar', ['bar']);
+		const button = { kind: 'button', instances: ['save', 'drop'] };
+		expect(coveredInside(strip, button, bar, [piece('Save', ['save'])])).toBe(true);
+		expect(coveredInside(strip, button, bar, [piece('Name', ['name'])])).toBe(false);
+	});
+
+	test('a child the plan already pictures is not planned twice', () => {
+		const elements = list(true);
+		const need = oversizedPart(elements, ['list'])!.needs[0];
+		const parent = piece('List', ['list']);
+		expect(coveredInside(elements, need, parent, [piece('Row', ['two'])])).toBe(true);
+		const elsewhere = [piece('Far row', ['far'])];
+		expect(coveredInside(elements, need, parent, elsewhere)).toBe(false);
+		expect(plannedAlike(elements, need, elsewhere)?.name).toBe('Far row');
+	});
+});

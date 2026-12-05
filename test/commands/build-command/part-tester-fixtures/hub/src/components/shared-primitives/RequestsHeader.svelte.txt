@@ -1,0 +1,45 @@
+<script module lang="ts">
+	export const example = { title: 'Requests', action: 'New request' };
+</script>
+
+<script lang="ts">
+	// A page header as the requests page draws it: a bar inside main, with no nav or landmark
+	// role, so only the page header `harness.build.json` names for that artboard picks it.
+	let { title, action }: { title: string; action: string } = $props();
+</script>
+
+<header class="bar">
+	<h1>{title}</h1>
+	<button type="button">{action}</button>
+</header>
+
+<style>
+	.bar {
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 600px;
+		height: 56px;
+		margin: 0;
+		padding: 0 16px;
+		background: #ffffff;
+		border-bottom: 1px solid #cfd6e0;
+		color: #1a2330;
+	}
+	h1 {
+		margin: 0;
+		font: 600 18px/24px sans-serif;
+		letter-spacing: 0;
+	}
+	button {
+		margin: 0;
+		padding: 6px 12px;
+		border: 1px solid #cfd6e0;
+		border-radius: 6px;
+		background: #ffffff;
+		color: #1a2330;
+		font: 500 13px/18px sans-serif;
+		letter-spacing: 0;
+	}
+</style>

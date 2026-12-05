@@ -2,10 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import {
-	handOffPart,
-	handoffRule
-} from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
+import { handOffPart } from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
+import type { FailureSort } from '../../../src/commands/development-tooling/build-command/buildFailureSort.types';
 import { createTempDirectory } from '../../support/temporary';
 import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
 
@@ -46,7 +44,11 @@ async function failedPill() {
 	});
 	build.judge = { rows: 'part-rows.json', hash: 'ab'.repeat(32), out: join(root, 'tested') };
 	const task = { instructions: 'Build the Pill.', wantedContract: { responsibility: 'Pill' } };
-	return { root, item: 'zv81my49pj', build, plan, part, task };
+	const sort: FailureSort = {
+		...{ rule: 'Spent 7', kind: 'real', action: 'escalate' },
+		why: 'real rows still fail after both coder turns'
+	};
+	return { root, item: 'zv81my49pj', build, plan, part, task, sort };
 }
 
 beforeEach(async () => {
@@ -55,14 +57,25 @@ beforeEach(async () => {
 });
 afterEach(() => rm(root, { recursive: true, force: true }));
 
-describe('handing a failed part to the failure doctor', () => {
+function fakeTracker(existing: { open?: unknown[]; ignored?: unknown[] } = {}, failNote = false) {
+	const calls: string[][] = [];
+	const call = async (args: string[]) => {
+		calls.push(args);
+		if (args[0] === 'check') return JSON.stringify({ open: [], ignored: [], ...existing });
+		if (args[0] === 'add') return JSON.stringify({ id: 'tf1abc2def' });
+		if (failNote) throw new Error('note refused');
+		return '';
+	};
+	return { calls, call };
+}
+
+describe('handing an escalated part to a tool-fix tracker item', () => {
 	test('keeps the crop, the built picture, the verdict, the brief and the worker diff', async () => {
 		const request = await failedPill();
-		await put('harness.build.json', JSON.stringify({ failureDoctor: '4rmvc7hszr' }));
-		const calls: string[][] = [];
+		const { calls, call } = fakeTracker();
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
-		const sent = await handOffPart(request, { env, call: async (args) => void calls.push(args) });
-		expect(sent.doctor).toBe('4rmvc7hszr');
+		const sent = await handOffPart(request, { env, call });
+		expect(sent.doctor).toBe('tf1abc2def');
 		expect(sent.evidence).toBe(join(root, 'evidence', 'zv81my49pj', 'shared-1'));
 		expect((await readdir(sent.evidence)).sort()).toEqual([
 			...['brief.md', 'built.png', 'contract.json', 'design.png'],
@@ -76,47 +89,80 @@ describe('handing a failed part to the failure doctor', () => {
 			component: 'Pill',
 			stages: [{ detail: 'label clipped 183x14' }]
 		});
-		expect(calls).toHaveLength(1);
-		expect(calls[0].slice(0, 2)).toEqual(['alert', '4rmvc7hszr']);
-		expect(calls[0][2]).toContain('zv81my49pj Pill');
-		expect(calls[0][2]).toContain(sent.evidence);
-		expect(calls[0][2]).toContain('label clipped 183x14');
-		expect(calls[0][2]).toMatch(/ \| harness info build-rules \(never coded, .*: Spent 8\)$/);
-		expect(calls[0]).toContain('--peer');
+		expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'note']);
+		const [, add, note] = calls;
+		expect(add).toEqual(expect.arrayContaining(['--project', 'harness', '--force']));
+		expect(add[1]).toMatch(/^Tool fix/);
+		expect(add[1]).toContain('zv81my49pj');
+		expect(note.slice(0, 2)).toEqual(['note', 'tf1abc2def']);
+		expect(note[2]).toContain('zv81my49pj: Pill');
+		expect(note[2]).toContain('fix the build tool, not the page');
+		expect(note[2]).toContain(sent.evidence);
+		expect(note[2]).toContain('label clipped 183x14');
+		expect(note[2]).toMatch(/ \| harness info build-rules \(Spent 7, real: real rows .*\)$/);
 	});
 
-	test('writes the evidence but alerts nobody without a doctor or in a MOCK run', async () => {
+	test('writes the evidence and opens no item for a split, variant or MOCK run', async () => {
 		const request = await failedPill();
-		const calls: string[][] = [];
-		const call = async (args: string[]) => void calls.push(args);
+		const { calls, call } = fakeTracker();
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
-		expect((await handOffPart(request, { env, call })).doctor).toBeUndefined();
-		await put('harness.build.json', JSON.stringify({ failureDoctor: '4rmvc7hszr' }));
+		const split = { ...request, sort: { ...request.sort, action: 'split' as const } };
+		expect((await handOffPart(split, { env, call })).doctor).toBeUndefined();
 		const mock = { ...env, HARNESS_BUILD_MOCK_RUNNER: '1' };
 		expect((await handOffPart(request, { env: mock, call })).doctor).toBeUndefined();
 		expect(calls).toEqual([]);
 	});
+});
 
-	test('records a note on the doctor item when no session takes the alert', async () => {
+describe('keeping exactly one tool-fix item across retries and duplicates', () => {
+	test('keeps the one item when its note cannot be written, and opens no second', async () => {
 		const request = await failedPill();
-		await put('harness.build.json', JSON.stringify({ failureDoctor: '4rmvc7hszr' }));
-		const calls: string[] = [];
-		const call = async (args: string[]) => {
-			calls.push(args[0]);
-			if (args[0] === 'alert') throw new Error('no session');
-		};
+		const { calls, call } = fakeTracker({}, true);
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
-		await handOffPart(request, { env, call });
-		expect(calls).toEqual(['alert', 'note']);
+		expect((await handOffPart(request, { env, call })).doctor).toBe('tf1abc2def');
+		expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'note']);
+	});
+
+	test('reuses an open tool-fix item on the tracker or receipt without adding a second', async () => {
+		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
+		const title = 'Tool fix for build zv81my49pj: Pill';
+		const open = [{ id: 'tf1open999', title, project: 'harness' }];
+		const checked = fakeTracker({ open });
+		const first = await handOffPart(await failedPill(), { env, call: checked.call });
+		expect(first.doctor).toBe('tf1open999');
+		expect(checked.calls.map((row) => row[0])).toEqual(['check', 'note']);
+		const request = await failedPill();
+		request.part.handoff = { doctor: 'tf1kept888' };
+		const reused = fakeTracker();
+		const second = await handOffPart(request, { env, call: reused.call });
+		expect(second.doctor).toBe('tf1kept888');
+		expect(reused.calls.map((row) => row[0])).toEqual(['note']);
+	});
+
+	test('refuses to reopen an ignored tool-fix item', async () => {
+		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
+		const title = 'Tool fix for build zv81my49pj: Pill';
+		const ignored = [{ id: 'tf1ign0red', title, project: 'harness' }];
+		const { calls, call } = fakeTracker({ ignored });
+		await expect(handOffPart(await failedPill(), { env, call })).rejects.toThrow(/ignored/);
+		expect(calls.map((row) => row[0])).toEqual(['check']);
 	});
 });
 
-describe('the build rule a hand-off names', () => {
-	test('reuse for a component that differs, never coded at 0 turns, else turns spent', () => {
-		expect(handoffRule(0, 'differs')).toContain('Reuse and Variants');
-		expect(handoffRule(1, 'differs')).toContain('Reuse and Variants');
-		expect(handoffRule(0, 'contract')).toContain('Spent 8');
-		expect(handoffRule(2, 'code')).toContain('Spent 2');
-		expect(handoffRule(2)).toContain('Spent 2');
+describe('a split or variant request', () => {
+	test('keeps the evidence of a split or variant request and opens no item', async () => {
+		const request = await failedPill();
+		const calls: string[][] = [];
+		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
+		for (const action of ['split', 'variant-request'] as const) {
+			const sent = await handOffPart(
+				{ ...request, sort: { ...request.sort, action } },
+				{ env, call: async (args) => void calls.push(args) }
+			);
+			expect(sent.doctor).toBeUndefined();
+			const kept = await readFile(join(sent.evidence, 'failure.json'), 'utf8');
+			expect(JSON.parse(kept).sort.action).toBe(action);
+		}
+		expect(calls).toEqual([]);
 	});
 });

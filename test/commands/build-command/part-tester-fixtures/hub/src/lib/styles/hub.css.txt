@@ -1,0 +1,192 @@
+/* @harness-uid u_absdz3xipm */
+/* Pages of the hosted app around the shared workspace: sign-in, projects, members, invitations. */
+.hub-page .topbar {
+	min-height: 84px;
+}
+.hub-page .account {
+	margin-left: auto;
+}
+.hub-title {
+	border-inline: var(--hx-border-thin) solid var(--hx-color-border);
+	padding: var(--hx-space-12) var(--hx-space-22);
+	font-size: var(--hx-type-size-sm);
+}
+.hub-main {
+	display: grid;
+	gap: var(--hx-space-18);
+	max-width: 860px;
+	margin: 0 auto;
+	padding: var(--hx-space-32) var(--hx-space-24) var(--hx-space-64);
+}
+.hub-main h1 {
+	font-size: var(--hx-type-size-3xl);
+}
+.hub-card {
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-small);
+	padding: var(--hx-space-22);
+	background: var(--hx-color-surface);
+}
+.hub-card h2 {
+	margin-bottom: var(--hx-space-8);
+}
+.hub-card p:last-child {
+	margin-bottom: 0;
+}
+.hub-card .error {
+	border-radius: var(--hx-radius-compact);
+	margin: var(--hx-space-12) 0 0;
+}
+.email-proof input {
+	max-width: 190px;
+	font-family: var(--hx-font-family-code);
+	letter-spacing: var(--hx-style-tracking-code);
+}
+.google-button {
+	min-height: 44px;
+	margin-top: var(--hx-space-14);
+}
+.invitation-result {
+	margin-top: var(--hx-space-18);
+}
+.invitation-result p {
+	margin: 0;
+	font-size: var(--hx-type-size-compact);
+}
+.hub-form {
+	display: grid;
+	gap: var(--hx-space-14);
+	max-width: 480px;
+}
+.hub-form label {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-6);
+	font-size: var(--hx-type-size-compact);
+}
+.hub-form button {
+	justify-self: start;
+}
+.copy-row {
+	display: flex;
+	align-items: flex-end;
+	gap: var(--hx-space-8);
+}
+.copy-row label {
+	flex: 1;
+	min-width: 0;
+}
+.copy-row input {
+	font-family: var(--hx-font-family-code);
+	font-size: var(--hx-type-size-xs);
+}
+.account a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.account button {
+	font-size: var(--hx-type-size-xs);
+	padding: var(--hx-space-6) var(--hx-space-10);
+}
+.account-name {
+	max-width: 160px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.account-menu-button {
+	display: none;
+	margin-left: auto;
+}
+.account.account-rows {
+	display: grid;
+	gap: var(--hx-space-4);
+	justify-content: stretch;
+	margin-left: 0;
+	padding-left: 0;
+	border: 0;
+}
+.account-rows > * {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+}
+@media (max-width: 560px) {
+	.hub-page .topbar {
+		flex-wrap: nowrap;
+		min-height: 64px;
+		gap: var(--hx-space-8);
+	}
+	/* Fallback fonts differ in width, so the title gives way before the row wraps. */
+	.hub-title {
+		min-width: 0;
+		overflow: hidden;
+		padding: var(--hx-space-8);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.account-inline {
+		display: none;
+	}
+	.account-menu-button {
+		display: inline-flex;
+		min-height: 44px;
+	}
+	.hub-main {
+		padding: var(--hx-space-20) var(--hx-space-14) var(--hx-space-48);
+	}
+	.copy-row {
+		flex-wrap: wrap;
+	}
+}
+/* Project Overview: fitted cards and the read-only item dialog. Only this route renders the
+	.po-page panel and its sibling dialog, so other project and login pages keep their column. */
+.hub-main:has(> .po-page) {
+	grid-template-columns: minmax(0, 1fr);
+	max-width: 1520px;
+}
+/* The page's auto margins would size it to its widest chip row and push the cards past the frame. */
+.hub-main > .po-page {
+	width: 100%;
+	min-width: 0;
+}
+.po-page ~ .viewer-dialog {
+	box-sizing: border-box;
+	max-width: min(1500px, calc(100vw - var(--hx-space-40)));
+	padding: 0;
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-xlarge);
+	background: var(--hx-color-surface);
+	color: var(--hx-color-text);
+	box-shadow: var(--hx-shadow-dialog);
+	overflow-y: auto;
+}
+.po-page ~ .viewer-dialog::backdrop {
+	background: var(--hx-color-scrim-strong);
+	backdrop-filter: var(--hx-effect-blur-strong);
+}
+.po-page ~ .viewer-dialog .viewer-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-18);
+	padding: var(--hx-space-16) var(--hx-space-22);
+	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+}
+.po-page ~ .viewer-dialog .viewer-header h2 {
+	margin: 0;
+	font-size: var(--hx-type-size-base);
+}
+.po-page ~ .viewer-dialog .viewer-header button {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+}
+.po-page ~ .viewer-dialog .viewer-content {
+	padding: var(--hx-space-8) var(--hx-space-24) var(--hx-space-24);
+	font-size: var(--hx-type-size-base);
+	line-height: var(--hx-style-leading-normal);
+}

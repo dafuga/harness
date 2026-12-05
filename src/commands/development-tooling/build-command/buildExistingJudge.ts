@@ -7,7 +7,7 @@ import { checkEnvironment } from './buildCheckEnvironment';
 import type { ExistingVerdict } from './buildLayout.types';
 import { partJudgeArgv, partStem } from './buildTaskInput';
 import { ownRowNotes } from './part-tester/partOwnRows';
-import { partReportSummary } from './part-tester/partReport';
+import { capturedWords, partReportSummary } from './part-tester/partReport';
 import type { PartReport } from './part-tester/partTester.types';
 import type { BuildPart, TaskBuild } from './buildTask.types';
 
@@ -47,7 +47,7 @@ export async function judgeExistingFile(
 	if (text === undefined) return { passed: false, detail: 'the shared tester left no verdict' };
 	const report = JSON.parse(text) as PartReport;
 	const passed = ran && report.verdict === 'pass';
-	const said = passed ? partReportSummary(report) : differences(report);
+	const said = passed ? partReportSummary(report) : differences(report) + capturedWords(report);
 	// A reused component: what it was judged on, and the rows left to the part that composes it.
 	return { passed, detail: [said, ...ownRowNotes(report)].join(' | ') };
 }

@@ -8,6 +8,8 @@ import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { contractGate } from './buildGateScope';
+import { handOverFix } from './judge-host/handOverFix';
+import { judgeAway, judgeCapture } from './judge-host/judgePlace';
 import type { JudgeScope } from './buildLookGate.types';
 import { partFactFiles } from './buildPartFacts';
 import { withCrops } from './buildPartCrops';
@@ -51,6 +53,15 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
 	return parsed?.success ? parsed.data : undefined;
 }
 
+/** The plan's crops and design tree; none without them, or in a project without the tester. */
+async function judgedTree(root: string, plan: PublishedPlan) {
+	// The tester's files live in the built project; a project without them keeps its own tests.
+	if (!existsSync(join(root, partTesterFolder))) return undefined;
+	const crops = await planJson(root, plan, 'check.json', check);
+	const tree = await planJson(root, plan, 'elements.json', elements);
+	return crops && tree ? { crops, tree } : undefined;
+}
+
 /**
  * Before the first task: read every part's rows from the plan by script, and how the approved
  * artboard draws them, commit them beside the plan and hash them with the tester. A plan without
@@ -64,7 +75,8 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
  * the styles that were read), then the pictures (a file each). The rows carry the record of
  * what was read; the tester passes no part of rows without it. A build of selected parts
  * (`scope.parts`) is gated on them and on the parts they use; what the gates find in the parts
- * left out is noted on the judge, and the rows are fixed for every part all the same.
+ * left out is noted on the judge, and the rows are fixed for every part all the same. Away from
+ * the judging host the project names, all of this is done there and its commit taken over.
  */
 export async function fixBuildJudge(
 	root: string,
@@ -72,13 +84,16 @@ export async function fixBuildJudge(
 	env = process.env,
 	scope: JudgeScope = {}
 ): Promise<BuildJudge | undefined> {
-	// The tester's files live in the built project; a project without them keeps its own tests.
-	if (!existsSync(join(root, partTesterFolder))) return undefined;
 	// The shared layout parts are judged with the rest, less those drawn behind this page only.
 	const plan = judgedPlan(saved);
-	const crops = await planJson(root, plan, 'check.json', check);
-	const tree = await planJson(root, plan, 'elements.json', elements);
-	if (!crops || !tree) return undefined;
+	const drawn = await judgedTree(root, plan);
+	if (!drawn) return undefined;
+	const { crops, tree } = drawn;
+	// The rows are measured by the renderer that judges the parts: away from the judging host, there.
+	const away = judgeAway(root, env);
+	if (away) return handOverFix(away, root, saved, scope);
+	// Read before any rendering: its tools change the environment of this process.
+	const captured = judgeCapture(env);
 	const { main, shared, data } = plan;
 	// A layout part of another artboard (a phone tab bar) is read from that artboard, at its size.
 	const boards = await readLayoutBoards(root, plan);
@@ -114,7 +129,8 @@ export async function fixBuildJudge(
 		main.filter((part) => !pages.includes(part))
 	);
 	// A built part is pictured in a page of the size the plan measured the design at.
-	const fixed = { ...phoned, pageName: plan.name, viewport: await readDesignViewport(root, plan) };
+	const viewport = await readDesignViewport(root, plan);
+	const fixed = { ...phoned, pageName: plan.name, viewport, captured };
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	// The same facts in the words of a brief: a brief too long for the task queue names its file.

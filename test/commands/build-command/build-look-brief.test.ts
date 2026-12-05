@@ -207,4 +207,10 @@ describe('the brief of a page of the real size', () => {
 		expect(told).toContain('- e77 text "To do"');
 		expect(told).not.toContain('part-facts/');
 	});
+
+	test('every colour the part draws is listed, however many', () => {
+		const colour = (_: unknown, at: number) => ({ use: 'text', colour: `rgb(${at},0,0)` });
+		const told = brief({ rows: [], colours: Array.from({ length: 20 }, colour) });
+		expect(told.match(/- text #[0-9a-f]{6}: no theme token/g)).toHaveLength(20);
+	});
 });

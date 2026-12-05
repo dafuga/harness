@@ -8,10 +8,9 @@ import {
 	inspectPlanBoard,
 	planWorkflow,
 	publishRun,
-	saveRenderedArtboard,
-	showArtboard
+	saveRenderedArtboard
 } from './designPlanArtboard';
-import { savePicture, type DesignPicture } from './designPlanPictures';
+import type { DesignPicture } from './designPlanPictures';
 import { runDesignStages } from './designPlanStages';
 import type { BuildKind } from './buildStages.types';
 import { checkDesignPlan } from './checkDesignPlan';
@@ -19,43 +18,19 @@ import type { Visual } from './checkDesignPlan.types';
 import { formatDesignOnlyPlan } from './designOnlyPlan';
 import { newPlanRun } from './planReplay';
 import type { ProposalInput } from './designPlanProposal.types';
-import { reviewDesignCrops } from './reviewDesignCrops';
-import { renderedCropBoxes } from './designCropCandidates';
+import { reviewPlanParts } from './splitPlanParts';
 import { readPageDesign } from './pageDesignManifest';
 import { planChange } from './planChange';
 import { checkChangePlan } from './checkChangePlan';
 import type { ChangePlan } from './planChange.types';
-import { detectLayoutLandmarks } from './layoutParts';
+import { readAppSettings } from './buildAppSettings';
+import { capture } from './designPlanCapture';
 import { preparePageLayouts } from './layoutCrops';
 import { formatLayouts } from './layoutCatalog';
 import { settlePlannedModules } from './moduleCatalog';
 import type { ExistingLayout, PlannedLayout } from './layoutParts.types';
 import type { RepoModuleCatalog } from './moduleCatalog.types';
 
-async function capture(page: Page, design: Design, kind: 'artboards' | 'library', run: string) {
-	const pictures = [];
-	for (const [i, item] of design[kind].entries()) {
-		const html = await design.tree.read(item.path);
-		const viewport = await showArtboard(page, html);
-		const image = await page.screenshot({ animations: 'disabled' });
-		const opts = { artboard: item.path, artboardIndex: i, phoneOnly: i > 0 };
-		const detectedLayouts = kind === 'artboards' ? await detectLayoutLandmarks(page, opts) : [];
-		pictures.push({
-			html,
-			viewport,
-			detectedLayouts,
-			layouts: [] as PlannedLayout[],
-			elements: await renderedCropBoxes(page),
-			picture: await savePicture(
-				run,
-				(kind === 'artboards' ? 'artboard' : 'library') + '-' + i + '.png',
-				item.name,
-				image
-			)
-		});
-	}
-	return pictures;
-}
 async function planOnPage(
 	page: Page,
 	design: Design,
@@ -63,8 +38,9 @@ async function planOnPage(
 ) {
 	const { root, run, kind, input } = ctx;
 	const { name, replies } = input;
-	const boards = await capture(page, design, 'artboards', run);
-	const library = await capture(page, design, 'library', run);
+	const at = { run, pageHeaders: readAppSettings(root).pageHeaders };
+	const boards = await capture(page, design, 'artboards', at);
+	const library = await capture(page, design, 'library', at);
 	const primary = boards[0];
 	const { existingLayouts, layoutCrops, repoModules } = await preparePageLayouts(
 		{ page, root, name, run },
@@ -74,14 +50,9 @@ async function planOnPage(
 	const stages = await runDesignStages(input, run, boards, library);
 	await saveRenderedArtboard(run, design.artboards[0], primary);
 	const session = { input, run, attempts: stages.steps };
-	const labels = [
-		{ name, description: 'The entire primary page', file: primary.picture.file },
-		...stages.main.sections.map((x, i) => ({ ...x, file: 'main-' + i + '.png' })),
-		...stages.shared.components.map((x, i) => ({ ...x, file: 'shared-' + i + '.png' }))
-	];
-	const review = await reviewDesignCrops(
+	const review = await reviewPlanParts(
 		{ page, session, board: primary.picture, elements: primary.elements },
-		labels
+		stages
 	);
 	const drawn = {
 		board: primary.picture.bytes,

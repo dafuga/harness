@@ -1,0 +1,1434 @@
+[
+	{
+		"item": "maxmqw2v97",
+		"part": "Form field list",
+		"computer": "nuc",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness build prepare",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "The design of HubNewReminderDialog draws 3 colours no token of the app's light theme has: text #505c69 (the design draws it with --hx-color-text-muted; the nearest theme token is --hx-color-scrim = #3d4851), border #c9c4ac (the design draws it with --hx-color-",
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "av2f8zm3pk",
+		"part": "Page header",
+		"computer": "nuc",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness build prepare",
+					"result": "fail",
+					"detail": "Feature context is immutable; use a new feature id.",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness build prepare",
+					"result": "fail",
+					"detail": "The design's look could not be read for 2 of 2 parts of HubConfirmAnswerDialog (Dialog frame, Page header): e190 is at 480,366 480x228 in the plan and at 480,355 480x250 in the approved artboard as it renders now. These parts cannot be judged against the desig",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness build prepare",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "The design's look could not be read for 2 of 2 parts of HubConfirmAnswerDialog (Dialog frame, Page header): e196 is at 547,392 130x23 in the plan and at 547,392 133x23 in the approved artboard as it renders now. These parts cannot be judged against the design,",
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "sbk6zejn71",
+		"part": "Schedule chip",
+		"computer": "nuc",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness build prepare",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "The design of HubListDetailPage draws 1 colour no token of the app's light theme has: border #c800ff (the design draws it with --hx-color-primary-line; the nearest theme token is --hx-color-info = #1b5a99). A worker may not write a literal colour, so no part c",
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "6y3r76g48s",
+		"part": "Date and time list",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"result": "pass",
+					"detail": "task build-6y3r76g48s-date-and-time-list for hub.component.shared-primitives-date-and-time-list at edb8797acc66db2feb88e9826506fe314c722950",
+					"costUsd": 0,
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"detail": "worker idle: no result",
+					"costUsd": 0,
+					"turns": 0,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "Task cannot be retried while its owner is active, unknown or in another clone.",
+					"cause": "code",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "6y3r76g48s",
+		"part": "Labeled form row",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"result": "pass",
+					"detail": "task build-6y3r76g48s-labeled-form-row for hub.component.shared-primitives-labeled-form-row at edb8797acc66db2feb88e9826506fe314c722950",
+					"costUsd": 0,
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"detail": "worker failed: Declared task check failed after 2 rounds.",
+					"costUsd": 0.054719939999999995,
+					"turns": 2,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: shared-4.png expected the part 422x62 px, the size the design crop draws it (each side within 2px or 4%); seen 422x9 px (+5 more); eye review REAL: The built part is just a thin flat horiz",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness build adopt",
+					"result": "fail",
+					"detail": "kept candidate de192a556e still fails: shared-4.png expected the part 422x62 px, the size the design crop draws it (each side within 2px or 4%); seen 422x9 px (+5 more); eye review REAL: The built part is just a thin flat horizontal line, while the design show",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "picture",
+						"expected": "the part 422x62 px, the size the design crop draws it (each side within 2px or 4%)",
+						"seen": "422x9 px"
+					},
+					{
+						"check": "picture",
+						"expected": "no large area of rgb(201,196,172) (grey tinted yellow): the design crop has it over 4% of the part",
+						"seen": "over 11% of the built part"
+					},
+					{
+						"check": "picture",
+						"expected": "rounded corners (radius about 7px), as the design crop draws it",
+						"seen": "square corners (radius about 0px)"
+					},
+					{
+						"check": "picture",
+						"expected": "the content (text and icons) 414x53 px at 4,5 from its top left corner, as in the design crop",
+						"seen": "nothing drawn on the background"
+					},
+					{
+						"check": "picture",
+						"expected": "text and icons as heavy as in the design crop: 799.1 pixels of full contrast against the background (within 15%)",
+						"seen": "0 pixels: 100% lighter (thinner, smaller or paler)"
+					},
+					{
+						"check": "picture",
+						"expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",
+						"seen": "96% without one, mostly within 422x59 px at 0,3 of the part: another shape, size, weight, colour or place"
+					}
+				],
+				"eye": "real"
+			}
+		}
+	},
+	{
+		"item": "6y3r76g48s",
+		"part": "Form field list",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"result": "pass",
+					"detail": "task build-6y3r76g48s-form-field-list for hub.component.shared-primitives-form-field-list at edb8797acc66db2feb88e9826506fe314c722950",
+					"costUsd": 0,
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"detail": "worker failed: Declared task check failed after 2 rounds.",
+					"costUsd": 0.07088227000000001,
+					"turns": 2,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: e249 expected text \"Work\" visible to a person; seen not in the page (+8 more); eye review REAL: The built part is missing the Reminder input box, the Work and Personal buttons, the Date in",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness build adopt",
+					"result": "fail",
+					"detail": "kept candidate 00a7afe987 still fails: the check left no tester report",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": ["button"]
+		}
+	},
+	{
+		"item": "6y3r76g48s",
+		"part": "Text input",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextInput.svelte: slot:children [slot] expected: the part passed as `children` (Reminder title field, Date and time fields) is visible to a person; seen: not in the page ",
+					"costUsd": 0,
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextInput.svelte: slot:children [slot] expected: the part passed as `children` (Reminder title field, Date and time fields) is visible to a person; seen: not in the page ",
+					"cause": "differs",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "slot",
+						"expected": "the part passed as `children` (Reminder title field, Date and time fields) is visible to a person",
+						"seen": "not in the page"
+					}
+				]
+			}
+		}
+	},
+	{
+		"item": "7s87393pep",
+		"part": "Sign-in helper text",
+		"computer": "mac",
+		"facts": {
+			"kind": "section",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"result": "pass",
+					"detail": "task build-7s87393pep-hub-sign-in-sign-in-helper-text for hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text at 84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+					"costUsd": 0,
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"detail": "worker idle: no result",
+					"costUsd": 0,
+					"turns": 0,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "Task cannot be retried while its owner is active, unknown or in another clone.",
+					"cause": "code",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "7s87393pep",
+		"part": "Brand mark",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-7s87393pep-brand-mark for hub.component.shared-primitives-brand-mark at 84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: Declared task check failed after 2 rounds.",
+					"costUsd": 0.06378016000000002,
+					"turns": 2,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 1398380d10ff689af4a46fedf2668510521da504682d70bfd424ec85af257f71: shared-0.png expected rgb(243,195,59) (orange) over 7% of the part, as in the design crop; seen that colour over 0% of the built part; the built part is mostly rgb(13,26,38) (dark blue) (+",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "picture",
+						"expected": "rgb(243,195,59) (orange) over 7% of the part, as in the design crop",
+						"seen": "that colour over 0% of the built part; the built part is mostly rgb(13,26,38) (dark blue)"
+					},
+					{
+						"check": "picture",
+						"expected": "no large area of rgb(117,82,0) (dark brown): the design crop has it over 0% of the part",
+						"seen": "over 7% of the built part"
+					},
+					{
+						"check": "picture",
+						"expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",
+						"seen": "14% without one, mostly within 66x47 px at 3,0 of the part: another shape, size, weight, colour or place"
+					}
+				],
+				"eye": "real"
+			}
+		}
+	},
+	{
+		"item": "1vsvq44zdy",
+		"part": "Dialog frame",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e190 [style] expected: border-left 1px solid rgb(201,196,172), as the de",
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-1vsvq44zdy-dialog-frame for hub.component.shared-primitives-dialog-frame at b9efb5cf4cb7f6845a02bf8599f18d0d97843081",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: Declared task check failed after 2 rounds.",
+					"costUsd": 0.22469089,
+					"turns": 2,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 2c224a04088222a10be8a8fbae3a3b3292cd1823e662bda13ae297d714b5a581: packages/hub/src/components/shared-primitives/PageHeader.svelte expected the shared layout component PageHeader.svelte draws Page header, once: every page uses the same one and none draws ",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "compose",
+						"expected": "the shared layout component PageHeader.svelte draws Page header, once: every page uses the same one and none draws a copy of it",
+						"seen": "1 of 1 rows of Page header are drawn outside the shared component: \"Other answer\" in <h1.page-header-title> at 25,22"
+					}
+				]
+			}
+		}
+	},
+	{
+		"item": "9f5y8p696p",
+		"part": "Running browsers list",
+		"computer": "mac",
+		"facts": {
+			"kind": "section",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-9f5y8p696p-private-browsers-running-browsers-list for hub.component.planning-collaboration-private-browsers-running-browsers-list at 78b9b8835bb9a61e4a2fac6d22fed8c6a60169aa",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: Declared task check failed after 2 rounds.",
+					"costUsd": 0.21116111999999998,
+					"turns": 2,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 5395bfecb2811263287ddbb69462a71455244721ea04984aeedb61db5d141f84: p2|p3 expected \"openai.com\" left of \"- Sign in\", on one line as the design has them; seen \"openai.com\" spans x 21 to 159 at y 20, \"- Sign in\" spans x 21 to 159 at y 20; eye review REAL: At",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": ["button", "link"],
+			"report": {
+				"failures": [
+					{
+						"check": "beside",
+						"expected": "\"openai.com\" left of \"- Sign in\", on one line as the design has them",
+						"seen": "\"openai.com\" spans x 21 to 159 at y 20, \"- Sign in\" spans x 21 to 159 at y 20"
+					}
+				],
+				"eye": "real"
+			}
+		}
+	},
+	{
+		"item": "9f5y8p696p",
+		"part": "Sidebar",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): packages/hub/src/components/shared-primitives/Sidebar.svelte [render] expected: ",
+					"costUsd": 0,
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"result": "pass",
+					"detail": "task build-9f5y8p696p-sidebar for hub.component.shared-primitives-sidebar at 0e9516f91aa2377ce4fc14ad4177b855ad974d03",
+					"costUsd": 0,
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"detail": "worker idle: no result",
+					"costUsd": 0,
+					"turns": 0,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"detail": "Task cannot be retried while its owner is active, unknown or in another clone.",
+					"costUsd": 0,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "Task cannot be retried while its owner is active, unknown or in another clone.",
+					"cause": "code",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "6ze785j6sn",
+		"part": "Dialog frame",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e190 [style] expected: background rgb(250,252,254), border 1px solid rgb",
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-6ze785j6sn-dialog-frame for hub.component.shared-primitives-dialog-frame at ee713414c78219d572c6d7b1f809109cc42b8be9",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: Declared task check failed after 2 rounds.",
+					"costUsd": 0.22319566000000002,
+					"turns": 2,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 51e8d75f0e5fdac04d925ab95316de6c7753fbe53899bc0fe8ec9d5403551629: packages/hub/src/components/shared-primitives/PageHeader.svelte expected the shared layout component PageHeader.svelte draws Page header, once: every page uses the same one and none draws ",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "compose",
+						"expected": "the shared layout component PageHeader.svelte draws Page header, once: every page uses the same one and none draws a copy of it",
+						"seen": "1 of 1 rows of Page header are drawn outside the shared component: \"Confirm answer\" in <h2.page-header-title> at 67,26"
+					}
+				]
+			}
+		}
+	},
+	{
+		"item": "9f5y8p696p",
+		"part": "Browser session list",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-9f5y8p696p-browser-session-list for hub.component.shared-primitives-browser-session-list at 78b9b8835bb9a61e4a2fac6d22fed8c6a60169aa",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: Declared task check failed after 2 rounds.",
+					"costUsd": 0.06348079,
+					"turns": 2,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 5395bfecb2811263287ddbb69462a71455244721ea04984aeedb61db5d141f84: shared-2.png expected what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen 6% without one, mostly within",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": ["button", "link"],
+			"report": {
+				"failures": [
+					{
+						"check": "picture",
+						"expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",
+						"seen": "6% without one, mostly within 781x202 px at 315,24 of the part: another shape, size, weight, colour or place"
+					}
+				],
+				"eye": "real"
+			}
+		}
+	},
+	{
+		"item": "g39g3g2xsg",
+		"part": "Dialog frame",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): packages/hub/src/components/shared-primitives/DialogFrame.svelte [render",
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-g39g3g2xsg-dialog-frame for hub.component.shared-primitives-dialog-frame at 1a577688cf04e20b4aefeea912bad33041588ff3",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: Declared task check failed after 2 rounds.",
+					"costUsd": 0.21511819000000004,
+					"turns": 2,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 51e8d75f0e5fdac04d925ab95316de6c7753fbe53899bc0fe8ec9d5403551629: packages/hub/src/components/shared-primitives/PageHeader.svelte expected the shared layout component PageHeader.svelte draws Page header, once: every page uses the same one and none draws ",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "compose",
+						"expected": "the shared layout component PageHeader.svelte draws Page header, once: every page uses the same one and none draws a copy of it",
+						"seen": "1 of 1 rows of Page header are drawn outside the shared component: \"Confirm answer\" in <h2.page-header-title> at 67,26"
+					}
+				]
+			}
+		}
+	},
+	{
+		"item": "ybm50sdk7y",
+		"part": "Sidebar",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e7 [look] expected: \"Home\" in 13px text, as the design has it; seen: 16px text |",
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-ybm50sdk7y-sidebar for hub.component.shared-primitives-sidebar at 29775b7c2ac74e9fc5697b6de25b7d86307a565c",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker idle: no result",
+					"costUsd": 0,
+					"turns": 0,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "dm9z5bcn81",
+		"part": "Status filter bar",
+		"computer": "nuc",
+		"facts": {
+			"kind": "section",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness build prepare",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "The design of HubPlansPage draws 1 colour no token of the app's light theme has: border #5a6674 (the design draws it with --hx-color-text-muted; the nearest theme token is --hx-muted = #56606a). A worker may not write a literal colour, so no part can match the",
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "mz4a3jrp8f",
+		"part": "Labeled icon button",
+		"computer": "nuc",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabeledIconButton.svelte: e91 [style] expected: background rgb(243,195,59), no border, as the design draws this part (e91); seen: background rgb(242,239,227), border 1px ",
+					"cause": "differs",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "style",
+						"expected": "background rgb(243,195,59), no border, as the design draws this part (e91)",
+						"seen": "background rgb(242,239,227), border 1px solid rgb(178,184,191)"
+					}
+				]
+			}
+		}
+	},
+	{
+		"item": "rw1amkw9k8",
+		"part": "Content card frame",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e42 [style] expected: padding 16px 20px 16px 20px, as the design draws this part (e42); seen: padding 14px 16px 14px 16px | Reused as it is from the sha",
+					"costUsd": 0,
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e42 [style] expected: padding 16px 20px 16px 20px, as the design draws this part (e42); seen: padding 14px 16px 14px 16px | Reused as it is from the sha",
+					"cause": "differs",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "style",
+						"expected": "padding 16px 20px 16px 20px, as the design draws this part (e42)",
+						"seen": "padding 14px 16px 14px 16px"
+					}
+				]
+			}
+		}
+	},
+	{
+		"item": "8kxr0ehtzp",
+		"part": "Link list",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-8kxr0ehtzp-link-list for hub.component.shared-primitives-link-list at 075ef43513a14fd686715810b09a60b4862ec69a",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: Declared task check failed after 2 rounds.",
+					"costUsd": 0.07337403,
+					"turns": 2,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 87efc254038d3a5c08351bd24cd9a63c5519dd0e749e5521964513aed0f78390: shared-0.png expected the part 270x37 px, the size the design crop draws it (each side within 2px or 4%); seen 270x44 px (+3 more); eye review REAL: The yellow \"Log in\" button is visibly s",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": ["link"],
+			"report": {
+				"failures": [
+					{
+						"check": "picture",
+						"expected": "the part 270x37 px, the size the design crop draws it (each side within 2px or 4%)",
+						"seen": "270x44 px"
+					},
+					{
+						"check": "picture",
+						"expected": "a border rgb(226,194,98) (yellow) on the right, as the design crop draws it",
+						"seen": "no border line"
+					},
+					{
+						"check": "picture",
+						"expected": "the content (text and icons) 262x29 px at 4,4 from its top left corner, as in the design crop",
+						"seen": "264x36 px at 5,4 from its top left corner"
+					},
+					{
+						"check": "picture",
+						"expected": "text and icons as heavy as in the design crop: 1609.6 pixels of full contrast against the background (within 15%)",
+						"seen": "1947.8 pixels: 21% heavier (bolder, larger or darker)"
+					}
+				],
+				"eye": "real"
+			}
+		}
+	},
+	{
+		"item": "327v4dw9ga",
+		"part": "Card frame",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e108 [style] expected: padding 22px 22px 22px 22px, as the design draws this part (e108); seen: padding 14px 16px 14px 16px | Reused as it is from the s",
+					"cause": "differs",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "style",
+						"expected": "padding 22px 22px 22px 22px, as the design draws this part (e108)",
+						"seen": "padding 14px 16px 14px 16px"
+					}
+				]
+			}
+		}
+	},
+	{
+		"item": "sbk6zejn71",
+		"part": "Item row",
+		"computer": "nuc",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness build prepare",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "The design's look could not be read for any part of HubListDetailPage: No approved design is available for HubListDetailPage. Run harness design page HubListDetailPage first. ENOENT: no such file or directory, open '/tmp/part-tester-m03vHZ/designs/pages/HubLis",
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "5aedths1w0",
+		"part": "Page header",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness build prepare",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "The design's look could not be read for 1 of 1 parts of HubViewSpecDialog (Page header): e192 is at 185,151 257x47 in the plan and at 185,151 242x47 in the approved artboard as it renders now. These parts cannot be judged against the design, so no part work wa",
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "jg08yke2za",
+		"part": "Touch ID confirm button",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"result": "pass",
+					"detail": "task build-jg08yke2za-touch-idconfirm-button for hub.component.shared-primitives-touch-idconfirm-button at 5d11a34d7e3757dd33125a12c8d1aeb10c6d7028",
+					"costUsd": 0,
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"detail": "worker idle: no result",
+					"costUsd": 0,
+					"turns": 0,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "Task cannot be retried while its owner is active, unknown or in another clone.",
+					"cause": "code",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "2xmkbn9b9v",
+		"part": "Page header",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): e193 [example] expected: text \"Plans\" visible to a person; seen: not in th",
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-2xmkbn9b9v-page-header for hub.component.shared-primitives-page-header at 6669cd9442f34e6bbf891573200d28e2a95304f9",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker idle: no result",
+					"costUsd": 0,
+					"turns": 0,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": ["button"]
+		}
+	},
+	{
+		"item": "zb3x179xza",
+		"part": "Page header",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness build prepare",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "The design's look could not be read for 1 of 1 parts of HubPlansPage (Page header): e191 is at 281,79 878x83 in the plan and at 281,77 878x82 in the approved artboard as it renders now. These parts cannot be judged against the design, so no part work was start",
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "tb76cvkdfz",
+		"part": "Page header",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness build prepare",
+					"result": "fail",
+					"costUsd": 0,
+					"detail": "launch: Target page, context or browser has been closed Browser logs:  <launching> ~/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --",
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "a9hkrea6q5",
+		"part": "Sidebar",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e1 [style] expected: 240x1240px, as the design draws this part (e1); seen: 220x8",
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-a9hkrea6q5-sidebar for hub.component.shared-primitives-sidebar at ae242b40b602d0b0f6d32703d8b6aa583945ee89",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: stopped at the 17 min part limit",
+					"costUsd": 0.37443548,
+					"turns": 2,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge a0d006a493755a0fd043c5058633d71777c2a9304f98387286475f5415bef360: layout-0.png expected the design crop layout-0.png as this computer renders the plan's saved artboard at 1440x1240; when it is not, that is a plan/host defect the worker cannot fix: re-pla",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "picture",
+						"expected": "the design crop layout-0.png as this computer renders the plan's saved artboard at 1440x1240; when it is not, that is a plan/host defect the worker cannot fix: re-plan the page on this computer",
+						"seen": "the design crop does not match how this computer renders the design (fonts differ?): the crop has text and icons as heavy as in the design crop: 19030.1 pixels of full contrast against the background (within 15%); rendered here: 28323.3 pixels: 49% heavier (bo"
+					}
+				]
+			}
+		}
+	},
+	{
+		"item": "jzysds47mw",
+		"part": "Page header",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte: e42 [example] expected: text \"Members of Harness\" visible to a person; seen: not in the page | e42 [style] expected: no background fill, no border, as ",
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-jzysds47mw-page-header for hub.component.shared-primitives-page-header at 04b0afb0362bf320674b94e535cdcaeaec85aded",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: stopped at the 17 min part limit",
+					"costUsd": 0.07899673,
+					"turns": 2,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 0ead4748c74892cff28fd46deaeab3a696f36c93d9557a41f7f69e2c7424c414: e42 expected no background fill, as the design draws this part (e42); seen background rgb(242,239,227) (+9 more)",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "style",
+						"expected": "no background fill, as the design draws this part (e42)",
+						"seen": "background rgb(242,239,227)"
+					},
+					{
+						"check": "swap",
+						"expected": "the value passed as example.variant is shown (the example \"members\" was)",
+						"seen": "the changed value of example.variant is not visible"
+					},
+					{
+						"check": "picture",
+						"expected": "the part 266x34 px, the size the design crop draws it (each side within 2px or 4%)",
+						"seen": "266x40 px"
+					},
+					{
+						"check": "picture",
+						"expected": "background rgb(242,239,227) (light yellow) behind the content, as the design crop draws it",
+						"seen": "background rgb(228,232,237) (light grey)"
+					},
+					{
+						"check": "picture",
+						"expected": "rgb(242,239,227) (light yellow) over 70% of the part, as in the design crop",
+						"seen": "that colour over 31% of the built part; the built part is mostly rgb(228,232,237) (light grey)"
+					},
+					{
+						"check": "picture",
+						"expected": "rgb(13,26,38) (dark blue) over 18% of the part, as in the design crop",
+						"seen": "that colour over 12% of the built part; the built part is mostly rgb(228,232,237) (light grey)"
+					},
+					{
+						"check": "picture",
+						"expected": "no large area of rgb(228,232,237) (light grey): the design crop has it over 0% of the part",
+						"seen": "over 46% of the built part"
+					},
+					{
+						"check": "picture",
+						"expected": "a border rgb(159,163,159) (grey) on the left, as the design crop draws it",
+						"seen": "a border rgb(178,184,191) (grey) on all four sides"
+					},
+					{
+						"check": "picture",
+						"expected": "the content (text and icons) 258x21 px at 4,8 from its top left corner, as in the design crop",
+						"seen": "245x32 px at 4,4 from its top left corner"
+					},
+					{
+						"check": "picture",
+						"expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",
+						"seen": "18% without one, mostly within 263x20 px at 2,8 of the part: another shape, size, weight, colour or place"
+					}
+				]
+			}
+		}
+	},
+	{
+		"item": "mqr1ez8nyz",
+		"part": "Page header",
+		"computer": "mac",
+		"facts": {
+			"kind": "layout",
+			"stages": [
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"costUsd": 0,
+					"result": "fail",
+					"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): e194 [look] expected: the icon (e194) on a tile of background rgb(250,252,",
+					"cause": "differs",
+					"minutes": 0
+				},
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"detail": "task build-mqr1ez8nyz-page-header for hub.component.shared-primitives-page-header at 1d7864e7828a88a4535d691b11781f6607d0f0e0",
+					"costUsd": 0,
+					"result": "pass",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker idle: no result",
+					"costUsd": 0,
+					"turns": 0,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				}
+			],
+			"candidate": false,
+			"controls": []
+		}
+	},
+	{
+		"item": "j5byqt2n5j",
+		"part": "Main heading",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"result": "pass",
+					"detail": "task build-j5byqt2n5j-main-heading for hub.component.shared-primitives-main-heading at 78aa2221697de601748a4499a2344c1a018f5986",
+					"costUsd": 0,
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"detail": "worker failed: stopped at the 17 min part limit",
+					"costUsd": 0.01283169,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge bb23c84e3fe6f273687c7c230bf8d40698f166c7f363f78cb5acd5fbc94a9eac: shared-0.png expected what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen 7% without one, mostly within",
+					"costUsd": 0,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: Declared task check failed after 1 rounds.",
+					"costUsd": 0.012581580000000004,
+					"turns": 1,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge bb23c84e3fe6f273687c7c230bf8d40698f166c7f363f78cb5acd5fbc94a9eac: shared-0.png expected what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen 11% without one, mostly withi",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "picture",
+						"expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",
+						"seen": "11% without one, mostly within 401x24 px at 44,8 of the part: another shape, size, weight, colour or place"
+					}
+				]
+			}
+		},
+		"beyondThe30": true
+	},
+	{
+		"item": "rx2vpcbn5r",
+		"part": "Touch ID confirm button",
+		"computer": "mac",
+		"facts": {
+			"kind": "component",
+			"stages": [
+				{
+					"stage": "contracts",
+					"actor": "harness task add",
+					"result": "pass",
+					"detail": "task build-rx2vpcbn5r-touch-idconfirm-button for hub.component.shared-primitives-touch-idconfirm-button at ad0af47ed15c9e11880f199c0494db47cc7b211b",
+					"costUsd": 0,
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"result": "fail",
+					"detail": "worker idle: no result",
+					"costUsd": 0,
+					"turns": 0,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 25fd5aa558a5464729bb85cb34bd6a8d014037f930d166bfba90fcea021885ca: e212 expected the icon (e212) drawn as the design has it; seen another icon (+1 more)",
+					"costUsd": 0,
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "code",
+					"actor": "claude-haiku-5-5",
+					"detail": "worker failed: Declared task check failed after 2 rounds.",
+					"costUsd": 0.04173985,
+					"turns": 2,
+					"result": "fail",
+					"cause": "code",
+					"minutes": 0
+				},
+				{
+					"stage": "tester",
+					"actor": "harness part tester",
+					"result": "fail",
+					"detail": "judge 25fd5aa558a5464729bb85cb34bd6a8d014037f930d166bfba90fcea021885ca: shared-5.png expected what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen 11% without one, mostly withi",
+					"costUsd": 0,
+					"cause": "contract",
+					"minutes": 0
+				}
+			],
+			"candidate": true,
+			"controls": [],
+			"report": {
+				"failures": [
+					{
+						"check": "picture",
+						"expected": "what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px",
+						"seen": "11% without one, mostly within 202x33 px at 0,0 of the part: another shape, size, weight, colour or place"
+					}
+				]
+			}
+		},
+		"beyondThe30": true
+	}
+]

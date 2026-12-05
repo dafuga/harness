@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, cpSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
-import { unlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { PublishedPlan } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import { renderedCropBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
@@ -56,16 +55,11 @@ const lookTheme =
 	'--hx-fixture-ink: #000000; --hx-fixture-link: #0000ee; --hx-fixture-line: #b2b8bf; --hx-fixture-fill: #34d399;';
 
 /**
- * Give the workspace's Hub a light theme of its own: the real style sheets, copied, with these
- * token values declared last. A fixture decides which design colours the theme has a token for.
+ * Give the workspace's Hub a light theme of its own: its copied style sheets with these token
+ * values declared last. A fixture decides which design colours the theme has a token for.
  */
 export function fixtureTheme(root: string, tokens: string) {
 	const styles = join(root, 'packages/hub/src/lib/styles');
-	if (lstatSync(styles).isSymbolicLink()) {
-		const real = realpathSync(styles);
-		unlinkSync(styles);
-		cpSync(real, styles, { recursive: true });
-	}
 	appendFileSync(join(styles, 'hub-list.css'), `\n:root[data-theme='light'] { ${tokens} }\n`);
 }
 
