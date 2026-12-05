@@ -3667,7 +3667,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.09977668000000002,
   "inventoryMinutes": 0.024810079166666665,
   "taskBuild": {
     "plan": "output/build-plans/HubConfirmAnswerDialog/run-SVGmqz",
@@ -3744,6 +3744,15 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.037016332633333274
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 925c81897446d6868818f307d04f911e320d5f0a",
+            "costUsd": 0.09977668000000002,
+            "turns": 2,
+            "result": "pass",
+            "minutes": 5.08823054305
           }
         ],
         "action": "edit",
@@ -3782,8 +3791,141 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.deploy-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.filter-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.game-settings-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-account-menu-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-agents-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-browser-viewer-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-computer-detail-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-members-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-new-project-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-notification-settings-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-other-answer-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-plan-detail-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-plans-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-plans-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-view-spec-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.model-picker-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.phone-connection-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.private-takeover-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.thread-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.tracker-inbox-detail-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.vault-add-login-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.vault-import-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.vault-request-review-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
-        }
+        },
+        "checkpoint": "925c81897446d6868818f307d04f911e320d5f0a"
       },
       {
         "name": "Dialog frame",
