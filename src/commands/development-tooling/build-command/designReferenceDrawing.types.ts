@@ -8,7 +8,7 @@ import type { ReferenceLayout } from './designReferenceArtboards.types';
 export type ReferenceStage = ReferenceLayout | 'review';
 
 /** A model rung a reference drawing may start from. */
-export type ReferenceRung = 'haiku' | 'sonnet' | 'opus';
+export type ReferenceRung = 'haiku' | 'sonnet';
 
 /** One artboard a model drew. */
 export type DrawnArtboard = z.output<typeof referenceArtboard>;

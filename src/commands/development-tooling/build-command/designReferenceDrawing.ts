@@ -21,7 +21,7 @@ import type {
 	ReferenceStage
 } from './designReferenceDrawing.types';
 
-export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'sonnet', 'opus'];
+export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'sonnet'];
 /**
  * The first model per stage; --model overrides it. A failed call or check climbs a rung, so a
  * cheaper first model costs one cheap attempt on the stages it cannot do. A call that never
@@ -37,11 +37,12 @@ export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
 const callMs = () =>
 	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_DESIGN_CALL_MS, 480_000);
 
-/** The rungs a stage may use, from the asked or default first model upwards. */
+/** The rungs a stage may use, from its first model upwards; the top model gets a second try. */
 export function rungsFrom(model: string | undefined, stage: ReferenceStage) {
 	const first = referenceRungs.indexOf((model ?? referenceStartRung[stage]) as ReferenceRung);
-	if (first < 0) throw new ExpectedCliError('--model takes haiku, sonnet or opus.');
-	return referenceRungs.slice(first);
+	if (first < 0) throw new ExpectedCliError('--model takes haiku or sonnet.');
+	const rungs = referenceRungs.slice(first);
+	return rungs.length > 1 ? rungs : [...rungs, ...rungs];
 }
 
 const named = (stage: ReferenceStage) =>
