@@ -48,14 +48,7 @@
 				"weight": 1
 			}
 		],
-		"contextTerms": [
-			"svelte",
-			"global",
-			"scoped",
-			"layout",
-			"class",
-			"component"
-		],
+		"contextTerms": ["svelte", "global", "scoped", "layout", "class", "component"],
 		"pathHints": [
 			{
 				"contains": "src/",
