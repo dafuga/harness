@@ -3778,7 +3778,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.024907820133333335,
   "taskBuild": {
@@ -3812,7 +3812,10 @@
           "owner": "HubSignInPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-brand-mark",
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+        "scaffold": "atomic"
       },
       {
         "name": "Social sign-in button",
@@ -3847,7 +3850,10 @@
           "Brand mark"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-sign-in-harness-logo",
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+        "scaffold": "atomic"
       },
       {
         "name": "Google sign-in button",
@@ -3862,7 +3868,10 @@
           "Social sign-in button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-sign-in-google-sign-in-button",
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+        "scaffold": "atomic"
       },
       {
         "name": "Sign-in helper text",
@@ -3875,7 +3884,9 @@
         "task": "build-7s87393pep-hub-sign-in-sign-in-helper-text",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b"
       },
       {
         "name": "HubSignInPage",
@@ -3892,8 +3903,12 @@
           "Sign-in helper text"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.root",
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b"
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
