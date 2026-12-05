@@ -3667,7 +3667,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.31489487000000005,
+  "costUsd": 0.33507981000000003,
   "inventoryMinutes": 0.024810079166666665,
   "taskBuild": {
     "plan": "output/build-plans/HubConfirmAnswerDialog/run-SVGmqz",
@@ -4216,11 +4216,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.03967850554999895
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 86167f39ca31a4336212afeb4ccf89659a486dbc",
+            "costUsd": 0.020184940000000002,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 1.1975485305500004
           }
         ],
         "module": "hub.component.shared-primitives-confirm-answer-button",
         "registered": "736448d743bf990e6f1e48541ccf81b4af798e22",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "86167f39ca31a4336212afeb4ccf89659a486dbc"
       },
       {
         "name": "Decision summary",
