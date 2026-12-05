@@ -45,7 +45,12 @@ export async function drawLayout(ask: LayoutAsk, tools: DrawTools) {
 	const compare = reference
 		? (_: unknown, picture: Buffer) => referenceFailure(browser, picture, size, reference)
 		: undefined;
-	const step = { stage: layout, prompt: fix ? prompt + '\n\n' + fix : prompt, images };
+	const step = {
+		stage: layout,
+		...(ask.model ? { model: ask.model } : {}),
+		prompt: fix ? prompt + '\n\n' + fix : prompt,
+		images
+	};
 	const artboard = await drawArtboard(session, step, async (made) => {
 		checkArtboard(layout, size)(made);
 		const file = 'step-' + (session.attempts.length + 1) + '-' + layout + '.png';

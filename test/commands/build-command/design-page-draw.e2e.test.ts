@@ -2,14 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempDir, withTempRepo } from '../../support/temporary';
-import {
-	approvedBy,
-	approvedPage,
-	commands,
-	mockDraw,
-	pngSize,
-	remindersFixtureDraw
-} from './designPageDrawFixture';
+import { approvedBy, approvedPage, commands, mockDraw, pngSize } from './designPageDrawFixture';
 
 const sizes = ['1440x900', '834x1194', '390x844'];
 
@@ -110,99 +103,53 @@ test(
 );
 
 test(
-	'drawer and review prompts forbid notes inside frame, short sidebars, hidden phone items, and mismatched chips',
+	'harness design page --mock supports --model antigravity-claude-sonnet-5-5 at high',
 	() =>
-		withTempDir('design-draw-prompts-', async (root) => {
-			const { receipt, asked } = await remindersFixtureDraw(root, 'approved');
+		withTempDir('design-draw-agy-', async (root) => {
+			const { receipt, paid, exitCode } = await mockDraw(root, [
+				'Pilot',
+				'--model',
+				'antigravity-claude-sonnet-5-5'
+			]);
+			expect(exitCode).toBe(0);
 			expect(receipt.status).toBe('review');
-			for (const layout of ['desktop', 'tablet', 'phone']) {
-				const prompt = asked.find((a) => a.stage === layout)!.prompt.toLowerCase();
-				expect(prompt).toMatch(/designer note|explanatory note/);
-				expect(prompt).toMatch(/100%|full.*artboard height/);
-				expect(prompt).toMatch(/show n more/);
-				expect(prompt).toMatch(/top (?:header )?bar/);
-			}
-			const review = asked.find((a) => a.stage === 'review')!.prompt.toLowerCase();
-			expect(review).toMatch(/designer.*note|explanatory.*note/);
-			expect(review).toMatch(/sidebar/);
-			expect(review).toMatch(/show n more/);
-			expect(review).toMatch(/top (?:header )?bar/);
-			expect(review).toMatch(/all (?:three|3) sizes|across desktop, tablet and phone/);
+			expect(receipt.attempts.map((a) => [a.stage, a.model, a.effort])).toEqual([
+				['desktop', 'antigravity-claude-sonnet-5-5', 'high'],
+				['tablet', 'antigravity-claude-sonnet-5-5', 'high'],
+				['phone', 'antigravity-claude-sonnet-5-5', 'high'],
+				['review', 'antigravity-claude-sonnet-5-5', 'high']
+			]);
+			expect(paid).toBe('');
 		}),
 	90_000
 );
 
 test(
-	'self-check fails rejected HubRemindersPage round 1 renders (notes inside frame, short sidebar, missing Show N more, mismatched chips)',
+	'harness design page --mock draws with Haiku first and escalates to Antigravity Sonnet on self-check failure',
 	() =>
-		withTempDir('design-draw-reminders-r1-', async (root) => {
-			const { receipt } = await remindersFixtureDraw(root, 'rejected-round1');
-			expect(receipt.status).toBe('blocked');
-			const problems = receipt.checks[0]?.problems ?? [];
-			expect(problems.some((p) => p.artboard === 'Desktop' && /note/i.test(p.problem))).toBe(true);
-			expect(problems.some((p) => p.artboard === 'Desktop' && /sidebar/i.test(p.problem))).toBe(
-				true
-			);
-			expect(problems.some((p) => p.artboard === 'Tablet' && /note/i.test(p.problem))).toBe(true);
-			expect(problems.some((p) => p.artboard === 'Tablet' && /chip/i.test(p.problem))).toBe(true);
-			expect(problems.some((p) => p.artboard === 'Phone' && /Show 3 more/i.test(p.problem))).toBe(
-				true
-			);
-			expect(problems.some((p) => p.artboard === 'Phone' && /Show 2 more/i.test(p.problem))).toBe(
-				true
-			);
-		}),
-	90_000
-);
+		withTempDir('design-draw-haiku-escalate-', async (root) => {
+			const pass = await mockDraw(root, ['Pilot', '--model', 'haiku'], 'success');
+			expect(pass.exitCode).toBe(0);
+			expect(pass.receipt.attempts.map((a) => [a.stage, a.model])).toEqual([
+				['desktop', 'claude-haiku-5-5'],
+				['tablet', 'claude-haiku-5-5'],
+				['phone', 'claude-haiku-5-5'],
+				['review', 'claude-haiku-5-5']
+			]);
+			expect(pass.paid).toBe('');
 
-test(
-	'self-check fails rejected HubRemindersPage round 2 renders (note inside frame, tablet chips at bottom)',
-	() =>
-		withTempDir('design-draw-reminders-r2-', async (root) => {
-			const { receipt } = await remindersFixtureDraw(root, 'rejected-round2');
-			expect(receipt.status).toBe('blocked');
-			const problems = receipt.checks[0]?.problems ?? [];
-			expect(problems.some((p) => p.artboard === 'Desktop' && /note/i.test(p.problem))).toBe(true);
-			expect(
-				problems.some((p) => p.artboard === 'Tablet' && /top bar|top header/i.test(p.problem))
-			).toBe(true);
-		}),
-	90_000
-);
-
-test(
-	'self-check compares all 3 sizes for the same content and catches cross-size drift',
-	() =>
-		withTempDir('design-draw-cross-size-', async (root) => {
-			const itemDrift = await remindersFixtureDraw(root, 'approved', (layout, html) =>
-				layout === 'tablet' ? html.replace('Order a birthday present', 'Buy a gift') : html
-			);
-			expect(itemDrift.receipt.status).toBe('blocked');
-			expect(
-				itemDrift.receipt.checks[0]?.problems.some(
-					(p) => p.artboard === 'Tablet' && /Order a birthday present/i.test(p.problem)
-				)
-			).toBe(true);
-			const missingCard = await remindersFixtureDraw(root, 'approved', (layout, html) =>
-				layout === 'phone' ? html.replace('Personal', 'Errands') : html
-			);
-			expect(missingCard.receipt.status).toBe('blocked');
-			expect(
-				missingCard.receipt.checks[0]?.problems.some(
-					(p) => p.artboard === 'Phone' && /Personal/i.test(p.problem)
-				)
-			).toBe(true);
-		}),
-	90_000
-);
-
-test(
-	'self-check passes the approved HubRemindersPage renders',
-	() =>
-		withTempDir('design-draw-reminders-ok-', async (root) => {
-			const { receipt } = await remindersFixtureDraw(root, 'approved');
-			expect(receipt).toMatchObject({ status: 'review', fixRounds: 0, costUsd: 0 });
-			expect(receipt.checks[0]?.problems).toEqual([]);
+			const fixed = await mockDraw(root, ['Pilot', '--model', 'haiku'], 'design-fix');
+			expect(fixed.exitCode).toBe(0);
+			expect(fixed.receipt.fixRounds).toBe(1);
+			expect(fixed.receipt.attempts.map((a) => [a.stage, a.model])).toEqual([
+				['desktop', 'claude-haiku-5-5'],
+				['tablet', 'claude-haiku-5-5'],
+				['phone', 'claude-haiku-5-5'],
+				['review', 'claude-haiku-5-5'],
+				['phone', 'antigravity-claude-sonnet-5-5'],
+				['review', 'antigravity-claude-sonnet-5-5']
+			]);
+			expect(fixed.paid).toBe('');
 		}),
 	90_000
 );

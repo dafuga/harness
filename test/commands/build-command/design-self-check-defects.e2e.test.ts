@@ -56,3 +56,101 @@ test(
 		}),
 	90_000
 );
+
+test(
+	'drawer and review prompts forbid notes inside frame, short sidebars, hidden phone items, and mismatched chips',
+	() =>
+		withTempDir('design-draw-prompts-', async (root) => {
+			const { receipt, asked } = await remindersFixtureDraw(root, 'approved');
+			expect(receipt.status).toBe('review');
+			for (const layout of ['desktop', 'tablet', 'phone']) {
+				const prompt = asked.find((a) => a.stage === layout)!.prompt.toLowerCase();
+				expect(prompt).toMatch(/designer note|explanatory note/);
+				expect(prompt).toMatch(/100%|full.*artboard height/);
+				expect(prompt).toMatch(/show n more/);
+				expect(prompt).toMatch(/top (?:header )?bar/);
+			}
+			const review = asked.find((a) => a.stage === 'review')!.prompt.toLowerCase();
+			expect(review).toMatch(/designer.*note|explanatory.*note/);
+			expect(review).toMatch(/sidebar/);
+			expect(review).toMatch(/show n more/);
+			expect(review).toMatch(/top (?:header )?bar/);
+			expect(review).toMatch(/all (?:three|3) sizes|across desktop, tablet and phone/);
+		}),
+	90_000
+);
+
+test(
+	'self-check fails rejected HubRemindersPage round 1 renders (notes inside frame, short sidebar, missing Show N more, mismatched chips)',
+	() =>
+		withTempDir('design-draw-reminders-r1-', async (root) => {
+			const { receipt } = await remindersFixtureDraw(root, 'rejected-round1');
+			expect(receipt.status).toBe('blocked');
+			const problems = receipt.checks[0]?.problems ?? [];
+			expect(problems.some((p) => p.artboard === 'Desktop' && /note/i.test(p.problem))).toBe(true);
+			expect(problems.some((p) => p.artboard === 'Desktop' && /sidebar/i.test(p.problem))).toBe(
+				true
+			);
+			expect(problems.some((p) => p.artboard === 'Tablet' && /note/i.test(p.problem))).toBe(true);
+			expect(problems.some((p) => p.artboard === 'Tablet' && /chip/i.test(p.problem))).toBe(true);
+			expect(problems.some((p) => p.artboard === 'Phone' && /Show 3 more/i.test(p.problem))).toBe(
+				true
+			);
+			expect(problems.some((p) => p.artboard === 'Phone' && /Show 2 more/i.test(p.problem))).toBe(
+				true
+			);
+		}),
+	90_000
+);
+
+test(
+	'self-check fails rejected HubRemindersPage round 2 renders (note inside frame, tablet chips at bottom)',
+	() =>
+		withTempDir('design-draw-reminders-r2-', async (root) => {
+			const { receipt } = await remindersFixtureDraw(root, 'rejected-round2');
+			expect(receipt.status).toBe('blocked');
+			const problems = receipt.checks[0]?.problems ?? [];
+			expect(problems.some((p) => p.artboard === 'Desktop' && /note/i.test(p.problem))).toBe(true);
+			expect(
+				problems.some((p) => p.artboard === 'Tablet' && /top bar|top header/i.test(p.problem))
+			).toBe(true);
+		}),
+	90_000
+);
+
+test(
+	'self-check compares all 3 sizes for the same content and catches cross-size drift',
+	() =>
+		withTempDir('design-draw-cross-size-', async (root) => {
+			const itemDrift = await remindersFixtureDraw(root, 'approved', (layout, html) =>
+				layout === 'tablet' ? html.replace('Order a birthday present', 'Buy a gift') : html
+			);
+			expect(itemDrift.receipt.status).toBe('blocked');
+			expect(
+				itemDrift.receipt.checks[0]?.problems.some(
+					(p) => p.artboard === 'Tablet' && /Order a birthday present/i.test(p.problem)
+				)
+			).toBe(true);
+			const missingCard = await remindersFixtureDraw(root, 'approved', (layout, html) =>
+				layout === 'phone' ? html.replace('Personal', 'Errands') : html
+			);
+			expect(missingCard.receipt.status).toBe('blocked');
+			expect(
+				missingCard.receipt.checks[0]?.problems.some(
+					(p) => p.artboard === 'Phone' && /Personal/i.test(p.problem)
+				)
+			).toBe(true);
+		}),
+	90_000
+);
+
+test(
+	'self-check passes the approved HubRemindersPage renders',
+	() =>
+		withTempDir('design-draw-reminders-ok-', async (root) => {
+			const { receipt } = await remindersFixtureDraw(root, 'approved');
+			expect(receipt).toMatchObject({ status: 'review', fixRounds: 0, costUsd: 0 });
+			expect(receipt.checks[0]?.problems).toEqual([]);
+		}),
+	90_000
+);

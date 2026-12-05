@@ -14,6 +14,7 @@ export interface DrawRun {
 	references: { path: string }[];
 	artboards: { name: string; size: string; path: string }[];
 	pictures: string[];
+	attempts: { stage: string; model: string; effort: string }[];
 	checks: { problems: { artboard: string; problem: string }[] }[];
 	review?: { item: string; question: string; design: string; artifact: unknown };
 	failure?: { item: string; title: string };

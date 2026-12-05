@@ -9,9 +9,16 @@
 	"status": "active",
 	"owns": {
 		"source": [
-			"src/commands/development-tooling/build-design-input/resolveTrackerBuildDesignDecision.ts"
+			"src/commands/development-tooling/build-design-input/resolveTrackerBuildDesignDecision.ts",
+			"src/commands/development-tooling/build-design-input/resolveTrackerPlanDecision.ts",
+			"src/commands/development-tooling/build-design-input/resolveTrackerPlanDecision.types.ts"
 		],
-		"symbols": ["resolveTrackerBuildDesignDecision"]
+		"symbols": [
+			"resolveTrackerBuildDesignDecision",
+			"resolveTrackerPlanDecision",
+			"PlanDecision",
+			"PlanTrackerReader"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -27,6 +34,26 @@
 				"required": true,
 				"description": "A Tracker reader may return any JSON shape. The resolver validates the returned record and handles incomplete or invalid data as an unresolved decision.",
 				"unknownReason": "A Tracker reader may return any JSON shape. The resolver validates the returned record and handles incomplete or invalid data as an unresolved decision."
+			},
+			{
+				"name": "resolveTrackerPlanDecision.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveTrackerPlanDecision.question",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveTrackerPlanDecision.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveTrackerPlanDecision.readTrackerItem",
+				"type": "PlanTrackerReader",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -58,6 +85,39 @@
 					{
 						"name": "resolveTrackerBuildDesignDecision",
 						"type": "Promise<BuildDesignDecision | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveTrackerPlanDecision",
+				"inputs": [
+					{
+						"name": "resolveTrackerPlanDecision.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveTrackerPlanDecision.question",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveTrackerPlanDecision.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveTrackerPlanDecision.readTrackerItem",
+						"type": "PlanTrackerReader",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveTrackerPlanDecision",
+						"type": "Promise<PlanDecision | null>"
 					}
 				],
 				"errors": [],

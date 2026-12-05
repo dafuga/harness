@@ -23,4 +23,5 @@ export interface LayoutAsk {
 	/** Whether the drawing must measure like the picture that shows its layout. */
 	compare: boolean;
 	fix?: string;
+	model?: string;
 }

@@ -16,7 +16,7 @@ import {
 	phoneListProblems,
 	sidebarProblems
 } from './designCrossSizeCheck';
-import { climb } from './designReferenceDrawing';
+import { climb, startsWithHaiku } from './designReferenceDrawing';
 import { shrunkPictures, withArtboardPage } from './designReferenceRender';
 import { findCards, findDesignerNotes, findSidebar } from './designSelfCheckDefects';
 import { findHeaderMeta, findStatusChips, findTopIconBadges } from './designSelfCheckHeader';
@@ -151,7 +151,17 @@ async function visionProblems(ask: SelfCheckAsk, made: Rendered[]): Promise<Desi
 	const prefix = 'check-' + round;
 	const images = await shrunkPictures(browser, pictures, { run: session.run, prefix });
 	const prompt = reviewPrompt(target, made);
-	const step = { stage: 'review' as const, prompt, images, schema: reviewAnswer };
+	const escalated =
+		round > 0 && session.model !== undefined && startsWithHaiku(session.model)
+			? 'antigravity-claude-sonnet-5-5'
+			: undefined;
+	const step = {
+		stage: 'review' as const,
+		...(escalated ? { model: escalated } : {}),
+		prompt,
+		images,
+		schema: reviewAnswer
+	};
 	return (await climb(session, step, () => {})).findings;
 }
 

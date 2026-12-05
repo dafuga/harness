@@ -9,6 +9,7 @@ export interface PageDrawOptions {
 	goal?: string;
 	from?: string;
 	budgetUsd?: string;
+	model?: string;
 	/** Pictures the design is drawn from. */
 	reference?: string[];
 	/** Draw an approved page again; its approved artboards are the references. */

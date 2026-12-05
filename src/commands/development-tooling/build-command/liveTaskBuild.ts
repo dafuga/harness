@@ -5,6 +5,7 @@ import { changeLookup } from './buildChangeLookup';
 import { readPlanMarks, withPlanMarks } from './componentRegistryPlan';
 import { buildEyeModel } from './part-tester/partEyeModel';
 import { publishedBuildPlan } from './publishedBuildPlan';
+import { checkPlanApproval } from './planApprovalGate';
 import { taskBuildPorts } from './buildTaskPorts';
 import { newTaskBuild } from './buildTaskStages';
 import { buildRegistry } from './componentRegistryLive';
@@ -49,6 +50,8 @@ async function resolveBuildPlan(root: string, receipt: LiveReceipt, parts: strin
 	const plan = await publishedBuildPlan(root, receipt.name);
 	if (!plan && parts !== undefined)
 		throw new ExpectedCliError('--parts requires a published plan. Run harness plan page first.');
+	// Nothing is built from a plan Daniel has not approved as it stands now.
+	if (plan) await checkPlanApproval(root, plan);
 	return plan;
 }
 
@@ -98,6 +101,7 @@ export async function continueTaskBuild(receipt: LiveReceipt, commit: string) {
 	const plan = await publishedBuildPlan(process.cwd(), receipt.name);
 	if (!plan || plan.folder !== receipt.taskBuild?.plan)
 		throw new ExpectedCliError('The published plan for this build changed or is missing.');
+	await checkPlanApproval(process.cwd(), plan);
 	let previous = commit;
 	const save = async (next: LiveReceipt) => {
 		previous = await writeLiveReceipt(next, previous);

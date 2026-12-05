@@ -54,6 +54,10 @@ function codeOptions(command: Command) {
 /** `harness design page` alone draws a page that has no approved design. */
 function pageDrawOptions(command: Command) {
 	command
+		.option(
+			'--model <id>',
+			'First drawing model (haiku, antigravity-claude-sonnet-5-5, or sonnet).'
+		)
 		.option('--redraw', 'Draw an approved page again, from its approved artboards.')
 		.option(
 			'--reference <png>',
