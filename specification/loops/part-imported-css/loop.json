@@ -2,7 +2,7 @@
 	"name": "part-imported-css",
 	"goal": "A part render loads every stylesheet the component imports, in import order, as the app does (#901)",
 	"createdAt": "2026-12-05T10:28:21.574Z",
-	"updatedAt": "2026-12-05T11:40:42.383Z",
+	"updatedAt": "2026-12-05T11:47:21.823Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T11:47:21.823Z",
+			"evidence": "siblings-ac5321c3-9140-4ddb-93fc-247c1ebf70df.json"
 		},
 		{
 			"id": "verify",
