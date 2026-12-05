@@ -1,0 +1,60 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-reminders-helper-text",
+	"uid": "u_whzvz3rk3o",
+	"kind": "component",
+	"title": "HubRemindersHelperText",
+	"responsibility": "Shows one muted line of guidance below the reminder groups.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/built/components/planning-collaboration/HubRemindersHelperText.svelte"
+		],
+		"symbols": ["HubRemindersHelperText", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubRemindersHelperText.text",
+				"type": "string",
+				"required": true,
+				"description": "The guidance text."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubRemindersHelperText",
+				"type": "markup",
+				"description": "One muted paragraph."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersHelperText.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersHelperText.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

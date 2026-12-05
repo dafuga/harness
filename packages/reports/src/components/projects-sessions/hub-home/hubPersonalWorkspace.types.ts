@@ -130,4 +130,6 @@ export interface PersonalWorkspaceProps {
 	onOpenVault?: () => void;
 	vaultPending?: number;
 	vaultError?: string;
+	/** Replaces one page's body, such as with a harness-built page; the shell stays. */
+	pageOverrides?: Partial<Record<HubPageId, Snippet<[{ scope: HubScope }]>>>;
 }

@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-reminders-personal-reminders",
+	"uid": "u_abundwgdug",
+	"kind": "component",
+	"title": "HubRemindersPersonalReminders",
+	"responsibility": "Shows the Personal reminders card: a heading with its count, then the reminder rows or an empty line.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/built/components/planning-collaboration/HubRemindersPersonalReminders.svelte"
+		],
+		"symbols": ["HubRemindersPersonalReminders", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubRemindersPersonalReminders.groupLabel",
+				"type": "string",
+				"required": true,
+				"description": "The card heading, such as Personal."
+			},
+			{
+				"name": "HubRemindersPersonalReminders.count",
+				"type": "string",
+				"required": true,
+				"description": "The count text beside the heading, such as \"4 · 1 due now\"."
+			},
+			{
+				"name": "HubRemindersPersonalReminders.doneLabel",
+				"type": "string",
+				"required": true,
+				"description": "Accessible name of each row's Done button."
+			},
+			{
+				"name": "HubRemindersPersonalReminders.snoozeLabel",
+				"type": "string",
+				"required": true,
+				"description": "Accessible name of each row's Snooze button."
+			},
+			{
+				"name": "HubRemindersPersonalReminders.rows",
+				"type": "{\n\t\t\ttitle: string;\n\t\t\tdueLabel: string;\n\t\t\tsourceLabel?: string;\n\t\t\tshowActions?: boolean;\n\t\t\tonOpen?: (event: MouseEvent) => void;\n\t\t\tonDone?: (event: MouseEvent) => void;\n\t\t\tonSnooze?: (event: MouseEvent) => void;\n\t\t}[]",
+				"required": true,
+				"description": "One reminder row: its title, due label, optional source tag, whether Done and Snooze show, and the open, Done and Snooze click handlers."
+			},
+			{
+				"name": "HubRemindersPersonalReminders.emptyText",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Shown instead of the list when there are no rows; without it an empty list is shown."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubRemindersPersonalReminders",
+				"type": "markup",
+				"description": "The Personal group card."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-reminder-group-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-reminder-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-section-heading",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersPersonalReminders.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersPersonalReminders.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

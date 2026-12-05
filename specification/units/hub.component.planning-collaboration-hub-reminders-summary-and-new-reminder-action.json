@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-reminders-summary-and-new-reminder-action",
+	"uid": "u_3x2ko6vyv6",
+	"kind": "component",
+	"title": "HubRemindersSummaryAndNewReminderAction",
+	"responsibility": "Shows the reminders summary line with the New reminder button beside it.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/built/components/planning-collaboration/HubRemindersSummaryAndNewReminderAction.svelte"
+		],
+		"symbols": ["HubRemindersSummaryAndNewReminderAction", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubRemindersSummaryAndNewReminderAction.summary",
+				"type": "string",
+				"required": true,
+				"description": "The summary text, such as \"11 in the next 14 days · 2 due now\"."
+			},
+			{
+				"name": "HubRemindersSummaryAndNewReminderAction.newReminderLabel",
+				"type": "string",
+				"required": true,
+				"description": "The New reminder button label."
+			},
+			{
+				"name": "HubRemindersSummaryAndNewReminderAction.onNewReminder",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called when New reminder is clicked; without it the button does nothing."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubRemindersSummaryAndNewReminderAction",
+				"type": "markup",
+				"description": "The summary row."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-new-reminder-button",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersSummaryAndNewReminderAction.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/planning-collaboration/HubRemindersSummaryAndNewReminderAction.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

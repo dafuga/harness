@@ -1,0 +1,65 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-new-reminder-button",
+	"uid": "u_yxxr7gaw5u",
+	"kind": "component",
+	"title": "NewReminderButton",
+	"responsibility": "Shows the New reminder button.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/built/components/shared-primitives/NewReminderButton.svelte"],
+		"symbols": ["NewReminderButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "NewReminderButton.label",
+				"type": "string",
+				"required": true,
+				"description": "The button text."
+			},
+			{
+				"name": "NewReminderButton.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called on click; without it the button does nothing."
+			}
+		],
+		"outputs": [
+			{
+				"name": "NewReminderButton",
+				"type": "markup",
+				"description": "One button."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/shared-primitives/NewReminderButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/shared-primitives/NewReminderButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

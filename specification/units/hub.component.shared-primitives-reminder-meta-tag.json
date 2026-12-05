@@ -1,0 +1,58 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-reminder-meta-tag",
+	"uid": "u_yl54eycmwo",
+	"kind": "component",
+	"title": "ReminderMetaTag",
+	"responsibility": "Shows a reminder's muted source tag.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/built/components/shared-primitives/ReminderMetaTag.svelte"],
+		"symbols": ["ReminderMetaTag", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ReminderMetaTag.text",
+				"type": "string",
+				"required": true,
+				"description": "The tag text, such as \"Atlas · Weekly\"."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ReminderMetaTag",
+				"type": "markup",
+				"description": "One tag."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/shared-primitives/ReminderMetaTag.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/shared-primitives/ReminderMetaTag.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
