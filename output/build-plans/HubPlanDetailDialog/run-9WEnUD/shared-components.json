@@ -71,7 +71,9 @@
       "component": "StepRow",
       "target": "packages/hub/src/components/shared-primitives/StepRow.svelte",
       "owner": "HubPlanDetailDialog",
-      "mark": "new-shared"
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e001239aff4d794a924686520376e853d27d3b6e"
     }
   ]
 }

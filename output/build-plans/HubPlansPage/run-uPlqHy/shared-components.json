@@ -110,7 +110,9 @@
       "component": "MilestoneItem",
       "target": "packages/hub/src/components/shared-primitives/MilestoneItem.svelte",
       "owner": "HubPlansPage",
-      "mark": "new-shared"
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "26ea2c13ba11585752c0e5d62ec90d19f146fbe5"
     },
     {
       "part": "Open plan button",
