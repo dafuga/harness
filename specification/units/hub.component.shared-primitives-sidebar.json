@@ -23,10 +23,8 @@
 	},
 	"owns": {
 		"source": [
-			"packages/hub/src/components/shared-primitives/Sidebar.BaseStyles.svelte",
 			"packages/hub/src/components/shared-primitives/Sidebar.DefaultIcon.svelte",
 			"packages/hub/src/components/shared-primitives/Sidebar.HubMembersIcon.svelte",
-			"packages/hub/src/components/shared-primitives/Sidebar.VariantStyles.svelte",
 			"packages/hub/src/components/shared-primitives/Sidebar.VaultRequestReviewIcon.svelte",
 			"packages/hub/src/components/shared-primitives/Sidebar.VaultRequestsIcon.svelte",
 			"packages/hub/src/components/shared-primitives/Sidebar.examples.ts",
@@ -37,13 +35,13 @@
 			"packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestReviewDialog.ts",
 			"packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestsPage.ts",
 			"packages/hub/src/components/shared-primitives/Sidebar.svelte",
-			"packages/hub/src/components/shared-primitives/Sidebar.types.ts"
+			"packages/hub/src/components/shared-primitives/Sidebar.types.ts",
+			"packages/hub/src/lib/styles/sidebar-base.css",
+			"packages/hub/src/lib/styles/sidebar-variants.css"
 		],
 		"symbols": [
-			"Sidebar.BaseStyles",
 			"Sidebar.DefaultIcon",
 			"Sidebar.HubMembersIcon",
-			"Sidebar.VariantStyles",
 			"Sidebar.VaultRequestReviewIcon",
 			"Sidebar.VaultRequestsIcon",
 			"example",
