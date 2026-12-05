@@ -4,8 +4,8 @@
 	"uid": "u_wlip653voz",
 	"kind": "service",
 	"title": "TrackerAdapterPollService",
-	"responsibility": "Owns the TrackerAdapterPollService service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Poll saved GitHub and Wayfinder sources into Tracker items: issue and comment intake, unblocked Wayfinder tickets, and closing or reopening linked items.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -16,10 +16,15 @@
 			"src/services/projects-sessions/tracker-adapter-poll-service/githubIntakeRecord.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/manageTrackerAdapterSource.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/manageTrackerAdapterSource.types.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/matchesWayfinderIssue.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/planWayfinderTicket.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/readTrackerIntake.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/readWayfinderIntake.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/readWayfinderIntake.types.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterPollError.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.ts",
-			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.types.ts"
+			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.types.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/wayfinderRecord.ts"
 		],
 		"symbols": [
 			"TrackerAdapterIntakePolicy",
@@ -76,14 +81,26 @@
 			"changeTrackerAdapterSource",
 			"unlinkedRepository",
 			"TrackerAdapterOwner",
+			"isWayfinderIssue",
+			"matchesWayfinderItem",
+			"isWayfinderFrontier",
+			"planWayfinderTicket",
 			"readTrackerIssues",
 			"readTrackerComments",
 			"trackerTesterLogin",
+			"trackerIssueReader",
+			"readWayfinderIntake",
+			"TrackerWayfinderTicket",
+			"TrackerWayfinderMap",
+			"TrackerWayfinderPlan",
 			"TrackerAdapterPollError",
 			"TrackerAdapterPollError.constructor",
 			"assertTrackerPollActive",
 			"trackerAdapterSourceInput",
-			"TrackerAdapterSourceFields"
+			"TrackerAdapterSourceFields",
+			"wayfinderRecord",
+			"raiseWayfinderAsk",
+			"clearWayfinderAsk"
 		]
 	},
 	"contract": {
@@ -361,6 +378,41 @@
 				"required": true
 			},
 			{
+				"name": "isWayfinderIssue.issue",
+				"type": "Pick<TrackerGithubIssue, 'labels'>",
+				"required": true
+			},
+			{
+				"name": "matchesWayfinderItem.source",
+				"type": "Pick<TrackerAdapterSource, 'target'>",
+				"required": true
+			},
+			{
+				"name": "matchesWayfinderItem.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "matchesWayfinderItem.title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isWayfinderFrontier.ticket",
+				"type": "TrackerWayfinderTicket",
+				"required": true
+			},
+			{
+				"name": "planWayfinderTicket.map",
+				"type": "TrackerWayfinderMap",
+				"required": true
+			},
+			{
+				"name": "planWayfinderTicket.ticket",
+				"type": "TrackerWayfinderTicket",
+				"required": true
+			},
+			{
 				"name": "readTrackerIssues.context",
 				"type": "TrackerAdapterIntakeContext",
 				"required": true
@@ -411,6 +463,31 @@
 				"required": false
 			},
 			{
+				"name": "trackerIssueReader.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "readWayfinderIntake.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "readWayfinderIntake.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "readWayfinderIntake.query",
+				"type": "TrackerAdapterReadQuery",
+				"required": true
+			},
+			{
+				"name": "readWayfinderIntake.dryRun",
+				"type": "boolean",
+				"required": true
+			},
+			{
 				"name": "TrackerAdapterPollError.constructor.message",
 				"type": "string",
 				"required": true
@@ -428,6 +505,56 @@
 			{
 				"name": "trackerAdapterSourceInput.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "wayfinderRecord.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "wayfinderRecord.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "wayfinderRecord.input",
+				"type": "{ map: TrackerWayfinderMap; ticket: TrackerWayfinderTicket; plan: TrackerWayfinderPlan }",
+				"required": true
+			},
+			{
+				"name": "raiseWayfinderAsk.store",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "raiseWayfinderAsk.dependencies",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "raiseWayfinderAsk.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "raiseWayfinderAsk.url",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "raiseWayfinderAsk.reason",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "clearWayfinderAsk.store",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "clearWayfinderAsk.itemId",
+				"type": "string",
 				"required": true
 			}
 		],
@@ -525,6 +652,22 @@
 				"type": "TrackerAdapterRepository"
 			},
 			{
+				"name": "isWayfinderIssue",
+				"type": "boolean"
+			},
+			{
+				"name": "matchesWayfinderItem",
+				"type": "boolean"
+			},
+			{
+				"name": "isWayfinderFrontier",
+				"type": "boolean"
+			},
+			{
+				"name": "planWayfinderTicket",
+				"type": "TrackerWayfinderPlan"
+			},
+			{
 				"name": "readTrackerIssues",
 				"type": "unknown"
 			},
@@ -537,12 +680,32 @@
 				"type": "boolean"
 			},
 			{
+				"name": "trackerIssueReader",
+				"type": "unknown"
+			},
+			{
+				"name": "readWayfinderIntake",
+				"type": "unknown"
+			},
+			{
 				"name": "assertTrackerPollActive",
 				"type": "void"
 			},
 			{
 				"name": "trackerAdapterSourceInput",
 				"type": "TrackerAdapterSource & { enabled_at: number }"
+			},
+			{
+				"name": "wayfinderRecord",
+				"type": "TrackerAdapterIntakeRecord"
+			},
+			{
+				"name": "raiseWayfinderAsk",
+				"type": "void"
+			},
+			{
+				"name": "clearWayfinderAsk",
+				"type": "void"
 			}
 		],
 		"errors": [
@@ -1112,6 +1275,93 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "isWayfinderIssue",
+				"inputs": [
+					{
+						"name": "isWayfinderIssue.issue",
+						"type": "Pick<TrackerGithubIssue, 'labels'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isWayfinderIssue",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchesWayfinderItem",
+				"inputs": [
+					{
+						"name": "matchesWayfinderItem.source",
+						"type": "Pick<TrackerAdapterSource, 'target'>",
+						"required": true
+					},
+					{
+						"name": "matchesWayfinderItem.key",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "matchesWayfinderItem.title",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchesWayfinderItem",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isWayfinderFrontier",
+				"inputs": [
+					{
+						"name": "isWayfinderFrontier.ticket",
+						"type": "TrackerWayfinderTicket",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isWayfinderFrontier",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planWayfinderTicket",
+				"inputs": [
+					{
+						"name": "planWayfinderTicket.map",
+						"type": "TrackerWayfinderMap",
+						"required": true
+					},
+					{
+						"name": "planWayfinderTicket.ticket",
+						"type": "TrackerWayfinderTicket",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planWayfinderTicket",
+						"type": "TrackerWayfinderPlan"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readTrackerIssues",
 				"inputs": [
 					{
@@ -1201,6 +1451,62 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerIssueReader",
+				"inputs": [
+					{
+						"name": "trackerIssueReader.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerIssueReader",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "readWayfinderIntake",
+				"inputs": [
+					{
+						"name": "readWayfinderIntake.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "readWayfinderIntake.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "readWayfinderIntake.query",
+						"type": "TrackerAdapterReadQuery",
+						"required": true
+					},
+					{
+						"name": "readWayfinderIntake.dryRun",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readWayfinderIntake",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "assertTrackerPollActive",
 				"inputs": [
 					{
@@ -1241,6 +1547,95 @@
 					{
 						"name": "trackerAdapterSourceInput",
 						"type": "TrackerAdapterSource & { enabled_at: number }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wayfinderRecord",
+				"inputs": [
+					{
+						"name": "wayfinderRecord.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "wayfinderRecord.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "wayfinderRecord.input",
+						"type": "{ map: TrackerWayfinderMap; ticket: TrackerWayfinderTicket; plan: TrackerWayfinderPlan }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wayfinderRecord",
+						"type": "TrackerAdapterIntakeRecord"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "raiseWayfinderAsk",
+				"inputs": [
+					{
+						"name": "raiseWayfinderAsk.store",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "raiseWayfinderAsk.dependencies",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "raiseWayfinderAsk.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "raiseWayfinderAsk.url",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "raiseWayfinderAsk.reason",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "raiseWayfinderAsk",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "clearWayfinderAsk",
+				"inputs": [
+					{
+						"name": "clearWayfinderAsk.store",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "clearWayfinderAsk.itemId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "clearWayfinderAsk",
+						"type": "void"
 					}
 				],
 				"errors": [],
@@ -1293,6 +1688,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-check-tracker-item",
 			"via": "import",
 			"origin": "derived"
@@ -1319,6 +1719,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-adapter-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		},

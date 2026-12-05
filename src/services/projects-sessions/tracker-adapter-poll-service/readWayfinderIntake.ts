@@ -13,8 +13,8 @@ import { readTrackerIssues } from './readTrackerIntake';
 import { assertTrackerPollActive } from './trackerAdapterPollError';
 import { clearWayfinderAsk, raiseWayfinderAsk, wayfinderRecord } from './wayfinderRecord';
 
-export function trackerIssueReader({ type }: TrackerAdapterSource) {
-	return type === 'wayfinder' ? readWayfinderIntake : readTrackerIssues;
+export function trackerIssueReader(source: TrackerAdapterSource) {
+	return source.type === 'wayfinder' ? readWayfinderIntake : readTrackerIssues;
 }
 
 /**
