@@ -99,13 +99,11 @@ test('a launch that hangs times out at 40s per item and lets healthy launches pr
 	expect(await Promise.race([tick, Promise.resolve('tick pending')])).toBeUndefined();
 	expect(log).toHaveBeenCalledWith(expect.stringContaining(`dispatch of item ${bad} failed`));
 	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([bad, good]);
+	expect(repo.readSnapshot(good).runs).toMatchObject([{ state: 'running' }]);
+	expect(scheduler.runnerStatus().waiting[bad]).toMatch(/timed out/);
 	hang = false;
 	await scheduler.tick(signal);
-	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([
-		bad,
-		good,
-		bad
-	]);
+	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([bad, good]);
 });
 
 test('a tick that fails as a whole reports why', async () => {
