@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"revision": "8dee0ded6c2b526a68dd1105c9ed9818bd89e89b",
+	"bugClass": {
+		"id": "design-prompt-omits-structural-rules",
+		"title": "Design prompts omit layout invariants and cross-size checks",
+		"cause": "Design page drawer prompts and self-check instructions omit concrete structural requirements and do not require parity checks across viewport sizes, allowing generated or reviewed designs to miss layout details that should hold across the page.",
+		"criteria": "Classify when design-generation or self-check guidance fails to specify one or more concrete structural layout invariants (such as content placement within a frame, sidebar height, responsive overflow controls, or top-bar chip placement) and omits checks for consistency across sizes. Separate omissions qualify independently when the same incomplete prompt/checklist pattern applies.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "selfCheck",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "Show N more",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "full-height",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "cross-size",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "viewport",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "sidebar",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "topBar",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "drawer",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "checkDesign",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "validateLayout",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "reviewPrompt",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"design",
+			"drawer",
+			"sidebar",
+			"viewport",
+			"layout",
+			"prompt",
+			"selfcheck",
+			"frame",
+			"responsive"
+		],
+		"pathHints": [
+			{
+				"contains": "specification/designs/",
+				"weight": 10
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 6
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -3
+			}
+		]
+	}
+}

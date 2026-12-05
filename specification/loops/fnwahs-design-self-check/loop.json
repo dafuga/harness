@@ -1,0 +1,71 @@
+{
+	"name": "fnwahs-design-self-check",
+	"goal": "Fix harness design page drawer prompt and self-check for the 4 Reminders defects and cross-size consistency",
+	"createdAt": "2026-12-05T21:08:36.359Z",
+	"updatedAt": "2026-12-05T21:41:01.515Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T21:09:19.612Z",
+			"evidence": "HubRemindersPage rework rounds 1 (run-9dU6Fi) and 2 (run-X2q0Ik) escaped selfCheck with: (1) designer note inside frame, (2) 900px sidebar on 960px desktop artboard, (3) phone truncated lists without Show N more, (4) tablet chips at bottom instead of top bar and inconsistent labels, plus no cross-size content comparison."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T21:09:20.658Z",
+			"evidence": "design-page-draw.e2e.test.ts used only trivial mockArtboard HTML and never ran mock draw against the rejected/approved HubRemindersPage renders. Strengthen design-page-draw.e2e.test.ts + designPageDrawFixture.ts with the rejected and approved HubRemindersPage fixtures."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T21:28:21.245Z",
+			"evidence": "Recorded red regression at 6399b21f0a8c982661a0f0f7cba1be2bcba5ee62 with 4 failures (prompt rules, rejected round 1, rejected round 2, cross-size drift)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T21:28:23.179Z",
+			"evidence": "Updated drawer prompt (designReferenceArtboards, designDrawRounds) and deterministic+vision selfCheck (designSelfCheck, designSelfCheckDefects, designCrossSizeCheck) for all 4 Reminders defects and cross-size parity at 9eecda2451."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T21:33:07.067Z",
+			"evidence": "Green regression passed at 8dee0ded6c2b526a68dd1105c9ed9818bd89e89b (record 2cfb87ae060a5bfbaa1ce7157cffd2d5cb0d42754a58f95a38ba969a52944a18) paired with red 0adcc1ec07 (record 784177289c7f7b62dbaccc8a32335b7534aff5d88be2f769b5a418b487a02eca)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-05T21:38:01.319Z",
+			"evidence": "siblings-1bf046ee-9b59-44a4-900c-9303812a00c2.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-05T21:41:01.515Z",
+			"evidence": "At 8dee0ded6c: 8/8 design test suites (31/31 tests) pass, CLI mock HubRemindersPage --redraw passes, tsc 0, eslint 0, prettier clean, root audit clean on changed files, check:doc-links and check:verification-forwards pass, zero new debt ratchets, unit registry 0 pending updates. Shared check queue returned blocked against origin/main (build/integration-4dec base diffs)."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
