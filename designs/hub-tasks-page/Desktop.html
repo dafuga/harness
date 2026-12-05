@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="artboard-size" content="1440x960"><title>Tasks</title><style>
+:root{--hx-font-family-body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-raised:#e4e8ed;--hx-color-control:#ffffff;--hx-color-text:#0d1a26;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;--hx-color-border:#d2d6dc;--hx-color-border-strong:#b2b8bf;--hx-color-primary-fill:#f3c33b;--hx-color-primary-soft:#f3c33b38;--hx-color-primary-line:#e2c262;--hx-color-error:#ad434b;--hx-color-error-soft:#f2545b2e;--hx-color-success:#0c6645;--hx-color-success-soft:#34d39938;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3ad4133;--hx-color-info-soft:#73b7ff40;--hx-color-info-ink:#1b5a99;--hx-color-on-accent:#ffffff;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-surface-raised:#14273a;--hx-color-control:#14273a;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-fill:#f3c33b;--hx-color-error:#f2545b;--hx-color-success:#34d399;--hx-color-info-ink:#73b7ff;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1}
+*{box-sizing:border-box}body{margin:0;width:1440px;height:960px;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:14px;display:flex}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+aside{width:220px;height:900px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);display:flex;flex-direction:column;padding:0 12px 16px}
+.brand{display:flex;align-items:center;gap:10px;height:60px;padding:0 8px;font-weight:600;font-size:14px}
+.sq{width:14px;height:14px;border-radius:4px;background:var(--hx-color-primary-fill)}
+nav{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.ni{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:6px;color:var(--hx-color-text-supporting)}
+.ni.on{background:var(--hx-color-surface-raised);color:var(--hx-color-text);font-weight:600}
+.ni .b{margin-left:auto;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--hx-color-on-accent);background:var(--hx-color-error)}
+.ni .b.y{background:var(--hx-color-primary-fill);color:var(--hx-color-text)}
+.sp{flex:1}
+main{flex:1;height:900px;min-width:0}
+header{height:61px;border-bottom:1px solid var(--hx-color-border);display:flex;align-items:center;padding:0 22px;gap:18px}
+h1{font-size:18px;margin:0;font-weight:600}
+.seg{display:flex;border:1px solid var(--hx-color-border);border-radius:8px;padding:2px;gap:2px}
+.seg span{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:6px;font-size:13px;color:var(--hx-color-text-supporting)}
+.seg .on{background:var(--hx-color-control);border:1px solid var(--hx-color-border);color:var(--hx-color-text)}
+.bar{display:flex;align-items:center;padding:20px 22px 18px;gap:16px;font-size:12px;color:var(--hx-color-text-muted)}
+.bar .r{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--hx-color-text-supporting)}
+.sw{width:30px;height:18px;border-radius:9px;background:var(--hx-color-border-strong);position:relative;display:inline-block}.sw:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--hx-color-control)}
+.btn{min-height:44px;display:flex;align-items:center;padding:0 16px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-control);border-radius:6px;font-size:13px;font-weight:500;color:var(--hx-color-text)}
+.board{display:flex;gap:16px;padding:0 22px;align-items:flex-start}
+.col{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:12px;flex:1;min-width:0}
+.col h2{margin:8px 8px 0;font-size:13px;font-weight:600}.col h2 span{font-weight:400;color:var(--hx-color-text-muted);margin-left:4px}
+.card{background:var(--hx-color-surface-raised);border:1px solid var(--hx-color-border);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card b{font-size:13px;line-height:1.25}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--hx-color-text-muted)}
+.tag{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;color:var(--hx-color-text)}
+.n{background:var(--hx-color-error-soft)}.w{background:var(--hx-color-warning-soft)}.g{background:var(--hx-color-success-soft)}.q{background:var(--hx-color-info-soft)}.d{background:var(--hx-color-chip-grey);color:var(--hx-color-chip-grey-text)}
+.sub{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:28px;padding:0 10px;background:var(--hx-color-control);border:1px solid var(--hx-color-border);border-radius:6px;font-size:11px}
+.sub i{width:6px;height:6px;border-radius:50%;background:var(--hx-color-success)}.sub svg{width:10px;height:10px}
+.ask{font-size:11px;line-height:1.35;color:var(--hx-color-text-supporting)}
+.status{padding:28px 22px;font-size:12px;color:var(--hx-color-text-muted);display:flex;align-items:center;gap:8px}
+</style></head><body>
+<aside><div class="brand"><span class="sq"></span>Harness Hub</div>
+<nav>
+<div class="ni"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</div>
+<div class="ni on"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 8v8M14 8v5"/></svg>Tasks<span class="b">3</span></div>
+<div class="ni"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Reminders<span class="b y">2</span></div>
+<div class="ni"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Lists</div>
+<div class="ni"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/></svg>Agents</div>
+<div class="ni"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg>Projects</div>
+<div class="ni"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Scheduled</div>
+<div class="ni"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM9 12h6M9 16h6"/></svg>Plans</div>
+</nav><div class="sp"></div>
+<div class="ni"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</div></aside>
+<main>
+<!-- @harness-view overview -->
+<header><h1>Tasks</h1>
+<div class="seg"><span class="on"><svg viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="4" y="7" width="16" height="12" rx="2"/></svg>Work</span><span><svg viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/></svg>Personal</span><span>Both</span></div></header>
+<div class="bar"><span>11 tasks open · 11 subtasks hidden</span><div class="r"><span>Show subtasks</span><span class="sw" role="switch" aria-checked="false"></span><span class="btn">New task</span></div></div>
+<section class="board">
+<div class="col"><h2>Needs you<span>3</span></h2>
+<div class="card"><b>Ship the Delta importer</b><div class="meta"><span class="tag n">Needs you</span>Delta</div><div class="ask"><strong>A subsession asks:</strong> 14 rows on staging have no customer. Skip them or stop the import?</div><span class="sub"><i style="background:var(--hx-color-error)"></i>4 subsessions<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div>
+<div class="card"><b>Approve the Atlas release candidate</b><div class="meta"><span class="tag n">Needs you</span>Atlas</div></div>
+<div class="card"><b>Pick a name for the Birch beta</b><div class="meta"><span class="tag n">Needs you</span>Birch</div></div></div>
+<div class="col"><h2>Blocked<span>2</span></h2>
+<div class="card"><b>Renew the Cedar certificate</b><div class="meta"><span class="tag w">Waiting on login</span>Cedar</div></div>
+<div class="card"><b>Move Atlas to the new server</b><div class="meta"><span class="tag w">Waiting on Delta</span>Atlas</div><span class="sub"><i style="background:var(--hx-color-warning)"></i>1 subsession<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div></div>
+<div class="col"><h2>In progress<span>3</span></h2>
+<div class="card"><b>Rebuild the Atlas search page</b><div class="meta"><span class="tag g">Running</span>Atlas</div><span class="sub"><i></i>3 subsessions<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div>
+<div class="card"><b>Write the Birch onboarding</b><div class="meta"><span class="tag g">Running</span>Birch</div></div>
+<div class="card"><b>Fix the Cedar sync error</b><div class="meta"><span class="tag g">Running</span>Cedar</div><span class="sub"><i></i>1 subsession<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div></div>
+<div class="col"><h2>Up next<span>3</span></h2>
+<div class="card"><b>Add export to Atlas reports</b><div class="meta"><span class="tag q">Queued #1</span>Atlas</div></div>
+<div class="card"><b>Tidy the Birch settings</b><div class="meta"><span class="tag q">Queued #2</span>Birch</div></div>
+<div class="card"><b>Cedar weekly backup check</b><div class="meta"><span class="tag q">Queued #3</span>Cedar</div></div></div>
+<div class="col"><h2>Done<span>12 today</span></h2>
+<div class="card"><b>Deploy the Atlas hotfix</b><div class="meta"><span class="tag d">Done</span>Atlas</div><span class="sub"><i style="background:var(--hx-color-border-strong)"></i>2 subsessions<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div>
+<div class="card"><b>Answer the Delta support thread</b><div class="meta"><span class="tag d">Done</span>Delta</div></div></div>
+</section>
+<div class="status"><span>Laptop overloaded · 3 need you · 2 reminders due</span></div>
+</main></body></html>
