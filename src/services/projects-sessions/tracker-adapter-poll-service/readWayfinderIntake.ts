@@ -8,7 +8,11 @@ import type {
 import { applyTrackerIntakeEvent } from './applyTrackerIntakeEvents';
 import { commitTrackerIntake, planTrackerIntake } from './commitTrackerIntake';
 import { isWayfinderFrontier, planWayfinderTicket } from './planWayfinderTicket';
-import type { TrackerWayfinderMap, TrackerWayfinderTicket } from './readWayfinderIntake.types';
+import type {
+	TrackerWayfinderMap,
+	TrackerWayfinderPlan,
+	TrackerWayfinderTicket
+} from './readWayfinderIntake.types';
 import { readTrackerIssues } from './readTrackerIntake';
 import { assertTrackerPollActive } from './trackerAdapterPollError';
 import { clearWayfinderAsk, raiseWayfinderAsk, wayfinderRecord } from './wayfinderRecord';
@@ -54,27 +58,31 @@ function inRepository(source: TrackerAdapterSource, ticket: TrackerWayfinderTick
 function pickUp(
 	context: TrackerAdapterIntakeContext,
 	source: TrackerAdapterSource,
-	{
-		map,
-		ticket,
-		dryRun
-	}: { map: TrackerWayfinderMap; ticket: TrackerWayfinderTicket; dryRun: boolean }
+	input: { map: TrackerWayfinderMap; ticket: TrackerWayfinderTicket; dryRun: boolean }
 ): TrackerAdapterAction {
+	const { map, ticket, dryRun } = input;
 	const plan = planWayfinderTicket(map, ticket);
 	const record = wayfinderRecord(context, source, { map, ticket, plan });
 	const planned = planTrackerIntake(context, source, record);
-	const held = plan.route === 'held' && planned.action === 'create';
-	const action: TrackerAdapterAction = {
-		...planned,
-		...(held && { action: 'held' as const }),
-		...(plan.reason && planned.action === 'create' && { reason: plan.reason }),
-		...(plan.route === 'chief' && planned.action === 'create' && { chief: true })
-	};
-	if (dryRun || held) return action;
+	const action = routedAction(planned, plan);
+	if (dryRun || action.action === 'held') return action;
 	const link = commitTrackerIntake(context, source, record, planned);
-	if (plan.route === 'chief' && planned.action === 'create')
-		raiseWayfinderAsk(context, link.item_id, { url: ticket.html_url, reason: plan.reason! });
+	if (action.chief)
+		raiseWayfinderAsk(context, link.item_id, { url: ticket.html_url, reason: plan.reason ?? '' });
 	return { ...action, item_id: link.item_id };
+}
+
+/** Only a new item is routed; an item someone already made is simply linked. */
+function routedAction(
+	planned: TrackerAdapterAction,
+	plan: TrackerWayfinderPlan
+): TrackerAdapterAction {
+	if (planned.action !== 'create' || plan.route === 'launch') return planned;
+	return {
+		...planned,
+		reason: plan.reason,
+		...(plan.route === 'held' ? { action: 'held' } : { chief: true })
+	};
 }
 
 function followTicket(

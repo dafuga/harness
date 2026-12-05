@@ -523,13 +523,8 @@
 				"required": true
 			},
 			{
-				"name": "raiseWayfinderAsk.store",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "raiseWayfinderAsk.dependencies",
-				"type": "unknown",
+				"name": "raiseWayfinderAsk.context",
+				"type": "TrackerAdapterIntakeContext",
 				"required": true
 			},
 			{
@@ -538,18 +533,13 @@
 				"required": true
 			},
 			{
-				"name": "raiseWayfinderAsk.url",
-				"type": "string",
+				"name": "raiseWayfinderAsk.ask",
+				"type": "{ url: string; reason: string }",
 				"required": true
 			},
 			{
-				"name": "raiseWayfinderAsk.reason",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "clearWayfinderAsk.store",
-				"type": "unknown",
+				"name": "clearWayfinderAsk.context",
+				"type": "TrackerAdapterIntakeContext",
 				"required": true
 			},
 			{
@@ -1584,13 +1574,8 @@
 				"name": "raiseWayfinderAsk",
 				"inputs": [
 					{
-						"name": "raiseWayfinderAsk.store",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "raiseWayfinderAsk.dependencies",
-						"type": "unknown",
+						"name": "raiseWayfinderAsk.context",
+						"type": "TrackerAdapterIntakeContext",
 						"required": true
 					},
 					{
@@ -1599,13 +1584,8 @@
 						"required": true
 					},
 					{
-						"name": "raiseWayfinderAsk.url",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "raiseWayfinderAsk.reason",
-						"type": "string",
+						"name": "raiseWayfinderAsk.ask",
+						"type": "{ url: string; reason: string }",
 						"required": true
 					}
 				],
@@ -1622,8 +1602,8 @@
 				"name": "clearWayfinderAsk",
 				"inputs": [
 					{
-						"name": "clearWayfinderAsk.store",
-						"type": "unknown",
+						"name": "clearWayfinderAsk.context",
+						"type": "TrackerAdapterIntakeContext",
 						"required": true
 					},
 					{

@@ -42,12 +42,12 @@ const writeBackError = 'Tracker adapter write-back failed';
 /** Poll one persisted source while holding the injected owner's exclusive lease. */
 export class TrackerAdapterPollService {
 	private readonly sources: TrackerAdapterSourceRepository;
-	private readonly repository: TrackerAdapterRepository;
+	readonly repository: TrackerAdapterRepository;
 	private readonly now: () => number;
 
 	constructor(
-		private readonly store: TrackerPersistenceService,
-		private readonly dependencies: TrackerAdapterPollDependencies
+		readonly store: TrackerPersistenceService,
+		readonly dependencies: TrackerAdapterPollDependencies
 	) {
 		this.repository = new TrackerAdapterRepository(store.database);
 		this.sources = new TrackerAdapterSourceRepository(store.database);
@@ -73,7 +73,7 @@ export class TrackerAdapterPollService {
 		source: TrackerAdapterSource,
 		query: TrackerAdapterReadQuery
 	): Promise<{ actions: TrackerAdapterAction[]; events: number }> {
-		const context = this.intakeContext(source);
+		const context = intakeContext(this, this.sources, source);
 		const repository = unlinkedRepository(this.repository);
 		return trackerIssueReader(source)({ ...context, repository }, source, query, true);
 	}
@@ -136,7 +136,7 @@ export class TrackerAdapterPollService {
 			signal
 		};
 		try {
-			const context = this.intakeContext(source);
+			const context = intakeContext(this, this.sources, source);
 			const result = await pollIntake(context, source, query, { dryRun, commentsOnly });
 			if (dryRun || commentsOnly) return { ...result, synced_back: 0, sync_errors: [] };
 			this.sources.advance(source.id, startedAt);
@@ -150,17 +150,19 @@ export class TrackerAdapterPollService {
 			throw new TrackerAdapterPollError(intakeError);
 		}
 	}
+}
 
-	private intakeContext(source: TrackerAdapterSource): TrackerAdapterIntakeContext {
-		return {
-			repository: this.repository,
-			store: this.store,
-			dependencies: this.dependencies,
-			policy: this.dependencies.intakePolicy?.(source),
-			wayfinderEnrolled:
-				this.sources.isInitialized() && Boolean(this.sources.source(`wayfinder:${source.target}`))
-		};
-	}
+function intakeContext(
+	base: Pick<TrackerAdapterIntakeContext, 'repository' | 'store' | 'dependencies'>,
+	sources: TrackerAdapterSourceRepository,
+	source: TrackerAdapterSource
+): TrackerAdapterIntakeContext {
+	return {
+		...base,
+		policy: base.dependencies.intakePolicy?.(source),
+		wayfinderEnrolled:
+			sources.isInitialized() && Boolean(sources.source(`wayfinder:${source.target}`))
+	};
 }
 
 async function pollIntake(
