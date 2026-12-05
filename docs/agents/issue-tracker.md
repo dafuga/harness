@@ -23,7 +23,7 @@ Used by the `wayfinder` skill. The **map** is one issue; its **tickets** are sub
 - **Map**: one issue labelled `wayfinder:map`, holding Destination, Notes, Decisions so far, Not yet specified and Out of scope.
 - **Ticket**: a sub-issue of the map labelled `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling` or `wayfinder:task`. If sub-issues fail, list children in a task list on the map and start each child with `Part of #<map>`.
 - **Blocking**: see **Blocking** above.
-- **Frontier**: open sub-issues with no assignee and no open blocker, in map order; the first wins.
+- **Frontier**: open sub-issues with no assignee, no claim comment and no open blocker, in map order; the first wins. The query below filters assignees and blockers; check the remaining candidates for a `claimed by tracker` comment.
   `gh api --paginate repos/dafuga/harness/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`
-- **Claim**: before any other work, assign the ticket to the driving dev (`gh issue edit <n> --add-assignee dafuga`; the bot accounts cannot be assignees) and comment `claimed by tracker <item>` so other sessions can see who holds it.
+- **Claim**: before any other work, comment `claimed by tracker <item>` on the ticket. The bot accounts cannot assign issues, so the comment is the claim; the frontier query must also skip tickets with a claim comment.
 - **Resolve**: comment the answer, close the ticket, then append a one-line gist and link to the map's Decisions so far.
