@@ -3723,7 +3723,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.0967956,
+  "costUsd": 0.16767787,
   "inventoryMinutes": 0.023448391666666665,
   "taskBuild": {
     "plan": "output/build-plans/HubNewReminderDialog/run-vtvCNN",
@@ -3937,11 +3937,22 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.038841525699999935
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 2 rounds.",
+            "costUsd": 0.07088227000000001,
+            "turns": 2,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 3.3218561173666665
           }
         ],
         "module": "hub.component.shared-primitives-form-field-list",
         "registered": "edb8797acc66db2feb88e9826506fe314c722950",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "00a7afe98724779b03481e56585e67fc9209443f"
       },
       {
         "name": "Labeled form row",
