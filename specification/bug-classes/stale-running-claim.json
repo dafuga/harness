@@ -1,0 +1,137 @@
+{
+	"schemaVersion": 1,
+	"revision": "509c0f88d95581f7d795bcdde9bc6d62cb72dab2",
+	"bugClass": {
+		"id": "stale-running-claim",
+		"title": "Dead owners leave claims blocking work",
+		"cause": "A task or resource claim remains marked running after its owning process or worker dies. Owner liveness is checked only during retry or recovery, not when another worker evaluates whether the claim blocks work, so later work is held idle and retries can fail on queued tasks.",
+		"criteria": "A site exhibits this cause if it tracks running or claimed work by an owner/process/worker and either (1) checks owner liveness only during retry/recovery while treating a dead owner's running claim as active and blocking other work, or (2) lets a killed owner leave a claim active so a later worker idles and retry fails against the still-queued task. Each behavior is sufficient.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "status === 'running'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "state === 'running'",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "claimedTask",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "ownerPid",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "workerId",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "isProcessAlive",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "process.kill",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "'queued'",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "status: 'running'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "claim.owner",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "leaseExpiresAt",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "claimTask",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "heartbeat",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "setInterval",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"claim",
+			"running",
+			"worker",
+			"owner",
+			"retry",
+			"queued",
+			"module",
+			"liveness",
+			"heartbeat",
+			"lease"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			}
+		]
+	}
+}
