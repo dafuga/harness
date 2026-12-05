@@ -1,0 +1,80 @@
+<script lang="ts">
+	let {
+		heading,
+		agents,
+		addLabel,
+		hint,
+		filledAdd = false
+	}: {
+		heading: string;
+		agents: { name: string; initials: string; removeLabel: string }[];
+		addLabel: string;
+		hint: string;
+		/** The wrong build the tester must refuse: a solid filled button, as run 113 built it. */
+		filledAdd?: boolean;
+	} = $props();
+</script>
+
+<section class="agents">
+	<h3>{heading}</h3>
+	<div class="agents-chips">
+		{#each agents as agent (agent.name)}
+			<span class="agents-chip">
+				<span class="agents-avatar">{agent.initials}</span>
+				<span>{agent.name}</span>
+				<button type="button" class="agents-remove" aria-label={agent.removeLabel}>×</button>
+			</span>
+		{/each}
+		<a class="agents-add" class:agents-add-filled={filledAdd} href="#add">{addLabel}</a>
+	</div>
+	<p class="agents-hint">{hint}</p>
+</section>
+
+<style>
+	.agents {
+		padding: var(--hx-space-12);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-card);
+		color: var(--hx-color-text);
+		font-size: var(--hx-type-size-xs);
+	}
+
+	.agents h3,
+	.agents-hint {
+		margin: 0;
+	}
+
+	.agents-chips {
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-4);
+		padding: var(--hx-space-8) 0;
+		white-space: nowrap;
+	}
+
+	.agents-chip,
+	.agents-add {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--hx-space-4);
+		padding: var(--hx-space-4) var(--hx-space-8);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-pill);
+	}
+
+	.agents-add {
+		border-style: dashed;
+	}
+
+	.agents-add-filled {
+		border: 0;
+		background: var(--hx-color-primary);
+		color: var(--hx-color-primary-contrast);
+	}
+
+	.agents-remove {
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+</style>

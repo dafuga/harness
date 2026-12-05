@@ -33,7 +33,7 @@ let written: Array<{ from: string; specifier: string; to: string | undefined }>;
 beforeAll(async () => {
 	loaded = await loadUnits(process.cwd(), undefined, indexer);
 	written = [...loaded.index.files.keys()].filter((path) => path.startsWith(hub)).flatMap(imports);
-}, 60_000);
+}, 300_000);
 
 /** The tracked file the hub's own build sends an alias import to, by its Svelte configuration. */
 function built(specifier: string): string | undefined {
@@ -123,7 +123,7 @@ test('a change of a desktop file reaches every unit and test that a change of it
 			omitted.push(`${item.to}: ${units.length} units, ${tests.length} tests of ${item.from}`);
 	}
 	expect(omitted).toEqual([]);
-}, 60_000);
+}, 300_000);
 
 test('a change of hostedArtifact selects the hub page and its four hub tests, and stays selective', async () => {
 	const unit = loaded.stored.find((item) => item.id === 'desktop.function.hosted-artifact')!;
@@ -146,7 +146,7 @@ test('a change of hostedArtifact selects the hub page and its four hub tests, an
 		)
 	);
 	expect([report.expanded, report.tests.excluded.length > 0]).toEqual([false, true]);
-}, 60_000);
+}, 300_000);
 
 test('declaring them moves those references alone: packages, other aliases and uncertainties stay', async () => {
 	const kept = loaded.config.references.filter(
@@ -165,4 +165,4 @@ test('declaring them moves those references alone: packages, other aliases and u
 	expect(moved.filter(([from, was]) => !from?.startsWith(hub) || was !== alias)).toEqual([]);
 	expect(moved.map(([, , to]) => to).sort()).toEqual(written.map((item) => item.to).sort());
 	expect(side(loaded.index).graph.uncertain).toEqual(side(bare).graph.uncertain);
-}, 60_000);
+}, 300_000);

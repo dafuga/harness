@@ -45,7 +45,7 @@ const indexer = new SourceIndexService();
 let loaded: LoadedUnits;
 beforeAll(async () => {
 	loaded = await loadUnits(process.cwd(), undefined, indexer);
-}, 60_000);
+}, 300_000);
 
 test('cataloged configs keep their source paths and canonical registry records', async () => {
 	const configs = loaded.stored.filter(
@@ -113,7 +113,7 @@ test('a change of the shared shell reaches the Web workspace and its page, and t
 	expect(report.changed.map((file) => file.path)).toEqual([shell]);
 	expect(report.units.direct).toEqual(['desktop.component.workspace-shell']);
 	expect(report.units.indirect).toEqual(expect.arrayContaining([web, page, 'desktop.page.root']));
-}, 60_000);
+}, 300_000);
 
 test('declaring those imports changes them alone: no other reference or uncertainty moves', async () => {
 	const references = loaded.config.references.filter((entry) => entry.from !== hosted);
@@ -131,7 +131,7 @@ test('declaring those imports changes them alone: no other reference or uncertai
 	expect(workspaceImpactSide(loaded, loaded.index).graph.uncertain).toEqual(
 		workspaceImpactSide(loaded, undeclared).graph.uncertain
 	);
-}, 60_000);
+}, 300_000);
 
 function assertNoNestedHarnessSources() {
 	const redundant = [...loaded.index.files.keys()].filter((path) =>

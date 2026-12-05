@@ -1,0 +1,84 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+
+	interface Item {
+		name: string;
+		note?: string;
+		badge?: string;
+		dragLabel: string;
+		deleteLabel?: string;
+	}
+
+	let {
+		heading,
+		count,
+		items,
+		addItemEntry,
+		slotBelow = false,
+		slotDropped = false
+	}: {
+		heading: string;
+		count: number;
+		items: Item[];
+		addItemEntry?: Snippet;
+		/** The two wrong builds the tester must refuse: the passed part below the list, or left out. */
+		slotBelow?: boolean;
+		slotDropped?: boolean;
+	} = $props();
+</script>
+
+<section class="to-do">
+	<header class="to-do-head">
+		<h3>{heading}</h3>
+		<span class="to-do-count">{count}</span>
+	</header>
+	{#if !slotBelow && !slotDropped}{@render addItemEntry?.()}{/if}
+	<ul class="to-do-rows">
+		{#each items as item (item.name)}
+			<li class="to-do-row">
+				<button type="button" aria-label={item.dragLabel}>⋮⋮</button>
+				<input type="checkbox" aria-label={item.name} />
+				<div class="to-do-body">
+					<span>{item.name}</span>
+					{#if item.note}<span class="to-do-note">{item.note}</span>{/if}
+				</div>
+				{#if item.badge}<span>{item.badge}</span>{/if}
+				{#if item.deleteLabel}<button type="button" aria-label={item.deleteLabel}>×</button>{/if}
+			</li>
+		{/each}
+	</ul>
+	{#if slotBelow}{@render addItemEntry?.()}{/if}
+</section>
+
+<style>
+	.to-do {
+		color: var(--hx-color-text);
+	}
+
+	.to-do-head,
+	.to-do-row {
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-10) var(--hx-space-12);
+	}
+
+	.to-do-rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.to-do-body {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+		flex-direction: column;
+		gap: var(--hx-space-2);
+	}
+
+	.to-do-note {
+		font-size: var(--hx-type-size-xs);
+		color: var(--hx-color-text-muted);
+	}
+</style>

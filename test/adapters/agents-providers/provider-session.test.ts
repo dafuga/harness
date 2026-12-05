@@ -99,16 +99,28 @@ test('Claude measures cache-inclusive context at message start and counts a stre
 	});
 });
 
+const relayed = { admitted: 200, refused: 400, otherRoute: 404, forwarded: 2, scoped: true };
+const pictures = { pictures: 200, unreadablePicture: 400, vastPicture: 400 };
+
 test('pre-request refusal sends no upstream call and preserves scoped authentication', async () => {
 	const operation = await runCommand(['bun', '-e', relayProbe], process.cwd());
 	expect(JSON.parse(operation.stdout.trim())).toEqual([
-		{ provider: 'codex', admitted: 200, refused: 400, otherRoute: 404, forwarded: 1, scoped: true },
-		{ provider: 'claude', admitted: 200, refused: 400, otherRoute: 404, forwarded: 1, scoped: true }
+		{ provider: 'codex', ...relayed, ...pictures },
+		{ provider: 'claude', ...relayed, ...pictures }
 	]);
 });
 
+/** Pictures are a PNG header for the stated pixels, then filler of the byte size the build worker read. */
 const relayProbe = `
 import { ProviderRequestGate } from './src/adapters/agents-providers/module-task-runner-adapter/ProviderRequestGate';
+const filler = (bytes) => { let seed = 7; return Buffer.from(Array.from({length:bytes}, () => (seed = (seed * 1103515245 + 12345) % 2147483648) >> 16 & 255)); };
+const png = (width, height, bytes) => {
+  const file = filler(bytes);
+  Buffer.from('89504e470d0a1a0a0000000d49484452','hex').copy(file);
+  file.writeUInt32BE(width,16); file.writeUInt32BE(height,20);
+  return file.toString('base64');
+};
+const desktop = png(1440,900,113604), phone = png(390,844,39885);
 const results = [];
 for (const provider of ['codex','claude']) {
   const codex = provider === 'codex';
@@ -117,24 +129,38 @@ for (const provider of ['codex','claude']) {
   const event = codex
     ? {type:'response.completed',response:{usage:{input_tokens:137000,output_tokens:1000}}}
     : {type:'message_start',message:{usage:{input_tokens:30000,cache_read_input_tokens:100000,cache_creation_input_tokens:8000}}};
-  let forwarded = 0, scoped = false;
-  const gate = new ProviderRequestGate(provider, () => null, async (destination, options) => {
-    forwarded++;
-    scoped = destination.origin === (codex ? 'https://chatgpt.com' : 'https://api.anthropic.com') &&
-      options.headers.get('authorization') === 'Bearer fixture-auth' && !options.headers.has('cookie') &&
-      !destination.href.includes('fixture-auth') && options.redirect === 'error';
-    return new Response('data: ' + JSON.stringify(event) + '\\n\\n',{headers:{'content-type':'text/event-stream'}});
-  });
-  try {
-    const headers = {authorization:'Bearer fixture-auth','chatgpt-account-id':'fixture-account',cookie:'store=fixture', 'content-type':'application/json'};
-    const first = {role:'user',content:'A small first request.'};
-    const message = (items) => fetch(gate.origin+path,{method:'POST',headers,body:JSON.stringify({[field]:items})});
-    const otherRoute = await fetch(gate.origin+'/unexpected',{method:'POST',headers,body:'{}'});
-    const admitted = await message([first]);
-    await admitted.text();
-    const refused = await message([first,{role:'user',content:'aA9!+'.repeat(12000)}]);
-    results.push({provider,admitted:admitted.status,refused:refused.status,otherRoute:otherRoute.status,forwarded,scoped});
-  } finally { await gate.close(); }
+  const picture = (data) => codex
+    ? {type:'input_image',image_url:'data:image/png;base64,'+data}
+    : {type:'tool_result',tool_use_id:'fixture-read',content:[{type:'image',source:{type:'base64',media_type:'image/png',data}}]};
+  const shown = (...data) => ({role:'user',content:data.map(picture)});
+  const headers = {authorization:'Bearer fixture-auth','chatgpt-account-id':'fixture-account',cookie:'store=fixture', 'content-type':'application/json'};
+  const first = {role:'user',content:'A small first request.'};
+  const relay = async (steps) => {
+    let forwarded = 0, scoped = false;
+    const gate = new ProviderRequestGate(provider, () => null, async (destination, options) => {
+      forwarded++;
+      scoped = destination.origin === (codex ? 'https://chatgpt.com' : 'https://api.anthropic.com') &&
+        options.headers.get('authorization') === 'Bearer fixture-auth' && !options.headers.has('cookie') &&
+        !destination.href.includes('fixture-auth') && options.redirect === 'error';
+      return new Response('data: ' + JSON.stringify(event) + '\\n\\n',{headers:{'content-type':'text/event-stream'}});
+    });
+    try {
+      const otherRoute = await fetch(gate.origin+'/unexpected',{method:'POST',headers,body:'{}'});
+      const statuses = [];
+      for (const items of [[first], ...steps]) {
+        const response = await fetch(gate.origin+path,{method:'POST',headers,body:JSON.stringify({[field]:items})});
+        await response.text();
+        statuses.push(response.status);
+      }
+      return {statuses, otherRoute: otherRoute.status, forwarded, scoped};
+    } finally { await gate.close(); }
+  };
+  const main = await relay([[first,shown(desktop,phone)],[first,{role:'user',content:'aA9!+'.repeat(12000)}]]);
+  const unreadable = await relay([[first,shown(filler(113604).toString('base64'))]]);
+  const vast = await relay([[first,shown(png(12000,12000,2048))]]);
+  results.push({provider,admitted:main.statuses[0],pictures:main.statuses[1],refused:main.statuses[2],
+    otherRoute:main.otherRoute,forwarded:main.forwarded,scoped:main.scoped,
+    unreadablePicture:unreadable.statuses[1],vastPicture:vast.statuses[1]});
 }
 console.log(JSON.stringify(results));
 `;

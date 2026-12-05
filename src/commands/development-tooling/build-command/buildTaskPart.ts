@@ -1,0 +1,139 @@
+// @harness-uid u_kw7hf3onif
+import { brokeUser, changeReport, changeWords, compatStop } from './buildChangeCheck';
+import { lostChild, relaunched } from './buildLaunchRetry';
+import { unshownNote } from './buildPartUses';
+import type { JudgedBuildRows } from './buildPartUses.types';
+import { buildTaskInput } from './buildTaskInput';
+import type { BuildCause, BuildPart, TaskBuildStageName, WorkerOutcome } from './buildTask.types';
+import type { TaskBuildRow, TaskRun } from './buildTaskRun.types';
+
+/** A failed row. A child the runtime lost is the build's own trouble, never the part's contract. */
+export function failure(
+	stage: TaskBuildStageName,
+	actor: string,
+	error: unknown,
+	tries = 1
+): TaskBuildRow {
+	const said = error instanceof Error ? error.message : String(error);
+	const row = { stage, actor, result: 'fail' as const, costUsd: 0 };
+	if (!lostChild(error))
+		return { ...row, detail: said, cause: stage === 'contracts' ? 'contract' : 'code' };
+	const times = tries > 1 ? `, ${tries} times` : '';
+	return { ...row, detail: `the runtime lost a child command${times}: ${said}`, cause: 'spawn' };
+}
+
+/** A lost add may have run all the same: the queue then refuses its id, and the task is there. */
+const queuedBefore = (error: unknown) =>
+	error instanceof Error && error.message.startsWith('Task id already exists');
+
+/** Queue the part's module task; its source is the build branch with every earlier wave landed. */
+export async function contracts(run: TaskRun, part: BuildPart) {
+	const { build, plan, ports } = run;
+	const started = ports.now();
+	let unshown = '';
+	let tries = 0;
+	try {
+		if (part.refusal) throw new Error(part.refusal);
+		const used = build.parts.filter((child) => part.uses.includes(child.name));
+		const sources = await Promise.all(used.map((child) => ports.source(child.target)));
+		const landed = Object.fromEntries(used.map((child, index) => [child.target, sources[index]]));
+		const rows = build.judge && (await fixedRows(run, build.judge.rows, part));
+		const judged = { rows, judge: build.judge };
+		const input = buildTaskInput(plan, build, part, { module: part.module!, landed, ...judged });
+		await relaunched(() => (tries++, ports.add(input)), queuedBefore);
+		unshown = unshownNote(rows?.unshown);
+	} catch (error) {
+		return run.record(part, failure('contracts', 'harness task add', error, tries), started);
+	}
+	const task = `task ${part.task} for ${part.module} at ${part.registered ?? 'its registered unit'}`;
+	const detail = unshown ? `${task}; ${unshown}` : task;
+	const row = { stage: 'contracts' as const, actor: 'harness task add', detail, costUsd: 0 };
+	return run.record(part, { ...row, result: 'pass' }, started);
+}
+
+/** The part's rows as the build fixed them; a judged build never queues a part without them. */
+async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
+	const text = await run.ports.source(file);
+	const fixed = text === undefined ? undefined : (JSON.parse(text) as JudgedBuildRows);
+	const rows = fixed?.parts.find((row) => row.part === part.name);
+	if (!rows) throw new Error(`The fixed rows in ${file} name no part "${part.name}".`);
+	return rows;
+}
+
+/** Code and tester for one part. Each attempt reserves its spend before the worker is called. */
+export async function codePart(run: TaskRun, part: BuildPart) {
+	// Haiku gets one automatic retry per run; a second failed tester points at the contract or test.
+	for (let attempt = 1; attempt <= 2; attempt++) {
+		if (!(await run.budget.reserve())) return refuse(run, part);
+		try {
+			const result = await code(run, part, attempt === 2 ? 'contract' : 'code');
+			if (result !== 'retry') return result;
+		} finally {
+			run.budget.release();
+		}
+	}
+	return false;
+}
+
+/** The first part the budget refuses holds the one budget row; the build stops after its wave. */
+export function refuse(run: TaskRun, part: BuildPart) {
+	if (run.stopped) return false;
+	run.stopped = true;
+	const { receipt, ports } = run;
+	const detail = `USD ${receipt.costUsd.toFixed(3)} of ${receipt.budgetUsd} spent; stopped before ${part.component}`;
+	const row = { stage: 'code' as const, actor: 'budget', result: 'fail' as const, detail };
+	return run.record(part, { ...row, costUsd: 0, cause: 'budget' }, ports.now());
+}
+
+const attempted = (part: BuildPart) =>
+	part.stages.some(
+		(row) => row.result === 'fail' && row.stage !== 'contracts' && row.cause !== 'budget'
+	);
+
+/** One worker turn: true when the tester passed, 'retry' when only the tester failed. */
+async function code(run: TaskRun, part: BuildPart, cause: BuildCause) {
+	const { build, ports } = run;
+	const started = ports.now();
+	let outcome;
+	try {
+		if (attempted(part)) await ports.retry(part.task);
+		outcome = await ports.work(build.worker, part.module!, [part.test]);
+	} catch (error) {
+		return run.record(part, failure('code', build.codeModel, error), started);
+	}
+	part.checkpoint = outcome.checkpoint;
+	const change = await changeReport(run, part);
+	const wrote = await run.record(part, codeRow(build.codeModel, outcome), started);
+	const ok = wrote && outcome.checkPassed;
+	// A worker that cannot resume ends its turn failed on a failed check: compat is read either way.
+	if (!ok && brokeUser(change)) return compatStop(run, part, change);
+	if (!wrote) return false;
+	const row = { stage: 'tester' as const, ...(await testerWords(run, part, ok)), costUsd: 0 };
+	if (ok) return run.record(part, { ...row, result: 'pass' }, ports.now());
+	row.detail += changeWords(change);
+	await run.record(part, { ...row, result: 'fail', cause }, ports.now());
+	return cause === 'code' ? ('retry' as const) : false;
+}
+
+/** Who judged the part and what they said: the shared tester when the build fixed rows. */
+async function testerWords({ build, ports }: TaskRun, part: BuildPart, ok: boolean) {
+	const own = `${part.test} ${ok ? 'passed' : 'did not pass'}`;
+	if (!build.judge) return { actor: 'harness task check', detail: own };
+	const said = await ports.verdict(build.judge, part).catch(() => undefined);
+	const none = ok ? own : `no verdict: ${part.test} did not pass or the tester did not run`;
+	return {
+		actor: 'harness part tester',
+		detail: `judge ${build.judge.hash}: ${said ?? none}`
+	};
+}
+
+function codeRow(model: string, outcome: WorkerOutcome): TaskBuildRow {
+	const wrote = outcome.status === 'review' && !outcome.error;
+	const detail = wrote
+		? `worker committed ${outcome.checkpoint ?? '(no checkpoint)'}`
+		: `worker ${outcome.status}: ${outcome.error ?? 'no result'}`;
+	const row = { stage: 'code' as const, actor: outcome.model ?? model, detail };
+	return wrote
+		? { ...row, result: 'pass', costUsd: outcome.costUsd }
+		: { ...row, result: 'fail', costUsd: outcome.costUsd, cause: 'code' };
+}

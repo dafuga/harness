@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-02T21:05:14.002Z","name":"zv81my-build-resume","goal":"Resume of harness build reruns code and tester after a failed tester","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-02T21:25:38.723Z","loop":"zv81my-build-resume","step":"spec","evidence":"runTaskBuild skipped the code stage once code passed, so continue after a failed tester marked the build built without testing."}
+{"event":"step.completed","timestamp":"2026-12-02T21:27:09.059Z","loop":"zv81my-build-resume","step":"coverage","evidence":"No test covered runTaskBuild; added build-task-stages.test.ts with fake ports incl. continue after a failed tester."}
+{"event":"step.completed","timestamp":"2026-12-02T21:28:22.085Z","loop":"zv81my-build-resume","step":"red","evidence":"red at 7174aa891: expected [] to deeply equal [ Array(1) ]"}
+{"event":"step.completed","timestamp":"2026-12-02T21:29:09.291Z","loop":"zv81my-build-resume","step":"implement","evidence":"6c8ae38e5 skips the code stage only once the tester passed"}
+{"event":"step.completed","timestamp":"2026-12-02T21:29:45.337Z","loop":"zv81my-build-resume","step":"green","evidence":"green at 6c8ae38e5, same command"}
