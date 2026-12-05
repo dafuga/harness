@@ -86,7 +86,7 @@ test('a run the host cannot observe leaves the rest of the tick working', async 
 	expect(repo.readSnapshot(good).runs).toMatchObject([{ state: 'running' }]);
 });
 
-test('a launch that hangs the tick is tried after the others on the next tick', async () => {
+test('a launch that hangs times out at 40s per item and lets healthy launches proceed in the same tick', async () => {
 	let hang = true;
 	const { dispatcher, scheduler, start, log } = queue(() => null);
 	const record = dispatcher.record.bind(dispatcher);
@@ -94,15 +94,18 @@ test('a launch that hangs the tick is tried after the others on the next tick', 
 		hang && input[0] === bad ? new Promise(() => {}) : record(...input)
 	);
 	vi.useFakeTimers();
-	const hung = scheduler.tick(signal).catch((error: Error) => error.message);
-	await vi.advanceTimersByTimeAsync(120_000);
-	expect(await hung).toBe('dispatch tick timed out');
-	expect(log).toHaveBeenCalledWith(
-		`tracker: dispatch tick timed out while dispatching item ${bad}`
-	);
+	const tick = scheduler.tick(signal).catch((error: Error) => error);
+	await vi.advanceTimersByTimeAsync(40_000);
+	expect(await Promise.race([tick, Promise.resolve('tick pending')])).toBeUndefined();
+	expect(log).toHaveBeenCalledWith(expect.stringContaining(`dispatch of item ${bad} failed`));
+	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([bad, good]);
 	hang = false;
 	await scheduler.tick(signal);
-	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([bad, good]);
+	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([
+		bad,
+		good,
+		bad
+	]);
 });
 
 test('a tick that fails as a whole reports why', async () => {
@@ -130,27 +133,17 @@ test('a logged cause is one bounded line with credentials removed', () => {
 });
 
 test('a hung observation times out per attempt at 40s, aborts its lifetime, and rolls back', async () => {
-	let replay = false;
 	const host = Promise.withResolvers<undefined>();
 	let staleSignal: AbortSignal | undefined;
-	const { database, store, repo, dispatcher, scheduler, start } = queue(
-		(id) => (id === good && !replay ? 'fixture waiting' : null),
-		{
-			observe: async (run, _key, lifetime) => {
-				if (!replay || run.item_id !== bad) return undefined;
-				staleSignal = lifetime;
-				database.exec("BEGIN IMMEDIATE; UPDATE items SET title = 'uncommitted'");
-				return host.promise;
-			}
-		}
+	const { database, repo, dispatcher, scheduler, start } = queue((id) =>
+		id === good ? 'fixture waiting' : null
 	);
 	try {
 		await scheduler.tick(signal);
 		expect(repo.readSnapshot(bad).runs).toMatchObject([{ state: 'running' }]);
-		replay = true;
 		vi.useFakeTimers();
 		const waits = new Map<string, { token: string; reason: string }>();
-		const rollback = vi.fn(() => store.rollbackInterruptedWrite());
+		const rollback = vi.fn(() => repo.rollbackInterruptedWrite());
 		const failures = new TrackerDispatchFailures(() => {}, rollback);
 		const ctx = {
 			repository: repo,
