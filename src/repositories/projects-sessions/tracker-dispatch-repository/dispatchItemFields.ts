@@ -17,10 +17,7 @@ import {
 } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerItem } from '../TrackerItemReadRepository.types';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
-import type {
-	TrackerDispatchRepositoryOptions,
-	TrackerDispatchRow
-} from '../TrackerDispatchRepository.types';
+import type { TrackerDispatchRow } from '../TrackerDispatchRepository.types';
 
 /** The item's first BRIEF note, which task-type inference reads. */
 export const trackerBriefProjection = `(SELECT n.text FROM item_notes n WHERE n.item_id = i.id
@@ -200,23 +197,4 @@ function portableLaunchItem(item: TrackerDispatchItem, now: number) {
 	return !item.sensitive && !item.repo && schedulingHold(item, now) === null;
 }
 
-export function hasUnmanagedSession(
-	db: SqliteDatabase,
-	itemId: string,
-	options: TrackerDispatchRepositoryOptions
-): boolean {
-	const now = options.now?.() ?? Date.now();
-	const recent = now - (options.policy?.maxRunMinutes ?? 480) * 60_000;
-	return Boolean(
-		db
-			.prepare(
-				"SELECT 1 FROM runs WHERE item_id = ? AND (auto_token IS NULL OR state = 'observed') AND state IN ('queued','running','verifying','observed') LIMIT 1"
-			)
-			.get(itemId) ??
-		db
-			.prepare(
-				"SELECT 1 FROM remote_runs WHERE item_id = ? AND (auto_token IS NULL OR state = 'observed') AND state IN ('queued','running','verifying','observed') AND coalesce(resumed_at, started_at, queued_at, 0) >= ? LIMIT 1"
-			)
-			.get(itemId, recent)
-	);
-}
+export { hasUnmanagedSession } from './dispatchSessionState';

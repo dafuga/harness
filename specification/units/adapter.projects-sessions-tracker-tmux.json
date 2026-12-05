@@ -25,6 +25,7 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedSessionList.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedTmuxProbe.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedVerification.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerResumeTranscripts.ts",
@@ -80,6 +81,7 @@
 			"resumedProviderCommand",
 			"TrackerManagedResume",
 			"managedSessionListing",
+			"probeManagedTmuxSession",
 			"trackerManagedVerification",
 			"workerScript",
 			"launchTmux",
@@ -439,6 +441,32 @@
 				"required": true
 			},
 			{
+				"name": "probeManagedTmuxSession.tmux",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "probeManagedTmuxSession.socket",
+				"type": "string",
+				"required": true,
+				"description": "Socket recorded for the managed attempt, or its node's legacy socket."
+			},
+			{
+				"name": "probeManagedTmuxSession.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "probeManagedTmuxSession.token",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "probeManagedTmuxSession.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
 				"name": "trackerManagedVerification.directory",
 				"type": "string",
 				"required": true
@@ -501,32 +529,6 @@
 			},
 			{
 				"name": "confirmManagedStartupAbsent.signal",
-				"type": "AbortSignal",
-				"required": true
-			},
-			{
-				"name": "probeManagedTmuxSession.tmux",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "probeManagedTmuxSession.socket",
-				"type": "string",
-				"required": true,
-				"description": "Socket recorded for the managed attempt, or its node's legacy socket."
-			},
-			{
-				"name": "probeManagedTmuxSession.name",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "probeManagedTmuxSession.token",
-				"type": "string | undefined",
-				"required": true
-			},
-			{
-				"name": "probeManagedTmuxSession.signal",
 				"type": "AbortSignal",
 				"required": true
 			},
@@ -1491,6 +1493,45 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "probeManagedTmuxSession",
+				"inputs": [
+					{
+						"name": "probeManagedTmuxSession.tmux",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "probeManagedTmuxSession.socket",
+						"type": "string",
+						"required": true,
+						"description": "Socket recorded for the managed attempt, or its node's legacy socket."
+					},
+					{
+						"name": "probeManagedTmuxSession.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "probeManagedTmuxSession.token",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "probeManagedTmuxSession.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "probeManagedTmuxSession",
+						"type": "Promise<TrackerManagedPresence>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerManagedVerification",
 				"inputs": [
 					{
@@ -1616,45 +1657,6 @@
 					{
 						"name": "confirmManagedStartupAbsent",
 						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "probeManagedTmuxSession",
-				"inputs": [
-					{
-						"name": "probeManagedTmuxSession.tmux",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "probeManagedTmuxSession.socket",
-						"type": "string",
-						"required": true,
-						"description": "Socket recorded for the managed attempt, or its node's legacy socket."
-					},
-					{
-						"name": "probeManagedTmuxSession.name",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "probeManagedTmuxSession.token",
-						"type": "string | undefined",
-						"required": true
-					},
-					{
-						"name": "probeManagedTmuxSession.signal",
-						"type": "AbortSignal",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "probeManagedTmuxSession",
-						"type": "Promise<TrackerManagedPresence>"
 					}
 				],
 				"errors": [],

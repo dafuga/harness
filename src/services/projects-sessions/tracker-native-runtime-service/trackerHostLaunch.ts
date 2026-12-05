@@ -1,10 +1,10 @@
 // @harness-uid u_bl6xl2h4a3
-import { statSync } from 'node:fs';
 import {
 	freeHostSessionSlots,
 	occupiedHostSlots,
 	trackerHostAdmission
 } from './trackerHostAdmission';
+import { approvedHostRoute } from './trackerHostApprovedRoute';
 import { TrackerHostResourceAdapter } from '../../../adapters/projects-sessions/TrackerHostResourceAdapter';
 import { trackerHostLaunchPort } from './trackerHostLaunchPort';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
@@ -22,8 +22,7 @@ import type {
 import type {
 	TrackerHostDispatchSettings,
 	TrackerHostRoute,
-	TrackerHostRouteItem,
-	TrackerHostTarget
+	TrackerHostRouteItem
 } from './trackerHostLaunch.types';
 import { clearTrackerQuotaHold, configuredTrackerProviderHold } from './trackerProviderHolds';
 import { adapterProjectCapacity } from './trackerAdapterProjectCapacity';
@@ -34,7 +33,6 @@ import type { TrackerHostResources } from '../../../utils/projects-sessions/trac
 import { HostConcurrencyService } from '../../execution-runtimes/HostConcurrencyService';
 import { sampleHostAdmission } from '../../execution-runtimes/host-concurrency-service/sampleHostAdmission';
 
-const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
 export function trackerHostLaunch(
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
@@ -48,7 +46,7 @@ export function trackerHostLaunch(
 		effects.hostResources
 	);
 	const routeFor = (item: TrackerHostRouteItem) =>
-		approvedRoute(item, repositories, node, opsWorkdir);
+		approvedHostRoute(item, repositories, node, opsWorkdir);
 	const host = trackerHostRunner(store, driver, routeFor, {
 		nucPermit,
 		tmux: trackerLaunchTmux(config, node, effects.tmuxExecutable),
@@ -179,28 +177,6 @@ function chooseTrackerHost(
 					: 'approved local Tracker repository'
 		};
 	};
-}
-
-function approvedRoute(
-	item: TrackerHostRouteItem,
-	repositories: ReadonlyMap<string, TrackerHostRepository>,
-	node: string,
-	opsWorkdir?: string
-): TrackerHostTarget | undefined {
-	const project = (item.project ?? item.agent)?.toLowerCase();
-	const route = project
-		? repositories.get(project)
-		: [...repositories.values()].find(({ repo }) => item.repo === repo);
-	if (!route) return approvedOpsWorkdir(item, node, opsWorkdir);
-	if (item.repo && item.repo !== route.repo) return undefined;
-	return route.platform !== 'macos' || macNodes.has(node) ? route : undefined;
-}
-
-function approvedOpsWorkdir(item: TrackerHostRouteItem, node: string, workdir?: string) {
-	if (item.repo || item.project || !workdir || !macNodes.has(node)) return undefined;
-	if (statSync(workdir, { throwIfNoEntry: false })?.isDirectory())
-		return { workdir, platform: 'macos' } as const;
-	return undefined;
 }
 
 /** Build the host launch dispatch from configured host effects, when launch is enabled. */

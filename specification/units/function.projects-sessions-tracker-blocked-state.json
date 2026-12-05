@@ -9,8 +9,8 @@
 	"status": "active",
 	"owns": {
 		"source": [
-			"src/utils/projects-sessions/trackerBlockedState.ts",
-			"src/utils/projects-sessions/trackerBlockedState.types.ts"
+			"src/utils/projects-sessions/isBlockedOnDaniel.ts",
+			"src/utils/projects-sessions/isBlockedOnDaniel.types.ts"
 		],
 		"symbols": [
 			"isTrackerParked",
@@ -239,11 +239,11 @@
 	"dependencies": [],
 	"runtime": {
 		"kind": "module",
-		"entry": "src/utils/projects-sessions/trackerBlockedState.ts",
+		"entry": "src/utils/projects-sessions/isBlockedOnDaniel.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "src/utils/projects-sessions/trackerBlockedState.ts"
+				"entry": "src/utils/projects-sessions/isBlockedOnDaniel.ts"
 			}
 		]
 	},

@@ -27,7 +27,7 @@ import { iosProject } from './checkIosProject';
 import { unitTestCommand } from './checkUnitWorkers';
 import { changedStaticFiles } from './checkStaticFiles';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
-import { expansionReason, unresolvedImports } from './checkPlanGraph';
+import { checkSetup, expansionReason, unresolvedImports } from './checkPlanGraph';
 
 const unitSmoke = 'test/resource-scripts.test.ts';
 const broadBrowser = new Set([
@@ -209,13 +209,4 @@ function checkImpactSides(base: ImpactSide, head: ImpactSide): [ImpactSide, Impa
 		{ ...base, graph: { ...base.graph, uncertain: [] } },
 		{ ...head, graph: { ...head.graph, uncertain: [] } }
 	];
-}
-
-function checkSetup(steps: typeof defaultVerifyConfig.setup) {
-	return steps.flatMap(({ command, timeoutMs, fullOnly }, index) => {
-		if (/^bun install\b/.test(command)) return [];
-		return [
-			{ id: `setup:${index}`, command: ['/bin/sh', '-c', command], timeoutMs, browser: fullOnly }
-		];
-	});
 }

@@ -4,14 +4,14 @@ import type { TrackerLadderConfig } from '../../utils/agents-providers/parseTrac
 import type { TrackerDispatcherService } from '../agents-providers/TrackerDispatcherService';
 import type { TrackerDispatchSchedulerService } from './TrackerDispatchSchedulerService';
 import { TrackerItemReadRepository } from '../../repositories/projects-sessions/TrackerItemReadRepository';
-import { TrackerNotificationQueueRepository } from '../../repositories/projects-sessions/TrackerNotificationQueueRepository';
-import { TrackerNotificationSourceRepository } from '../../repositories/projects-sessions/TrackerNotificationSourceRepository';
+import type { TrackerNotificationSourceRepository } from '../../repositories/projects-sessions/TrackerNotificationSourceRepository';
 import { TrackerRunReadRepository } from '../../repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerRecurringRepository } from '../../repositories/projects-sessions/TrackerRecurringRepository';
 import { composeTrackerBackups } from './tracker-backup-service/composeTrackerBackups';
 import type { TrackerAdapterPollService } from './TrackerAdapterPollService';
 import type { TrackerHubSyncService } from './TrackerHubSyncService';
 import { composeOutgoingDrafts } from './tracker-native-runtime-service/composeOutgoingDrafts';
+import { composeTrackerOutbound as composeOutbound } from './tracker-native-runtime-service/composeTrackerOutbound';
 import { TrackerLocalApiService } from './TrackerLocalApiService';
 import { TrackerPhoneReplicaService } from './TrackerPhoneReplicaService';
 import type {
@@ -27,7 +27,7 @@ import { composeTrackerResponder } from './tracker-native-runtime-service/compos
 import { composeTrackerRecurrence } from './tracker-native-runtime-service/composeTrackerRecurrence';
 import { composeTrackerIgnoreExpiry } from './tracker-native-runtime-service/composeTrackerIgnoreExpiry';
 import { composeTrackerWorktreeReclaim } from './tracker-native-runtime-service/composeTrackerWorktreeReclaim';
-import { composeTrackerWebPush } from './tracker-native-runtime-service/composeTrackerWebPush';
+import type { composeTrackerWebPush } from './tracker-native-runtime-service/composeTrackerWebPush';
 import { configuredHostAdapter } from './tracker-native-runtime-service/trackerHostAdapter';
 import {
 	configuredHostWatchdog,
@@ -42,10 +42,7 @@ import {
 } from './tracker-native-runtime-service/nativeTrackerLinks';
 import { TrackerMachineService } from './TrackerMachineService';
 import { composeTrackerFleet } from './tracker-native-runtime-service/composeTrackerFleet';
-import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
-import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
-import { reportTrackerCallbackSkip } from './tracker-native-runtime-service/trackerHostWatchdogAlerts';
 
 export class TrackerNativeRuntimeService {
 	readonly outgoingDrafts: ReturnType<typeof composeOutgoingDrafts>;
@@ -189,33 +186,6 @@ function validateLinks({
 		throw new TypeError('Tracker recurrence needs a hub with a configured notification outbox');
 	const kinds = new Set(links.map((link) => link.link ?? 'hub'));
 	if (kinds.size !== links.length) throw new TypeError('Duplicate Tracker spoke link');
-}
-function composeOutbound(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
-	const notification = configuredTrackerReminderHost(options);
-	const { resolveDestination, legacyDestinations, queue, ...delivery } = notification ?? {};
-	const resolve = resolveDestination ?? configuredTrackerDestinations(legacyDestinations ?? {});
-	const now = options.now ?? Date.now;
-	const source = new TrackerNotificationSourceRepository(store, {
-		timeZone: options.timeZone ?? 'Europe/Lisbon',
-		resolveDestination: resolve
-	});
-	const service =
-		notification &&
-		new TrackerNotificationService({
-			...delivery,
-			destinations: notification.destinations,
-			role: options.role,
-			now,
-			onCallbackSkipped: reportTrackerCallbackSkip(store),
-			queue:
-				queue ??
-				new TrackerNotificationQueueRepository(store.database, {
-					resolveDestination: resolve,
-					now
-				}),
-			source
-		});
-	return [service, composeTrackerWebPush(store, options), source] as const;
 }
 
 export {

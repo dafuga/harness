@@ -11,19 +11,25 @@ import type {
 import { trackerItemError } from '../../utils/projects-sessions/trackerItemError';
 import type {
 	TrackerOutgoingActor,
-	TrackerOutgoingDraftServiceOptions,
-	TrackerOutgoingSender
+	TrackerOutgoingDraftServiceOptions
 } from './TrackerOutgoingDraftService.types';
 import type { TrackerPersistenceService } from './TrackerPersistenceService';
 import {
-	outgoingReceipt,
 	parseOutgoingDraft,
 	parseOutgoingEditor,
 	parseOutgoingRevision
 } from './tracker-outgoing-draft-service/outgoingDraftInput';
+import {
+	currentDraft,
+	requireDraft,
+	resolveOutgoingDraft,
+	reviewDraft,
+	sameDraftMessage,
+	sendDraft,
+	senderFor
+} from './tracker-outgoing-draft-service/outgoingDraftHelpers';
 
 const conversation = 'cos';
-const sendConfirmationWindowMs = 5 * 60_000;
 
 /** CoS drafts are published separately from the single owner-authorized delivery attempt. */
 export class TrackerOutgoingDraftService {
@@ -144,88 +150,4 @@ export class TrackerOutgoingDraftService {
 	private now() {
 		return (this.options.now ?? Date.now)();
 	}
-}
-
-function isEditableDraft(
-	current: TrackerOutgoingDraft | undefined,
-	revision: number
-): current is TrackerOutgoingDraft {
-	return (
-		current?.revision === revision &&
-		current.status === 'draft' &&
-		current.delivery !== 'sending' &&
-		current.delivery !== 'unconfirmed'
-	);
-}
-
-function resolveOutgoingDraft(
-	drafts: TrackerOutgoingDraftRepository,
-	id: string,
-	actor: TrackerOutgoingActor
-): TrackerOutgoingDraft {
-	const prefix = id.trim().toLowerCase();
-	if (!/^[0-9a-f-]{6,36}$/.test(prefix)) throw trackerItemError('invalid draft id');
-	const matches = drafts.findByPrefix(prefix, actor.kind === 'agent' ? actor.by : undefined);
-	if (matches.length === 0) throw trackerItemError('draft not found', 404);
-	if (matches.length > 1) throw trackerItemError('ambiguous draft id', 409);
-	return matches[0];
-}
-
-function currentDraft(
-	drafts: TrackerOutgoingDraftRepository,
-	{ id, revision }: TrackerOutgoingRevision
-) {
-	const current = drafts.find(id);
-	if (!isEditableDraft(current, revision)) throw trackerItemError('draft changed', 409);
-	return current;
-}
-
-function reviewDraft(
-	draft: TrackerOutgoingDraft,
-	now: number,
-	sender: TrackerOutgoingSender | undefined
-) {
-	const expired = draft.delivery === 'sending' && now - draft.updatedAt >= sendConfirmationWindowMs;
-	const delivery = expired ? ('unconfirmed' as const) : draft.delivery;
-	const canSend = draft.status === 'draft' && (delivery === 'idle' || delivery === 'failed');
-	return { ...draft, delivery, canSend: canSend && Boolean(sender) };
-}
-
-function senderFor(message: TrackerOutgoingMessage, options: TrackerOutgoingDraftServiceOptions) {
-	return message.channelReply ? options.channelReplySender : options.provider?.(message);
-}
-
-function sameDraftMessage(
-	existing: TrackerOutgoingMessage,
-	input: TrackerOutgoingMessage
-): boolean {
-	if (!existing.channelReply || !input.channelReply)
-		return JSON.stringify(existing) === JSON.stringify(input);
-	return (
-		JSON.stringify(existing.channelReply) === JSON.stringify(input.channelReply) &&
-		existing.channel === input.channel &&
-		existing.account === input.account &&
-		existing.to[0] === input.to[0] &&
-		existing.thread?.id === input.thread?.id
-	);
-}
-
-function requireDraft(draft: TrackerOutgoingDraft | undefined) {
-	if (!draft) throw trackerItemError('draft changed', 409);
-	return draft;
-}
-
-async function sendDraft(
-	send: TrackerOutgoingSender,
-	message: TrackerOutgoingMessage,
-	attempt: string
-) {
-	try {
-		const result = await send(message, attempt);
-		if (result.kind === 'failed') return result;
-		if (result.kind === 'sent' && outgoingReceipt.safeParse(result.receipt).success) return result;
-	} catch {
-		// A transport error can occur after the provider accepted the message.
-	}
-	return { kind: 'unconfirmed' } as const;
 }

@@ -1,3 +1,4 @@
+// @harness-uid u_dlqac77gb2
 export interface CosTmuxProbeOptions {
 	tmux: string;
 	socket?: string;

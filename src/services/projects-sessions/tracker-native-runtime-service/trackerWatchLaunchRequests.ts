@@ -1,29 +1,20 @@
 // @harness-uid u_bl6xl2h4a3
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
-import { trackerManualIntakeProjection } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { randomUUID } from 'node:crypto';
-import { dispatchLaunchSource } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
-import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
-import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
-import type {
-	TrackerItem,
-	TrackerItemRow
-} from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
+import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
 import { watchdogManualPrefix } from '../WatchdogPaneService';
 import type { WatchdogScan } from '../WatchdogPaneService.types';
 import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLocalItemMutation';
-import {
-	canonicalNode,
-	finalReportHold
-} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import { finalReportHold } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert, urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { reconcileNativeRollouts } from './trackerNativeContinuity';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import { urgentQueueGrace, urgentWorkAlerts } from './trackerUrgentWorkAlerts';
+import { unclaimedLaunchRequests } from './trackerUnclaimedLaunchRequests';
 
 export const launchWithoutRunKind = 'launch-without-run';
 const requestGrace = 60_000;
@@ -116,7 +107,7 @@ export function watchLaunchRequests(
 ): boolean {
 	reconcileNativeRollouts(store, now, canAutoLaunch);
 	const runs = new TrackerRunReadRepository(store.database, store.node);
-	const queued = unclaimedRequests(store, now).flatMap((request) => {
+	const queued = unclaimedLaunchRequests(store, now).flatMap((request) => {
 		if (request.source !== 'manual' && !canAutoLaunch && request.priority !== 'urgent') return [];
 
 		const history = runs.list({ itemId: request.id });
@@ -165,7 +156,7 @@ function launchWaitReason(computer: string, { kind, minutes }: { kind: string; m
 }
 
 function classifyLaunchWait(
-	request: ReturnType<typeof unclaimedRequests>[number],
+	request: ReturnType<typeof unclaimedLaunchRequests>[number],
 	attempts: ReturnType<TrackerRunReadRepository['list']>
 ) {
 	const urgent = request.priority === 'urgent';
@@ -189,33 +180,4 @@ function retainLaunchAlerts(store: TrackerPersistenceService, kind: string, acti
 	if (retained.length !== Object.keys(previous).length)
 		store.writeMeta({ watchdog_alerts: JSON.stringify(Object.fromEntries(retained)) });
 	return previous;
-}
-
-function unclaimedRequests(store: TrackerPersistenceService, now: number) {
-	const rows = store.database
-		.prepare(
-			`SELECT i.*, ${dispatchLaunchSource} AS source, ${trackerManualIntakeProjection},
-			CASE WHEN auto IS NOT NULL THEN json_extract(clocks, '$.auto') ELSE json_extract(clocks, '$.due') END AS clock,
-			coalesce(nullif(launch_target,'auto'),nullif(computer,'auto'),created_by,?) AS target
-		FROM items i WHERE deleted = 0 AND title IS NOT NULL AND (
-			auto IS NOT NULL OR (priority = 'urgent' AND adapter_due_owner IS NOT NULL AND due IS NOT NULL)
-		)
-		AND status IN ('open','in_progress') AND coalesce(kind, 'task') = 'task'
-		AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL`
-		)
-		.all(store.node) as (TrackerItemRow & {
-		auto: string;
-		clock: string | null;
-		target: string;
-		source: string;
-		priority: string | null;
-	})[];
-	return rows.flatMap((row) => {
-		const { id, auto, clock, target, source, priority, due } = row;
-		if (source !== 'manual' && trackerScheduleHold(row, now)) return [];
-		const at = trackerClockMilliseconds(clock ?? '');
-		return clock && at && (auto || Date.parse(due ?? '') <= now) && now - at >= requestGrace
-			? [{ id, auto, clock, source, priority, age: now - at, computer: canonicalNode(target, {}) }]
-			: [];
-	});
 }

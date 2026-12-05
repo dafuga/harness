@@ -25,6 +25,8 @@
 			"scripts/shared-checks/checkIosSwift.types.ts",
 			"scripts/shared-checks/checkIosVault.ts",
 			"scripts/shared-checks/checkLease.ts",
+			"scripts/shared-checks/checkLease.types.ts",
+			"scripts/shared-checks/checkPlanGraph.ts",
 			"scripts/shared-checks/checkPlanning.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
 			"scripts/shared-checks/checkPrimaryUnit.ts",
@@ -79,11 +81,14 @@
 			"IosRunner",
 			"IosCandidate",
 			"iosVaultPlan",
+			"withSharedCheckLease",
+			"attemptLeaseRenewal",
 			"HeldCheckLease",
 			"LeaseRenewalHooks",
 			"LeaseRenewalOutcome",
-			"withSharedCheckLease",
-			"attemptLeaseRenewal",
+			"checkSetup",
+			"unresolvedImports",
+			"expansionReason",
 			"installCheckDependencies",
 			"installCheckChromium",
 			"checkPlan",
@@ -422,6 +427,21 @@
 			{
 				"name": "attemptLeaseRenewal.hooks",
 				"type": "LeaseRenewalHooks",
+				"required": true
+			},
+			{
+				"name": "checkSetup.steps",
+				"type": "typeof defaultVerifyConfig.setup",
+				"required": true
+			},
+			{
+				"name": "unresolvedImports.side",
+				"type": "RevisionSide",
+				"required": true
+			},
+			{
+				"name": "expansionReason.impact",
+				"type": "ImpactReport",
 				"required": true
 			},
 			{
@@ -1428,6 +1448,60 @@
 					{
 						"name": "attemptLeaseRenewal",
 						"type": "LeaseRenewalOutcome"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkSetup",
+				"inputs": [
+					{
+						"name": "checkSetup.steps",
+						"type": "typeof defaultVerifyConfig.setup",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkSetup",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "unresolvedImports",
+				"inputs": [
+					{
+						"name": "unresolvedImports.side",
+						"type": "RevisionSide",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unresolvedImports",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "expansionReason",
+				"inputs": [
+					{
+						"name": "expansionReason.impact",
+						"type": "ImpactReport",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "expansionReason",
+						"type": "string"
 					}
 				],
 				"errors": [],

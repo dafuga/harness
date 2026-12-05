@@ -13,10 +13,12 @@
 			"src/validators/accounts-access/VaultManagementValidator.types.ts"
 		],
 		"symbols": [
+			"responses",
 			"VaultManagementValidator",
 			"VaultManagementValidator.request",
 			"VaultManagementValidator.response",
-			"VaultManagementOperation"
+			"VaultManagementOperation",
+			"VaultManagementResponse"
 		]
 	},
 	"contract": {

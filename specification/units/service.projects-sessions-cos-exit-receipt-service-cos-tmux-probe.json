@@ -8,8 +8,11 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["src/services/projects-sessions/cos-exit-receipt-service/cosTmuxProbe.ts"],
-		"symbols": ["CosTmuxProbeOptions", "createCosTmuxProbe"]
+		"source": [
+			"src/services/projects-sessions/cos-exit-receipt-service/cosTmuxProbe.ts",
+			"src/services/projects-sessions/cos-exit-receipt-service/cosTmuxProbe.types.ts"
+		],
+		"symbols": ["createCosTmuxProbe", "CosTmuxProbeOptions"]
 	},
 	"contract": {
 		"origin": "derived",

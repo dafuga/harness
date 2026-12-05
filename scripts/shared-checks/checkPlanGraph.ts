@@ -1,6 +1,16 @@
 // @harness-uid u_sbz3zzk4fx
+import type { defaultVerifyConfig } from '../../src/core/verification-evidence/verifyTypes';
 import type { ImpactReport } from '../../src/core/development-tooling/impactTypes';
 import type { RevisionSide } from '../../src/workflows/development-tooling/loadRevisions';
+
+export function checkSetup(steps: typeof defaultVerifyConfig.setup) {
+	return steps.flatMap(({ command, timeoutMs, fullOnly }, index) => {
+		if (/^bun install\b/.test(command)) return [];
+		return [
+			{ id: `setup:${index}`, command: ['/bin/sh', '-c', command], timeoutMs, browser: fullOnly }
+		];
+	});
+}
 
 export function unresolvedImports(side: RevisionSide): string[] {
 	// Endpoint and resource URLs can be satisfied outside the source tree.

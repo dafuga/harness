@@ -1,11 +1,11 @@
 // @harness-uid u_tzqekyfiyf
 import { randomUUID } from 'node:crypto';
-import type { SqliteDatabase, SqliteValue } from '../../core/development-tooling/sqliteTypes';
+import type { SqliteDatabase } from '../../core/development-tooling/sqliteTypes';
 import type {
 	TrackerDatabaseIdentity,
-	TrackerReplayOperation,
 	TrackerSchemaAdapterConfig
 } from './TrackerSchemaAdapter.types';
+import { replayAddedSchemaFields } from './tracker-schema-adapter/replaySchemaFields';
 import { trackerAreaProjection } from './tracker-schema-adapter/trackerAreaProjection';
 import {
 	trackerPlanningArtifactFields,
@@ -166,7 +166,7 @@ export class TrackerSchemaAdapter {
 		const items = this.columns('items');
 		const added = trackerItemFields.filter((column) => !items.has(column));
 		for (const column of added) this.database.exec(`ALTER TABLE items ADD COLUMN ${column} TEXT`);
-		if (added.length) this.replayAddedFields(new Set(added));
+		if (added.length) replayAddedSchemaFields(this.database, new Set(added));
 	}
 
 	private columns(table: 'items' | 'ops'): Set<string> {
@@ -174,39 +174,6 @@ export class TrackerSchemaAdapter {
 			name: string;
 		}[];
 		return new Set(columns.map(({ name }) => name));
-	}
-
-	private replayAddedFields(added: ReadonlySet<string>): void {
-		const operations = this.database
-			.prepare('SELECT item_id, fields, hlc FROM ops ORDER BY hlc')
-			.all() as TrackerReplayOperation[];
-		for (const operation of operations) this.replayOperation(operation, added);
-	}
-
-	private replayOperation(operation: TrackerReplayOperation, added: ReadonlySet<string>): void {
-		const changes = Object.entries(
-			JSON.parse(operation.fields) as Record<string, SqliteValue | boolean>
-		);
-		const projected = changes.filter(([field]) => added.has(field));
-		if (!projected.length) return;
-		const row = this.database
-			.prepare('SELECT clocks FROM items WHERE id = ?')
-			.get(operation.item_id) as { clocks: string } | undefined;
-		if (!row) return;
-		const clocks = JSON.parse(row.clocks) as Record<string, string>;
-		for (const [field, value] of projected) {
-			if (clocks[field] && clocks[field] >= operation.hlc) continue;
-			clocks[field] = operation.hlc;
-			this.database
-				.prepare(`UPDATE items SET ${field} = ?, clocks = ? WHERE id = ?`)
-				.run(
-					typeof value === 'boolean' || typeof value === 'number'
-						? String(Number(value))
-						: (value ?? null),
-					JSON.stringify(clocks),
-					operation.item_id
-				);
-		}
 	}
 
 	private metadata(key: string, create: () => string): string {

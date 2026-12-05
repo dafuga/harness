@@ -29,7 +29,8 @@
 			"CosIntentionalStopMarker",
 			"CosLiveSessionState",
 			"CosReceiptTrackerState",
-			"CosExitReceiptOptions"
+			"CosExitReceiptOptions",
+			"CosExitRecordInput"
 		]
 	},
 	"contract": {

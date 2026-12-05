@@ -9,6 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": [
+			"src/repositories/projects-sessions/TrackerDigest.types.ts",
 			"src/repositories/projects-sessions/TrackerItemReadRepository.ts",
 			"src/repositories/projects-sessions/TrackerItemReadRepository.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/TrackerItemReadError.ts",
@@ -31,6 +32,9 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerWorkstreamHistory.ts"
 		],
 		"symbols": [
+			"TrackerDigestGroups",
+			"TrackerProjectStatus",
+			"TrackerDigest",
 			"trackerManualIntakeProjection",
 			"TrackerItemReadRepository",
 			"TrackerItemReadRepository.constructor",
@@ -51,9 +55,9 @@
 			"TrackerItemNote",
 			"TrackerItem",
 			"TrackerDigestItem",
+			"TrackerDigest",
 			"TrackerDigestGroups",
 			"TrackerProjectStatus",
-			"TrackerDigest",
 			"TrackerItemReadError",
 			"TrackerItemReadError.constructor",
 			"buildTrackerDigest",

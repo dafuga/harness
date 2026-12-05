@@ -17,6 +17,7 @@
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerItem.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerMatches.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerNotes.ts",
+			"src/commands/projects-sessions/tracker-command/formatNativeTrackerRunReport.ts",
 			"src/commands/projects-sessions/tracker-command/keepRefusedTrackerFlag.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.types.ts",
@@ -74,6 +75,7 @@
 			"formatNativeTrackerMatches",
 			"formatNativeTrackerNotes",
 			"renderTrackerNotesPage",
+			"formatRunReport",
 			"keepRefusedTrackerFlag",
 			"nativeTrackerAdapterOptions",
 			"nativeTrackerAdapterUsage",
@@ -287,6 +289,11 @@
 			{
 				"name": "renderTrackerNotesPage.requested",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "formatRunReport.report",
+				"type": "NativeTrackerRunReport",
 				"required": true
 			},
 			{
@@ -844,6 +851,10 @@
 			{
 				"name": "renderTrackerNotesPage",
 				"type": "number"
+			},
+			{
+				"name": "formatRunReport",
+				"type": "string"
 			},
 			{
 				"name": "keepRefusedTrackerFlag",
@@ -1411,6 +1422,24 @@
 					{
 						"name": "renderTrackerNotesPage",
 						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatRunReport",
+				"inputs": [
+					{
+						"name": "formatRunReport.report",
+						"type": "NativeTrackerRunReport",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatRunReport",
+						"type": "string"
 					}
 				],
 				"errors": [],
