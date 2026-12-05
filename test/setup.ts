@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -6,6 +6,13 @@ import type * as SQLite from 'node:sqlite';
 import { afterAll } from 'vitest';
 import './support/gameWorkload';
 const home = mkdtempSync(join(tmpdir(), 'harness-tests-analytics-'));
+const bin = join(home, 'bin');
+mkdirSync(bin, { recursive: true });
+// No test without its own tracker stub may reach the live tracker CLI on PATH (n42n9b, 08aykq).
+writeFileSync(join(bin, 'tracker'), '#!/bin/sh\necho "tracker disabled in tests" >&2\nexit 2\n', {
+	mode: 0o755
+});
+process.env.PATH = `${bin}:${process.env.PATH ?? ''}`;
 process.env.HARNESS_ANALYTICS_HOME = home;
 process.env.PROJECT_REPORTS_HOME = join(home, 'reports');
 process.env.PROJECT_REPORTS_ASSET_STORAGE = 'local';

@@ -2,6 +2,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'n
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
+import { handOffPart } from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
 import { taskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 import {
 	newTaskBuild,
@@ -65,6 +66,11 @@ test('a build whose design draws a colour no theme token is near pays no worker,
 		for (const mock of ['', '1']) {
 			vi.stubEnv('HARNESS_BUILD_MOCK_RUNNER', mock);
 			const paid: string[] = [];
+			const trackerCalls: string[][] = [];
+			const call = async (args: string[]) => (
+				trackerCalls.push(args),
+				JSON.stringify({ id: 'f1x' })
+			);
 			const ports: TaskBuildPorts = {
 				...taskBuildPorts(workspace.root, 'fixture'),
 				feature: async () => undefined,
@@ -74,7 +80,10 @@ test('a build whose design draws a colour no theme token is near pays no worker,
 				work: async () => (paid.push('work'), { status: 'review', costUsd: 0, checkPassed: false }),
 				retry: async () => undefined,
 				land: async () => 'f00d',
-				note: async () => undefined
+				note: async () => undefined,
+				// The real hand-over, but its tracker calls stay here (alert, note, or add).
+				handoff: (input) =>
+					handOffPart({ ...input, root: workspace.root }, { env: process.env, call })
 			};
 			const blocked = await runTaskBuild(receipt(plan), plan, ports, async () => undefined);
 			expect(paid).toEqual([]);
@@ -91,6 +100,7 @@ test('a build whose design draws a colour no theme token is near pays no worker,
 			expect(evidence).toHaveLength(1);
 			expect(evidence.filter((path) => path.startsWith(real))).toEqual([]);
 			expect(existsSync(live) ? readFileSync(live, 'utf8') : 'not run').toBe('not run');
+			expect(trackerCalls.length > 0).toBe(mock === '');
 		}
 	} finally {
 		workspace.remove();
