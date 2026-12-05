@@ -1,0 +1,159 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e80 link "Open Groceries"
+- e82 text "Groceries"
+- e83 text "Sat 5 Dec"
+- e89 text "5 of 12 done"
+- e91 text "Personal"
+- e94 text "On Home"
+- e98 text "2 new from Family"
+- e100 link "Open Atlas release checklist"
+- e102 text "Atlas release checklist"
+- e103 text "Today 18:00"
+- e109 text "7 of 9 done"
+- e111 text "Work"
+- e114 text "On Home"
+- e117 text "Atlas ticked 2 today"
+- e119 link "Open Delta invoice checklist"
+- e121 text "Delta invoice checklist"
+- e122 text "Due now"
+- e128 text "3 of 4 done"
+- e130 text "Work"
+- e133 text "On Home"
+- e136 text "Changed today 09:12"
+- e138 link "Open Packing for the January visit"
+- e140 text "Packing for the January visit"
+- e141 text "Fri 8 Jan"
+- e147 text "3 of 18 done"
+- e149 text "Personal"
+- e152 text "On Home"
+- e155 text "Changed Sun 29 Nov"
+- e157 link "Open Home repairs"
+- e159 text "Home repairs"
+- e165 text "2 of 7 done"
+- e167 text "Personal"
+- e170 text "Chores added 1"
+- e172 link "Open Birch beta feedback"
+- e174 text "Birch beta feedback"
+- e180 text "2 of 14 done"
+- e182 text "Work"
+- e185 text "Birch added 3 this week"
+- e187 link "Open Gift ideas"
+- e189 text "Gift ideas"
+- e195 text "0 of 6 done"
+- e197 text "Personal"
+- e200 text "Changed Tue 24 Nov"
+- e202 link "Open Books to read"
+- e204 text "Books to read"
+- e210 text "4 of 11 done"
+- e212 text "Personal"
+- e215 text "Changed Wed 18 Nov"
+- e217 link "Open Cedar cleanup"
+- e219 text "Cedar cleanup"
+- e220 text "All done"
+- e226 text "All 9 done"
+- e228 text "Work"
+- e231 text "Finished Mon 30 Nov"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Personal" (e91): background var(--hx-color-info-soft)
+- text "Today 18:00" (e103): background var(--hx-color-info-soft)
+- text "Due now" (e122): background var(--hx-color-primary-soft)
+- text "Personal" (e149): background var(--hx-color-info-soft)
+- text "Personal" (e167): background var(--hx-color-info-soft)
+- text "Personal" (e197): background var(--hx-color-info-soft)
+- text "Personal" (e212): background var(--hx-color-info-soft)
+- text "All done" (e220): background var(--hx-color-success-soft)
+- e225, about 277x6px: painted green (hue 163)
+- e97, about 9x8px: painted blue (hue 211)
+- one box (e79) around the 7 rows from link "Open Groceries" (e80) to text "2 new from Family" (e98)
+- one box (e99) around the 7 rows from link "Open Atlas release checklist" (e100) to text "Atlas ticked 2 today" (e117)
+- one box (e118) around the 7 rows from link "Open Delta invoice checklist" (e119) to text "Changed today 09:12" (e136)
+- one box (e137) around the 7 rows from link "Open Packing for the January visit" (e138) to text "Changed Sun 29 Nov" (e155)
+- one box (e156) around the 5 rows from link "Open Home repairs" (e157) to text "Chores added 1" (e170)
+- one box (e171) around the 5 rows from link "Open Birch beta feedback" (e172) to text "Birch added 3 this week" (e185)
+- one box (e186) around the 5 rows from link "Open Gift ideas" (e187) to text "Changed Tue 24 Nov" (e200)
+- one box (e201) around the 5 rows from link "Open Books to read" (e202) to text "Changed Wed 18 Nov" (e215)
+- one box (e216) around the 6 rows from link "Open Cedar cleanup" (e217) to text "Finished Mon 30 Nov" (e231)
+- icon beside "Groceries Sat 5 Dec" (e84) and 8 more like it: <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>; 18x18px; colour var(--hx-color-text-muted) = #56606a
+- icon beside "Personal Personal" (e92) and 4 more like it: <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0"/></svg>; 12x12px; colour var(--hx-color-info-ink) = #1b5a99
+- icon beside "On Home On Home" (e95) and 3 more like it: <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>; 12x12px; colour var(--hx-color-text-muted) = #56606a
+- icon beside "Work Work" (e112) and 3 more like it: <svg viewBox="0 0 24 24"><path d="M4 8h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>; 12x12px; colour var(--hx-color-text-supporting) = #3b4650
+- 15px text: "Groceries", "Atlas release checklist", "Delta invoice checklist", "Packing for the January visit", "Home repairs", "Birch beta feedback" and 3 more
+- 12px text: "5 of 12 done", "2 new from Family", "7 of 9 done", "Atlas ticked 2 today", "3 of 4 done", "Changed today 09:12" and 12 more
+- 11px text: "Sat 5 Dec", "Personal", "On Home", "Today 18:00", "Work", "Due now" and 12 more
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "All done" (e220): 59x19px, background rgb(218,247,237), radius pill, padding 2px 8px 2px 8px, text rgb(12,102,69) 11px bold
+- text "Due now" (e122): 62x19px, background rgb(252,242,212), radius pill, padding 2px 8px 2px 8px, text rgb(110,97,47) 11px bold
+- text "Fri 8 Jan" (e141): 61x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px bold
+- text "Sat 5 Dec" (e83): 66x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px bold
+- text "Personal" (e91): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
+- text "Personal" (e149): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
+- text "Personal" (e167): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
+- text "Personal" (e197): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
+- text "Personal" (e212): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
+- text "Today 18:00" (e103): 79x19px, background rgb(232,243,255), radius pill, padding 2px 8px 2px 8px, text rgb(27,90,153) 11px bold
+- and 35 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text) = #0d1a26
+- background: var(--hx-color-surface-raised) = #e4e8ed
+- text: var(--hx-color-text-supporting) = #3b4650
+- background: var(--hx-color-info-soft) = #e8f3ff
+- text: var(--hx-color-info-ink) = #1b5a99 (board #4875a4)
+- text: var(--hx-color-text-muted) = #56606a
+- background: var(--hx-color-primary-soft) = #fcf2d4
+- text: var(--hx-color-accent) = #6e612f
+- background: var(--hx-color-success-soft) = #daf7ed
+- text: var(--hx-color-success-ink) = #0c6645 (board #228065)
+- background: var(--hx-color-success) = #0c6645 (board #228065)
+- background: var(--hx-color-badge-slate) = #5d6f8c (board #4875a4)
+- icon: var(--hx-color-text-muted) = #56606a
+- icon: var(--hx-color-info-ink) = #1b5a99 (board #4875a4)
+- icon: var(--hx-color-text-supporting) = #3b4650
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- button "Open Atlas release checklist" (p25) at 17,309, 356x94px
+- button "Open Delta invoice checklist" (p26) at 17,417, 356x94px
+- button "Open Packing for the January visit" (p27) at 17,525, 356x94px
+- button "Open Home repairs" (p28) at 17,633, 356x94px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Sat 5 Dec" (e83)
+- text "5 of 12 done" (e89)
+- text "On Home" (e94)
+- text "2 new from Family" (e98)
+- text "Today 18:00" (e103)
+- text "7 of 9 done" (e109)
+- text "On Home" (e114)
+- text "Atlas ticked 2 today" (e117)
+- text "Due now" (e122)
+- text "3 of 4 done" (e128)
+- text "On Home" (e133)
+- text "Changed today 09:12" (e136)
+- text "Fri 8 Jan" (e141)
+- text "3 of 18 done" (e147)
+- text "On Home" (e152)
+- text "Changed Sun 29 Nov" (e155)
+- text "2 of 7 done" (e165)
+- text "Chores added 1" (e170)
+- link "Open Birch beta feedback" (e172)
+- text "Birch beta feedback" (e174)
+- text "2 of 14 done" (e180)
+- text "Birch added 3 this week" (e185)
+- link "Open Gift ideas" (e187)
+- text "Gift ideas" (e189)
+- text "0 of 6 done" (e195)
+- text "Changed Tue 24 Nov" (e200)
+- link "Open Books to read" (e202)
+- text "Books to read" (e204)
+- text "4 of 11 done" (e210)
+- text "Changed Wed 18 Nov" (e215)
+- link "Open Cedar cleanup" (e217)
+- text "Cedar cleanup" (e219)
+- text "All done" (e220)
+- text "All 9 done" (e226)
+- text "Finished Mon 30 Nov" (e231)
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

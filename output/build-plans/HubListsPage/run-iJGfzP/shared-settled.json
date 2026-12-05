@@ -1,0 +1,106 @@
+{
+  "components": [
+    {
+      "name": "Segmented control",
+      "description": "Group labelled 'Show work, personal or both' with three link options: Work and Personal each show a small icon beside the word, and Both shows the word only. Sets which lists are shown.",
+      "usedBy": [
+        "Scope toggle"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Alert chip",
+      "description": "Link-style chip in the Alerts group with an icon or a small dot beside a short message, such as Laptop overloaded, 4 need you, and 3 reminders due.",
+      "usedBy": [
+        "Top bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading element with the visible text Lists, shown at the top of the page in the top bar.",
+      "usedBy": [
+        "Top bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "New list button",
+      "description": "Link styled as a button with a small icon and the text New list. Starts a new list.",
+      "usedBy": [
+        "Summary and new list bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Bordered box around the content of a single list tile.",
+      "usedBy": [
+        "List card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "List tile",
+      "description": "Whole-card link to one list. Shows the list name as a heading, a due date label, a progress track and fill with its caption, a scope tag (Work or Personal), an On Home chip, and a changed-time line. The entire card opens the list. This is the repeated row of the Tile collection.",
+      "usedBy": [
+        "List card",
+        "Lists grid"
+      ],
+      "decision": "reuse",
+      "library": "List card"
+    },
+    {
+      "name": "Tile collection",
+      "description": "Unordered list container that holds the list tiles in the lists area.",
+      "usedBy": [
+        "Lists grid"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Progress track and fill",
+      "description": "Thin meter made of a track and a fill that shows how many items of a list are done. The count caption (for example 5 of 12 done) is separate text and is not part of this component.",
+      "usedBy": [
+        "Progress bar",
+        "List tile"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Scope tag",
+      "description": "Small tag with an icon and the word Work or Personal, showing which scope a list belongs to.",
+      "usedBy": [
+        "List tile"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "On Home chip",
+      "description": "Small chip with an icon and the words On Home, shown on a list tile when the list is on the Home page.",
+      "usedBy": [
+        "List tile"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Due date label",
+      "description": "Short label with an icon after the text that shows a list's date or state, for example Sat 5 Dec, Today 18:00, Due now, Fri 8 Jan, or All done.",
+      "usedBy": [
+        "List tile"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

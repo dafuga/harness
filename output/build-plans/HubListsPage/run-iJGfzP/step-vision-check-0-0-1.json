@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubListsPage\",\"description\":\"The entire primary page\",\"contains\":[\"b: Harness Hub\",\"svg\",\"span: Home\",\"span: Tasks\",\"b: 4\",\"span: Reminders\",\"b: 3\",\"span: Lists\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h1: Lists\"],\"holdsWhole\":[]},{\"name\":\"Top bar\",\"description\":\"Top bar row of the Lists page (e48). Contains the \\\"Lists\\\" page title (h1, e49) and the Alerts group (e58) with three alert links: \\\"Laptop overloaded\\\", \\\"4 need you\\\", and \\\"3 reminders due\\\". Ordinary page content, not a layout header.\",\"contains\":[\"h1: Lists\",\"svg\",\"span: Laptop overloaded\",\"span: 4 need you\",\"span: 3 reminders due\"],\"holdsWhole\":[\"h1\",\"div\"],\"section\":true},{\"name\":\"Scope toggle\",\"description\":\"Reusable segmented control (group \\\"Show work, personal or both\\\", e50) with three links: Work (with icon), Personal (with icon), and Both. Chooses which lists the page shows.\",\"contains\":[\"a: Work\",\"svg\",\"a: Personal\",\"a: Both\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":3},{\"name\":\"Summary and new list bar\",\"description\":\"Row below the top bar (e73). Contains the summary line (e74, \\\"9 lists · 4 on Home · 55 items left\\\") and the \\\"New list\\\" button (e75, link with plus icon).\",\"contains\":[\"span: 9 lists · 4 on Home · 55 items left\",\"a: New list\",\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Lists grid\",\"description\":\"Unordered list container (ul, e78) that holds six list cards in a single contiguous group: Groceries, Atlas release checklist, Delta invoice checklist, Packing for the January visit, Home repairs, Birch beta feedback, Gift ideas, Books to read, and Cedar cleanup. Note: the grid shows nine items in the primary design.\",\"contains\":[\"h3: Groceries\",\"span: Sat 5 Dec\",\"svg\",\"span: 5 of 12 done\",\"span: Personal\",\"span: On Home\",\"span: 2 new from Family\",\"h3: Atlas release checklist\",\"span: Today 18:00\",\"span: 7 of 9 done\",\"span: Work\",\"span: Atlas ticked 2 today\",\"h3: Delta invoice checklist\",\"span: Due now\"],\"holdsWhole\":[\"ul\"],\"section\":true}]",
+    "images": [
+      "c9a06805c8fc22dd7628310869fecbd1b4135e606ebf42b463109eb8846447c1",
+      "16224e67cdc2d3aa9000d6e0d4421ad3fbfd294123d44899aec3cb6048f49649",
+      "87f2fe7586aaa9681a8404a4c59d695e12827144e4efbfeea8c40e410e5a9789",
+      "784ce4cac4b72a3acd2e9ccbb451be60d45018ecfce91e0b7fd1be333a59b2b3",
+      "1ea2f58ef924d0630838b9776eb96732de7f5eab2da5f2e548a0f4575533cad7"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010509,
+    "minutes": 0.32033930898333346,
+    "usage": {
+      "input_tokens": 4744,
+      "output_tokens": 1153,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubListsPage",
+        "problem": "none",
+        "reason": "Full page screenshot shows the sidebar, top bar, summary bar, and all nine list cards with nothing cut off."
+      },
+      {
+        "name": "Top bar",
+        "problem": "none",
+        "reason": "Shows the Lists heading and the three alert links (Laptop overloaded, 4 need you, 3 reminders due), with no neighbouring content and no clipping."
+      },
+      {
+        "name": "Scope toggle",
+        "problem": "none",
+        "reason": "Shows the full segmented control with Work, Personal and Both, with rounded borders visible on both ends and no clipping."
+      },
+      {
+        "name": "Summary and new list bar",
+        "problem": "none",
+        "reason": "Shows the summary line and the New list button with its plus icon and full border, with nothing extra."
+      },
+      {
+        "name": "Lists grid",
+        "problem": "none",
+        "reason": "Shows the whole grid of list cards in a 3-by-3 layout with all card edges visible and no extra parts beside the grid."
+      }
+    ]
+  },
+  "validation": "passed"
+}
