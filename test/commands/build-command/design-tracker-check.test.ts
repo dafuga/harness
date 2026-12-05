@@ -18,6 +18,31 @@ const item = { id: 'abcdefgh12', title: 'Build page: Pilot', project: 'harness' 
 
 afterEach(() => vi.unstubAllEnvs());
 
+/** Draws the pilot against an offline tracker that first applies the real tracker's refusal. */
+function asksForReview(refuse: (args: string[], answers: number[]) => void) {
+	return withTempDir('design-draw-remote-', (remote) =>
+		withTempRepo(async (repository) => {
+			await pushableRepo(repository, join(remote, 'origin.git'));
+			const tracker = mockDesignTracker([]);
+			const receipt = await drawPageDesign(
+				repository.root,
+				'Pilot',
+				{},
+				{
+					publisher: designCanvasPublisher(repository.root),
+					model: mockDesignModel('success'),
+					call: async (args: string[], answers: number[] = [0]) => {
+						refuse(args, answers);
+						return tracker.call(args, answers);
+					}
+				}
+			);
+			expect(receipt.status).toBe('review');
+			expect(commands(tracker.calls, 'flag')).toHaveLength(1);
+		})
+	);
+}
+
 describe('tracker check with an ignored look-alike', () => {
 	test('a build request is still resolved', () =>
 		withTempDir('tracker-check-', async (bin) => {
@@ -36,28 +61,20 @@ describe('tracker check with an ignored look-alike', () => {
 	test(
 		'a passing design is still asked for review',
 		() =>
-			withTempDir('design-draw-remote-', (remote) =>
-				withTempRepo(async (repository) => {
-					await pushableRepo(repository, join(remote, 'origin.git'));
-					const tracker = mockDesignTracker([]);
-					const receipt = await drawPageDesign(
-						repository.root,
-						'Pilot',
-						{},
-						{
-							publisher: designCanvasPublisher(repository.root),
-							model: mockDesignModel('success'),
-							call: async (args: string[], answers: number[] = [0]) => {
-								if (args[0] === 'check' && !answers.includes(4))
-									throw new ExpectedCliError('Tracker check failed (exit 4).');
-								return tracker.call(args, answers);
-							}
-						}
-					);
-					expect(receipt.status).toBe('review');
-					expect(commands(tracker.calls, 'flag')).toHaveLength(1);
-				})
-			),
+			asksForReview((args, answers) => {
+				if (args[0] === 'check' && !answers.includes(4))
+					throw new ExpectedCliError('Tracker check failed (exit 4).');
+			}),
+		90_000
+	);
+
+	test(
+		'a new review item is added although the tracker refuses a look-alike',
+		() =>
+			asksForReview((args) => {
+				if (args[0] === 'add' && !args.includes('--force'))
+					throw new ExpectedCliError('Tracker add failed (exit 4).');
+			}),
 		90_000
 	);
 });
