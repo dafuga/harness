@@ -40,6 +40,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.shared-primitives-page-header-filter-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-game-settings-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.shared-primitives-page-header-hub-account-menu-dialog",
 			"via": "import",
 			"origin": "derived"
