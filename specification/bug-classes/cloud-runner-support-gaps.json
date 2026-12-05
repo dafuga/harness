@@ -1,0 +1,152 @@
+{
+	"schemaVersion": 1,
+	"revision": "d150f94306b6e1e7565cc9f423c35d5d2bcff924",
+	"bugClass": {
+		"id": "cloud-runner-support-gaps",
+		"title": "Cloud runner integration is incomplete",
+		"cause": "A new remote execution backend is only partially integrated: dispatch capabilities, streaming or attachment polling, model limits and quota admission, automatic placement, and structured result parsing may be missing independently, leaving cloud runs unavailable or incomplete.",
+		"criteria": "Classify a site when its source shows at least one of these gaps for a remote/cloud execution backend: no non-interactive target dispatch; missing stream or attach polling; absent model-cap or quota checks before admission; no automatic placement/routing; or failure to parse structured cloud reports. Each is sufficient independently when it prevents or degrades cloud execution. Look for these behaviors in runtime services, adapters, workflows, CLI/commands, or report packages.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "stream-json",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "claude-cloud",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "quota",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "attach",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "report",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "setInterval",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "JSON.parse",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "parse",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "poll",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "attach",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "admit",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "route",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "place",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"cloud",
+			"remote",
+			"quota",
+			"stream",
+			"report",
+			"adapter",
+			"workflow",
+			"target",
+			"polling",
+			"placement"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -3
+			}
+		]
+	}
+}
