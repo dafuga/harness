@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-item-list",
+	"uid": "u_5hjedzjx5w",
+	"kind": "component",
+	"title": "ItemList",
+	"responsibility": "Owns the ItemList Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"hub.component.shared-primitives-canvas-list-row",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/ItemList.svelte",
+			"packages/hub/src/components/shared-primitives/ItemList.types.ts"
+		],
+		"symbols": [
+			"ItemList",
+			"example",
+			"ItemListProps"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "ItemList.props",
+				"type": "ItemListProps",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "ItemList",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "ItemListProps"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-canvas-list-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/ItemList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/ItemList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
