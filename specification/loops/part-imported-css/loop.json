@@ -1,0 +1,71 @@
+{
+	"name": "part-imported-css",
+	"goal": "A part render loads every stylesheet the component imports, in import order, as the app does (#901)",
+	"createdAt": "2026-12-05T10:28:21.574Z",
+	"updatedAt": "2026-12-05T12:02:00.599Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T10:34:25.144Z",
+			"evidence": "renderPart.part() rendered only project.styles plus Svelte <style> blocks; CSS a component imports itself (Sidebar.svelte: sidebar-base.css, sidebar-variants.css) was dropped by the SSR render, so parts were judged at 16px unstyled. Expected: imported sheets loaded in import order."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T10:35:50.326Z",
+			"evidence": "part-tester-style.e2e judged StyleBadge whose look lived only in its own <style> block; no fixture imported a stylesheet, so the SSR drop of imported CSS was never exercised. Strengthened: StyleBadge now imports base and variant sheets of equal specificity, so both presence and import order are asserted."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T10:37:12.354Z",
+			"evidence": "Recorded red at c40096259a: bun x vitest run test/commands/build-command/part-tester-style.e2e.test.ts failed 4/4; seen 'no background, no border, text colour rgb(13,26,38), text size 16px, regular text (400)'."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T11:40:05.510Z",
+			"evidence": "ff0ecb2771: renderPart walks the part module's SSR graph depth first and prepends every imported sheet, inlined via ?inline, in import order before the part's own styles."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T11:40:42.383Z",
+			"evidence": "Green recorded at ff0ecb2771: same unchanged part-tester-style.e2e command passes 4/4."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-05T11:47:21.823Z",
+			"evidence": "siblings-ac5321c3-9140-4ddb-93fc-247c1ebf70df.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:02:00.599Z",
+			"evidence": "PR #965 at 0405a17595: build-command tests 918/919 (only build-runtime.e2e fails, same on base 7c74da189e); eslint/prettier/tsc clean; audit = base. Real tester: VaultRequestsPage and PrivateBrowsersPage Sidebar FAIL->PASS, sheets inspected."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
