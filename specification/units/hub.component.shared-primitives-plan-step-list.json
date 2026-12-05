@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-plan-step-list",
+	"uid": "u_id7svdo33d",
 	"kind": "component",
 	"title": "PlanStepList",
-	"responsibility": "Owns the PlanStepList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a list of plan steps with their completed or incomplete markers.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-plan-step-row",
 			"reports.component.shared-primitives-atoms-html-ul"
@@ -18,26 +19,29 @@
 		"symbols": ["PlanStepList", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PlanStepList.rows",
 				"type": "PlanStepRowProps[]",
-				"required": true
+				"required": true,
+				"description": "Ordered step labels and completion flags supplied to the step rows."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PlanStepList",
-				"type": "markup"
+				"type": "markup",
+				"description": "An unordered list with one plan step row per supplied entry."
 			},
 			{
 				"name": "example",
-				"type": "{ rows: PlanStepRowProps[] }"
+				"type": "{ rows: PlanStepRowProps[] }",
+				"description": "A completed example step followed by two incomplete steps."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

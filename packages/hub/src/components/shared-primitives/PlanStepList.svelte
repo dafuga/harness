@@ -1,5 +1,6 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_id7svdo33d -->
 <script module lang="ts">
 	import type { PlanStepRowProps } from './PlanStepRow.types';
 
@@ -28,7 +29,7 @@
 	.plan-step-list {
 		display: flex;
 		flex-direction: column;
-		gap: 5px;
+		gap: var(--hx-space-5);
 		margin: 0;
 		padding: 0;
 		list-style: none;
