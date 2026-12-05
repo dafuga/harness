@@ -3688,7 +3688,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.22469089,
   "inventoryMinutes": 0.035792026383333335,
   "taskBuild": {
     "plan": "output/build-plans/HubOtherAnswerDialog/run-ytqwoL",
@@ -3806,6 +3806,16 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.03675408195000006
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 2 rounds.",
+            "costUsd": 0.22469089,
+            "turns": 2,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 8.961796643049999
           }
         ],
         "action": "edit",
@@ -3840,8 +3850,121 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/dialog-frame.hub-other-answer-dialog.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-account-menu-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-agents-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-browser-viewer-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-computer-detail-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-invite-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-new-project-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-new-reminder-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-notification-settings-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-plan-detail-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-plans-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-plans-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-scheduled-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-task-detail-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-view-spec-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-work-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.new-device-access-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.private-takeover-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.vault-add-login-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.vault-import-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.vault-request-review-dialog.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/dialog-frame.hub-other-answer-dialog.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
-        }
+        },
+        "checkpoint": "8f43a813ecbf36ca84720fde1f55cc3e1d23751e"
       },
       {
         "name": "Answer textarea",
