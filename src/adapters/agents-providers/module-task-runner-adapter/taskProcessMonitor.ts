@@ -7,6 +7,10 @@ import type { ProviderSessionAdapter } from '../ProviderSessionAdapter';
 import type { ProviderRequestGate } from './ProviderRequestGate';
 import type { TaskChild } from './taskProcess.types';
 import {
+	processDescendants,
+	signalProcesses
+} from '../../../utils/development-tooling/processDescendants';
+import {
 	contextPollMs,
 	contextStop,
 	defaultContextTokens,
@@ -25,7 +29,7 @@ export function processMonitor(
 	let stop: TaskProcessResult['stop'];
 	const halt = (reason: NonNullable<TaskProcessResult['stop']>) => {
 		if (!stop || reason === 'hard-limit') stop = reason;
-		if (!exited) killGroup(child);
+		if (!exited) void stopTaskTree(child);
 	};
 	const sample = () => {
 		try {
@@ -66,6 +70,17 @@ export function processMonitor(
 			return stop;
 		}
 	};
+}
+
+/**
+ * Stops the child's group and what it started outside that group. Claude runs every Bash
+ * command in a session of its own, so the group signal alone leaves a background command
+ * running. They are found by parent while the child still lives, then signalled after it.
+ */
+export async function stopTaskTree(child: TaskChild): Promise<void> {
+	const started = child.pid ? await processDescendants(child.pid).survivors() : [];
+	killGroup(child);
+	await signalProcesses(started, 'SIGKILL');
 }
 
 export function killGroup(child: TaskChild): void {
