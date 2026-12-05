@@ -3944,7 +3944,16 @@
           "owner": "HubNewReminderDialog",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-6y3r76g48s-labeled-form-row for hub.component.shared-primitives-labeled-form-row at edb8797acc66db2feb88e9826506fe314c722950",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03815247570000004
+          }
+        ],
         "module": "hub.component.shared-primitives-labeled-form-row",
         "registered": "edb8797acc66db2feb88e9826506fe314c722950",
         "scaffold": "atomic"
