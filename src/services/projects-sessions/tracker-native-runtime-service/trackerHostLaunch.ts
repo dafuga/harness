@@ -23,7 +23,6 @@ import type {
 	TrackerHostDispatchSettings,
 	TrackerHostRoute,
 	TrackerHostRouteItem,
-	TrackerHostRunnerOptions,
 	TrackerHostTarget
 } from './trackerHostLaunch.types';
 import { clearTrackerQuotaHold, configuredTrackerProviderHold } from './trackerProviderHolds';

@@ -5,6 +5,7 @@ import type {
 	VaultDecision,
 	VaultProof
 } from '../../../src/validators/accounts-access/VaultWireValidator.types';
+import type { PrivateKey, UnsignedProof } from './phone.types';
 
 /** Synthetic canaries: a test fails if either string shows up outside the runner. */
 export const canary = { password: 'canary-password-7f3a', otp: '424242' } as const;
@@ -29,38 +30,58 @@ export class FakePhone {
 		origin: string,
 		nonce: string,
 		decision: VaultDecision,
-		binding: VaultApprovalBinding,
-		key: 'decision' | 'polling' = 'decision'
+		binding: VaultApprovalBinding
 	): VaultProof {
-		const payload = Buffer.from(JSON.stringify(decision)).toString('base64url');
-		const unsigned = { deviceId: this.deviceId, nonce, payload };
-		const input = this.seal.approvalSigningInput(origin, unsigned, binding);
-		const signature = sign('sha256', input, {
-			key: key === 'decision' ? this.decisionPair.privateKey : this.pair.privateKey,
-			dsaEncoding: 'ieee-p1363'
-		});
-		return { ...unsigned, signature: signature.toString('base64url') };
+		return this.signDecision(
+			this.decisionPair.privateKey,
+			origin,
+			binding,
+			this.unsigned(nonce, decision)
+		);
+	}
+
+	/** Signs a decision with the polling key, as a phone without a decision key would. */
+	decideWithPollingKey(
+		origin: string,
+		nonce: string,
+		decision: VaultDecision,
+		binding: VaultApprovalBinding
+	): VaultProof {
+		return this.signDecision(this.pair.privateKey, origin, binding, this.unsigned(nonce, decision));
 	}
 
 	/** Signs a V1 device proof with the polling key, as the phone does for queue reads. */
 	prove(origin: string, path: string, nonce: string, body: unknown = {}): VaultProof {
-		return this.proveWith(this.pair.privateKey, origin, path, nonce, body);
+		return this.proveWith(this.pair.privateKey, origin, path, this.unsigned(nonce, body));
 	}
 
 	/** Signs a V1 decision-route proof with the Face-ID-bound decision key. */
 	proveDecision(origin: string, path: string, nonce: string, body: unknown = {}): VaultProof {
-		return this.proveWith(this.decisionPair.privateKey, origin, path, nonce, body);
+		return this.proveWith(this.decisionPair.privateKey, origin, path, this.unsigned(nonce, body));
+	}
+
+	private unsigned(nonce: string, body: unknown) {
+		const payload = Buffer.from(JSON.stringify(body)).toString('base64url');
+		return { deviceId: this.deviceId, nonce, payload };
+	}
+
+	private signDecision(
+		privateKey: PrivateKey,
+		origin: string,
+		binding: VaultApprovalBinding,
+		unsigned: UnsignedProof
+	): VaultProof {
+		const input = this.seal.approvalSigningInput(origin, unsigned, binding);
+		const signature = sign('sha256', input, { key: privateKey, dsaEncoding: 'ieee-p1363' });
+		return { ...unsigned, signature: signature.toString('base64url') };
 	}
 
 	private proveWith(
-		privateKey: ReturnType<typeof generateKeyPairSync>['privateKey'],
+		privateKey: PrivateKey,
 		origin: string,
 		path: string,
-		nonce: string,
-		body: unknown
+		unsigned: UnsignedProof
 	): VaultProof {
-		const payload = Buffer.from(JSON.stringify(body)).toString('base64url');
-		const unsigned = { deviceId: this.deviceId, nonce, payload };
 		const input = this.seal.deviceSigningInput(origin, path, unsigned);
 		const signature = sign('sha256', input, { key: privateKey, dsaEncoding: 'ieee-p1363' });
 		return { ...unsigned, signature: signature.toString('base64url') };

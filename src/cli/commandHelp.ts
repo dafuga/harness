@@ -1,13 +1,7 @@
 // @harness-uid u_lx2pejcvnu
 /** Cheap root-help metadata, checked against every actual command registration. */
 export const commandHelp = [
-	{
-		name: 'codex',
-		signature: 'codex',
-		description: 'Local experimental Codex compatibility gateway.',
-		term: 'codex',
-		aliases: []
-	},
+	plainHelp('codex', 'Local experimental Codex compatibility gateway.'),
 	plainHelp('provider', 'Open the installed provider sign-in tools.'),
 	plainHelp('harbor', 'Use Harbor capabilities from its installed CLI and SDK.'),
 	plainHelp('plan', 'Plan a page, component or feature from its approved designs.'),
@@ -16,13 +10,10 @@ export const commandHelp = [
 	plainHelp('resources', 'Shared CPU and memory admission for managed work.'),
 	plainHelp('jobs', 'Record job durations and estimate queued work.'),
 	plainHelp('analytics', 'Query durable local cross-project Harness history.'),
-	{
-		name: 'activity',
-		signature: 'activity',
-		description: 'What this repository is doing: recent work, checkouts and registered agents.',
-		term: 'activity',
-		aliases: []
-	},
+	plainHelp(
+		'activity',
+		'What this repository is doing: recent work, checkouts and registered agents.'
+	),
 	plainHelp('projects', 'Read local Harness project cards.'),
 	{
 		name: 'report',

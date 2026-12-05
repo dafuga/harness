@@ -1,12 +1,7 @@
 import { test } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { measureWorkload } from '../../support/measureWorkload';
-import { hub, phoneWrite, updatedAt } from './trackerPhoneFixture';
-
-const pullJson = async (fixture: ReturnType<typeof hub>, query?: string) =>
-	(await fixture.pull(query)).json();
-const writeJson = async (fixture: ReturnType<typeof hub>, body: object) =>
-	(await fixture.write(body)).json();
+import { hub, phoneWrite, pullJson, updatedAt, writeJson } from './trackerPhoneFixture';
 
 function checkSnapshot(first: unknown) {
 	expect(first).toMatchObject({

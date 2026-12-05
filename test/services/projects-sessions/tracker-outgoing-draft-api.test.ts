@@ -1,67 +1,16 @@
 import { DatabaseSync } from 'node:sqlite';
-import { expect, onTestFinished, test, vi } from 'vitest';
+import { expect, onTestFinished, test } from 'vitest';
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
-import { parseAgentChannelSettings } from '../../../src/services/projects-sessions/tracker-node-service/configuredAgentChannels';
-import type { NativeAgentChannelOptions } from '../../../src/services/projects-sessions/tracker-native-runtime-service/composeAgentChannels.types';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
-
-const now = () => 1795815000000;
-const itemId = 'drafttask1';
-const id = '77ecc6dd-7d69-4c9c-9981-2804ecc6f93c';
-const fleetPath = '/sync/outgoing-drafts';
-const ownerPath = '/sync/owner/outgoing-drafts';
-
-const draft = {
+import {
+	draft,
+	fleetPath,
 	id,
 	itemId,
-	message: {
-		channel: 'gmail',
-		account: 'fixture',
-		to: ['recipient@example.test'],
-		cc: [],
-		body: 'Private fixture text'
-	}
-};
-
-function fixture(agentChannels?: NativeAgentChannelOptions) {
-	vi.useFakeTimers({ now: now() });
-	onTestFinished(() => {
-		vi.useRealTimers();
-	});
-	const database = new DatabaseSync(':memory:');
-	onTestFinished(() => database.close());
-	const fleet = new TrackerSyncAuthService('synthetic-fleet-key');
-	const owner = new TrackerSyncAuthService('synthetic-owner-key');
-	const send = vi.fn(async () => ({
-		kind: 'sent' as const,
-		receipt: { reference: 'fixture-delivery' }
-	}));
-	const runtime = new TrackerNativeRuntimeService(database, {
-		node: 'hub',
-		role: 'hub',
-		now,
-		syncResponder: { auth: fleet, outgoingOwnerAuth: owner },
-		outgoingProvider: () => send,
-		agentChannels
-	});
-	runtime.store.appendLocal({ itemId, fields: { title: 'Fixture draft task' } });
-	const call = (pathAndQuery: string, input?: object, key?: TrackerSyncAuthService) => {
-		const body = input === undefined ? undefined : JSON.stringify(input);
-		const method = body === undefined ? 'GET' : 'POST';
-		const signature = { method, pathAndQuery, body };
-		const headers = new Headers({
-			'x-tracker-node': 'agent-host',
-			'x-tracker-as': 'Daniel',
-			...(key && { authorization: key.authorizationHeader(signature) })
-		});
-		return runtime.sync!.handle({
-			...signature,
-			body: new Request('https://fixture.test', { method, body }).body,
-			headers
-		});
-	};
-	return { fleet, owner, call, send };
-}
+	now,
+	outgoingDraftFixture as fixture,
+	ownerPath
+} from '../../support/trackerOutgoingDraftFixture';
 
 test('fleet creation returns a redacted receipt and only the owner grant can authorize delivery', async () => {
 	const { call, fleet, owner, send } = fixture();
@@ -189,61 +138,4 @@ test('spoke relays show and discard requests to the hub with node identity', asy
 	);
 	expect(discarded.status).toBe(200);
 	expect(await discarded.json()).toMatchObject({ id, status: 'discarded' });
-});
-
-test('only the owner grant can list or assign provisioned channels through the Hub gateway', async () => {
-	vi.stubEnv('HARNESS_AGENT_CHANNEL_MOCK', '1');
-	onTestFinished(() => {
-		vi.unstubAllEnvs();
-	});
-	const source = { platform: 'telegram', installationId: 'dev-telegram' };
-	const agent = { agentId: 'helper' };
-	const config = parseAgentChannelSettings(
-		{
-			environment: 'development',
-			installations: [{ ...source, botId: '12345678', botUsername: 'harness_fixture_bot' }],
-			agents: [{ id: agent.agentId, itemId }],
-			bindings: [
-				{
-					...source,
-					...agent,
-					name: 'Team updates',
-					id: 'team',
-					revision: 1,
-					account: 'Fixture bot',
-					senderIds: ['12'],
-					channelId: '-100000067',
-					initiallyConnected: false
-				}
-			]
-		},
-		() => {}
-	);
-	const { call, fleet, owner } = fixture(config);
-	const listing = { action: 'agent-channel-list', ...agent };
-	expect(await call(ownerPath, listing, fleet)).toMatchObject({ status: 403 });
-	expect(await call(fleetPath, listing, fleet)).toMatchObject({ status: 400 });
-	const allowed = await call(ownerPath, listing, owner);
-	expect(await allowed.json()).toEqual({
-		mock: true,
-		rooms: [
-			{
-				id: 'team',
-				platform: 'telegram',
-				name: 'Team updates',
-				installation: 'Telegram bot',
-				revision: 'config-1',
-				state: 'available'
-			}
-		]
-	});
-	const command = {
-		...agent,
-		roomId: 'team',
-		revision: 'config-1',
-		action: 'agent-channel-connect'
-	};
-	const connected = await call(ownerPath, command, owner);
-	expect(await connected.json()).toMatchObject({ rooms: [{ id: 'team', state: 'connected' }] });
-	expect(await call(ownerPath, command, owner)).toMatchObject({ status: 409 });
 });

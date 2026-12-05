@@ -125,19 +125,11 @@ export class TrackerNotificationSourceRepository implements TrackerNotificationS
 	}
 
 	private notificationItem(row: TrackerStoredNotificationItem): TrackerNotificationItem {
-		return { ...row, clocks: JSON.parse(row.clocks), callback: this.callback(row.callback) };
-	}
-
-	private callback(value: string | null): TrackerItemCallback | null {
-		if (!value) return null;
-		const stored: unknown = JSON.parse(value);
-		if (!stored || typeof stored !== 'object' || !('node' in stored)) return null;
-		if (typeof stored.node !== 'string') return null;
-		const destination = this.options.resolveDestination(stored);
-		if (destination) return { node: stored.node, ...destination, legacyTarget: value };
-		return 'url' in stored && typeof stored.url === 'string' && !('cmd' in stored)
-			? { node: stored.node, kind: 'unlisted-url' }
-			: null;
+		return {
+			...row,
+			clocks: JSON.parse(row.clocks),
+			callback: notificationCallback(this.options, row.callback)
+		};
 	}
 }
 
@@ -154,4 +146,19 @@ function agentSummary(name: string, target: { url?: string; cmd?: string }) {
 	if (!target.url) return { name, target: 'command' };
 	const host = URL.canParse(target.url) ? new URL(target.url).host : '';
 	return { name, target: host ? `webhook ${host}` : 'webhook' };
+}
+
+function notificationCallback(
+	options: TrackerNotificationSourceOptions,
+	value: string | null
+): TrackerItemCallback | null {
+	if (!value) return null;
+	const stored: unknown = JSON.parse(value);
+	if (!stored || typeof stored !== 'object' || !('node' in stored)) return null;
+	if (typeof stored.node !== 'string') return null;
+	const destination = options.resolveDestination(stored);
+	if (destination) return { node: stored.node, ...destination, legacyTarget: value };
+	return 'url' in stored && typeof stored.url === 'string' && !('cmd' in stored)
+		? { node: stored.node, kind: 'unlisted-url' }
+		: null;
 }

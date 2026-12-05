@@ -20,20 +20,7 @@ export async function brokerWithViewer(root: string, now: () => number) {
 	await writeFile(executable, '#!/bin/sh\nprintf "%s\\n" "$@" > "$0.args"\n', { mode: 0o700 });
 	const devices = new ViewerDeviceRepository(join(root, 'pairing'), now);
 	const phone = new FakePhone();
-	const trust = join(root, 'trust');
-	await writeFile(
-		trust,
-		JSON.stringify({
-			devices: [
-				{
-					id: phone.deviceId,
-					role: 'approver',
-					signingKey: phone.signingKey,
-					decisionKey: phone.decisionKey
-				}
-			]
-		})
-	);
+	const trust = await writeTrust(join(root, 'trust'), phone);
 	const agentSocket = join(root, 'agent.sock');
 	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
 	new VaultExecutorKeyRepository(root).create();
@@ -72,6 +59,14 @@ export async function brokerWithViewer(root: string, now: () => number) {
 		}
 	});
 	return { broker, agentSocket, args: `${executable}.args`, devices, phone };
+}
+
+/** Trust the fake phone as the only approver device. */
+async function writeTrust(trust: string, phone: FakePhone) {
+	const { deviceId: id, signingKey, decisionKey } = phone;
+	const devices = [{ id, role: 'approver', signingKey, decisionKey }];
+	await writeFile(trust, JSON.stringify({ devices }));
+	return trust;
 }
 
 const viewerCleanup = {

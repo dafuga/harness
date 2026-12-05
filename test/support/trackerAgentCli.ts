@@ -1,7 +1,7 @@
 import { realpathSync } from 'node:fs';
 import { expect } from 'vitest';
 import { measureWorkload } from './measureWorkload';
-import { notificationSink } from './trackerNodeAssertions';
+import { notificationSink } from './trackerNotificationSink';
 import {
 	finishedTrackerProcess,
 	fixtureConfig,

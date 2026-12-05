@@ -52,13 +52,9 @@ export class VaultDeviceRepository {
 		this.verifyProof(this.approver(proof.deviceId).key, scope.requestPath, proof);
 		const now = this.now();
 		if (scope.expiresAt <= now || scope.expiresAt > now + vaultChallengeMs) this.refuse();
-		for (const [nonce, expiresAt] of this.signedStarts) {
-			if (expiresAt <= now) this.signedStarts.delete(nonce);
-		}
+		dropExpired(this.signedStarts, now, (expiresAt) => expiresAt);
 		if (this.signedStarts.has(proof.nonce)) this.refuse();
-		if (this.signedStarts.size >= maxChallenges) {
-			throw new VaultBrokerError(429, 'Too many device challenges.');
-		}
+		limitChallenges(this.signedStarts.size);
 		const challenge = this.issueFor(proof.deviceId, scope.responsePath);
 		this.signedStarts.set(proof.nonce, scope.expiresAt);
 		return challenge;
@@ -68,12 +64,8 @@ export class VaultDeviceRepository {
 		// Unsigned queue polling has a separate budget from paired private entry.
 		const pending = path === undefined ? this.challenges : this.signedChallenges;
 		const now = this.now();
-		for (const [nonce, entry] of pending) {
-			if (entry.expiresAt <= now) pending.delete(nonce);
-		}
-		if (pending.size >= maxChallenges) {
-			throw new VaultBrokerError(429, 'Too many device challenges.');
-		}
+		dropExpired(pending, now, (entry) => entry.expiresAt);
+		limitChallenges(pending.size);
 		const nonce = randomBytes(32).toString('base64url');
 		const expiresAt = now + vaultChallengeMs;
 		pending.set(nonce, { device: deviceId, expiresAt, path });
@@ -152,3 +144,13 @@ function parseDevicePin(device: VaultDevice, seal: VaultSealAdapter) {
 }
 
 export type { VaultChallenge, VaultDevice } from './VaultDeviceRepository.types';
+
+function dropExpired<T>(entries: Map<string, T>, now: number, expiry: (entry: T) => number): void {
+	for (const [nonce, entry] of entries) {
+		if (expiry(entry) <= now) entries.delete(nonce);
+	}
+}
+
+function limitChallenges(size: number): void {
+	if (size >= maxChallenges) throw new VaultBrokerError(429, 'Too many device challenges.');
+}

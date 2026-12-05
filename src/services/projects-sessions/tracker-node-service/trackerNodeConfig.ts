@@ -15,6 +15,7 @@ import { TrackerSyncAuthService } from '../../networking-security/TrackerSyncAut
 import type { TrackerHubOptions } from '../TrackerHubSyncService.types';
 import { trackerHostEffectsSchema } from '../tracker-native-runtime-service/trackerHostEffectsSchema';
 import { trackerRoutingSchema } from './trackerRoutingSchema';
+import { trackerNotificationsSchema } from './trackerNotificationsSchema';
 import type { TrackerNodeConfig } from './trackerNodeConfig.types';
 import { TrackerNodeStartupError } from './TrackerNodeStartupError';
 
@@ -34,51 +35,7 @@ const configFields = {
 	hostEffects: trackerHostEffectsSchema.optional(),
 	autolaunch: z.strictObject({ enabled: z.boolean() }).optional(),
 	routing: trackerRoutingSchema.optional(),
-	notifications: z
-		.strictObject({
-			targets: z.record(
-				id,
-				z.union([
-					z.strictObject({ url: z.string(), bearerFile: absolutePath.optional() }),
-					z.strictObject({
-						cli: z.enum(['claude', 'codex']),
-						session: id.regex(/^[^.]+$/),
-						tmux: absolutePath
-					}),
-					z.strictObject({ script: absolutePath })
-				])
-			),
-			itemCallbacks: z.array(id).optional(),
-			commandCallbacks: z.record(id, id).optional(),
-			chiefOfStaff: id.optional(),
-			webhook: id.optional(),
-			routes: z
-				.record(
-					id,
-					z.strictObject({
-						target: id,
-						aliases: z.array(z.string().min(1).max(80)).max(20).optional()
-					})
-				)
-				.optional(),
-			unrouted: z
-				.partialRecord(
-					z.enum([
-						'needs_daniel',
-						'due',
-						'blocked',
-						'done',
-						'resolved',
-						'changed',
-						'recurring_due',
-						'autolaunch'
-					]),
-					z.enum(['cos', 'drop'])
-				)
-				.optional(),
-			suggestions: z.array(z.string().min(1).max(120)).max(30).optional()
-		})
-		.optional()
+	notifications: trackerNotificationsSchema.optional()
 };
 const upstreamFields = { url: z.string(), accessFile: absolutePath.optional() };
 const configSchema = z.discriminatedUnion('role', [

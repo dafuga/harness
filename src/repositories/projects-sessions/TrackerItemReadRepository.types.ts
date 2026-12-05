@@ -8,12 +8,10 @@ import type { TrackerAttachment } from '../../utils/projects-sessions/trackerAtt
 import type { TrackerItemPriority } from '../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import type { TrackerAskOption } from '../../utils/projects-sessions/trackerAskOptions.types';
 import type { trackerItemFields } from '../../adapters/projects-sessions/TrackerSchemaAdapter';
-
 import type {
 	TrackerPlanning,
 	TrackerStage
 } from '../../utils/projects-sessions/trackerPlanning.types';
-
 import type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
 export type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
 

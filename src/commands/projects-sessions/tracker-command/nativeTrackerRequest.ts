@@ -1,8 +1,6 @@
 // @harness-uid u_r7qgepnoax
 import { nativeTrackerDraftRequest } from './nativeTrackerDraftRequest';
-import { nativeTrackerReviewRequest } from './nativeTrackerReviewRequest';
 import { parseArgs } from 'node:util';
-import { nativeTrackerRuleRequest } from './nativeTrackerRule';
 import { nativeTrackerTimedItemRequest } from './nativeTrackerTimedItemRequest';
 import { nativeTrackerPlanningRequest } from './nativeTrackerPlanningRequest';
 import type { NativeTrackerAskValues, NativeTrackerRequest } from './nativeTrackerCli.types';
@@ -22,16 +20,17 @@ import {
 import { nativeTrackerInspectionRequest } from './nativeTrackerInspectionRequest';
 import { nativeTrackerAgentRequest } from './nativeTrackerAgentRequest';
 import { nativeTrackerQuery as query, nativeTrackerRunRequest } from './nativeTrackerRunRequest';
+import { wordRequest } from './nativeTrackerWordRequest';
+import { requireTrackerHygiene } from './nativeTrackerHygiene';
+import {
+	informationCommands,
+	nativeTrackerInformationRequest
+} from './nativeTrackerInformationRequest';
 
-const informationCommands = new Set(['inform', 'read']);
 export const nativeTrackerCommands = [
 	...nativeTrackerCommandOptions.keys(),
 	...informationCommands
 ].join(', ');
-const trackerHygieneFields = new Map([
-	['done', 'note'],
-	['block', 'reason']
-]);
 
 export function nativeTrackerArgs(args: string[]) {
 	const command = args[0];
@@ -52,26 +51,6 @@ export function nativeTrackerArgs(args: string[]) {
 	return { command, values, words, request };
 }
 
-function requireTrackerHygiene(
-	command: string,
-	item: string,
-	body: NativeTrackerRequest['body']
-): void {
-	const field = trackerHygieneFields.get(command);
-	if (!field || !process.env.TRACKER_RUN_ID) return;
-	const runItem = process.env.TRACKER_ITEM_ID ?? '';
-	if (!runItem.startsWith(item.trim().toLowerCase())) return;
-	const proof = body?.[field];
-	const hygiene =
-		/^[ \t]*hygiene:[ \t]+closed[ \t]+\d+[ \t]+tabs\/windows(?: I opened)?;[ \t]+left open:[ \t]+\S/im;
-	if (typeof proof !== 'string' || !hygiene.test(proof))
-		throw new TypeError(
-			'close your unused tabs and windows, then include a separate line ' +
-				'"hygiene: closed <N> tabs/windows I opened; left open: <none or what and why>" ' +
-				(field === 'note' ? 'in --note.' : 'in the block reason.')
-		);
-}
-
 function nativeTrackerRequest(
 	command: string,
 	words: string[],
@@ -82,8 +61,8 @@ function nativeTrackerRequest(
 		nativeTrackerRunRequest(command, words, values) ??
 		nativeTrackerInspectionRequest(command, words, values);
 	if (item) return item;
-	if (nativeTrackerIdVerbs.has(command) || informationCommands.has(command))
-		return itemAction(command, words, values);
+	if (informationCommands.has(command)) return nativeTrackerInformationRequest(command, words);
+	if (nativeTrackerIdVerbs.has(command)) return itemAction(command, words, values);
 	if (words.length) throw new TypeError(`usage: tracker ${command}`);
 	if (command === 'sync') return { method: 'POST', path: '/sync' };
 	const path = command === 'ensure' ? '/health' : `/${command}`;
@@ -96,27 +75,6 @@ function digestQuery(values: Record<string, string | boolean | undefined>): stri
 	if (values.brief) params.set('brief', '1');
 	const suffix = params.toString();
 	return suffix ? `?${suffix}` : '';
-}
-
-/** Commands that take words, not item fields. */
-function wordRequest(
-	command: string,
-	words: string[],
-	values: Record<string, string | boolean | undefined>
-): NativeTrackerRequest | undefined {
-	if (command === 'reply') return replyRequest(words);
-	if (command !== 'review') return undefined;
-	return nativeTrackerReviewRequest(words, values.accept === true);
-}
-
-/** Answers one Hub message; the id carries its thread, so nothing else is needed. */
-function replyRequest([id, ...text]: string[]): NativeTrackerRequest {
-	if (!id || !text.length) throw new TypeError('usage: tracker reply <message id> <text...>');
-	return {
-		method: 'POST',
-		path: '/messages/' + encodeURIComponent(id) + '/reply',
-		body: { text: text.join(' ') }
-	};
 }
 
 function itemQuery(
@@ -143,8 +101,6 @@ function itemQuery(
 				}
 			};
 		}
-		case 'rule':
-			return nativeTrackerRuleRequest(words, values);
 		case 'list':
 			if (words.length) throw new TypeError('usage: tracker list [options]');
 			return { method: 'GET', path: '/items' + query(fields) };
@@ -200,15 +156,6 @@ function itemAction(
 			return launchAction(id, [first, ...rest], values);
 		case 'unlaunch':
 			return unlaunchAction(id, rest, values.never === true);
-		case 'read':
-			if (rest.length) throw new TypeError('usage: tracker read <id>');
-			return { method: 'POST', path: id + '/read' };
-		case 'inform':
-			return {
-				method: 'POST',
-				path: id + '/inform',
-				body: { text: requiredText(rest, 'inform <id>') }
-			};
 		case 'chase':
 			if (rest.length) throw new TypeError('usage: tracker chase <id> [--note text]');
 			return { method: 'POST', path: id + '/chase', body: { note: values.note } };

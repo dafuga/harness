@@ -12,7 +12,7 @@ import type {
 	TrackerItemRow
 } from '../TrackerItemReadRepository.types';
 import type { TrackerInfoMessage, TrackerItemForYouFields } from './trackerForYou.types';
-import type { StoredTrackerCallback, StoredTrackerNote } from './serializeTrackerItem.types';
+import type { StoredTrackerNote } from './serializeTrackerItem.types';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import {
 	trackerPlanning,
@@ -20,7 +20,7 @@ import {
 } from '../../../utils/projects-sessions/trackerPlanning';
 import { trackerAskOptions } from '../../../utils/projects-sessions/trackerAskOptions';
 import { trackerTaskTypeFields } from './trackerTaskTypeFields';
-import { TrackerItemReadError } from './TrackerItemReadError';
+import { publicCallback } from './trackerPublicCallback';
 
 /** Shape an item for public reads. SQLite-only fields and callback targets stay private. */
 export function serializeTrackerItem(
@@ -189,27 +189,6 @@ function nullIfEmpty(value: string | null): string | null {
 function hlcMilliseconds(hlc: string): number {
 	const match = /^(\d{15})-\d{6}-.+$/.exec(hlc);
 	return match ? Number(match[1]) : 0;
-}
-
-function publicCallback(raw: string | null): TrackerItem['callback'] {
-	if (!raw) return null;
-	let callback: StoredTrackerCallback | null;
-	try {
-		callback = JSON.parse(raw);
-	} catch {
-		// Native JSON errors can contain part of the stored command or URL.
-		throw new TrackerItemReadError('Invalid Tracker callback metadata', 500);
-	}
-	if (!callback) return null;
-	return { target: callback.url ? webhookLabel(callback.url) : 'command', node: callback.node };
-}
-
-function webhookLabel(url: string): string {
-	try {
-		return `webhook ${new URL(url).host}`;
-	} catch {
-		return 'webhook';
-	}
 }
 
 function itemClassification({ kind, priority }: TrackerItemRow) {

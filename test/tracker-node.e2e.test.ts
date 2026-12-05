@@ -3,10 +3,12 @@ import { proveTrackerTmuxRecovery, tmuxExecutable } from './support/trackerRecov
 import { chmodSync, existsSync, readFileSync, realpathSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { once } from 'node:events';
-import { connect, createServer } from 'node:net';
+import { createServer } from 'node:net';
 import { expect, test } from 'vitest';
 import { measureWorkload } from './support/measureWorkload';
-import { notificationSink, proveForegroundSync } from './support/trackerNodeAssertions';
+import { proveForegroundSync } from './support/trackerNodeAssertions';
+import { notificationSink } from './support/trackerNotificationSink';
+import { readSupervisorSocket } from './support/trackerSupervisorSocket';
 import {
 	fixtureConfig,
 	fixtureTrackerJson,
@@ -225,20 +227,6 @@ test('the candidate claims the standalone supervisor socket and refuses a listen
 		expect(existsSync(socket)).toBe(false);
 	});
 }, 20_000);
-
-async function readSupervisorSocket(path: string): Promise<string> {
-	const socket = connect(path);
-	socket.setTimeout(4_000, () =>
-		socket.destroy(new Error('Synthetic supervisor socket timed out'))
-	);
-	try {
-		const chunks: Buffer[] = [];
-		for await (const chunk of socket) chunks.push(chunk);
-		return Buffer.concat(chunks).toString().trim();
-	} finally {
-		socket.destroy();
-	}
-}
 
 test.skipIf(process.platform !== 'darwin' || !tmuxExecutable)(
 	'relaunches a killed managed tmux session and flags after three failed recoveries',

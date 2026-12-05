@@ -51,3 +51,8 @@ export function hub(role: 'hub' | 'spoke' = 'hub') {
 			)
 	};
 }
+
+export const pullJson = async (fixture: ReturnType<typeof hub>, query?: string) =>
+	(await fixture.pull(query)).json();
+export const writeJson = async (fixture: ReturnType<typeof hub>, body: object) =>
+	(await fixture.write(body)).json();
