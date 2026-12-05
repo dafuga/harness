@@ -101,3 +101,55 @@ test(
 		}),
 	90_000
 );
+
+test(
+	'harness design page --mock supports --model antigravity-claude-sonnet-5-5 at high',
+	() =>
+		withTempDir('design-draw-agy-', async (root) => {
+			const { receipt, paid, exitCode } = await mockDraw(root, [
+				'Pilot',
+				'--model',
+				'antigravity-claude-sonnet-5-5'
+			]);
+			expect(exitCode).toBe(0);
+			expect(receipt.status).toBe('review');
+			expect(receipt.attempts.map((a) => [a.stage, a.model, a.effort])).toEqual([
+				['desktop', 'antigravity-claude-sonnet-5-5', 'high'],
+				['tablet', 'antigravity-claude-sonnet-5-5', 'high'],
+				['phone', 'antigravity-claude-sonnet-5-5', 'high'],
+				['review', 'antigravity-claude-sonnet-5-5', 'high']
+			]);
+			expect(paid).toBe('');
+		}),
+	90_000
+);
+
+test(
+	'harness design page --mock draws with Haiku first and escalates to Antigravity Sonnet on self-check failure',
+	() =>
+		withTempDir('design-draw-haiku-escalate-', async (root) => {
+			const pass = await mockDraw(root, ['Pilot', '--model', 'haiku'], 'success');
+			expect(pass.exitCode).toBe(0);
+			expect(pass.receipt.attempts.map((a) => [a.stage, a.model])).toEqual([
+				['desktop', 'claude-haiku-5-5'],
+				['tablet', 'claude-haiku-5-5'],
+				['phone', 'claude-haiku-5-5'],
+				['review', 'claude-haiku-5-5']
+			]);
+			expect(pass.paid).toBe('');
+
+			const fixed = await mockDraw(root, ['Pilot', '--model', 'haiku'], 'design-fix');
+			expect(fixed.exitCode).toBe(0);
+			expect(fixed.receipt.fixRounds).toBe(1);
+			expect(fixed.receipt.attempts.map((a) => [a.stage, a.model])).toEqual([
+				['desktop', 'claude-haiku-5-5'],
+				['tablet', 'claude-haiku-5-5'],
+				['phone', 'claude-haiku-5-5'],
+				['review', 'claude-haiku-5-5'],
+				['phone', 'antigravity-claude-sonnet-5-5'],
+				['review', 'antigravity-claude-sonnet-5-5']
+			]);
+			expect(fixed.paid).toBe('');
+		}),
+	90_000
+);
