@@ -8,7 +8,7 @@
   "budgetUsd": 1,
   "costUsd": 0.10381426000000002,
   "inventoryMinutes": 0.024907820133333335,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/HubSignInPage/run-2ez9ot",
     "target": "packages/hub/src/routes/+page.svelte",
