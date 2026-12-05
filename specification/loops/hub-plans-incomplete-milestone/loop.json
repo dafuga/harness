@@ -2,7 +2,7 @@
 	"name": "hub-plans-incomplete-milestone",
 	"goal": "Render the approved incomplete Hub milestone marker while preserving the completed marker.",
 	"createdAt": "2026-12-05T08:17:31.504Z",
-	"updatedAt": "2026-12-05T08:20:10.367Z",
+	"updatedAt": "2026-12-05T08:30:56.641Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T08:30:52.991Z",
+			"evidence": "The same item takes an optional completion flag, keeps the completed default, and omits the check for incomplete milestones."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T08:30:56.641Z",
+			"evidence": "Unchanged SSR regression passed in the clean snapshot at 67e79622a."
 		},
 		{
 			"id": "siblings",
