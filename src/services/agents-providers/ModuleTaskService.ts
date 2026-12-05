@@ -104,6 +104,8 @@ export class ModuleTaskService {
 }
 
 function recoverTask(task: ModuleTask | undefined, workspace: string): ModuleTask {
+	// A worker that went idle left the task queued: it is already ready for the next turn.
+	if (task?.status === 'queued') return task;
 	if (!task || !retryableTask(task, workspace))
 		throw new ExpectedCliError(
 			'Task cannot be retried while its owner is active, unknown or in another clone.'
