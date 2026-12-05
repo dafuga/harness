@@ -10,7 +10,8 @@ export type TrackerSupervisorWorker =
 	| 'recurring'
 	| 'telemetry'
 	| 'watchdog'
-	| 'web_push';
+	| 'web_push'
+	| 'worktrees';
 
 export interface TrackerSupervisorOptions {
 	now?: () => number;

@@ -77,6 +77,7 @@ export class TrackerSupervisorService {
 		const chiefMessages = chiefMessageWorker(this.runtime);
 		const ticks = {
 			...ignoreExpiryWorker(this.runtime),
+			...worktreeWorker(this.runtime),
 			...chiefReviewWorker(this.runtime),
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
@@ -103,6 +104,10 @@ export class TrackerSupervisorService {
 
 function ignoreExpiryWorker({ ignoreExpiry }: TrackerNativeRuntimeService) {
 	return ignoreExpiry && { 'ignore-expiry': async () => ignoreExpiry() };
+}
+
+function worktreeWorker({ worktreeReclaim }: TrackerNativeRuntimeService) {
+	return worktreeReclaim && { worktrees: worktreeReclaim };
 }
 
 function chiefReviewWorker({ role, store, now }: TrackerNativeRuntimeService) {
