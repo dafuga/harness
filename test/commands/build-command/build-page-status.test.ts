@@ -1,7 +1,7 @@
 import { rmSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import type { PageStatus } from '../../../src/commands/development-tooling/build-command/pageStatus/pageStatus.types';
+import type { PageStatus } from '../../../src/commands/development-tooling/build-command/page-status/pageStatus.types';
 import { runHarness } from '../../support/cli';
 import {
 	branchCommit,
@@ -49,21 +49,37 @@ async function seed() {
 	repo.git('add', 'src');
 	repo.git('commit', '-qm', 'chore: squash the page onto main');
 	repo.git('push', '-q', 'origin', 'main', 'landed-squash', 'landed-loose');
-	publish(repo, 'alphaitem', receipt(repo, 'alphaitem', alpha, all('AlphaPage'), landed));
-	publish(repo, 'squashitem', receipt(repo, 'squashitem', squash, all('SquashPage'), squashed));
-	publish(repo, 'looseitem', receipt(repo, 'looseitem', loose, all('LoosePage'), unmerged));
-	publish(repo, 'gammaitem', receipt(repo, 'gammaitem', gamma, all('GammaPage')));
+	publish(
+		repo,
+		'alphaitem',
+		receipt(repo, 'alphaitem', { plan: alpha, outcomes: all('AlphaPage'), landed: landed })
+	);
+	publish(
+		repo,
+		'squashitem',
+		receipt(repo, 'squashitem', { plan: squash, outcomes: all('SquashPage'), landed: squashed })
+	);
+	publish(
+		repo,
+		'looseitem',
+		receipt(repo, 'looseitem', { plan: loose, outcomes: all('LoosePage'), landed: unmerged })
+	);
+	publish(
+		repo,
+		'gammaitem',
+		receipt(repo, 'gammaitem', { plan: gamma, outcomes: all('GammaPage') })
+	);
 	const mixed = { Pill: 'reused', 'Title text': 'fail', Header: 'infra' } as const;
-	publish(repo, 'betaitem', receipt(repo, 'betaitem', beta, mixed));
+	publish(repo, 'betaitem', receipt(repo, 'betaitem', { plan: beta, outcomes: mixed }));
 	const old = { ...beta, folder: 'output/build-plans/BetaPage/run-old' };
-	publish(repo, 'betaold', receipt(repo, 'betaold', old, all('BetaPage')));
+	publish(repo, 'betaold', receipt(repo, 'betaold', { plan: old, outcomes: all('BetaPage') }));
 	const stray = { ...gamma, name: 'EpsilonPage' };
-	publish(repo, 'epsilonitem', receipt(repo, 'epsilonitem', stray, {}));
+	publish(repo, 'epsilonitem', receipt(repo, 'epsilonitem', { plan: stray, outcomes: {} }));
 	publish(repo, 'brokenitem', '{ not json');
-	publish(repo, 'copyitem', receipt(repo, 'betaitem', beta, all('BetaPage')));
+	publish(repo, 'copyitem', receipt(repo, 'betaitem', { plan: beta, outcomes: all('BetaPage') }));
 	repo.git('push', '-q', 'origin', 'main:refs/heads/build/noreceipt');
 	// A pass this computer never published: the view counts origin only.
-	const local = receipt(repo, 'localitem', beta, all('BetaPage'));
+	const local = receipt(repo, 'localitem', { plan: beta, outcomes: all('BetaPage') });
 	branchCommit(repo, 'build/localitem', { 'build.json': JSON.stringify(local) });
 }
 
@@ -78,7 +94,7 @@ afterAll(() => {
 });
 
 const row = (name: string) => status.pages.find((page) => page.name === name)!;
-const counts = (total: number, pass: number, fail: number, reused: number, unbuilt: number) => ({
+const counts = (...[total, pass, fail, reused, unbuilt]: number[]) => ({
 	total,
 	pass,
 	fail,
@@ -105,7 +121,9 @@ describe('the build status of every page on origin', () => {
 		expect(row('AlphaPage').parts).toEqual(counts(4, 4, 0, 0, 0));
 		// The infra failure is no coder fault; the older plan and the unpublished pass do not count.
 		expect(row('BetaPage').parts).toEqual(counts(4, 0, 1, 1, 2));
-		expect(row('BetaPage').olderPlanReceipts).toBe(1);
+		expect(row('BetaPage').otherPlanReceipts).toBe(1);
+		// A page whose plan this checkout does not publish still shows that origin has a receipt.
+		expect(row('EpsilonPage').otherPlanReceipts).toBe(1);
 		expect(row('DeltaPage').parts).toBeUndefined();
 	});
 
@@ -123,7 +141,9 @@ describe('the build status of every page on origin', () => {
 			awaitingPlan: 1
 		});
 	});
+});
 
+describe('the build status view as a command', () => {
 	test('names every build branch whose receipt it could not count', () => {
 		expect(status.origin).toMatchObject({ branches: 10, receipts: 7 });
 		expect(status.skipped.map((skip) => skip.branch)).toEqual([
