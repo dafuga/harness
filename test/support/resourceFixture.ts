@@ -45,6 +45,18 @@ export function job(changes: Partial<ResourceJob> = {}): ResourceJob {
 	};
 }
 
+export function abandonedJob(changes: Partial<ResourceJob> = {}): ResourceJob {
+	return job({
+		state: 'running',
+		cpus: 6,
+		memoryMiB: 4096,
+		ownerPid: 999_999_999,
+		ownerStarted: 'dead owner',
+		heartbeatAt: Date.now() - 60_000,
+		...changes
+	});
+}
+
 export function resourceQueueFixture(cleanup: Array<() => void>) {
 	const home = mkdtempSync(join(tmpdir(), 'resource-service-'));
 	saveResourceConfig(config, home);
