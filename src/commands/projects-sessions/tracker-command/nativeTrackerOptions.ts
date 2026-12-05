@@ -89,7 +89,7 @@ export const nativeTrackerCommandOptions = new Map<
 		{ ...itemOptions, note: text, 'remind-at': text, workstream: text, 'workstream-evidence': text }
 	],
 	['note', {}],
-	['alert', { peer: flag }],
+	['alert', { peer: flag, urgent: flag }],
 	['progress', {}],
 	['flag', decisionOptions],
 	['release', decisionOptions],

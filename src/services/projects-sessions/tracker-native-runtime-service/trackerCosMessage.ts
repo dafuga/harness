@@ -1,5 +1,9 @@
 // @harness-uid u_bl6xl2h4a3
-import { isCosQuestion, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import {
+	isCosQuestion,
+	isTimeCriticalAlert,
+	staleDispatchHeartbeatKind
+} from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { cosFoldedLabel } from './trackerCosFreshness';
 import { trackerCosInboxKinds } from './trackerCosInbox';
@@ -23,9 +27,10 @@ const cutMark = '…';
 export function selectCosBatch(alerts: readonly TrackerWatchdogAlert[]) {
 	if (!alerts.length) return [];
 	const batch = [alerts[0]];
+	const urgent = isTimeCriticalAlert(alerts[0]);
 	const question = isCosQuestion(alerts[0]);
 	for (const alert of alerts.slice(1, cosBatchLimit)) {
-		if (isCosQuestion(alert) !== question) break;
+		if (isTimeCriticalAlert(alert) !== urgent || isCosQuestion(alert) !== question) break;
 		if (Buffer.byteLength(cosSummary([...batch, alert])) > cosMessageLimit) break;
 		batch.push(alert);
 	}
@@ -69,7 +74,10 @@ function cosSummary(alerts: readonly TrackerWatchdogAlert[], trailer = '') {
 function routine(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	return (
-		trackerCosInboxKinds.has(kind) && !isCosQuestion(alert) && !chiefReviewEmergency(kind, reason)
+		trackerCosInboxKinds.has(kind) &&
+		!isTimeCriticalAlert(alert) &&
+		!isCosQuestion(alert) &&
+		!chiefReviewEmergency(kind, reason)
 	);
 }
 
