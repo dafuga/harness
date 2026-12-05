@@ -88,7 +88,7 @@ test('a run the host cannot observe leaves the rest of the tick working', async 
 
 test('a launch that hangs times out at 40s per item and lets healthy launches proceed in the same tick', async () => {
 	let hang = true;
-	const { dispatcher, scheduler, start, log } = queue(() => null);
+	const { repo, dispatcher, scheduler, start, log } = queue(() => null);
 	const record = dispatcher.record.bind(dispatcher);
 	vi.spyOn(dispatcher, 'record').mockImplementation((...input) =>
 		hang && input[0] === bad ? new Promise(() => {}) : record(...input)
