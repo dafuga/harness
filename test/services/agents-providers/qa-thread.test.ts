@@ -1,7 +1,7 @@
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import type { World } from './qa-thread.test.types';
 import type { GitHubAppAdapter } from '../../../src/adapters/agents-providers/GitHubAppAdapter';
 import type { QaThreadPorts } from '../../../src/core/agents-providers/qaThread.types';
@@ -81,36 +81,32 @@ describe('QaEligibilityService gate', () => {
 	});
 });
 
-describe('QaThreadService', () => {
-	const steps = [{ action: 'Open settings', expected: 'The logo field shows' }];
-	function ports(posts: string[]): QaThreadPorts {
-		return {
-			writeSteps: async () => steps,
-			record: async () => '/tmp/v.mp4',
-			post: async (t) => (posts.push(t.parent), { channelId: 'C1', parentTs: '1.2' }),
-			linkBack: async () => undefined
-		};
-	}
+function ports(posts: string[]): QaThreadPorts {
+	return {
+		writeSteps: async () => [{ action: 'Open settings', expected: 'The logo field shows' }],
+		record: async () => '/tmp/v.mp4',
+		post: async (t) => (posts.push(t.parent), { channelId: 'C1', parentTs: '1.2' }),
+		linkBack: async () => undefined
+	};
+}
 
+describe('QaThreadService', () => {
 	test('posts one thread per label event and dedupes redelivery and relabelling', async () => {
 		const dir = await mkdtemp(join(tmpdir(), 'qa-ledger-'));
 		const ledger = new QaLedgerRepository(join(dir, 'ledger.jsonl'));
 		const posts: string[] = [];
-		const service = new QaThreadService(eligibility(good), ledger, ports(posts), {
+		const qaPorts = ports(posts);
+		const record = vi.spyOn(qaPorts, 'record');
+		const service = new QaThreadService(eligibility(good), ledger, qaPorts, {
 			stagingUrl: 'https://s.test',
 			stagingBranch: 'staging'
 		});
-		expect(await service.handleLabel({ eventId: 'e1', issue: 5 })).toMatchObject({
-			status: 'posted'
-		});
-		expect(await service.handleLabel({ eventId: 'e1', issue: 5 })).toEqual({
-			status: 'skipped',
-			reason: 'duplicate'
-		});
-		expect(await service.handleLabel({ eventId: 'e2', issue: 5 })).toEqual({
-			status: 'skipped',
-			reason: 'duplicate'
-		});
+		const duplicate = { status: 'skipped', reason: 'duplicate' };
+		const deliver = (eventId: string) => service.handleLabel({ eventId, issue: 5 });
+		const outcomes = await Promise.all(['e1', 'e1', 'e2'].map(deliver));
+		expect(record).toHaveBeenCalledTimes(1);
+		expect(outcomes).toMatchObject([{ status: 'posted' }, duplicate, duplicate]);
+		expect(await deliver('e2')).toEqual(duplicate);
 		expect(posts).toHaveLength(1);
 	});
 
