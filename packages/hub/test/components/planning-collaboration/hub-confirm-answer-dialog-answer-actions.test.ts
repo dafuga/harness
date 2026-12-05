@@ -11,6 +11,13 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('HubConfirmAnswerDialogAnswerActions shows its design', () => {
-	const { body } = render(HubConfirmAnswerDialogAnswerActions, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const design = render(HubConfirmAnswerDialogAnswerActions, {
+		props: { cancelLabel: 'Cancel', confirmLabel: 'Confirm answer' }
+	});
+	expect(visibleText(design.body)).toBe('Cancel Confirm answer');
+
+	const other = render(HubConfirmAnswerDialogAnswerActions, {
+		props: { cancelLabel: 'Back', confirmLabel: 'Save choice' }
+	});
+	expect(visibleText(other.body)).toBe('Back Save choice');
 });
