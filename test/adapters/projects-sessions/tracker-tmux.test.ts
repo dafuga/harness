@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { TrackerTmuxAdapter } from '../../../src/adapters/projects-sessions/TrackerTmuxAdapter';
 import { measureWorkload } from '../../support/measureWorkload';
 import { withTempDir } from '../../support/temporary';
+import { verifyCloseIdleAndStopProcessTree } from '../../support/trackerCloseProcessFixture';
 
 // Every fake tmux command starts a Bun process, so the three-socket scan outlasts the 5 s default.
 test(
@@ -102,3 +103,9 @@ switch (args[2]) {
 	default: process.exit(2);
 }
 `;
+
+test(
+	'closeIdle and stopManagedRun end the verified agent process tree including detached children, while protecting unrelated processes',
+	() => withTempDir('hnt-tmux-close-', verifyCloseIdleAndStopProcessTree),
+	30_000
+);
