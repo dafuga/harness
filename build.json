@@ -3973,7 +3973,12 @@
             }
           ]
         },
-        "checkpoint": "8f43a813ecbf36ca84720fde1f55cc3e1d23751e"
+        "checkpoint": "8f43a813ecbf36ca84720fde1f55cc3e1d23751e",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/1vsvq44zdy/layout-1",
+          "doctor": "sbk6zejn71",
+          "rows": 4
+        }
       },
       {
         "name": "Answer textarea",
