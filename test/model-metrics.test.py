@@ -220,12 +220,16 @@ class ModelMetricsTest(unittest.TestCase):
                 "id": 1,
                 "session_id": sid,
                 "model": "gemini-4-hydrogen",
+                "effort": "high",
+                "attempt": 1,
+                "outcome": "done",
+                "session_name": "Harness: Wayfinder map: backlog",
                 "started_at": 1796472000000,  # 2026-12-05T12:00:00Z
                 "ended_at": 1796472020000,    # +20s
                 "node": "dcnuc3",
             }
         ]
-        rows = mod.aggregate_metrics(
+        report = mod.aggregate_metrics(
             runs,
             {
                 sid: mod.UsageTotals(
@@ -238,13 +242,19 @@ class ModelMetricsTest(unittest.TestCase):
             days=0,
             node_filter=None,
         )
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["model"], "gemini-4-hydrogen")
-        self.assertEqual(rows[0]["tasks"], 1)
-        self.assertAlmostEqual(rows[0]["output_tokens_per_s"], 20.0, places=3)
-        md = mod.render_markdown(rows)
-        self.assertIn("| Date | Model | Tasks |", md)
-        self.assertIn("| 2026-12-05 | gemini-4-hydrogen | 1 |", md)
+        self.assertEqual(len(report["daily"]), 1)
+        row = report["daily"][0]
+        self.assertEqual(row["model"], "gemini-4-hydrogen")
+        self.assertEqual(row["effort"], "high")
+        self.assertEqual(row["kind"], "wayfinder")
+        self.assertEqual(row["tasks"], 1)
+        self.assertAlmostEqual(row["output_tokens_per_s"], 20.0, places=3)
+        self.assertAlmostEqual(row["first_pass_rate"], 100.0, places=3)
+        self.assertAlmostEqual(row["bounce_rate"], 0.0, places=3)
+        md = mod.render_markdown(report)
+        self.assertIn("### Daily Model Metrics", md)
+        self.assertIn("### Running Totals by Model:Effort & Kind", md)
+        self.assertIn("gemini-4-hydrogen:high (plan) | wayfinder | 1 |", md)
 
 
 if __name__ == "__main__":

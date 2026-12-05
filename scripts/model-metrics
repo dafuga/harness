@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report per-model, per-day token, cost, and throughput metrics from tracker runs and local CLI logs.
+"""Report per-model+effort, per-day, and per-task-kind token, cost, speed, and check-rate metrics.
 
 Pricing sources (USD per 1M tokens):
 - Claude Haiku 5.5, Sonnet 5.5, Opus 5.5, Fable 5.2: tracker brief specification
@@ -19,12 +19,11 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
-import sys
 from typing import Any
 
 MANAGED_RE = re.compile(r"/managed/([0-9a-f]{16,64})(?:/|$)")
 MANAGED_DIR_RE = re.compile(r"managed-([0-9a-f]{16,64})-")
-EFFORT_SUFFIX_RE = re.compile(r"-(?:low|medium|high|max)$")
+EFFORT_SUFFIX_RE = re.compile(r"-(low|medium|high|max)$")
 
 # USD per 1M tokens: (input, cache_read, cache_write, output)
 MODEL_PRICING: dict[str, tuple[float, float, float, float]] = {
@@ -44,6 +43,22 @@ MODEL_PRICING: dict[str, tuple[float, float, float, float]] = {
     "gemini-3.5-flash-lite": (0.30, 0.03, 0.0, 2.50),
     "gemini-3.1-pro": (2.00, 0.20, 0.0, 12.00),
 }
+
+PLAN_COVERED_MODELS = {
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5",
+    "claude-opus-5-5",
+    "claude-fable-5-2",
+    "gpt-6-luna",
+    "gpt-6.2-sol",
+    "gpt-6.2-astra",
+    "gpt-6.1-terra",
+    "gpt-5.6-terra",
+    "gemini-4-hydrogen",
+    "gemini-4-neon",
+}
+
+TASK_KINDS = ("wayfinder", "code", "review", "ops", "research")
 
 
 @dataclass
@@ -68,10 +83,50 @@ class UsageTotals:
             self.model = other.model
 
 
-def normalize_model(name: str | None) -> str:
-    if not name:
-        return "unknown"
-    return EFFORT_SUFFIX_RE.sub("", name.strip().lower())
+def split_model_effort(name: str | None, effort: str | None = None) -> tuple[str, str]:
+    raw = (name or "unknown").strip().lower()
+    match = EFFORT_SUFFIX_RE.search(raw)
+    if match:
+        base = raw[: match.start()]
+        eff = effort.strip().lower() if effort else match.group(1)
+        return base, eff
+    return raw, (effort.strip().lower() if effort else "default")
+
+
+def format_model_effort(model: str, effort: str) -> str:
+    tag = f"{model}:{effort}" if effort and effort != "default" else model
+    return f"{tag} (plan)" if model in PLAN_COVERED_MODELS else tag
+
+
+def infer_task_kind(run: dict[str, Any]) -> str:
+    override = run.get("task_kind")
+    if isinstance(override, str) and override.strip().lower() in TASK_KINDS:
+        return override.strip().lower()
+    title = (run.get("session_name") or "").lower()
+    kind = (run.get("kind") or "").lower()
+    if "wayfinder" in title or "chart" in title or "plan" in title and "wayfinder" in title:
+        return "wayfinder"
+    if any(tok in title for tok in ("check:", "review", "verify", "audit")) or kind == "triage":
+        return "review"
+    if any(tok in title for tok in ("rebase", "land ", "cleanup", "housekeeping", "release")):
+        return "ops"
+    if any(tok in title for tok in ("research", "docs:", "doc:")):
+        return "research"
+    return "code"
+
+
+def classify_check_result(run: dict[str, Any]) -> str:
+    if run.get("redone_by") or run.get("escalated_from"):
+        return "takeover"
+    outcome = (run.get("outcome") or "").lower()
+    state = (run.get("state") or "").lower()
+    if outcome in ("done", "passed", "success", "merged"):
+        return "pass"
+    if outcome in ("failed", "error", "errored", "blocked", "timeout", "rejected"):
+        return "fail"
+    if state == "running":
+        return "running"
+    return "unknown"
 
 
 def parse_iso_ms(value: str | None) -> int | None:
@@ -92,7 +147,7 @@ def extract_session_id(text: str | None) -> str | None:
 
 
 def compute_cost_usd(model: str, usage: UsageTotals) -> float | None:
-    prices = MODEL_PRICING.get(normalize_model(model))
+    prices = MODEL_PRICING.get(model)
     if not prices:
         return None
     p_in, p_cr, p_cw, p_out = prices
@@ -319,18 +374,61 @@ def format_tokens(value: float) -> str:
     return f"{round(value)}"
 
 
+def empty_bucket(**meta: Any) -> dict[str, Any]:
+    return {
+        **meta,
+        "tasks": 0,
+        "input_tokens": 0,
+        "cache_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "costed_tasks": 0,
+        "duration_s": 0.0,
+        "timed_tasks": 0,
+        "timed_output_tokens": 0,
+        "pass": 0,
+        "fail": 0,
+        "takeover": 0,
+        "first_pass": 0,
+        "finished": 0,
+    }
+
+
+def finalize_bucket(b: dict[str, Any]) -> dict[str, Any]:
+    tasks = b["tasks"]
+    finished = b["finished"]
+    return {
+        **{k: v for k, v in b.items() if k in ("day", "model", "effort", "model_label", "kind", "plan_covered")},
+        "tasks": tasks,
+        "avg_input_tokens": b["input_tokens"] / tasks,
+        "avg_cache_tokens": b["cache_tokens"] / tasks,
+        "avg_output_tokens": b["output_tokens"] / tasks,
+        "avg_cost_usd": (b["cost_usd"] / b["costed_tasks"]) if b["costed_tasks"] else None,
+        "avg_minutes": (b["duration_s"] / 60.0 / b["timed_tasks"]) if b["timed_tasks"] else None,
+        "output_tokens_per_s": (b["timed_output_tokens"] / b["duration_s"]) if b["duration_s"] > 0 else None,
+        "pass": b["pass"],
+        "fail": b["fail"],
+        "takeover": b["takeover"],
+        "first_pass_rate": (b["first_pass"] / finished * 100.0) if finished else None,
+        "bounce_rate": ((b["fail"] + b["takeover"]) / finished * 100.0) if finished else None,
+    }
+
+
 def aggregate_metrics(
     runs: list[dict[str, Any]],
     usage_by_session: dict[str, UsageTotals],
     days: int,
     node_filter: str | None,
-) -> list[dict[str, Any]]:
+    kind_filter: str | None = None,
+) -> dict[str, list[dict[str, Any]]]:
     cutoff_ms: int | None = None
     if days > 0:
         cutoff_dt = datetime.now(timezone.utc) - timedelta(days=days)
         cutoff_ms = int(cutoff_dt.timestamp() * 1000)
 
-    buckets: dict[tuple[str, str], dict[str, Any]] = {}
+    daily_buckets: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    total_buckets: dict[tuple[str, str, str], dict[str, Any]] = {}
+
     for run in runs:
         if node_filter and run.get("node") != node_filter:
             continue
@@ -338,6 +436,10 @@ def aggregate_metrics(
         if not isinstance(started_ms, (int, float)):
             continue
         if cutoff_ms is not None and started_ms < cutoff_ms:
+            continue
+
+        kind = infer_task_kind(run)
+        if kind_filter and kind != kind_filter:
             continue
 
         sid = run.get("session_id")
@@ -353,85 +455,121 @@ def aggregate_metrics(
             )
 
         day = datetime.fromtimestamp(started_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d")
-        model = normalize_model(run.get("model") or usage.model)
+        model, effort = split_model_effort(run.get("model") or usage.model, run.get("effort"))
+        model_label = format_model_effort(model, effort)
         end_ms = run.get("ended_at") or usage.last_event_ms or run.get("activity_at")
         duration_s = (
             max(0.0, (end_ms - started_ms) / 1000.0)
             if isinstance(end_ms, (int, float)) and end_ms > started_ms
             else 0.0
         )
-
         cost = compute_cost_usd(model, usage)
-        bucket = buckets.setdefault(
-            (day, model),
-            {
-                "day": day,
-                "model": model,
-                "tasks": 0,
-                "input_tokens": 0,
-                "cache_tokens": 0,
-                "output_tokens": 0,
-                "cost_usd": 0.0,
-                "costed_tasks": 0,
-                "duration_s": 0.0,
-                "timed_output_tokens": 0,
-            },
+        check = classify_check_result(run)
+        is_first_pass = check == "pass" and (run.get("attempt") or 1) == 1
+
+        d_key = (day, model, effort, kind)
+        t_key = (model, effort, kind)
+        d_bucket = daily_buckets.setdefault(
+            d_key,
+            empty_bucket(
+                day=day,
+                model=model,
+                effort=effort,
+                model_label=model_label,
+                kind=kind,
+                plan_covered=model in PLAN_COVERED_MODELS,
+            ),
         )
-        bucket["tasks"] += 1
-        bucket["input_tokens"] += usage.input_tokens
-        bucket["cache_tokens"] += usage.cache_read_tokens + usage.cache_write_tokens
-        bucket["output_tokens"] += usage.output_tokens
-        if cost is not None:
-            bucket["cost_usd"] += cost
-            bucket["costed_tasks"] += 1
-        if duration_s > 0:
-            bucket["duration_s"] += duration_s
-            bucket["timed_output_tokens"] += usage.output_tokens
-
-    rows: list[dict[str, Any]] = []
-    for key in sorted(buckets.keys(), key=lambda item: (item[0], item[1]), reverse=True):
-        b = buckets[key]
-        tasks = b["tasks"]
-        rows.append(
-            {
-                "day": b["day"],
-                "model": b["model"],
-                "tasks": tasks,
-                "avg_input_tokens": b["input_tokens"] / tasks,
-                "avg_cache_tokens": b["cache_tokens"] / tasks,
-                "avg_output_tokens": b["output_tokens"] / tasks,
-                "avg_cost_usd": (b["cost_usd"] / b["costed_tasks"]) if b["costed_tasks"] else None,
-                "output_tokens_per_s": (
-                    (b["timed_output_tokens"] / b["duration_s"]) if b["duration_s"] > 0 else None
-                ),
-            }
+        t_bucket = total_buckets.setdefault(
+            t_key,
+            empty_bucket(
+                model=model,
+                effort=effort,
+                model_label=model_label,
+                kind=kind,
+                plan_covered=model in PLAN_COVERED_MODELS,
+            ),
         )
-    return rows
 
+        for bucket in (d_bucket, t_bucket):
+            bucket["tasks"] += 1
+            bucket["input_tokens"] += usage.input_tokens
+            bucket["cache_tokens"] += usage.cache_read_tokens + usage.cache_write_tokens
+            bucket["output_tokens"] += usage.output_tokens
+            if cost is not None:
+                bucket["cost_usd"] += cost
+                bucket["costed_tasks"] += 1
+            if duration_s > 0:
+                bucket["duration_s"] += duration_s
+                bucket["timed_tasks"] += 1
+                bucket["timed_output_tokens"] += usage.output_tokens
+            if check in ("pass", "fail", "takeover"):
+                bucket[check] += 1
+                bucket["finished"] += 1
+            if is_first_pass:
+                bucket["first_pass"] += 1
 
-def render_markdown(rows: list[dict[str, Any]]) -> str:
-    lines = [
-        "| Date | Model | Tasks | Avg Input | Avg Cache | Avg Output | Cost/Task | Out tok/s |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    daily = [
+        finalize_bucket(daily_buckets[k])
+        for k in sorted(daily_buckets.keys(), key=lambda x: (x[0], x[3], x[1], x[2]), reverse=True)
     ]
-    if not rows:
-        lines.append("| - | (no matching runs) | 0 | - | - | - | - | - |")
-    for row in rows:
+    totals = [
+        finalize_bucket(total_buckets[k])
+        for k in sorted(total_buckets.keys(), key=lambda x: (x[2], x[0], x[1]))
+    ]
+    return {"daily": daily, "totals": totals}
+
+
+def render_markdown(report: dict[str, list[dict[str, Any]]]) -> str:
+    sections: list[str] = [
+        "### Daily Model Metrics",
+        "| Date | Model:Effort | Kind | Tasks | Avg In | Avg Cache | Avg Out | Cost/Task | Min/Task | Out tok/s | P/F/T | 1st-Pass |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |",
+    ]
+    if not report["daily"]:
+        sections.append("| - | (no matching runs) | - | 0 | - | - | - | - | - | - | - | - |")
+    for row in report["daily"]:
         cost_str = f"${row['avg_cost_usd']:.3f}" if row["avg_cost_usd"] is not None else "n/a"
+        min_str = f"{row['avg_minutes']:.1f}m" if row["avg_minutes"] is not None else "n/a"
         tps_str = f"{row['output_tokens_per_s']:.1f}" if row["output_tokens_per_s"] is not None else "n/a"
-        lines.append(
-            f"| {row['day']} | {row['model']} | {row['tasks']} | "
+        fp_str = f"{row['first_pass_rate']:.0f}%" if row["first_pass_rate"] is not None else "n/a"
+        pft = f"{row['pass']}/{row['fail']}/{row['takeover']}"
+        sections.append(
+            f"| {row['day']} | {row['model_label']} | {row['kind']} | {row['tasks']} | "
             f"{format_tokens(row['avg_input_tokens'])} | {format_tokens(row['avg_cache_tokens'])} | "
-            f"{format_tokens(row['avg_output_tokens'])} | {cost_str} | {tps_str} |"
+            f"{format_tokens(row['avg_output_tokens'])} | {cost_str} | {min_str} | {tps_str} | {pft} | {fp_str} |"
         )
-    return "\n".join(lines)
+
+    sections.extend(
+        [
+            "",
+            "### Running Totals by Model:Effort & Kind",
+            "| Model:Effort | Kind | Tasks | Avg In | Avg Cache | Avg Out | Cost/Task | Min/Task | Out tok/s | 1st-Pass | Bounce |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    if not report["totals"]:
+        sections.append("| (no matching runs) | - | 0 | - | - | - | - | - | - | - | - |")
+    for row in report["totals"]:
+        cost_str = f"${row['avg_cost_usd']:.3f}" if row["avg_cost_usd"] is not None else "n/a"
+        min_str = f"{row['avg_minutes']:.1f}m" if row["avg_minutes"] is not None else "n/a"
+        tps_str = f"{row['output_tokens_per_s']:.1f}" if row["output_tokens_per_s"] is not None else "n/a"
+        fp_str = f"{row['first_pass_rate']:.0f}%" if row["first_pass_rate"] is not None else "n/a"
+        bounce_str = f"{row['bounce_rate']:.0f}%" if row["bounce_rate"] is not None else "n/a"
+        sections.append(
+            f"| {row['model_label']} | {row['kind']} | {row['tasks']} | "
+            f"{format_tokens(row['avg_input_tokens'])} | {format_tokens(row['avg_cache_tokens'])} | "
+            f"{format_tokens(row['avg_output_tokens'])} | {cost_str} | {min_str} | {tps_str} | {fp_str} | {bounce_str} |"
+        )
+    return "\n".join(sections)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Report per-model, per-day task token/cost/speed metrics.")
+    parser = argparse.ArgumentParser(description="Report per-model, per-day, and per-kind task metrics.")
     parser.add_argument("--days", type=int, default=7, help="Look back N days (0 for all fetched runs).")
     parser.add_argument("--limit", type=int, default=1000, help="Max tracker runs to fetch.")
     parser.add_argument("--node", type=str, default=None, help="Filter tracker runs by node name.")
+    parser.add_argument("--kind", choices=TASK_KINDS, default=None, help="Filter by inferred task kind.")
     parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
     parser.add_argument("--runs-file", type=Path, default=None, help="Read tracker runs JSON from file.")
     parser.add_argument("--claude-dir", type=Path, default=Path.home() / ".claude" / "projects")
@@ -449,11 +587,11 @@ def main(argv: list[str] | None = None) -> int:
             usage_by_session.setdefault(sid, UsageTotals()).add(usage)
 
     runs = load_tracker_runs(args.runs_file, args.limit)
-    rows = aggregate_metrics(runs, usage_by_session, args.days, args.node)
+    report = aggregate_metrics(runs, usage_by_session, args.days, args.node, args.kind)
     if args.format == "json":
-        print(json.dumps(rows, indent=2))
+        print(json.dumps(report, indent=2))
     else:
-        print(render_markdown(rows))
+        print(render_markdown(report))
     return 0
 
 
