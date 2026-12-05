@@ -2,7 +2,7 @@
 	"name": "host-text-drift",
 	"goal": "Contracts allow text drawn up to 4px wider by another host's fonts; same-host plans stay exact (#964)",
 	"createdAt": "2026-12-05T12:08:44.045Z",
-	"updatedAt": "2026-12-05T12:08:44.045Z",
+	"updatedAt": "2026-12-05T12:31:20.203Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,12 +13,16 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T12:30:47.418Z",
+			"evidence": "Mac-drawn HubConfirmAnswerDialog/HubOtherAnswerDialog plans refuse at contracts on dcnuc3: 10 text boxes 1-4px wider, x shifts follow; expected host text drift allowed, same host exact (#964)."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T12:31:20.203Z",
+			"evidence": "No test covered a plan measured on another host: artboardDrift tests (build-part-looks) only had same-host fixtures. Added design-host-drift.test.ts with the real run-SVGmqz drift."
 		},
 		{
 			"id": "red",
