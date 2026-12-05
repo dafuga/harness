@@ -1,0 +1,1692 @@
+{
+	"parts": [
+		{
+			"part": "HubOtherAnswerDialog",
+			"rows": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 945,
+						"y": 87,
+						"width": 471,
+						"height": 58
+					},
+					"kind": "text",
+					"value": "The agent's question",
+					"look": {
+						"struck": false,
+						"size": 16,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 471,
+							"height": 58,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 12,
+							"padding": [
+								16,
+								18,
+								16,
+								18
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 16,
+							"fontWeight": 500,
+							"letterSpacing": 0,
+							"lineHeight": 24
+						}
+					}
+				},
+				{
+					"id": "e197",
+					"box": {
+						"x": 945,
+						"y": 163,
+						"width": 471,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Your answer",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600,
+							"letterSpacing": 0
+						}
+					}
+				},
+				{
+					"id": "e198",
+					"box": {
+						"x": 945,
+						"y": 188,
+						"width": 471,
+						"height": 280
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Write your answer…",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 471,
+							"height": 280
+						},
+						"focused": true,
+						"style": {
+							"width": 471,
+							"height": 280,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 10,
+							"padding": [
+								12,
+								14,
+								12,
+								14
+							],
+							"placeholder": "rgb(86,96,106)",
+							"ring": {
+								"width": 3,
+								"colour": "rgb(233,227,214)",
+								"solid": "rgb(117,82,0)",
+								"share": 16
+							},
+							"outline": "none"
+						}
+					},
+					"placeholder": "Write your answer…"
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 1197,
+						"y": 904,
+						"width": 85,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Cancel",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 84,
+							"height": 40,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								18,
+								0,
+								18
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600,
+							"letterSpacing": 0
+						}
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 1197,
+						"y": 904,
+						"width": 85,
+						"height": 40
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cancel",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 84,
+							"height": 40
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 1291,
+						"y": 904,
+						"width": 125,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Send answer",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 125,
+							"height": 40,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								18,
+								0,
+								18
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 14,
+							"fontWeight": 600,
+							"letterSpacing": 0
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 1291,
+						"y": 904,
+						"width": 125,
+						"height": 40
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Send answer",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 125,
+							"height": 40
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e192",
+					"box": {
+						"x": 945,
+						"y": 22,
+						"width": 471,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Other answer",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 650,
+							"letterSpacing": 0,
+							"lineHeight": 26
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 920,
+						"y": 0,
+						"width": 520,
+						"height": 960
+					},
+					"rows": [
+						"e195",
+						"e197",
+						"e198",
+						"e200",
+						"e201",
+						"e192"
+					],
+					"style": {
+						"width": 520,
+						"height": 960,
+						"background": "rgb(242,245,250)",
+						"border": {
+							"left": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							}
+						}
+					}
+				}
+			],
+			"bands": [
+				{
+					"id": "e199",
+					"box": {
+						"x": 921,
+						"y": 887,
+						"width": 519,
+						"height": 73
+					},
+					"rows": [
+						"e200",
+						"e201"
+					],
+					"style": {
+						"width": 519,
+						"height": 73,
+						"background": "rgb(242,245,250)",
+						"border": {
+							"top": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							}
+						},
+						"padding": [
+							16,
+							24,
+							16,
+							24
+						]
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"token": "--hx-color-primary-line-strong"
+				},
+				{
+					"use": "placeholder",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "ring",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold",
+					"share": 16
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				}
+			],
+			"region": {
+				"x": 920,
+				"y": 0,
+				"width": 520,
+				"height": 960
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Other answer",
+						"box": {
+							"x": 20,
+							"y": 29,
+							"width": 127,
+							"height": 23
+						},
+						"look": {
+							"style": {
+								"fontSize": 20,
+								"fontWeight": 700,
+								"letterSpacing": 0,
+								"lineHeight": 26
+							}
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "The agent's question",
+						"box": {
+							"x": 37,
+							"y": 83,
+							"width": 144,
+							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 15,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Your answer",
+						"box": {
+							"x": 20,
+							"y": 135,
+							"width": 83,
+							"height": 17
+						},
+						"look": {
+							"style": {
+								"fontSize": 14,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 20
+							}
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Cancel",
+						"box": {
+							"x": 78,
+							"y": 543,
+							"width": 53,
+							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Send answer",
+						"box": {
+							"x": 237,
+							"y": 543,
+							"width": 97,
+							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Write your answer…",
+						"box": {
+							"x": 20,
+							"y": 162,
+							"width": 350,
+							"height": 350
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "dialog",
+						"value": "Other answer",
+						"box": {
+							"x": 0,
+							"y": 0,
+							"width": 390,
+							"height": 600
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Your answer",
+						"box": {
+							"x": 20,
+							"y": 162,
+							"width": 350,
+							"height": 350
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "Cancel",
+						"box": {
+							"x": 20,
+							"y": 528,
+							"width": 169,
+							"height": 48
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "button",
+						"value": "Send answer",
+						"box": {
+							"x": 201,
+							"y": 528,
+							"width": 169,
+							"height": 48
+						}
+					}
+				],
+				"absent": [],
+				"ground": {
+					"width": 390,
+					"height": 600,
+					"background": [
+						242,
+						245,
+						250
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								246,
+								245,
+								239
+							],
+							"share": 0.93
+						},
+						{
+							"rgb": [
+								192,
+								179,
+								150
+							],
+							"share": 0.034
+						},
+						{
+							"rgb": [
+								226,
+								194,
+								98
+							],
+							"share": 0.012
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 17,
+						"y": 8,
+						"width": 356,
+						"height": 568
+					},
+					"ink": 15143.2
+				},
+				"shares": [
+					{
+						"part": "Agent question",
+						"rows": [
+							"p2"
+						]
+					},
+					{
+						"part": "Answer input",
+						"rows": [
+							"p3",
+							"p6",
+							"p8"
+						]
+					},
+					{
+						"part": "Dialog actions",
+						"rows": [
+							"p4",
+							"p5"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Agent question",
+			"box": {
+				"x": 945,
+				"y": 87,
+				"width": 471,
+				"height": 58
+			},
+			"rows": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 945,
+						"y": 87,
+						"width": 471,
+						"height": 58
+					},
+					"kind": "text",
+					"value": "The agent's question",
+					"look": {
+						"struck": false,
+						"size": 16,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 471,
+							"height": 58,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 12,
+							"padding": [
+								16,
+								18,
+								16,
+								18
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 16,
+							"fontWeight": 500,
+							"letterSpacing": 0,
+							"lineHeight": 24
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e194",
+				"width": 471,
+				"height": 58,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 12,
+				"padding": [
+					16,
+					18,
+					16,
+					18
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "The agent's question",
+						"box": {
+							"x": 37,
+							"y": 83,
+							"width": 144,
+							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 15,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Answer input",
+			"box": {
+				"x": 945,
+				"y": 163,
+				"width": 471,
+				"height": 305
+			},
+			"rows": [
+				{
+					"id": "e197",
+					"box": {
+						"x": 945,
+						"y": 163,
+						"width": 471,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Your answer",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 600,
+							"letterSpacing": 0
+						}
+					}
+				},
+				{
+					"id": "e198",
+					"box": {
+						"x": 945,
+						"y": 188,
+						"width": 471,
+						"height": 280
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Write your answer…",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 471,
+							"height": 280
+						},
+						"focused": true,
+						"style": {
+							"width": 471,
+							"height": 280,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 10,
+							"padding": [
+								12,
+								14,
+								12,
+								14
+							],
+							"placeholder": "rgb(86,96,106)",
+							"ring": {
+								"width": 3,
+								"colour": "rgb(233,227,214)",
+								"solid": "rgb(117,82,0)",
+								"share": 16
+							},
+							"outline": "none"
+						}
+					},
+					"placeholder": "Write your answer…"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"token": "--hx-color-primary-line-strong"
+				},
+				{
+					"use": "placeholder",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "ring",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold",
+					"share": 16
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Your answer",
+						"box": {
+							"x": 20,
+							"y": 135,
+							"width": 83,
+							"height": 17
+						},
+						"look": {
+							"style": {
+								"fontSize": 14,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 20
+							}
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Write your answer…",
+						"box": {
+							"x": 20,
+							"y": 162,
+							"width": 350,
+							"height": 350
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Your answer",
+						"box": {
+							"x": 20,
+							"y": 162,
+							"width": 350,
+							"height": 350
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog actions",
+			"box": {
+				"x": 921,
+				"y": 887,
+				"width": 519,
+				"height": 73
+			},
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 1197,
+						"y": 904,
+						"width": 85,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Cancel",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 84,
+							"height": 40,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								18,
+								0,
+								18
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600,
+							"letterSpacing": 0
+						}
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 1197,
+						"y": 904,
+						"width": 85,
+						"height": 40
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cancel",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 84,
+							"height": 40
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 1291,
+						"y": 904,
+						"width": 125,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Send answer",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 125,
+							"height": 40,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								18,
+								0,
+								18
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 14,
+							"fontWeight": 600,
+							"letterSpacing": 0
+						}
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 1291,
+						"y": 904,
+						"width": 125,
+						"height": 40
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Send answer",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 125,
+							"height": 40
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e201",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 1291,
+						"y": 904,
+						"width": 125,
+						"height": 40
+					}
+				}
+			],
+			"style": {
+				"id": "e199",
+				"width": 519,
+				"height": 73,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(201,196,172)"
+					}
+				},
+				"padding": [
+					16,
+					24,
+					16,
+					24
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Cancel",
+						"box": {
+							"x": 78,
+							"y": 543,
+							"width": 53,
+							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Send answer",
+						"box": {
+							"x": 237,
+							"y": 543,
+							"width": 97,
+							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 22
+							}
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "Cancel",
+						"box": {
+							"x": 20,
+							"y": 528,
+							"width": 169,
+							"height": 48
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "button",
+						"value": "Send answer",
+						"box": {
+							"x": 201,
+							"y": 528,
+							"width": 169,
+							"height": 48
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 920,
+				"y": 0,
+				"width": 520,
+				"height": 960
+			},
+			"rows": [
+				{
+					"id": "e192",
+					"box": {
+						"x": 945,
+						"y": 22,
+						"width": 471,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Other answer",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 650,
+							"letterSpacing": 0,
+							"lineHeight": 26
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 920,
+					"y": 67,
+					"width": 520,
+					"height": 893
+				},
+				"from": "plan"
+			},
+			"style": {
+				"id": "e190",
+				"width": 520,
+				"height": 960,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"left": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(201,196,172)"
+					}
+				}
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 921,
+				"y": 0,
+				"width": 519,
+				"height": 67
+			},
+			"rows": [
+				{
+					"id": "e192",
+					"box": {
+						"x": 945,
+						"y": 22,
+						"width": 471,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Other answer",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 650,
+							"letterSpacing": 0,
+							"lineHeight": 26
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"style": {
+				"id": "e191",
+				"width": 519,
+				"height": 67,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(201,196,172)"
+					}
+				},
+				"padding": [
+					22,
+					24,
+					18,
+					24
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Answer textarea",
+			"box": {
+				"x": 945,
+				"y": 188,
+				"width": 471,
+				"height": 280
+			},
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 945,
+						"y": 188,
+						"width": 471,
+						"height": 280
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Write your answer…",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 471,
+							"height": 280
+						},
+						"focused": true
+					},
+					"placeholder": "Write your answer…"
+				}
+			],
+			"style": {
+				"id": "e198",
+				"width": 471,
+				"height": 280,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(226,194,98)"
+				},
+				"radius": 10,
+				"padding": [
+					12,
+					14,
+					12,
+					14
+				],
+				"placeholder": "rgb(86,96,106)",
+				"ring": {
+					"width": 3,
+					"colour": "rgb(233,227,214)",
+					"solid": "rgb(117,82,0)",
+					"share": 16
+				},
+				"outline": "none"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"token": "--hx-color-primary-line-strong"
+				},
+				{
+					"use": "placeholder",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "ring",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold",
+					"share": 16
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Cancel button",
+			"box": {
+				"x": 1197,
+				"y": 904,
+				"width": 85,
+				"height": 40
+			},
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 1197,
+						"y": 904,
+						"width": 85,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Cancel",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 1197,
+						"y": 904,
+						"width": 85,
+						"height": 40
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cancel",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 84,
+							"height": 40
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e200",
+				"width": 84,
+				"height": 40,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					18,
+					0,
+					18
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 14,
+				"fontWeight": 600,
+				"letterSpacing": 0
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Send answer button",
+			"box": {
+				"x": 1291,
+				"y": 904,
+				"width": 125,
+				"height": 40
+			},
+			"rows": [
+				{
+					"id": "e201",
+					"box": {
+						"x": 1291,
+						"y": 904,
+						"width": 125,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Send answer",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 1291,
+						"y": 904,
+						"width": 125,
+						"height": 40
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Send answer",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 125,
+							"height": 40
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e201",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 1291,
+						"y": 904,
+						"width": 125,
+						"height": 40
+					}
+				}
+			],
+			"style": {
+				"id": "e201",
+				"width": 125,
+				"height": 40,
+				"background": "rgb(117,82,0)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(117,82,0)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					18,
+					0,
+					18
+				],
+				"colour": "rgb(255,255,255)",
+				"fontSize": 14,
+				"fontWeight": 600,
+				"letterSpacing": 0
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"picture": "shared-2.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Agent question source",
+			"description": "Provides the shared Hub Home reading so the dialog can read the agent's pending question.",
+			"usedBy": [
+				"HubOtherAnswerDialog"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Hub Home reading refresh",
+			"description": "Refreshes the signed-in Hub Home snapshot after an answer is sent so the ask disappears from the list.",
+			"usedBy": [
+				"Send answer action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Answer send endpoint",
+			"description": "Posts the typed answer to the agent's chat on the Hub Home chat endpoint.",
+			"usedBy": [
+				"Send answer action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Other answer dialog controller",
+			"description": "Owns the answer draft text, trimmed-empty validation, submitting state, and dialog open/close.",
+			"usedBy": [
+				"HubOtherAnswerDialog"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Send answer action",
+			"description": "Submits the trimmed answer to the chat endpoint, tracks pending and error state, refreshes the reading, and closes the dialog on success.",
+			"usedBy": [
+				"HubOtherAnswerDialog"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "61a982a86859da319c629bcad9b9d9c33414e85a",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 201,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubOtherAnswerDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
