@@ -48,6 +48,13 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Accessible label for close buttons of the vault, plan-detail and docked variants. Defaults to undefined."
+			},
+			{
+				"name": "PageHeaderActions.onClose",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called when the new-project-dialog close button is pressed; the other variants ignore it. Without it that button does nothing."
 			}
 		],
 		"outputs": [

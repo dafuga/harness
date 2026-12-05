@@ -14,7 +14,7 @@
 			"hub.component.login-panel",
 			"hub.component.project-create",
 			"hub.component.project-list",
-			"reports.component.modal",
+			"hub.component.projects-sessions-hub-new-project-dialog",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
@@ -60,17 +60,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.component.projects-sessions-hub-new-project-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.browser-context",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "hub.page.tracker-overview",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.modal",
 			"via": "import",
 			"origin": "derived"
 		},

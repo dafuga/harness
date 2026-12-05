@@ -10,21 +10,24 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"hub.component.planning-collaboration-hub-new-project-dialog-connected-account-note",
+			"hub.component.planning-collaboration-hub-new-project-dialog-project-name-field",
 			"reports.component.select",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-form",
-			"reports.component.shared-primitives-atoms-html-input",
 			"reports.component.shared-primitives-atoms-html-label",
 			"reports.component.shared-primitives-atoms-html-option",
-			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-small"
+			"reports.component.shared-primitives-atoms-html-p"
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/projects-sessions/ProjectCreate.svelte"],
-		"symbols": ["ProjectCreate"]
+		"source": [
+			"packages/hub/src/components/projects-sessions/ProjectCreate.svelte",
+			"packages/hub/src/components/projects-sessions/ProjectCreateStyles.svelte"
+		],
+		"symbols": ["ProjectCreate", "ProjectCreateStyles"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -41,7 +44,7 @@
 			{
 				"name": "ProjectCreate",
 				"type": "markup",
-				"description": "Renders the New shared project card: on mount it loads the GitHub status and, once GitHub is connected, the repository list; until GitHub is configured and connected it shows a checking message (or the load error), a not-configured notice or a Connect GitHub link, and after that a Repository select and a Project name input with a Create project button. The name is trimmed on submit and capped at 80 characters by the input, the button stays disabled while saving or while no repository or blank name is set, the chosen repository is sent as a numeric id, a truncated repository list and any load or save error are shown as text, and the server still checks repository administration."
+				"description": "Renders the New project dialog body and account footer: on mount it loads the GitHub status and, once GitHub is connected, the repository list; until GitHub is configured and connected it shows a checking message (or the load error), a not-configured notice or a Connect GitHub link, and after that a Repository select and a Project name input with a Create project button. The name is trimmed on submit and capped at 80 characters by the input, the button stays disabled while saving or while no repository or blank name is set, the chosen repository is sent as a numeric id, a truncated repository list and any load or save error are shown as text, and the server still checks repository administration."
 			}
 		],
 		"errors": [],
@@ -50,6 +53,16 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "hub.component.planning-collaboration-hub-new-project-dialog-connected-account-note",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-new-project-dialog-project-name-field",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "hub.function.browser-context",
 			"via": "import",
@@ -86,11 +99,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-input",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.shared-primitives-atoms-html-label",
 			"via": "import",
 			"origin": "derived"
@@ -102,11 +110,6 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-p",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-small",
 			"via": "import",
 			"origin": "derived"
 		}

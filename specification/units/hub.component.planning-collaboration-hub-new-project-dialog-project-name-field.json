@@ -1,0 +1,104 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-new-project-dialog-project-name-field",
+	"uid": "u_roeyrb6ohj",
+	"kind": "component",
+	"title": "HubNewProjectDialogProjectNameField",
+	"responsibility": "Labels the required project name input of the New project dialog.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-text-input",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubNewProjectDialogProjectNameField.svelte"
+		],
+		"symbols": ["HubNewProjectDialogProjectNameField", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubNewProjectDialogProjectNameField.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible field label."
+			},
+			{
+				"name": "HubNewProjectDialogProjectNameField.value",
+				"type": "string",
+				"required": false,
+				"default": "",
+				"description": "The typed name; bindable, empty by default."
+			},
+			{
+				"name": "HubNewProjectDialogProjectNameField.maxlength",
+				"type": "number",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Longest name the input accepts; unlimited when omitted."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubNewProjectDialogProjectNameField",
+				"type": "markup",
+				"description": "The label above its text input."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Fixture props with the Project name label."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-text-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubNewProjectDialogProjectNameField.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubNewProjectDialogProjectNameField.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

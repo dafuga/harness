@@ -16,12 +16,14 @@
 		variant,
 		primaryLabel,
 		closeLabel,
-		label
+		label,
+		onClose
 	}: {
 		variant: PageHeaderVariant;
 		primaryLabel?: string;
 		closeLabel?: string;
 		label?: string;
+		onClose?: () => void;
 	} = $props();
 </script>
 
@@ -130,7 +132,7 @@
 		</hx-svg>
 	</hx-button>
 {:else if variant === 'new-project-dialog'}
-	<hx-button type="button" class="new-project-close" aria-label={closeLabel}>
+	<hx-button type="button" class="new-project-close" aria-label={closeLabel} onclick={onClose}>
 		<hx-svg
 			width="14"
 			height="14"
