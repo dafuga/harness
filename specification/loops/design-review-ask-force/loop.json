@@ -2,7 +2,7 @@
 	"name": "design-review-ask-force",
 	"goal": "A passing page drawing is still asked for review when the tracker refuses a new item as a look-alike",
 	"createdAt": "2026-12-05T16:21:02.334Z",
-	"updatedAt": "2026-12-05T16:22:36.294Z",
+	"updatedAt": "2026-12-05T16:23:38.212Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T16:23:38.212Z",
+			"evidence": "siblings-26a761bd-64bf-484f-ae3a-f05170498e33.json"
 		},
 		{
 			"id": "verify",
