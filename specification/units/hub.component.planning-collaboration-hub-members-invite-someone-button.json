@@ -1,0 +1,92 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-members-invite-someone-button",
+	"uid": "u_c5hwfxmkjh",
+	"kind": "component",
+	"title": "HubMembersInviteSomeoneButton",
+	"responsibility": "Offers the Invite someone action and passes activation to its caller.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-primary-action-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubMembersInviteSomeoneButton.svelte"
+		],
+		"symbols": ["HubMembersInviteSomeoneButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubMembersInviteSomeoneButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible button text."
+			},
+			{
+				"name": "HubMembersInviteSomeoneButton.onActivate",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional click callback receiving the mouse event."
+			},
+			{
+				"name": "HubMembersInviteSomeoneButton.ariaHaspopup",
+				"type": "'dialog'",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Set to dialog when activation opens a dialog."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubMembersInviteSomeoneButton",
+				"type": "markup",
+				"description": "The invite button sized for desktop and phone."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The approved Invite someone label."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-primary-action-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubMembersInviteSomeoneButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubMembersInviteSomeoneButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

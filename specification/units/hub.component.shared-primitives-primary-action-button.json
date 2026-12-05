@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-primary-action-button",
+	"uid": "u_x3arzs2ycy",
+	"kind": "component",
+	"title": "PrimaryActionButton",
+	"responsibility": "Draws a filled primary button with a plus icon and label, passing activation to its caller.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PrimaryActionButton.svelte"],
+		"symbols": ["PrimaryActionButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PrimaryActionButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible button text."
+			},
+			{
+				"name": "PrimaryActionButton.onActivate",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional click callback receiving the mouse event."
+			},
+			{
+				"name": "PrimaryActionButton.ariaHaspopup",
+				"type": "'dialog'",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Set to dialog when activation opens a dialog."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PrimaryActionButton",
+				"type": "markup",
+				"description": "A filled button with a plus icon and the label."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The approved Invite someone label."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PrimaryActionButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PrimaryActionButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

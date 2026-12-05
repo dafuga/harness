@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-project-filter",
+	"uid": "u_3ycfqcmbgk",
+	"kind": "component",
+	"title": "ProjectFilter",
+	"responsibility": "Shows the current project scope label with a forward chevron.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/ProjectFilter.svelte"],
+		"symbols": ["ProjectFilter", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ProjectFilter.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible scope text."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ProjectFilter",
+				"type": "markup",
+				"description": "The scope text with a forward chevron."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The approved All projects label."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/ProjectFilter.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/ProjectFilter.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

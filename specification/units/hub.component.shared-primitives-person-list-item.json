@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-person-list-item",
+	"uid": "u_yxjm2mmejp",
+	"kind": "component",
+	"title": "PersonListItem",
+	"responsibility": "Draws one person with avatar, name, optional name adornment, detail line and role.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-avatar",
+			"hub.component.shared-primitives-role-and-status-badge",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PersonListItem.svelte"],
+		"symbols": ["PersonListItem", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PersonListItem.name",
+				"type": "string",
+				"required": true,
+				"description": "Display name."
+			},
+			{
+				"name": "PersonListItem.detail",
+				"type": "string",
+				"required": true,
+				"description": "Secondary line under the name."
+			},
+			{
+				"name": "PersonListItem.role",
+				"type": "string",
+				"required": true,
+				"description": "Role or status word shown at the end of the row."
+			},
+			{
+				"name": "PersonListItem.nameAdornment",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional content placed right after the name."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PersonListItem",
+				"type": "markup",
+				"description": "One person row with avatar, name line, detail and role badge."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "One approved owner row."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-avatar",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-role-and-status-badge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PersonListItem.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PersonListItem.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

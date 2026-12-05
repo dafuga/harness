@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-role-and-status-badge",
+	"uid": "u_qdsqtkt6v6",
+	"kind": "component",
+	"title": "RoleAndStatusBadge",
+	"responsibility": "Shows a role or status word in a small pill.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-span"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/RoleAndStatusBadge.svelte"],
+		"symbols": ["RoleAndStatusBadge", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "RoleAndStatusBadge.text",
+				"type": "string",
+				"required": true,
+				"description": "Role or status word."
+			}
+		],
+		"outputs": [
+			{
+				"name": "RoleAndStatusBadge",
+				"type": "markup",
+				"description": "A pill containing the word."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The approved Owner word."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/RoleAndStatusBadge.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/RoleAndStatusBadge.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
