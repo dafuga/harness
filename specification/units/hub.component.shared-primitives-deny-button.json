@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-deny-button",
+	"uid": "u_6zdubev5ki",
+	"kind": "component",
+	"title": "DenyButton",
+	"responsibility": "Renders a neutral outlined Deny button with a caller-supplied label, used beside approval actions in dialogs.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-button"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/DenyButton.svelte"],
+		"symbols": ["DenyButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "DenyButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible button text."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DenyButton",
+				"type": "markup",
+				"description": "Markup of a button element with the label; it carries no click handler of its own."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props fixture with the label Deny."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/DenyButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/DenyButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

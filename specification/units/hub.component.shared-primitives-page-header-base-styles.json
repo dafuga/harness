@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-page-header-base-styles",
+	"uid": "u_cqdryvgtty",
 	"kind": "component",
 	"title": "PageHeaderBaseStyles",
-	"responsibility": "Owns the PageHeaderBaseStyles Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Holds the global CSS for the base layout plus the page, title, heading, panel, takeover and vault-approval variants of PageHeader, kept in its own component so the PageHeader stylesheet stays small; renders no markup of its own.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,12 +16,13 @@
 		"symbols": ["PageHeaderBaseStyles"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "PageHeaderBaseStyles",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders no visible markup; mounting it injects the global stylesheet scoped to the page-header component."
 			}
 		],
 		"errors": [],

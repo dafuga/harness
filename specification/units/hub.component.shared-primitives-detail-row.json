@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-detail-row",
+	"uid": "u_vpi45j4lk4",
 	"kind": "component",
 	"title": "DetailRow",
-	"responsibility": "Owns the DetailRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a single label and value detail row by wrapping LabelValuePair.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-label-value-pair",
 			"reports.component.shared-primitives-atoms-html-div"
@@ -18,27 +19,31 @@
 		"symbols": ["DetailRow", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DetailRow.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Name of the detail."
 			},
 			{
 				"name": "DetailRow.value",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Value of the detail."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DetailRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of a wrapper containing the label and value pair."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example props fixture with Account and Personal account."
 			}
 		],
 		"errors": [],

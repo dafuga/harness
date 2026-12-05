@@ -1,0 +1,127 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-designs-page-shell",
+	"uid": "u_rewcox3qi5",
+	"kind": "component",
+	"title": "HubDesignsPageShell",
+	"responsibility": "Lays out the Hub Designs page: a Harness Hub sidebar, a header with the page title and a New design button, and a main area for caller content.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-add-design-button",
+			"hub.component.shared-primitives-page-title-heading",
+			"hub.component.shared-primitives-sidebar",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-header",
+			"reports.component.shared-primitives-atoms-html-main"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/planning-collaboration/HubDesignsPageShell.svelte"],
+		"symbols": ["HubDesignsPageShell"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubDesignsPageShell.items",
+				"type": "SidebarItem[]",
+				"required": true,
+				"description": "Navigation entries passed to the sidebar."
+			},
+			{
+				"name": "HubDesignsPageShell.settings",
+				"type": "SidebarItem",
+				"required": true,
+				"description": "Settings entry shown at the bottom of the sidebar."
+			},
+			{
+				"name": "HubDesignsPageShell.onNewDesign",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked when the New design button is pressed."
+			},
+			{
+				"name": "HubDesignsPageShell.creating",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Whether a design is currently being created; disables the New design button while true. Defaults to false."
+			},
+			{
+				"name": "HubDesignsPageShell.newDesignDisabled",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Disables the New design button independently of creating. Defaults to false."
+			},
+			{
+				"name": "HubDesignsPageShell.children",
+				"type": "Snippet",
+				"required": true,
+				"description": "Snippet rendered inside the main content area."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubDesignsPageShell",
+				"type": "markup",
+				"description": "Markup of the page shell: sidebar (hidden on narrow screens), header with title and New design button, and the main content area."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-add-design-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-title-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-sidebar",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-header",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-main",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubDesignsPageShell.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubDesignsPageShell.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -4,8 +4,8 @@
 	"uid": "u_gqyz5xdqjr",
 	"kind": "component",
 	"title": "PageHeaderMark",
-	"responsibility": "Owns the PageHeaderMark Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the decorative bell or check icon beside the heading for the notification-settings and confirm-answer-dialog variants.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -21,18 +21,20 @@
 		"symbols": ["PageHeaderMark"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageHeaderMark.variant",
 				"type": "PageHeaderVariant",
-				"required": true
+				"required": true,
+				"description": "The header variant; only notification-settings and confirm-answer-dialog draw an icon, others render nothing."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageHeaderMark",
-				"type": "markup"
+				"type": "markup",
+				"description": "An aria-hidden icon mark, or nothing for other variants."
 			}
 		],
 		"errors": [],

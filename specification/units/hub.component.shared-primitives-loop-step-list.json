@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-loop-step-list",
+	"uid": "u_7szvz3qlis",
 	"kind": "component",
 	"title": "LoopStepList",
-	"responsibility": "Owns the LoopStepList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the steps of a Harness loop as a list, styling each step by tone and highlighting flagged steps, with each row from LoopStepRow.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-loop-step-row",
 			"reports.component.shared-primitives-atoms-html-li",
@@ -16,25 +17,28 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/LoopStepList.svelte"],
-		"symbols": ["LoopStepList", "example"]
+		"symbols": ["LoopStepList", "LoopStep", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "LoopStepList.steps",
-				"type": "{\n\t\t\tlabel: string;\n\t\t\tstatus: string;\n\t\t\ttone: 'info' | 'failure' | 'complete' | 'proof';\n\t\t\thighlighted: boolean;\n\t\t}[]",
-				"required": true
+				"type": "LoopStep[]",
+				"required": true,
+				"description": "Loop steps in display order; each has a label, a status word, a tone (info, failure, complete or proof) and a highlighted flag."
 			}
 		],
 		"outputs": [
 			{
 				"name": "LoopStepList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of a list with one tone-styled step row per step."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "{ steps: LoopStep[] }",
+				"description": "Example props fixture with spec, red, green and proof loop steps."
 			}
 		],
 		"errors": [],

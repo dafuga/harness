@@ -4,8 +4,8 @@
 	"uid": "u_tadyh2ufji",
 	"kind": "component",
 	"title": "HubDesignsDesignCanvasList",
-	"responsibility": "Owns the HubDesignsDesignCanvasList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the Designs page list of design canvases as a full-width list of selectable rows, delegating row layout to the shared ItemList.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -22,22 +22,25 @@
 		"symbols": ["HubDesignsDesignCanvasList", "example", "HubDesignsDesignCanvasListProps"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubDesignsDesignCanvasList.props",
 				"type": "HubDesignsDesignCanvasListProps",
-				"required": true
+				"required": true,
+				"description": "Props object with items (the canvas rows to show, each with id, title, artboard count and status) and an optional onSelect callback called with the chosen canvas id. Defaults to no selection handler."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubDesignsDesignCanvasList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of the design canvas list: a width-filling wrapper around the shared ItemList."
 			},
 			{
 				"name": "example",
-				"type": "HubDesignsDesignCanvasListProps"
+				"type": "HubDesignsDesignCanvasListProps",
+				"description": "Example props fixture combining the shared ItemList sample rows with approved, redraw-requested and waiting-for-review designs."
 			}
 		],
 		"errors": [],

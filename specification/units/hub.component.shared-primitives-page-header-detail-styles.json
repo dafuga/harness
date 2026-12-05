@@ -4,8 +4,8 @@
 	"uid": "u_aw5ke3crow",
 	"kind": "component",
 	"title": "PageHeaderDetailStyles",
-	"responsibility": "Owns the PageHeaderDetailStyles Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Holds the global CSS for the computer-detail and new-project-dialog variants of PageHeader, kept in its own component so the PageHeader stylesheet stays small; renders no markup of its own.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,12 +16,13 @@
 		"symbols": ["PageHeaderDetailStyles"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "PageHeaderDetailStyles",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders no visible markup; mounting it injects the global stylesheet scoped to the page-header component."
 			}
 		],
 		"errors": [],

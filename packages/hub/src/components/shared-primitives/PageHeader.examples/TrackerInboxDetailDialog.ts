@@ -1,3 +1,4 @@
+// @harness-uid u_laftdpmrbz
 export const TrackerInboxDetailDialog = {
 	variant: 'tracker-inbox-detail-dialog',
 	title: 'Weekly report export format',

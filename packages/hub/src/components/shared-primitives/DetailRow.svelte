@@ -1,5 +1,6 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_vpi45j4lk4 -->
 <script module lang="ts">
 	export const example = { label: 'Account', value: 'Personal account' };
 </script>

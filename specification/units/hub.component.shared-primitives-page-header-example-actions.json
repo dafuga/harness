@@ -4,11 +4,11 @@
 	"uid": "u_5abwafs7gu",
 	"kind": "component",
 	"title": "ExampleActions",
-	"responsibility": "Owns the ExampleActions Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Provides example action snippets used as caller-supplied header controls in PageHeader examples and previews.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-close-icon-button",
 			"hub.component.shared-primitives-page-header-actions",
@@ -42,12 +42,13 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "ExampleActions",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders nothing itself; exposes the named action snippets for reuse by example fixtures."
 			}
 		],
 		"errors": [],

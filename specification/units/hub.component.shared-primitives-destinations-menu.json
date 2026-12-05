@@ -1,0 +1,94 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-destinations-menu",
+	"uid": "u_wya2kphdhh",
+	"kind": "component",
+	"title": "DestinationsMenu",
+	"responsibility": "Renders the list of Hub destinations, using link rows for entries with an href and plain label rows for entries without one.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-destination-row",
+			"hub.component.shared-primitives-label-value-pair",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/DestinationsMenu.svelte"],
+		"symbols": ["DestinationsMenu", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "DestinationsMenu.rows",
+				"type": "{ label: string; caption?: string; href?: string }[]",
+				"required": true,
+				"description": "Menu entries in display order; each has a label, an optional caption and an optional href. Entries without href render as non-link text."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DestinationsMenu",
+				"type": "markup",
+				"description": "Markup of a list labelled Destinations, one item per row."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props fixture listing Hub destinations such as Projects, Devices and Vault."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-destination-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-label-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/DestinationsMenu.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/DestinationsMenu.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

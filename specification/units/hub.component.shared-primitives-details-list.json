@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-details-list",
+	"uid": "u_s4g66gfy7o",
 	"kind": "component",
 	"title": "DetailsList",
-	"responsibility": "Owns the DetailsList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders account and device details as a list of label and value rows, with banded styling after the first row.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-detail-row",
 			"reports.component.shared-primitives-atoms-html-li",
@@ -19,22 +20,25 @@
 		"symbols": ["DetailsList", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DetailsList.rows",
 				"type": "{ label: string; value: string }[]",
-				"required": true
+				"required": true,
+				"description": "Detail entries in display order, each with a label and a value."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DetailsList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of a list labelled Account and device details, one DetailRow per entry."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example props fixture with account, device name, platform and request details."
 			}
 		],
 		"errors": [],

@@ -4,8 +4,8 @@
 	"uid": "u_vbrffl2ilh",
 	"kind": "component",
 	"title": "PageHeaderPlansDialogStyles",
-	"responsibility": "Owns the PageHeaderPlansDialogStyles Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Holds the global CSS for the PageHeader 'plans-dialog' variant (bordered header with inline title and subtitle) as a style-only component with no markup or props, kept separate so PageHeader stays small.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,12 +16,13 @@
 		"symbols": ["PageHeaderPlansDialogStyles"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "PageHeaderPlansDialogStyles",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders no visible markup; its only effect is injecting the global stylesheet for the 'plans-dialog' PageHeader variant."
 			}
 		],
 		"errors": [],

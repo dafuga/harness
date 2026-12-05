@@ -16,6 +16,48 @@
 			"at": "2026-12-04T19:14:58.576Z"
 		},
 		{
+			"component": "BrokerStatusBadge",
+			"target": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte"
+			],
+			"owner": "VaultRequestsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "11d48834cfb34362dca25c44097e9b423ce8f6aa",
+			"at": "2026-12-05T08:28:09.728Z"
+		},
+		{
+			"component": "BrokerStatusList",
+			"target": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/BrokerStatusList.svelte"
+			],
+			"owner": "VaultRequestsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "30a230bbf0a7a3a86f1647f10664ca6fbf707fb4",
+			"at": "2026-12-05T08:29:04.483Z",
+			"aliases": [
+				"BrokerList"
+			]
+		},
+		{
+			"component": "BrokerStatusRow",
+			"target": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte"
+			],
+			"owner": "VaultRequestsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "74a78367503b08a4c1cbe04af48a7fb86d108c6c",
+			"at": "2026-12-05T08:28:29.889Z",
+			"aliases": [
+				"BrokerRow"
+			]
+		},
+		{
 			"component": "CardFrame",
 			"target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
 			"files": [
@@ -45,6 +87,20 @@
 			"commit": "311df0af1cfd4fcbee3a89a0bad422ddf21f92f3",
 			"at": "2026-12-04T16:15:00.000Z",
 			"note": "REGISTRY v1"
+		},
+		{
+			"component": "ConfirmAnswerButton",
+			"target": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
+				"packages/hub/test/components/shared-primitives/confirm-answer-button.test.ts"
+			],
+			"owner": "HubConfirmAnswerDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "5cbf6b24304446c6c982e8e68aec16b574ebfc7f",
+			"receipt": "51e8d75f0e5fdac04d925ab95316de6c7753fbe53899bc0fe8ec9d5403551629",
+			"at": "2026-12-05T08:57:14.653Z"
 		},
 		{
 			"component": "DenyButton",
@@ -259,6 +315,20 @@
 			"commit": "81613960ea5cd887bf4086335a4e587c07d6ef4a",
 			"receipt": "a64a4877556f0288a4ccecc6c3835cd518656bbdc186e5a9ee033a159564ad96",
 			"at": "2026-12-04T18:57:38.497Z"
+		},
+		{
+			"component": "MilestoneChecklist",
+			"target": "packages/hub/src/components/shared-primitives/MilestoneChecklist.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MilestoneChecklist.svelte",
+				"packages/hub/test/components/shared-primitives/milestone-checklist.test.ts"
+			],
+			"owner": "HubPlansPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "10d5fe1f3f3b67c33cb6c7dc257d99dc8b390f19",
+			"receipt": "98544194ed62682322b7375362e847d3c09dff55f6e8bb2732d12aa771ec6ed2",
+			"at": "2026-12-05T08:35:18.317Z"
 		},
 		{
 			"component": "MilestoneItem",
