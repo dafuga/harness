@@ -70,4 +70,15 @@
 		line-height: 15px;
 		white-space: nowrap;
 	}
+
+	@media (max-width: 600px) {
+		/* Phone artboard: the pending chip is outlined. */
+		.member-status-chip {
+			height: 22px;
+			padding: 0 8px;
+			border: 1px solid var(--hx-color-warning-line);
+			font-weight: 600;
+			line-height: 18px;
+		}
+	}
 </style>

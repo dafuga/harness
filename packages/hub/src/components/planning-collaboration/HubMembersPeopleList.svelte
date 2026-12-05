@@ -90,13 +90,38 @@
 		text-decoration: none;
 	}
 
+	/* Both artboards draw the scope link heavier than the shared filter does. */
+	.people-card :global(.project-filter-label) {
+		font-weight: 500;
+	}
+
 	@media (max-width: 600px) {
+		/* Phone artboard: the card, its rows and the avatars sit on the page's warm ground. */
 		.people-card {
 			border-radius: 16px;
+			background: var(--hx-color-background);
+		}
+
+		.people-card :global(.person-list-item) {
+			background: var(--hx-color-background);
+		}
+
+		.people-card :global(.avatar) {
+			background: var(--hx-color-primary-wash);
+			color: var(--hx-color-primary-ink);
+		}
+
+		.people-card :global(.project-filter-label) {
+			font-weight: 600;
+			line-height: 20px;
+		}
+
+		.people-card :global(.project-filter-icon) {
+			display: none;
 		}
 
 		.people-head {
-			min-height: 52px;
+			min-height: 53px;
 			padding: 4px 8px 4px 16px;
 		}
 

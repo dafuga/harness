@@ -36,6 +36,9 @@
 		.hub-members-invite-someone-button :global(.primary-action-button) {
 			width: 167px;
 			height: 44px;
+			border-radius: 12px;
+			font-size: 15px;
+			font-weight: 700;
 		}
 	}
 </style>
