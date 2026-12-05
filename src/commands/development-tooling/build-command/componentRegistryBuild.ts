@@ -65,9 +65,11 @@ const pinned = (run: ListedRun, part: BuildPart): RegistryRow => ({
 	...{ branch: part.registry!.branch, commit: part.registry!.commit }
 });
 
-/** A component this page's plan proposed is built here, once; the list is told again if it forgot. */
+/** A component this page's plan proposed (or took from an idle owner) is built here, once. */
 async function buildHere(run: ListedRun, port: RegistryPort, part: BuildPart, row?: RegistryRow) {
-	if (!row && !(await port.plan(claimOf(run, part)))) return wait(part, part.registry!.owner);
+	const claim = !row || row.owner !== run.plan.name;
+	if (claim && !(await port.plan(claimOf(run, part), row)))
+		return wait(part, row?.owner ?? part.registry!.owner);
 	part.registry = { ...part.registry!, state: 'build', owner: run.plan.name, reason: undefined };
 	part.existing = undefined;
 	return undefined;
@@ -78,8 +80,22 @@ async function follow(run: ListedRun, port: RegistryPort, part: BuildPart, row?:
 	const { mark, owner } = part.registry!;
 	if (row?.status === 'EXISTING') return reuse(run, port, part, row);
 	if (mark === 'reuse-existing' && !row) return reuse(run, port, part, pinned(run, part));
+	const rowOwner = row?.owner ?? owner;
 	const own = row ? row.owner === run.plan.name : mark === 'new-shared';
-	return own ? buildHere(run, port, part, row) : wait(part, row?.owner ?? owner);
+	if (own) return buildHere(run, port, part, row);
+	const live = port.ownerLive && rowOwner ? await port.ownerLive(rowOwner) : true;
+	if (mark === 'reuse-planned' && !live) return buildHere(run, port, part, row);
+	return wait(part, rowOwner);
+}
+
+function withCachedOwnerLive(port: RegistryPort): RegistryPort {
+	if (!port.ownerLive) return port;
+	const live = new Map<string, boolean>();
+	const ownerLive = async (owner: string) => {
+		if (!live.has(owner)) live.set(owner, await port.ownerLive!(owner).catch(() => true));
+		return live.get(owner)!;
+	};
+	return { ...port, ownerLive };
 }
 
 async function noteFollowed(run: ListedRun, marked: BuildPart[]) {
@@ -105,7 +121,8 @@ export async function followPlan(run: ListedRun, scope: BuildPart[]) {
 	if (!port || !marked.length) return;
 	try {
 		const rows = await port.view(marked.map((part) => part.target));
-		for (const part of marked) await follow(run, port, part, findRow(rows, part.target));
+		const checked = withCachedOwnerLive(port);
+		for (const part of marked) await follow(run, checked, part, findRow(rows, part.target));
 	} catch (error) {
 		const reason = `the shared-component list could not be read: ${said(error)}`;
 		for (const part of marked) wait(part, part.registry!.owner, reason);

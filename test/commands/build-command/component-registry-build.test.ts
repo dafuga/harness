@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { isOwnerPageLive } from '../../../src/commands/development-tooling/build-command/componentRegistryLive';
 import { layoutFiles } from './buildLayoutFixture';
 import {
 	fakeRegistry,
@@ -123,7 +124,7 @@ describe('a part marked reuse-planned', () => {
 		const list = fakeRegistry(rows(), [], () => false);
 		const built = await registryBuild({ list });
 		expect(built.result.status).toBe('built');
-		expect(built.modelCalls('StatusChip')).toHaveLength(1);
+		expect(built.worked().filter((name) => name === 'StatusChip')).toHaveLength(1);
 		expect(built.part('StatusChip').registry).toMatchObject({
 			...{ mark: 'reuse-planned', state: 'build', owner: me, published: true },
 			...{ branch: 'build/integration-4dec', commit: 'ab12cd' }
@@ -154,6 +155,40 @@ describe('a part marked reuse-planned', () => {
 		});
 		expect(built.modelCalls('StatusChip')).toEqual([]);
 		expect(built.result.status).toBe('build-blocked');
+	});
+});
+
+describe('isOwnerPageLive', () => {
+	const execFor =
+		(checkCode: number, open: unknown[], runs: unknown[] = []) =>
+		async (args: string[]) => {
+			if (args[0] === 'check') return { code: checkCode, stdout: JSON.stringify({ open }) };
+			return { code: 0, stdout: JSON.stringify(runs) };
+		};
+
+	test('returns false when no open item or item is blocked/open', async () => {
+		expect(await isOwnerPageLive('.', 'HubHomePage', execFor(0, []))).toBe(false);
+		expect(
+			await isOwnerPageLive(
+				'.',
+				'HubTasksPage',
+				execFor(5, [{ id: 't1', title: 'Build page: HubTasksPage', status: 'blocked' }])
+			)
+		).toBe(false);
+	});
+
+	test('returns true when in_progress with a running run, and false when all runs finished', async () => {
+		const item = { id: 't1', title: 'Build page: HubTasksPage', status: 'in_progress' };
+		expect(
+			await isOwnerPageLive('.', 'HubTasksPage', execFor(5, [item], [{ state: 'running' }]))
+		).toBe(true);
+		expect(
+			await isOwnerPageLive('.', 'HubTasksPage', execFor(5, [item], [{ state: 'finished' }]))
+		).toBe(false);
+	});
+
+	test('returns true when tracker check errors so a part is not built blind', async () => {
+		expect(await isOwnerPageLive('.', 'HubTasksPage', execFor(1, []))).toBe(true);
 	});
 });
 

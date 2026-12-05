@@ -758,6 +758,7 @@
 			"gitRegistry",
 			"importSpecifiers",
 			"importCandidates",
+			"isOwnerPageLive",
 			"buildRegistry",
 			"markPlanRun",
 			"sharedListIn",
@@ -4184,6 +4185,21 @@
 				"type": "Record<string, string>",
 				"required": true,
 				"description": "Aliases of the importer's package, as its svelte.config.js declares them."
+			},
+			{
+				"name": "isOwnerPageLive.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isOwnerPageLive.owner",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isOwnerPageLive.exec",
+				"type": "(args: string[]) => Promise<{ code: number; stdout: string }>",
+				"required": false
 			},
 			{
 				"name": "buildRegistry.root",
@@ -15818,6 +15834,34 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "isOwnerPageLive",
+				"inputs": [
+					{
+						"name": "isOwnerPageLive.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "isOwnerPageLive.owner",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "isOwnerPageLive.exec",
+						"type": "(args: string[]) => Promise<{ code: number; stdout: string }>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "isOwnerPageLive",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "buildRegistry",
