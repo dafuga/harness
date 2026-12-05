@@ -10,27 +10,36 @@
 		"level": "organism",
 		"uses": [
 			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/planning-collaboration/HubScheduledTopBarTitle.svelte"],
-		"symbols": ["HubScheduledTopBarTitle"]
+		"symbols": ["HubScheduledTopBarTitle", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubScheduledTopBarTitle.label",
+				"name": "HubScheduledTopBarTitle.title",
 				"type": "string",
-				"required": false,
-				"default": "HubScheduledTopBarTitle"
+				"required": true
+			},
+			{
+				"name": "HubScheduledTopBarTitle.summary",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubScheduledTopBarTitle",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -41,6 +50,11 @@
 	"dependencies": [
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
 			"via": "import",
 			"origin": "derived"
 		},
