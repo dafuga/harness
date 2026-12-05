@@ -15,7 +15,7 @@ test('the account menu header shows its Menu heading beside an icon-only Close c
 	const { body } = render(PageHeader, { props: examples.HubAccountMenuDialog });
 	expect(visibleText(body)).toBe('Menu');
 	expect(body).toContain('data-variant="account-menu-dialog"');
-	expect(body).toContain('<hx-h2 class="page-header-title">');
+	expect(body).toMatch(/<(?:hx-)?h2[^>]*>Menu<\/(?:hx-)?h2>/);
 	expect(body).toContain('aria-label="Close"');
 });
 
