@@ -9,6 +9,7 @@
 	import type { Member, ProjectSummary } from 'collaboration';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import InvitationForm from '../projects-sessions/invitation-form/InvitationForm.svelte';
+	import HubMembersInviteSomeoneButton from '../planning-collaboration/HubMembersInviteSomeoneButton.svelte';
 	let { projectId }: { projectId: string } = $props();
 	const { projects } = browserContext();
 	let project = $state<ProjectSummary | null>(null);
@@ -29,12 +30,11 @@
 <hx-h1>{project ? `Members of ${project.name}` : 'Members'}</hx-h1>
 {#if error}<hx-p class="error" role="alert">{error}</hx-p>{/if}
 {#if project}{#if project.role === 'owner'}<hx-div class="hub-actions">
-			<hx-button
-				type="button"
-				class="primary"
-				aria-haspopup="dialog"
-				onclick={() => (inviting = true)}>Invite someone</hx-button
-			>
+			<HubMembersInviteSomeoneButton
+				label="Invite someone"
+				ariaHaspopup="dialog"
+				onActivate={() => (inviting = true)}
+			/>
 		</hx-div>{/if}
 	<hx-section class="hub-list" aria-labelledby="hub-members-title">
 		<hx-div class="hub-list-head">

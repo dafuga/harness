@@ -1,0 +1,74 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-computer-detail-dialog-resource-usage",
+	"kind": "component",
+	"title": "HubComputerDetailDialogResourceUsage",
+	"responsibility": "Owns the HubComputerDetailDialogResourceUsage Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-resource-breakdown-card",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubComputerDetailDialogResourceUsage.svelte"
+		],
+		"symbols": ["HubComputerDetailDialogResourceUsage", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubComputerDetailDialogResourceUsage.rows",
+				"type": "{ label: string; value: string }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubComputerDetailDialogResourceUsage",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-resource-breakdown-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubComputerDetailDialogResourceUsage.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubComputerDetailDialogResourceUsage.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

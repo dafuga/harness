@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "page": "HubAgentsDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubAgentsDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Agent list column",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Agent card",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Chief of Staff chat header",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Chief of Staff message thread",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Needs-you decision actions",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Message composer",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Agent status tile",
+      "component": "AgentStatusTile",
+      "target": "packages/hub/src/components/shared-primitives/AgentStatusTile.svelte",
+      "owner": "HubAgentsDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Group heading",
+      "component": "GroupHeading",
+      "target": "packages/hub/src/components/shared-primitives/GroupHeading.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Status badge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "xsfsb8",
+      "mark": "reuse-existing",
+      "branch": "share/xsfsb8-status-badge-metadata",
+      "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+    },
+    {
+      "part": "Message bubble",
+      "component": "MessageBubble",
+      "target": "packages/hub/src/components/shared-primitives/MessageBubble.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Decision action button",
+      "component": "DecisionActionButton",
+      "target": "packages/hub/src/components/shared-primitives/DecisionActionButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Message text field",
+      "component": "TextInput",
+      "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+      "owner": "s7weq1",
+      "mark": "reuse-existing",
+      "branch": "share/s7weq1-textinput-sizing",
+      "commit": "bafa3407f8d009c6f10f61de2d72548a60726063"
+    },
+    {
+      "part": "Recipient listbox",
+      "component": "RecipientListbox",
+      "target": "packages/hub/src/components/shared-primitives/RecipientListbox.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Send icon button",
+      "component": "SendIconButton",
+      "target": "packages/hub/src/components/shared-primitives/SendIconButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Close icon button",
+      "component": "CloseIconButton",
+      "target": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+      "owner": "sbk6ze",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "311df0af1cfd4fcbee3a89a0bad422ddf21f92f3"
+    }
+  ]
+}

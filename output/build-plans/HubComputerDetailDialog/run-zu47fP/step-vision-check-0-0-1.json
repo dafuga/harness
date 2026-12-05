@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubComputerDetailDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: {computer name}\",\"span: {status}\",\"svg\",\"div: {reason} · {reason}\",\"div: CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram t\",\"span: {pressure message}\",\"span: RAM\",\"span: {free} GB free of {total} GB\",\"span: CPU · 1 minute\",\"span: {load} load / {cores} · {free} estimated free co\",\"span: Startup disk\",\"span: {free} GB free\",\"h2: Running sessions\",\"a: {session title}\"],\"holdsWhole\":[]},{\"name\":\"Computer status\",\"description\":\"Top summary block of the computer detail dialog. Shows the reason line (\\\"{reason} · {reason}\\\"), the CPU and RAM usage line against targets, and a pressure row with an icon and the \\\"{pressure message}\\\" text.\",\"contains\":[\"div: {reason} · {reason}\",\"div: CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram t\",\"svg\",\"span: {pressure message}\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Resource usage\",\"description\":\"Stacked list of three resource rows: RAM (\\\"{free} GB free of {total} GB\\\"), CPU · 1 minute (\\\"{load} load / {cores} · {free} estimated free cores\\\"), and Startup disk (\\\"{free} GB free\\\"). Each row pairs a label with its value.\",\"contains\":[\"span: RAM\",\"span: {free} GB free of {total} GB\",\"span: CPU · 1 minute\",\"span: {load} load / {cores} · {free} estimated free co\",\"span: Startup disk\",\"span: {free} GB free\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Running sessions\",\"description\":\"Section with the \\\"Running sessions\\\" heading and a list of running session entries. Each entry has a clickable session title link and a \\\"From {origin}\\\" label. Ends with a \\\"{count} without listed details\\\" note for sessions that have no listed details.\",\"contains\":[\"h2: Running sessions\",\"a: {session title}\",\"span: From {origin}\",\"div: {count} without listed details\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Card frame\",\"description\":\"Box around grouped content that wraps each card-level group in the dialog body, 584px wide in the primary design. It is the generic container from which the three specific cards are built.\",\"contains\":[\"div: {reason} · {reason}\",\"div: CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram t\",\"svg\",\"span: {pressure message}\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "9aabb9f996172c8462d7e2c9799439e2470bc03ab5958a9715f289a5a13e57f9",
+      "ba4e5f03bfc6de4efee92a4b940a9112fefcb5d77cc22b21b1ec0c7ba719ebc2",
+      "4bb7d2ae9cc545f469e5ae8f0c0c0c55effc87b026667847bed5de9b678d64ee",
+      "5e923b1c51b03d5aeffe0d20c72bfbf72f69edbb05646772746ed4545f85d8b1",
+      "ba4e5f03bfc6de4efee92a4b940a9112fefcb5d77cc22b21b1ec0c7ba719ebc2"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0018177000000000002,
+    "minutes": 0.24832363958333323,
+    "usage": {
+      "input_tokens": 4237,
+      "output_tokens": 2788,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubComputerDetailDialog",
+        "problem": "none",
+        "reason": "The full screenshot shows the whole primary page: the dialog with computer name, status, the reason and pressure card, resource rows, and running sessions, all uncut, plus the page it sits on."
+      },
+      {
+        "name": "Computer status",
+        "problem": "none",
+        "reason": "The crop shows the complete summary block: the red reason line, the CPU and RAM targets line, and the warning pressure row, all within the card body."
+      },
+      {
+        "name": "Resource usage",
+        "problem": "none",
+        "reason": "The crop shows all three resource rows (RAM, CPU · 1 minute, Startup disk) with their values, inside the complete card."
+      },
+      {
+        "name": "Running sessions",
+        "problem": "none",
+        "reason": "The crop shows the Running sessions heading, the session link with its From chip, and the count note, all inside the complete card."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows a complete card-level group with its border and contents (reason line, usage line, pressure row), which serves as an intact representative instance of the frame."
+      }
+    ]
+  },
+  "validation": "passed"
+}

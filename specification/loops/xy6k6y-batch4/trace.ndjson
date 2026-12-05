@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-04T10:02:42.206Z","name":"xy6k6y-batch4","goal":"Prove each approved Batch 4 Hub page uses the shared layout and matches its desktop and phone boards through reviewed plans, Haiku part tests and inspected build sheets.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-04T10:36:51.846Z","loop":"xy6k6y-batch4","step":"spec","evidence":"Tracker xy6k6yvksc batch brief and sbk6ze recipe; approved desktop/phone manifests and shared shell inputs verified at cd9a51fc77."}

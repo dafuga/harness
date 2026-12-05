@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "page": "HubAgentsPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubAgentsPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Attention status chips",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Roster toolbar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Agent cards list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Roster footnote",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Phone tab bar",
+      "component": "PhoneTabBar",
+      "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "c718a229af6eb659bcae35087878f5a3a560d500"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "Status chip",
+      "component": "StatusChip",
+      "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/s7weq1-status-chip-handoff",
+      "commit": "d3ad9d43fe47eee7c6998a8e59687bcc64c89195"
+    },
+    {
+      "part": "Status badge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "xsfsb8",
+      "mark": "reuse-existing",
+      "branch": "share/xsfsb8-status-badge-metadata",
+      "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Agent card",
+      "component": "AgentCard",
+      "target": "packages/hub/src/components/shared-primitives/AgentCard.svelte",
+      "owner": "HubAgentsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Agent avatar",
+      "component": "AgentAvatar",
+      "target": "packages/hub/src/components/shared-primitives/AgentAvatar.svelte",
+      "owner": "HubAgentsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Agent list",
+      "component": "AgentList",
+      "target": "packages/hub/src/components/shared-primitives/AgentList.svelte",
+      "owner": "HubAgentsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Add agent button",
+      "component": "AddAgentButton",
+      "target": "packages/hub/src/components/shared-primitives/AddAgentButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Open chat button",
+      "component": "OpenChatButton",
+      "target": "packages/hub/src/components/shared-primitives/OpenChatButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Needs-you decision actions\",\"description\":\"Action row (760x48) with two buttons for responding to Chief of Staff's pending ask: Approve Sat 09:00 (primary, 152x40) and Not yet (80x40).\",\"contains\":[\"button: Approve Sat 09:00\",\"button: Not yet\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Message composer\",\"description\":\"Composer bar (760x80) for sending a message to Chief of Staff. It holds a recipient listbox showing the Chief of Staff option, a text input with the placeholder Message Chief of Staff..., and a Send icon button (40x40).\",\"contains\":[\"span: Chief of Staff\",\"input\",\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Card frame\",\"description\":\"Generic box that surrounds and groups content. On the primary it shows as the box behind each agent tile and each chat message bubble.\",\"contains\":[\"p: Grok Bot finished the staging call tests: 6 of 6\",\"time: 22:26\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Agent status tile\",\"description\":\"Clickable 336x88 box for one agent. Shows the agent name, a Status badge, a task line, and a meta line with machine, model and elapsed time, such as 'primary Mac · Opus 5.5 · 4m'. Appears in the NEEDS YOU, WORKING, IDLE and OFFLINE groups.\",\"contains\":[\"span: Chief of Staff\",\"span: Needs you\",\"span: Asks: approve the Nudge production window, S...\",\"span: primary Mac · Opus 5.5 · 4m\"],\"holdsWhole\":[\"button\"],\"enlarged\":2},{\"name\":\"Group heading\",\"description\":\"Uppercase h3 heading that names an agent state group with its count, such as NEEDS YOU 1, WORKING 3, IDLE 1 and OFFLINE 1. Sized 336x32.\",\"contains\":[\"h3: NEEDS YOU 1\"],\"holdsWhole\":[\"h3\"],\"enlarged\":2}]",
+    "images": [
+      "1d7c08d764ec321b02877128a00b7b1ff1ff2e287c50058631b11fd844db4cfb",
+      "625c1d10016ee7fe394e4032cba98bedf7bfcd8591debaa963f475a0010d7bc9",
+      "6e843f62a9252b44baa7276deb9c66f862730103c6748388ed7376bb8b23f2e6",
+      "2b98d7f56b80a85a249842704878762c78f5db0e4de2417aef548ff3423ac71a",
+      "41a87bd4007e79347b1d3a0e502237bc705e7e770150fbd57074a0ce8cd3df14"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009165,
+    "minutes": 0.8193796895833332,
+    "usage": {
+      "input_tokens": 3325,
+      "output_tokens": 1168,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Needs-you decision actions",
+        "problem": "none",
+        "reason": "Crop shows both action buttons, Approve Sat 09:00 and Not yet, with no other content beside them."
+      },
+      {
+        "name": "Message composer",
+        "problem": "none",
+        "reason": "Crop shows the full composer bar: the Chief of Staff recipient chip, the Message Chief of Staff... input and the send icon button."
+      },
+      {
+        "name": "Card frame",
+        "problem": "extra",
+        "reason": "The bubble box is shown whole, but the crop also includes the 22:26 timestamp below it, which is a separate time label outside the card frame."
+      },
+      {
+        "name": "Agent status tile",
+        "problem": "none",
+        "reason": "Crop shows the whole Chief of Staff tile: name, Needs you badge, task line and the primary Mac meta line, with its edges intact."
+      },
+      {
+        "name": "Group heading",
+        "problem": "none",
+        "reason": "Crop shows the complete NEEDS YOU 1 heading with no other content beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

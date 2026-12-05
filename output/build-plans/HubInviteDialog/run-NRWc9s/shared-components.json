@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "page": "HubInviteDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubInviteDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Email field",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Role selector",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Create invitation footer",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "Invite title heading",
+      "component": "InviteTitleHeading",
+      "target": "packages/hub/src/components/shared-primitives/InviteTitleHeading.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Close icon button",
+      "component": "CloseIconButton",
+      "target": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+      "owner": "sbk6ze",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "311df0af1cfd4fcbee3a89a0bad422ddf21f92f3"
+    },
+    {
+      "part": "Email text input",
+      "component": "EmailTextInput",
+      "target": "packages/hub/src/components/shared-primitives/EmailTextInput.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Role dropdown trigger",
+      "component": "RoleDropdownTrigger",
+      "target": "packages/hub/src/components/shared-primitives/RoleDropdownTrigger.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Role option list",
+      "component": "RoleOptionList",
+      "target": "packages/hub/src/components/shared-primitives/RoleOptionList.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Role option row",
+      "component": "RoleOptionRow",
+      "target": "packages/hub/src/components/shared-primitives/RoleOptionRow.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Create invitation button",
+      "component": "CreateInvitationButton",
+      "target": "packages/hub/src/components/shared-primitives/CreateInvitationButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    }
+  ]
+}

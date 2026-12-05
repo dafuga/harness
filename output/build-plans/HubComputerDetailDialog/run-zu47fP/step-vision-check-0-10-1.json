@@ -1,0 +1,56 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Resource metrics list\",\"description\":\"List of label and value rows inside the Resource breakdown card. Its rows are RAM, CPU · 1 minute and Startup disk.\",\"contains\":[\"span: RAM\",\"span: {free} GB free of {total} GB\",\"span: CPU · 1 minute\",\"span: {load} load / {cores} · {free} estimated free co\",\"span: Startup disk\",\"span: {free} GB free\"],\"holdsWhole\":[\"div\",\"div\",\"div\"]},{\"name\":\"Label and value pair\",\"description\":\"Repeated row that pairs a label span with a value span. Labels are 'RAM', 'CPU · 1 minute' and 'Startup disk'. Values are '{free} GB free of {total} GB', '{load} load / {cores} · {free} estimated free cores' and '{free} GB free'. The label spans are 32px, 96px and 80px wide and the value spans are 176px, 312px and 88px wide.\",\"contains\":[\"span: RAM\",\"span: {free} GB free of {total} GB\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Session list\",\"description\":\"Container for the running session entries, placed below the Section heading inside the Sessions card. In the primary design it holds one Session row.\",\"contains\":[\"a: {session title}\",\"span: From {origin}\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Session row\",\"description\":\"Repeated row for one running session. It contains a session title link ('{session title}', 96x24) and a 'From {origin}' span (96x24).\",\"contains\":[\"a: {session title}\",\"span: From {origin}\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "74578f93b2ca5ce6c0fd15a8899e3b2e087933653ad9211de3064faa5a9f90e7",
+      "9a3efba8d3f3b1cf362b0dccf2782d69f866d42937fc57de7b38c7aa99ae0815",
+      "0181661537b538d577c2a2222d4a6d6a0ec087dd72317e6a609de01f9c8d38eb",
+      "0181661537b538d577c2a2222d4a6d6a0ec087dd72317e6a609de01f9c8d38eb"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.000758,
+    "minutes": 0.11908936458333337,
+    "usage": {
+      "input_tokens": 2795,
+      "output_tokens": 957,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Resource metrics list",
+        "problem": "none",
+        "reason": "The crop shows all three label and value rows (RAM, CPU · 1 minute, Startup disk) with their values, and nothing beyond the list."
+      },
+      {
+        "name": "Label and value pair",
+        "problem": "none",
+        "reason": "The crop shows one intact RAM label and value pair, which is a valid representative instance of the repeated row."
+      },
+      {
+        "name": "Session list",
+        "problem": "none",
+        "reason": "The crop shows the single session row the list holds, with its title link and From origin chip, inside its own bordered container."
+      },
+      {
+        "name": "Session row",
+        "problem": "none",
+        "reason": "The crop shows the complete session row: the session title link on the left and the From {origin} chip on the right."
+      }
+    ]
+  },
+  "validation": "passed"
+}

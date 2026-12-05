@@ -1,0 +1,111 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Computer status\",\"description\":\"Top summary block of the computer detail dialog. Shows the reason line (\\\"{reason} · {reason}\\\"), the CPU and RAM usage line against targets, and a pressure row with an icon and the \\\"{pressure message}\\\" text.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Resource usage\",\"description\":\"Stacked list of three resource rows: RAM (\\\"{free} GB free of {total} GB\\\"), CPU · 1 minute (\\\"{load} load / {cores} · {free} estimated free cores\\\"), and Startup disk (\\\"{free} GB free\\\"). Each row pairs a label with its value.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Running sessions\",\"description\":\"Section with the \\\"Running sessions\\\" heading and a list of running session entries. Each entry has a clickable session title link and a \\\"From {origin}\\\" label. Ends with a \\\"{count} without listed details\\\" note for sessions that have no listed details.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Box around grouped content that wraps each card-level group in the dialog body, 584px wide in the primary design. It is the generic container from which the three specific cards are built.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status summary card\",\"description\":\"Card built from Card frame at the top of the Computer status section. It contains the reason line '{reason} · {reason}', the 'CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target' line, and a pressure message row with a 16x16 icon and the '{pressure message}' text.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Resource breakdown card\",\"description\":\"Card built from Card frame in the Resource usage section. It contains the Resource metrics list covering RAM, CPU · 1 minute and Startup disk.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Sessions card\",\"description\":\"Card built from Card frame in the Running sessions section. It contains the Section heading 'Running sessions', the Session list, and the '{count} without listed details' text line.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small badge in the header of the Computer status section, 88x24, showing the '{status}' text next to a small 8x8 graphic.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Heading element (h2, 552x24) that titles a content group. In the primary design it shows 'Running sessions'.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Resource metrics list\",\"description\":\"List of label and value rows inside the Resource breakdown card. Its rows are RAM, CPU · 1 minute and Startup disk.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label and value pair\",\"description\":\"Repeated row that pairs a label span with a value span. Labels are 'RAM', 'CPU · 1 minute' and 'Startup disk'. Values are '{free} GB free of {total} GB', '{load} load / {cores} · {free} estimated free cores' and '{free} GB free'. The label spans are 32px, 96px and 80px wide and the value spans are 176px, 312px and 88px wide.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Session list\",\"description\":\"Container for the running session entries, placed below the Section heading inside the Sessions card. In the primary design it holds one Session row.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Session row\",\"description\":\"Repeated row for one running session. It contains a session title link ('{session title}', 96x24) and a 'From {origin}' span (96x24).\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||640x624\ne191|e190|div||||640x104\ne192|e191|h1|||{computer name}|168x32\ne193|e191|span|||{status}|88x24\nt4|e193|text|||{status}|88x24\ne194|e193|svg||||8x8\ne196|e190|div||||640x528\ne197|e196|div||||584x136\ne198|e197|div|||{reason} · {reason}|552x24\ne199|e197|div|||CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target|552x24\ne200|e197|div||||552x40\ne201|e200|svg||||16x16\ne204|e200|span|||{pressure message}|552x40\ne205|e196|div||||584x176\ne206|e205|div||||552x40\ne207|e206|span|||RAM|32x24\ne208|e206|span|||{free} GB free of {total} GB|176x24\ne209|e205|div||||552x40\ne210|e209|span|||CPU · 1 minute|96x24\ne211|e209|span|||{load} load / {cores} · {free} estimated free cores|312x24\ne212|e205|div||||552x40\ne213|e212|span|||Startup disk|80x24\ne214|e212|span|||{free} GB free|88x24\ne215|e196|div||||584x136\ne216|e215|h2|||Running sessions|552x24\ne217|e215|div||||552x48\ne218|e217|a|||{session title}|96x24\ne219|e217|span|||From {origin}|96x24\ne220|e215|div|||{count} without listed details|552x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0020431,
+    "minutes": 0.2654724694333335,
+    "usage": {
+      "input_tokens": 3591,
+      "output_tokens": 3368,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Computer status",
+        "ids": [
+          "e197"
+        ]
+      },
+      {
+        "name": "Resource usage",
+        "ids": [
+          "e205"
+        ]
+      },
+      {
+        "name": "Running sessions",
+        "ids": [
+          "e215"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e197"
+        ]
+      },
+      {
+        "name": "Status summary card",
+        "ids": [
+          "e197"
+        ]
+      },
+      {
+        "name": "Resource breakdown card",
+        "ids": [
+          "e205"
+        ]
+      },
+      {
+        "name": "Sessions card",
+        "ids": [
+          "e215"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e193"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e216"
+        ]
+      },
+      {
+        "name": "Resource metrics list",
+        "ids": [
+          "e206",
+          "e209",
+          "e212"
+        ]
+      },
+      {
+        "name": "Label and value pair",
+        "ids": [
+          "e206"
+        ]
+      },
+      {
+        "name": "Session list",
+        "ids": [
+          "e217"
+        ]
+      },
+      {
+        "name": "Session row",
+        "ids": [
+          "e217"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
