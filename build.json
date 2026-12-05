@@ -3687,7 +3687,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.026663156249999997,
   "taskBuild": {
@@ -3852,7 +3852,9 @@
         "task": "build-6ze785j6sn-hub-confirm-answer-dialog-decision-summary",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary",
+        "registered": "63e5d847a1a90a41aad6bc9ff1b77bd2e5799192"
       },
       {
         "name": "Answer actions",
@@ -3868,7 +3870,9 @@
           "ConfirmAnswerButton"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-answer-actions",
+        "registered": "63e5d847a1a90a41aad6bc9ff1b77bd2e5799192"
       },
       {
         "name": "HubConfirmAnswerDialog",
@@ -3886,8 +3890,12 @@
           "Answer actions"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.root",
+        "registered": "63e5d847a1a90a41aad6bc9ff1b77bd2e5799192"
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
