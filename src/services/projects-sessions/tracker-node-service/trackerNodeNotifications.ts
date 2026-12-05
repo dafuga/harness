@@ -43,6 +43,7 @@ export function trackerNodeNotifications(
 	const { chiefOfStaff, itemCallbacks = [] } = notifications;
 	if (chiefOfStaff) http(chiefOfStaff);
 	return {
+		log: (message) => console.error(message),
 		legacyDestinations: {
 			urls: new Map(itemCallbacks.map((id) => [http(id).raw, id])),
 			commands: commandBindings(notifications)
@@ -160,7 +161,12 @@ async function postDelivery(
 	});
 	await response.body?.cancel();
 	if (!response.ok)
-		throw new TrackerNodeTransportError('Tracker notification receipt is uncertain');
+		throw Object.assign(
+			new TrackerNodeTransportError('Tracker notification receipt is uncertain'),
+			{
+				diagnostic: `HTTP ${response.status}`
+			}
+		);
 	return { status: 'sent' };
 }
 
