@@ -883,6 +883,7 @@
 			"handOverFix",
 			"partCommand",
 			"handOverPart",
+			"judgeFix",
 			"JudgeEnv",
 			"PartFlags",
 			"FixAnswer",
@@ -5397,6 +5398,11 @@
 			{
 				"name": "handOverPart.flags",
 				"type": "PartFlags",
+				"required": true
+			},
+			{
+				"name": "judgeFix.paths",
+				"type": "string[]",
 				"required": true
 			},
 			{
@@ -18151,6 +18157,24 @@
 					{
 						"name": "handOverPart",
 						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "judgeFix",
+				"inputs": [
+					{
+						"name": "judgeFix.paths",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgeFix",
+						"type": "Promise<void>"
 					}
 				],
 				"errors": [],

@@ -29,7 +29,8 @@ async function answer(root: string, request: string, result: string): Promise<Fi
 }
 
 /** What the judging host runs for a build started elsewhere: `<request.json> <result folder>`. */
-export async function judgeFix([request, result]: string[]) {
+export async function judgeFix(paths: string[]): Promise<void> {
+	const [request, result] = paths;
 	Object.assign(process.env, identity);
 	const said = await answer(process.cwd(), request, result).catch((error: unknown) => {
 		// A refusal of the build is its answer; anything else is a fault of this host.
