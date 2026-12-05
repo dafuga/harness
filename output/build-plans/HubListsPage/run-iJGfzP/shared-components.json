@@ -53,8 +53,8 @@
       "part": "Segmented control",
       "component": "SegmentedControl",
       "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
-      "owner": "this checkout",
-      "mark": "reuse-existing"
+      "owner": "HubListsPage",
+      "mark": "new-shared"
     },
     {
       "part": "Alert chip",
@@ -106,8 +106,8 @@
       "part": "Progress track and fill",
       "component": "ProgressTrackAndFill",
       "target": "packages/hub/src/components/shared-primitives/ProgressTrackAndFill.svelte",
-      "owner": "this checkout",
-      "mark": "reuse-existing"
+      "owner": "HubListsPage",
+      "mark": "new-shared"
     },
     {
       "part": "Scope tag",
@@ -127,8 +127,8 @@
       "part": "Due date label",
       "component": "DueDateLabel",
       "target": "packages/hub/src/components/shared-primitives/DueDateLabel.svelte",
-      "owner": "this checkout",
-      "mark": "reuse-existing"
+      "owner": "HubListsPage",
+      "mark": "new-shared"
     }
   ]
 }
