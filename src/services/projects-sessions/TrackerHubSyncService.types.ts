@@ -1,3 +1,4 @@
+import type { AgentChannelManagement } from './tracker-native-runtime-service/agent-channel-management/agentChannelManagement.types';
 import type { LandingDecision } from './tracker-hub-sync/trackerLandingQueue.types';
 import type { AreaDecision } from './tracker-hub-sync/trackerAreaClaim.types';
 // @harness-uid u_jkomno4o5u
@@ -76,6 +77,7 @@ export interface TrackerHubOptions {
 	auth: TrackerSyncAuthService;
 	nodeAuth?: ReadonlyMap<string, TrackerSyncAuthService>;
 	outgoingDrafts?: TrackerOutgoingDraftService;
+	agentChannelManagement?: AgentChannelManagement;
 	outgoingOwnerAuth?: TrackerSyncAuthService;
 	store: TrackerHubStore;
 	machines?: TrackerHubMachineStore;

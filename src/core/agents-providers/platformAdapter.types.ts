@@ -9,6 +9,7 @@ export interface PlatformMessage {
 	channelId: string;
 	text: string;
 	threadId?: string;
+	replyToMessageId?: string;
 	blocks?: readonly Readonly<Record<string, unknown>>[];
 }
 
