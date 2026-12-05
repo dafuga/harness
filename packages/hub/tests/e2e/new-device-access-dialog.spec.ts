@@ -72,6 +72,9 @@ for (const { name, width, height, method } of views) {
 		await screenshot(page, directory, `device-access-${name}`);
 		if (name === 'desktop') {
 			await expect(page.locator('.sidebar-icon').first()).toHaveCSS('width', '16px');
+		} else {
+			const denyBox = (await deny.boundingBox())!;
+			expect(height - denyBox.y - denyBox.height, 'phone footer bottom inset').toBe(24);
 		}
 
 		await field.fill('876543');
