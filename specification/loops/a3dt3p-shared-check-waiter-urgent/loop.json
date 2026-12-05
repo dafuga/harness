@@ -2,11 +2,9 @@
 	"name": "a3dt3p-shared-check-waiter-urgent",
 	"goal": "Raise non-release combined checks that other work waits on to urgent priority in the shared check queue",
 	"createdAt": "2026-12-05T19:30:10.254Z",
-	"updatedAt": "2026-12-05T19:30:19.117Z",
+	"updatedAt": "2026-12-05T19:46:56.193Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -27,27 +25,37 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T19:43:13.242Z",
+			"evidence": "Recorded red at 1cfd5f3c279305012caf4eadbc411d0fca31a290: bun x vitest run test/shared-check-priority.test.ts --maxWorkers=1 failed 3/4 with AssertionError: expected."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T19:43:14.961Z",
+			"evidence": "Added checkPriority.ts, checkPriority.types.ts, explicitPriority tracking in shared-checks.ts, exported batchCompatible in checkWorker.ts, and rebalanced pending priorities in CheckQueue add/cancel/finish."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T19:43:18.571Z",
+			"evidence": "Recorded green at 639bc2bb5a39c910cc6c70a40b21bbea03893045: same unchanged test/shared-check-priority.test.ts passed 4/4."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T19:46:41.890Z",
+			"evidence": "siblings-d22e6126-2ee3-48a0-9020-93bc311b7bcc.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T19:46:56.193Z",
+			"evidence": "test/shared-check-priority.test.ts (4/4), test/shared-check-cache.test.ts (1/1), test/shared-check-unit-workers.test.ts (7/7), temp tsc --noEmit (0 errors), prettier, eslint, and harness audit on changed files passed."
 		}
 	],
 	"evaluators": [
