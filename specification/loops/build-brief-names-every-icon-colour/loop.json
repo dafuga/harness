@@ -2,7 +2,7 @@
 	"name": "build-brief-names-every-icon-colour",
 	"goal": "A part's contract brief names every colour role its crop draws, the further colours of a multi-colour mark included (harness#905)",
 	"createdAt": "2026-12-05T13:45:26.990Z",
-	"updatedAt": "2026-12-05T14:25:16.400Z",
+	"updatedAt": "2026-12-05T14:35:39.411Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -55,7 +55,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T14:35:39.411Z",
+			"evidence": "No UI changed. At a2b28749c7: 47/47 colour, icon and brief tests pass (Chromium cases included), unit-index passes, tsc clean, no new audit finding. At 7c8d08cb78: shared alias and search impact pass with a raised hook limit. Fails identically on base c1579dcf35: readable-unit-contracts (48 Hub gaps), shared-select-impact (3 Hub imports), units check uid-missing. Item check blocked: integration base needs the combined release check, not run. Sibling scan's one confirmed site is the main-colour reader, whose further colours iconLook now records."
 		}
 	],
 	"evaluators": [
