@@ -1,6 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../reports/src/components/shared-primitives/atoms -->
-<script lang="ts">
+<script>
 	import NewDeviceAccessDialog, {
 		example
 	} from '../../src/components/accounts-access/NewDeviceAccessDialog.svelte';
@@ -13,13 +13,15 @@
 	let error = $state('');
 	let result = $state('');
 
-	function finish(outcome: string) {
+	/** @param {string} outcome */
+	function finish(outcome) {
 		result = outcome;
 		open = false;
 		error = '';
 	}
 
-	function confirm(code: string) {
+	/** @param {string} code */
+	function confirm(code) {
 		if (code === '000123') {
 			busy = true;
 			result = 'Waiting for simulated confirmation';

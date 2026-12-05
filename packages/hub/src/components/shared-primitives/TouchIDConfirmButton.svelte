@@ -27,7 +27,12 @@
 	{onclick}
 >
 	{#if method === 'faceId'}
-		<hx-svg class="touch-id-icon face-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+		<hx-svg
+			class="touch-id-icon face-icon"
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+			focusable="false"
+		>
 			<hx-svg-path d="M4 8V6a2 2 0 0 1 2-2h2" />
 			<hx-svg-path d="M16 4h2a2 2 0 0 1 2 2v2" />
 			<hx-svg-path d="M20 16v2a2 2 0 0 1-2 2h-2" />

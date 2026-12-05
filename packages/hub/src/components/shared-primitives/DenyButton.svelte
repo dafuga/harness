@@ -13,8 +13,12 @@
 	}: { label: string; disabled?: boolean; onclick?: (event: MouseEvent) => void } = $props();
 </script>
 
-<hx-button type="button" class="deny-button" data-harness-component="deny-button" {disabled} {onclick}
-	>{label}</hx-button
+<hx-button
+	type="button"
+	class="deny-button"
+	data-harness-component="deny-button"
+	{disabled}
+	{onclick}>{label}</hx-button
 >
 
 <style>

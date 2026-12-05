@@ -19,7 +19,12 @@ test('NewDeviceAccessDialogApprovalActions shows its design', () => {
 
 test('NewDeviceAccessDialogApprovalActions takes its labels from props', () => {
 	const { body } = render(NewDeviceAccessDialogApprovalActions, {
-		props: { denyLabel: 'Decline', confirmLabel: 'Confirm with Face ID', method: 'faceId', busy: true }
+		props: {
+			denyLabel: 'Decline',
+			confirmLabel: 'Confirm with Face ID',
+			method: 'faceId',
+			busy: true
+		}
 	});
 	expect(visibleText(body)).toBe('Decline Confirm with Face ID');
 	expect(body.match(/<button[^>]* disabled/g)).toHaveLength(2);
