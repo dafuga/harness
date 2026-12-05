@@ -73,6 +73,17 @@ describe('a part whose crop pieces surround another part', () => {
 		]);
 	});
 
+	test('a slot line states the box the tester fills it with, its place in the part and its gaps', () => {
+		// Run 3x5d04fyws: told no distances, the worker spaced Form field list's slots 20 px apart
+		// where the design has 18, and its picture failed.
+		const brief = slotBrief({ parts: [] } as never, part('To do list')).join('\n');
+		expect(brief).toContain('fills it with a 738x60 px box');
+		expect(brief).toContain("at x 0, y 44 of this part's 738x481 px box");
+		expect(brief).toContain(
+			'13 px under text "7" (e78) and 6 px over button "Drag to reorder" (e84)'
+		);
+	});
+
 	test('the part that composes both is told to pass one into the other', () => {
 		expect(part('HubListDetailPage').passes).toEqual([
 			{ into: 'To do list', part: 'Add item entry', prop: 'addItemEntry' }
