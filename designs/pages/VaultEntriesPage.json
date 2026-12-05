@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "VaultEntriesPage",
+  "decision": "approved",
+  "approvalItem": "7kphc8kw2s",
+  "revision": "1c0462d7db50a438cc733c49613e668fbfd0adab",
+  "artboards": [
+    {
+      "name": "Vault: desktop",
+      "path": "designs/vault-entries-page/Desktop.html",
+      "blob": "a95552539bcc7468dc350ab356ad88a9728e8160"
+    },
+    {
+      "name": "Vault: phone",
+      "path": "designs/vault-entries-page/Phone.html",
+      "blob": "95aea4ff242a45062a4cf8fb13d42c5100978ad8"
+    }
+  ],
+  "library": []
+}

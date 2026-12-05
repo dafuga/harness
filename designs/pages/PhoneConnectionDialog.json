@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "PhoneConnectionDialog",
+  "decision": "approved",
+  "approvalItem": "nkbwtpqyv3",
+  "revision": "1c0462d7db50a438cc733c49613e668fbfd0adab",
+  "artboards": [
+    {
+      "name": "PhoneConnectionDialog: desktop",
+      "path": "designs/phone-connection-dialog/Desktop.html",
+      "blob": "cd59659b405e1c81554659f8e07cabe07e095644"
+    },
+    {
+      "name": "Connection: phone",
+      "path": "designs/phone-connection-dialog/Phone.html",
+      "blob": "11dcafdc05c39127a4e522ba78f147f3fbb56a8f"
+    }
+  ],
+  "library": []
+}
