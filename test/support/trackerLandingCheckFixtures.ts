@@ -18,7 +18,7 @@ bin=\${0##*/}
 case "$bin" in
   svelte-kit) test "$*" = sync ;;
   svelte-check) test "$*" = '--tsconfig ./tsconfig.json' || test "$*" = '--workspace extensions/chrome --tsconfig ./tsconfig.json' ;;
-  npm) test "$*" = 'ci --prefix pdf-conversion-worker --no-audit --no-fund' || test "$*" = 'ci --prefix model3d-worker --no-audit --no-fund' ;;
+  npm) test "$*" = 'ci --prefix pdf-conversion-worker --no-audit --no-fund' || test "$*" = 'ci --prefix model3d-worker --no-audit --no-fund' || test "$*" = 'exec --yes --package=bun@1.4.5 -- bun install --frozen-lockfile --network-concurrency 1' ;;
   vitest)
     sha=$(git rev-parse HEAD)
     base=$(git rev-parse origin/dev)
@@ -43,6 +43,8 @@ export function writeLandingCheckFixture(cwd: string, bin: string, repo: string)
 		writeFileSync(join(cwd, 'package.json'), JSON.stringify({ scripts: { check: 'exit 99' } }));
 		for (const tool of ['svelte-kit', 'svelte-check', 'vitest', 'npm'])
 			writeFileSync(join(bin, tool), boundTools, { mode: 0o700 });
+		// Fluora's lockfile can be newer than the computer's installed Bun can read.
+		if (repo === 'dafuga/fluora') writeFileSync(join(cwd, 'bun.lock'), '{"lockfileVersion":99}');
 		writeFileSync(join(bin, 'tracker'), '#!/bin/sh\nexit 0\n', { mode: 0o700 });
 		return;
 	}
