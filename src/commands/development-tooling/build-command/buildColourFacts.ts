@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { Colours, Drawn } from './buildColourFacts.types';
 import type { PartRows, PartSurface } from './buildPartRows.types';
 import type { PartIcon } from './part-tester/partIcon.types';
 import type {
@@ -10,10 +11,6 @@ import type {
 	StyleRing
 } from './part-tester/partStyle.types';
 import { borderSides } from './part-tester/partStyleWords';
-
-export type Colours = Record<string, string>;
-/** One colour a style draws: its use, its value, and for a see-through ring its share in percent. */
-export type Drawn = [use: ColourUse, colour: string, share?: number];
 
 /** Every colour a style draws, with what it is used for. */
 export function drawn(style: StyleFacts = {}): Drawn[] {

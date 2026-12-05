@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { applyColourFacts, drawn, iconColours, valued } from './buildColourFacts';
-import type { Drawn } from './buildColourFacts';
+import type { Drawn } from './buildColourFacts.types';
 import type { BuildRows, PartRows } from './buildPartRows.types';
 import type { Rgb } from './part-tester/partPicture.types';
 import type { ColourToken, ColourUse } from './part-tester/partStyle.types';
