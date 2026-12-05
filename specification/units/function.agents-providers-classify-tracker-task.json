@@ -128,7 +128,8 @@
 			{
 				"name": "isCoordinatorTask.item",
 				"type": "TrackerCoordinatorItem",
-				"required": true
+				"required": true,
+				"description": "Tracker item whose set task type, or title and brief, may mark it as a retired coordinator or orchestrator session; its sensitive flag may be absent."
 			},
 			{
 				"name": "trackerTaskType.item",
@@ -435,7 +436,8 @@
 					{
 						"name": "isCoordinatorTask.item",
 						"type": "TrackerCoordinatorItem",
-						"required": true
+						"required": true,
+						"description": "Tracker item whose set task type, or title and brief, may mark it as a retired coordinator or orchestrator session; its sensitive flag may be absent."
 					}
 				],
 				"outputs": [

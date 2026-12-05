@@ -4,8 +4,8 @@
 	"uid": "u_dpdhywsyox",
 	"kind": "function",
 	"title": "trackerBlockedState",
-	"responsibility": "Owns the trackerBlockedState shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Determines whether a blocked Tracker item is parked, was answered after the latest block, cites an external or item blocker, and still waits on Daniel.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -22,78 +22,92 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "isTrackerParked.parkedUntil",
 				"type": "string | null | undefined",
-				"required": true
+				"required": true,
+				"description": "ISO timestamp until which the item is parked, or null/undefined."
 			},
 			{
 				"name": "isTrackerParked.now",
 				"type": "number",
-				"required": false
+				"required": false,
+				"description": "Current epoch milliseconds; defaults to Date.now()."
 			},
 			{
 				"name": "latestBlockedAt.notes",
 				"type": "readonly { at: string; text: string }[] | null",
-				"required": false
+				"required": false,
+				"description": "Item note log entries inspected for timestamps of notes starting with 'blocked:'."
 			},
 			{
 				"name": "isAnsweredAfterBlock.item",
 				"type": "Pick<TrackerBlockedState, 'answered_at' | 'asked_at' | 'notes_log'>",
-				"required": true
+				"required": true,
+				"description": "Tracker item fields carrying answer, ask, and note-log timestamps."
 			},
 			{
 				"name": "isAnsweredAfterBlock.blockedAt",
 				"type": "string | null",
-				"required": false
+				"required": false,
+				"description": "Explicit block timestamp override; defaults to latestBlockedAt(notes_log) or asked_at."
 			},
 			{
 				"name": "isBlockedOnWorkReason.reason",
 				"type": "string | null | undefined",
-				"required": true
+				"required": true,
+				"description": "Block reason text scanned for item IDs, PR/issue references, or host/external-party waits."
 			},
 			{
 				"name": "isBlockedOnDaniel.item",
 				"type": "TrackerBlockedState",
-				"required": true
+				"required": true,
+				"description": "Tracker item state checked for blocked status, parking, needs_daniel, answer timing, and work blockers."
 			},
 			{
 				"name": "isBlockedOnDaniel.now",
 				"type": "number",
-				"required": false
+				"required": false,
+				"description": "Current epoch milliseconds passed to isTrackerParked; defaults to Date.now()."
 			},
 			{
 				"name": "isBlockedOnDaniel.blockedAt",
 				"type": "string | null",
-				"required": false
+				"required": false,
+				"description": "Optional block timestamp override passed to isAnsweredAfterBlock."
 			}
 		],
 		"outputs": [
 			{
 				"name": "isTrackerParked",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "True when parkedUntil parses to a finite timestamp strictly after now."
 			},
 			{
 				"name": "latestBlockedAt",
-				"type": "string | null"
+				"type": "string | null",
+				"description": "Timestamp string of the newest 'blocked:' note, or null when none exists."
 			},
 			{
 				"name": "isAnsweredAfterBlock",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "True when answered_at is valid and at or after the block reference timestamp."
 			},
 			{
 				"name": "isBlockedOnWorkReason",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "True when reason names a work dependency pattern, PR/issue ref, or Tracker item ID."
 			},
 			{
 				"name": "isBlockedOnDaniel",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "True only when blocked with unresolved needs_daniel, not parked, not answered since the block, and not blocked on work."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "isTrackerParked",
@@ -101,22 +115,25 @@
 					{
 						"name": "isTrackerParked.parkedUntil",
 						"type": "string | null | undefined",
-						"required": true
+						"required": true,
+						"description": "ISO timestamp until which the item is parked, or null/undefined."
 					},
 					{
 						"name": "isTrackerParked.now",
 						"type": "number",
-						"required": false
+						"required": false,
+						"description": "Current epoch milliseconds; defaults to Date.now()."
 					}
 				],
 				"outputs": [
 					{
 						"name": "isTrackerParked",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True when parkedUntil parses to a finite timestamp strictly after now."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "latestBlockedAt",
@@ -124,17 +141,19 @@
 					{
 						"name": "latestBlockedAt.notes",
 						"type": "readonly { at: string; text: string }[] | null",
-						"required": false
+						"required": false,
+						"description": "Item note log entries inspected for timestamps of notes starting with 'blocked:'."
 					}
 				],
 				"outputs": [
 					{
 						"name": "latestBlockedAt",
-						"type": "string | null"
+						"type": "string | null",
+						"description": "Timestamp string of the newest 'blocked:' note, or null when none exists."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "isAnsweredAfterBlock",
@@ -142,22 +161,25 @@
 					{
 						"name": "isAnsweredAfterBlock.item",
 						"type": "Pick<TrackerBlockedState, 'answered_at' | 'asked_at' | 'notes_log'>",
-						"required": true
+						"required": true,
+						"description": "Tracker item fields carrying answer, ask, and note-log timestamps."
 					},
 					{
 						"name": "isAnsweredAfterBlock.blockedAt",
 						"type": "string | null",
-						"required": false
+						"required": false,
+						"description": "Explicit block timestamp override; defaults to latestBlockedAt(notes_log) or asked_at."
 					}
 				],
 				"outputs": [
 					{
 						"name": "isAnsweredAfterBlock",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True when answered_at is valid and at or after the block reference timestamp."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "isBlockedOnWorkReason",
@@ -165,17 +187,19 @@
 					{
 						"name": "isBlockedOnWorkReason.reason",
 						"type": "string | null | undefined",
-						"required": true
+						"required": true,
+						"description": "Block reason text scanned for item IDs, PR/issue references, or host/external-party waits."
 					}
 				],
 				"outputs": [
 					{
 						"name": "isBlockedOnWorkReason",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True when reason names a work dependency pattern, PR/issue ref, or Tracker item ID."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "isBlockedOnDaniel",
@@ -183,27 +207,31 @@
 					{
 						"name": "isBlockedOnDaniel.item",
 						"type": "TrackerBlockedState",
-						"required": true
+						"required": true,
+						"description": "Tracker item state checked for blocked status, parking, needs_daniel, answer timing, and work blockers."
 					},
 					{
 						"name": "isBlockedOnDaniel.now",
 						"type": "number",
-						"required": false
+						"required": false,
+						"description": "Current epoch milliseconds passed to isTrackerParked; defaults to Date.now()."
 					},
 					{
 						"name": "isBlockedOnDaniel.blockedAt",
 						"type": "string | null",
-						"required": false
+						"required": false,
+						"description": "Optional block timestamp override passed to isAnsweredAfterBlock."
 					}
 				],
 				"outputs": [
 					{
 						"name": "isBlockedOnDaniel",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True only when blocked with unresolved needs_daniel, not parked, not answered since the block, and not blocked on work."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

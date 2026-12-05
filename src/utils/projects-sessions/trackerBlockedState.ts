@@ -1,5 +1,4 @@
 // @harness-uid u_dpdhywsyox
-// @harness-uid u_blkstate01
 import type { TrackerBlockedState } from './trackerBlockedState.types';
 
 /** A 6-10 char Tracker item ID (letters + digits) outside URLs and file paths. */

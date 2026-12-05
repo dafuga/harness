@@ -30,8 +30,12 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeAgents.svelte"],
-		"symbols": ["HubHomeAgents"]
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeAgents.svelte"
+		],
+		"symbols": [
+			"HubHomeAgents"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -57,7 +61,8 @@
 				"name": "HubHomeAgents.channelSetup",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "When true, the selected agent's header shows the 'Add to channel' setup. Defaults to false."
 			},
 			{
 				"name": "HubHomeAgents.changeSession",
