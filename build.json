@@ -3944,7 +3944,7 @@
         "image": "layout-1.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/dialog-frame.hub-confirm-answer-dialog.test.ts",
         "task": "build-g39g3g2xsg-dialog-frame",
         "uses": [
           "Page header"
@@ -3972,11 +3972,40 @@
             "minutes": 0.012810079166666643
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubConfirmAnswerDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): packages/hub/src/components/shared-primitives/DialogFrame.svelte [render] expected: the part renders; seen: failed to resolve \"extends\":\"./.svelte-kit/tsconfig.json\" in /Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/packages/hub/tsconfig.json",
+        "module": "hub.component.shared-primitives-dialog-frame",
+        "registered": "1a577688cf04e20b4aefeea912bad33041588ff3",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-account-menu-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-agents-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-computer-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-invite-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-new-project-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-new-reminder-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-notification-settings-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plan-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plans-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plans-page.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-scheduled-page.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-task-detail-page.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-view-spec-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-work-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.new-device-access-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.private-takeover-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.vault-add-login-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.vault-import-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.vault-request-review-dialog.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-confirm-answer-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "SectionHeading",
