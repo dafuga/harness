@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "page": "HubBlockersPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubBlockersPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Page header",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Blocker type filter",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Blocker type groups",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Blocker group card",
+      "component": "BlockerGroupCard",
+      "target": "packages/hub/src/components/shared-primitives/BlockerGroupCard.svelte",
+      "owner": "HubBlockersPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Section heading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "Blocker list",
+      "component": "BlockerList",
+      "target": "packages/hub/src/components/shared-primitives/BlockerList.svelte",
+      "owner": "HubBlockersPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Blocker row",
+      "component": "BlockerRow",
+      "target": "packages/hub/src/components/shared-primitives/BlockerRow.svelte",
+      "owner": "HubBlockersPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Duplicate count tag",
+      "component": "DuplicateCountTag",
+      "target": "packages/hub/src/components/shared-primitives/DuplicateCountTag.svelte",
+      "owner": "HubBlockersPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Recheck status badge",
+      "component": "RecheckStatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/RecheckStatusBadge.svelte",
+      "owner": "HubBlockersPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Filter option button",
+      "component": "FilterOptionButton",
+      "target": "packages/hub/src/components/shared-primitives/FilterOptionButton.svelte",
+      "owner": "HubScheduledPage",
+      "mark": "reuse-planned"
+    }
+  ]
+}
