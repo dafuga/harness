@@ -4328,6 +4328,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 2.919184842716666
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 2bc568498b19e19f873ca2a0d6cbdbcde7656aee399a1034a84c5049f495f767: 2 rows seen",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 2.787666666942338e-7
           }
         ],
         "module": "hub.component.shared-primitives-new-reminder-button",
