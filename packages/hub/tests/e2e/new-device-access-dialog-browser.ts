@@ -12,7 +12,13 @@ export async function deviceAccessExample() {
 		configFile: false,
 		root: path('../../'),
 		logLevel: 'error',
-		plugins: [svelte({ configFile: false, preprocess: [atomicComponents(), vitePreprocess()] })],
+		plugins: [
+			svelte({
+				configFile: false,
+				compilerOptions: { css: 'injected' },
+				preprocess: [atomicComponents(), vitePreprocess()]
+			})
+		],
 		resolve: {
 			alias: {
 				$reports: path('../../../reports/src'),

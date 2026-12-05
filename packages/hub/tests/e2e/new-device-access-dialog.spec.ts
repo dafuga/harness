@@ -70,6 +70,9 @@ for (const { name, width, height, method } of views) {
 		await expect(field).toHaveAttribute('inputmode', 'numeric');
 		await expect(approve).toBeDisabled();
 		await screenshot(page, directory, `device-access-${name}`);
+		if (name === 'desktop') {
+			await expect(page.locator('.sidebar-icon').first()).toHaveCSS('width', '16px');
+		}
 
 		await field.fill('876543');
 		await field.press('Enter');
