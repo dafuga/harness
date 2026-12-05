@@ -2,7 +2,7 @@
 	"name": "container-slot-pieces",
 	"goal": "A part cropped at other parts' whole crops leaves each one a slot and is not asked for their rows",
 	"createdAt": "2026-12-05T14:43:06.711Z",
-	"updatedAt": "2026-12-05T14:44:50.626Z",
+	"updatedAt": "2026-12-05T14:46:25.399Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T14:46:25.399Z",
+			"evidence": "loop record red at 5c834e4ef7: expected [ 'Add item entry' ] to deeply equal [ 'Add item entry', 'To do heading' ]"
 		},
 		{
 			"id": "implement",
