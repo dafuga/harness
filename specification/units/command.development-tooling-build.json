@@ -37,9 +37,13 @@
 			"src/commands/development-tooling/build-command/buildExistingJudge.ts",
 			"src/commands/development-tooling/build-command/buildExistingPart.ts",
 			"src/commands/development-tooling/build-command/buildExtendBrief.ts",
+			"src/commands/development-tooling/build-command/buildFailureAct.ts",
 			"src/commands/development-tooling/build-command/buildFailureEvidence.ts",
+			"src/commands/development-tooling/build-command/buildFailureFacts.ts",
 			"src/commands/development-tooling/build-command/buildFailureHandoff.ts",
 			"src/commands/development-tooling/build-command/buildFailureHandoff.types.ts",
+			"src/commands/development-tooling/build-command/buildFailureSort.ts",
+			"src/commands/development-tooling/build-command/buildFailureSort.types.ts",
 			"src/commands/development-tooling/build-command/buildGateScope.ts",
 			"src/commands/development-tooling/build-command/buildIconBrief.ts",
 			"src/commands/development-tooling/build-command/buildInfraRetry.ts",
@@ -234,6 +238,8 @@
 			"src/commands/development-tooling/build-command/moduleCatalog.ts",
 			"src/commands/development-tooling/build-command/moduleCatalog.types.ts",
 			"src/commands/development-tooling/build-command/modulePlanFault.ts",
+			"src/commands/development-tooling/build-command/oversizedParts.ts",
+			"src/commands/development-tooling/build-command/oversizedParts.types.ts",
 			"src/commands/development-tooling/build-command/paddedCropBoxes.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageComposition.types.ts",
@@ -356,6 +362,8 @@
 			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
 			"src/commands/development-tooling/build-command/sharedPartCrop.ts",
 			"src/commands/development-tooling/build-command/sharedPartCrop.types.ts",
+			"src/commands/development-tooling/build-command/splitPlanParts.ts",
+			"src/commands/development-tooling/build-command/splitPlanParts.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -432,18 +440,28 @@
 			"pageExampleRule",
 			"pageProps",
 			"extendRules",
+			"unsorted",
+			"settleFailures",
 			"mockRun",
 			"writeFailureEvidence",
+			"failureFacts",
 			"handoffLimitMs",
-			"handOffFailures",
+			"handOver",
 			"handOffPart",
-			"handoffRule",
 			"BuildHandoff",
 			"HandedPart",
 			"HandoffInput",
 			"HandoffPort",
 			"HandoffRequest",
 			"HandoffEffects",
+			"sortFailure",
+			"FailureKind",
+			"FailureAction",
+			"FailureFacts",
+			"FailureSort",
+			"Acted",
+			"SortedFailure",
+			"SortedPart",
 			"gatedParts",
 			"contractGate",
 			"storedRowsBlock",
@@ -1112,6 +1130,14 @@
 			"PlannedModuleRow",
 			"validateStep1Modules",
 			"modulePlanFault",
+			"controlKind",
+			"heldElements",
+			"oversizedPart",
+			"plannedAlike",
+			"coveredInside",
+			"PlannedPiece",
+			"ChildNeed",
+			"Oversize",
 			"cropPadding",
 			"sides",
 			"past",
@@ -1590,6 +1616,7 @@
 			"previewBuild",
 			"publishedBuildPlan",
 			"likeSiblings",
+			"drawnAlike",
 			"clearInstance",
 			"reviewDesignCrops",
 			"Context",
@@ -1610,6 +1637,12 @@
 			"PartPick",
 			"Size",
 			"PartCrop",
+			"reviewPlanParts",
+			"PlanSections",
+			"Review",
+			"Piece",
+			"SplitReceipt",
+			"Splitting",
 			"visibleBuildPictures"
 		]
 	},
@@ -2179,6 +2212,26 @@
 				"required": true
 			},
 			{
+				"name": "unsorted.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "settleFailures.run",
+				"type": "TaskRun",
+				"required": true
+			},
+			{
+				"name": "settleFailures.scope",
+				"type": "BuildPart[]",
+				"required": true
+			},
+			{
+				"name": "settleFailures.rerun",
+				"type": "(held: Set<BuildPart>) => Promise<void>",
+				"required": true
+			},
+			{
 				"name": "mockRun.env",
 				"type": "Record<string, string | undefined>",
 				"required": true
@@ -2194,13 +2247,33 @@
 				"required": true
 			},
 			{
-				"name": "handOffFailures.run",
+				"name": "failureFacts.run",
 				"type": "TaskRun",
 				"required": true
 			},
 			{
-				"name": "handOffFailures.scope",
-				"type": "BuildPart[]",
+				"name": "failureFacts.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "failureFacts.fresh",
+				"type": "PartReport",
+				"required": false
+			},
+			{
+				"name": "handOver.run",
+				"type": "TaskRun",
+				"required": true
+			},
+			{
+				"name": "handOver.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "handOver.sort",
+				"type": "FailureSort",
 				"required": true
 			},
 			{
@@ -2214,14 +2287,15 @@
 				"required": true
 			},
 			{
-				"name": "handoffRule.turns",
-				"type": "number",
+				"name": "sortFailure.facts",
+				"type": "FailureFacts",
 				"required": true
 			},
 			{
-				"name": "handoffRule.cause",
-				"type": "string",
-				"required": false
+				"name": "sortFailure.freeUsed",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "gatedParts.parts",
@@ -6676,6 +6750,66 @@
 				"required": true
 			},
 			{
+				"name": "controlKind.e",
+				"type": "RenderedItem",
+				"required": true
+			},
+			{
+				"name": "heldElements.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "heldElements.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "oversizedPart.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "oversizedPart.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "plannedAlike.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "plannedAlike.need",
+				"type": "ChildNeed",
+				"required": true
+			},
+			{
+				"name": "plannedAlike.planned",
+				"type": "PlannedPiece[]",
+				"required": true
+			},
+			{
+				"name": "coveredInside.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "coveredInside.need",
+				"type": "ChildNeed",
+				"required": true
+			},
+			{
+				"name": "coveredInside.parent",
+				"type": "PlannedPiece",
+				"required": true
+			},
+			{
+				"name": "coveredInside.planned",
+				"type": "PlannedPiece[]",
+				"required": true
+			},
+			{
 				"name": "past.e",
 				"type": "CropRect",
 				"required": true
@@ -10132,6 +10266,21 @@
 				"required": true
 			},
 			{
+				"name": "drawnAlike.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "drawnAlike.one",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "drawnAlike.other",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "clearInstance.elements",
 				"type": "Elements",
 				"required": true
@@ -10244,6 +10393,16 @@
 			{
 				"name": "sharedPickFault.board",
 				"type": "Size",
+				"required": true
+			},
+			{
+				"name": "reviewPlanParts.context",
+				"type": "Context",
+				"required": true
+			},
+			{
+				"name": "reviewPlanParts.stages",
+				"type": "PlanSections",
 				"required": true
 			},
 			{
@@ -11663,6 +11822,52 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "unsorted",
+				"inputs": [
+					{
+						"name": "unsorted.part",
+						"type": "BuildPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unsorted",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "settleFailures",
+				"inputs": [
+					{
+						"name": "settleFailures.run",
+						"type": "TaskRun",
+						"required": true
+					},
+					{
+						"name": "settleFailures.scope",
+						"type": "BuildPart[]",
+						"required": true
+					},
+					{
+						"name": "settleFailures.rerun",
+						"type": "(held: Set<BuildPart>) => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "settleFailures",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "mockRun",
 				"inputs": [
 					{
@@ -11704,22 +11909,55 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "handOffFailures",
+				"name": "failureFacts",
 				"inputs": [
 					{
-						"name": "handOffFailures.run",
+						"name": "failureFacts.run",
 						"type": "TaskRun",
 						"required": true
 					},
 					{
-						"name": "handOffFailures.scope",
-						"type": "BuildPart[]",
+						"name": "failureFacts.part",
+						"type": "BuildPart",
+						"required": true
+					},
+					{
+						"name": "failureFacts.fresh",
+						"type": "PartReport",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "failureFacts",
+						"type": "Promise<FailureFacts>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "handOver",
+				"inputs": [
+					{
+						"name": "handOver.run",
+						"type": "TaskRun",
+						"required": true
+					},
+					{
+						"name": "handOver.part",
+						"type": "BuildPart",
+						"required": true
+					},
+					{
+						"name": "handOver.sort",
+						"type": "FailureSort",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "handOffFailures",
+						"name": "handOver",
 						"type": "unknown"
 					}
 				],
@@ -11750,27 +11988,28 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "handoffRule",
+				"name": "sortFailure",
 				"inputs": [
 					{
-						"name": "handoffRule.turns",
-						"type": "number",
+						"name": "sortFailure.facts",
+						"type": "FailureFacts",
 						"required": true
 					},
 					{
-						"name": "handoffRule.cause",
-						"type": "string",
-						"required": false
+						"name": "sortFailure.freeUsed",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
 					{
-						"name": "handoffRule",
-						"type": "string"
+						"name": "sortFailure",
+						"type": "FailureSort"
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "gatedParts",
@@ -15107,7 +15346,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "selectedParts",
@@ -21557,6 +21796,131 @@
 					{
 						"name": "modulePlanFault",
 						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "controlKind",
+				"inputs": [
+					{
+						"name": "controlKind.e",
+						"type": "RenderedItem",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "controlKind",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "heldElements",
+				"inputs": [
+					{
+						"name": "heldElements.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "heldElements.ids",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "heldElements",
+						"type": "Elements"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "oversizedPart",
+				"inputs": [
+					{
+						"name": "oversizedPart.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "oversizedPart.ids",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "oversizedPart",
+						"type": "Oversize | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "plannedAlike",
+				"inputs": [
+					{
+						"name": "plannedAlike.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "plannedAlike.need",
+						"type": "ChildNeed",
+						"required": true
+					},
+					{
+						"name": "plannedAlike.planned",
+						"type": "PlannedPiece[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "plannedAlike",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "coveredInside",
+				"inputs": [
+					{
+						"name": "coveredInside.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "coveredInside.need",
+						"type": "ChildNeed",
+						"required": true
+					},
+					{
+						"name": "coveredInside.parent",
+						"type": "PlannedPiece",
+						"required": true
+					},
+					{
+						"name": "coveredInside.planned",
+						"type": "PlannedPiece[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "coveredInside",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -29180,6 +29544,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "drawnAlike",
+				"inputs": [
+					{
+						"name": "drawnAlike.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "drawnAlike.one",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "drawnAlike.other",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawnAlike",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "clearInstance",
 				"inputs": [
 					{
@@ -29418,6 +29810,29 @@
 				"outputs": [
 					{
 						"name": "sharedPickFault",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reviewPlanParts",
+				"inputs": [
+					{
+						"name": "reviewPlanParts.context",
+						"type": "Context",
+						"required": true
+					},
+					{
+						"name": "reviewPlanParts.stages",
+						"type": "PlanSections",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewPlanParts",
 						"type": "unknown"
 					}
 				],

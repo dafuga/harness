@@ -32,12 +32,12 @@ const reuseRules = [
 /** A part that used its coder turn and its one Haiku retry. */
 const spentRules = [
 	'Spent 1. A part gets one coder turn and one Haiku retry. Never a third turn on the same brief, never a fix written by hand, never a dearer coder unless the integration owner says so.',
-	'Spent 2. Read the last verdict and name its kind before anything else, in the order of Spent 3 to Spent 7. The first kind that fits decides.',
+	'Spent 2. Read the last verdict and name its kind before anything else, in the order of Spent 3 to Spent 7. The first kind that fits decides. A build does this itself when it ends and takes the action: read part.sorted in its receipt before doing it again by hand.',
 	'Spent 3. Tester or host fault: a black or unstyled picture, a missing stylesheet or .svelte-kit, a decoder error, a look not judged, zero tester stages, or a width that differs only by the host font. Fix the environment and judge the kept candidate again (harness build adopt, or harness build eye-review on the bundle). It costs no coder turn and is reported as a tester fault, not a failed part.',
 	'Spent 4. Visual rows only (1 or 2 px, a stroke, antialiasing, text weight): rejudge by eye, with --disputed when the session and the first reviewer disagree. Too strict: adopt the candidate. Real: go on to the next kind.',
 	'Spent 5. Contract fault: the brief contradicts the crop, the plan text contradicts the picture, a row asks for what the style rules forbid, or the part was given the rows of another part. The contract writer is fixed for that kind of part, the contract is written again and one Haiku rebuild runs in a fresh build. The batch names the kind and sends the evidence; it does not edit a contract by hand.',
 	'Spent 6. Too much in one part: the two turns failed on different rows, or the crop holds more than one kind of control, or a repeated group together with its frame. Split it at the plan into children and a parent that composes them, then build the children.',
-	'Spent 7. The same real rows failed twice on a sound contract: escalate. The hand-off to the failure doctor is automatic; add the kind you named and continue.',
+	'Spent 7. The same real rows failed twice on a sound contract: escalate. The build hands it to the failure doctor with the kind it named; continue.',
 	'Spent 8. A part that failed after 0 coder turns was never coded. It is a reuse question (differs: Reuse and Variants), a plan fault or a host fault, never a coder failure, and it leaves its retry unused.'
 ];
 

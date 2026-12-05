@@ -2,10 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import {
-	handOffPart,
-	handoffRule
-} from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
+import { handOffPart } from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
+import type { FailureSort } from '../../../src/commands/development-tooling/build-command/buildFailureSort.types';
 import { createTempDirectory } from '../../support/temporary';
 import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
 
@@ -46,7 +44,11 @@ async function failedPill() {
 	});
 	build.judge = { rows: 'part-rows.json', hash: 'ab'.repeat(32), out: join(root, 'tested') };
 	const task = { instructions: 'Build the Pill.', wantedContract: { responsibility: 'Pill' } };
-	return { root, item: 'zv81my49pj', build, plan, part, task };
+	const sort: FailureSort = {
+		...{ rule: 'Spent 7', kind: 'real', action: 'escalate' },
+		why: 'real rows still fail after both coder turns'
+	};
+	return { root, item: 'zv81my49pj', build, plan, part, task, sort };
 }
 
 beforeEach(async () => {
@@ -81,7 +83,7 @@ describe('handing a failed part to the failure doctor', () => {
 		expect(calls[0][2]).toContain('zv81my49pj Pill');
 		expect(calls[0][2]).toContain(sent.evidence);
 		expect(calls[0][2]).toContain('label clipped 183x14');
-		expect(calls[0][2]).toMatch(/ \| harness info build-rules \(never coded, .*: Spent 8\)$/);
+		expect(calls[0][2]).toMatch(/ \| harness info build-rules \(Spent 7, real: real rows .*\)$/);
 		expect(calls[0]).toContain('--peer');
 	});
 
@@ -111,12 +113,21 @@ describe('handing a failed part to the failure doctor', () => {
 	});
 });
 
-describe('the build rule a hand-off names', () => {
-	test('reuse for a component that differs, never coded at 0 turns, else turns spent', () => {
-		expect(handoffRule(0, 'differs')).toContain('Reuse and Variants');
-		expect(handoffRule(1, 'differs')).toContain('Reuse and Variants');
-		expect(handoffRule(0, 'contract')).toContain('Spent 8');
-		expect(handoffRule(2, 'code')).toContain('Spent 2');
-		expect(handoffRule(2)).toContain('Spent 2');
+describe('a split or variant request', () => {
+	test('keeps the evidence of a split or variant request and alerts nobody', async () => {
+		const request = await failedPill();
+		await put('harness.build.json', JSON.stringify({ failureDoctor: '4rmvc7hszr' }));
+		const calls: string[][] = [];
+		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
+		for (const action of ['split', 'variant-request'] as const) {
+			const sent = await handOffPart(
+				{ ...request, sort: { ...request.sort, action } },
+				{ env, call: async (args) => void calls.push(args) }
+			);
+			expect(sent.doctor).toBeUndefined();
+			const kept = await readFile(join(sent.evidence, 'failure.json'), 'utf8');
+			expect(JSON.parse(kept).sort.action).toBe(action);
+		}
+		expect(calls).toEqual([]);
 	});
 });

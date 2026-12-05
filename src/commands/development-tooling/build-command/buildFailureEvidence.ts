@@ -40,12 +40,12 @@ export async function writeFailureEvidence(
 	return dir;
 }
 
-function record({ item, build, plan, part }: HandoffRequest) {
+function record({ item, build, plan, part, sort }: HandoffRequest) {
 	const { name, component, kind, target, test, registered, checkpoint, stages } = part;
 	return {
 		...{ item, plan: plan.name, folder: plan.folder, name, component, kind, target, test },
 		...{ model: build.codeModel, turns: turnsSpent(part), judge: build.judge?.hash },
-		...{ registered, checkpoint, stages }
+		...{ registered, checkpoint, sort, stages }
 	};
 }
 

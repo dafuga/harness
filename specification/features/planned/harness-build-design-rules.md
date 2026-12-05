@@ -86,5 +86,8 @@ hand-off (`Reuse and Variants`, `Spent 8` or `Spent 2`).
   past the budget still go to Daniel (Ties 8).
 - A leaf component has no extend tool yet, so the one additive edit of Variants 3 is still made
   by the owner page's batch or assigned by the integration owner.
-- A hand-off after 0 coder turns still reaches the failure doctor; the message now says it is not
-  a coder failure.
+- The build sorts each failed part itself (`buildFailureSort.ts`) and records the action in the
+  receipt: free rejudge, adopt, split request, variant request or escalation. A split is still
+  asked for rather than made (the plan command splits parts under #947) and a variant is still
+  requested rather than built (#907). "A repeated group together with its frame" (Spent 6) has no
+  sign a script can read: only differing failed rows and two kinds of control ask for a split.

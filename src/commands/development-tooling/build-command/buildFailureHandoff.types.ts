@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import type { AdoptEffects } from './buildAdopt.types';
+import type { FailureSort, SortedPart } from './buildFailureSort.types';
 import type { BuildPart, PublishedPlan, TaskBuild } from './buildTask.types';
 
 /** What the receipt keeps of a failed part's handover to the failure doctor. */
@@ -13,7 +15,7 @@ export interface BuildHandoff {
 	rows?: number;
 }
 
-export interface HandedPart {
+export interface HandedPart extends SortedPart {
 	/** Set when the part is marked failed and handed to the failure doctor. */
 	handoff?: BuildHandoff;
 }
@@ -23,10 +25,14 @@ export interface HandoffInput {
 	build: TaskBuild;
 	plan: PublishedPlan;
 	part: BuildPart;
+	/** How the failure was sorted: what is asked of whoever reads it. */
+	sort: FailureSort;
 }
 
 /** The effect that hands a failed part over; a build whose ports have none hands over nothing. */
 export interface HandoffPort {
+	/** The build tree's kept candidates, for the free rejudge; without it none is judged again. */
+	kept?: AdoptEffects;
 	handoff?(input: HandoffInput): Promise<Pick<BuildHandoff, 'evidence' | 'doctor'>>;
 }
 

@@ -13,6 +13,10 @@ function treeReader(elements: Elements) {
 		')';
 	return tree;
 }
+function sameSize(a: RenderedItem, b: RenderedItem) {
+	const near = (x: number, y: number) => Math.abs(x - y) <= sizeRounding;
+	return near(a.rect.width, b.rect.width) && near(a.rect.height, b.rect.height);
+}
 /**
  * The other instances of an element the design repeats: the elements under the same parent that
  * are as large, give or take rounding, and hold the same tree of elements, such as the other rows
@@ -22,13 +26,17 @@ export function likeSiblings(elements: Elements, id: string): RenderedItem[] {
 	const one = elements.find((e) => e.id === id);
 	if (!one) return [];
 	const tree = treeReader(elements);
-	const near = (a: number, b: number) => Math.abs(a - b) <= sizeRounding;
-	const sized = (e: RenderedItem) =>
-		near(e.rect.width, one.rect.width) && near(e.rect.height, one.rect.height);
 	const shape = tree(one);
 	return elements.filter(
-		(e) => e.id !== id && e.parent === one.parent && sized(e) && tree(e) === shape
+		(e) => e.id !== id && e.parent === one.parent && sameSize(e, one) && tree(e) === shape
 	);
+}
+/** Whether two elements are one drawing wherever they lie: as large, give or take rounding, and one tree. */
+export function drawnAlike(elements: Elements, one: string, other: string): boolean {
+	const [a, b] = [one, other].map((id) => elements.find((e) => e.id === id));
+	if (!a || !b) return false;
+	const tree = treeReader(elements);
+	return sameSize(a, b) && tree(a) === tree(b);
 }
 /** How many sides of an element lie on the edge of a painted box around it. */
 function framedSides(elements: Elements, one: RenderedItem): number {
