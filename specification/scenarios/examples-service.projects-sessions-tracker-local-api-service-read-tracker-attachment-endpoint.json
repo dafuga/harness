@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-local-api-service-read-tracker-attachment-endpoint",
+	"title": "service.projects-sessions-tracker-local-api-service-read-tracker-attachment-endpoint examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-local-api-service-read-tracker-attachment-endpoint"],
+	"builds": [],
+	"states": [
+		{
+			"id": "returns-document",
+			"title": "Returns 200 with the listed document",
+			"coverage": "required"
+		},
+		{
+			"id": "other-route",
+			"title": "Another verb or a missing id is not handled",
+			"coverage": "required"
+		},
+		{
+			"id": "unknown-id",
+			"title": "An unknown attachment id is 404",
+			"coverage": "required"
+		},
+		{
+			"id": "sensitive-hidden",
+			"title": "A sensitive item never serves documents",
+			"coverage": "required"
+		},
+		{
+			"id": "resolve-error-propagates",
+			"title": "Item lookup errors propagate",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-local-api-service-read-tracker-attachment-endpoint.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"returns-document",
+				"other-route",
+				"unknown-id",
+				"sensitive-hidden",
+				"resolve-error-propagates"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"returns-document",
+				"other-route",
+				"unknown-id",
+				"sensitive-hidden",
+				"resolve-error-propagates"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"returns-document",
+				"other-route",
+				"unknown-id",
+				"sensitive-hidden",
+				"resolve-error-propagates"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
