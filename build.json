@@ -4383,6 +4383,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 1.8740089398000002
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 2bc568498b19e19f873ca2a0d6cbdbcde7656aee399a1034a84c5049f495f767: 0 rows seen; PASS, tolerated by eye review: 1 tier-1 row (Both pictures show the same circled checkmark icon with the same size, colour and position, so a person would see no difference at normal viewing size.)",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 1.2456666639385125e-7
           }
         ],
         "module": "hub.component.shared-primitives-reminder-row-action-button",
