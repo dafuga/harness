@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-loop-step-row",
+	"uid": "u_2zmx6nstkz",
 	"kind": "component",
 	"title": "LoopStepRow",
 	"responsibility": "Owns the LoopStepRow Svelte component.",
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-status-chip",
 			"reports.component.shared-primitives-atoms-html-div",

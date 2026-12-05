@@ -1,3 +1,4 @@
+// @harness-uid u_qluzdorfdk
 import type { Snippet } from 'svelte';
 
 export type DialogFrameVariant =

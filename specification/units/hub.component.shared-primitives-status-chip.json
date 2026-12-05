@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-status-chip",
+	"uid": "u_hstelifajg",
 	"kind": "component",
 	"title": "StatusChip",
 	"responsibility": "Owns the StatusChip Svelte component.",

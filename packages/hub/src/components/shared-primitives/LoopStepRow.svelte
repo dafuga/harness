@@ -1,5 +1,6 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_2zmx6nstkz -->
 <script module lang="ts">
 	export const example = { label: 'Spec: customers can check out', status: 'spec' };
 </script>

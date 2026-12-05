@@ -17,6 +17,7 @@
 			"hub.component.shared-primitives-page-header-deploy",
 			"hub.component.shared-primitives-page-header-detail-styles",
 			"hub.component.shared-primitives-page-header-dialog-styles",
+			"hub.component.shared-primitives-page-header-example-actions",
 			"hub.component.shared-primitives-page-header-filter",
 			"hub.component.shared-primitives-page-header-game-settings",
 			"hub.component.shared-primitives-page-header-mark",
@@ -42,10 +43,78 @@
 	},
 	"owns": {
 		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.examples.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/DeployDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/FilterDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/GameSettingsPage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsPage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubBrowserViewerDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubComputerDetailDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubConfirmAnswerDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubInviteDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubMembersPage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubNewProjectDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubNotificationSettingsDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlanDetailDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlansDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlansPage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubSettingsHomePage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubViewSpecDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubWorkDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/ModelPickerDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/PhoneConnectionDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/PrivateTakeoverDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/ThreadPage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/TrackerInboxDetailDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/VaultAddLoginDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/VaultImportDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/actions.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/toolbarExamples.ts",
 			"packages/hub/src/components/shared-primitives/PageHeader.svelte",
 			"packages/hub/src/components/shared-primitives/PageHeader.types.ts"
 		],
-		"symbols": ["PageHeader", "example", "examples", "PageHeaderVariant", "PageHeaderProps"]
+		"symbols": [
+			"example",
+			"examples",
+			"DeployDialog",
+			"FilterDialog",
+			"GameSettingsPage",
+			"HubAccountMenuDialog",
+			"HubAgentsDialog",
+			"HubAgentsPage",
+			"HubBrowserViewerDialog",
+			"HubComputerDetailDialog",
+			"HubConfirmAnswerDialog",
+			"HubInviteDialog",
+			"HubMembersPage",
+			"HubNewProjectDialog",
+			"HubNotificationSettingsDialog",
+			"HubOtherAnswerDialog",
+			"HubPlanDetailDialog",
+			"HubPlansDialog",
+			"HubPlansPage",
+			"HubSettingsHomePage",
+			"HubViewSpecDialog",
+			"HubWorkDialog",
+			"ModelPickerDialog",
+			"PhoneConnectionDialog",
+			"PrivateTakeoverDialog",
+			"ThreadPage",
+			"TrackerInboxDetailDialog",
+			"VaultAddLoginDialog",
+			"VaultImportDialog",
+			"VaultRequestReviewDialog",
+			"toolbarExamples",
+			"PageHeader",
+			"example",
+			"examples",
+			"PageHeaderVariant",
+			"PageHeaderProps"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -267,6 +336,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.component.shared-primitives-page-header-example-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.component.shared-primitives-page-header-filter",
 			"via": "import",
 			"origin": "derived"
@@ -329,11 +403,6 @@
 		{
 			"unit": "hub.component.shared-primitives-page-header-work-dialog-styles",
 			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.shared-primitives-page-header-examples",
-			"via": "reexport",
 			"origin": "derived"
 		},
 		{

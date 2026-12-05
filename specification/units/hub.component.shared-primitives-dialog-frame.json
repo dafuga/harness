@@ -19,12 +19,59 @@
 	},
 	"owns": {
 		"source": [
-			"packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubBrowserViewerDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubComputerDetailDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubInviteDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewProjectDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewReminderDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNotificationSettingsDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlanDetailDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlansDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlansPage.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubScheduledPage.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubTaskDetailPage.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubViewSpecDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/HubWorkDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/NewDeviceAccessDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/PrivateTakeoverDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultAddLoginDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultImportDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultRequestReviewDialog.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+			"packages/hub/src/components/shared-primitives/DialogFrame.types.ts"
 		],
 		"symbols": [
+			"example",
+			"examples",
+			"HubAccountMenuDialog",
+			"HubAgentsDialog",
+			"HubBrowserViewerDialog",
+			"HubComputerDetailDialog",
+			"HubInviteDialog",
+			"HubNewProjectDialog",
+			"HubNewReminderDialog",
+			"HubNotificationSettingsDialog",
+			"HubPlanDetailDialog",
+			"HubPlansDialog",
+			"HubPlansPage",
+			"HubScheduledPage",
+			"HubTaskDetailPage",
+			"HubViewSpecDialog",
+			"HubWorkDialog",
+			"NewDeviceAccessDialog",
+			"PrivateTakeoverDialog",
+			"VaultAddLoginDialog",
+			"VaultImportDialog",
+			"VaultRequestReviewDialog",
 			"DialogFrame",
 			"example",
-			"DialogFrame.scheduledActions"
+			"examples",
+			"DialogFrame.scheduledActions",
+			"DialogFrameVariant",
+			"DialogFrameProps"
 		]
 	},
 	"contract": {
@@ -42,6 +89,12 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Optional supporting text. Takes precedence over summary."
+			},
+			{
+				"name": "DialogFrame.status",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "DialogFrame.actions",
@@ -70,6 +123,18 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Optional accessible name for the fallback Close button."
+			},
+			{
+				"name": "DialogFrame.primaryLabel",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "DialogFrame.variant",
+				"type": "DialogFrameVariant",
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "DialogFrame.children",
@@ -102,8 +167,7 @@
 				"outputs": [
 					{
 						"name": "DialogFrame.scheduledActions",
-						"type": "markup",
-						"description": "The configured Schedule and Close controls when a caller supplies no actions snippet."
+						"type": "markup"
 					}
 				],
 				"errors": [],
@@ -124,6 +188,11 @@
 		},
 		{
 			"unit": "hub.component.shared-primitives-schedule-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-dialog-frame-dimensions",
 			"via": "import",
 			"origin": "derived"
 		},

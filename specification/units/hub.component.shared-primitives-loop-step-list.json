@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-loop-step-list",
+	"uid": "u_7szvz3qlis",
 	"kind": "component",
 	"title": "LoopStepList",
 	"responsibility": "Owns the LoopStepList Svelte component.",
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-loop-step-row",
 			"reports.component.shared-primitives-atoms-html-li",
@@ -16,14 +17,14 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/LoopStepList.svelte"],
-		"symbols": ["LoopStepList", "example"]
+		"symbols": ["LoopStepList", "LoopStep", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
 				"name": "LoopStepList.steps",
-				"type": "{\n\t\t\tlabel: string;\n\t\t\tstatus: string;\n\t\t\ttone: 'info' | 'failure' | 'complete' | 'proof';\n\t\t\thighlighted: boolean;\n\t\t}[]",
+				"type": "LoopStep[]",
 				"required": true
 			}
 		],
@@ -34,7 +35,7 @@
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "{ steps: LoopStep[] }"
 			}
 		],
 		"errors": [],

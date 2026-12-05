@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-label-value-pair",
+	"uid": "u_jff2i2hv23",
 	"kind": "component",
 	"title": "LabelValuePair",
 	"responsibility": "Owns the LabelValuePair Svelte component.",

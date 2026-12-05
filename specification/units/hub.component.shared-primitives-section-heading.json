@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-section-heading",
+	"uid": "u_yq2cj4r3nc",
 	"kind": "component",
 	"title": "SectionHeading",
 	"responsibility": "Owns the SectionHeading Svelte component.",
@@ -24,6 +25,12 @@
 				"name": "SectionHeading.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "SectionHeading.size",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

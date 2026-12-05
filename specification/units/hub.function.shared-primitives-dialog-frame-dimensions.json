@@ -1,0 +1,149 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.shared-primitives-dialog-frame-dimensions",
+	"uid": "u_b3jli6cztw",
+	"kind": "function",
+	"title": "DialogFrame",
+	"responsibility": "Owns the DialogFrame shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/DialogFrame.dimensions.ts",
+			"packages/hub/src/components/shared-primitives/DialogFrame.dimensions.types.ts"
+		],
+		"symbols": [
+			"frameBoxes",
+			"headerVariantOf",
+			"ownActions",
+			"ownsTitle",
+			"frameStyle",
+			"FrameBox",
+			"HeaderVariant"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "headerVariantOf.variant",
+				"type": "DialogFrameVariant | undefined",
+				"required": true
+			},
+			{
+				"name": "ownsTitle.variant",
+				"type": "DialogFrameVariant | undefined",
+				"required": true
+			},
+			{
+				"name": "frameStyle.variant",
+				"type": "DialogFrameVariant | undefined",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "frameBoxes",
+				"type": "Partial<Record<DialogFrameVariant, FrameBox>>"
+			},
+			{
+				"name": "headerVariantOf",
+				"type": "HeaderVariant"
+			},
+			{
+				"name": "ownActions",
+				"type": "HeaderVariant[]"
+			},
+			{
+				"name": "ownsTitle",
+				"type": "boolean"
+			},
+			{
+				"name": "frameStyle",
+				"type": "string | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "headerVariantOf",
+				"inputs": [
+					{
+						"name": "headerVariantOf.variant",
+						"type": "DialogFrameVariant | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "headerVariantOf",
+						"type": "HeaderVariant"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ownsTitle",
+				"inputs": [
+					{
+						"name": "ownsTitle.variant",
+						"type": "DialogFrameVariant | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownsTitle",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "frameStyle",
+				"inputs": [
+					{
+						"name": "frameStyle.variant",
+						"type": "DialogFrameVariant | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "frameStyle",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-dialog-frame",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/DialogFrame.dimensions.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/DialogFrame.dimensions.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

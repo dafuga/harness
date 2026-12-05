@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-page-header-page-styles",
+	"uid": "u_k3efdgz3cf",
 	"kind": "component",
 	"title": "PageHeaderPageStyles",
 	"responsibility": "Owns the PageHeaderPageStyles Svelte component.",

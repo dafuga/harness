@@ -27,8 +27,8 @@
 			{
 				"name": "StatusBadge.props",
 				"type": "StatusBadgeProps",
-				"description": "Supports warning, success, error, and neutral status tones.",
-				"required": true
+				"required": true,
+				"description": "Supports warning, success, error, and neutral status tones."
 			}
 		],
 		"outputs": [

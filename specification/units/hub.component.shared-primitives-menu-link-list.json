@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-menu-link-list",
+	"uid": "u_26mteqmzee",
 	"kind": "component",
 	"title": "MenuLinkList",
 	"responsibility": "Owns the MenuLinkList Svelte component.",
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-menu-link-row",
 			"reports.component.shared-primitives-atoms-html-li",

@@ -1,3 +1,4 @@
+// @harness-uid u_laftdpmrbz
 import type { Snippet } from 'svelte';
 
 export type PageHeaderVariant =
