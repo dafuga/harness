@@ -49,6 +49,9 @@ struct VaultRootView: View {
             }
         }
         .modifier(VaultPairingHandoffSheet(model: model, offer: pairingHandoff))
+        .sheet(isPresented: $model.showRecoverySetupPrompt) {
+            RecoveryKeySetupView(model: model)
+        }
         .alert("Harness Vault", isPresented: Binding(
             get: { model.error != nil },
             set: { if !$0 { model.error = nil } }

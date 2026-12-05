@@ -42,6 +42,7 @@ public struct VaultContents: Codable, Sendable {
     public var entries: [VaultCiphertext] = []
     public var restorations: [String: VaultBackup.Receipt] = [:]
     private var importJournal: [StoredImportReceipt]?
+    public var recoveryBackup: RecoveryBackupMetadata?
 
     public init() {}
 

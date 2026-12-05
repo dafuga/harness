@@ -89,6 +89,12 @@ extension VaultModel {
             return "The bundle could not be received. Ask Grok Bot to send a fresh import request."
         case PasswordImportError.invalidBundle, PasswordImportError.invalidManifest:
             return "The password bundle didn’t match the reviewed import."
+        case RecoveryBackupError.invalidKey:
+            return "Enter a valid offline recovery key."
+        case RecoveryBackupError.wrongKeyOrTampered:
+            return "That recovery key couldn’t unlock this backup. Check the key or pick another backup version."
+        case RecoveryBackupError.malformedBlob:
+            return "This backup isn’t an offline recovery-key backup."
         case BackupError.invalid, VaultError.invalidCiphertext, is CryptoKitError:
             return "The encrypted data couldn’t be verified with this device’s keys."
         default:
