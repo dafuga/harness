@@ -1,0 +1,243 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-callable",
+	"uid": "u_g4mmknzqbl",
+	"kind": "script",
+	"title": "callable",
+	"responsibility": "Resolve owned callable targets and assert exact returns or thrown error identities and messages.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/callable.ts"],
+		"symbols": ["builtInError", "exportValue", "callable", "assertCall"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "builtInError.name",
+				"type": "string",
+				"required": true,
+				"description": "Exact name used to resolve the requested built-in class or module export."
+			},
+			{
+				"name": "exportValue.source",
+				"type": "string",
+				"required": true,
+				"description": "Absolute path of the owned module containing the requested export."
+			},
+			{
+				"name": "exportValue.name",
+				"type": "string",
+				"required": true,
+				"description": "Exact name used to resolve the requested built-in class or module export."
+			},
+			{
+				"name": "callable.target",
+				"type": "NodeCase['target']",
+				"required": true,
+				"description": "Resolved source path, export name and optional member and access mode."
+			},
+			{
+				"name": "callable.construct",
+				"type": "unknown[]",
+				"required": false,
+				"description": "Prepared instance constructor arguments, including any injected fake and workspace path.",
+				"unknownReason": "The runner accepts fixture or target values without relying on the implementation type. Case validation and exact comparison define the runtime boundary."
+			},
+			{
+				"name": "assertCall.run",
+				"type": "() => unknown",
+				"required": true,
+				"description": "Thunk for the prepared call. Its result may be a promise.",
+				"unknownReason": "The runner accepts fixture or target values without relying on the implementation type. Case validation and exact comparison define the runtime boundary."
+			},
+			{
+				"name": "assertCall.expect",
+				"type": "BoundCall['expect']",
+				"required": true,
+				"description": "Exactly one recorded return, undefined, or error class and message."
+			}
+		],
+		"outputs": [
+			{
+				"name": "builtInError",
+				"type": "ErrorConstructor",
+				"description": "The constructor for a supported built-in error class."
+			},
+			{
+				"name": "exportValue",
+				"type": "Promise<unknown>",
+				"description": "The value addressed by an own module export."
+			},
+			{
+				"name": "callable",
+				"type": "unknown",
+				"description": "Invoker for the selected export or member with the correct receiver."
+			},
+			{
+				"name": "assertCall",
+				"type": "Promise<void>",
+				"description": "Resolves after an exact return or thrown-value match."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract tester error",
+				"type": "thrown",
+				"description": "A built-in Error reports the rejected input, setup condition or mismatch. The callable entries describe their specific failure conditions."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "builtInError",
+				"inputs": [
+					{
+						"name": "builtInError.name",
+						"type": "string",
+						"required": true,
+						"description": "Exact name used to resolve the requested built-in class or module export."
+					}
+				],
+				"outputs": [
+					{
+						"name": "builtInError",
+						"type": "ErrorConstructor",
+						"description": "The constructor for a supported built-in error class."
+					}
+				],
+				"errors": [
+					{
+						"name": "builtInError failure",
+						"type": "thrown",
+						"description": "The requested built-in class is outside the supported list."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "exportValue",
+				"inputs": [
+					{
+						"name": "exportValue.source",
+						"type": "string",
+						"required": true,
+						"description": "Absolute path of the owned module containing the requested export."
+					},
+					{
+						"name": "exportValue.name",
+						"type": "string",
+						"required": true,
+						"description": "Exact name used to resolve the requested built-in class or module export."
+					}
+				],
+				"outputs": [
+					{
+						"name": "exportValue",
+						"type": "Promise<unknown>",
+						"description": "The value addressed by an own module export."
+					}
+				],
+				"errors": [
+					{
+						"name": "exportValue failure",
+						"type": "thrown",
+						"description": "The module cannot load or does not own the requested export."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "callable",
+				"inputs": [
+					{
+						"name": "callable.target",
+						"type": "NodeCase['target']",
+						"required": true,
+						"description": "Resolved source path, export name and optional member and access mode."
+					},
+					{
+						"name": "callable.construct",
+						"type": "unknown[]",
+						"required": false,
+						"description": "Prepared instance constructor arguments, including any injected fake and workspace path.",
+						"unknownReason": "The runner accepts fixture or target values without relying on the implementation type. Case validation and exact comparison define the runtime boundary."
+					}
+				],
+				"outputs": [
+					{
+						"name": "callable",
+						"type": "unknown",
+						"description": "Invoker for the selected export or member with the correct receiver."
+					}
+				],
+				"errors": [
+					{
+						"name": "callable failure",
+						"type": "thrown",
+						"description": "The requested export or member cannot be prepared or invoked as specified."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "assertCall",
+				"inputs": [
+					{
+						"name": "assertCall.run",
+						"type": "() => unknown",
+						"required": true,
+						"description": "Thunk for the prepared call. Its result may be a promise.",
+						"unknownReason": "The runner accepts fixture or target values without relying on the implementation type. Case validation and exact comparison define the runtime boundary."
+					},
+					{
+						"name": "assertCall.expect",
+						"type": "BoundCall['expect']",
+						"required": true,
+						"description": "Exactly one recorded return, undefined, or error class and message."
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertCall",
+						"type": "Promise<void>",
+						"description": "Resolves after an exact return or thrown-value match."
+					}
+				],
+				"errors": [
+					{
+						"name": "assertCall failure",
+						"type": "thrown",
+						"description": "The return value or thrown class and message differ from the expected outcome."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/callable.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/callable.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

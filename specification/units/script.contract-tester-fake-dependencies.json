@@ -1,0 +1,96 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-fake-dependencies",
+	"uid": "u_ftl2cqn5o5",
+	"kind": "script",
+	"title": "fakeDependencies",
+	"responsibility": "Supply injectable fakes that enforce ordered provider interactions and scripted outcomes.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/fakeDependencies.ts"],
+		"symbols": ["fakeDependencies"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "fakeDependencies.test",
+				"type": "NodeCase",
+				"required": true,
+				"description": "One schema-checked case bound to its registered source and fixtures."
+			}
+		],
+		"outputs": [
+			{
+				"name": "fakeDependencies",
+				"type": "unknown",
+				"description": "Resolves fixture arguments and checks the ordered transcript for one case."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract tester error",
+				"type": "thrown",
+				"description": "A built-in Error reports the rejected input, setup condition or mismatch. The callable entries describe their specific failure conditions."
+			},
+			{
+				"name": "ErrorClass",
+				"type": "thrown",
+				"description": "A scripted dependency outcome can throw a supported built-in class with its exact message."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "fakeDependencies",
+				"inputs": [
+					{
+						"name": "fakeDependencies.test",
+						"type": "NodeCase",
+						"required": true,
+						"description": "One schema-checked case bound to its registered source and fixtures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fakeDependencies",
+						"type": "unknown",
+						"description": "Resolves fixture arguments and checks the ordered transcript for one case."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-callable",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/fakeDependencies.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/fakeDependencies.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

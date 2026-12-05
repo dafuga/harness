@@ -1,0 +1,145 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-worker-process",
+	"uid": "u_yj3kw735vq",
+	"kind": "script",
+	"title": "workerProcess",
+	"responsibility": "Run one tester worker as a child process with a minimal environment and a hard deadline.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/workerProcess.ts",
+			"scripts/contract-tester/workerProcess.types.ts"
+		],
+		"symbols": [
+			"WorkerTimeoutError",
+			"WorkerTimeoutError.constructor",
+			"runWorkerProcess",
+			"WorkerRequest",
+			"WorkerExit"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "WorkerTimeoutError.constructor.ms",
+				"type": "number",
+				"required": true,
+				"description": "Deadline that passed, in milliseconds."
+			},
+			{
+				"name": "WorkerTimeoutError.constructor.loading",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "True when the deadline passed while the worker was still loading."
+			},
+			{
+				"name": "runWorkerProcess.request",
+				"type": "WorkerRequest",
+				"required": true,
+				"description": "Repository root, entry script, worker flag, stdin text and deadline."
+			}
+		],
+		"outputs": [
+			{
+				"name": "runWorkerProcess",
+				"type": "Promise<WorkerExit>",
+				"description": "Exit code with captured stdout and stderr of the finished worker."
+			}
+		],
+		"errors": [
+			{
+				"name": "WorkerTimeoutError",
+				"type": "thrown",
+				"description": "The worker was still running at its deadline and was killed."
+			},
+			{
+				"name": "Worker start error",
+				"type": "thrown",
+				"description": "The Bun executable is missing or the child process cannot start."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "runWorkerProcess",
+				"inputs": [
+					{
+						"name": "runWorkerProcess.request",
+						"type": "WorkerRequest",
+						"required": true,
+						"description": "Repository root, entry script, worker flag, stdin text and deadline."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runWorkerProcess",
+						"type": "Promise<WorkerExit>",
+						"description": "Exit code with captured stdout and stderr of the finished worker."
+					}
+				],
+				"errors": [
+					{
+						"name": "WorkerTimeoutError",
+						"type": "thrown",
+						"description": "The worker was still running at its deadline and was killed."
+					},
+					{
+						"name": "Worker start error",
+						"type": "thrown",
+						"description": "The Bun executable is missing or the child process cannot start."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "WorkerTimeoutError.constructor",
+				"inputs": [
+					{
+						"name": "WorkerTimeoutError.constructor.ms",
+						"type": "number",
+						"required": true,
+						"description": "Deadline that passed, in milliseconds."
+					},
+					{
+						"name": "WorkerTimeoutError.constructor.loading",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "True when the deadline passed while the worker was still loading."
+					}
+				],
+				"outputs": [
+					{
+						"name": "WorkerTimeoutError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/workerProcess.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/workerProcess.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
