@@ -3667,7 +3667,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.33507981000000003,
+  "costUsd": 0.40248159000000006,
   "inventoryMinutes": 0.024810079166666665,
   "taskBuild": {
     "plan": "output/build-plans/HubConfirmAnswerDialog/run-SVGmqz",
@@ -4259,11 +4259,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.03771205554999955
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 53c9843b26e45e3bd5232a20ab49056892c91211",
+            "costUsd": 0.06740178,
+            "turns": 2,
+            "result": "pass",
+            "minutes": 3.0513792888833327
           }
         ],
         "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary",
         "registered": "736448d743bf990e6f1e48541ccf81b4af798e22",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "53c9843b26e45e3bd5232a20ab49056892c91211"
       },
       {
         "name": "Answer actions",
