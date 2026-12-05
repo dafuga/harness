@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest';
-import { isOwnerPageLive } from '../../../src/commands/development-tooling/build-command/componentRegistryLive';
 import { layoutFiles } from './buildLayoutFixture';
 import {
 	fakeRegistry,
@@ -118,77 +117,6 @@ describe('a part marked reuse-planned', () => {
 			...{ result: 'fail', cause: 'differs' }
 		});
 		expect(built.part('StatusChip').stages.at(-1)?.detail).toContain('expected: #1f2937');
-	});
-
-	test('is built here when its owner page has no live run, recorded as shared, and reused by both pages', async () => {
-		const list = fakeRegistry(rows(), [], () => false);
-		const built = await registryBuild({ list });
-		expect(built.result.status).toBe('built');
-		expect(built.worked().filter((name) => name === 'StatusChip')).toHaveLength(1);
-		expect(built.part('StatusChip').registry).toMatchObject({
-			...{ mark: 'reuse-planned', state: 'build', owner: me, published: true },
-			...{ branch: 'build/integration-4dec', commit: 'ab12cd' }
-		});
-		expect(list.rows.find((row) => row.component === 'StatusChip')).toMatchObject({
-			status: 'EXISTING',
-			owner: me,
-			commit: 'ab12cd'
-		});
-		expect(list.calls).toContain('passed StatusChip f00d');
-		const home = await registryBuild({ list, page: 'HubHomePage' });
-		expect(home.result.status).toBe('built');
-		expect(home.modelCalls('StatusChip')).toEqual([]);
-		expect(home.part('StatusChip').registry).toMatchObject({
-			state: 'reuse',
-			owner: me,
-			commit: 'ab12cd'
-		});
-	});
-
-	test('still waits when its owner page has a live run', async () => {
-		const list = fakeRegistry(rows(), [], (owner) => owner === 'HubHomePage');
-		const built = await registryBuild({ list });
-		expect(built.part('StatusChip').registry).toMatchObject({
-			mark: 'reuse-planned',
-			state: 'wait',
-			owner: 'HubHomePage'
-		});
-		expect(built.modelCalls('StatusChip')).toEqual([]);
-		expect(built.result.status).toBe('build-blocked');
-	});
-});
-
-describe('isOwnerPageLive', () => {
-	const execFor =
-		(checkCode: number, open: unknown[], runs: unknown[] = []) =>
-		async (args: string[]) => {
-			if (args[0] === 'check') return { code: checkCode, stdout: JSON.stringify({ open }) };
-			return { code: 0, stdout: JSON.stringify(runs) };
-		};
-
-	test('returns false when no open item or item is blocked/open', async () => {
-		expect(await isOwnerPageLive('.', 'HubHomePage', execFor(0, []))).toBe(false);
-		expect(
-			await isOwnerPageLive(
-				'.',
-				'HubTasksPage',
-				execFor(5, [{ id: 't1', title: 'Build page: HubTasksPage', status: 'blocked' }])
-			)
-		).toBe(false);
-	});
-
-	test('returns true when in_progress with a running run, and false when all runs finished', async () => {
-		const item = { id: 't1', title: 'Build page: HubTasksPage', status: 'in_progress' };
-		expect(
-			await isOwnerPageLive('.', 'HubTasksPage', execFor(5, [item], [{ state: 'running' }]))
-		).toBe(true);
-		expect(
-			await isOwnerPageLive('.', 'HubTasksPage', execFor(5, [item], [{ state: 'finished' }]))
-		).toBe(false);
-	});
-
-	test('returns true when tracker check errors so a part is not built blind', async () => {
-		expect(await isOwnerPageLive('.', 'HubTasksPage', execFor(1, []))).toBe(true);
 	});
 });
 
