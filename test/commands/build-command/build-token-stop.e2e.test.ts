@@ -1,3 +1,4 @@
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -30,6 +31,23 @@ const receipt = (plan: PublishedPlan): LiveReceipt => ({
 
 afterEach(() => vi.unstubAllEnvs());
 
+/**
+ * A doctor named as the real `harness.build.json` names one, and a `tracker` first on PATH that
+ * only records it ran: the hand-over path runs, and any call that escaped to the live tracker shows.
+ */
+function liveTrackerStandIn(root: string) {
+	const settings = join(root, 'harness.build.json');
+	const named = { ...JSON.parse(readFileSync(settings, 'utf8')), failureDoctor: 'f1xd0ct0r0' };
+	writeFileSync(settings, JSON.stringify(named));
+	const bin = join(root, '.cache/live-tracker');
+	mkdirSync(bin, { recursive: true });
+	const log = join(bin, 'called.log');
+	writeFileSync(join(bin, 'tracker'), `#!/bin/sh\necho "$*" >> '${log}'\necho '{"id":"live"}'\n`);
+	chmodSync(join(bin, 'tracker'), 0o755);
+	vi.stubEnv('PATH', `${bin}:${process.env.PATH}`);
+	return log;
+}
+
 /*
  * The safety rule on the build's own path: the stages of `harness build` with the real contract
  * stage (rows, the design's look, the app's theme as the tester renders it) and a stand-in only
@@ -41,6 +59,7 @@ test('a build whose design draws a colour no theme token is near pays no worker,
 		`^The design of HubListDetailPage draws 1 colour no token of the app's light theme has: border ${stranger.line} .* no part work was started\\.`
 	);
 	try {
+		const live = liveTrackerStandIn(workspace.root);
 		const design = { phone: false, theme: themeWithout };
 		const plan = await planLookArtboard(workspace.root, design, stranger.sheet);
 		for (const mock of ['', '1']) {
@@ -65,11 +84,13 @@ test('a build whose design draws a colour no theme token is near pays no worker,
 			const row = { stage: 'contracts', actor: 'harness build prepare', result: 'fail' };
 			expect(stages).toMatchObject([{ ...row, cause: 'contract' }]);
 			expect(stages[0].detail).toMatch(refusal);
-			// A fixture's refusal is no build's failure: its evidence never reaches the real folder.
+			// A fixture's refusal is no build's failure: its evidence never reaches the real folder,
+			// and its handover never reaches the live tracker.
 			const evidence = blocked.taskBuild!.parts.flatMap((part) => part.handoff?.evidence ?? []);
 			const real = join(homedir(), '.local/state/harness/build-failures');
 			expect(evidence).toHaveLength(1);
 			expect(evidence.filter((path) => path.startsWith(real))).toEqual([]);
+			expect(existsSync(live) ? readFileSync(live, 'utf8') : 'not run').toBe('not run');
 		}
 	} finally {
 		workspace.remove();
