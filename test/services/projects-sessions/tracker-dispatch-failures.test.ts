@@ -150,7 +150,7 @@ test('a hung observation times out per attempt at 40s, aborts its lifetime, and 
 				policy: fixturePolicy(now),
 				runner: {
 					start,
-					observe: async (run, _key, lifetime) => {
+					observe: async (run: { item_id: string }, _key: unknown, lifetime: AbortSignal) => {
 						if (run.item_id !== bad) return undefined;
 						staleSignal = lifetime;
 						database.exec("BEGIN IMMEDIATE; UPDATE items SET title = 'uncommitted'");
@@ -201,7 +201,7 @@ test('reconcileLegacyRuns isolates per-run startup probe timeouts', async () => 
 				runner: {
 					start: async () => undefined,
 					observe: async () => undefined,
-					confirmLegacyNeverStarted: async (run, lifetime) => {
+					confirmLegacyNeverStarted: async (run: { item_id: string }, lifetime: AbortSignal) => {
 						if (run.item_id === bad) return new Promise(() => {});
 						return !lifetime.aborted;
 					}
