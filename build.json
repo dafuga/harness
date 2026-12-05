@@ -3879,6 +3879,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 3.4606216565500003
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 98544194ed62682322b7375362e847d3c09dff55f6e8bb2732d12aa771ec6ed2: 3 rows seen",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 2.287500004361694e-7
           }
         ],
         "module": "hub.component.shared-primitives-milestone-checklist",
