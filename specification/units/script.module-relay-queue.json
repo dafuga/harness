@@ -1,0 +1,646 @@
+{
+	"schemaVersion": 1,
+	"id": "script.module-relay-queue",
+	"uid": "u_rg5gkftrpk",
+	"kind": "script",
+	"title": "queue",
+	"responsibility": "Owns the queue build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/module-relay/queue.ts"],
+		"symbols": [
+			"queueRef",
+			"queueTask",
+			"checkRepository",
+			"issueAssignment",
+			"pinnedTask",
+			"liveQueue",
+			"checkCurrentAssignment",
+			"startedAssignment",
+			"reserveStart",
+			"installQueue",
+			"receivedAssignment",
+			"requireAncestry",
+			"requireIssued"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "queueTask.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "queueTask.revision",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "queueTask.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkRepository.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "checkRepository.repository",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "issueAssignment.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "issueAssignment.repository",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "issueAssignment.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "issueAssignment.attempt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pinnedTask.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "pinnedTask.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "liveQueue.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "liveQueue.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "checkCurrentAssignment.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "checkCurrentAssignment.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "startedAssignment.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "startedAssignment.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "reserveStart.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "reserveStart.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "reserveStart.attempt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "installQueue.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "installQueue.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "receivedAssignment.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "receivedAssignment.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "requireAncestry.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "requireAncestry.ancestor",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "requireAncestry.descendant",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "requireIssued.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "requireIssued.assignment",
+				"type": "Assignment",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "queueRef",
+				"type": "unknown"
+			},
+			{
+				"name": "queueTask",
+				"type": "unknown"
+			},
+			{
+				"name": "checkRepository",
+				"type": "unknown"
+			},
+			{
+				"name": "issueAssignment",
+				"type": "unknown"
+			},
+			{
+				"name": "pinnedTask",
+				"type": "unknown"
+			},
+			{
+				"name": "liveQueue",
+				"type": "unknown"
+			},
+			{
+				"name": "checkCurrentAssignment",
+				"type": "unknown"
+			},
+			{
+				"name": "startedAssignment",
+				"type": "unknown"
+			},
+			{
+				"name": "reserveStart",
+				"type": "unknown"
+			},
+			{
+				"name": "installQueue",
+				"type": "unknown"
+			},
+			{
+				"name": "receivedAssignment",
+				"type": "unknown"
+			},
+			{
+				"name": "requireAncestry",
+				"type": "unknown"
+			},
+			{
+				"name": "requireIssued",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ModuleRelayError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "queueTask",
+				"inputs": [
+					{
+						"name": "queueTask.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "queueTask.revision",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "queueTask.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "queueTask",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkRepository",
+				"inputs": [
+					{
+						"name": "checkRepository.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "checkRepository.repository",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkRepository",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "issueAssignment",
+				"inputs": [
+					{
+						"name": "issueAssignment.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "issueAssignment.repository",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "issueAssignment.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "issueAssignment.attempt",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "issueAssignment",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pinnedTask",
+				"inputs": [
+					{
+						"name": "pinnedTask.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "pinnedTask.assignment",
+						"type": "Assignment",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pinnedTask",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "liveQueue",
+				"inputs": [
+					{
+						"name": "liveQueue.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "liveQueue.assignment",
+						"type": "Assignment",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "liveQueue",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkCurrentAssignment",
+				"inputs": [
+					{
+						"name": "checkCurrentAssignment.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "checkCurrentAssignment.assignment",
+						"type": "Assignment",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkCurrentAssignment",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "startedAssignment",
+				"inputs": [
+					{
+						"name": "startedAssignment.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "startedAssignment.assignment",
+						"type": "Assignment",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "startedAssignment",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reserveStart",
+				"inputs": [
+					{
+						"name": "reserveStart.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "reserveStart.assignment",
+						"type": "Assignment",
+						"required": true
+					},
+					{
+						"name": "reserveStart.attempt",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reserveStart",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "installQueue",
+				"inputs": [
+					{
+						"name": "installQueue.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "installQueue.assignment",
+						"type": "Assignment",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "installQueue",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "receivedAssignment",
+				"inputs": [
+					{
+						"name": "receivedAssignment.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "receivedAssignment.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "receivedAssignment",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "requireAncestry",
+				"inputs": [
+					{
+						"name": "requireAncestry.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "requireAncestry.ancestor",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "requireAncestry.descendant",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "requireAncestry",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "requireIssued",
+				"inputs": [
+					{
+						"name": "requireIssued.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "requireIssued.assignment",
+						"type": "Assignment",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "requireIssued",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.stable-json",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-module-relay-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-protocol",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-module-task-worker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/module-relay/queue.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/module-relay/queue.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

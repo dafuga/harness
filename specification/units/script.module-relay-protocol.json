@@ -1,0 +1,138 @@
+{
+	"schemaVersion": 1,
+	"id": "script.module-relay-protocol",
+	"uid": "u_ofqeyc2lof",
+	"kind": "script",
+	"title": "protocol",
+	"responsibility": "Owns the protocol build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/module-relay/protocol.ts", "scripts/module-relay/protocol.types.ts"],
+		"symbols": [
+			"taskId",
+			"repositoryId",
+			"assignmentSchema",
+			"reservationSchema",
+			"checkpointReceiptSchema",
+			"contractDigest",
+			"attemptDigest",
+			"Assignment",
+			"CheckpointReceipt"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "contractDigest.contract",
+				"type": "ModuleTask['wantedContract']",
+				"required": true
+			},
+			{
+				"name": "attemptDigest.token",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "taskId",
+				"type": "unknown"
+			},
+			{
+				"name": "repositoryId",
+				"type": "unknown"
+			},
+			{
+				"name": "assignmentSchema",
+				"type": "unknown"
+			},
+			{
+				"name": "reservationSchema",
+				"type": "unknown"
+			},
+			{
+				"name": "checkpointReceiptSchema",
+				"type": "unknown"
+			},
+			{
+				"name": "contractDigest",
+				"type": "string"
+			},
+			{
+				"name": "attemptDigest",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "contractDigest",
+				"inputs": [
+					{
+						"name": "contractDigest.contract",
+						"type": "ModuleTask['wantedContract']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "contractDigest",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "attemptDigest",
+				"inputs": [
+					{
+						"name": "attemptDigest.token",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "attemptDigest",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.stable-json",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/module-relay/protocol.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/module-relay/protocol.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"id": "repository.agents-providers-module-task-repository-queue-guard-types",
+	"uid": "u_3hhjnomwqc",
+	"kind": "repository",
+	"title": "queueGuard",
+	"responsibility": "Owns the queueGuard persistence boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/repositories/agents-providers/module-task-repository/queueGuard.types.ts"],
+		"symbols": ["QueueGuard"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/repositories/agents-providers/module-task-repository/queueGuard.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/repositories/agents-providers/module-task-repository/queueGuard.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

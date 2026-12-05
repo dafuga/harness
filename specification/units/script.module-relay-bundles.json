@@ -1,0 +1,242 @@
+{
+	"schemaVersion": 1,
+	"id": "script.module-relay-bundles",
+	"uid": "u_h7kzqcy5y3",
+	"kind": "script",
+	"title": "bundles",
+	"responsibility": "Owns the bundles build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/module-relay/bundles.ts"],
+		"symbols": ["readJson", "saveJson", "unbundle", "packRevision"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "readJson.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "saveJson.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "saveJson.value",
+				"type": "Assignment | CheckpointReceipt",
+				"required": true
+			},
+			{
+				"name": "unbundle.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "unbundle.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "unbundle.expected",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "packRevision.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "packRevision.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "packRevision.ref",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "packRevision.source",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "readJson",
+				"type": "Promise<unknown>"
+			},
+			{
+				"name": "saveJson",
+				"type": "unknown"
+			},
+			{
+				"name": "unbundle",
+				"type": "unknown"
+			},
+			{
+				"name": "packRevision",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ModuleRelayError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readJson",
+				"inputs": [
+					{
+						"name": "readJson.path",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readJson",
+						"type": "Promise<unknown>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "saveJson",
+				"inputs": [
+					{
+						"name": "saveJson.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "saveJson.value",
+						"type": "Assignment | CheckpointReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "saveJson",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "unbundle",
+				"inputs": [
+					{
+						"name": "unbundle.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "unbundle.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "unbundle.expected",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unbundle",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "packRevision",
+				"inputs": [
+					{
+						"name": "packRevision.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "packRevision.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "packRevision.ref",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "packRevision.source",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "packRevision",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-module-relay-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-protocol",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/module-relay/bundles.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/module-relay/bundles.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
