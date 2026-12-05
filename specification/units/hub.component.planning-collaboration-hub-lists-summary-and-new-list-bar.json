@@ -1,0 +1,132 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-lists-summary-and-new-list-bar",
+	"uid": "u_vqljfbiwas",
+	"kind": "component",
+	"title": "HubListsSummaryAndNewListBar",
+	"responsibility": "Shows list totals and exposes the responsive New list action.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-new-list-button",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubListsSummaryAndNewListBar.svelte"
+		],
+		"symbols": ["HubListsSummaryAndNewListBar", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubListsSummaryAndNewListBar.lists",
+				"type": "number",
+				"required": true,
+				"description": "Number of lists in the displayed scope."
+			},
+			{
+				"name": "HubListsSummaryAndNewListBar.onHome",
+				"type": "number",
+				"required": true,
+				"description": "Number of displayed lists shown on Home."
+			},
+			{
+				"name": "HubListsSummaryAndNewListBar.itemsLeft",
+				"type": "number",
+				"required": true,
+				"description": "Number of unfinished items across the displayed lists."
+			},
+			{
+				"name": "HubListsSummaryAndNewListBar.newListLabel",
+				"type": "string",
+				"required": true,
+				"description": "Visible label for the New list action."
+			},
+			{
+				"name": "HubListsSummaryAndNewListBar.newListHref",
+				"type": "string",
+				"required": true,
+				"description": "Destination used by the wider-screen New list link."
+			},
+			{
+				"name": "HubListsSummaryAndNewListBar.onNewList",
+				"type": "() => void",
+				"required": true,
+				"description": "Called when the narrow-screen New list button is activated."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubListsSummaryAndNewListBar",
+				"type": "markup",
+				"description": "A polite live summary with a New list link above 600 pixels and a callback button at 600 pixels or narrower."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Sample list totals and the New list link destination."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-new-list-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubListsSummaryAndNewListBar.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubListsSummaryAndNewListBar.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
