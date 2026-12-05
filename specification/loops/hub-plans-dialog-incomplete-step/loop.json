@@ -2,7 +2,7 @@
 	"name": "hub-plans-dialog-incomplete-step",
 	"goal": "Preserve the filled marker on completed Plans dialog steps and show a hollow marker on incomplete steps.",
 	"createdAt": "2026-12-05T08:22:24.905Z",
-	"updatedAt": "2026-12-05T08:27:24.717Z",
+	"updatedAt": "2026-12-05T08:35:09.926Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T08:35:06.773Z",
+			"evidence": "PlanStepRow keeps its filled marker by default and renders a muted hollow dot when the step is incomplete."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T08:35:09.926Z",
+			"evidence": "The unchanged standard fixture passed both SSR assertions at 15097e49d."
 		},
 		{
 			"id": "siblings",
