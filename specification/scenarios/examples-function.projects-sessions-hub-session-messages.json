@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-hub-session-messages",
+	"title": "function.projects-sessions-hub-session-messages examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-hub-session-messages"],
+	"builds": [],
+	"states": [
+		{
+			"id": "folds-a-delivered-and-answered-chief-of-staff-message",
+			"title": "Folds a delivered and answered Chief of Staff message",
+			"coverage": "required"
+		},
+		{
+			"id": "keeps-a-refused-run-message-refused-after-a-reply",
+			"title": "Keeps a refused run message refused after a reply",
+			"coverage": "required"
+		},
+		{
+			"id": "records-a-waiting-reason-then-clears-it-on-delivery",
+			"title": "Records a waiting reason then clears it on delivery",
+			"coverage": "required"
+		},
+		{
+			"id": "ignores-unrelated-notes-and-receipts-for-unknown-messages",
+			"title": "Ignores unrelated notes and receipts for unknown messages",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-hub-session-messages.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"folds-a-delivered-and-answered-chief-of-staff-message",
+				"keeps-a-refused-run-message-refused-after-a-reply",
+				"records-a-waiting-reason-then-clears-it-on-delivery",
+				"ignores-unrelated-notes-and-receipts-for-unknown-messages"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"folds-a-delivered-and-answered-chief-of-staff-message",
+				"keeps-a-refused-run-message-refused-after-a-reply",
+				"records-a-waiting-reason-then-clears-it-on-delivery",
+				"ignores-unrelated-notes-and-receipts-for-unknown-messages"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"folds-a-delivered-and-answered-chief-of-staff-message",
+				"keeps-a-refused-run-message-refused-after-a-reply",
+				"records-a-waiting-reason-then-clears-it-on-delivery",
+				"ignores-unrelated-notes-and-receipts-for-unknown-messages"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
