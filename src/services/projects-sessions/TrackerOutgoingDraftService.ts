@@ -41,11 +41,7 @@ export class TrackerOutgoingDraftService {
 		return this.store.commitLocal(() => {
 			const existing = this.drafts.find(draft.id);
 			if (existing) {
-				if (
-					existing.by !== actor.by ||
-					existing.itemId !== draft.itemId ||
-					JSON.stringify(existing.message) !== JSON.stringify(draft.message)
-				)
+				if (!sameDraft(existing, draft, actor.by))
 					throw trackerItemError('draft id already in use', 409);
 				return { result: existing };
 			}
@@ -68,6 +64,10 @@ export class TrackerOutgoingDraftService {
 		return this.drafts.list(conversation, 100, actor.kind === 'agent' ? actor.by : undefined);
 	}
 
+	show(id: string, actor: TrackerOutgoingActor): TrackerOutgoingDraft {
+		return resolveOutgoingDraft(this.drafts, id, actor);
+	}
+
 	/** A missing channel/account binding cannot accept an owner approval. */
 	reviewQueue() {
 		const now = this.now();
@@ -85,6 +85,12 @@ export class TrackerOutgoingDraftService {
 
 	discard(input: unknown, actor: TrackerOutgoingActor): TrackerOutgoingDraft {
 		const version = this.approval(input, actor);
+		return this.record(() => this.drafts.discard(version), 'discarded');
+	}
+
+	withdraw(id: string, actor: TrackerOutgoingActor): TrackerOutgoingDraft {
+		const draft = resolveOutgoingDraft(this.drafts, id, actor);
+		const version = { id: draft.id, revision: draft.revision, by: actor.by, at: this.now() };
 		return this.record(() => this.drafts.discard(version), 'discarded');
 	}
 
@@ -109,13 +115,7 @@ export class TrackerOutgoingDraftService {
 
 	private current({ id, revision }: TrackerOutgoingRevision) {
 		const current = this.drafts.find(id);
-		if (
-			current?.revision !== revision ||
-			current.status !== 'draft' ||
-			current.delivery === 'sending' ||
-			current.delivery === 'unconfirmed'
-		)
-			throw trackerItemError('draft changed', 409);
+		if (!isEditableDraft(current, revision)) throw trackerItemError('draft changed', 409);
 		return current;
 	}
 
@@ -126,15 +126,10 @@ export class TrackerOutgoingDraftService {
 		return this.store.commitLocal(() => {
 			const result = requireDraft(apply());
 			const receipt = result.receipt ? `, receipt ${result.receipt.reference}` : '';
+			const note = `Outgoing draft ${result.id} ${outcome} (revision ${result.revision}${receipt})`;
 			return {
 				result,
-				operation: {
-					itemId: result.itemId,
-					actor: result.updatedBy,
-					fields: {
-						'note+': `Outgoing draft ${result.id} ${outcome} (revision ${result.revision}${receipt})`
-					}
-				}
+				operation: { itemId: result.itemId, actor: result.updatedBy, fields: { 'note+': note } }
 			};
 		});
 	}
@@ -142,6 +137,43 @@ export class TrackerOutgoingDraftService {
 	private now() {
 		return (this.options.now ?? Date.now)();
 	}
+}
+
+function sameDraft(
+	existing: TrackerOutgoingDraft,
+	draft: { itemId: string; message: TrackerOutgoingMessage },
+	by: string
+) {
+	return (
+		existing.by === by &&
+		existing.itemId === draft.itemId &&
+		JSON.stringify(existing.message) === JSON.stringify(draft.message)
+	);
+}
+
+function isEditableDraft(
+	current: TrackerOutgoingDraft | undefined,
+	revision: number
+): current is TrackerOutgoingDraft {
+	return (
+		current?.revision === revision &&
+		current.status === 'draft' &&
+		current.delivery !== 'sending' &&
+		current.delivery !== 'unconfirmed'
+	);
+}
+
+function resolveOutgoingDraft(
+	drafts: TrackerOutgoingDraftRepository,
+	id: string,
+	actor: TrackerOutgoingActor
+): TrackerOutgoingDraft {
+	const prefix = id.trim().toLowerCase();
+	if (!/^[0-9a-f-]{6,36}$/.test(prefix)) throw trackerItemError('invalid draft id');
+	const matches = drafts.findByPrefix(prefix, actor.kind === 'agent' ? actor.by : undefined);
+	if (matches.length === 0) throw trackerItemError('draft not found', 404);
+	if (matches.length > 1) throw trackerItemError('ambiguous draft id', 409);
+	return matches[0];
 }
 
 function reviewDraft(
