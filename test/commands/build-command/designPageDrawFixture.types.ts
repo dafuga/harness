@@ -1,0 +1,20 @@
+export type TrackerCalls = string[][];
+
+/** The parts of a drawing receipt the tests read. */
+export interface DrawRun {
+	mode: string;
+	status: string;
+	mock?: string;
+	costUsd: number;
+	budgetUsd: number;
+	canvas: string;
+	fixRounds: number;
+	reason?: string;
+	references: { path: string }[];
+	artboards: { name: string; size: string; path: string }[];
+	pictures: string[];
+	checks: { problems: { artboard: string; problem: string }[] }[];
+	review?: { item: string; question: string; design: string; artifact: unknown };
+	failure?: { item: string; title: string };
+	tracker: TrackerCalls;
+}

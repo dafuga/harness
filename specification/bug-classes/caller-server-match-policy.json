@@ -1,0 +1,104 @@
+{
+	"schemaVersion": 1,
+	"revision": "3985e46b659968a16ffbf6785d4c4f124e6d3aa5",
+	"bugClass": {
+		"id": "caller-server-match-policy",
+		"title": "Caller and server use different duplicate matching rules",
+		"cause": "A caller checks generated identifiers or titles for duplicates using exact equality, then submits an unforced create request to a server that applies fuzzy duplicate matching. The server can reject a valid new item because an unrelated similar item exists.",
+		"criteria": "A site exhibits this cause if a create flow independently checks for an exact title or identifier match, then submits without a force or equivalent override to a create API whose duplicate guard uses broader fuzzy or similarity matching. Either the exact caller check or the broader server rejection may be implemented in separate layers, and both must govern the same creation flow.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "findOrAdd",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "--force",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "exitCode",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "=== title",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "toLowerCase()",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "findOrAdd",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "add",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "includes",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["tracker", "title", "duplicate", "ignored", "open", "force", "fuzzy", "exact"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "test/commands/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -3
+			}
+		]
+	}
+}

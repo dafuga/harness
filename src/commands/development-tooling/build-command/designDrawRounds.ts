@@ -1,0 +1,96 @@
+// @harness-uid u_kw7hf3onif
+import { ExpectedCliError } from '../../../core/errors';
+import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
+import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
+import { drawSources } from './designDrawSources';
+import { boardName, drawLayout, saveArtboards } from './designFromReferences';
+import { referenceLayouts } from './designReferenceArtboards';
+import { selfCheck } from './designSelfCheck';
+import type { Drawn, DrawTools } from './designFromReferences.types';
+import type { DrawRounds, RoundsAsk, RoundsState } from './designDrawRounds.types';
+import type { DesignProblem } from './designSelfCheck.types';
+
+/** A design is corrected at most this many times before a person hears it failed. */
+export const maxFixRounds = 2;
+
+/** The correction of one layout: what the check found, and the drawing it found it in. */
+function correction(drawn: Drawn, layout: keyof Drawn, problems: DesignProblem[]) {
+	const found = problems.map((p) => '- ' + (p.theme ? p.theme + ' theme: ' : '') + p.problem);
+	return [
+		'A self-check of your last artboard found these problems; correct each and keep the rest:',
+		found.join('\n'),
+		'Your last artboard:\n' + drawn[layout]!.html
+	].join('\n\n');
+}
+
+/** With no reference pictures, the later layouts take their look from the drawn desktop. */
+function layoutBrief({ sources, drawn }: RoundsState, layout: keyof Drawn) {
+	if (sources.pictures.length || layout === 'desktop' || !drawn.desktop) return sources.brief;
+	const same = 'Keep the content, colour tokens and type of this desktop artboard:';
+	return [sources.brief, same, drawn.desktop.html].join('\n\n');
+}
+
+/** Draw every layout, or only those the last check found a problem in. */
+async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
+	const problems = state.checks.at(-1)?.problems;
+	for (const layout of referenceLayouts) {
+		const own = problems?.filter((p) => p.artboard === boardName(layout));
+		if (own && !own.length) continue;
+		const fix = own && correction(state.drawn, layout, own);
+		const { root, target, compare } = ask;
+		const brief = layoutBrief(state, layout);
+		const { pictures } = state.sources;
+		state.drawn[layout] = await drawLayout(
+			{ root, target, layout, pictures, brief, compare, fix },
+			tools
+		);
+	}
+}
+
+async function checkedRounds(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
+	const { root, canvasRoot, canvas, name, target } = ask;
+	for (let round = 0; ; round++) {
+		await draw(ask, tools, state);
+		state.artboards = saveArtboards({ root, canvasRoot }, { canvas, name }, state.drawn);
+		const service = new DesignCanvasService(canvasRoot);
+		const check = await selfCheck({ ...tools, service, canvas, target, round });
+		state.checks.push(check);
+		if (!check.problems.length || round === maxFixRounds) return;
+	}
+}
+
+/**
+ * Draw and self-check until the design passes or its fix rounds are spent. One browser stays open
+ * until the last model call ends: a provider request made after a browser closed in this process
+ * never reaches the provider. A refusal midway is kept as the reason the run did not pass.
+ */
+export async function drawRounds(ask: RoundsAsk): Promise<DrawRounds> {
+	const browser = await (await loadChromium(ask.root)).launch();
+	try {
+		const sources = await drawSources(ask.sources, browser, ask.session.run);
+		const state: RoundsState = { sources, drawn: {}, artboards: [], checks: [] };
+		const reason = await refusal(() =>
+			checkedRounds(ask, { session: ask.session, browser }, state)
+		);
+		return { ...state, reason: reason ?? unmet(state) };
+	} finally {
+		await browser.close();
+	}
+}
+
+async function refusal(run: () => Promise<void>) {
+	try {
+		await run();
+		return undefined;
+	} catch (error) {
+		if (!(error instanceof ExpectedCliError)) throw error;
+		return error.message;
+	}
+}
+
+function unmet({ checks }: RoundsState) {
+	const left = checks.at(-1)?.problems ?? [];
+	if (!left.length) return undefined;
+	const told = left.map((p) => p.artboard + ': ' + p.problem).join(' | ');
+	return `The self-check still fails after ${maxFixRounds} fix rounds. ${told}`;
+}
