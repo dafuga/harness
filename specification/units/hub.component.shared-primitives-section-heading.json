@@ -4,8 +4,8 @@
 	"uid": "u_yq2cj4r3nc",
 	"kind": "component",
 	"title": "SectionHeading",
-	"responsibility": "Owns the SectionHeading Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a section title as an h2 inside a section wrapper, in a regular or large size.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -19,28 +19,32 @@
 		"symbols": ["SectionHeading", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "SectionHeading.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Text shown as the section heading."
 			},
 			{
 				"name": "SectionHeading.size",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Set to 'large' for the larger heading style; any other value gives the regular size. Defaults to undefined, meaning regular size."
 			}
 		],
 		"outputs": [
 			{
 				"name": "SectionHeading",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for a section containing the h2 heading, with data-size set when large."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
 			}
 		],
 		"errors": [],

@@ -4,8 +4,8 @@
 	"uid": "u_zmxpbp7tey",
 	"kind": "component",
 	"title": "SelectFieldButton",
-	"responsibility": "Owns the SelectFieldButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a full-width select-style button showing a label and a chevron, used as the trigger for choosing a value.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -21,28 +21,32 @@
 		"symbols": ["SelectFieldButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "SelectFieldButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Text shown in the button, truncated with an ellipsis when too long."
 			},
 			{
 				"name": "SelectFieldButton.onclick",
 				"type": "(event: MouseEvent) => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Click handler called with the mouse event when the button is pressed. Defaults to undefined, meaning the click does nothing."
 			}
 		],
 		"outputs": [
 			{
 				"name": "SelectFieldButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for a button holding the label and a down chevron icon."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
 			}
 		],
 		"errors": [],

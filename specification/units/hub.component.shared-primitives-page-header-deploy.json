@@ -4,8 +4,8 @@
 	"uid": "u_3isowayfg5",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Owns the PageHeader Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the optional download-icon overline above the deploy-dialog heading and holds that variant's styles.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -20,19 +20,21 @@
 		"symbols": ["PageHeader.Deploy"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageHeader.Deploy.overline",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Overline text shown with a download icon. Defaults to undefined, so nothing is rendered."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageHeader.Deploy",
-				"type": "markup"
+				"type": "markup",
+				"description": "The overline row when text is given, plus global styles for the deploy-dialog header variant."
 			}
 		],
 		"errors": [],

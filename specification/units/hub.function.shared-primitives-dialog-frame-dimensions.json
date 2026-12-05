@@ -4,8 +4,8 @@
 	"uid": "u_b3jli6cztw",
 	"kind": "function",
 	"title": "DialogFrame",
-	"responsibility": "Owns the DialogFrame shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Provides DialogFrame's fixed box sizes per variant, its header variant lookup, which headers draw their own actions, whether the body owns the title, and the inline frame size style.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -23,44 +23,52 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "headerVariantOf.variant",
 				"type": "DialogFrameVariant | undefined",
-				"required": true
+				"required": true,
+				"description": "DialogFrame variant to look up; undefined means the default frame. The input is marked required but may be undefined."
 			},
 			{
 				"name": "ownsTitle.variant",
 				"type": "DialogFrameVariant | undefined",
-				"required": true
+				"required": true,
+				"description": "DialogFrame variant to check; undefined means the default frame, which does not own its title."
 			},
 			{
 				"name": "frameStyle.variant",
 				"type": "DialogFrameVariant | undefined",
-				"required": true
+				"required": true,
+				"description": "DialogFrame variant whose fixed box to convert to a style string; undefined means the default frame."
 			}
 		],
 		"outputs": [
 			{
 				"name": "frameBoxes",
-				"type": "Partial<Record<DialogFrameVariant, FrameBox>>"
+				"type": "Partial<Record<DialogFrameVariant, FrameBox>>",
+				"description": "Table of fixed width, height and optional border and radius for each variant that has a fixed box; variants not listed have none."
 			},
 			{
 				"name": "headerVariantOf",
-				"type": "HeaderVariant"
+				"type": "HeaderVariant",
+				"description": "Header variant name drawn for the frame; 'panel' when the variant is undefined."
 			},
 			{
 				"name": "ownActions",
-				"type": "HeaderVariant[]"
+				"type": "HeaderVariant[]",
+				"description": "List of header variants that draw their own close control or none, so the frame schedules no actions for them."
 			},
 			{
 				"name": "ownsTitle",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "True when the variant's body draws its own title, so the frame draws no header unless given one; false otherwise."
 			},
 			{
 				"name": "frameStyle",
-				"type": "string | undefined"
+				"type": "string | undefined",
+				"description": "Semicolon-separated CSS custom property declarations for frame width, height, border and radius, omitting unset parts, or undefined when the variant has no fixed box."
 			}
 		],
 		"errors": [],
@@ -72,13 +80,15 @@
 					{
 						"name": "headerVariantOf.variant",
 						"type": "DialogFrameVariant | undefined",
-						"required": true
+						"required": true,
+						"description": "DialogFrame variant to look up; undefined means the default frame. The input is marked required but may be undefined."
 					}
 				],
 				"outputs": [
 					{
 						"name": "headerVariantOf",
-						"type": "HeaderVariant"
+						"type": "HeaderVariant",
+						"description": "Header variant name drawn for the frame; 'panel' when the variant is undefined."
 					}
 				],
 				"errors": [],
@@ -90,13 +100,15 @@
 					{
 						"name": "ownsTitle.variant",
 						"type": "DialogFrameVariant | undefined",
-						"required": true
+						"required": true,
+						"description": "DialogFrame variant to check; undefined means the default frame, which does not own its title."
 					}
 				],
 				"outputs": [
 					{
 						"name": "ownsTitle",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True when the variant's body draws its own title, so the frame draws no header unless given one; false otherwise."
 					}
 				],
 				"errors": [],
@@ -108,13 +120,15 @@
 					{
 						"name": "frameStyle.variant",
 						"type": "DialogFrameVariant | undefined",
-						"required": true
+						"required": true,
+						"description": "DialogFrame variant whose fixed box to convert to a style string; undefined means the default frame."
 					}
 				],
 				"outputs": [
 					{
 						"name": "frameStyle",
-						"type": "string | undefined"
+						"type": "string | undefined",
+						"description": "Semicolon-separated CSS custom property declarations for frame width, height, border and radius, omitting unset parts, or undefined when the variant has no fixed box."
 					}
 				],
 				"errors": [],

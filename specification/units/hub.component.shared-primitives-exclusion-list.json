@@ -4,8 +4,8 @@
 	"uid": "u_jdhe6lz2rf",
 	"kind": "component",
 	"title": "ExclusionList",
-	"responsibility": "Owns the ExclusionList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a list of excluded items, one ExclusionListRow per entry.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -19,22 +19,25 @@
 		"symbols": ["ExclusionList", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ExclusionList.rows",
 				"type": "{ text: string }[]",
-				"required": true
+				"required": true,
+				"description": "Entries to list in order, each with the text to show."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ExclusionList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of a list with one exclusion row per entry."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example props fixture listing Email and SMS and Quiet hours."
 			}
 		],
 		"errors": [],

@@ -4,8 +4,8 @@
 	"uid": "u_kzofdu7d7u",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Owns the PageHeader Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the action area of the filter-dialog header, using supplied actions or a default close button, and holds that variant's styles.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -21,25 +21,28 @@
 		"symbols": ["PageHeader.Filter"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageHeader.Filter.actions",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Snippet rendered as the action area; takes precedence over the close button. Defaults to undefined."
 			},
 			{
 				"name": "PageHeader.Filter.closeLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Accessible label for the dialog close button; the close button is drawn only when set. Defaults to undefined (no close button)."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageHeader.Filter",
-				"type": "markup"
+				"type": "markup",
+				"description": "The action area with caller actions or an X close button, plus global styles for the filter-dialog header variant."
 			}
 		],
 		"errors": [],

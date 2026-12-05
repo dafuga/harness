@@ -4,8 +4,8 @@
 	"uid": "u_adnylrvfra",
 	"kind": "component",
 	"title": "PhoneTabBar",
-	"responsibility": "Owns the PhoneTabBar Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the phone bottom tab bar, a primary navigation with one icon, label and optional count badge per tab and the current tab marked.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -24,32 +24,37 @@
 		"symbols": ["PhoneTabBar", "example", "examples", "PhoneTabBar.tabIcon"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PhoneTabBar.items",
 				"type": "{ label: string; count?: string; tone?: 'error' | 'primary'; active?: boolean }[]",
-				"required": true
+				"required": true,
+				"description": "Tabs in display order; each has a label, an optional count badge text, an optional badge tone (error or primary) and an active flag marking the current tab. The icon is chosen by position."
 			},
 			{
 				"name": "PhoneTabBar.variant",
 				"type": "'default' | 'private-browsers'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Icon and styling set; 'private-browsers' uses the designed icon set and bar styling. Defaults to undefined, which behaves as 'default'."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PhoneTabBar",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for a labelled Primary nav containing one tab per item, with aria-current on the active tab."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
 			},
 			{
 				"name": "examples",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Named sample props objects (for example the private browsers page variant) used by catalog previews and tests; not rendered output."
 			}
 		],
 		"errors": [],

@@ -4,8 +4,8 @@
 	"uid": "u_xal572serb",
 	"kind": "component",
 	"title": "AddDesignButton",
-	"responsibility": "Owns the AddDesignButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page header.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -21,34 +21,39 @@
 		"symbols": ["AddDesignButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "AddDesignButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible button text."
 			},
 			{
 				"name": "AddDesignButton.onclick",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Callback invoked when the button is pressed. Defaults to undefined, so pressing does nothing."
 			},
 			{
 				"name": "AddDesignButton.disabled",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Disables the button when true. Defaults to false."
 			}
 		],
 		"outputs": [
 			{
 				"name": "AddDesignButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of a button element with a plus icon (hidden on narrow screens) and the label."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example props fixture with the label New design."
 			}
 		],
 		"errors": [],

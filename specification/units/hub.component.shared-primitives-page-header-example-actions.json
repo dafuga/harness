@@ -4,8 +4,8 @@
 	"uid": "u_5abwafs7gu",
 	"kind": "component",
 	"title": "ExampleActions",
-	"responsibility": "Owns the ExampleActions Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Provides example action snippets used as caller-supplied header controls in PageHeader examples and previews.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -42,12 +42,13 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "ExampleActions",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders nothing itself; exposes the named action snippets for reuse by example fixtures."
 			}
 		],
 		"errors": [],

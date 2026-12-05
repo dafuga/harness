@@ -4,8 +4,8 @@
 	"uid": "u_26mteqmzee",
 	"kind": "component",
 	"title": "MenuLinkList",
-	"responsibility": "Owns the MenuLinkList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a list of menu links, one MenuLinkRow per entry.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,22 +20,25 @@
 		"symbols": ["MenuLinkList", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "MenuLinkList.rows",
 				"type": "{ label: string; href: string; icon: string }[]",
-				"required": true
+				"required": true,
+				"description": "Links in display order, each with a label, an href and an SVG path string for its icon."
 			}
 		],
 		"outputs": [
 			{
 				"name": "MenuLinkList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of a list with one menu link row per entry."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example props fixture with Projects, Devices, Settings and Download links."
 			}
 		],
 		"errors": [],

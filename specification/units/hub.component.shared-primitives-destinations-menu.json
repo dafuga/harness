@@ -4,8 +4,8 @@
 	"uid": "u_wya2kphdhh",
 	"kind": "component",
 	"title": "DestinationsMenu",
-	"responsibility": "Owns the DestinationsMenu Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the list of Hub destinations, using link rows for entries with an href and plain label rows for entries without one.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -22,22 +22,25 @@
 		"symbols": ["DestinationsMenu", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DestinationsMenu.rows",
 				"type": "{ label: string; caption?: string; href?: string }[]",
-				"required": true
+				"required": true,
+				"description": "Menu entries in display order; each has a label, an optional caption and an optional href. Entries without href render as non-link text."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DestinationsMenu",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of a list labelled Destinations, one item per row."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example props fixture listing Hub destinations such as Projects, Devices and Vault."
 			}
 		],
 		"errors": [],

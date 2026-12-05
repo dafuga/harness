@@ -4,7 +4,7 @@
 	"uid": "u_laftdpmrbz",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Renders a heading within its layout slot, with optional supporting text and caller-supplied controls.",
+	"responsibility": "Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing markup and styles per variant.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -122,73 +122,85 @@
 			{
 				"name": "PageHeader.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The heading text; rendered as h1 or h2 depending on variant."
 			},
 			{
 				"name": "PageHeader.subtitle",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Supporting text below the heading. Defaults to undefined, so no subtitle is shown."
 			},
 			{
 				"name": "PageHeader.overline",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Small label above the heading, shown by the deploy-dialog variant only. Defaults to undefined, so none is shown."
 			},
 			{
 				"name": "PageHeader.status",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Status text shown with a ring icon under the heading. Defaults to undefined, so no status is shown."
 			},
 			{
 				"name": "PageHeader.project",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Project name passed to the tracker-inbox-detail-dialog variant. Defaults to undefined, so none is shown."
 			},
 			{
 				"name": "PageHeader.issueId",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Issue identifier passed to the tracker-inbox-detail-dialog variant. Defaults to undefined, so none is shown."
 			},
 			{
 				"name": "PageHeader.actions",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Snippet rendered in the header action area, replacing the built-in variant controls. Defaults to undefined, so the variant default controls are used."
 			},
 			{
 				"name": "PageHeader.leading",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Snippet rendered before the heading in the toolbar variant. Defaults to undefined, so nothing leads."
 			},
 			{
 				"name": "PageHeader.variant",
 				"type": "PageHeaderVariant",
 				"required": false,
-				"default": "panel"
+				"default": "panel",
+				"description": "Selects the layout, heading level, and action controls. Defaults to \"panel\"."
 			},
 			{
 				"name": "PageHeader.closeLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Accessible label for the built-in close button of dialog variants. Defaults to undefined, so no close label is set."
 			},
 			{
 				"name": "PageHeader.primaryLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Label of the primary button in the plans variants. Defaults to undefined, so the primary button is omitted."
 			},
 			{
 				"name": "PageHeader.onClose",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Callback forwarded to the thread-page variant when the close control is used. Defaults to undefined, so nothing is called."
 			}
 		],
 		"outputs": [

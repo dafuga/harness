@@ -4,8 +4,8 @@
 	"uid": "u_egu6ng6ukd",
 	"kind": "component",
 	"title": "DestinationRow",
-	"responsibility": "Owns the DestinationRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders one destination as a link row with the label, an optional caption and a chevron, built on LabelValuePair.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -22,33 +22,38 @@
 		"symbols": ["DestinationRow", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DestinationRow.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Destination name shown as the main text."
 			},
 			{
 				"name": "DestinationRow.caption",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional secondary text shown with the label and added to the link accessible name. Defaults to undefined, so no caption is shown."
 			},
 			{
 				"name": "DestinationRow.href",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Link target the row navigates to."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DestinationRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of an anchor with the label and caption pair and a chevron icon."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example props fixture for a Devices destination captioned 3 paired."
 			}
 		],
 		"errors": [],

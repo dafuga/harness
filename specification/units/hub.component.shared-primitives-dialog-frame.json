@@ -4,7 +4,7 @@
 	"uid": "u_qluzdorfdk",
 	"kind": "component",
 	"title": "DialogFrame",
-	"responsibility": "Composes a shared panel header with a scrollable body supplied by the caller.",
+	"responsibility": "Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and actions, a variant-specific frame size, and a body for caller content.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -94,7 +94,8 @@
 				"name": "DialogFrame.status",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional status text passed to the PageHeader. Defaults to undefined, so no status is shown."
 			},
 			{
 				"name": "DialogFrame.actions",
@@ -128,13 +129,15 @@
 				"name": "DialogFrame.primaryLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional label for the header primary action, passed to the PageHeader. Defaults to undefined."
 			},
 			{
 				"name": "DialogFrame.variant",
 				"type": "DialogFrameVariant",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Selects the named dialog or page layout that sets frame size, header style and drag handle. Defaults to undefined, which uses the plain panel layout."
 			},
 			{
 				"name": "DialogFrame.children",

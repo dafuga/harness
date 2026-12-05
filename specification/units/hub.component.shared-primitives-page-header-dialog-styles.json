@@ -4,8 +4,8 @@
 	"uid": "u_6wx76uuk3e",
 	"kind": "component",
 	"title": "PageHeaderDialogStyles",
-	"responsibility": "Owns the PageHeaderDialogStyles Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Holds the global CSS for the dialog, docked, notification-settings, page and plan-detail variants of PageHeader, kept in its own component so the PageHeader stylesheet stays small; renders no markup of its own.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,12 +16,13 @@
 		"symbols": ["PageHeaderDialogStyles"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "PageHeaderDialogStyles",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders no visible markup; mounting it injects the global stylesheet scoped to the page-header component."
 			}
 		],
 		"errors": [],

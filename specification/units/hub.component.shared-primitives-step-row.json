@@ -4,8 +4,8 @@
 	"uid": "u_lnbgfngx42",
 	"kind": "component",
 	"title": "StepRow",
-	"responsibility": "Owns the StepRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a vertical list of step rows, each a bordered row with a check-circle icon and the step title.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -23,22 +23,25 @@
 		"symbols": ["StepRow", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "StepRow.rows",
 				"type": "string[]",
-				"required": true
+				"required": true,
+				"description": "Step titles in display order; one row is rendered per entry."
 			}
 		],
 		"outputs": [
 			{
 				"name": "StepRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for a list with one icon-and-title row per step title."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
 			}
 		],
 		"errors": [],

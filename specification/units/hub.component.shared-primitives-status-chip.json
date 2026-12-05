@@ -4,8 +4,8 @@
 	"uid": "u_hstelifajg",
 	"kind": "component",
 	"title": "StatusChip",
-	"responsibility": "Owns the StatusChip Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a small rounded status chip showing a short text in the informational colors.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,22 +16,25 @@
 		"symbols": ["StatusChip", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "StatusChip.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Short status text shown inside the chip."
 			}
 		],
 		"outputs": [
 			{
 				"name": "StatusChip",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for the inline chip span containing the text."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
 			}
 		],
 		"errors": [],

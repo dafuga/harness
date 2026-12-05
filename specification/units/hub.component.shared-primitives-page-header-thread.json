@@ -4,8 +4,8 @@
 	"uid": "u_eyiij7ee6c",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Owns the PageHeader Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the actions area of the thread-page PageHeader, showing a supplied actions snippet or else a close icon button, and styles that variant.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -19,31 +19,35 @@
 		"symbols": ["PageHeader.Thread"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageHeader.Thread.actions",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Snippet rendered inside the header actions area; when given it takes precedence over the close button. Defaults to undefined, meaning no custom actions."
 			},
 			{
 				"name": "PageHeader.Thread.closeLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Accessible label for the close icon button; the button only renders when no actions snippet is given and this is non-empty. Defaults to undefined, meaning no close button."
 			},
 			{
 				"name": "PageHeader.Thread.onClose",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Callback invoked when the close icon button is clicked. Defaults to undefined, meaning the click does nothing."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageHeader.Thread",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for the header actions container (custom actions or a labelled close icon button), or nothing when neither input is set."
 			}
 		],
 		"errors": [],

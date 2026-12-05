@@ -4,8 +4,8 @@
 	"uid": "u_b5hurb3gx3",
 	"kind": "component",
 	"title": "MenuLinkRow",
-	"responsibility": "Owns the MenuLinkRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders one menu link as an anchor with an icon tile, a label and a chevron.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -21,32 +21,37 @@
 		"symbols": ["MenuLinkRow", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "MenuLinkRow.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Link text."
 			},
 			{
 				"name": "MenuLinkRow.href",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Link target."
 			},
 			{
 				"name": "MenuLinkRow.icon",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "SVG path data drawn inside a 24 by 24 icon."
 			}
 		],
 		"outputs": [
 			{
 				"name": "MenuLinkRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of an anchor with icon tile, label and chevron."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example props fixture for the Projects link."
 			}
 		],
 		"errors": [],

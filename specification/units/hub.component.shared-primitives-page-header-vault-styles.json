@@ -4,8 +4,8 @@
 	"uid": "u_qkwka4ymjc",
 	"kind": "component",
 	"title": "PageHeaderVaultStyles",
-	"responsibility": "Owns the PageHeaderVaultStyles Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Holds the global CSS for the PageHeader 'vault-add-login' variant (bordered header and round close control for adding a vault login) as a style-only component with no markup or props, kept separate so PageHeader stays small.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,12 +16,13 @@
 		"symbols": ["PageHeaderVaultStyles"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "PageHeaderVaultStyles",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders no visible markup; its only effect is injecting the global stylesheet for the 'vault-add-login' PageHeader variant."
 			}
 		],
 		"errors": [],

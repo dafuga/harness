@@ -4,8 +4,8 @@
 	"uid": "u_mzxuehtz6r",
 	"kind": "component",
 	"title": "PageTitleHeading",
-	"responsibility": "Owns the PageTitleHeading Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a fixed-size, single-line page title as an h1 inside a titled section wrapper.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -19,22 +19,25 @@
 		"symbols": ["PageTitleHeading", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageTitleHeading.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Text shown as the page title heading."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageTitleHeading",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for a section containing the h1 page title."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
 			}
 		],
 		"errors": [],

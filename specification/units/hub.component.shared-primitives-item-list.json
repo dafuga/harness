@@ -4,8 +4,8 @@
 	"uid": "u_5hjedzjx5w",
 	"kind": "component",
 	"title": "ItemList",
-	"responsibility": "Owns the ItemList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a list of design canvas items as selectable CanvasListRow entries keyed by item id.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -23,22 +23,25 @@
 		"symbols": ["ItemList", "example", "ItemListProps"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ItemList.props",
 				"type": "ItemListProps",
-				"required": true
+				"required": true,
+				"description": "Props object with items (read-only list of canvas items, each with id, title, artboard count and status) and an optional onSelect callback called with the chosen id. Defaults to no selection handler."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ItemList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of a list with one CanvasListRow per item."
 			},
 			{
 				"name": "example",
-				"type": "ItemListProps"
+				"type": "ItemListProps",
+				"description": "Example props fixture with two canvas items."
 			}
 		],
 		"errors": [],
