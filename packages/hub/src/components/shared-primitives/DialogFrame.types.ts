@@ -17,7 +17,9 @@ export type DialogFrameVariant =
 	| 'hubComputerDetailDialog'
 	| 'hubNewProjectDialog'
 	| 'hubViewSpecDialog'
-	| 'hubWorkDialog';
+	| 'hubWorkDialog'
+	| 'vaultAddLoginDialog'
+	| 'vaultImportDialog';
 
 export type DialogFrameProps = {
 	title: string;

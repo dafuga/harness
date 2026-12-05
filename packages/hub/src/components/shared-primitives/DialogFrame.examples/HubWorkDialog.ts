@@ -1,4 +1,4 @@
-import { examples as headerExamples } from '../PageHeader.svelte';
+import { examples as headerExamples } from '../PageHeader.examples';
 
 export const HubWorkDialog = {
 	...headerExamples.HubWorkDialog,

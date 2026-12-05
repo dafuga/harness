@@ -49,7 +49,9 @@ export const frameBoxes: Partial<Record<DialogFrameVariant, FrameBox>> = {
 	hubComputerDetailDialog: { width: '640px', height: '625px', border: lineBorder, radius: '14px' },
 	hubNewProjectDialog: { width: '520px', height: '411px', border: lineBorder, radius: '14px' },
 	hubViewSpecDialog: { width: '1120px', height: '691px', border: lineBorder, radius: '12px' },
-	hubWorkDialog: { width: '680px', height: '720px', border: lineBorder, radius: '14px' }
+	hubWorkDialog: { width: '680px', height: '720px', border: lineBorder, radius: '14px' },
+	vaultAddLoginDialog: { width: '640px', height: '800px' },
+	vaultImportDialog: { width: '520px', height: '800px' }
 };
 
 const headerVariants: Record<DialogFrameVariant, HeaderVariant> = {
@@ -69,7 +71,9 @@ const headerVariants: Record<DialogFrameVariant, HeaderVariant> = {
 	hubComputerDetailDialog: 'computer-detail',
 	hubNewProjectDialog: 'new-project-dialog',
 	hubViewSpecDialog: 'view-spec-dialog',
-	hubWorkDialog: 'work-dialog'
+	hubWorkDialog: 'work-dialog',
+	vaultAddLoginDialog: 'vault-add-login',
+	vaultImportDialog: 'vault-import'
 };
 
 /** The header variant for a frame; the default frame has the panel header. */
@@ -84,7 +88,9 @@ export const ownActions: HeaderVariant[] = [
 	'computer-detail',
 	'new-project-dialog',
 	'view-spec-dialog',
-	'work-dialog'
+	'work-dialog',
+	'vault-add-login',
+	'vault-import'
 ];
 
 const titleInBody = new Set<DialogFrameVariant>([
