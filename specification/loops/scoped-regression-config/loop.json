@@ -1,0 +1,65 @@
+{
+	"name": "scoped-regression-config",
+	"goal": "Run an unchanged regression against the explicitly scoped build configuration at each committed checkpoint.",
+	"createdAt": "2026-11-29T00:41:28.904Z",
+	"updatedAt": "2026-11-29T00:48:16.821Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:42:09.497Z",
+			"evidence": "Green rejects package.json and Playwright config drift before running the test. Require an exact red-time scope and run unchanged tests at both commits."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:42:13.188Z",
+			"evidence": "The existing CLI proof fixture only repaired TypeScript source. The regression-prevention case now fixes the package manifest and Playwright config only, with the script testing values from both; test and unrelated config edits must still be rejected."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:46:46.035Z",
+			"evidence": "Formal red at 7f5f7bfc93 on harbor-mbp-2: existing CLI case fails with unknown option --fix-input."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:46:48.562Z",
+			"evidence": "The red record pins exact config paths, green inherits them, and history compares all remaining blobs."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:48:16.821Z",
+			"evidence": "The same CLI case passes in a committed snapshot, including configuration-only green, changed test/config rejection and history readback."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

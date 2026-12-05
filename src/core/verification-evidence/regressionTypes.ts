@@ -22,7 +22,9 @@ export const regressionRecordSchema = z.strictObject({
 	source: z.strictObject({ commit, tree: commit, parent: commit }),
 	units: z.array(text),
 	tests: z.array(text).min(1),
-	/** Tests, fixtures, runner configuration and lockfiles frozen at the failing commit. */
+	/** Exact configuration paths that may change, declared before the fix. */
+	fixInputs: z.array(text).min(1).optional(),
+	/** Actual test, fixture, runner configuration and lockfile blobs at this commit. */
 	inputs: z.array(z.strictObject({ path: text, hash: commit })).min(1),
 	command: text,
 	assertion: text,
