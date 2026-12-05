@@ -1,10 +1,23 @@
 // @harness-uid u_sbz3zzk4fx
 import { checkGit } from './checkGit';
+import { installCheckDependencies } from './checkPlanning';
 import type { BoundRepository } from './boundCheckPlan.types';
 import type { CandidateTree, CheckPlan, SharedCheck } from './sharedCheck.types';
 
 const fluora: BoundRepository = {
 	name: 'fluora',
+	// The lockfile needs a newer Bun than some computers have installed.
+	install: {
+		...installCheckDependencies,
+		command: [
+			'npm',
+			'exec',
+			'--yes',
+			'--package=bun@1.4.5',
+			'--',
+			...installCheckDependencies.command
+		]
+	},
 	setup: [tool('fluora:svelte-sync', 'svelte-kit', 'sync')],
 	checks: (base) => [
 		tool('fluora:app-types', 'svelte-check', '--tsconfig', './tsconfig.json'),
@@ -75,7 +88,8 @@ export function boundCheckPlan(candidate: CandidateTree): CheckPlan | undefined 
 			?.toLowerCase();
 	if (!name || !isBoundRepository(name)) return;
 	const binding = bindings[name]!;
-	return { mode: 'focused', setup: binding.setup, checks: binding.checks(candidate.base) };
+	const { install, setup } = binding;
+	return { mode: 'focused', install, setup, checks: binding.checks(candidate.base) };
 }
 
 function tool(id: string, ...args: string[]): SharedCheck {

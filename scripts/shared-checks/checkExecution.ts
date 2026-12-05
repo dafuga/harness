@@ -152,7 +152,9 @@ async function runPlan(
 			}
 		: snapshot;
 	const setup = [
-		...(existsSync(join(snapshot.directory, 'bun.lock')) ? [installCheckDependencies] : []),
+		...(existsSync(join(snapshot.directory, 'bun.lock'))
+			? [plan.install ?? installCheckDependencies]
+			: []),
 		...(provisionChromium ? [installCheckChromium] : []),
 		...(plan.setup ?? [])
 	];
