@@ -117,6 +117,9 @@ function named(
 		Object.keys(design).filter((name) => design[name] === colour),
 		role
 	);
+	// The design names an app token the light theme gives another value: the artboard drew its
+	// other theme (an alert icon in --hx-color-error's dark value), so that token stands for it.
+	if (own && theme[own]) return { use, colour, token: own, replacement: theme[own], ...mixed };
 	const near = pick(nearest(byGap), role);
 	return {
 		...{ use, colour },
