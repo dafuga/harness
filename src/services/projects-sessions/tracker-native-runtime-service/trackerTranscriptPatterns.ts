@@ -7,8 +7,9 @@ const formats = {
 	'Google API key': /\bAIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/u,
 	'Stripe API key': /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{24,200}\b/u,
 	'Stripe webhook signing secret': /\bwhsec_[A-Za-z0-9]{32,200}\b/u,
+	// Hyphens and underscores are part of base64url, including in Codex reasoning blobs.
 	'OpenAI API key':
-		/\bsk-(?:(?:proj|svcacct|admin)-[A-Za-z0-9_-]{20,250}|[A-Za-z0-9]{20,160})(?![A-Za-z0-9_-])/u,
+		/(?<![A-Za-z0-9_-])sk-(?:(?:proj|svcacct|admin)-[A-Za-z0-9_-]{20,250}|[A-Za-z0-9]{20,160})(?![A-Za-z0-9_-])/u,
 	'GitHub token': /\b(?:gh[pousr]_[A-Za-z0-9]{36,160}|github_pat_[A-Za-z0-9_]{60,200})\b/u,
 	'npm token': /\bnpm_[A-Za-z0-9]{36,100}\b/u,
 	'AWS access key ID': /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/u,
