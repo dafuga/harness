@@ -120,7 +120,10 @@ export function watchLaunchRequests(
 		const history = runs.list({ itemId: request.id });
 		if (history.some((run) => run.started_at != null && liveLaunchRun(run, store.node, now)))
 			return [];
-		const attempts = history.filter((run) => run.auto_token === request.auto);
+		if (!request.auto && request.held && history.some((run) => run.started_at != null)) return [];
+		const attempts = request.auto
+			? history.filter((run) => run.auto_token === request.auto)
+			: history;
 		const alert = classifyLaunchWait(request, attempts);
 		return alert ? [{ ...request, ...alert }] : [];
 	});
@@ -131,27 +134,32 @@ export function watchLaunchRequests(
 	const previous = retainLaunchAlerts(store, urgentQueueAlertKind, active);
 	let added = false;
 	for (const request of due) {
-		const { id, computer, clock, kind, minutes } = request;
+		const { id, computer, clock, kind } = request;
 		const key = keyFor(request);
 		if (previous[key]?.identity === clock) continue;
 		recordWatchdogAlert(
 			store,
-			{
-				itemId: id,
-				host: computer,
-				kind,
-				key,
-				identity: clock,
-				reason:
-					kind !== launchWithoutRunKind
-						? `Launch on ${computer} has been queued for more than ${minutes} minutes without a started run.`
-						: `Launch request has had no run on ${computer} for at least 60 seconds.`
-			},
+			{ itemId: id, host: computer, kind, key, identity: clock, reason: launchWaitReason(request) },
 			now
 		);
 		added = true;
 	}
 	return added;
+}
+
+function launchWaitReason({
+	auto,
+	due,
+	held,
+	kind,
+	computer,
+	minutes
+}: ReturnType<typeof unclaimedRequests>[number] & { kind: string; minutes: number }) {
+	if (kind === launchWithoutRunKind)
+		return `Launch request has had no run on ${computer} for at least 60 seconds.`;
+	if (!auto && !due)
+		return `Urgent task has had no started run for more than ${minutes} minutes${held ? ' (auto-launch paused)' : ''}.`;
+	return `Launch on ${computer} has been queued for more than ${minutes} minutes without a started run.`;
 }
 
 function classifyLaunchWait(
@@ -185,27 +193,44 @@ function unclaimedRequests(store: TrackerPersistenceService, now: number) {
 	const rows = store.database
 		.prepare(
 			`SELECT i.*, ${dispatchLaunchSource} AS source, ${trackerManualIntakeProjection},
-			CASE WHEN auto IS NOT NULL THEN json_extract(clocks, '$.auto') ELSE json_extract(clocks, '$.due') END AS clock,
+			CASE WHEN auto IS NOT NULL THEN json_extract(clocks, '$.auto')
+				WHEN due IS NOT NULL THEN json_extract(clocks, '$.due')
+				ELSE coalesce(json_extract(clocks, '$.priority'), json_extract(clocks, '$.status')) END AS clock,
 			coalesce(nullif(launch_target,'auto'),nullif(computer,'auto'),created_by,?) AS target
 		FROM items i WHERE deleted = 0 AND title IS NOT NULL AND (
-			auto IS NOT NULL OR (priority = 'urgent' AND adapter_due_owner IS NOT NULL AND due IS NOT NULL)
+			auto IS NOT NULL OR priority = 'urgent'
 		)
 		AND status IN ('open','in_progress') AND coalesce(kind, 'task') = 'task'
 		AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL`
 		)
 		.all(store.node) as (TrackerItemRow & {
-		auto: string;
+		auto: string | null;
 		clock: string | null;
 		target: string;
 		source: string;
 		priority: string | null;
 	})[];
-	return rows.flatMap((row) => {
-		const { id, auto, clock, target, source, priority, due } = row;
-		if (source !== 'manual' && trackerScheduleHold(row, now)) return [];
-		const at = trackerClockMilliseconds(clock ?? '');
-		return clock && at && (auto || Date.parse(due ?? '') <= now) && now - at >= requestGrace
-			? [{ id, auto, clock, source, priority, age: now - at, computer: canonicalNode(target, {}) }]
-			: [];
-	});
+	return rows.flatMap((row) => toUnclaimedRequest(row, now));
+}
+
+const launchReady = (auto: string | null, due: string | null, now: number) =>
+	Boolean(auto) || !due || Date.parse(due) <= now;
+
+function toUnclaimedRequest(
+	row: TrackerItemRow & {
+		auto: string | null;
+		clock: string | null;
+		target: string;
+		source: string;
+		priority: string | null;
+	},
+	now: number
+) {
+	const { id, auto, clock, target, source, priority, due } = row;
+	const held = source !== 'manual' && Boolean(trackerScheduleHold(row, now));
+	if (held && priority !== 'urgent') return [];
+	const at = trackerClockMilliseconds(clock ?? '');
+	if (!clock || !at || !launchReady(auto, due, now) || now - at < requestGrace) return [];
+	const computer = canonicalNode(target, {});
+	return [{ id, auto, due, clock, source, priority, held, age: now - at, computer }];
 }
