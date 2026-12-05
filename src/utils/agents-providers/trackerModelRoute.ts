@@ -15,7 +15,7 @@ import type {
 import { solEfforts } from './parseTrackerModelSpec';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { ClaudeRoute, SelectionContext } from './pickTrackerModel.types';
-import { preferredClaudeRoute, preferredGeminiRoute } from './preferredClaudeRoute';
+import { preferredClaudeRoute, preferredGeminiRoute, codexRefused } from './preferredClaudeRoute';
 import {
 	claudeTaskRoute,
 	configuredTaskRoute,
@@ -93,7 +93,8 @@ export function trackerModelRoute(
 	const chosen =
 		configuredTaskRoute(ladder, type, { cfg: context.cfg, claudeOnly: context.claude }) ??
 		fixedTaskRoute(item, ladder, type, context.table);
-	if (chosen && (!context.codexExhausted || chosen.steps[0]?.cli !== 'codex')) return chosen;
+	const open = chosen && startable(chosen, context);
+	if (open) return open;
 	return fallbackModelRoute(item, ladder, { type, restricted, context });
 }
 
@@ -166,16 +167,24 @@ function fallbackModelRoute(
 			steps: geminiOverflowRungs(ladder, context.geminiPlacement === 'neon'),
 			why: 'Gemini automatic placement'
 		};
-	if (context.codexExhausted) {
-		const fallback = Boolean(context.geminiPreferredFallback ?? geminiTaskHold(item));
-		return preferredGeminiRoute(item, ladder, restricted, {
-			cfg: context.cfg,
-			table: context.table,
-			geminiPreferredFallback: fallback
-		});
-	}
 	const route = type === 'computer-use' ? type : trackerTaskRoute(item);
-	return codexRoute(item, eligibleLadder(route, ladder, restricted), type);
+	const codex = startable(
+		codexRoute(item, eligibleLadder(route, ladder, restricted), type),
+		context
+	);
+	if (codex) return codex;
+	const fallback = Boolean(context.geminiPreferredFallback ?? geminiTaskHold(item));
+	return preferredGeminiRoute(item, ladder, restricted, {
+		cfg: context.cfg,
+		table: context.table,
+		geminiPreferredFallback: fallback
+	});
+}
+
+/** The route past the Codex limit, without the rungs it refuses; none when its first is refused. */
+function startable(route: ClaudeRoute, context: SelectionContext): ClaudeRoute | undefined {
+	if (codexRefused(context, route.steps[0])) return undefined;
+	return { ...route, steps: route.steps.filter((step) => !codexRefused(context, step)) };
 }
 
 function geminiForTask(

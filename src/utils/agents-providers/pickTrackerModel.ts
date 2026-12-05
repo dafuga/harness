@@ -38,7 +38,6 @@ import {
 	trackerModelRoute
 } from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
-
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
 
 export function trackerSelectionContext(
@@ -53,6 +52,7 @@ export function trackerSelectionContext(
 		geminiPreferred,
 		geminiPreferredFallback: options.geminiPreferredFallback,
 		codexExhausted: options.codexExhausted,
+		codexCreditsModel: options.codexCreditsModel,
 		kind: classifyTrackerTask(item),
 		size: sizeOf(item),
 		route: trackerTaskRoute(item),

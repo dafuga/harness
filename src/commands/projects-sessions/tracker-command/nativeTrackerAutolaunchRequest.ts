@@ -1,15 +1,22 @@
 // @harness-uid u_r7qgepnoax
+import type { NativeTrackerAutolaunchFlags } from './nativeTrackerAutolaunchRequest.types';
 import type { NativeTrackerRequest } from './nativeTrackerCli.types';
 
-const autolaunchUsage = 'usage: tracker autolaunch status|dry-run|pause|resume|clear-quota';
+const autolaunchUsage =
+	'usage: tracker autolaunch status|dry-run|pause|resume|clear-quota|allow-credits';
+const creditsUsage =
+	'usage: tracker autolaunch allow-credits codex --model <model> --until <ISO> --floor <credits> | allow-credits codex off';
 const preferUsage =
 	'usage: tracker autolaunch prefer claude|gemini --until <ISO> | prefer default | pause codex --until <ISO> | resume codex';
 
 export function nativeTrackerAutolaunchRequest(
 	[mode, ...rest]: string[],
-	until?: string | boolean
+	flags: NativeTrackerAutolaunchFlags = {}
 ): NativeTrackerRequest | undefined {
+	const { until, model, floor } = flags;
 	const end = typeof until === 'string' ? until : undefined;
+	if (mode === 'allow-credits') return creditsRequest(rest, flags);
+	if (model !== undefined || floor !== undefined) throw new TypeError(creditsUsage);
 	if (mode === 'prefer') return preferRequest(rest, end);
 	if (isCodexSwitch(mode, rest)) return codexRequest(mode, rest.slice(1), end);
 	if (end !== undefined) throw new TypeError(preferUsage);
@@ -57,5 +64,22 @@ function preference(provider: 'claude' | 'gemini' | null, until?: string): Nativ
 		method: 'POST',
 		path: '/autolaunch/prefer',
 		body: { provider, ...(until && { until }) }
+	};
+}
+
+/** Codex alone has prepaid credits; `off` cancels the allowance. */
+function creditsRequest(
+	[provider, off, ...rest]: string[],
+	flags: NativeTrackerAutolaunchFlags
+): NativeTrackerRequest {
+	const { model, until, floor } = flags;
+	const given = [model, until, floor];
+	const cancel = off === 'off' && given.every((flag) => flag === undefined);
+	const grant = off === undefined && given.every((flag) => Boolean(flag));
+	if (provider !== 'codex' || rest.length || !(cancel || grant)) throw new TypeError(creditsUsage);
+	return {
+		method: 'POST',
+		path: '/autolaunch/allow-credits',
+		body: cancel ? { provider, model: null } : { provider, model, until, floor: Number(floor) }
 	};
 }

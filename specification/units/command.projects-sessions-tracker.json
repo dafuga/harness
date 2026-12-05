@@ -22,6 +22,7 @@
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.types.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAskOptions.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAutolaunchRequest.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerAutolaunchRequest.types.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerCli.types.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerDraftRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerHelp.ts",
@@ -75,6 +76,7 @@
 			"nativeTrackerAnswerBody",
 			"nativeTrackerBlockBody",
 			"nativeTrackerAutolaunchRequest",
+			"NativeTrackerAutolaunchFlags",
 			"NativeTrackerRefusal",
 			"NativeTrackerListener",
 			"NativeTrackerRequest",
@@ -348,9 +350,10 @@
 				"required": true
 			},
 			{
-				"name": "nativeTrackerAutolaunchRequest.until",
-				"type": "string | boolean",
-				"required": false
+				"name": "nativeTrackerAutolaunchRequest.flags",
+				"type": "NativeTrackerAutolaunchFlags",
+				"required": false,
+				"default": {}
 			},
 			{
 				"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
@@ -1397,9 +1400,10 @@
 						"required": true
 					},
 					{
-						"name": "nativeTrackerAutolaunchRequest.until",
-						"type": "string | boolean",
-						"required": false
+						"name": "nativeTrackerAutolaunchRequest.flags",
+						"type": "NativeTrackerAutolaunchFlags",
+						"required": false,
+						"default": {}
 					}
 				],
 				"outputs": [

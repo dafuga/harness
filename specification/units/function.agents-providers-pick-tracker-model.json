@@ -61,6 +61,7 @@
 			"preferredClaudeRoute",
 			"preferredGeminiRoute",
 			"switchedSelection",
+			"codexRefused",
 			"switchedPinSelection",
 			"nextRouteRung",
 			"redirectTrackerRung",
@@ -379,6 +380,26 @@
 				"description": "Routing settings and the model-status.md table."
 			},
 			{
+				"name": "codexRefused.codexExhausted",
+				"type": "boolean",
+				"required": false
+			},
+			{
+				"name": "codexRefused.codexCreditsModel",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "codexRefused.cli",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "codexRefused.model",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "switchedPinSelection.item",
 				"type": "TrackerModelItem",
 				"required": true,
@@ -398,7 +419,7 @@
 			},
 			{
 				"name": "switchedPinSelection.context",
-				"type": "{ kind: TrackerModelSelection['kind']; preferred?: string; geminiPreferred?: string; codexExhausted?: boolean; geminiPreferredFallback?: boolean; since?: number; cfg?: TrackerRouteContext['cfg']; table?: TrackerRouteContext['table']; }",
+				"type": "{ kind: TrackerModelSelection['kind']; preferred?: string; geminiPreferred?: string; codexExhausted?: boolean; codexCreditsModel?: string; geminiPreferredFallback?: boolean; since?: number; cfg?: TrackerRouteContext['cfg']; table?: TrackerRouteContext['table']; }",
 				"required": true,
 				"description": "Selection kind, active provider preferences, Codex quota state, preference start time, and routing settings."
 			},
@@ -1150,6 +1171,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "codexRefused",
+				"inputs": [
+					{
+						"name": "codexRefused.codexExhausted",
+						"type": "boolean",
+						"required": false
+					},
+					{
+						"name": "codexRefused.codexCreditsModel",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "codexRefused.cli",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "codexRefused.model",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexRefused",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "switchedPinSelection",
 				"inputs": [
 					{
@@ -1172,7 +1226,7 @@
 					},
 					{
 						"name": "switchedPinSelection.context",
-						"type": "{ kind: TrackerModelSelection['kind']; preferred?: string; geminiPreferred?: string; codexExhausted?: boolean; geminiPreferredFallback?: boolean; since?: number; cfg?: TrackerRouteContext['cfg']; table?: TrackerRouteContext['table']; }",
+						"type": "{ kind: TrackerModelSelection['kind']; preferred?: string; geminiPreferred?: string; codexExhausted?: boolean; codexCreditsModel?: string; geminiPreferredFallback?: boolean; since?: number; cfg?: TrackerRouteContext['cfg']; table?: TrackerRouteContext['table']; }",
 						"required": true,
 						"description": "Selection kind, active provider preferences, Codex quota state, preference start time, and routing settings."
 					}

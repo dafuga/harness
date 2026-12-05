@@ -133,7 +133,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['models', {}],
 	['pick', {}],
 	['reply', {}],
-	['autolaunch', { until: text }],
+	['autolaunch', { until: text, model: text, floor: text }],
 	['adapter', nativeTrackerAdapterOptions],
 	['backup', { to: text }],
 	['job', { cmd: text, 'wake-on': text, timeout: text }],

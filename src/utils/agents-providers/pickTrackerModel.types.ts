@@ -28,6 +28,8 @@ export interface TrackerModelSelectionOptions {
 	geminiPreferredFallback?: boolean;
 	/** True when Codex weekly/session quota is at 100%; refuses Codex and reroutes to preferred provider. */
 	codexExhausted?: boolean;
+	/** The one Codex model a credits allowance still lets start past that limit. */
+	codexCreditsModel?: string;
 	/** The coordinator, design and deploy models model-status.md names. */
 	taskTable?: TrackerTaskTable;
 	/** Failed attempts and quality incidents on this item; they climb and escalate the route. */
@@ -83,6 +85,7 @@ export type SelectionContext = PinContext & {
 	geminiPreferred?: string;
 	geminiPreferredFallback?: boolean;
 	codexExhausted?: boolean;
+	codexCreditsModel?: string;
 	cfg?: TrackerLadderConfig;
 	table?: TrackerTaskTable;
 	geminiPlacement?: TrackerModelSelectionOptions['geminiPlacement'];

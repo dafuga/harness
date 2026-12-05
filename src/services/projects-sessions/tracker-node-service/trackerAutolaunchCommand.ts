@@ -6,7 +6,7 @@ import { trackerLaunchAwareItemResponse } from './confirmTrackerLaunch';
 import { readTrackerNodeInspection } from './readTrackerNodeInspection';
 
 const commands = new Set(
-	['pause', 'resume', 'clear-quota', 'prefer'].map((name) => '/autolaunch/' + name)
+	['pause', 'resume', 'clear-quota', 'prefer', 'allow-credits'].map((name) => '/autolaunch/' + name)
 );
 
 /** Routes without a fixed case: launch switches, read-only inspections, then items. */
@@ -34,6 +34,7 @@ async function runTrackerAutolaunchCommand(
 			return Response.json(admin.pauseDue(path === '/autolaunch/pause'));
 		const body = (await request.json().catch(() => null)) as { provider?: unknown } | null;
 		if (path === '/autolaunch/prefer') return Response.json(admin.prefer(body));
+		if (path === '/autolaunch/allow-credits') return Response.json(admin.allowCredits(body));
 		return Response.json(admin.clearQuota(body?.provider));
 	} catch (error) {
 		if (error instanceof Error && 'status' in error && typeof error.status === 'number')

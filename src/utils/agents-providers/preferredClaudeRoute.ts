@@ -152,6 +152,14 @@ function preferenceNote(provider: 'claude' | 'gemini', until?: string) {
 	return provider === 'gemini' ? geminiPreferenceNote(until) : claudePreferenceNote(until);
 }
 
+/** Past the Codex limit only the model a credits allowance names may still start. */
+export function codexRefused(
+	{ codexExhausted, codexCreditsModel }: { codexExhausted?: boolean; codexCreditsModel?: string },
+	{ cli, model }: { cli: string; model: string }
+): boolean {
+	return Boolean(codexExhausted) && cli === 'codex' && model !== codexCreditsModel;
+}
+
 /** Switch a saved Codex pin when Codex is exhausted or a provider preference replaces it. */
 export function switchedPinSelection(
 	item: TrackerModelItem,
@@ -162,15 +170,16 @@ export function switchedPinSelection(
 		preferred?: string;
 		geminiPreferred?: string;
 		codexExhausted?: boolean;
+		codexCreditsModel?: string;
 		geminiPreferredFallback?: boolean;
 		since?: number;
 		cfg?: TrackerRouteContext['cfg'];
 		table?: TrackerRouteContext['table'];
 	}
 ) {
-	const { kind, preferred, geminiPreferred, codexExhausted, cfg, table } = context;
+	const { kind, preferred, geminiPreferred, cfg, table } = context;
 	const until = preferred ?? geminiPreferred;
-	const forcedCodex = Boolean(codexExhausted) && rung.cli === 'codex';
+	const forcedCodex = codexRefused(context, rung);
 	if (!forcedCodex && !(until && replacesPin(item, rung, { ...context, ladder }))) return undefined;
 	return switchedSelection(item, ladder, {
 		kind,
