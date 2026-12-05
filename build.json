@@ -3927,7 +3927,8 @@
         "module": "hub.component.planning-collaboration-hub-sign-in-google-sign-in-button",
         "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
         "scaffold": "atomic",
-        "checkpoint": "4f0c227d5a04fcd3643e1df98e5fd586b3b8783d"
+        "checkpoint": "4f0c227d5a04fcd3643e1df98e5fd586b3b8783d",
+        "landed": "158f2a409b3c6bd8cfac882897d0a393e6cbcd29"
       },
       {
         "name": "Sign-in helper text",
