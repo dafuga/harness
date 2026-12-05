@@ -26,6 +26,7 @@ const overview = allStatesSnapshot();
 if (overview.status !== 'ready') throw new Error('The catalog needs a ready overview fixture.');
 const card = overview.projects[0];
 export const reportCases: PreviewCases = {
+	'reports.component.appearance-settings': {},
 	'desktop.component.development-tooling-tracker-work': {
 		source: catalogTrackerHomeSource,
 		mac: true
