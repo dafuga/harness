@@ -3,6 +3,7 @@ import { sendWatchdogAlerts } from '../../../src/services/projects-sessions/trac
 import { trackerWatchdogPort } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort';
 import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
+import { verifyWatchdogClosesFinishedPane } from '../../support/trackerGeminiCloseFixture';
 import { composer, protectedPanes, trackerSlotFixture } from '../../support/trackerSlotFixture';
 import { slotProviders as providers } from '../../support/trackerSlotProviders';
 import type {
@@ -207,4 +208,10 @@ test('the Chief of Staff message lists the held slots for each computer', () =>
 		expect(hub.tmuxInput()).toContain('Slots by computer: daniel-primary-mbp: 1/1 launcher slots');
 		expect(hub.tmuxInput()).toContain('harbor-mbp-2: 0/8 held');
 		expect(hub.tmuxInput()).toMatch(/Watchdog receipts: [\da-f]{24},[\da-f]{24}/);
+	}));
+
+test('watchdog closes leaked finished-run panes automatically and alerts only if close fails, leaving live and manual sessions untouched', () =>
+	slotCase('watchdog-closes-finished-pane', async (hub) => {
+		await start(hub, providers[0]);
+		await verifyWatchdogClosesFinishedPane(hub, { item, pane, idle: composer(), noon });
 	}));
