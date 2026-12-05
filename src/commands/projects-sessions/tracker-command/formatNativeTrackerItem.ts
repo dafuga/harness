@@ -16,8 +16,7 @@ export function formatNativeTrackerItem(item: NativeTrackerItem): string {
 		item.resolved && 'resolved',
 		item.chased_count && `CHASED ×${item.chased_count}`
 	].filter(Boolean);
-	const meta = trackerItemMetadata(item);
-	return `[${item.id.slice(0, 6)}] ${item.title}  (${flags.join(', ')}; ${meta.join(' | ')})`;
+	return `[${item.id.slice(0, 6)}] ${item.title}  (${flags.join(', ')}; ${trackerItemMetadata(item).join(' | ')})`;
 }
 
 const flagLabels = {

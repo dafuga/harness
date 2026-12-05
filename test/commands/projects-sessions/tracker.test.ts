@@ -79,7 +79,6 @@ test('native Tracker forwards existing run, report and model selection commands'
 		);
 		await verifyCodexReportRange();
 	}));
-
 async function verifyCodexReportRange() {
 	const fixture = await compatibilityFixture();
 	const { database, run } = fixture;
