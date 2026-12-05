@@ -9,7 +9,16 @@
 	import { emptyColumn } from './hubHomeBoardText';
 	import type { BoardColumnId, BoardViewColumn } from './hubHomeBoardView.types';
 
-	let { columns, column, search, show, swipe, now, partial, web }: {
+	let {
+		columns,
+		column,
+		search,
+		show,
+		swipe,
+		now,
+		partial,
+		web
+	}: {
 		columns: BoardViewColumn[];
 		column: BoardColumnId;
 		search: string;
@@ -43,7 +52,11 @@
 		>
 			<hx-div class="hb-column-head">
 				<hx-span class="hb-mark" aria-hidden="true"></hx-span>
-				<hx-h2 id={entry.id === 'needs' || (web && entry.id === 'waiting') ? 'hh-needs-title' : undefined}>
+				<hx-h2
+					id={entry.id === 'needs' || (web && entry.id === 'waiting')
+						? 'hh-needs-title'
+						: undefined}
+				>
 					{entry.label}
 				</hx-h2>
 				<hx-span class="hb-count">
@@ -61,7 +74,11 @@
 				<hx-p class="hb-empty">{emptyColumn(entry.id, search)}</hx-p>
 			{/if}
 			{#if preview && remaining > 0}
-				<hx-button class="po-action hb-show-more" type="button" onclick={(event) => expand(entry.id, event.currentTarget)}>
+				<hx-button
+					class="po-action hb-show-more"
+					type="button"
+					onclick={(event) => expand(entry.id, event.currentTarget)}
+				>
 					Show {remaining} more
 				</hx-button>
 			{/if}

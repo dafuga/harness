@@ -12,6 +12,7 @@ test.setTimeout(60000);
 for (const scheme of ['light', 'dark'] as const) {
 	test(`four columns with their counts sit side by side (desktop, ${scheme})`, async ({ page }) => {
 		await boardHome(page, 'desktop', scheme);
+		await captureNeedsYou(page, `tasks-board-desktop-${scheme}`);
 		const boxes = [];
 		for (const [name, total] of columns) {
 			await expect(column(page, name).getByRole('heading', { name })).toBeVisible();
@@ -28,7 +29,6 @@ for (const scheme of ['light', 'dark'] as const) {
 		if (scheme === 'light') expect(lightness).toBeGreaterThan(0.85);
 		else expect(lightness).toBeLessThan(0.2);
 		await noSidewaysScroll(page, 1440);
-		await captureNeedsYou(page, `tasks-board-desktop-${scheme}`);
 	});
 
 	test(`an iPhone switches between the four columns (${scheme})`, async ({ page }) => {
@@ -57,14 +57,12 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 for (const size of ['desktop', 'phone'] as const)
-	test(`a question is under Needs you and is answered in its side panel (${size})`, async ({
-		page
-	}) => {
+	test(`a blocked question is answered in its side panel (${size})`, async ({ page }) => {
 		const title =
 			'Pick the seed catalogue layout with the garden team before ordering printed labels and scheduling the volunteer training for every group this spring';
 		const chats = await boardHome(page, size, 'dark', { legacyAskTitle: title });
-		await showColumn(page, 'Needs you');
-		await expect(titles(page, 'Needs you')).toHaveText([title]);
+		await showColumn(page, 'Blocked');
+		await expect(needCards(page).locator('.hb-open')).toHaveText([title]);
 		const card = needCards(page);
 		await expect(card).toContainText('Which layout should the catalogue open with?');
 		await expect(card.getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);

@@ -38,10 +38,12 @@
 	let chosen = $state<BoardColumnId>();
 	let opened = $state<string>();
 	let opener: HTMLElement | null = null;
-	const choose = (next: BoardColumnId) => (chosen = next);
 	const webLanes = ['todo', 'progress', 'waiting', 'done'] as const;
-	const swipe = boardColumnSwipe(() => column, choose, tasksBoard ? webLanes : undefined);
-	/** A confirmed answer leaves the board at once, before the next reading drops its question. */
+	const swipe = boardColumnSwipe(
+		() => column,
+		(next) => (chosen = next),
+		() => (tasksBoard ? webLanes : undefined)
+	);
 	const asks = $derived(view.openAsks.filter((ask) => !chat?.answers.get(askKey(ask))?.dismissed));
 	const board = $derived(boardView(live, asks, { project, search }));
 	const columns = $derived.by(() => {
@@ -51,11 +53,15 @@
 			.filter((entry) => entry.id !== 'needs')
 			.map((entry) =>
 				entry.id === 'waiting'
-					? { ...entry, label: 'Blocked', total: entry.total + needs.total, cards: [...needs.cards, ...entry.cards] }
+					? {
+							...entry,
+							label: 'Blocked',
+							total: entry.total + needs.total,
+							cards: [...needs.cards, ...entry.cards]
+						}
 					: entry
 			);
 	});
-	/** A phone shows one column: the one picked, else Needs you while a question is open. */
 	const column = $derived.by(() => {
 		if (chosen) return chosen;
 		const counts = Object.fromEntries(board.columns.map((entry) => [entry.id, entry.total]));
@@ -68,22 +74,18 @@
 		});
 		return tasksBoard && initial === 'needs' ? 'waiting' : initial;
 	});
-	/** The open panel keeps its question, so an answer's confirmation stays beside it. */
 	const everything = $derived(boardView(live, view.openAsks, { project: '', search: '' }));
 	const detail = $derived(
 		everything.columns.flatMap((entry) => entry.cards).find((card) => card.row.key === opened)
 	);
 	const notice = $derived(live ? null : boardNotice(view));
-	/** A filtered-to project that has no work left shows everything again. */
 	$effect(() => {
 		if (project && !board.projects.some((entry) => entry.name === project)) project = '';
 	});
-
 	function show(key: string, trigger: HTMLElement) {
 		opener = trigger;
 		opened = key;
 	}
-	/** When an answered card leaves, restore focus to the Needs you number. */
 	function leave() {
 		const target = opener;
 		opened = undefined;
@@ -93,7 +95,6 @@
 		);
 	}
 	const close = () => void leave().then((target) => target?.focus());
-	/** The question's chat is not modal on a wide screen, so the panel leaves before it opens. */
 	const askChief = (itemId: string) =>
 		void leave().then((target) => target && chat?.openAsk(target, itemId));
 	async function showColumn(id: BoardColumnId) {
@@ -103,55 +104,67 @@
 		document.getElementById(`hb-column-${destination}`)?.scrollIntoView({ block: 'nearest' });
 	}
 </script>
-
-<hx-div class="hb-board" data-harness-component="hub-board" data-tasks-board={tasksBoard ? true : undefined}>
+<hx-div
+	class="hb-board"
+	data-harness-component="hub-board"
+	data-tasks-board={tasksBoard ? true : undefined}
+>
 	<hx-h1 class="hh-sr" id="hh-title">Home board</hx-h1>
-	<HubHomeBoardStrip view={{ ...view, openAsks: asks }} {live} {open} {showColumn} tag={tasksBoard?.tag} />
+	<HubHomeBoardStrip
+		view={{ ...view, openAsks: asks }}
+		{live}
+		{open}
+		{showColumn}
+		tag={tasksBoard?.tag}
+	/>
 	{#if tasksBoard}
-		{@render tasksBoard.toolbar({
-			board, project, search,
-			selectProject: (value) => (project = value),
-			searchTasks: (value) => (search = value),
-			newTask: (trigger) => chat?.open(trigger)
-		})}
+		{@const Toolbar = tasksBoard.toolbar}
+		<Toolbar
+			{board}
+			{project}
+			{search}
+			selectProject={(value) => (project = value)}
+			searchTasks={(value) => (search = value)}
+			newTask={(trigger) => chat?.open(trigger)}
+		/>
 	{:else}
-	<hx-div class="hb-toolbar">
-		<hx-div class="hb-chips" role="group" aria-label="Filter by project">
-			<hx-button
-				type="button"
-				class="hb-chip"
-				aria-pressed={!project}
-				onclick={() => (project = '')}
-				>All projects <hx-span class="hb-count">{board.open}</hx-span></hx-button
-			>
-			{#each board.projects as entry (entry.name)}
+		<hx-div class="hb-toolbar">
+			<hx-div class="hb-chips" role="group" aria-label="Filter by project">
 				<hx-button
 					type="button"
 					class="hb-chip"
-					aria-pressed={project === entry.name}
-					onclick={() => (project = entry.name)}
-					>{entry.name} <hx-span class="hb-count">{entry.total}</hx-span></hx-button
+					aria-pressed={!project}
+					onclick={() => (project = '')}
+					>All projects <hx-span class="hb-count">{board.open}</hx-span></hx-button
 				>
-			{/each}
-		</hx-div>
-		<hx-div class="hb-tools">
-			<hx-div class="hb-search-landmark" role="search">
-				<hx-input
-					type="search"
-					class="hb-search"
-					placeholder="Search tasks"
-					aria-label="Search tasks"
-					bind:value={search}
-				/>
+				{#each board.projects as entry (entry.name)}
+					<hx-button
+						type="button"
+						class="hb-chip"
+						aria-pressed={project === entry.name}
+						onclick={() => (project = entry.name)}
+						>{entry.name} <hx-span class="hb-count">{entry.total}</hx-span></hx-button
+					>
+				{/each}
 			</hx-div>
-			<hx-button
-				type="button"
-				class="po-action hh-primary hb-new"
-				aria-haspopup="dialog"
-				onclick={(event) => chat?.open(event.currentTarget)}>New task</hx-button
-			>
+			<hx-div class="hb-tools">
+				<hx-div class="hb-search-landmark" role="search">
+					<hx-input
+						type="search"
+						class="hb-search"
+						placeholder="Search tasks"
+						aria-label="Search tasks"
+						bind:value={search}
+					/>
+				</hx-div>
+				<hx-button
+					type="button"
+					class="po-action hh-primary hb-new"
+					aria-haspopup="dialog"
+					onclick={(event) => chat?.open(event.currentTarget)}>New task</hx-button
+				>
+			</hx-div>
 		</hx-div>
-	</hx-div>
 	{/if}
 	<hx-div class="hb-switch" role="group" aria-label="Show one column">
 		{#each columns as entry (entry.id)}
@@ -176,8 +189,16 @@
 				? `, and ${board.unlistedOpen} more open tasks are not listed`
 				: ''}. Update Harness on your Mac to see the whole board.</hx-p
 		>{/if}
-	<HubHomeBoardColumns {columns} {column} {search} {show} {swipe} now={view.now}
-		partial={board.partial} web={Boolean(tasksBoard)} />
+	<HubHomeBoardColumns
+		{columns}
+		{column}
+		{search}
+		{show}
+		{swipe}
+		now={view.now}
+		partial={board.partial}
+		web={Boolean(tasksBoard)}
+	/>
 	{#if view.agents && (view.owner || view.linkedComputers)}
 		<HubHomeAgentsSection agents={view.agents} {view} {open} {send} {receipt} />
 	{/if}

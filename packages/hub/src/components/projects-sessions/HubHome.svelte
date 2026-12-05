@@ -22,7 +22,6 @@
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
 	import HubTasksToolbar from './HubTasksToolbar.svelte';
 	import TagChip from '../shared-primitives/TagChip.svelte';
-	import type { BoardToolbar } from '$reports/components/projects-sessions/hub-home/hubHomeBoardView.types';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
@@ -166,13 +165,6 @@
 	}
 </script>
 
-{#snippet tasksToolbar(props: BoardToolbar)}
-	<HubTasksToolbar {...props} />
-{/snippet}
-{#snippet healthTag(label: string)}
-	<TagChip {label} tone="success" />
-{/snippet}
-
 <hx-div class="home-scheme">
 	<hx-div class="home-page hh-home">
 		<!-- prettier-ignore -->
@@ -195,7 +187,7 @@
 				/>
 			{:else}<HubPersonalWorkspace
 					bind:this={workspace}
-					tasksBoard={{ toolbar: tasksToolbar, tag: healthTag }}
+					tasksBoard={{ toolbar: HubTasksToolbar, tag: TagChip }}
 					{view}
 					personal={personal.snapshot}
 					actions={personal.actions}

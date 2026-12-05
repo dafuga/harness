@@ -12,13 +12,13 @@ const ids = boardColumns.map((column) => column.id);
 export function boardColumnSwipe(
 	current: () => BoardColumnId,
 	select: (column: BoardColumnId) => void,
-	visible: readonly BoardColumnId[] = ids
+	visible?: () => readonly BoardColumnId[] | undefined
 ): Attachment<HTMLElement> {
 	const phone = new MediaQuery('max-width: 700px');
 	return fromAction(swipeColumns, () => ({
 		enabled: phone.current,
 		onswipe: (gesture) => {
-			const next = swipeColumn(visible, current(), gesture);
+			const next = swipeColumn(visible?.() ?? ids, current(), gesture);
 			if (next) select(next);
 		}
 	}));

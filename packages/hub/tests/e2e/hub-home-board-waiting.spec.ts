@@ -8,27 +8,27 @@ import {
 	rowLabelsScript
 } from '../../../../scripts/needs-you-canary/hubRowScripts';
 
-/** The Needs you and Waiting columns, drawn from made-up records a synthetic linked Mac answers with. */
+/** The two kinds of cards in Blocked, drawn from made-up records a synthetic linked Mac answers with. */
 test.setTimeout(60000);
 
-const titles = (page: Page, name: 'Needs you' | 'Waiting') =>
-	column(page, name).locator('.hb-open');
+const dependencyCards = (page: Page) =>
+	column(page, 'Blocked').locator('.hb-card:not([data-needs])');
 
 for (const size of ['desktop', 'phone'] as const)
-	test(`Waiting says what it waits on, and only Needs you says Urgent (${size})`, async ({
+	test(`Dependency cards show their blockers and questions show urgency (${size})`, async ({
 		page
 	}) => {
 		const chats = await boardHome(page, size);
-		await showColumn(page, 'Needs you');
-		await expect(column(page, 'Needs you').locator('.hb-urgent')).toHaveText(['Urgent']);
-		await showColumn(page, 'Waiting');
-		await expect(titles(page, 'Waiting')).toHaveText(['Connect the sample payment sandbox']);
-		await expect(column(page, 'Waiting').locator('.hb-reason')).toHaveText(
+		await showColumn(page, 'Blocked');
+		await expect(needCards(page).locator('.hb-urgent')).toHaveText(['Urgent']);
+		const dependency = dependencyCards(page);
+		await expect(dependency.locator('.hb-open')).toHaveText(['Connect the sample payment sandbox']);
+		await expect(dependency.locator('.hb-reason')).toHaveText(
 			'Waiting on the sample account from [ab12cd]'
 		);
 		await expect(page.locator('.hb-card:not([data-needs]) .hb-urgent')).toHaveCount(0);
-		await expect(column(page, 'Waiting').getByRole('button', { name: /^Answer / })).toHaveCount(0);
-		await titles(page, 'Waiting').click();
+		await expect(dependency.getByRole('button', { name: /^Answer / })).toHaveCount(0);
+		await dependency.locator('.hb-open').click();
 		const panel = cardPanel(page);
 		await expect(panel).toContainText('Waiting on the sample account from [ab12cd]');
 		await expect(panel).toContainText('Draft is ready; waiting on the sample account');
@@ -54,7 +54,9 @@ for (const size of ['desktop', 'phone'] as const)
 	});
 
 for (const size of ['desktop', 'phone'] as const)
-	test(`Needs you is first and never cut short (${size})`, async ({ page }) => {
+	test(`Blocked puts questions first and search finds later questions (${size})`, async ({
+		page
+	}) => {
 		const recentCanary = canaryAsk({
 			surface: 'web',
 			release: 'sample',
@@ -63,11 +65,14 @@ for (const size of ['desktop', 'phone'] as const)
 			byHand: false
 		});
 		const chats = await boardHome(page, size, 'dark', { questions: 30, recentCanary });
-		await showColumn(page, 'Needs you');
+		await showColumn(page, 'Blocked');
 		await expect(needCards(page).first()).toBeVisible();
 		await expect(needCards(page).filter({ hasText: recentCanary.marker })).toHaveCount(0);
-		await expect(column(page, 'Needs you').getByRole('button', { name: /more$/ })).toHaveCount(0);
-		await expect(page.locator('.hb-column').first()).toHaveAttribute('data-column', 'needs');
+		await expect(column(page, 'Blocked').getByRole('button', { name: /more$/ })).toBeVisible();
+		await expect(column(page, 'Blocked').locator('.hb-card').first()).toHaveAttribute(
+			'data-needs',
+			'true'
+		);
 		try {
 			await expect
 				.poll(() => page.evaluate(rowLabelsScript(recentCanary.marker)))
@@ -106,7 +111,7 @@ for (const width of [1440, 1180])
 		expect(await clipped(page, '.hb-card .hb-reason .hb-line')).toEqual([]);
 	});
 
-test('all five phone segments keep their whole labels at 320px', async ({ page }) => {
+test('all four phone segments keep their whole labels at 320px', async ({ page }) => {
 	await boardHome(page, 'phone');
 	await page.setViewportSize({ width: 320, height: 720 });
 	const picker = page.getByRole('group', { name: 'Show one column' });

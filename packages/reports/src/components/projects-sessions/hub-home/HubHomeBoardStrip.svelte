@@ -2,7 +2,8 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_ycw5bstr23 -->
 <script lang="ts">
-	import { tick, type Snippet } from 'svelte';
+	import { tick } from 'svelte';
+	import type { TasksBoardControls } from './hubHomeBoardView.types';
 	import { compareOverviewMachines } from '$reports/lib/projects-sessions/project-overview/projectOverviewItems';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import { boardComputer, boardQuota, boardSessions } from './hubHomeBoardView';
@@ -22,12 +23,12 @@
 		live,
 		open,
 		showColumn,
-		tag
+		tag: Tag
 	}: {
 		view: HomeView;
 		live?: HomeLiveOverview;
 		open: OpenHomeSection;
-		tag?: Snippet<[string]>;
+		tag?: TasksBoardControls['tag'];
 		showColumn: (column: 'progress' | 'needs') => void;
 	} = $props();
 	/** An older Mac sends no live overview; its Tracker reading still counts and lists computers. */
@@ -96,7 +97,13 @@
 						>
 							<hx-span class="hb-meter-head">
 								<hx-strong title={state.name}>{boardComputerName(state.name)}</hx-strong>
-								{#if tag && state.status === 'ok'}{@render tag(state.word)}{:else}<hx-span class="hb-word">{state.word}</hx-span>{/if}
+								<hx-span class="hb-word">
+									{#if Tag && state.status === 'ok'}
+										<Tag label={state.word} tone="success" />
+									{:else}
+										{state.word}
+									{/if}
+								</hx-span>
 								{#if state.activity}
 									<hx-span class="hb-sub hb-computer-work">{state.activity}</hx-span>
 								{/if}

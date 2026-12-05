@@ -1,0 +1,81 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.projects-sessions-hub-tasks-toolbar",
+	"uid": "u_ejq4zmqiil",
+	"kind": "component",
+	"title": "HubTasksToolbar",
+	"responsibility": "Owns the HubTasksToolbar Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-add-button",
+			"hub.component.shared-primitives-filter-pill",
+			"hub.component.shared-primitives-search-input",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/projects-sessions/HubTasksToolbar.svelte"],
+		"symbols": ["HubTasksToolbar"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubTasksToolbar.props",
+				"type": "BoardToolbar",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubTasksToolbar",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-add-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-filter-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-search-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/HubTasksToolbar.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/HubTasksToolbar.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

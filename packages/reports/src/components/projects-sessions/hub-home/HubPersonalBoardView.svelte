@@ -9,7 +9,7 @@
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
 	import type { TasksBoardControls } from './hubHomeBoardView.types';
-import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
+	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 	import HubHomeBoard from './HubHomeBoard.svelte';
 	import HubReplyDetail from './HubReplyDetail.svelte';
 	import HubReplyListCard from './HubReplyListCard.svelte';

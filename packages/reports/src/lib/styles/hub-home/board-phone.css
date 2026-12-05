@@ -177,4 +177,7 @@
 	.hh-home [data-tasks-board] .hb-tools [data-harness-component='search-input'] {
 		width: 100%;
 	}
+	.hh-home [data-tasks-board] .hb-toolbar :is(button, [role='search']) {
+		min-height: 44px;
+	}
 }

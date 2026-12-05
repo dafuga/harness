@@ -12,7 +12,7 @@
 		"uses": [
 			"hub.component.projects-sessions-hub-home-reminders",
 			"reports.component.projects-sessions-hub-home-hub-home-agents-section",
-			"reports.component.projects-sessions-hub-home-hub-home-board-cards",
+			"reports.component.projects-sessions-hub-home-hub-home-board-columns",
 			"reports.component.projects-sessions-hub-home-hub-home-board-detail",
 			"reports.component.projects-sessions-hub-home-hub-home-board-strip",
 			"reports.component.projects-sessions-hub-home-hub-home-usage",
@@ -20,10 +20,8 @@
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
-			"reports.component.shared-primitives-atoms-html-h2",
 			"reports.component.shared-primitives-atoms-html-input",
 			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-section",
 			"reports.component.shared-primitives-atoms-html-span",
 			"reports.component.shared-primitives-atoms-html-strong"
 		]
@@ -40,6 +38,12 @@
 				"type": "HomeView",
 				"required": true,
 				"description": "Home snapshot, controller state and clock used to present the current board."
+			},
+			{
+				"name": "HubHomeBoard.tasksBoard",
+				"type": "TasksBoardControls",
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "HubHomeBoard.open",
@@ -94,7 +98,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-cards",
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-columns",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -134,22 +138,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.shared-primitives-atoms-html-input",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-p",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
 			"via": "import",
 			"origin": "derived"
 		},

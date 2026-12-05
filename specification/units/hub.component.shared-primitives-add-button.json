@@ -23,6 +23,24 @@
 				"type": "string",
 				"required": true,
 				"description": "Text displayed on the button and used as its accessible name."
+			},
+			{
+				"name": "AddButton.opensDialog",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "AddButton.showOnPhone",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "AddButton.onclick",
+				"type": "(event: MouseEvent & { currentTarget: HTMLButtonElement }) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

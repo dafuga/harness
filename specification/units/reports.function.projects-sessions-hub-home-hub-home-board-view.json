@@ -22,7 +22,9 @@
 			"BoardViewCard",
 			"BoardFilter",
 			"BoardViewColumn",
-			"BoardView"
+			"BoardView",
+			"BoardToolbar",
+			"TasksBoardControls"
 		]
 	},
 	"contract": {

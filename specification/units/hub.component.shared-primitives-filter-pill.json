@@ -38,6 +38,12 @@
 				"type": "boolean",
 				"required": true,
 				"description": "Whether the project filter is selected."
+			},
+			{
+				"name": "FilterPill.onclick",
+				"type": "(event: MouseEvent & { currentTarget: HTMLButtonElement }) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
