@@ -1,0 +1,65 @@
+{
+	"name": "sbk6ze-desktop-tester-styles",
+	"goal": "Judge a Desktop part in the Desktop app's own global style sheets and light theme, read from the package's root layout, so a part passes or fails on its code",
+	"createdAt": "2026-12-04T15:03:13.395Z",
+	"updatedAt": "2026-12-04T15:10:36.287Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-04T15:10:15.884Z",
+			"evidence": "harness build judged every Desktop part with no app style sheet or theme: serif text, black ink and lines (15 retained Desktop candidates failed). Expected: the part is rendered in the sheets and light theme its app loads. Reproduction: partTesterCheck on a token-coloured part under packages/desktop."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-04T15:10:17.192Z",
+			"evidence": "The tester fixture workspace (partTesterFixture.ts) holds parts only in the Hub package, so no part-tester test judged a part of another package; partTesterProject fell back to no styles for it. Reusable change: partProjectFixture.ts gives the workspace a Desktop package and a themed part; part-tester-project.e2e.test.ts judges one part on the same rows in each project."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-04T15:10:30.573Z",
+			"evidence": "38308dc88e: bunx vitest run test/commands/build-command/part-tester-project.e2e.test.ts failed 2 of 2; Desktop badge seen 'no background, no border, text colour rgb(0,0,0)' while the Hub badge passed; Desktop theme undefined."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-04T15:10:32.768Z",
+			"evidence": "fbedad5715: partTesterProject reads a package's global sheets from its own root layout (src/routes/+layout.svelte) and renders every project in the light theme; the Hub entry is unchanged."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-04T15:10:36.287Z",
+			"evidence": "fbedad5715: the same unchanged command passed 2 of 2 (loop record --phase green)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

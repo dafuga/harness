@@ -9,18 +9,11 @@
 	"status": "active",
 	"composition": {
 		"level": "molecule",
-		"uses": [
-			"reports.component.shared-primitives-atoms-html-button"
-		]
+		"uses": ["reports.component.shared-primitives-atoms-html-button"]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/ScheduleButton.svelte"
-		],
-		"symbols": [
-			"ScheduleButton",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/ScheduleButton.svelte"],
+		"symbols": ["ScheduleButton", "example"]
 	},
 	"contract": {
 		"origin": "declared",

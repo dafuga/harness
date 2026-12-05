@@ -1,0 +1,83 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-section-heading",
+	"uid": "u_yq2cj4r3nc",
+	"kind": "component",
+	"title": "SectionHeading",
+	"responsibility": "Renders a section title as an h2 inside a section wrapper, in a regular or large size.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/SectionHeading.svelte"],
+		"symbols": ["SectionHeading", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "SectionHeading.label",
+				"type": "string",
+				"required": true,
+				"description": "Text shown as the section heading."
+			},
+			{
+				"name": "SectionHeading.size",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Set to 'large' for the larger heading style; any other value gives the regular size. Defaults to undefined, meaning regular size."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SectionHeading",
+				"type": "markup",
+				"description": "Markup for a section containing the h2 heading, with data-size set when large."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/SectionHeading.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

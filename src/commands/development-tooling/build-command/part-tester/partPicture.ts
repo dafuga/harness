@@ -4,21 +4,17 @@ import { basename, dirname, join } from 'node:path';
 import type { DesignBox, PartRows } from '../buildPartRows.types';
 import { designDrift } from './partPictureBoard';
 import { picturePalette } from './partPicturePalette';
+import { placesNotes, proofPieces } from './partPicturePieces';
 import type { ColourToken } from './partStyle.types';
-import { pictureFailures, standaloneBackgroundFailure } from './partPictureChecks';
+import { pictureFailures } from './partPictureChecks';
+import { standaloneFill } from './partOwnFill';
 import { comparePictures } from './pictureDifference';
 import { ownPicture } from './pictureFacts';
-import { backgroundColour, outsideColour } from './pictureFrame';
+import { innerMeasure } from './pictureInner';
+import { backdropColour } from './pictureFrame';
 import { maskSlot, shellOf } from './partShell';
 import { pngPixels } from './pngPixels';
-import type {
-	CropCut,
-	DesignProof,
-	PartPicture,
-	Picture,
-	PictureMeasure,
-	ProofShot
-} from './partPicture.types';
+import type { CropCut, DesignProof, PartPicture, Picture, ProofShot } from './partPicture.types';
 import type { PartJudgeInput, PartPage, PartReport, RowFailure } from './partTester.types';
 
 const check = 'picture' as const;
@@ -50,7 +46,7 @@ export const unjudgedPicture = (
 		: [`note: picture not judged: no design crop ${basename(asked.crop)} beside the rows.`];
 
 /** Where the plan cut the crop from its artboard, as its `run.json` records; none when untold. */
-async function cropPlace(crop: string): Promise<{ x: number; y: number } | undefined> {
+export async function cropPlace(crop: string): Promise<{ x: number; y: number } | undefined> {
 	try {
 		const run = JSON.parse(await readFile(join(dirname(crop), 'run.json'), 'utf8')) as {
 			crops?: CropCut[];
@@ -125,14 +121,15 @@ export async function readDesignProof(
 			picture.width - right,
 			picture.height - bottom
 		];
-		const backdrop = outsideColour(part);
+		const backdrop = backdropColour(part, rows.style);
 		const shot = join(out, `${stem}.built.png`);
 		// A layout with a slot: its own region is pictured, and a slot inside it is left out.
 		const { own, mask } = shellOf({ rows, layout }) ?? {};
+		// A crop cut at separate places of the artboard the plan measured: where its pieces lie.
+		const pieces = await proofPieces(asked.crop, place, { ...rows, viewport: input.viewport });
 		const proof = {
 			...{ crop: asked.crop, picture: part, room, shot, whole: !rows.box, own, mask },
-			board: rows.board,
-			mustFill: needsOwnFill(input)
+			...{ board: rows.board, mustFill: needsOwnFill(input), inner: rows.inner, pieces }
 		};
 		return { ...proof, ...(place ? { place } : {}), ...(backdrop ? { backdrop } : {}) };
 	} catch (error) {
@@ -171,27 +168,13 @@ async function keepBuilt(shot: string, { width, height }: Picture): Promise<stri
 	return sized;
 }
 
-/** Check a standalone part's own background on the real page before the backdrop override. */
-async function standaloneFill(
-	proof: DesignProof,
-	design: PictureMeasure['design'],
-	row: string,
-	viewport: string
-): Promise<RowFailure[]> {
-	if (!proof.mustFill || !proof.example || proof.whole) return [];
-	const raw = await readFile(proof.example).catch(() => undefined);
-	if (!raw) return [];
-	const shot = pngPixels(raw);
-	const box = proof.own ?? { x: 0, y: 0, width: shot.width, height: shot.height };
-	return standaloneBackgroundFailure(design, backgroundColour({ ...shot, box }), row, viewport);
-}
-
 /**
  * The picture proof: the built part, pictured alone on the colour its crop shows around it and
  * with the same room, against the design crop. The measurements of both go into the report and
  * the built picture is kept beside it, named with its real size. First the crop itself is held
- * against the plan's saved artboard as this computer renders it: a crop that differs from it
- * fails as the plan's defect and the built part is not blamed. The page is held against the
+ * against the plan's saved artboard as this computer renders it: when it differs, as a crop cut
+ * where other fonts draw it does, the built part is held against that render instead and the
+ * difference is noted, so it is never blamed for the host. The page is held against the
  * artboard inside the region its rows lie in, and nothing around that region is judged.
  */
 export async function judgePicture(
@@ -209,16 +192,16 @@ export async function judgePicture(
 	const sized = await keepBuilt(proof.shot, built);
 	report.screenshots.push(sized);
 	const drift = await designDrift(proof, page, report).catch(() => undefined);
-	if (drift) return [{ ...row, ...drift }];
-	const [wanted, seen] = proof.whole
-		? [ownPicture(proof.picture), ownPicture(built)]
-		: maskSlot(proof.mask, [proof.picture, built]);
-	report.picture = {
-		crop: proof.crop,
-		built: sized,
-		...comparePictures(picturePalette(wanted, colours), seen)
-	};
+	if (drift) report.notes.push(drift.note);
+	const design = drift ? { ...proof, crop: drift.shot, picture: drift.picture } : proof;
+	const [wanted, seen] = design.whole
+		? [ownPicture(design.picture), ownPicture(built)]
+		: maskSlot(design.mask, [design.picture, built]);
+	const measure = comparePictures(picturePalette(wanted, colours), seen);
+	const inner = innerMeasure(design.inner, seen, measure.seen);
+	report.picture = { crop: design.crop, built: sized, ...measure, ...inner };
 	const failures = pictureFailures(report.picture, row.row, viewport);
+	report.notes.push(...placesNotes(failures.length, row.row, proof.pieces));
 	if (failures.some((failure) => failure.expected.startsWith('background '))) return failures;
-	return [...failures, ...(await standaloneFill(proof, report.picture.design, row.row, viewport))];
+	return [...failures, ...(await standaloneFill(design, report.picture.design, row.row, viewport))];
 }

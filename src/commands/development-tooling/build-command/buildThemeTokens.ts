@@ -13,18 +13,21 @@ const hubTarget = 'packages/hub/';
  * The app's theme as the tester renders a built part in it: every token the project's global
  * style sheets declare that is a colour, with its value on white. The sheets are rendered with
  * the project's own html attributes (the light theme) and read by script; no app config runs.
- * Nothing for a project the tester knows no style sheets of.
+ * Nothing for a project that loads no global style sheet: a package without a root layout.
+ * `dark` reads the dark theme instead, so a design drawn in a token's dark value is named.
  */
 export async function readThemeTokens(
 	root: string,
-	target = hubTarget
+	target = hubTarget,
+	dark = false
 ): Promise<Record<string, string> | undefined> {
-	const project = partTesterProject(target);
+	const project = partTesterProject(target, root);
 	if (!project.styles.length) return undefined;
 	const renderer = await openPartRenderer(root, project);
 	try {
 		const styles = await renderer.styles();
-		const html = `<!doctype html><html ${project.html}><head><meta charset="utf-8"><style>${styles}</style></head><body></body></html>`;
+		const attributes = dark ? project.html.replace('"light"', '"dark"') : project.html;
+		const html = `<!doctype html><html ${attributes}><head><meta charset="utf-8"><style>${styles}</style></head><body></body></html>`;
 		const script = await partSightScript();
 		return await inspectPlanBoard(root, html, async (page) => {
 			await page.evaluate(script);
@@ -54,6 +57,11 @@ export async function withThemeColours<Rows extends BuildRows>(
 	const styled = rows.parts.some((part) =>
 		[part.style, part.paints?.length, part.rows.some((row) => row.look?.style)].some(Boolean)
 	);
-	const theme = styled ? await readThemeTokens(root, target) : undefined;
-	return theme ? withColourTokens(rows, theme, design) : rows;
+	const drawn = rows.parts.some((part) =>
+		part.icons?.some((icon) => Boolean(icon.colour ?? icon.tile))
+	);
+	const theme = styled || drawn ? await readThemeTokens(root, target) : undefined;
+	if (!theme) return rows;
+	const dark = design ? await readThemeTokens(root, target, true) : undefined;
+	return withColourTokens(rows, theme, design, dark);
 }

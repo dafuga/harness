@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-loop-step-list",
+	"uid": "u_7szvz3qlis",
+	"kind": "component",
+	"title": "LoopStepList",
+	"responsibility": "Renders the steps of a Harness loop as a list, styling each step by tone and highlighting flagged steps, with each row from LoopStepRow.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-loop-step-row",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/LoopStepList.svelte"],
+		"symbols": ["LoopStepList", "LoopStep", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "LoopStepList.steps",
+				"type": "LoopStep[]",
+				"required": true,
+				"description": "Loop steps in display order; each has a label, a status word, a tone (info, failure, complete or proof) and a highlighted flag."
+			}
+		],
+		"outputs": [
+			{
+				"name": "LoopStepList",
+				"type": "markup",
+				"description": "Markup of a list with one tone-styled step row per step."
+			},
+			{
+				"name": "example",
+				"type": "{ steps: LoopStep[] }",
+				"description": "Example props fixture with spec, red, green and proof loop steps."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-loop-step-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/LoopStepList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/LoopStepList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -3,21 +3,27 @@ import type { ShellFields } from './buildLayoutRows.types';
 import type { ReadRows } from './buildLookGate.types';
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
-import type { PictureFacts } from './part-tester/partPicture.types';
+import type { InnerContent, PictureFacts } from './part-tester/partPicture.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
-import type { DesignBox, DesignElement, PartRoots } from './designElement.types';
+import type { PartMark, PartSurface } from './buildPartSurface.types';
+import type { DesignBox, DesignElement, FieldRow, Focused, PartRoots } from './designElement.types';
 
 export type { DesignBox, DesignElement, PartRoots };
 
 /** One thing a person must find in the built part: a visible text, or a control by role and name. */
-export interface ContractRow {
+export interface ContractRow extends FieldRow {
 	/** The design element this row was read from. */
 	id: string;
 	kind: 'text' | 'control';
 	role?: string;
 	/** The example value the design shows: the text, or the control's accessible name. */
 	value: string;
+	/**
+	 * A text that holds the text of elements drawn in its lines: the runs of the element's own
+	 * text between them, as the design tree lists them.
+	 */
+	runs?: string[];
 	/** Where the design draws it on the desktop artboard. */
 	box: DesignBox;
 	/** Names of the plan's data rows that cite this element. */
@@ -29,7 +35,7 @@ export interface ContractRow {
 }
 
 /** How the artboard draws one row: a text struck through or not, a control's border and fill. */
-export interface RowLook {
+export interface RowLook extends Focused {
 	struck?: boolean;
 	border?: LookBorder;
 	/** Left out when the background is neither a strong colour nor clearly none. */
@@ -60,13 +66,7 @@ export interface PartPaint {
 	box: DesignBox;
 }
 
-/** A box the design draws around several of the part's rows. */
-export interface PartSurface {
-	id: string;
-	box: DesignBox;
-	/** The design elements of the rows inside it. */
-	rows: string[];
-}
+export type { PartMark, PartSurface };
 
 /** A plan element the approved artboard does not draw where the plan read it. */
 export interface MovedElement {
@@ -92,6 +92,9 @@ export interface PartLookFacts {
 	struck?: StruckText[];
 	paints?: PartPaint[];
 	surfaces?: PartSurface[];
+	/** The boxes that only fill or rule several of its rows, and the characters drawn as text. */
+	bands?: PartSurface[];
+	marks?: PartMark[];
 	/** The icons the crop draws. */
 	icons?: PartIcon[];
 }
@@ -170,8 +173,16 @@ export interface PartRows extends PartFields, PartLookFacts, ShellFields {
 	colours?: ColourToken[];
 	/** Why the build fixed no design picture for the part: unproven, it never passes. */
 	unpictured?: string;
+	/** Where the crop draws the content of the part's one painted box; none when it has none. */
+	inner?: InnerContent;
 	/** A part without a box, the page: the box of the design element that holds all its rows. */
 	region?: DesignBox;
+	/**
+	 * Set by the tester alone, never written by a build: a reused component judged on its own
+	 * rows. Its content rows were left to the part that composes it, so neither the text of its
+	 * own example nor the size that follows from it is held against it.
+	 */
+	own?: true;
 	rows: ContractRow[];
 }
 

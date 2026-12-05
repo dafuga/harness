@@ -347,6 +347,9 @@
 			],
 			"consumers": [
 				{
+					"unit": "command.development-tooling-build"
+				},
+				{
 					"unit": "command.history"
 				},
 				{

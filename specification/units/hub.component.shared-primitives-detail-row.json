@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-detail-row",
+	"uid": "u_vpi45j4lk4",
+	"kind": "component",
+	"title": "DetailRow",
+	"responsibility": "Renders a single label and value detail row by wrapping LabelValuePair.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-label-value-pair",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/DetailRow.svelte"],
+		"symbols": ["DetailRow", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "DetailRow.label",
+				"type": "string",
+				"required": true,
+				"description": "Name of the detail."
+			},
+			{
+				"name": "DetailRow.value",
+				"type": "string",
+				"required": true,
+				"description": "Value of the detail."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DetailRow",
+				"type": "markup",
+				"description": "Markup of a wrapper containing the label and value pair."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props fixture with Account and Personal account."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-label-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/DetailRow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

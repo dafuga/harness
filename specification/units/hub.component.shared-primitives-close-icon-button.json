@@ -16,13 +16,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/CloseIconButton.svelte"
-		],
-		"symbols": [
-			"CloseIconButton",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/CloseIconButton.svelte"],
+		"symbols": ["CloseIconButton", "example"]
 	},
 	"contract": {
 		"origin": "declared",

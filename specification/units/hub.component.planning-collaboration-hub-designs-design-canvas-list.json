@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-designs-design-canvas-list",
+	"uid": "u_tadyh2ufji",
+	"kind": "component",
+	"title": "HubDesignsDesignCanvasList",
+	"responsibility": "Renders the Designs page list of design canvases as a full-width list of selectable rows, delegating row layout to the shared ItemList.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-item-list",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubDesignsDesignCanvasList.svelte",
+			"packages/hub/src/components/planning-collaboration/HubDesignsDesignCanvasList.types.ts"
+		],
+		"symbols": ["HubDesignsDesignCanvasList", "example", "HubDesignsDesignCanvasListProps"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubDesignsDesignCanvasList.props",
+				"type": "HubDesignsDesignCanvasListProps",
+				"required": true,
+				"description": "Props object with items (the canvas rows to show, each with id, title, artboard count and status) and an optional onSelect callback called with the chosen canvas id. Defaults to no selection handler."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubDesignsDesignCanvasList",
+				"type": "markup",
+				"description": "Markup of the design canvas list: a width-filling wrapper around the shared ItemList."
+			},
+			{
+				"name": "example",
+				"type": "HubDesignsDesignCanvasListProps",
+				"description": "Example props fixture combining the shared ItemList sample rows with approved, redraw-requested and waiting-for-review designs."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-item-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubDesignsDesignCanvasList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubDesignsDesignCanvasList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -19,6 +19,7 @@ const stage = z.object({
 	minutes: z.number().nonnegative(),
 	queuedMinutes: z.number().nonnegative().optional(),
 	costUsd: z.number().nonnegative(),
+	turns: z.number().int().nonnegative().optional(),
 	cause: z
 		.enum(['code', 'contract', 'budget', 'spawn', 'compat', 'auth', 'infra', 'differs'])
 		.optional(),
@@ -36,6 +37,7 @@ const part = z.object({
 	name: z.string(),
 	kind: z.enum(['layout', 'component', 'section', 'page']),
 	existing: z.object({ match: z.string().optional() }).optional(),
+	extended: z.string().optional(),
 	component: z.string(),
 	description: z.string(),
 	image: z.string().nullable().optional(),
@@ -53,6 +55,14 @@ const part = z.object({
 	way: way.optional(),
 	step: ladderStep.optional(),
 	computer: z.string().optional(),
+	handoff: z
+		.object({
+			evidence: z.string().optional(),
+			doctor: z.string().optional(),
+			reason: z.string().optional(),
+			rows: z.number().int().nonnegative().optional()
+		})
+		.optional(),
 	action: z.enum(['keep', 'edit', 'new', 'replace']).optional(),
 	base: z.string().optional(),
 	unit: z.string().optional(),
@@ -86,6 +96,7 @@ export const taskBuildSchema = z.object({
 	target: z.string(),
 	codeModel: z.string(),
 	intelligence: z.enum(['low', 'medium', 'high', 'xhigh', 'max']),
+	eyeModel: z.string().optional(),
 	feature: z.string(),
 	worker: z.string(),
 	featureAdded: z.boolean().optional(),

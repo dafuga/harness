@@ -1,14 +1,15 @@
 // @harness-uid u_kw7hf3onif
 import { brokeUser, changeReport, changeWords, compatStop } from './buildChangeCheck';
-import { judgeExistingPart } from './buildExistingPart';
 import { isInfraFailure, maxInfraRetries } from './buildInfraRetry';
 import { storedRowsBlock } from './buildGateScope';
 import { lostChild, relaunched } from './buildLaunchRetry';
 import { unshownNote } from './buildPartUses';
+import { turnsLeft, turnsTaken } from './buildRetry';
 import type { JudgedBuildRows } from './buildPartUses.types';
 import { buildTaskInput } from './buildTaskInput';
 import type { BuildCause, BuildPart, TaskBuildStageName, WorkerOutcome } from './buildTask.types';
 import type { TaskBuildRow, TaskRun } from './buildTaskRun.types';
+import { examplesByPath } from './change-check/exampleSources';
 
 /** A failed row. A child the runtime lost is the build's own trouble, never the part's contract. */
 export function failure(
@@ -38,8 +39,8 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 	try {
 		if (part.refusal) throw new Error(part.refusal);
 		const used = build.parts.filter((child) => part.uses.includes(child.name));
-		const sources = await Promise.all(used.map((child) => ports.source(child.target)));
-		const landed = Object.fromEntries(used.map((child, index) => [child.target, sources[index]]));
+		const targets = used.map((child) => child.target);
+		const landed = await examplesByPath(targets, ports.source);
 		const rows = build.judge && (await fixedRows(run, build.judge.rows, part));
 		const judged = { rows, judge: build.judge };
 		const input = buildTaskInput(plan, build, part, { module: part.module!, landed, ...judged });
@@ -72,21 +73,20 @@ async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
 /** Code and tester for one part. Each attempt reserves its spend before the worker is called. */
 export async function codePart(run: TaskRun, part: BuildPart) {
 	if (run.stopped) return false;
-	if (part.existing) return judgeExistingPart(run, part);
-	// Haiku gets one automatic retry per run; infra failures retry without spending a part try.
-	for (let attempt = 1; attempt <= 2; attempt++) {
-		const outcome = await attemptPart(run, part, attempt === 2 ? 'contract' : 'code');
+	// One Haiku retry a part, kept over every continue; a part that spent it waits for the doctor.
+	while (turnsLeft(part)) {
+		const outcome = await attemptPart(run, part);
 		if (outcome !== 'retry') return outcome;
 	}
 	return false;
 }
 
-async function attemptPart(run: TaskRun, part: BuildPart, cause: BuildCause) {
+async function attemptPart(run: TaskRun, part: BuildPart) {
 	for (let infra = 0; infra <= maxInfraRetries; infra++) {
-		if (run.stopped) return false;
+		if (run.stopped || !turnsLeft(part)) return false;
 		if (!(await run.budget.reserve())) return refuse(run, part);
 		try {
-			const result = await code(run, part, cause);
+			const result = await code(run, part);
 			if (result !== 'infra-retry') return result;
 		} finally {
 			run.budget.release();
@@ -105,19 +105,27 @@ export function refuse(run: TaskRun, part: BuildPart) {
 	return run.record(part, { ...row, costUsd: 0, cause: 'budget' }, ports.now());
 }
 
+/** A worker's turn failed before; the script's judgement of an existing part was no turn. */
+const noTurn = new Set<string | undefined>(['budget', 'differs']);
 const attempted = (part: BuildPart) =>
 	part.stages.some(
-		(row) => row.result === 'fail' && row.stage !== 'contracts' && row.cause !== 'budget'
+		(row) => row.result === 'fail' && row.stage !== 'contracts' && !noTurn.has(row.cause)
 	);
 
-/** One worker turn: true when the tester passed, 'retry' when only the tester failed. */
-async function code(run: TaskRun, part: BuildPart, cause: BuildCause) {
+/** Start the worker. A verdict an earlier build of the plan run left is dropped first. */
+async function work({ build, ports }: TaskRun, part: BuildPart) {
+	if (attempted(part)) await ports.retry(part.task);
+	if (build.judge) await ports.forget(build.judge, part);
+	return ports.work(build.worker, part.module!, [part.test], turnsLeft(part));
+}
+
+/** One worker run: true when the tester passed, 'retry' when only the tester failed. */
+async function code(run: TaskRun, part: BuildPart) {
 	const { build, ports } = run;
 	const started = ports.now();
 	let outcome;
 	try {
-		if (attempted(part)) await ports.retry(part.task);
-		outcome = await ports.work(build.worker, part.module!, [part.test]);
+		outcome = await work(run, part);
 	} catch (error) {
 		return run.record(part, failure('code', build.codeModel, error), started);
 	}
@@ -130,6 +138,8 @@ async function code(run: TaskRun, part: BuildPart, cause: BuildCause) {
 		return false;
 	}
 	if (row.cause === 'infra') return 'infra-retry' as const;
+	// With the retry spent, the contract or the test is the suspect, no longer the code.
+	const cause: BuildCause = turnsLeft(part) ? 'code' : 'contract';
 	const ok = wrote && outcome.checkPassed;
 	// A worker that cannot resume ends its turn failed on a failed check: compat is read either way.
 	if (!ok && brokeUser(change)) return compatStop(run, part, change);
@@ -197,8 +207,10 @@ function codeRow(model: string, outcome: WorkerOutcome): TaskBuildRow {
 	const queued =
 		outcome.queuedMinutes !== undefined ? { queuedMinutes: outcome.queuedMinutes } : {};
 	const row = { stage: 'code' as const, actor: outcome.model ?? model, detail, ...queued };
-	if (wrote) return { ...row, result: 'pass', costUsd: outcome.costUsd };
-	return { ...row, result: 'fail', costUsd: outcome.costUsd, cause: failCause(outcome) };
+	const cause = wrote ? undefined : failCause(outcome);
+	const spent = { costUsd: outcome.costUsd, turns: turnsTaken(outcome, cause) };
+	if (wrote) return { ...row, ...spent, result: 'pass' };
+	return { ...row, ...spent, result: 'fail', cause };
 }
 
 function failCause(outcome: WorkerOutcome): BuildCause {

@@ -6,16 +6,26 @@ import type { ColourToken, ColourUse, StyleFacts } from './part-tester/partStyle
 import { borderSides } from './part-tester/partStyleWords';
 import { rgbGap } from './part-tester/pictureColour';
 
+/** What a token's name says it paints: a fill, a line, or text. */
+type ColourRole = 'background' | 'border' | 'text';
+/** An icon and a placeholder are drawn in a colour of text; a ring is a line around a box. */
+const drawnAs: Partial<Record<ColourUse, ColourRole>> = {
+	...{ icon: 'text', placeholder: 'text', ring: 'border' }
+};
+const roleOf = (use: ColourUse): ColourRole => drawnAs[use] ?? (use as ColourRole);
+/** One colour a style draws: its use, its value, and for a see-through ring its share in percent. */
+type Drawn = [use: ColourUse, colour: string, share?: number];
+
 /** The words in a token's name that say what it paints: a fill, a line, or text. */
-const roles: Record<ColourUse, RegExp> = {
+const roles: Record<ColourRole, RegExp> = {
 	background: /background|surface|soft|tint|fill|chip|selected|option/,
 	border: /border|line/,
 	text: /text|ink|contrast/
 };
-const uses = Object.keys(roles) as ColourUse[];
+const uses = Object.keys(roles) as ColourRole[];
 const channels = (colour: string) => (colour.match(/\d+/g) ?? []).map(Number);
 const rgb = (colour: string) => channels(colour) as Rgb;
-const fallbackRoles: [ColourUse, RegExp][] = [
+const fallbackRoles: [ColourRole, RegExp][] = [
 	['text', /(?:^|-)(?:text|ink|contrast|head|on)(?:-|$)/],
 	['border', /(?:^|-)(?:border|line|secondary)(?:-|$)/],
 	[
@@ -25,9 +35,13 @@ const fallbackRoles: [ColourUse, RegExp][] = [
 ];
 
 /** Read compound token names from their most specific purpose, e.g. surface-card-line. */
-function matchesRole(name: string, use: ColourUse): boolean {
+function matchesRole(name: string, use: ColourRole): boolean {
 	// The base success colour also fills status dots and progress bars.
 	if (name === '--hx-color-success') return use === 'background' || use === 'text';
+	// "head" alone in a fill's name (surface-head) is the head of a table or a card, not its text.
+	const headFill =
+		!/(?:^|-)(?:text|ink|contrast|on)(?:-|$)/.test(name) && roles.background.test(name);
+	if (headFill && /(?:^|-)head(?:-|$)/.test(name)) return use === 'background';
 	return fallbackRoles.find(([, words]) => words.test(name))?.[0] === use;
 }
 
@@ -42,12 +56,12 @@ export const hex = (colour: string) =>
 		.join('');
 
 /** How well a token's name fits a use: its own role counts, another role's word counts against. */
-const fit = (name: string, use: ColourUse) =>
+const fit = (name: string, use: ColourRole) =>
 	(roles[use].test(name) ? 2 : 0) -
 	Number(uses.some((other) => other !== use && roles[other].test(name)));
 
 /** Among tokens of one value: the name whose role fits the use, an --hx- name, the shortest. */
-function pick(names: string[], use: ColourUse): string | undefined {
+function pick(names: string[], use: ColourRole): string | undefined {
 	const order = (name: string) => [-fit(name, use), Number(!name.startsWith('--hx-')), name.length];
 	return [...names].sort((one, other) => {
 		const [a, b] = [order(one), order(other)];
@@ -57,27 +71,36 @@ function pick(names: string[], use: ColourUse): string | undefined {
 }
 
 /** Every colour a style draws, with what it is used for. */
-function drawn(style: StyleFacts = {}): [ColourUse, string][] {
+function drawn(style: StyleFacts = {}): Drawn[] {
 	const edges = Object.values(borderSides(style.border)).map((edge) => edge.colour);
+	const { placeholder, ring } = style;
 	return [
-		...(style.background ? [['background', style.background] as [ColourUse, string]] : []),
-		...edges.map((colour): [ColourUse, string] => ['border', colour]),
-		...(style.colour ? [['text', style.colour] as [ColourUse, string]] : [])
+		...(style.background ? [['background', style.background] as Drawn] : []),
+		...edges.map((colour): Drawn => ['border', colour]),
+		...(style.colour ? [['text', style.colour] as Drawn] : []),
+		...(placeholder ? [['placeholder', placeholder] as Drawn] : []),
+		// A see-through ring is named by the solid colour it is mixed from, as the design writes it.
+		...(ring
+			? [['ring', ring.solid ?? ring.colour, ...(ring.solid ? [ring.share] : [])] as Drawn]
+			: [])
 	];
 }
 
+const valued = (map: Record<string, string>, colour: string) =>
+	Object.keys(map).filter((name) => map[name] === colour);
+
 /** Exact matches retain priority; approximation is reserved for nearby shared tokens of the same role. */
 function named(
-	[use, colour]: [ColourUse, string],
+	[use, colour, share]: Drawn,
 	theme: Record<string, string>,
-	design: Record<string, string>
+	design: Record<string, string>,
+	other: Record<string, string> = {}
 ): ColourToken {
 	const names = Object.keys(theme);
-	const exact = pick(
-		names.filter((name) => theme[name] === colour),
-		use
-	);
-	if (exact) return { use, colour, token: exact };
+	const role = roleOf(use);
+	const mixed = share ? { share } : {};
+	const exact = pick(valued(theme, colour), role);
+	if (exact) return { use, colour, token: exact, ...mixed };
 
 	const board = rgb(colour);
 	const byGap = names
@@ -87,15 +110,15 @@ function named(
 		list.filter((entry) => entry.distance === list[0]?.distance).map(({ name }) => name);
 	const close = byGap.filter(
 		({ name, distance }) =>
-			name.startsWith('--hx-color-') && matchesRole(name, use) && distance <= roleDistance
+			name.startsWith('--hx-color-') && matchesRole(name, role) && distance <= roleDistance
 	);
-	const token = pick(nearest(close), use);
-	if (token) return { use, colour, token, replacement: theme[token] };
-	const own = pick(
-		Object.keys(design).filter((name) => design[name] === colour),
-		use
-	);
-	const near = pick(nearest(byGap), use);
+	const token = pick(nearest(close), role);
+	if (token) return { use, colour, token, replacement: theme[token], ...mixed };
+	const own = pick(valued(design, colour), role);
+	// The artboard drew an app token in its dark value (va7nyj: --hx-color-error #f2545b).
+	if (own && theme[own] && other[own] === colour)
+		return { use, colour, token: own, replacement: theme[own], ...mixed };
+	const near = pick(nearest(byGap), role);
 	return {
 		...{ use, colour },
 		...(own ? { design: own } : {}),
@@ -103,19 +126,34 @@ function named(
 	};
 }
 
-/** Pure: every colour one part draws, once for each use: its own box, its rows, its painted fills. */
+/** The colour each icon of a part is drawn in, and the colours of the tile painted around it. */
+const iconColours = (part: PartRows): Drawn[] =>
+	(part.icons ?? []).flatMap((icon) => [
+		...(icon.colour ? [['icon', icon.colour] as Drawn] : []),
+		...drawn(icon.tile)
+	]);
+
+/**
+ * Pure: every colour one part draws, once for each use: its own box, its rows, its painted
+ * fills, its icons and their tiles, the boxes and bands around its rows, and its marks.
+ */
 export function partColours(
 	part: PartRows,
 	theme: Record<string, string>,
-	design: Record<string, string> = {}
+	design: Record<string, string> = {},
+	other: Record<string, string> = {}
 ): ColourToken[] {
 	const all = [
 		...drawn(part.style),
 		...part.rows.flatMap((row) => drawn(row.look?.style)),
-		...(part.paints ?? []).flatMap((paint) => drawn({ background: paint.colour }))
+		...(part.paints ?? []).flatMap((paint) => drawn({ background: paint.colour })),
+		...iconColours(part),
+		// The boxes around and behind its rows, and the characters it draws as text.
+		...[...(part.surfaces ?? []), ...(part.bands ?? [])].flatMap((box) => drawn(box.style)),
+		...(part.marks ?? []).flatMap((mark) => drawn(mark.style))
 	];
 	const once = new Map(all.map((entry) => [entry.join(' '), entry]));
-	return [...once.values()].map((entry) => named(entry, theme, design));
+	return [...once.values()].map((entry) => named(entry, theme, design, other));
 }
 
 /** Remap a board paint token when the app light theme holds that shade under another name (e.g. -fill). */
@@ -141,10 +179,11 @@ function remapPaint(
 export function withColourTokens<Rows extends BuildRows>(
 	rows: Rows,
 	theme: Record<string, string>,
-	design: Record<string, string> = {}
+	design: Record<string, string> = {},
+	other: Record<string, string> = {}
 ): Rows {
 	const parts = rows.parts.map((part) => {
-		const colours = partColours(part, theme, design);
+		const colours = partColours(part, theme, design, other);
 		const mapped = part.rows.map((row) => {
 			const paint = remapPaint(row.look?.paint, row.look?.style?.background, theme, design);
 			return paint && row.look ? { ...row, look: { ...row.look, paint } } : row;

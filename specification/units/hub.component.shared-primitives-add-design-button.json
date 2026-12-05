@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-add-design-button",
+	"uid": "u_xal572serb",
+	"kind": "component",
+	"title": "AddDesignButton",
+	"responsibility": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page header.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/AddDesignButton.svelte"],
+		"symbols": ["AddDesignButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "AddDesignButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible button text."
+			},
+			{
+				"name": "AddDesignButton.onclick",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Callback invoked when the button is pressed. Defaults to undefined, so pressing does nothing."
+			},
+			{
+				"name": "AddDesignButton.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Disables the button when true. Defaults to false."
+			}
+		],
+		"outputs": [
+			{
+				"name": "AddDesignButton",
+				"type": "markup",
+				"description": "Markup of a button element with a plus icon (hidden on narrow screens) and the label."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props fixture with the label New design."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

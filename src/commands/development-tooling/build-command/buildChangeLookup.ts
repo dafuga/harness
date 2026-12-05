@@ -25,6 +25,10 @@ async function importingTests(git: GitAdapter, source: string) {
 	return (found ?? '').split('\n').filter(Boolean);
 }
 
+/** The tests of a checkout that name a source file: read-only for an edit of that file. */
+export const testsNaming = (root: string, source: string) =>
+	importingTests(new GitAdapter(root), source);
+
 /**
  * What a change build reads from the tree before it orders its parts: the blob each existing
  * unit starts from, and the tests of a unit whose plan row names none.
