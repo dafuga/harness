@@ -28,77 +28,91 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerMapProgressRepository.constructor.database",
 				"type": "SqliteDatabase",
-				"required": true
+				"required": true,
+				"description": "Initialized tracker SQLite database."
 			},
 			{
 				"name": "TrackerMapProgressRepository.due.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Epoch milliseconds of this tick."
 			},
 			{
 				"name": "TrackerMapProgressRepository.due.intervalMs",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Minimum spacing between attempts for one item."
 			},
 			{
 				"name": "TrackerMapProgressRepository.claimRows.link",
 				"type": "TrackerMapLink",
-				"required": true
+				"required": true,
+				"description": "Map whose repository names the tickets to look for."
 			},
 			{
 				"name": "TrackerMapProgressRepository.saveCounts.itemId",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Linked item id."
 			},
 			{
 				"name": "TrackerMapProgressRepository.saveCounts.url",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Canonical map URL the counts were read from."
 			},
 			{
 				"name": "TrackerMapProgressRepository.saveCounts.counts",
 				"type": "TrackerMapCounts",
-				"required": true
+				"required": true,
+				"description": "Done, total, working and blocked counts with their check time."
 			},
 			{
 				"name": "TrackerMapProgressRepository.saveCounts.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Epoch milliseconds of the attempt."
 			},
 			{
 				"name": "TrackerMapProgressRepository.saveFailure.itemId",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Linked item id."
 			},
 			{
 				"name": "TrackerMapProgressRepository.saveFailure.url",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Map URL that could not be read; a different URL drops older counts."
 			},
 			{
 				"name": "TrackerMapProgressRepository.saveFailure.error",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Generic failure text without provider output."
 			},
 			{
 				"name": "TrackerMapProgressRepository.saveFailure.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Epoch milliseconds of the attempt, also stored as failedAt."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TrackerMapProgressRepository.due",
-				"type": "TrackerMapDueItem[]"
+				"type": "TrackerMapDueItem[]",
+				"description": "Open, live items with a map whose last attempt is older than the spacing or whose map changed."
 			},
 			{
 				"name": "TrackerMapProgressRepository.claimRows",
-				"type": "TrackerMapClaimRow[]"
+				"type": "TrackerMapClaimRow[]",
+				"description": "Titles and notes of open items that may name a ticket of that repository."
 			},
 			{
 				"name": "TrackerMapProgressRepository.saveCounts",
@@ -124,18 +138,21 @@
 					{
 						"name": "TrackerMapProgressRepository.due.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Epoch milliseconds of this tick."
 					},
 					{
 						"name": "TrackerMapProgressRepository.due.intervalMs",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Minimum spacing between attempts for one item."
 					}
 				],
 				"outputs": [
 					{
 						"name": "TrackerMapProgressRepository.due",
-						"type": "TrackerMapDueItem[]"
+						"type": "TrackerMapDueItem[]",
+						"description": "Open, live items with a map whose last attempt is older than the spacing or whose map changed."
 					}
 				],
 				"errors": [
@@ -153,13 +170,15 @@
 					{
 						"name": "TrackerMapProgressRepository.claimRows.link",
 						"type": "TrackerMapLink",
-						"required": true
+						"required": true,
+						"description": "Map whose repository names the tickets to look for."
 					}
 				],
 				"outputs": [
 					{
 						"name": "TrackerMapProgressRepository.claimRows",
-						"type": "TrackerMapClaimRow[]"
+						"type": "TrackerMapClaimRow[]",
+						"description": "Titles and notes of open items that may name a ticket of that repository."
 					}
 				],
 				"errors": [
@@ -177,22 +196,26 @@
 					{
 						"name": "TrackerMapProgressRepository.saveCounts.itemId",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Linked item id."
 					},
 					{
 						"name": "TrackerMapProgressRepository.saveCounts.url",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Canonical map URL the counts were read from."
 					},
 					{
 						"name": "TrackerMapProgressRepository.saveCounts.counts",
 						"type": "TrackerMapCounts",
-						"required": true
+						"required": true,
+						"description": "Done, total, working and blocked counts with their check time."
 					},
 					{
 						"name": "TrackerMapProgressRepository.saveCounts.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Epoch milliseconds of the attempt."
 					}
 				],
 				"outputs": [
@@ -216,22 +239,26 @@
 					{
 						"name": "TrackerMapProgressRepository.saveFailure.itemId",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Linked item id."
 					},
 					{
 						"name": "TrackerMapProgressRepository.saveFailure.url",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Map URL that could not be read; a different URL drops older counts."
 					},
 					{
 						"name": "TrackerMapProgressRepository.saveFailure.error",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Generic failure text without provider output."
 					},
 					{
 						"name": "TrackerMapProgressRepository.saveFailure.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Epoch milliseconds of the attempt, also stored as failedAt."
 					}
 				],
 				"outputs": [
@@ -257,7 +284,8 @@
 					{
 						"name": "TrackerMapProgressRepository.constructor.database",
 						"type": "SqliteDatabase",
-						"required": true
+						"required": true,
+						"description": "Initialized tracker SQLite database."
 					}
 				],
 				"outputs": [

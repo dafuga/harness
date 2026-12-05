@@ -297,6 +297,7 @@
 			"adapterIssues",
 			"adapterTimeline",
 			"adapterComments",
+			"adapterMapTickets",
 			"adapterWrite",
 			"trackerHostCapacityHold",
 			"trackerHostAdmission",
@@ -9491,6 +9492,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-machine",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-map-progress-service-compose-tracker-map-progress",
 			"via": "import",
 			"origin": "derived"
 		},
