@@ -16,13 +16,18 @@ const tests = [
 
 const isVaultSwift = (path: string) => path.startsWith(vault) && path.endsWith('.swift');
 
+/** The Vault Swift also compiles this file from outside its folder. */
+const shared = 'packages/desktop/ios/App/App/Remote/RemoteCoding.swift';
+
 /** The test drivers live beside the tests and are compiled into them. */
 const isVaultDriver = (path: string) =>
 	path.startsWith('test/support/credential-vault/') && path.endsWith('.swift');
 
 /** The Mac-only checks of a change to the iPhone Vault, planned beside the impact selection. */
 export function iosVaultPlan(changed: string[], tree: string[], platform: NodeJS.Platform) {
-	const touched = changed.filter((path) => isVaultSwift(path) || isVaultDriver(path));
+	const touched = changed.filter(
+		(path) => isVaultSwift(path) || isVaultDriver(path) || path === shared
+	);
 	if (!touched.length || !tree.includes(typeScript)) return undefined;
 	const present = tests.filter((path) => tree.includes(path));
 	const checks: SharedCheck[] = [

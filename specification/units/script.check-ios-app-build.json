@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "script.check-ios-app-build",
+	"uid": "u_5jbzfna4jq",
+	"kind": "script",
+	"title": "check-ios-app-build",
+	"responsibility": "Owns the check-ios-app-build build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/check-ios-app-build.ts"],
+		"symbols": ["iosAppStandIns", "iosAppBuildCommand"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "iosAppStandIns.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "iosAppBuildCommand.configuration",
+				"type": "'Debug' | 'Release'",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "iosAppStandIns",
+				"type": "()"
+			},
+			{
+				"name": "iosAppBuildCommand",
+				"type": "string[]"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "iosAppStandIns",
+				"inputs": [
+					{
+						"name": "iosAppStandIns.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "iosAppStandIns",
+						"type": "()"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "iosAppBuildCommand",
+				"inputs": [
+					{
+						"name": "iosAppBuildCommand.configuration",
+						"type": "'Debug' | 'Release'",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "iosAppBuildCommand",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.script.ios-build-processes",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/check-ios-app-build.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/check-ios-app-build.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
