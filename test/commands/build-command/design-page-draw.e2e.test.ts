@@ -84,3 +84,20 @@ test(
 		}),
 	120_000
 );
+
+test(
+	'a mock design draw that crosses the $2 spend cap stops and raises one CoS question',
+	() =>
+		withTempDir('design-draw-cap-', async (root) => {
+			const { receipt, paid, exitCode } = await mockDraw(root, ['Pilot'], 'design-over-budget');
+			expect(receipt).toMatchObject({ status: 'blocked', budgetUsd: 2 });
+			expect(receipt.costUsd).toBeGreaterThan(2);
+			expect(receipt.review).toBeUndefined();
+			expect(commands(receipt.tracker, 'artifact')).toEqual([]);
+			expect(commands(receipt.tracker, 'flag')).toHaveLength(1);
+			expect(receipt.failure?.title).toBe('Design spend cap reached: Pilot');
+			expect(exitCode).toBe(1);
+			expect(paid).toBe('');
+		}),
+	90_000
+);

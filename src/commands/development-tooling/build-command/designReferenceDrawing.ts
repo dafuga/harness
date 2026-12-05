@@ -21,6 +21,8 @@ import type {
 	ReferenceStage
 } from './designReferenceDrawing.types';
 
+export class DesignBudgetExceededError extends ExpectedCliError {}
+
 export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'sonnet'];
 /**
  * The first model per stage; --model overrides it. A failed call or check climbs a rung, so a
@@ -82,6 +84,10 @@ export async function climb<T>(
 			JSON.stringify({ inputs: inputsOf(asked), measurement: receipt, output: data }, null, 2) +
 				'\n'
 		);
+		if (spentUsd(session) > session.budget)
+			throw new DesignBudgetExceededError(
+				`Design budget exhausted: $${spentUsd(session).toFixed(2)} crossed the $${session.budget} per-page cap.`
+			);
 		if (made && 'answer' in made) return made.answer;
 		if (receipt.outcome === 'not started')
 			throw new ExpectedCliError(
@@ -112,6 +118,9 @@ async function checked<T>(
 	}
 }
 
+const spentUsd = (session: DrawSession) =>
+	session.attempts.reduce((sum, a) => sum + a.costUsd, 0);
+
 /**
  * One model call with its receipt. A call that stops early reports no cost, so none is counted.
  * The call limit starts when the model does: the wait for a resource reservation is not counted.
@@ -122,9 +131,11 @@ async function measuredDraw<T>(
 	rung: ReferenceRung,
 	n: number
 ) {
-	const budget = session.budget - session.attempts.reduce((sum, a) => sum + a.costUsd, 0);
+	const budget = session.budget - spentUsd(session);
 	if (budget <= 0)
-		throw new ExpectedCliError('Design budget exhausted before the ' + named(step.stage) + '.');
+		throw new DesignBudgetExceededError(
+			'Design budget exhausted before the ' + named(step.stage) + '.'
+		);
 	const selected = parseTrackerModelSpec(rung, ladderFrom());
 	const started = performance.now();
 	console.error(
