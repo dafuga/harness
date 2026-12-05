@@ -4047,7 +4047,16 @@
           "owner": "HubOtherAnswerDialog",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-1vsvq44zdy-send-answer-button for hub.component.shared-primitives-send-answer-button at a19ecc8136dd64345d8f748924b9de6408143adb",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03586743611666607
+          }
+        ],
         "module": "hub.component.shared-primitives-send-answer-button",
         "registered": "a19ecc8136dd64345d8f748924b9de6408143adb",
         "scaffold": "atomic"
