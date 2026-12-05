@@ -3778,7 +3778,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.032452308500000006,
   "taskBuild": {
@@ -3865,7 +3865,10 @@
         "task": "build-7dyn5ghczb-hub-sign-in-sign-in-helper-text",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
+        "registered": "4d5d932fab0a3d38a745f94482638b62c88d588e",
+        "scaffold": "atomic"
       },
       {
         "name": "HubSignInPage",
@@ -3884,6 +3887,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
