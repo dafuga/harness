@@ -88,7 +88,8 @@ describe('handing an escalated part to a tool-fix tracker item', () => {
 		expect(add[1]).toMatch(/^Tool fix/);
 		expect(add[1]).toContain('zv81my49pj');
 		expect(note.slice(0, 2)).toEqual(['note', 'tf1abc2def']);
-		expect(note[2]).toContain('zv81my49pj Pill');
+		expect(note[2]).toContain('zv81my49pj: Pill');
+		expect(note[2]).toContain('fix the build tool, not the page');
 		expect(note[2]).toContain(sent.evidence);
 		expect(note[2]).toContain('label clipped 183x14');
 		expect(note[2]).toMatch(/ \| harness info build-rules \(Spent 7, real: real rows .*\)$/);
