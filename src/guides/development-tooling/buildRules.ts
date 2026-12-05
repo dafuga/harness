@@ -37,7 +37,7 @@ const spentRules = [
 	'Spent 4. Visual rows only (1 or 2 px, a stroke, antialiasing, text weight): rejudge by eye, with --disputed when the session and the first reviewer disagree. Too strict: adopt the candidate. Real: go on to the next kind.',
 	'Spent 5. Contract fault: the brief contradicts the crop, the plan text contradicts the picture, a row asks for what the style rules forbid, or the part was given the rows of another part. The contract writer is fixed for that kind of part, the contract is written again and one Haiku rebuild runs in a fresh build. The batch names the kind and sends the evidence; it does not edit a contract by hand.',
 	'Spent 6. Too much in one part: the two turns failed on different rows, or the crop holds more than one kind of control, or a repeated group together with its frame. Split it at the plan into children and a parent that composes them, then build the children.',
-	'Spent 7. The same real rows failed twice on a sound contract: escalate. The build hands it to the failure doctor with the kind it named; continue.',
+	'Spent 7. The same real rows failed twice on a sound contract: escalate. The build opens one tracker item to fix the build tool, never the page, with the kind it named; continue.',
 	'Spent 8. A part that failed after 0 coder turns was never coded. It is a reuse question (differs: Reuse and Variants), a plan fault or a host fault, never a coder failure, and it leaves its retry unused.'
 ];
 
@@ -70,7 +70,7 @@ export const buildRulesGuide: Guide = {
 		'Find the first rule below that fits, decide by it, write one line on your item ("decided by build-rules <rule>: <choice>; <evidence>") and keep building. Only a rule that says ask waits for an answer.',
 		'When two sources disagree, their order is: the approved artboard at its pinned commit, the plan text, the existing shared component, a tester number, taste.',
 		'A part that waits never stops its page: build every other part, section and page first. Block the item only when nothing is left to build.',
-		'Send the integration owner (failureDoctor in harness.build.json) one message per question with the page, part, crop id, pin commit, measured difference and the choice you made. It is a report of a decision, not a request for one.'
+		'Send the integration owner one message per question with the page, part, crop id, pin commit, measured difference and the choice you made. It is a report of a decision, not a request for one.'
 	],
 	rules: [
 		...colourRules,

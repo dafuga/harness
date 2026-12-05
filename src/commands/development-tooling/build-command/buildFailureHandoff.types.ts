@@ -3,11 +3,11 @@ import type { AdoptEffects } from './buildAdopt.types';
 import type { FailureSort, SortedPart } from './buildFailureSort.types';
 import type { BuildPart, PublishedPlan, TaskBuild } from './buildTask.types';
 
-/** What the receipt keeps of a failed part's handover to the failure doctor. */
+/** What the receipt keeps of a failed part's handover to a tool-fix item. */
 export interface BuildHandoff {
 	/** The folder holding the part's evidence, on the computer that built it. */
 	evidence?: string;
-	/** The tracker item that was told; absent when the project names none or the run is MOCK. */
+	/** The tool-fix tracker item opened for the part; absent for a split, variant request or MOCK run. */
 	doctor?: string;
 	/** Why the handover failed; the next continue tries it again. */
 	reason?: string;
@@ -16,7 +16,7 @@ export interface BuildHandoff {
 }
 
 export interface HandedPart extends SortedPart {
-	/** Set when the part is marked failed and handed to the failure doctor. */
+	/** Set when the part is marked failed and handed to a tool-fix item. */
 	handoff?: BuildHandoff;
 }
 
@@ -44,5 +44,5 @@ export interface HandoffRequest extends HandoffInput {
 
 export interface HandoffEffects {
 	env: Record<string, string | undefined>;
-	call(args: string[]): Promise<unknown>;
+	call(args: string[], answers?: number[]): Promise<unknown>;
 }

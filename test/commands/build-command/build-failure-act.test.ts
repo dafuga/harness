@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { handOffPart } from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
 import type { FailureSort } from '../../../src/commands/development-tooling/build-command/buildFailureSort.types';
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import type {
 	TaskBuildPorts,
 	WorkerOutcome
 } from '../../../src/commands/development-tooling/build-command/buildTask.types';
+import { withTempDir } from '../../support/temporary';
 import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
 import { registryBuild, registryRow } from './componentRegistryFixture';
 
@@ -159,5 +161,70 @@ describe('a failed part the code can name', () => {
 		expect(built.modelCalls('StatusChip')).toEqual([]);
 		expect(built.fake.notes.join('\n')).toContain('variant request for');
 		expect(built.fake.notes.join('\n')).toContain('padding 8px');
+	});
+});
+
+function handoffTracker(root: string, calls: string[][]) {
+	const call = async (args: string[]) => {
+		calls.push(args);
+		if (args[0] === 'check') return JSON.stringify({ open: [], ignored: [] });
+		return args[0] === 'add' ? JSON.stringify({ id: 'tf1unsort1' }) : '';
+	};
+	return (input: Parameters<NonNullable<TaskBuildPorts['handoff']>>[0]) =>
+		handOffPart({ ...input, root }, { env: { HARNESS_BUILD_EVIDENCE_DIR: root }, call });
+}
+
+describe('unsortable failures open one tool-fix item and rerun after the fix', () => {
+	test('an unsorted failure escalates once and reruns to a pass on continue', async () => {
+		await withTempDir('act-unsorted-', async (root) => {
+			let fixed = false;
+			const receipt = receiptFixture();
+			const calls: string[][] = [];
+			const ports = (onFail: () => Partial<WorkerOutcome>) => {
+				const fake = fakePorts((m) => (m === 'hub.Pill' && !fixed ? onFail() : { turns: 1 }));
+				fake.ports.handoff = handoffTracker(root, calls);
+				return fake;
+			};
+			const fail = () => ({
+				...{ status: 'failed' as const, error: 'unknown tool glitch', turns: 0 },
+				checkpoint: undefined
+			});
+			const blocked = await runTaskBuild(
+				receipt,
+				buildPlanFixture(),
+				ports(fail).ports,
+				async () => {}
+			);
+			expect(blocked.status).toBe('build-blocked');
+			const pill = blocked.taskBuild!.parts.find((row) => row.component === 'Pill')!;
+			expect(pill.sorted).toMatchObject({ rule: 'Spent 8', kind: 'unsorted', action: 'escalate' });
+			expect(pill.handoff?.doctor).toBe('tf1unsort1');
+			expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'note']);
+			fixed = true;
+			const second = ports(() => ({ turns: 1 }));
+			const built = await runTaskBuild(receipt, buildPlanFixture(), second.ports, async () => {});
+			expect(built.status).toBe('built');
+			expect(second.calls.filter((row) => /^work \S+ hub\.Pill /.test(row))).toHaveLength(1);
+			expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'note']);
+		});
+	});
+
+	test('a repeated failure on continue notes the existing item without adding a second', async () => {
+		await withTempDir('act-unsorted-repeat-', async (root) => {
+			const receipt = receiptFixture();
+			const calls: string[][] = [];
+			const fail = {
+				...{ status: 'failed' as const, error: 'unknown tool glitch', turns: 0 },
+				checkpoint: undefined
+			};
+			const runOnce = () => {
+				const fake = fakePorts((m) => (m === 'hub.Pill' ? fail : { turns: 1 }));
+				fake.ports.handoff = handoffTracker(root, calls);
+				return runTaskBuild(receipt, buildPlanFixture(), fake.ports, async () => {});
+			};
+			await runOnce();
+			await runOnce();
+			expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'note', 'note']);
+		});
 	});
 });
