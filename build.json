@@ -20,7 +20,7 @@
     "featureAdded": true,
     "base": "f4841d82eba9ecb6bd058f0598ee9cc47fdb21d2",
     "changeOut": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/build-change/6y3r76g48s",
-    "concurrency": 4,
+    "concurrency": 2,
     "reserveUsd": 0.25,
     "judge": {
       "rows": "output/build-plans/HubNewReminderDialog/run-vtvCNN/part-rows.json",
@@ -306,7 +306,7 @@
           "owner": "s7weq1",
           "branch": "share/s7weq1-textinput-sizing",
           "commit": "bafa3407f8d009c6f10f61de2d72548a60726063",
-          "state": "differs"
+          "state": "reuse"
         }
       },
       {
@@ -505,11 +505,11 @@
           {
             "stage": "tester",
             "actor": "harness build adopt",
+            "result": "fail",
+            "detail": "kept candidate de192a556e still fails: shared-4.png expected the part 422x62 px, the size the design crop draws it (each side within 2px or 4%); seen 422x9 px (+5 more); eye review REAL: The built part is just a thin flat horizontal line, while the design shows an \"Area\" label with two bordered buttons, \"Work\" and \"Personal\"; the label and both buttons are missing.",
             "minutes": 0.1238043993,
             "costUsd": 0,
-            "result": "fail",
-            "cause": "contract",
-            "detail": "kept candidate de192a556e still fails: shared-4.png expected the part 422x62 px, the size the design crop draws it (each side within 2px or 4%); seen 422x9 px (+5 more); eye review REAL: The built part is just a thin flat horizontal line, while the design shows an \"Area\" label with two bordered buttons, \"Work\" and \"Personal\"; the label and both buttons are missing."
+            "cause": "contract"
           }
         ],
         "registry": {
