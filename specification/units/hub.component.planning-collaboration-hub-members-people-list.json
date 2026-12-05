@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-members-people-list",
+	"uid": "u_lynrll6zpt",
+	"kind": "component",
+	"title": "HubMembersPeopleList",
+	"responsibility": "Draws the People card: heading, project scope link and the ordered member rows.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.planning-collaboration-hub-members-member-row",
+			"hub.component.shared-primitives-project-filter",
+			"hub.component.shared-primitives-section-heading",
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubMembersPeopleList.svelte",
+			"packages/hub/src/components/planning-collaboration/HubMembersPeopleList.types.ts"
+		],
+		"symbols": ["HubMembersPeopleList", "example", "MemberView"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubMembersPeopleList.heading",
+				"type": "string",
+				"required": true,
+				"description": "Heading of the card."
+			},
+			{
+				"name": "HubMembersPeopleList.scopeHref",
+				"type": "string",
+				"required": true,
+				"description": "Destination of the project scope link."
+			},
+			{
+				"name": "HubMembersPeopleList.scopeLabel",
+				"type": "string",
+				"required": true,
+				"description": "Visible text of the project scope link."
+			},
+			{
+				"name": "HubMembersPeopleList.members",
+				"type": "MemberView[]",
+				"required": true,
+				"description": "Ordered people with name, detail, role and optional status or pending invitation."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubMembersPeopleList",
+				"type": "markup",
+				"description": "The bordered People card with its header and member rows."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The approved heading, scope link and three people."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.planning-collaboration-hub-members-member-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-project-filter",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-section-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubMembersPeopleList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubMembersPeopleList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
