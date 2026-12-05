@@ -18,6 +18,10 @@ const options = [
 	{ label: 'Ship it', effect: 'Merges the change.', recommended: true },
 	{ label: 'Wait', effect: 'Holds until tomorrow.' }
 ];
+const command = {
+	ask_command: "  printf '%s\\n' 'fixture release'\n  git status --short  ",
+	ask_host: 'primary-mac'
+};
 
 /** A real Tracker API on an in-memory store, reached through the same fixed loopback URLs. */
 function liveTracker() {
@@ -48,6 +52,7 @@ async function askedAgent(tracker: ReturnType<typeof liveTracker>, confirm?: str
 	const flag = await tracker.post('/items/asked1/flag', {
 		question: 'Ship the synthetic release?',
 		options,
+		...command,
 		...(confirm && { confirm })
 	});
 	expect(flag.status).toBe(200);
@@ -60,6 +65,7 @@ test('a flag with options reaches the Hub, and a tap answers it on the Tracker b
 	try {
 		const home = await askedAgent(tracker);
 		const parsed = parseHomePayload(JSON.parse(JSON.stringify(home)));
+		expect(parsed.openAsks).toMatchObject([{ itemId: 'asked1', ...command }]);
 		// The asking project is not a user-controlled session, so it is an ask, not an agent.
 		const listed = listHomeAgents(parsed.agents);
 		expect(listed.agents).toEqual([]);

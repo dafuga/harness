@@ -72,6 +72,8 @@ export interface HomeOpenAsk {
 	confirm?: HomeAskConfirm;
 	/** Specs and documents behind "View spec". */
 	attachments?: TrackerAttachment[];
+	ask_command?: string;
+	ask_host?: string;
 	since: string;
 }
 

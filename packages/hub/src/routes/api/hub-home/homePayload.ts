@@ -18,6 +18,10 @@ import {
 } from '../../../../../../src/utils/projects-sessions/trackerPlanning';
 import { trackerAttachmentLimits } from '../../../../../../src/utils/projects-sessions/trackerAttachmentLimits';
 import { trackerAttachmentSchema } from '../../../../../../src/utils/projects-sessions/trackerAttachments';
+import {
+	trackerAskCommandLimit,
+	trackerAskHostLimit
+} from '../../../../../../src/utils/projects-sessions/trackerAskOptions';
 import { parseOverviewPayload } from '../tracker-overview/trackerOverviewInput';
 
 const text = (max: number) =>
@@ -98,6 +102,8 @@ const openAsk = z.object({
 	confirm: z.enum(['deploy', 'money', 'secret']).optional(),
 	// Only the listing is part of the snapshot; documents are stored apart. Older Macs send none.
 	attachments: z.array(trackerAttachmentSchema).max(trackerAttachmentLimits.count).optional(),
+	ask_command: z.string().min(1).max(trackerAskCommandLimit).optional(),
+	ask_host: z.string().min(1).max(trackerAskHostLimit).optional(),
 	since: time
 });
 

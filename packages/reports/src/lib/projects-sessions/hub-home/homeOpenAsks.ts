@@ -32,6 +32,10 @@ export function buildHomeOpenAsks(items: TrackerItemRecord[]): HomeOpenAsk[] {
 				options: item.options ?? [],
 				...(item.confirm && { confirm: item.confirm }),
 				...(item.attachments && { attachments: item.attachments }),
+				...(item.ask_command && {
+					ask_command: item.ask_command,
+					...(item.ask_host && { ask_host: item.ask_host })
+				}),
 				since: new Date(askedAt(item)).toISOString()
 			};
 		});

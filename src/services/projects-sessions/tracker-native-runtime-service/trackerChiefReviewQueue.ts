@@ -45,7 +45,10 @@ function reviewKind({ mode, fields }: ChiefReview) {
 
 function reviewInstruction(id: string, review: ChiefReview) {
 	const read = `tracker review ${id} --by "Chief of Staff"`;
-	return `Awaiting your review. Read with ${read}. ${nextReviewStep(id, review)}`;
+	const command = review.fields.ask_command
+		? ' Keep the exact command and host when rewriting the question.'
+		: '';
+	return `Awaiting your review. Read with ${read}. ${nextReviewStep(id, review)}${command}`;
 }
 
 function nextReviewStep(id: string, review: ChiefReview) {
@@ -53,6 +56,7 @@ function nextReviewStep(id: string, review: ChiefReview) {
 	if (!isHeldBlockOnly(review)) return 'Then answer it, or release it to Daniel.';
 	const accept = `tracker review ${id} --accept --by "Chief of Staff"`;
 	return `To keep the block as it is: ${accept}. Otherwise answer it, or release it to Daniel.`;
+}
 }
 
 /** Publish what Chief of Staff or Daniel raised during the night hold. */
