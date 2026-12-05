@@ -18,8 +18,9 @@ export class HealthProbeAdapter {
 	}
 
 	async probe(name: string): Promise<HealthProbeResult> {
+		if (!Object.hasOwn(this.targets, name))
+			throw new ProjectAssistantError('Unknown health target.');
 		const url = this.targets[name];
-		if (!url) throw new ProjectAssistantError('Unknown health target.');
 		const started = Date.now();
 		try {
 			const response = await this.call(url, {

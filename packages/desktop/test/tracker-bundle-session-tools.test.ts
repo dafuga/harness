@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'vitest';
 import { mkdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { replaceSymlink } from '../src/services/development-tooling/tracker-bundle/replaceSymlink';
 import { installBundledTracker } from '../src/services/development-tooling/tracker-bundle/installBundledTracker';
 import { trackerBundleLayout } from '../src/services/development-tooling/tracker-bundle/trackerBundleLayout';
 import { fakeLaunchd, sessionToolsFixture, trackerFixture } from './tracker-bundle-fixture';
@@ -39,6 +40,12 @@ darwin('session tool links are repointed before the new service starts', async (
 darwin('an unchanged app repairs session tool links left on an older release', async () => {
 	const { app, home, layout, tools } = fixture();
 	const launchd = fakeLaunchd();
+	const link = join(tools.directory, 'retry-link');
+	mkdirSync(link);
+	await expect(replaceSymlink(link, tools.previous[0])).rejects.toThrow();
+	rmSync(link, { recursive: true });
+	await replaceSymlink(link, tools.previous[0]);
+	expect(readlinkSync(link)).toBe(tools.previous[0]);
 	const first = await installBundledTracker({ app, revision, home, host: launchd.host });
 	const release = join(layout.releases, (first as { release: string }).release);
 	tools.point(tools.previous);

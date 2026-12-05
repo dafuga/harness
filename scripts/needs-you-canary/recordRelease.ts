@@ -21,12 +21,14 @@ export async function recordRelease(options: CanaryOptions, report: CanaryReport
 
 async function holdRelease(options: CanaryOptions, item: CanaryItem, report: CanaryReport) {
 	const { release, tracker } = options;
+	const args = releaseAskArgs(release, report.results);
+	if (!args) return;
 	// Another open question on the release is Daniel's to answer first; never replace it.
 	const otherAsk =
 		item.needs_daniel && !item.answered_at && !item.question?.startsWith(questionPrefix);
 	if (otherAsk)
 		options.log('The release already has another open ask, so the canary did not replace it.');
-	else await tracker(releaseAskArgs(release, report.results));
+	else await tracker(args);
 	if (item.status === 'blocked' && !item.blocked_reason?.startsWith(canaryPrefix)) return;
 	const open = report.results.filter((result) => result.state !== 'passed');
 	const surfaces = open.map((result) => `${result.surface} ${result.state}`).join(', ');

@@ -9,7 +9,8 @@ export function readTrackerAttachmentEndpoint(
 ): { status: number; body: unknown } | undefined {
 	if (verb !== 'attachments' || !attachmentId) return undefined;
 	const row = items.resolve(id);
-	const document = row.sensitive ? null : readTrackerAttachment(row, attachmentId);
+	const document =
+		Number(row.sensitive ?? 0) !== 0 ? null : readTrackerAttachment(row, attachmentId);
 	return document
 		? { status: 200, body: document }
 		: { status: 404, body: { error: 'no such attachment' } };

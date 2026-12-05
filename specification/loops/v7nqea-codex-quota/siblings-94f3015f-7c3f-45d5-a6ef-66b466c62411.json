@@ -1,0 +1,259 @@
+{
+	"schemaVersion": 1,
+	"revision": "5f31c0fdfb663b6b67f1f761ea47806a2e4c0d14",
+	"bugClass": {
+		"id": "stream-sequence-reset",
+		"title": "In-stream markers reset stream-wide event identity",
+		"cause": "An event or stream collector resets its sequence counter when it encounters an in-stream marker, while deduplication identity and cumulative state span the entire stream. Reused IDs can cause later segments to overwrite earlier events. This also applies when the reset independently clears cumulative state even if deduplication identity is preserved.",
+		"criteria": "A site exhibits this cause if an event or stream collector resets a sequence or cumulative state upon an in-stream marker, and that state is expected to persist across the full stream. Assess each reset independently: either sequence reuse can collide with stream-wide deduplication identity, or cumulative state can be lost when a segment restarts.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "session_meta",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "sequence++",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "sequence = 0",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "eventId",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "dedup",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "cumulative",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "tokenUsage",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "Map.set",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "Set.add",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "reduce",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "push",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "$effect",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"session_meta",
+			"sequence",
+			"eventid",
+			"dedup",
+			"cumulative",
+			"tokenusage",
+			"stream",
+			"event"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/core/",
+				"weight": 4
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -4
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10536,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "5b9bcf9651138dc49694",
+			"path": "src/serializers/agents-providers/CodexResponsesSerializer.ts",
+			"line": 8,
+			"lastLine": 15,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "sequence = 0",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "sequence++",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`CodexResponsesSerializer` initializes `sequence` once and increments it for each event (lines 6–15). This excerpt shows no in-stream marker reset or later-segment restart, so it does not establish the candidate cause."
+		},
+		{
+			"id": "6c1f25ef18669c45569c",
+			"path": "src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage.ts",
+			"line": 119,
+			"lastLine": 119,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "session_meta",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`relevantLine` matches `session_meta` in a transcript line (lines 110–116), and `readEvent` dispatches parsing by provider (lines 118–125). No sequence or cumulative-state reset at an in-stream marker is shown."
+		},
+		{
+			"id": "8b0b15f5c29c8df4f1b4",
+			"path": "packages/desktop/src/utils/agents-providers/codex-rpc/codexRpc.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "sequence = 0",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`sequence = 0` is initialized once when `connection` starts (line 20); the excerpt shows no reset on an in-stream marker. The counter belongs to an RPC connection, with pending requests keyed separately by a `Map`."
+		},
+		{
+			"id": "d1f6a45352936ef6f095",
+			"path": "src/services/projects-sessions/tracker-notification-service/attentionBatch.ts",
+			"line": 136,
+			"lastLine": 141,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "push",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "eventId",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`event_id` is derived from the batch’s `keys` (lines 136–141), and a `Set` tracks included rows for dropping pending items (lines 136–137). These are batch-notification operations; no stream sequence or marker-triggered cumulative-state reset is visible."
+		},
+		{
+			"id": "535b4673886d6a555f41",
+			"path": "packages/desktop/src/services/agents-providers/desktop-run-service/project-task-service/proposalUnits.ts",
+			"line": 33,
+			"lastLine": 34,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "reduce",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The `reduce` calls score words in component titles and responsibilities (lines 29–33). They are unrelated to stream event identity or state resets."
+		},
+		{
+			"id": "3f875ce2e218198cd106",
+			"path": "src/services/projects-sessions/TrackerNotificationService.types.ts",
+			"line": 112,
+			"lastLine": 112,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "dedup",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The excerpt documents destination deduplication by message idempotency key (lines 109–112), but shows no stream collector, sequence reset, or in-stream marker."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/stream-sequence-reset.json",
+	"unreviewedCandidateCount": 2229,
+	"fullReportCommit": "d376d966a7"
+}
