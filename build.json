@@ -4302,7 +4302,16 @@
           "ConfirmAnswerButton"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-g39g3g2xsg-hub-confirm-answer-dialog-answer-actions for hub.component.planning-collaboration-hub-confirm-answer-dialog-answer-actions at 736448d743bf990e6f1e48541ccf81b4af798e22",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.04026619513333426
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-answer-actions",
         "registered": "736448d743bf990e6f1e48541ccf81b4af798e22",
         "scaffold": "atomic"
