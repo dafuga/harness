@@ -4105,7 +4105,16 @@
           "Add reminder button"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-6y3r76g48s-hub-new-reminder-dialog-form-actions for hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions at edb8797acc66db2feb88e9826506fe314c722950",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.038354842350000036
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions",
         "registered": "edb8797acc66db2feb88e9826506fe314c722950"
       },
