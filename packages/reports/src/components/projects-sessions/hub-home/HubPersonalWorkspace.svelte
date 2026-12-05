@@ -27,6 +27,7 @@
 	import type { PersonalWorkspaceProps } from './hubPersonalWorkspace.types';
 	let {
 		view,
+		tasksBoard,
 		personal = null,
 		actions,
 		open,
@@ -126,6 +127,7 @@
 	{#if activePage === 'tasks'}
 		<HubPersonalBoardView
 			{view}
+			{tasksBoard}
 			{scope}
 			{replyPairs}
 			{open}

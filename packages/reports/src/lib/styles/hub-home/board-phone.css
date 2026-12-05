@@ -165,3 +165,16 @@
 		font-size: var(--hx-type-size-2xs);
 	}
 }
+
+@media (max-width: 700px) {
+	.hh-home [data-tasks-board] .hb-switch {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.hh-home [data-tasks-board] .hb-tools {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.hh-home [data-tasks-board] .hb-tools [data-harness-component='search-input'] {
+		width: 100%;
+	}
+}

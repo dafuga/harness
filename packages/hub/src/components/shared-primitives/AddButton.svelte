@@ -6,10 +6,27 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		opensDialog = false,
+		showOnPhone = false,
+		onclick
+	}: {
+		label: string;
+		opensDialog?: boolean;
+		showOnPhone?: boolean;
+		onclick?: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void;
+	} = $props();
 </script>
 
-<hx-button class="add-button" type="button" data-harness-component="add-button">{label}</hx-button>
+<hx-button
+	class="add-button"
+	type="button"
+	aria-haspopup={opensDialog ? 'dialog' : undefined}
+	data-show-on-phone={showOnPhone}
+	{onclick}
+	data-harness-component="add-button">{label}</hx-button
+>
 
 <style>
 	.add-button {
@@ -39,7 +56,7 @@
 	}
 
 	@media (max-width: 600px) {
-		.add-button {
+		.add-button[data-show-on-phone='false'] {
 			display: none;
 		}
 	}

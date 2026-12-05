@@ -6,15 +6,24 @@
 </script>
 
 <script lang="ts">
-	let { label, count, selected }: { label: string; count: string | number; selected: boolean } =
-		$props();
+	let {
+		label,
+		count,
+		selected,
+		onclick
+	}: {
+		label: string;
+		count: string | number;
+		selected: boolean;
+		onclick?: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void;
+	} = $props();
 </script>
 
 <hx-button
 	type="button"
 	class={selected ? 'filter-pill is-selected' : 'filter-pill'}
 	aria-pressed={selected}
-	aria-label={label}
+	{onclick}
 	data-harness-component="filter-pill"
 >
 	{label}<hx-span class="filter-pill-count">{count}</hx-span>

@@ -8,7 +8,8 @@
 	import type { HubArea, HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
-	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
+	import type { TasksBoardControls } from './hubHomeBoardView.types';
+import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 	import HubHomeBoard from './HubHomeBoard.svelte';
 	import HubReplyDetail from './HubReplyDetail.svelte';
 	import HubReplyListCard from './HubReplyListCard.svelte';
@@ -17,6 +18,7 @@
 
 	let {
 		view,
+		tasksBoard,
 		scope,
 		replyPairs,
 		open,
@@ -26,6 +28,7 @@
 		actions
 	}: {
 		view: HomeView;
+		tasksBoard?: TasksBoardControls;
 		scope: HubScope;
 		replyPairs: readonly { task: HubReplyTask; draft: HomeOutgoingDraft; area: HubArea }[];
 		open: OpenHomeSection;
@@ -86,7 +89,7 @@
 	{/if}
 
 	{#if scope !== 'personal'}
-		<HubHomeBoard {view} {open} {send} {receipt} />
+		<HubHomeBoard {view} {tasksBoard} {open} {send} {receipt} />
 	{:else if !visibleReplies.length}
 		<hx-p class="hp-section-meta">No personal tasks open right now.</hx-p>
 	{/if}

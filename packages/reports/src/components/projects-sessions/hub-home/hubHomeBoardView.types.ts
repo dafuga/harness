@@ -1,4 +1,5 @@
 // @harness-uid u_ycw5bvew23
+import type { Snippet } from 'svelte';
 import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 
@@ -35,4 +36,18 @@ export interface BoardView {
 	/** The linked Mac sends no full board: To do lists only queued work, Done only today's. */
 	partial: boolean;
 	unlistedOpen: number;
+}
+
+export interface BoardToolbar {
+	board: BoardView;
+	project: string;
+	search: string;
+	selectProject: (project: string) => void;
+	searchTasks: (query: string) => void;
+	newTask: (trigger: HTMLElement) => void;
+}
+
+export interface TasksBoardControls {
+	toolbar: Snippet<[BoardToolbar]>;
+	tag: Snippet<[string]>;
 }
