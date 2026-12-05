@@ -5,6 +5,20 @@ import type { LayoutCopy, LayoutMark } from './partLayout.types';
 import type { PartRenderer, RowFailure } from './partTester.types';
 
 const scoped = /\bsvelte-[\w-]+/g;
+/** The first element of rendered markup, past Svelte's hydration comments. */
+const rootTag = /^(?:\s|<!--[\s\S]*?-->)*(<[\w-]+[^>]*>)/;
+const named = /\bdata-harness-component="([\w-]+)"/;
+
+/**
+ * Pure: the selectors that tell a component's own elements in its markup alone. Only its root's
+ * declared name counts: a child component it renders names elements other pages draw too.
+ */
+function ownSelectors(body: string): string[] {
+	const classes = (body.match(scoped) ?? []).map((mark) => `.${mark}`);
+	const name = body.match(rootTag)?.[1].match(named)?.[1];
+	const root = name ? [`[data-harness-component="${name}"]`] : [];
+	return [...new Set([...classes, ...root])];
+}
 const told = 3;
 
 /**
@@ -20,16 +34,17 @@ export function askedLayouts(given: string | undefined, fixed: BuildRows): Layou
 }
 
 /**
- * The scoped style classes of each layout part: the shared component is rendered alone, with
- * its own example, and the classes Svelte put on its elements are the mark of those elements
- * wherever the component is rendered. One that cannot be rendered alone has no mark.
+ * The marks of each layout part: the shared component is rendered alone, with its own example,
+ * and the scoped classes Svelte put on its elements and the component names its elements declare
+ * tell those elements wherever it is rendered. Global rules leave an element without a scoped
+ * class; the named element around it still marks it. One that cannot be rendered alone has none.
  */
 export async function layoutMarks(layouts: LayoutMark[] = [], renderer: PartRenderer) {
 	const marked = layouts.map(async (layout): Promise<LayoutMark> => {
 		try {
 			const part = await renderer.part(layout.target);
 			const { body } = part.html(part.example ?? {});
-			return { ...layout, marks: [...new Set(body.match(scoped) ?? [])] };
+			return { ...layout, marks: ownSelectors(body) };
 		} catch {
 			return layout;
 		}
