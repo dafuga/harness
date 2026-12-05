@@ -3722,7 +3722,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.023448391666666665,
   "taskBuild": {
@@ -3829,7 +3829,10 @@
           "owner": "HubNewReminderDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-area-option-button",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic"
       },
       {
         "name": "Section heading",
@@ -3872,7 +3875,10 @@
           "owner": "HubNewReminderDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-form-field-list",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic"
       },
       {
         "name": "Labeled form row",
@@ -3893,7 +3899,10 @@
           "owner": "HubNewReminderDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-labeled-form-row",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic"
       },
       {
         "name": "Date and time list",
@@ -3914,7 +3923,10 @@
           "owner": "HubNewReminderDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-date-and-time-list",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic"
       },
       {
         "name": "Cancel button",
@@ -3970,7 +3982,10 @@
           "Labeled form row"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-reminder-title-field",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic"
       },
       {
         "name": "Area selector",
@@ -3987,7 +4002,10 @@
           "Labeled form row"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-area-selector",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic"
       },
       {
         "name": "Date and time fields",
@@ -4005,7 +4023,10 @@
           "Date and time list"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-date-and-time-fields",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic"
       },
       {
         "name": "Form actions",
@@ -4021,7 +4042,9 @@
           "Add reminder button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950"
       },
       {
         "name": "HubNewReminderDialog",
@@ -4041,8 +4064,12 @@
           "Form actions"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.root",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950"
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
