@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-05T14:20:24.417Z","name":"judge-on-dcnuc3","goal":"Part and page pictures are captured and judged only on dcnuc3; a run started elsewhere hands judging there and records dcnuc3 captures (harness#950)","template":"feature","templateLineage":["feature"]}

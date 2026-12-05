@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { JudgeCapture } from '../judge-host/judgeHost.types';
 import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
 import type { EyeReview } from './partEyeReview.types';
@@ -72,6 +73,8 @@ export interface PartReport {
 	/** A layout part with a content slot: the slot, and where its placeholder child was seen. */
 	shell?: ShellSeen;
 	screenshots: string[];
+	/** The computer that captured and judged the pictures, and the one that handed it there. */
+	captured?: JudgeCapture;
 }
 
 export interface PartJudgeInput {

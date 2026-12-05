@@ -8,6 +8,12 @@
 	},
 	"judging": {
 		"host": "dcnuc3",
+		"ssh": {
+			"config": "~/chief-of-staff/ssh/nuc.conf",
+			"user": "harness",
+			"checkout": "/home/harness/projects/harness",
+			"folder": "/home/harness/.cache/harness/judge-host"
+		},
 		"requiredFonts": [
 			{
 				"family": "Inter",

@@ -3,7 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { ExpectedCliError } from '../../../../core/errors';
 import type { BuildRows } from '../buildPartRows.types';
+import { handOverPart } from '../judge-host/handOverPart';
+import { judgeAway, judgeCapture } from '../judge-host/judgePlace';
 import { judgePart } from './judgePart';
 import { askedKind } from './partContainer';
 import { askedLayouts } from './partLayoutUse';
@@ -17,11 +20,11 @@ import { askedReused } from './partOwnRows';
 import { partReportLines } from './partReport';
 import { scaffoldFailures } from './partScaffold';
 import { partSightScript } from './partSightScript';
-import { partTesterHash } from './partTesterHash';
+import { partTesterEntry, partTesterHash } from './partTesterHash';
 import { partTextMode } from './pictureTextMode';
 import { lookReason } from './partUnread';
 import { partTesterProject } from './partTesterProject';
-import type { CheckFlags, PartJudgeInput } from './partTester.types';
+import type { CheckFlags, PartJudgeInput, PartReport } from './partTester.types';
 import { composeFailures } from './partUses';
 import { openPartRenderer } from './renderPart';
 import { workerTestArgv } from './workerTestArgv';
@@ -49,6 +52,8 @@ const options = {
  * one. Without either the verdict is tier 1 alone. --reused marks a component the build takes
  * from the shared list as it is, and names as a JSON list the parts above it that are judged in
  * full: it is judged on its own rows, and the content rows those parts hold are left to them.
+ * Where `harness.build.json` names a judging host and this is another computer, the part's own
+ * test runs here and the judging is handed to that host: no other computer judges a picture.
  */
 export async function partTesterCheck(argv: string[], repo = process.cwd()): Promise<number> {
 	const { values } = parseArgs({ args: argv, options });
@@ -58,14 +63,26 @@ export async function partTesterCheck(argv: string[], repo = process.cwd()): Pro
 	if (hash && (await partTesterHash(repo, rows)) !== hash)
 		return refuse('The rows or the tester differ from the ones the build fixed.');
 	if (test && !ownTestPasses(test, repo)) return 1;
-	return verdict({ ...values, part, target, rows }, repo);
+	return placed({ ...values, part, target, rows }, repo);
+}
+
+type Asked = CheckFlags &
+	EyeFlags & { reused?: string } & Record<'part' | 'target' | 'rows', string>;
+
+/** Judge here, or hand the judging to the host the project names when this is another computer. */
+async function placed(values: Asked, repo: string) {
+	try {
+		const away = judgeAway(repo);
+		if (!away) return await verdict(values, repo);
+		return await handOverPart(away, repo, partTesterEntry, { ...values });
+	} catch (error) {
+		if (!(error instanceof ExpectedCliError)) throw error;
+		return refuse(error.message);
+	}
 }
 
 /** Judge the part, keep the report beside its screenshots and print it for the retry. */
-async function verdict(
-	values: CheckFlags & EyeFlags & { reused?: string } & Record<'part' | 'target' | 'rows', string>,
-	repo: string
-) {
+async function verdict(values: Asked, repo: string) {
 	const { target, libs } = values;
 	const fixed = JSON.parse(await readFile(resolve(repo, values.rows), 'utf8')) as BuildRows;
 	const rows = fixed.parts.find((row) => row.part === values.part);
@@ -85,7 +102,9 @@ async function verdict(
 	const reused = askedReused(values.reused, fixed, rows.part);
 	const shown = { rows, props, out, stem, look, viewport, picture, layouts, pageName, reused };
 	const part = { repo, kind, layout, target, ...shown };
-	const report = await judged(part, libs);
+	// Read before the renderer starts: its tools change the environment of this process.
+	const captured = judgeCapture();
+	const report: PartReport = { ...(await judged(part, libs)), captured };
 	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
 	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
 	const shared = layouts.map((used) => used.target);

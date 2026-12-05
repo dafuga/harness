@@ -38,6 +38,13 @@ export function partReportLines(report: PartReport, file?: string): string[] {
 	return [head, ...rows, ...more, ...notes, ...eye, ...(failed ? [last] : [])];
 }
 
+/** Pure: where a judgement handed to another computer was captured; nothing for one made here. */
+export function capturedWords({ captured }: Pick<PartReport, 'captured'>): string {
+	if (!captured?.from) return '';
+	const mock = captured.mock ? 'MOCK ' : '';
+	return ` (${mock}captured on ${captured.computer}, handed over from ${captured.from})`;
+}
+
 /** A look that was not read, short enough for one receipt line: which elements, whose defect. */
 function unreadSummary(seen: string): string {
 	const some = /^[^:]*\)/.exec(seen)?.[0];
@@ -51,9 +58,9 @@ function unreadSummary(seen: string): string {
  */
 export function partReportSummary(report: PartReport): string {
 	const first = report.failures[0];
-	const eye = eyeSummary(report);
+	const eye = eyeSummary(report) + capturedWords(report);
 	if (!first) return `${report.rows} rows seen${eye}`;
 	const more = report.failures.length > 1 ? ` (+${report.failures.length - 1} more)` : '';
-	if (isUnread(first)) return `${unreadSummary(first.seen)}${more}`;
+	if (isUnread(first)) return `${unreadSummary(first.seen)}${more}${capturedWords(report)}`;
 	return `${first.row} expected ${first.expected}; seen ${first.seen}${more}${eye}`;
 }
