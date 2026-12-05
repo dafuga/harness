@@ -36,7 +36,7 @@ export function pngSize(path: string) {
 }
 
 /** What the approval reader decides once Daniel answers Approve to the asked review. */
-export function approvedBy(run: DrawRun) {
+export function approvedBy(run: Pick<DrawRun, 'review'>) {
 	const review = run.review!;
 	return resolveTrackerBuildDesignDecision(review.item, () => ({
 		id: review.item,
