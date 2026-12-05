@@ -1,1 +1,1 @@
-export type ColumnName = 'Needs you' | 'To do' | 'In progress' | 'Waiting' | 'Done';
+export type ColumnName = 'Blocked' | 'Needs you' | 'Waiting' | 'To do' | 'In progress' | 'Done';
