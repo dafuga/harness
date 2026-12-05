@@ -66,6 +66,8 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 		needs_daniel: optionalBoolean(row.needs_daniel, 'item needs_daniel'),
 		resolved: optionalBoolean(row.resolved, 'item resolved'),
 		question: optionalText(row.question, 'item question'),
+		answeredAt: optionalTime(row.answered_at, 'item answered_at'),
+		parkedUntil: optionalTime(row.parked_until, 'item parked_until'),
 		area_claim: optionalText(row.area_claim, 'item area_claim'),
 		notes_log: optionalNotes(row.notes_log),
 		...askFields(row),
@@ -109,7 +111,6 @@ function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRe
 		launchRequested: Boolean(row.auto),
 		launchToken: typeof row.auto === 'string' ? row.auto : null,
 		answer: typeof row.answer === 'string' ? row.answer : null,
-		answeredAt: optionalTime(row.answered_at, 'item answered_at'),
 		stage: trackerStageSchema.safeParse(row.stage).data ?? null,
 		planning: trackerPlanningSchema.safeParse(row.planning).data
 	};

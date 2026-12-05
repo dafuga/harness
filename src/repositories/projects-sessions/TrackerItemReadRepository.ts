@@ -80,15 +80,7 @@ export class TrackerItemReadRepository {
 		addStatusFilter(filters, where, values);
 		const taskType = isTrackerTaskType(filters.kind) ? filters.kind : undefined;
 		addFieldFilters(taskType ? { ...filters, kind: undefined } : filters, where, values);
-		if (queryFlag(filters.flagged)) {
-			where.push(
-				'needs_daniel = 1 AND resolved = 0',
-				visibleAttention,
-				'(parked_until IS NULL OR parked_until <= ?)'
-			);
-			const now = new Date(nowMs).toISOString();
-			values.push(now, now);
-		}
+		addAttentionFilters(filters, nowMs, where, values);
 		if (queryFlag(filters.recurring)) where.push('every IS NOT NULL');
 		const limit = Number(filters.limit) || 500;
 		const rows = this.database
@@ -171,6 +163,23 @@ function readDoneItemIds(database: SqliteDatabase): string[] {
 			id: string;
 		}[]
 	).map((row) => row.id);
+}
+
+function addAttentionFilters(
+	filters: TrackerItemListFilters,
+	nowMs: number,
+	where: string[],
+	values: string[]
+) {
+	const now = new Date(nowMs).toISOString();
+	if (queryFlag(filters.flagged)) {
+		where.push('needs_daniel = 1 AND resolved = 0', visibleAttention);
+		values.push(now);
+	}
+	if (filters.status !== 'all') {
+		where.push('(parked_until IS NULL OR parked_until <= ?)');
+		values.push(now);
+	}
 }
 
 function addStatusFilter(filters: TrackerItemListFilters, where: string[], values: string[]) {

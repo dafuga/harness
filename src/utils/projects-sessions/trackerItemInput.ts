@@ -1,5 +1,6 @@
 // @harness-uid u_4pgfvaopdt
 import { checkTrackerItem } from './checkTrackerItem';
+import { isBlockedOnWorkReason } from './trackerBlockedState';
 import { clearsTrackerRecurrence, requestsTrackerLaunch } from './normalizeTrackerItemFields';
 import type { TrackerItemInput, TrackerItemValue } from './normalizeTrackerItemFields.types';
 import type {
@@ -127,6 +128,7 @@ function applyAliases(
 export function trackerNextStepFields(value: TrackerItemValue): TrackerItemInput {
 	if (typeof value !== 'string' || !value.trim()) throw trackerItemError('next step text required');
 	const text = value.trim();
+	if (isBlockedOnWorkReason(text)) return { next_step: text, needs_daniel: 0 };
 	return { next_step: text, question: text, needs_daniel: 1, resolved: 0 };
 }
 
@@ -147,7 +149,9 @@ export function trackerParkNextStep(
 	body: TrackerItemInput,
 	context: TrackerItemMutationContext
 ): TrackerItemChange {
-	requireNextStep(item);
+	if (item.status === 'ignored' || (item.status === 'done' && !item.next_step)) {
+		throw trackerItemError('only open, active, blocked or follow-up items can be parked', 409);
+	}
 	return { fields: { parked_until: normalizeTrackerParkUntil(body.until, context.now) } };
 }
 

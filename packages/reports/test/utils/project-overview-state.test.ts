@@ -88,7 +88,13 @@ function displayLabelItems(): Record<string, unknown>[] {
 				title: 'Connect vendor',
 				updated: '2026-11-20T18:41:00.000Z'
 			},
-			{ extra: { blocked_reason: 'Authorization: Basic dXNlcjpwYXNz' } }
+			{
+				extra: {
+					needs_daniel: true,
+					resolved: false,
+					blocked_reason: 'Authorization: Basic dXNlcjpwYXNz'
+				}
+			}
 		)
 	];
 }

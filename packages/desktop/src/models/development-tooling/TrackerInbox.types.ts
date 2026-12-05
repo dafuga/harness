@@ -12,7 +12,7 @@ import type {
 	TrackerAttachmentDocument
 } from '../../../../../src/utils/projects-sessions/trackerAttachment.types';
 
-export type InboxBucket = 'needs-you' | 'blocked' | 'active' | 'quiet' | 'done';
+export type InboxBucket = 'needs-you' | 'blocked' | 'waiting' | 'active' | 'quiet' | 'done';
 export type InboxFilter = 'all' | InboxBucket | 'reminders';
 
 /** `done` and `remind` (snooze) are the two taps on a reminder. */
@@ -83,6 +83,8 @@ export interface InboxRow {
 	bucket: InboxBucket;
 	/** The open structured ask of a Needs you row: its question and when it was raised. */
 	ask?: { question: string; since: string | null };
+	/** What a Waiting on work row waits on, when recorded. */
+	blocker?: string;
 	/** The item behind a Needs you row, read for its choices. Its revision is what a tap answers. */
 	review?: InboxDetail;
 }
