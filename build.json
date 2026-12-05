@@ -3959,10 +3959,24 @@
           "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
           "state": "reuse"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): packages/hub/src/components/shared-primitives/DialogFrame.svelte [render] expected: the part renders; seen: failed to resolve \"extends\":\"./.svelte-kit/tsconfig.json\" in /Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/packages/hub/tsconfig.json",
+            "cause": "differs",
+            "minutes": 0.012810079166666643
+          }
+        ],
         "existing": {
           "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "SectionHeading",
