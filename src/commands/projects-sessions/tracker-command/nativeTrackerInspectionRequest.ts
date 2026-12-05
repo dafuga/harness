@@ -21,7 +21,7 @@ export function nativeTrackerInspectionRequest(
 		return { method: 'POST', path: '/backup/now' };
 	const adapter = command === 'adapter' ? nativeTrackerAdapterRequest(words, values) : undefined;
 	const admin =
-		command === 'autolaunch' ? nativeTrackerAutolaunchRequest(words, values.until) : undefined;
+		command === 'autolaunch' ? nativeTrackerAutolaunchRequest(words, values) : undefined;
 	return (
 		admin ??
 		adapter ??

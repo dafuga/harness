@@ -7,7 +7,7 @@ import type {
 	TrackerModelSelectionOptions
 } from './pickTrackerModel.types';
 import { ladderFrom } from './parseTrackerModelSpec';
-import { activePreferenceEnd, namedDuringPreference } from './preferredClaudeRoute';
+import { activePreferenceEnd, codexRefused, namedDuringPreference } from './preferredClaudeRoute';
 import { hasExplicitModel } from './trackerExplicitModel';
 import { trackerTaskType } from './trackerTaskType';
 
@@ -24,7 +24,7 @@ export function redirectTrackerRung(
 ): TrackerModelSelection | null {
 	if (hasExplicitModel(item)) return explicitRedirect(item, choice, options);
 	if (choice.cli !== 'codex') return null;
-	if (options.codexExhausted)
+	if (codexRefused(options, choice))
 		return replaced(choice, pickTrackerModel({ ...item, model: undefined }, options));
 	const until =
 		activePreferenceEnd(options.claudePreferredUntil, options.now) ??

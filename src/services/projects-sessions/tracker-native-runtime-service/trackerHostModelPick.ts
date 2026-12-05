@@ -19,6 +19,7 @@ import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import { trackerRetryEvidence } from './trackerItemModelEvidence';
+import { codexCreditsModel } from './trackerCodexCredits';
 import { isCodexRateLimitExhausted } from './trackerCodexRateLimits';
 import {
 	hostGeminiOptions,
@@ -131,6 +132,7 @@ function hostSelection(
 			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
 			geminiPreferredUntil: trackerGeminiPreferredUntil(store, at),
 			codexExhausted: isCodexRateLimitExhausted(store, at),
+			codexCreditsModel: codexCreditsModel(store, at),
 			claudePreferredSince: trackerClaudePreferredSince(store, at),
 			taskTable: table
 		};

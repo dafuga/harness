@@ -142,7 +142,7 @@ function recoveryProviderHold(store: TrackerPersistenceService, itemId: string, 
 		.list({ itemId })
 		.filter(({ node }) => node === store.node)
 		.at(-1);
-	return latest ? trackerProviderHold(store, latest.cli, now) : null;
+	return latest ? trackerProviderHold(store, latest.cli, now, latest.model ?? undefined) : null;
 }
 
 function publishHealthNote(

@@ -3,6 +3,11 @@ import { z } from 'zod';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import {
+	trackerCodexCreditsPolicy,
+	trackerCodexCreditsStatus,
+	writeTrackerCodexCredits
+} from './trackerCodexCredits';
+import {
 	clearTrackerQuotaHold,
 	trackerProviderHold,
 	trackerQuotaPools
@@ -38,7 +43,15 @@ export function trackerAutolaunchAdmin(
 			writeTrackerProviderPreference(store, next.provider ? { ...next, since } : next);
 			return {
 				provider_preference: activeTrackerProviderPreference(store, now()),
-				applies_to: role === 'hub' ? 'every computer that syncs with this hub' : store.node
+				applies_to: appliesTo(store, role)
+			};
+		},
+		/** Spend prepaid Codex credits on one model past the limit; reaches what prefer reaches. */
+		allowCredits(request: unknown) {
+			writeTrackerCodexCredits(store, request ?? {}, now());
+			return {
+				codex_credits: trackerCodexCreditsStatus(store, now()),
+				applies_to: appliesTo(store, role)
 			};
 		},
 		clearQuota(provider: unknown) {
@@ -53,6 +66,10 @@ export function trackerAutolaunchAdmin(
 			};
 		}
 	};
+}
+
+function appliesTo(store: TrackerPersistenceService, role: 'hub' | 'spoke') {
+	return role === 'hub' ? 'every computer that syncs with this hub' : store.node;
 }
 
 function preferenceFrom(request: unknown, now: number) {
@@ -80,6 +97,7 @@ export function trackerHubDuePolicy(
 			paused: store.getMeta(duePauseKey) === '1',
 			at: now(),
 			...(preference && { provider_preference: preference }),
+			...trackerCodexCreditsPolicy(store, now()),
 			...trackerTaskTablePolicy(store, modelStatusFile, now())
 		};
 	};

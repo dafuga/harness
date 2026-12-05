@@ -3,6 +3,7 @@ import type { TrackerModelItem } from '../../../utils/agents-providers/classifyT
 import { redirectTrackerRung } from '../../../utils/agents-providers/redirectTrackerRung';
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { codexCreditsModel } from './trackerCodexCredits';
 import { isCodexRateLimitExhausted } from './trackerCodexRateLimits';
 import { trackerProviderHold, trackerRunQuotaPool } from './trackerProviderHolds';
 import { trackerTaskTable } from './trackerTaskTable';
@@ -28,13 +29,11 @@ export function trackerHandoffHold(
 		geminiPreferredUntil,
 		geminiPreferredFallback: Boolean(trackerProviderHold(store, 'gemini', now)),
 		codexExhausted: isCodexRateLimitExhausted(store, now),
+		codexCreditsModel: codexCreditsModel(store, now),
 		claudePreferredSince: trackerClaudePreferredSince(store, now)
 	})?.rung;
-	return trackerProviderHold(
-		store,
-		trackerRunQuotaPool(next?.cli ?? run.cli, next?.model ?? run.model),
-		now
-	);
+	const { cli, model } = next ?? run;
+	return trackerProviderHold(store, trackerRunQuotaPool(cli, model), now, model);
 }
 
 function allowanceHandoff(
@@ -43,8 +42,8 @@ function allowanceHandoff(
 ) {
 	const pool = trackerRunQuotaPool(run.cli, run.model);
 	const taskTable = trackerTaskTable(store, undefined, now);
-	if (item.model || !taskTable?.defaultAntigravity || !trackerProviderHold(store, pool, now))
-		return null;
+	const held = () => trackerProviderHold(store, pool, now, run.model);
+	if (item.model || !taskTable?.defaultAntigravity || !held()) return null;
 	const { rung } = pickTrackerModel(item, {
 		now,
 		taskTable,

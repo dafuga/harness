@@ -89,7 +89,7 @@ function providerAdmissionHold(
 	if (cli === 'gemini')
 		return geminiAdmissionHold(config, route, item) ?? geminiQuotaHold(store, model, now);
 	if (cli !== 'codex' && cli !== 'claude') return 'no supported Tracker provider';
-	return trackerProviderHold(store, cli, now);
+	return trackerProviderHold(store, cli, now, model);
 }
 
 function geminiQuotaHold(store: TrackerPersistenceService, model: string, now: number) {

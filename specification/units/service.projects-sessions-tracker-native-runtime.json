@@ -59,6 +59,8 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAutolaunchAdmin.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerBriefNotes.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexCredits.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexCredits.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
@@ -235,12 +237,29 @@
 			"trackerBriefNotes",
 			"trackerChiefReviewAlerts",
 			"publishApprovedReviews",
+			"codexReadingKey",
+			"codexCreditsAllowance",
+			"codexCreditsBalance",
+			"codexCreditsHubExhausted",
+			"codexCreditsModel",
+			"codexCreditsCover",
+			"codexCreditsShortfall",
+			"trackerCodexCreditsStatus",
+			"writeTrackerCodexCredits",
+			"trackerCodexCreditsPolicy",
+			"observeTrackerCodexCredits",
+			"TrackerCodexCreditsMeta",
+			"TrackerCodexCreditsGrant",
+			"TrackerCodexCreditsAllowance",
+			"TrackerCodexCreditBalance",
+			"TrackerCodexCreditsRequest",
 			"readCodexLogRateLimits",
 			"readCodexRateLimitCache",
 			"readCodexRateLimits",
 			"observeCodexRateLimits",
 			"watchCodexRateLimits",
 			"isCodexRateLimitExhausted",
+			"isCodexSessionPastLimit",
 			"CodexRateLimitReading",
 			"ReadCodexRateLimitsOptions",
 			"compactClaudeContext",
@@ -987,6 +1006,121 @@
 				"required": true
 			},
 			{
+				"name": "codexCreditsAllowance.store",
+				"type": "TrackerCodexCreditsMeta",
+				"required": true
+			},
+			{
+				"name": "codexCreditsAllowance.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "codexCreditsBalance.store",
+				"type": "TrackerCodexCreditsMeta",
+				"required": true
+			},
+			{
+				"name": "codexCreditsBalance.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "codexCreditsHubExhausted.store",
+				"type": "TrackerCodexCreditsMeta",
+				"required": true
+			},
+			{
+				"name": "codexCreditsHubExhausted.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "codexCreditsModel.store",
+				"type": "TrackerCodexCreditsMeta",
+				"required": true
+			},
+			{
+				"name": "codexCreditsModel.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "codexCreditsCover.store",
+				"type": "TrackerCodexCreditsMeta",
+				"required": true
+			},
+			{
+				"name": "codexCreditsCover.model",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "codexCreditsCover.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "codexCreditsShortfall.store",
+				"type": "TrackerCodexCreditsMeta",
+				"required": true
+			},
+			{
+				"name": "codexCreditsShortfall.model",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "codexCreditsShortfall.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerCodexCreditsStatus.store",
+				"type": "TrackerCodexCreditsMeta",
+				"required": true
+			},
+			{
+				"name": "trackerCodexCreditsStatus.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "writeTrackerCodexCredits.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "writeTrackerCodexCredits.request",
+				"type": "TrackerCodexCreditsRequest",
+				"required": true
+			},
+			{
+				"name": "writeTrackerCodexCredits.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerCodexCreditsPolicy.store",
+				"type": "TrackerCodexCreditsMeta",
+				"required": true
+			},
+			{
+				"name": "trackerCodexCreditsPolicy.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "observeTrackerCodexCredits.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "observeTrackerCodexCredits.policy",
+				"type": "TrackerWireValue",
+				"required": true
+			},
+			{
 				"name": "observeCodexRateLimits.store",
 				"type": "Pick<TrackerPersistenceService, 'getMeta' | 'writeMeta' | 'node' | 'appendLocal'>",
 				"required": true
@@ -1025,6 +1159,26 @@
 				"name": "isCodexRateLimitExhausted.quotaDir",
 				"type": "string",
 				"required": false
+			},
+			{
+				"name": "isCodexSessionPastLimit.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "isCodexSessionPastLimit.model",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "isCodexSessionPastLimit.runId",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "isCodexSessionPastLimit.now",
+				"type": "number",
+				"required": true
 			},
 			{
 				"name": "compactClaudeContext.host",
@@ -2460,6 +2614,11 @@
 				"name": "trackerProviderHold.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "trackerProviderHold.model",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "trackerQuotaNotice.screen",
@@ -4595,6 +4754,251 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "codexCreditsAllowance",
+				"inputs": [
+					{
+						"name": "codexCreditsAllowance.store",
+						"type": "TrackerCodexCreditsMeta",
+						"required": true
+					},
+					{
+						"name": "codexCreditsAllowance.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexCreditsAllowance",
+						"type": "TrackerCodexCreditsAllowance | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "codexCreditsBalance",
+				"inputs": [
+					{
+						"name": "codexCreditsBalance.store",
+						"type": "TrackerCodexCreditsMeta",
+						"required": true
+					},
+					{
+						"name": "codexCreditsBalance.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexCreditsBalance",
+						"type": "TrackerCodexCreditBalance | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "codexCreditsHubExhausted",
+				"inputs": [
+					{
+						"name": "codexCreditsHubExhausted.store",
+						"type": "TrackerCodexCreditsMeta",
+						"required": true
+					},
+					{
+						"name": "codexCreditsHubExhausted.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexCreditsHubExhausted",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "codexCreditsModel",
+				"inputs": [
+					{
+						"name": "codexCreditsModel.store",
+						"type": "TrackerCodexCreditsMeta",
+						"required": true
+					},
+					{
+						"name": "codexCreditsModel.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexCreditsModel",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "codexCreditsCover",
+				"inputs": [
+					{
+						"name": "codexCreditsCover.store",
+						"type": "TrackerCodexCreditsMeta",
+						"required": true
+					},
+					{
+						"name": "codexCreditsCover.model",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "codexCreditsCover.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexCreditsCover",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "codexCreditsShortfall",
+				"inputs": [
+					{
+						"name": "codexCreditsShortfall.store",
+						"type": "TrackerCodexCreditsMeta",
+						"required": true
+					},
+					{
+						"name": "codexCreditsShortfall.model",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "codexCreditsShortfall.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexCreditsShortfall",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerCodexCreditsStatus",
+				"inputs": [
+					{
+						"name": "trackerCodexCreditsStatus.store",
+						"type": "TrackerCodexCreditsMeta",
+						"required": true
+					},
+					{
+						"name": "trackerCodexCreditsStatus.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerCodexCreditsStatus",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "writeTrackerCodexCredits",
+				"inputs": [
+					{
+						"name": "writeTrackerCodexCredits.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "writeTrackerCodexCredits.request",
+						"type": "TrackerCodexCreditsRequest",
+						"required": true
+					},
+					{
+						"name": "writeTrackerCodexCredits.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeTrackerCodexCredits",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerCodexCreditsPolicy",
+				"inputs": [
+					{
+						"name": "trackerCodexCreditsPolicy.store",
+						"type": "TrackerCodexCreditsMeta",
+						"required": true
+					},
+					{
+						"name": "trackerCodexCreditsPolicy.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerCodexCreditsPolicy",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "observeTrackerCodexCredits",
+				"inputs": [
+					{
+						"name": "observeTrackerCodexCredits.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "observeTrackerCodexCredits.policy",
+						"type": "TrackerWireValue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "observeTrackerCodexCredits",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "observeCodexRateLimits",
 				"inputs": [
 					{
@@ -4667,6 +5071,39 @@
 				"outputs": [
 					{
 						"name": "isCodexRateLimitExhausted",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCodexSessionPastLimit",
+				"inputs": [
+					{
+						"name": "isCodexSessionPastLimit.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "isCodexSessionPastLimit.model",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "isCodexSessionPastLimit.runId",
+						"type": "number",
+						"required": false
+					},
+					{
+						"name": "isCodexSessionPastLimit.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCodexSessionPastLimit",
 						"type": "boolean"
 					}
 				],
@@ -7584,6 +8021,11 @@
 						"name": "trackerProviderHold.now",
 						"type": "number",
 						"required": true
+					},
+					{
+						"name": "trackerProviderHold.model",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [

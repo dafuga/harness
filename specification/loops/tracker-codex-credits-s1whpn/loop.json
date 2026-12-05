@@ -1,0 +1,47 @@
+{
+	"name": "tracker-codex-credits-s1whpn",
+	"goal": "Codex Terra starts and keeps running on prepaid credits past the weekly limit under an expiring allowance with a balance floor; every other Codex model stays refused (#1040)",
+	"createdAt": "2026-12-05T16:50:09.112Z",
+	"updatedAt": "2026-12-05T16:53:31.474Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:51:03.598Z",
+			"evidence": "specification/features/tracker-codex-credits.md; ticket https://github.com/dafuga/harness/issues/1040"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:51:04.727Z",
+			"evidence": "cf496d97c71 allowance, gates, CLI, hub sharing"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:51:05.896Z",
+			"evidence": "mock mode: red at 6184a04f84d (expected 404 to be 200), green at cf496d97c71"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:53:31.474Z",
+			"evidence": "at cf496d97c71: 162/167 related tracker tests pass; the other 5 read this Mac's real exhausted Codex quota and pass (10/10) with an empty HOME; tsc only the readTrackerDuePreview main baseline; eslint, prettier, audit (changed files) clean; units check only the hosted-workspace main baseline. No UI change."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

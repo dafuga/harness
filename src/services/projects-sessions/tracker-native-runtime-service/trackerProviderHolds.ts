@@ -9,7 +9,8 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerWatchdogSessionName } from '../WatchdogPaneService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
-import { isCodexRateLimitExhausted, watchCodexRateLimits } from './trackerCodexRateLimits';
+import { codexCreditsShortfall } from './trackerCodexCredits';
+import { isCodexSessionPastLimit, watchCodexRateLimits } from './trackerCodexRateLimits';
 import {
 	antigravityClaudePool,
 	trackerAntigravityRemaining,
@@ -67,7 +68,7 @@ export function configuredTrackerProviderHold(
 	if ((store.getMeta(codexPauseKey) ?? '') !== codexPausedUntil)
 		store.writeMeta({ [codexPauseKey]: codexPausedUntil });
 	return (cli: string, model?: string) =>
-		trackerProviderHold(store, trackerRunQuotaPool(cli, model), now());
+		trackerProviderHold(store, trackerRunQuotaPool(cli, model), now(), model);
 }
 
 export function trackerCodexPause(store: TrackerPersistenceService, now: number) {
@@ -76,15 +77,16 @@ export function trackerCodexPause(store: TrackerPersistenceService, now: number)
 	return { codex_paused: now < Date.parse(until ?? ''), codex_paused_until: until };
 }
 
-/** Why this computer may not start `cli` now. */
+/** Why this computer may not start `cli` now, on `model` when one is chosen. */
 export function trackerProviderHold(
 	store: TrackerPersistenceService,
 	cli: string,
-	now: number
+	now: number,
+	model?: string
 ): string | null {
 	if (trackerQuotaHold(store, cli)) return `${cli} quota exhausted on ${store.node}`;
-	if (cli === 'codex' && isCodexRateLimitExhausted(store, now))
-		return `codex quota exhausted on ${store.node}`;
+	if (cli === 'codex' && isCodexSessionPastLimit(store, { model }, now))
+		return `codex quota exhausted on ${store.node}${codexCreditsShortfall(store, model, now)}`;
 	if (cli === 'claude' && trackerQuotaRemaining(cli, now) === 0)
 		return `claude quota exhausted on ${store.node}`;
 	if (cli === 'gemini' || cli === antigravityClaudePool)
