@@ -1,9 +1,10 @@
 ---
 status: planned
 shippedIn: null
-unitIds: []
-owner: null
-reviewedAt: null
+unitIds:
+  - service.projects-sessions-tracker-phone-replica
+owner: dafuga
+reviewedAt: 2026-11-26
 ---
 
 # Phone Tracker replica
