@@ -57,6 +57,8 @@ describe('where pictures are judged', () => {
 		expect(away.link.push.repository).toBe('dcnuc3:/srv/judge/repo.git');
 		expect(away.link.push.args).toEqual(['--receive-pack=sudo -u harness -H git-receive-pack']);
 		expect(prepareScript(away.link)).toContain("'/srv/harness/.git/objects'");
+		// The login folder of the connection is not the judging account's to read.
+		expect(prepareScript(away.link).split('\n')[1]).toBe('cd /');
 	});
 
 	test('a computer with no way to dcnuc3 judges nothing itself', () => {

@@ -4,6 +4,8 @@ import { quoted } from './judgeLinks';
 
 const head = (link: JudgeLink) => [
 	'set -eu',
+	// The connection lands where its login did, which the judging account may not read.
+	'cd /',
 	'export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"',
 	`folder=${quoted(link.folder)}`,
 	'repo="$folder/repo.git"'
