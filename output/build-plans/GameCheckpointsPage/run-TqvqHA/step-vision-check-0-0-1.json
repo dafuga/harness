@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"GameCheckpointsPage\",\"description\":\"The entire primary page\",\"contains\":[\"div: Harness Hub\",\"div: Home\",\"svg\",\"div: Tasks\",\"div: Reminders\",\"div: Agents\",\"div: Projects\",\"div: Scheduled\",\"div: Plans\",\"div: Settings\",\"a: ← Back to project\",\"h1: Game Views\",\"button: + Add checkpoint\",\"p: of 7 checkpoints complete\"],\"holdsWhole\":[]},{\"name\":\"Top bar\",\"description\":\"Page-level top row under the main area: a '← Back to project' link (104x16), the 'Game Views' heading (h1, 128x32), and a '+ Add checkpoint' button (144x32) that sits at the right of the row.\",\"contains\":[\"a: ← Back to project\",\"h1: Game Views\",\"button: + Add checkpoint\"],\"holdsWhole\":[\"a\",\"h1\",\"button\"],\"section\":true},{\"name\":\"Checkpoint progress summary\",\"description\":\"Line above the canvas reading 'of 7 checkpoints complete', with the completed count '0' in bold and the hint text 'Select a checkpoint to edit it' beside it (1120x24).\",\"contains\":[\"p: of 7 checkpoints complete\",\"strong: 0\",\"span: Select a checkpoint to edit it\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Canvas zoom controls\",\"description\":\"Vertical group of three icon-only buttons (each 32x32 with a 16x16 icon) labeled Zoom in, Zoom out, and Fit view, stacked at the top-left of the checkpoint canvas (32x112).\",\"contains\":[\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":4},{\"name\":\"Checkpoint grid cards\",\"description\":\"Grid of seven repeated checkpoint cards (each 128x120), separated by small 24x8 spacers. Each card has a 112x56 canvas thumbnail icon, a title, and a 'saved' timestamp. Titles in order: Title screen (saved 09:12), Tutorial: jump (saved 09:48), Level 1 start (saved 10:20), Collect the key (saved 11:05), Mid-level save (saved 12:31), Boss intro (saved 13:57), Level 1 complete (saved 14:20).\",\"contains\":[\"svg\",\"span: Title screen\",\"span: saved 09:12\",\"span: Tutorial: jump\",\"span: saved 09:48\",\"span: Level 1 start\",\"span: saved 10:20\",\"span: Collect the key\",\"span: saved 11:05\",\"span: Mid-level save\",\"span: saved 12:31\",\"span: Boss intro\",\"span: saved 13:57\",\"span: Level 1 complete\"],\"holdsWhole\":[\"div\"],\"section\":true}]",
+    "images": [
+      "be2577922b8fd7c4fbc8ff4aaa742cd85dc004dc84e6ab77780dfc4deea0daf3",
+      "25bcfb8eea4f98bacf1485e0eecb0aba88756767efd39e0521b083ac2ca2237f",
+      "d53e37cb0a220a387aaf889cbb596a8453718f31897c4a44cba9078000dc132a",
+      "db8d33af9ce14a5072e2cc8d4a09d7b801cd00a13cc20d85f50ae3c642408faf",
+      "08fe34cfb28f051b8b34883d80f3b91341922a91149911b03075e24a7cd94310"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009285000000000001,
+    "minutes": 1.543304265966666,
+    "usage": {
+      "input_tokens": 4335,
+      "output_tokens": 990,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "GameCheckpointsPage",
+        "problem": "none",
+        "reason": "The crop shows the full page: sidebar, top bar, summary line, canvas with all seven cards, and the Execution trace footer."
+      },
+      {
+        "name": "Top bar",
+        "problem": "none",
+        "reason": "The crop shows the back link, the Game Views heading, and the Add checkpoint button at the right, with no other content."
+      },
+      {
+        "name": "Checkpoint progress summary",
+        "problem": "none",
+        "reason": "The crop shows the full summary line: bold 0, 'of 7 checkpoints complete', and the 'Select a checkpoint to edit it' hint."
+      },
+      {
+        "name": "Canvas zoom controls",
+        "problem": "none",
+        "reason": "The crop shows all three stacked icon buttons (zoom in, zoom out, fit view) with no other content, at 4x enlargement."
+      },
+      {
+        "name": "Checkpoint grid cards",
+        "problem": "none",
+        "reason": "The crop shows all seven checkpoint cards with their thumbnails, titles, and saved timestamps, with the arrow connectors between them."
+      }
+    ]
+  },
+  "validation": "passed"
+}

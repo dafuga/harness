@@ -1,0 +1,77 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Heading text \"Game Views\" at the top of the page, in the top bar row, about 128x32.",
+      "usedBy": [
+        "Top bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Add button",
+      "description": "Text button labeled \"+ Add checkpoint\" in the top bar, about 144x32.",
+      "usedBy": [
+        "Top bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon-only button",
+      "description": "Button with no visible text that shows a single icon. Used three times for zoom in, zoom out and fit view, each about 32x32.",
+      "usedBy": [
+        "Canvas zoom controls"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Collapsible panel header",
+      "description": "Summary row of a collapsible panel showing the label \"Execution trace (0)\" and a small icon, about 1120x16.",
+      "usedBy": [
+        "Execution trace panel"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Box that wraps a group of content and forms the outer shell of a checkpoint card.",
+      "usedBy": [
+        "Checkpoint card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Checkpoint card",
+      "description": "Card-style button, about 128x120, holding a preview image (about 112x56) and two text lines: a checkpoint title and a \"saved HH:MM\" line. Seven instances are shown: Title screen, Tutorial: jump, Level 1 start, Collect the key, Mid-level save, Boss intro, Level 1 complete.",
+      "usedBy": [
+        "Checkpoint list row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Checkpoint list",
+      "description": "List container that holds the checkpoint entries in the grid. Contains seven entries.",
+      "usedBy": [
+        "Checkpoint grid cards"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Checkpoint list row",
+      "description": "Repeated entry of the checkpoint list, one per checkpoint, each holding one checkpoint card.",
+      "usedBy": [
+        "Checkpoint list"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

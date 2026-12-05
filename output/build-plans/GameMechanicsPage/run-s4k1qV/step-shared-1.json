@@ -1,0 +1,142 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for GameMechanicsPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x680\ne2|e1|aside||||224x680\ne3|e2|div||||192x48\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||Main||192x592\ne8|e7|ul||||192x248\ne9|e8|li||||192x32\ne10|e9|a|||Home|192x32\nt9|e10|text|||Home|40x16\ne11|e10|svg||||16x16\ne13|e8|li||||192x32\ne14|e13|a|||Tasks|192x32\nt13|e14|text|||Tasks|40x16\ne15|e14|svg||||16x16\ne19|e8|li||||192x32\ne20|e19|a|||Reminders|192x32\nt17|e20|text|||Reminders|64x16\ne21|e20|svg||||16x16\ne24|e8|li||||192x32\ne25|e24|a|||Agents|192x32\nt21|e25|text|||Agents|48x16\ne26|e25|svg||||16x16\ne29|e8|li||||192x32\ne30|e29|a|||Projects|192x32\nt25|e30|text|||Projects|48x16\ne31|e30|svg||||16x16\ne33|e8|li||||192x32\ne34|e33|a|||Scheduled|192x32\nt29|e34|text|||Scheduled|64x16\ne35|e34|svg||||16x16\ne38|e8|li||||192x32\ne39|e38|a|||Plans|192x32\nt33|e39|text|||Plans|32x16\ne40|e39|svg||||16x16\ne43|e7|ul||||192x32\ne44|e43|li||||192x32\ne45|e44|a|||Settings|192x32\nt38|e45|text|||Settings|56x16\ne46|e45|svg||||16x16\ne50|e1|main||||1224x680\ne51|e50|header||||1224x72\ne52|e51|a|||← Back to project|104x16\ne53|e51|h1|||Game Views|1160x24\ne54|e50|div||||1224x616\ne55|e54|section||View bar||1160x88\ne56|e55|div||||360x64\ne57|e56|span|||View|360x16\ne58|e56|button||||360x40\ne59|e58|span|||The courtyard|360x40\ne60|e58|svg||||16x16\ne62|e55|div||||576x8\ne63|e55|button|||New view|112x40\nt53|e63|text|||New view|112x40\ne64|e63|svg||||16x16\ne66|e55|button||View settings||40x40\ne67|e66|svg||||16x16\ne70|e54|nav||Game sections||304x40\ne71|e70|button|||Preview|80x32\ne72|e70|button|||Checkpoints|112x32\ne73|e70|button|||Mechanics|96x32\ne74|e54|section||Mechanics||1160x328\ne75|e74|div||||1160x48\ne76|e75|div||||504x48\ne77|e76|h2|||Mechanics|504x24\ne78|e76|p|||Rules the game follows in every view. Editing them never changes the checkpoints.|504x24\ne79|e75|button|||Add mechanic|144x40\nt67|e79|text|||Add mechanic|144x40\ne80|e79|svg||||16x16\ne82|e74|article||||1160x264\ne83|e82|div||||1112x64\ne84|e83|div||||1000x64\ne85|e84|span|||Title|1000x16\ne86|e84|div||||1000x40\ne87|e86|div|textbox||Movement and collision|464x40\ne88|e86|span|||movement|72x24\ne89|e83|button|||Remove|104x40\nt77|e89|text|||Remove|104x40\ne90|e89|svg||||16x16\ne92|e82|div||||1112x88\ne93|e92|span|||Description|1112x16\ne94|e92|div|textbox||Move independently from the view. Collect the key before passing the door.|1112x64\ne95|e82|div||||1112x48\ne96|e95|div||||552x48\ne97|e96|span|||Inputs|552x16\ne98|e96|div|list|||552x24\ne99|e98|span|listitem||x, y, choice|88x24\ne100|e95|div||||552x48\ne101|e100|span|||Events|552x16\ne102|e100|div|list|||552x24\ne103|e102|span|listitem||key-collected, door-opened|184x24\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Game Views: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|header||||392x96\\ne2|e1|a|||← Back to project|136x48\\nt2|e2|text|||← Back to project|120x16\\ne3|e2|svg||||16x16\\ne5|e1|h1|||Game Views|360x24\\ne6|-|main||||392x960\\ne7|e6|section||View bar||360x232\\ne8|e7|div||||328x72\\ne9|e8|span|||View|328x16\\ne10|e8|div|combobox|View||328x48\\ne11|e10|span|||The courtyard|328x48\\ne12|e10|svg||||16x16\\ne14|e7|div|group|Game sections||328x56\\ne15|e14|button|||Preview|104x48\\ne16|e14|button|||Checkpoints|104x48\\ne17|e14|button|||Mechanics|104x48\\ne18|e7|div||||328x48\\ne19|e18|button|||New view|272x48\\nt18|e19|text|||New view|272x48\\ne20|e19|svg||||16x16\\ne22|e18|button||View settings||48x48\\ne23|e22|svg||||24x24\\ne26|e6|section||Mechanics||360x72\\ne27|e26|h2|||Mechanics|360x32\\ne28|e26|p|||Rules the game follows in every view. Editing them never changes the checkpoints.|360x40\\ne29|e6|button|||Add mechanic|360x48\\nt26|e29|text|||Add mechanic|360x48\\ne30|e29|svg||||16x16\\ne32|e6|article||Mechanic: Movement and collision||360x416\\ne33|e32|div||||328x96\\ne34|e33|div||||328x48\\ne35|e34|span|||Title|32x16\\ne36|e34|button|||Remove|104x48\\nt33|e36|text|||Remove|104x48\\ne37|e36|svg||||16x16\\ne39|e33|div||||328x48\\ne40|e39|div|textbox|Title|Movement and collision|232x48\\ne41|e39|span|||movement|80x24\\ne42|e32|div||||328x112\\ne43|e42|span|||Description|328x16\\ne44|e42|div|textbox|Description|Move independently from the view. Collect the key before passing the door.|328x88\\ne45|e32|div||||328x72\\ne46|e45|span|||Inputs|328x16\\ne47|e45|div|textbox|Inputs|x, y, choice|328x48\\ne48|e32|div||||328x72\\ne49|e48|span|||Events|328x16\\ne50|e48|div|textbox|Events|key-collected, door-opened|328x48\\ne51|-|nav||Main||392x72\\ne52|e51|a|||Home|80x56\\nt49|e52|text|||Home|40x16\\ne53|e52|svg||||24x24\\ne55|e51|a|||Tasks|80x56\\nt52|e55|text|||Tasks|32x16\\ne56|e55|svg||||24x24\\ne60|e51|a|||Reminders|80x56\\nt55|e60|text|||Reminders|64x16\\ne61|e60|svg||||24x24\\ne63|e51|a|||Agents|80x56\\nt58|e63|text|||Agents|40x16\\ne64|e63|svg||||24x24\\ne69|e51|a|||More|80x56\\nt61|e69|text|||More|32x16\\ne70|e69|svg||||24x24\"}]\nPage sections [\"GameMechanicsPage\",\"Sidebar\",\"Phone tab bar\",\"Top bar\",\"View bar\",\"Game section navigation\",\"Mechanics section\",\"Mechanic card\",\"Add mechanic button\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.007507,
+    "minutes": 1.7600167784666663,
+    "usage": {
+      "input_tokens": 4720,
+      "output_tokens": 14070,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Label value pair",
+        "description": "A label span paired with a value element. In the View bar, the 'View' label is paired with the view dropdown button showing 'The courtyard'. In the Mechanic entry card, the 'Inputs' and 'Events' labels are each paired with a value list.",
+        "usedBy": [
+          "View bar",
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Dropdown button",
+        "description": "A button that shows the currently selected view name, 'The courtyard', with a 16x16 icon, and works as the View bar's view picker. Full width of its label pair, 40 tall.",
+        "usedBy": [
+          "View bar"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Icon text button",
+        "description": "A button with a 16x16 icon and a text label. Instances read 'New view' and 'Add mechanic' (the add buttons) and 'Remove' (in the mechanic card).",
+        "usedBy": [
+          "Add mechanic button",
+          "View bar",
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Icon only button",
+        "description": "A 40x40 button that shows only a 16x16 icon with no visible text. Its accessible label is 'View settings'.",
+        "usedBy": [
+          "View bar"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Tab button",
+        "description": "A text button for one game section, shown as 'Preview', 'Checkpoints' and 'Mechanics' in the Game section navigation. Each is 32 tall.",
+        "usedBy": [
+          "Game section navigation"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Section heading",
+        "description": "An h2 heading that titles a page section. In the Mechanics section it reads 'Mechanics'.",
+        "usedBy": [
+          "Mechanics section"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Mechanic entry card",
+        "description": "A card built from the card frame that holds one mechanic. It shows a title text input with a movement tag, a description text input, an Inputs value row, an Events value row, and a Remove button.",
+        "usedBy": [
+          "Mechanics section"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Card frame",
+        "description": "The bordered or filled box around a block of content. In the Mechanics section it wraps a single mechanic's title, description, inputs and events.",
+        "usedBy": [
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Text input",
+        "description": "An editable text field (role textbox) that displays and accepts text. In the mechanic entry card it holds the title 'Movement and collision' and the description 'Move independently from the view. Collect the key before passing the door.'",
+        "usedBy": [
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Tag chip",
+        "description": "A small labeled tag (span) reading 'movement', shown in the title area of the mechanic entry card.",
+        "usedBy": [
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Value list",
+        "description": "A list (role list) that groups the values for a label, such as 'x, y, choice' under Inputs or 'key-collected, door-opened' under Events.",
+        "usedBy": [
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Value list item",
+        "description": "One repeated entry (role listitem) inside a value list, showing a value text such as 'x, y, choice' or 'key-collected, door-opened'.",
+        "usedBy": [
+          "Value list"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "GamePreviewPage",
+  "decision": "approved",
+  "approvalItem": "wbmzs1pq5b",
+  "revision": "839a9ffcb0a959320059dface3325686aa136be8",
+  "artboards": [
+    {
+      "name": "Game Views preview: desktop",
+      "path": "designs/game-preview-page/Desktop.html",
+      "blob": "840642762605ec16ec172299cf8fd09138377896"
+    },
+    {
+      "name": "Game Views: phone",
+      "path": "designs/game-preview-page/Phone.html",
+      "blob": "7a73ea1826d1799ee6f1a3594842b281bdcfda9f"
+    }
+  ],
+  "library": []
+}

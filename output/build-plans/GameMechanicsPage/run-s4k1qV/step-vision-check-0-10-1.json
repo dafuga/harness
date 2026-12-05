@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Icon only button\",\"description\":\"A 40x40 button that shows only a 16x16 icon with no visible text. Its accessible label is 'View settings'.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Tab button\",\"description\":\"A text button for one game section, shown as 'Preview', 'Checkpoints' and 'Mechanics' in the Game section navigation. Each is 32 tall.\",\"contains\":[\"button: Preview\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Section heading\",\"description\":\"An h2 heading that titles a page section. In the Mechanics section it reads 'Mechanics'.\",\"contains\":[\"h2: Mechanics\"],\"holdsWhole\":[\"h2\"]},{\"name\":\"Mechanic entry card\",\"description\":\"A card built from the card frame that holds one mechanic. It shows a title text input with a movement tag, a description text input, an Inputs value row, an Events value row, and a Remove button.\",\"contains\":[\"span: Title\",\"div: Movement and collision\",\"span: movement\",\"button: Remove\",\"svg\",\"span: Description\",\"div: Move independently from the view. Collect the ke\",\"span: Inputs\",\"span: x, y, choice\",\"span: Events\",\"span: key-collected, door-opened\"],\"holdsWhole\":[\"article\"]},{\"name\":\"Card frame\",\"description\":\"The bordered or filled box around a block of content. In the Mechanics section it wraps a single mechanic's title, description, inputs and events.\",\"contains\":[\"span: Title\",\"div: Movement and collision\",\"span: movement\",\"button: Remove\",\"svg\",\"span: Description\",\"div: Move independently from the view. Collect the ke\",\"span: Inputs\",\"span: x, y, choice\",\"span: Events\",\"span: key-collected, door-opened\"],\"holdsWhole\":[\"article\"]}]",
+    "images": [
+      "b94f5b621373aae38e092e79a564e0fe906d108409a172cc457f0c32c6309da8",
+      "4b67834ab38b5143372102ebe8a46f54fb7ecb7cdd70b4d04859798a4afc1b3c",
+      "f416afa150a6a36c9dbc3ed60b91ba13dbbe7b3e50329cf70ae1fe235a6028d7",
+      "d16c817d4b9bdcafc4905b7328811bb92ccadaf730771f218c86e956ed3ede47",
+      "d16c817d4b9bdcafc4905b7328811bb92ccadaf730771f218c86e956ed3ede47"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0016115,
+    "minutes": 1.3476642520833333,
+    "usage": {
+      "input_tokens": 3730,
+      "output_tokens": 2477,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Icon only button",
+        "problem": "none",
+        "reason": "The crop shows the whole square button with its rounded border and a single small sun-like icon, with no text or neighbouring content."
+      },
+      {
+        "name": "Tab button",
+        "problem": "none",
+        "reason": "The crop shows the 'Preview' label centred on its light button background, with the button's rounded edges visible and nothing from other tabs."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The crop shows only the bold 'Mechanics' heading on its beige band, with the full text visible and no other content."
+      },
+      {
+        "name": "Mechanic entry card",
+        "problem": "none",
+        "reason": "The crop shows the full card: title input with movement tag, Remove button, description, Inputs and Events rows, with its border visible on all sides."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows the complete bordered card around the single mechanic's title, description, inputs and events, with its outer edges visible."
+      }
+    ]
+  },
+  "validation": "passed"
+}

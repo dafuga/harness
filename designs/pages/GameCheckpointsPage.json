@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "GameCheckpointsPage",
+  "decision": "approved",
+  "approvalItem": "72ghtjtcw6",
+  "revision": "839a9ffcb0a959320059dface3325686aa136be8",
+  "artboards": [
+    {
+      "name": "Game Views: desktop",
+      "path": "designs/game-checkpoints-page/Desktop.html",
+      "blob": "86f2708c5e443ec8b28174a22559f83254f3443d"
+    },
+    {
+      "name": "Game Views: phone",
+      "path": "designs/game-checkpoints-page/Phone.html",
+      "blob": "e8311d7bb410358916c758a95f289b0903c7fd0b"
+    }
+  ],
+  "library": []
+}

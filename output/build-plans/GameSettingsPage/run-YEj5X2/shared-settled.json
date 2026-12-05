@@ -1,0 +1,69 @@
+{
+  "components": [
+    {
+      "name": "View settings heading",
+      "description": "Heading text 'View settings' (h2) at the top of the view, identifying the settings view. Shows only the title text.",
+      "usedBy": [
+        "GameSettingsPage"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only action button labeled 'Close' that shows a 16x16 icon in a 32x32 target. It has no visible text.",
+      "usedBy": [
+        "GameSettingsPage"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Settings list",
+      "description": "Group of label and control rows that holds the View title, Dimension and Art direction fields.",
+      "usedBy": [
+        "GameSettingsPage"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Settings row",
+      "description": "Repeated row that pairs one field label with its control. The settings list repeats it for View title, Dimension and Art direction.",
+      "usedBy": [
+        "Settings list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label and value pair",
+      "description": "Field label text (View title, Dimension, Art direction) paired with the value or control it names.",
+      "usedBy": [
+        "Settings row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text input",
+      "description": "Editable text box showing its current value. In View title it shows the single line 'The courtyard'. In Art direction it shows a longer multi-line description.",
+      "usedBy": [
+        "View title field",
+        "Art direction field"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Select dropdown",
+      "description": "Combobox-style control showing the current choice '2D' with a 16x16 icon alongside the value.",
+      "usedBy": [
+        "Dimension selector"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
