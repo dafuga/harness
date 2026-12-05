@@ -429,6 +429,20 @@
 			"at": "2026-12-04T18:54:13.615Z"
 		},
 		{
+			"component": "SendAnswerButton",
+			"target": "packages/hub/src/components/shared-primitives/SendAnswerButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/SendAnswerButton.svelte",
+				"packages/hub/test/components/shared-primitives/send-answer-button.test.ts"
+			],
+			"owner": "HubOtherAnswerDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "f5238712f856672df76c54f322416e55c50a5228",
+			"receipt": "2c224a04088222a10be8a8fbae3a3b3292cd1823e662bda13ae297d714b5a581",
+			"at": "2026-12-05T09:27:24.974Z"
+		},
+		{
 			"component": "SessionCard",
 			"target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
 			"files": [
