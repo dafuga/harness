@@ -9,6 +9,7 @@ import { coveredInside, heldElements, oversizedPart, plannedAlike } from './over
 import { paddedCropBoxes } from './paddedCropBoxes';
 import { partPictureFinding } from './partPictureFault';
 import { reviewDesignCrops } from './reviewDesignCrops';
+import { sharedCropFault } from './sharedPartCrop';
 import type { Context } from './reviewDesignCrops.types';
 import type { ChildNeed } from './oversizedParts.types';
 import type { Piece, PlanSections, Review, SplitReceipt, Splitting } from './splitPlanParts.types';
@@ -102,7 +103,7 @@ function describe(context: Context, parent: string, kind: string, id: string) {
 	const words = element.text || element.label;
 	return 'The ' + kind + ' inside ' + parent + (words ? ', reading "' + words + '".' : '.');
 }
-/** Whether code can stand behind a crop with no reviewer: it shows something, whole, and no other part's box. */
+/** Whether code can stand behind a crop with no reviewer: one the plan check accepts, whole, not blank, not twice. */
 async function sound(split: Splitting, picture: DesignPicture, id: string) {
 	const { page, elements, board } = split.context;
 	const { x, y, width, height, name } = picture;
@@ -116,6 +117,7 @@ async function sound(split: Splitting, picture: DesignPicture, id: string) {
 		!twin &&
 		(await hasVisibleDetail(page, picture)) &&
 		!cropCuts(elements, elementBoxes(elements, [id])).length &&
+		!sharedCropFault(part, board, elements) &&
 		!partPictureFinding(elements, part, board)
 	);
 }
