@@ -3,6 +3,8 @@ import { dirname, join } from 'node:path';
 import { Marked } from 'marked';
 import { describe, expect, test } from 'vitest';
 import { checkPlanApproval } from '../../../src/commands/development-tooling/build-command/planApprovalGate';
+import { planTarget } from '../../../src/commands/development-tooling/build-command/designPlanModes';
+import { postPlanReview } from '../../../src/commands/development-tooling/build-command/planReviewPost';
 import { planReviewQuestion } from '../../../src/commands/development-tooling/build-command/planReviewRecord';
 import { planReviewTable } from '../../../src/commands/development-tooling/build-command/planReviewTable';
 import { publishedBuildPlan } from '../../../src/commands/development-tooling/build-command/publishedBuildPlan';
@@ -92,7 +94,14 @@ describe('resolveTrackerPlanDecision', () => {
 		resolveTrackerPlanDecision(reviewItem, question, page, async () => record);
 
 	test('accepts the pilot answer for Reminders, WorkDialog and Tasks only', async () => {
-		for (const page of ['Reminders', 'WorkDialog', 'Tasks'])
+		for (const page of [
+			'Reminders',
+			'WorkDialog',
+			'Tasks',
+			'HubRemindersPage',
+			'HubWorkDialog',
+			'HubTasksPage'
+		])
 			expect(await decide(page, answer(question, pilot, 'Chief of Staff'))).toMatchObject({
 				item: reviewItem,
 				rule: 'pilot'
@@ -129,7 +138,41 @@ describe('the plan review table', () => {
 		expect(table.images).toEqual(['shared-1.png', 'shared-0.png', 'artboard-0.png', 'main-0.png']);
 		expect(table.markdown).toContain('| Part | Image | Reuse | Used by |');
 		expect(table.markdown).toContain('![Title text](shared-1.png)');
-		expect(table.markdown).not.toMatch(/colour role/i);
+	});
+
+	test('lists new colour roles or why they were not read', () => {
+		const plan = { ...planResult('HubListsPage'), folder: folder('HubListsPage') };
+		const withRoles = (
+			planReviewTable as (
+				p: unknown,
+				m: unknown,
+				c?: unknown
+			) => ReturnType<typeof planReviewTable>
+		)(plan, marks('HubListsPage'), {
+			roles: [
+				{
+					use: 'background',
+					colour: 'rgb(18, 52, 86)',
+					design: '--brand-ink',
+					nearest: { token: '--hx-color-primary', colour: 'rgb(20, 50, 80)' },
+					parts: ['Pill']
+				}
+			]
+		});
+		expect(withRoles.markdown).toContain('New colour roles');
+		expect(withRoles.markdown).toContain('#123456');
+		expect(withRoles.markdown).toContain('--brand-ink');
+		expect(withRoles.markdown).toContain('--hx-color-primary');
+		expect(withRoles.markdown).toContain('Pill');
+		const unread = (
+			planReviewTable as (
+				p: unknown,
+				m: unknown,
+				c?: unknown
+			) => ReturnType<typeof planReviewTable>
+		)(plan, marks('HubListsPage'), { error: 'artboard moved' });
+		expect(unread.markdown).toContain('New colour roles');
+		expect(unread.markdown).toContain('Not read: artboard moved');
 	});
 
 	test('the posted review flags the pinned question with every crop inlined as an image', () =>
@@ -162,4 +205,75 @@ describe('the plan review table', () => {
 			expect(sources.every((source) => Object.hasOwn(images, source))).toBe(true);
 			expect(dirname(doc)).not.toContain(plan.folder);
 		}));
+
+	test('reuses an open review item from project-less check rows, refuses ignored ones, and passes --force past look-alikes', () =>
+		withTempRepo(async ({ root, git }) => {
+			await seedPlan(root, git, 'HubListsPage');
+			const plan = (await publishedBuildPlan(root, 'HubListsPage'))!;
+			// 1. Open exact match in `check` (which omits `project`) is reused after `show` confirms harness.
+			const reusedCalls: { args: string[]; answers?: number[] }[] = [];
+			await postPlanReview(root, plan, {
+				marks: marks('HubListsPage'),
+				call: async (args, answers) => {
+					reusedCalls.push({ args, answers });
+					if (args[0] === 'check')
+						return JSON.stringify({
+							open: [{ id: reviewItem, title: 'Review plan: HubListsPage' }],
+							ignored: []
+						});
+					if (args[0] === 'show')
+						return JSON.stringify({ id: reviewItem, title: 'Review plan: HubListsPage', project: 'harness' });
+					return '{}';
+				}
+			});
+			expect(reusedCalls[0].answers).toEqual([0, 4, 5]);
+			expect(reusedCalls.some((c) => c.args[0] === 'add')).toBe(false);
+			const reusedFlag = reusedCalls.find((c) => c.args[0] === 'flag')!;
+			expect(reusedFlag.args).toContain('--force');
+
+			// 2. Ignored exact match in `check` (no `project` on check row) is refused.
+			await expect(
+				postPlanReview(root, plan, {
+					marks: marks('HubListsPage'),
+					call: async (args) => {
+						if (args[0] === 'check')
+							return JSON.stringify({
+								open: [],
+								ignored: [{ id: 'ign00001', title: 'Review plan: HubListsPage' }]
+							});
+						if (args[0] === 'show')
+							return JSON.stringify({ id: 'ign00001', title: 'Review plan: HubListsPage', project: 'harness' });
+						return '{}';
+					}
+				})
+			).rejects.toThrow(/ignored/i);
+
+			// 3. Unrelated look-alike adds with --force and --later, unlaunches, and flags with --force.
+			const addedCalls: string[][] = [];
+			await postPlanReview(root, plan, {
+				marks: marks('HubListsPage'),
+				call: async (args) => {
+					addedCalls.push(args);
+					if (args[0] === 'check')
+						return JSON.stringify({
+							open: [{ id: 'other1', title: 'Review plan: HubHomePage' }],
+							ignored: [{ id: 'ign002', title: 'Review plan: HubPlansPage' }]
+						});
+					if (args[0] === 'add')
+						return JSON.stringify({ id: reviewItem, title: args[1], project: 'harness' });
+					return '{}';
+				}
+			});
+			const addCall = addedCalls.find((c) => c[0] === 'add')!;
+			expect(addCall).toContain('--force');
+			expect(addCall).toContain('--later');
+			expect(addedCalls).toContainEqual(['unlaunch', reviewItem, '--never']);
+			expect(addedCalls.find((c) => c[0] === 'flag')).toContain('--force');
+		}));
+
+	test('--shared-only refuses --mock so mock runs never touch the live registry or tracker', async () => {
+		await expect(
+			planTarget('page', 'HubListsPage', { sharedOnly: true, mock: true })
+		).rejects.toThrow(/--shared-only.*--mock/i);
+	});
 });
