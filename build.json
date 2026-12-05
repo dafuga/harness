@@ -4072,7 +4072,16 @@
         "task": "build-1vsvq44zdy-hub-other-answer-dialog-agent-question",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-1vsvq44zdy-hub-other-answer-dialog-agent-question for hub.component.planning-collaboration-hub-other-answer-dialog-agent-question at a19ecc8136dd64345d8f748924b9de6408143adb",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03524860416666682
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-other-answer-dialog-agent-question",
         "registered": "a19ecc8136dd64345d8f748924b9de6408143adb"
       },
