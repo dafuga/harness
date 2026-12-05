@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "page": "HubRemindersPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubRemindersPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Top bar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Summary and new reminder bar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Work reminder group",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Personal reminder group",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Reminder row",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Ordering note",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Phone tab bar",
+      "component": "PhoneTabBar",
+      "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "c718a229af6eb659bcae35087878f5a3a560d500"
+    },
+    {
+      "part": "Status chip",
+      "component": "StatusChip",
+      "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/s7weq1-status-chip-handoff",
+      "commit": "d3ad9d43fe47eee7c6998a8e59687bcc64c89195"
+    },
+    {
+      "part": "Group heading",
+      "component": "GroupHeading",
+      "target": "packages/hub/src/components/shared-primitives/GroupHeading.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Reminder list",
+      "component": "ReminderList",
+      "target": "packages/hub/src/components/shared-primitives/ReminderList.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Reminder item",
+      "component": "ReminderItem",
+      "target": "packages/hub/src/components/shared-primitives/ReminderItem.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Icon action button",
+      "component": "IconActionButton",
+      "target": "packages/hub/src/components/shared-primitives/IconActionButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "New reminder button",
+      "component": "NewReminderButton",
+      "target": "packages/hub/src/components/shared-primitives/NewReminderButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    }
+  ]
+}
