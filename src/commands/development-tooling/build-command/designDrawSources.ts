@@ -7,6 +7,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import { uiDesignGuide } from '../../../guides/development-tooling/uiDesign';
 import { artboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
 import { readReferences } from './designReferenceArtboards';
+import { designProductRules } from './designProductRules';
 import { withArtboardPage } from './designReferenceRender';
 import { readPageDesign } from './pageDesignManifest';
 import type { DrawSources, SourceAsk } from './designDrawSources.types';
@@ -61,7 +62,9 @@ export async function drawSources(
 		given.length || !options.redraw ? given : await approvedPictures(root, name, browser, run);
 	const brief = [
 		'The request: ' + (await asked(ask)),
-		'Follow the project design rules:\n- ' + uiDesignGuide.rules.join('\n- ')
+		'Follow the project design rules:\n- ' + uiDesignGuide.rules.join('\n- '),
+		'Follow the Harness product and layout rules:\n- ' +
+			(await designProductRules(root)).join('\n- ')
 	].join('\n\n');
 	return { brief, pictures: await readReferences(root, paths) };
 }

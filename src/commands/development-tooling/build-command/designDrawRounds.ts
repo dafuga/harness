@@ -61,7 +61,15 @@ async function checkedRounds(ask: RoundsAsk, tools: DrawTools, state: RoundsStat
 		await draw(ask, tools, state);
 		state.artboards = saveArtboards({ root, canvasRoot }, { canvas, name }, state.drawn);
 		const service = new DesignCanvasService(canvasRoot);
-		const check = await selfCheck({ ...tools, service, canvas, target, round });
+		const check = await selfCheck({
+			...tools,
+			root,
+			service,
+			canvas,
+			target,
+			round,
+			hasReferences: state.sources.pictures.length > 0
+		});
 		state.checks.push(check);
 		if (!check.problems.length || round === maxFixRounds) return;
 	}

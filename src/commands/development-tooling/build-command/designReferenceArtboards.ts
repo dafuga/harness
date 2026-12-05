@@ -169,10 +169,10 @@ export async function artboardRules(
 			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',
 		'Forbidden: script, link, frame, iframe, object, embed, form, meta refresh, on* handler attributes and any external URL. Keep it under 200 KB.',
 		written ??
-			'Define colour tokens on :root, override them under :root[data-theme="dark"], and use var(--token) for every colour.',
+			'Define the LIGHT colour tokens on :root (color-scheme: light), override DARK colour tokens under :root[data-theme="dark"] (color-scheme: dark), and use var(--token) for every colour so light renders light and dark renders dark.',
 		...(tokens
 			? [
-					'Project design tokens; reuse these names and values (dark is the default theme):\n' +
+					'Project design tokens; reuse these names and keep light on :root and dark under :root[data-theme="dark"]:\n' +
 						tokens
 				]
 			: []),
