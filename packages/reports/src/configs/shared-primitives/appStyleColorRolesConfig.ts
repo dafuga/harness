@@ -56,13 +56,14 @@ export const appStyleColorRolesConfig = [
 	},
 	{
 		name: 'Warning',
-		use: 'blocked, unproven or interrupted work that needs attention but has not failed. In light the base stays readable as text; -fill holds the bright board amber that carries dark text, and -ink writes warning text on chips.',
+		use: 'blocked, unproven or interrupted work that needs attention but has not failed. In light the base stays readable as text; -fill holds the bright board amber that carries dark text, and -ink writes warning text on chips. -line-strong is the solid amber outline of an outlined badge such as Rechecking, and stays the see-through -line in dark.',
 		where: 'Blocked badges, unproven notices, audio and replay warnings, project activity.',
 		base: '--hx-color-warning',
 		tokens: [
 			'--hx-color-warning-fill',
 			'--hx-color-warning-soft',
 			'--hx-color-warning-line',
+			'--hx-color-warning-line-strong',
 			'--hx-color-warning-ink'
 		]
 	},

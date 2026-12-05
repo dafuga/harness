@@ -5,7 +5,8 @@
    readable as app text and rings; their bright shades from the boards are -fill tokens that carry
    dark text. Soft fills, lines, hover and selected are translucent (eight digit hex) and take the
    tone of the paper under them. primary-line-strong is the solid gold line (#e2c262) that some
-   boards draw under the primary-line name; in dark it is the primary-line. */
+   boards draw under the primary-line name; in dark it is the primary-line. warning-line-strong
+   is the solid amber outline (#e89a2c) of the Rechecking badge; in dark it is the warning-line. */
 :root[data-theme='light'] {
 	color-scheme: light;
 	--hx-color-primary: #755200;
@@ -37,6 +38,7 @@
 	--hx-color-warning-fill: #f3ad41;
 	--hx-color-warning-soft: #f3ad4124;
 	--hx-color-warning-line: #f3ad4166;
+	--hx-color-warning-line-strong: #e89a2c;
 	--hx-color-warning-ink: #6e4c12;
 	--hx-color-error: #ad434b;
 	--hx-color-error-fill: #d9373f;
