@@ -2,7 +2,7 @@
 	"name": "hub-designs-page",
 	"goal": "Show the approved responsive Hub Designs index, open a real canvas, and create a canvas through the project workflow with repeatable browser evidence.",
 	"createdAt": "2026-12-05T04:54:17.845Z",
-	"updatedAt": "2026-12-05T04:54:17.845Z",
+	"updatedAt": "2026-12-05T07:06:01.402Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -12,12 +12,16 @@
 		{
 			"id": "spec",
 			"title": "Confirm scope, success criteria, constraints, and proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T07:03:02.772Z",
+			"evidence": "Tracker wfgz1w8wb6, CoS decision at 06:59 UTC: reuse current project and design reads and canvas detail. Page proof must cover signed-out gate, multi-project selection, scoped list, canvas navigation, unavailable review data and no-op writes. Existing approved artwork has a read-only status badge. No new endpoints or production change. Browser fixtures intercept existing reads, zero paid calls, one real read-only check after release."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T07:06:01.402Z",
+			"evidence": "Composed the approved shared shell and list at /designs, using the existing authenticated project and canvas GETs and pinned canvas detail. CoS-approved New design and review-status write placeholders owned by wfgz1w8wb6; no write endpoint. Account menu offers the index and existing project-specific detail entry remains."
 		},
 		{
 			"id": "test",

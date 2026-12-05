@@ -13,12 +13,14 @@
 		settings,
 		onNewDesign,
 		creating = false,
+		newDesignDisabled = false,
 		children
 	}: {
 		items: SidebarItem[];
 		settings: SidebarItem;
 		onNewDesign: () => void;
 		creating?: boolean;
+		newDesignDisabled?: boolean;
 		children: Snippet;
 	} = $props();
 </script>
@@ -30,7 +32,11 @@
 	<hx-div class="designs-panel">
 		<hx-header class="designs-header">
 			<hx-div class="designs-title"><PageTitleHeading label="Harness · Designs" /></hx-div>
-			<AddDesignButton label="New design" onclick={onNewDesign} disabled={creating} />
+			<AddDesignButton
+				label="New design"
+				onclick={onNewDesign}
+				disabled={creating || newDesignDisabled}
+			/>
 		</hx-header>
 		<hx-main class="designs-content">{@render children()}</hx-main>
 	</hx-div>
