@@ -5,7 +5,8 @@ export interface CanvasListItem {
 	id: string;
 	title: string;
 	artboardCount: number;
-	status: StatusBadgeProps;
+	/** Absent when no review state is recorded for the canvas. */
+	status?: StatusBadgeProps;
 }
 
 export interface CanvasListRowProps {
