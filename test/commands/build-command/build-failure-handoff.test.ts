@@ -57,14 +57,17 @@ beforeEach(async () => {
 });
 afterEach(() => rm(root, { recursive: true, force: true }));
 
-describe('handing a failed part to the failure doctor', () => {
+describe('handing an escalated part to a tool-fix tracker item', () => {
 	test('keeps the crop, the built picture, the verdict, the brief and the worker diff', async () => {
 		const request = await failedPill();
-		await put('harness.build.json', JSON.stringify({ failureDoctor: '4rmvc7hszr' }));
 		const calls: string[][] = [];
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
-		const sent = await handOffPart(request, { env, call: async (args) => void calls.push(args) });
-		expect(sent.doctor).toBe('4rmvc7hszr');
+		const call = async (args: string[]) => {
+			calls.push(args);
+			return args[0] === 'add' ? JSON.stringify({ id: 'tf1abc2def' }) : '';
+		};
+		const sent = await handOffPart(request, { env, call });
+		expect(sent.doctor).toBe('tf1abc2def');
 		expect(sent.evidence).toBe(join(root, 'evidence', 'zv81my49pj', 'shared-1'));
 		expect((await readdir(sent.evidence)).sort()).toEqual([
 			...['brief.md', 'built.png', 'contract.json', 'design.png'],
@@ -78,45 +81,48 @@ describe('handing a failed part to the failure doctor', () => {
 			component: 'Pill',
 			stages: [{ detail: 'label clipped 183x14' }]
 		});
-		expect(calls).toHaveLength(1);
-		expect(calls[0].slice(0, 2)).toEqual(['alert', '4rmvc7hszr']);
-		expect(calls[0][2]).toContain('zv81my49pj Pill');
-		expect(calls[0][2]).toContain(sent.evidence);
-		expect(calls[0][2]).toContain('label clipped 183x14');
-		expect(calls[0][2]).toMatch(/ \| harness info build-rules \(Spent 7, real: real rows .*\)$/);
-		expect(calls[0]).toContain('--peer');
+		// Exactly one tracker item, for the tool; its message is the note on that item.
+		expect(calls.map((row) => row[0])).toEqual(['add', 'note']);
+		const [add, note] = calls;
+		expect(add).toEqual(expect.arrayContaining(['--project', 'harness']));
+		expect(add[1]).toMatch(/^Tool fix/);
+		expect(add[1]).toContain('zv81my49pj');
+		expect(note.slice(0, 2)).toEqual(['note', 'tf1abc2def']);
+		expect(note[2]).toContain('zv81my49pj Pill');
+		expect(note[2]).toContain(sent.evidence);
+		expect(note[2]).toContain('label clipped 183x14');
+		expect(note[2]).toMatch(/ \| harness info build-rules \(Spent 7, real: real rows .*\)$/);
 	});
 
-	test('writes the evidence but alerts nobody without a doctor or in a MOCK run', async () => {
+	test('writes the evidence and opens no item for a split, variant or MOCK run', async () => {
 		const request = await failedPill();
 		const calls: string[][] = [];
 		const call = async (args: string[]) => void calls.push(args);
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
-		expect((await handOffPart(request, { env, call })).doctor).toBeUndefined();
-		await put('harness.build.json', JSON.stringify({ failureDoctor: '4rmvc7hszr' }));
+		const split = { ...request, sort: { ...request.sort, action: 'split' as const } };
+		expect((await handOffPart(split, { env, call })).doctor).toBeUndefined();
 		const mock = { ...env, HARNESS_BUILD_MOCK_RUNNER: '1' };
 		expect((await handOffPart(request, { env: mock, call })).doctor).toBeUndefined();
 		expect(calls).toEqual([]);
 	});
 
-	test('records a note on the doctor item when no session takes the alert', async () => {
+	test('keeps the one item when its note cannot be written, and opens no second', async () => {
 		const request = await failedPill();
-		await put('harness.build.json', JSON.stringify({ failureDoctor: '4rmvc7hszr' }));
 		const calls: string[] = [];
 		const call = async (args: string[]) => {
 			calls.push(args[0]);
-			if (args[0] === 'alert') throw new Error('no session');
+			if (args[0] === 'add') return JSON.stringify({ id: 'tf1abc2def' });
+			throw new Error('note refused');
 		};
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
-		await handOffPart(request, { env, call });
-		expect(calls).toEqual(['alert', 'note']);
+		expect((await handOffPart(request, { env, call })).doctor).toBe('tf1abc2def');
+		expect(calls).toEqual(['add', 'note']);
 	});
 });
 
 describe('a split or variant request', () => {
-	test('keeps the evidence of a split or variant request and alerts nobody', async () => {
+	test('keeps the evidence of a split or variant request and opens no item', async () => {
 		const request = await failedPill();
-		await put('harness.build.json', JSON.stringify({ failureDoctor: '4rmvc7hszr' }));
 		const calls: string[][] = [];
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
 		for (const action of ['split', 'variant-request'] as const) {
