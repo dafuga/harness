@@ -71,7 +71,8 @@ describe('the theme token of each colour a part draws', () => {
 			"^The design of HubListDetailPage draws 1 colour no token of the app's light theme has: " +
 				missing('border', stranger.line, '--hx-color-primary-line') +
 				'\\. A worker may not write a literal colour, so no part can match them and no part work was started\\. ' +
-				'Give theme tokens these values, or draw the design in theme values, then build again\\.$'
+				'Give theme tokens these values, or draw the design in theme values, then build again\\. ' +
+				'A colour the approved design draws gets a named token, never the nearest one: send each hex with its part and use to the colours list owner \\(harness info build-rules, Colours\\)\\.$'
 		);
 		await expect(fix(themeWithout, stranger.sheet)).rejects.toThrow(refusal);
 		expect(existsSync(join(workspace.root, rows))).toBe(false);

@@ -68,8 +68,16 @@ export async function handOffPart(request: HandoffRequest, effects: HandoffEffec
 	return { evidence, doctor };
 }
 
+/** Pure: which of the build rules decides a failed part, by what it spent and why it failed. */
+export function handoffRule(turns: number, cause?: string): string {
+	if (cause === 'differs') return 'never coded, a reuse question: Reuse and Variants';
+	if (turns === 0) return 'never coded, a plan or host fault and no coder failure: Spent 8';
+	return 'name the kind of failure before any rebuild: Spent 2';
+}
+
 function handoffMessage({ item, plan, part }: HandoffRequest, evidence: string) {
 	const last = part.stages.at(-1)!;
 	const turns = turnsSpent(part);
-	return `Failed part for the doctor: ${item} ${part.component} (${plan.name}) after ${turns} coder turn${turns === 1 ? '' : 's'}. Evidence: ${evidence} | ${last.stage}: ${last.detail.slice(0, 500)}`;
+	const rule = `harness info build-rules (${handoffRule(turns, last.cause)})`;
+	return `Failed part for the doctor: ${item} ${part.component} (${plan.name}) after ${turns} coder turn${turns === 1 ? '' : 's'}. Evidence: ${evidence} | ${last.stage}: ${last.detail.slice(0, 500)} | ${rule}`;
 }
