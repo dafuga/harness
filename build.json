@@ -3816,6 +3816,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 8.961796643049999
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 2c224a04088222a10be8a8fbae3a3b3292cd1823e662bda13ae297d714b5a581: packages/hub/src/components/shared-primitives/PageHeader.svelte expected the shared layout component PageHeader.svelte draws Page header, once: every page uses the same one and none draws a copy of it; seen 1 of 1 rows of Page header are drawn outside the shared component: \"Other answer\" in <h1.page-header-title> at 25,22; change check: the shared tester did not pass the new rows",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 5.833333319363495e-8
           }
         ],
         "action": "edit",
