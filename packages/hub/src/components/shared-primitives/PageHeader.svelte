@@ -25,6 +25,7 @@
 	import PageHeaderFilter from './PageHeader.Filter.svelte';
 	import PageHeaderTrackerInboxDetail from './PageHeader.TrackerInboxDetail.svelte';
 	import PageHeaderThread from './PageHeader.Thread.svelte';
+	import PageHeaderDeploy from './PageHeader.Deploy.svelte';
 
 	let {
 		title,
@@ -37,6 +38,7 @@
 		status,
 		project,
 		issueId,
+		overline,
 		onClose
 	}: PageHeaderProps = $props();
 </script>
@@ -56,6 +58,9 @@
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
 		<PageHeaderMark {variant} />
 		<hx-div class="page-header-copy">
+			{#if variant === 'deploy-dialog'}
+				<PageHeaderDeploy {overline} />
+			{/if}
 			{#if variant === 'tracker-inbox-detail-dialog'}
 				<PageHeaderTrackerInboxDetail {title} {project} {issueId} {status} />
 			{:else}

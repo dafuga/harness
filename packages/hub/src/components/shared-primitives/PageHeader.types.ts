@@ -28,11 +28,13 @@ export type PageHeaderVariant =
 	| 'game-settings-page'
 	| 'filter-dialog'
 	| 'tracker-inbox-detail-dialog'
-	| 'thread-page';
+	| 'thread-page'
+	| 'deploy-dialog';
 
 export interface PageHeaderProps {
 	title: string;
 	subtitle?: string;
+	overline?: string;
 	status?: string;
 	project?: string;
 	issueId?: string;
