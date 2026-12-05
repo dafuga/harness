@@ -3856,7 +3856,16 @@
           "owner": "HubNewReminderDialog",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-6y3r76g48s-area-option-button for hub.component.shared-primitives-area-option-button at edb8797acc66db2feb88e9826506fe314c722950",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.039735420149999964
+          }
+        ],
         "module": "hub.component.shared-primitives-area-option-button",
         "registered": "edb8797acc66db2feb88e9826506fe314c722950",
         "scaffold": "atomic"
