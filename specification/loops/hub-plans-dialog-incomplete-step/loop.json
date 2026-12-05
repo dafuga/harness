@@ -2,7 +2,7 @@
 	"name": "hub-plans-dialog-incomplete-step",
 	"goal": "Preserve the filled marker on completed Plans dialog steps and show a hollow marker on incomplete steps.",
 	"createdAt": "2026-12-05T08:22:24.905Z",
-	"updatedAt": "2026-12-05T08:22:37.387Z",
+	"updatedAt": "2026-12-05T08:27:24.717Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T08:27:24.717Z",
+			"evidence": "At ff8d7fbe6 the fixture label rendered, but the incomplete circle retained fill=currentColor."
 		},
 		{
 			"id": "implement",
