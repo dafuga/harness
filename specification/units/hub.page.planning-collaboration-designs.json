@@ -14,9 +14,7 @@
 			"hub.component.login-panel",
 			"hub.component.planning-collaboration-hub-designs-design-canvas-list",
 			"hub.component.planning-collaboration-hub-designs-page-shell",
-			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
-			"reports.component.shared-primitives-atoms-html-option",
 			"reports.component.shared-primitives-atoms-html-p"
 		]
 	},
@@ -70,17 +68,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-div",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.shared-primitives-atoms-html-h1",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-option",
 			"via": "import",
 			"origin": "derived"
 		},

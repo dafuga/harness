@@ -35,7 +35,9 @@
 		{item.title}
 	</hx-span>
 	<hx-span class="canvas-count">{artboardLabel}</hx-span>
-	<hx-span class="canvas-status"><StatusBadge {...item.status} /></hx-span>
+	<hx-span class="canvas-status"
+		>{#if item.status}<StatusBadge {...item.status} />{/if}</hx-span
+	>
 	<hx-svg
 		class="canvas-chevron"
 		viewBox="0 0 16 16"

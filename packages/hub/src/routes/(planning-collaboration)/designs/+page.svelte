@@ -6,14 +6,20 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import Select from '$shared/shared-primitives/Select.svelte';
-	import type { DesignCanvasPage } from '$reports/utils/planning-collaboration/designCanvas.types';
+	import type {
+		DesignCanvasPage,
+		DesignCanvasSummary
+	} from '$reports/utils/planning-collaboration/designCanvas.types';
 	import type { ProjectSummary } from 'collaboration';
 	import LoginPanel from '../../../components/accounts-access/login-panel/LoginPanel.svelte';
 	import HubDesignsDesignCanvasList from '../../../components/planning-collaboration/HubDesignsDesignCanvasList.svelte';
 	import HubDesignsPageShell from '../../../components/planning-collaboration/HubDesignsPageShell.svelte';
 	import HubFrame from '../../../components/shared-primitives/HubFrame.svelte';
-	import type { CanvasListItem } from '../../../components/shared-primitives/CanvasListRow.types';
+	import type {
+		CanvasListItem,
+		CanvasReview,
+		ReviewedCanvas
+	} from '../../../components/shared-primitives/CanvasListRow.types';
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
 
 	const { api, session, projects } = browserContext();
@@ -26,12 +32,12 @@
 	}>();
 	const projectResult = $derived(projectRead?.actor === actor ? projectRead?.value : undefined);
 	const requestedProject = $derived(page.url.searchParams.get('project'));
+	// The design has no project control: ?project= names one, else the Harness project, else the first.
 	const selectedProject = $derived(
-		requestedProject === null
-			? projectResult?.length === 1
-				? projectResult[0].id
-				: ''
-			: (projectResult?.find(({ id }) => id === requestedProject)?.id ?? '')
+		(requestedProject === null
+			? (projectResult?.find(({ name }) => name.toLowerCase() === 'harness') ?? projectResult?.[0])
+			: projectResult?.find(({ id }) => id === requestedProject)
+		)?.id ?? ''
 	);
 	const designs = $derived(
 		canvasRead?.actor === actor && canvasRead?.project === selectedProject
@@ -39,13 +45,24 @@
 			: undefined
 	);
 	const rows = $derived<CanvasListItem[]>(
-		designs?.canvases.map(({ name, title, artboards }) => ({
+		designs?.canvases.map(({ name, title, artboards, review }: ReviewedCanvas) => ({
 			id: name,
 			title,
 			artboardCount: artboards,
-			status: { text: 'Review unavailable', tone: 'neutral' }
+			status: review && reviewStatus(review)
 		})) ?? []
 	);
+
+	// Placeholder owner: Tracker wfgz1w8wb6. The canvas list read sends no review yet: a row without
+	// one shows no chip rather than a state nobody recorded.
+	function reviewStatus({ state, approvedAt }: CanvasReview): CanvasListItem['status'] {
+		if (state === 'waiting') return { text: 'waiting for review', tone: 'warning' };
+		if (state === 'redraw') return { text: 'redraw requested', tone: 'error' };
+		const day = approvedAt
+			? ` ${new Date(approvedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`
+			: '';
+		return { text: `approved${day}`, tone: 'success' };
+	}
 
 	const home = resolve('/');
 	const navigation = [
@@ -105,12 +122,6 @@
 		};
 	});
 
-	function selectProject(project: string) {
-		const search = new URLSearchParams({ project });
-		// eslint-disable-next-line svelte/no-navigation-without-resolve -- append the query to the resolved route
-		void goto(resolve('/(planning-collaboration)/designs') + `?${search}`, { noScroll: true });
-	}
-
 	function openCanvas(canvas: string) {
 		if (!designs || !selectedProject) return;
 		const { branch, commit } = designs;
@@ -126,22 +137,7 @@
 <svelte:head><title>Harness · Designs</title></svelte:head>
 
 {#if actor}
-	<HubDesignsPageShell
-		items={navigation}
-		{settings}
-		onNewDesign={writes.newDesign}
-		newDesignDisabled
-	>
-		{#if projectResult && projectResult.length > 1}
-			<hx-div class="project-scope" role="search" aria-label="Filter designs by project">
-				<Select label="Project" bind:value={() => selectedProject, selectProject}>
-					<hx-option value="">Choose a project</hx-option>
-					{#each projectResult as project (project.id)}
-						<hx-option value={project.id}>{project.name}</hx-option>
-					{/each}
-				</Select>
-			</hx-div>
-		{/if}
+	<HubDesignsPageShell items={navigation} {settings} onNewDesign={writes.newDesign}>
 		{#if projectResult === undefined}
 			<hx-p class="muted" role="status">Loading projects…</hx-p>
 		{:else if projectResult === null}
@@ -149,7 +145,7 @@
 		{:else if projectResult.length === 0}
 			<hx-p class="muted">No shared projects yet.</hx-p>
 		{:else if !selectedProject}
-			<hx-p class="muted">Choose a project to see its designs.</hx-p>
+			<hx-p class="muted">That project isn’t shared with you.</hx-p>
 		{:else if designs === undefined}
 			<hx-p class="muted" role="status">Loading designs…</hx-p>
 		{:else if designs === null}
@@ -159,7 +155,6 @@
 		{:else}
 			<HubDesignsDesignCanvasList items={rows} onSelect={openCanvas} />
 		{/if}
-		<hx-p class="write-status muted">Creating designs is unavailable in Hub.</hx-p>
 	</HubDesignsPageShell>
 {:else}
 	<HubFrame section="Designs">
@@ -167,13 +162,3 @@
 		<LoginPanel reason="Sign in to browse project designs." />
 	</HubFrame>
 {/if}
-
-<style>
-	.project-scope {
-		margin-block-end: var(--hx-space-16);
-	}
-
-	.write-status {
-		margin-block-start: var(--hx-space-16);
-	}
-</style>

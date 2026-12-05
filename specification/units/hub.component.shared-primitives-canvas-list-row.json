@@ -23,7 +23,14 @@
 			"packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
 			"packages/hub/src/components/shared-primitives/CanvasListRow.types.ts"
 		],
-		"symbols": ["CanvasListRow", "example", "CanvasListItem", "CanvasListRowProps"]
+		"symbols": [
+			"CanvasListRow",
+			"example",
+			"CanvasListItem",
+			"CanvasListRowProps",
+			"CanvasReview",
+			"ReviewedCanvas"
+		]
 	},
 	"contract": {
 		"origin": "declared",

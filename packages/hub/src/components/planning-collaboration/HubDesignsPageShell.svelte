@@ -62,6 +62,46 @@
 		display: none;
 	}
 
+	/* The Designs artboard's rail: smaller labels and tighter rows than the shared default. */
+	.designs-sidebar :global([data-harness-component='sidebar'].sidebar) {
+		padding: 20px 12px;
+	}
+
+	.designs-sidebar :global([data-harness-component='sidebar'] .sidebar-brand) {
+		gap: 10px;
+		height: auto;
+		padding: 4px 10px 20px;
+		line-height: 1.4;
+		font-size: 14px;
+		font-weight: 700;
+	}
+
+	.designs-sidebar :global([data-harness-component='sidebar'] .sidebar-logo) {
+		width: 10px;
+		height: 10px;
+	}
+
+	.designs-sidebar :global([data-harness-component='sidebar'] .sidebar-nav) {
+		gap: 2px;
+		margin-top: 0;
+	}
+
+	.designs-sidebar :global([data-harness-component='sidebar'] .sidebar-item) {
+		gap: 10px;
+		height: 34px;
+		padding: 0 10px;
+		font-size: 13px;
+		color: var(--hx-color-text-supporting);
+	}
+
+	.designs-sidebar :global([data-harness-component='sidebar'] .sidebar-icon) {
+		color: var(--hx-color-text-muted);
+	}
+
+	.designs-sidebar :global([data-harness-component='sidebar'] .sidebar-knob) {
+		stroke: currentColor;
+	}
+
 	.designs-panel {
 		flex: 1;
 		min-width: 0;
@@ -80,6 +120,13 @@
 
 	.designs-content {
 		padding: 28px 32px;
+	}
+
+	@media (min-width: 641px) {
+		.designs-header :global(.add-design-button) {
+			width: auto;
+			gap: 8px;
+		}
 	}
 
 	@media (max-width: 767px) {
