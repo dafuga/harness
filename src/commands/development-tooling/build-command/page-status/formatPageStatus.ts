@@ -31,7 +31,8 @@ const section = (title: string, lines: string[]) =>
 	lines.length ? ['', title, ...lines.map((line) => '- ' + line)] : [];
 
 /** Pure: the status view as a terminal reads it. */
-export function formatPageStatus({ checkout, origin, measure, pages, skipped }: PageStatus) {
+export function formatPageStatus(status: PageStatus) {
+	const { checkout, origin, measure, pages, skipped } = status;
 	const waiting = `${measure.awaitingDesign} awaiting design, ${measure.awaitingPlan} awaiting plan`;
 	const main = origin.main
 		? `origin main is ${origin.main.slice(0, 12)}`
