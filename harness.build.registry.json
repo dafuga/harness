@@ -89,6 +89,20 @@
 			"note": "REGISTRY v1"
 		},
 		{
+			"component": "ConfirmAnswerButton",
+			"target": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
+				"packages/hub/test/components/shared-primitives/confirm-answer-button.test.ts"
+			],
+			"owner": "HubConfirmAnswerDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "5cbf6b24304446c6c982e8e68aec16b574ebfc7f",
+			"receipt": "51e8d75f0e5fdac04d925ab95316de6c7753fbe53899bc0fe8ec9d5403551629",
+			"at": "2026-12-05T08:57:14.653Z"
+		},
+		{
 			"component": "DenyButton",
 			"target": "packages/hub/src/components/shared-primitives/DenyButton.svelte",
 			"files": [
