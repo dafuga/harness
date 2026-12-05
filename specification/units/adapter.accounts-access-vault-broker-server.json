@@ -31,6 +31,11 @@
 				"type": "VaultBrokerServerConfig",
 				"required": true,
 				"description": "Broker, lease keeper, enrolled device repository, socket path, optional peer UID lookup, and optional private browser delivery sharing the same device repository."
+			},
+			{
+				"name": "VaultBrokerServerAdapter.listenPhone.port",
+				"type": "number",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -102,7 +107,7 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "ExpectedCliError",
 						"type": "thrown",
 						"description": "Rejects if private-browser delivery is absent, the port is invalid or already in use, or a phone listener is already active."
 					}
@@ -147,6 +152,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "repository.accounts-access-vault-device",
 			"via": "import",

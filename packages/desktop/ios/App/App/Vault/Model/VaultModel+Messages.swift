@@ -11,6 +11,8 @@ extension VaultModel {
 
     private static func deviceMessage(for error: Error) -> String? {
         switch error {
+        case let failure as PhoneSignInError:
+            return failure.errorDescription
         case DeviceVaultError.faceIDUnavailable:
             return "Set up Face ID on this iPhone or Touch ID on a recovery Mac."
         case DeviceVaultError.authentication, is LAError:

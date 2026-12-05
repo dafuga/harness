@@ -48,6 +48,7 @@ async function fixture() {
 		expect(secret.equals(Buffer.from(fieldValue))).toBe(true);
 	});
 	const service = new PrivateBrowserPhoneService({
+		signOffer: () => 'synthetic-signature',
 		gate,
 		devices,
 		submitField,

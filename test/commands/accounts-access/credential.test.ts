@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, expect, test, vi } from 'vitest';
 import { VaultSealAdapter } from '../../../src/adapters/accounts-access/VaultSealAdapter';
 import { CredentialCommand } from '../../../src/commands/accounts-access/CredentialCommand';
+import { VaultExecutorKeyRepository } from '../../../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
 import { agentRequest } from '../../support/credential-vault/broker';
 import {
@@ -140,6 +141,7 @@ test('a browser action is filed with the broker for phone approval', async () =>
 
 function protectedBrowserFixture() {
 	const paths = files();
+	new VaultExecutorKeyRepository(join(paths.directory, 'state')).create();
 	const phone = new FakePhone();
 	const socketPath = join(paths.directory, 's', 'broker.sock');
 	const agentSocket = join(paths.directory, 'agent.sock');

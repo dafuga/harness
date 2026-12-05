@@ -4,6 +4,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { VaultBrokerClientAdapter } from '../../adapters/accounts-access/VaultBrokerClientAdapter';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
+import { VaultExecutorKeyRepository } from '../../repositories/accounts-access/VaultExecutorKeyRepository';
 import { runCredentialRequest } from '../../workflows/accounts-access/runCredentialRequest';
 import { loadPrivateBrowserDriver } from '../../workflows/accounts-access/serve-credential-broker/loadPrivateBrowserDriver';
 import { serveCredentialBroker } from '../../workflows/accounts-access/serveCredentialBroker';
@@ -47,6 +48,14 @@ export class CredentialCommand {
 			.option('--private-browser-driver <file>', 'Absolute path to the reviewed browser driver.')
 			.option('--private-browser-agent-uid <uid>', 'Kernel UID of the dedicated browser agent.')
 			.action(async (options: Options) => this.serve(options));
+		credential
+			.command('executor-key')
+			.description('Make the protected browser executor key once and print its public half.')
+			.requiredOption('--state <dir>', 'The executor private state directory.')
+			.action((options: Options) => {
+				const repository = new VaultExecutorKeyRepository(resolve(options.state ?? ''));
+				print({ publicKey: repository.create() });
+			});
 		this.registerRequest(credential);
 		for (const [name, description] of Object.entries(calls)) {
 			const command = credential.command(name + ' <id>').description(description);
