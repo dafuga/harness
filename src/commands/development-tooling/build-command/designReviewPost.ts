@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { trackerCheckAnswers } from './buildTracker';
 import { createHash } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -39,7 +40,9 @@ async function titled(call: DesignTrackerCall, rows: TrackerRow[], title: string
 
 /** The one open Harness item with this title, added when there is none; never launched. */
 async function findOrAdd(call: DesignTrackerCall, title: string, notes: string) {
-	const checked = similar.parse(JSON.parse(await call(['check', title, '--json'], [0, 5])));
+	const checked = similar.parse(
+		JSON.parse(await call(['check', title, '--json'], trackerCheckAnswers))
+	);
 	const ignored = await titled(call, checked.ignored, title);
 	if (ignored) throw new ExpectedCliError(`${title} (${ignored}) was ignored on the tracker.`);
 	const open = await titled(call, checked.open, title);
