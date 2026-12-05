@@ -5,6 +5,7 @@ export type TrackerSupervisorWorker =
 	| 'chief-review'
 	| 'dispatch'
 	| 'ignore-expiry'
+	| 'maps'
 	| 'messages'
 	| 'notifications'
 	| 'recurring'

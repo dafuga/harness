@@ -172,6 +172,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.projects-sessions-tracker-schema-adapter-tracker-map-progress-table",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-planning",
 			"via": "import",
 			"origin": "derived"

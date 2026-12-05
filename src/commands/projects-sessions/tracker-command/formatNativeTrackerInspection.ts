@@ -1,4 +1,5 @@
 // @harness-uid u_r7qgepnoax
+import { formatNativeTrackerLinks } from './formatNativeTrackerLinks';
 import type { TrackerAdapterPollResult } from '../../../services/projects-sessions/TrackerAdapterPollService.types';
 import type { TrackerPlacement } from '../../../utils/projects-sessions/trackerMachine.types';
 import {
@@ -64,10 +65,9 @@ function itemNotes(item: NativeTrackerItemDetail): string[] {
 	const lines: string[] = [];
 	for (const promotion of item.planning?.promotions ?? [])
 		lines.push(`  promoted to ${promotion.stage} by ${promotion.by} at ${promotion.at}`);
-	if (item.parent) lines.push(`  parent: ${item.parent}`);
+	lines.push(...formatNativeTrackerLinks(item));
 	if (item.question) lines.push(`  question: ${item.question}`);
-	lines.push(...optionLines(item));
-	lines.push(...answerLines(item));
+	lines.push(...optionLines(item), ...answerLines(item));
 	if (item.notes) lines.push(`  notes: ${item.notes}`);
 	lines.push(...formatNativeTrackerNotes(item));
 	return lines;

@@ -8,7 +8,7 @@ import type { TrackerAttachment } from '../../utils/projects-sessions/trackerAtt
 import type { TrackerItemPriority } from '../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import type { TrackerAskOption } from '../../utils/projects-sessions/trackerAskOptions.types';
 import type { trackerItemFields } from '../../adapters/projects-sessions/TrackerSchemaAdapter';
-
+import type { TrackerMapFields, TrackerMapProgressRow } from './TrackerMapProgressRepository.types';
 import type {
 	TrackerPlanning,
 	TrackerStage
@@ -25,7 +25,7 @@ export type TrackerItemRow = Omit<
 	Record<(typeof trackerItemFields)[number], string | null>,
 	ItemFlags | OptionalSchedule
 > &
-	Partial<Record<OptionalSchedule, string | null>> &
+	Partial<Record<OptionalSchedule | keyof TrackerMapProgressRow, string | null>> &
 	Record<ItemFlags, number> & {
 		legacy_adapter_manual?: number | null;
 		id: string;
@@ -84,7 +84,8 @@ type TrackerNextStep = { next_step?: string; parked_until?: string };
 export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 	priority: TrackerItemPriority;
 } & TrackerNextStep &
-	TrackerChase & {
+	TrackerChase &
+	TrackerMapFields & {
 		stage: TrackerStage;
 		planning: TrackerPlanning;
 		blocked_reason: string | null;

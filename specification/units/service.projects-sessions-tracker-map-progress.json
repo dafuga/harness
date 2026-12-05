@@ -1,0 +1,148 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-map-progress",
+	"uid": "u_e3uynurcpc",
+	"kind": "service",
+	"title": "TrackerMapProgressService",
+	"responsibility": "Polls each open map-linked item at most every two minutes with one GitHub read per map, keeping last good counts on failure.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/TrackerMapProgressService.ts",
+			"src/services/projects-sessions/TrackerMapProgressService.types.ts"
+		],
+		"symbols": [
+			"TrackerMapProgressService",
+			"TrackerMapProgressService.constructor",
+			"TrackerMapProgressService.tick",
+			"TrackerGithubMapTicket",
+			"TrackerMapTicketReader",
+			"TrackerMapProgressDependencies",
+			"TrackerMapPollResult"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerMapProgressService.constructor.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressService.constructor.dependencies",
+				"type": "TrackerMapProgressDependencies",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressService.tick.signal",
+				"type": "AbortSignal",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerMapProgressService.tick",
+				"type": "Promise<TrackerMapPollResult>"
+			}
+		],
+		"errors": [
+			{
+				"name": "AbortError",
+				"type": "thrown",
+				"description": "The supervisor signal was aborted between items or during a read. GitHub read failures do not reject: they are stored on the item."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "TrackerMapProgressService.tick",
+				"inputs": [
+					{
+						"name": "TrackerMapProgressService.tick.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerMapProgressService.tick",
+						"type": "Promise<TrackerMapPollResult>"
+					}
+				],
+				"errors": [
+					{
+						"name": "AbortError",
+						"type": "thrown",
+						"description": "The supervisor signal was aborted between items or during a read. GitHub read failures do not reject: they are stored on the item."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerMapProgressService.constructor",
+				"inputs": [
+					{
+						"name": "TrackerMapProgressService.constructor.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "TrackerMapProgressService.constructor.dependencies",
+						"type": "TrackerMapProgressDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerMapProgressService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-map-link",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-map-progress",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-map-progress-service-count-tracker-map-tickets",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/TrackerMapProgressService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/TrackerMapProgressService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
