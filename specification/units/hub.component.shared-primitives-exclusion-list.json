@@ -1,10 +1,10 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-exclusion-list",
-	"uid": "u_jfneyy2vgg",
+	"uid": "u_jdhe6lz2rf",
 	"kind": "component",
 	"title": "ExclusionList",
-	"responsibility": "Displays the ordered exclusions supplied to a Hub specification section.",
+	"responsibility": "Renders a list of excluded items, one ExclusionListRow per entry.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -25,23 +25,23 @@
 				"name": "ExclusionList.rows",
 				"type": "{ text: string }[]",
 				"required": true,
-				"description": "Exclusion records in display order. Each record supplies the text for one list item."
+				"description": "Entries to list in order, each with the text to show."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ExclusionList",
 				"type": "markup",
-				"description": "A bulleted list of ExclusionListRow components."
+				"description": "Markup of a list with one exclusion row per entry."
 			},
 			{
 				"name": "example",
 				"type": "unknown",
-				"description": "Two example exclusions for email and SMS and quiet hours."
+				"description": "Example props fixture listing Email and SMS and Quiet hours."
 			}
 		],
 		"errors": [],
-		"errorStatus": "declared",
+		"errorStatus": "none-found",
 		"operations": [],
 		"initialization": []
 	},

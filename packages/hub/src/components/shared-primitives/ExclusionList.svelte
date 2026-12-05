@@ -1,6 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
-<!-- @harness-uid u_jfneyy2vgg -->
+<!-- @harness-uid u_jdhe6lz2rf -->
 <script module lang="ts">
 	export const example = {
 		rows: [{ text: 'Email and SMS' }, { text: 'Quiet hours' }]

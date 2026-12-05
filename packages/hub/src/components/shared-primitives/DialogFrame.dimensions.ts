@@ -1,3 +1,4 @@
+// @harness-uid u_b3jli6cztw
 import type { DialogFrameVariant } from './DialogFrame.types';
 import type { FrameBox, HeaderVariant } from './DialogFrame.dimensions.types';
 

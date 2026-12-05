@@ -4,8 +4,8 @@
 	"uid": "u_vmphknc2by",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Owns the PageHeader Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the action area of the account-menu dialog header, using supplied actions or a default close button.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -21,25 +21,28 @@
 		"symbols": ["PageHeader.AccountMenu"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageHeader.AccountMenu.actions",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Snippet rendered as the action area; takes precedence over the close button. Defaults to undefined."
 			},
 			{
 				"name": "PageHeader.AccountMenu.closeLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Accessible label for the dialog close button; the close button is drawn only when set. Defaults to undefined (no close button)."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageHeader.AccountMenu",
-				"type": "markup"
+				"type": "markup",
+				"description": "The action area with caller actions or an X close button, plus global styles for the account-menu-dialog header variant."
 			}
 		],
 		"errors": [],

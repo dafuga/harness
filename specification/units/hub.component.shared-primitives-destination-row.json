@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-destination-row",
+	"uid": "u_egu6ng6ukd",
+	"kind": "component",
+	"title": "DestinationRow",
+	"responsibility": "Renders one destination as a link row with the label, an optional caption and a chevron, built on LabelValuePair.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-label-value-pair",
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/DestinationRow.svelte"],
+		"symbols": ["DestinationRow", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "DestinationRow.label",
+				"type": "string",
+				"required": true,
+				"description": "Destination name shown as the main text."
+			},
+			{
+				"name": "DestinationRow.caption",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional secondary text shown with the label and added to the link accessible name. Defaults to undefined, so no caption is shown."
+			},
+			{
+				"name": "DestinationRow.href",
+				"type": "string",
+				"required": true,
+				"description": "Link target the row navigates to."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DestinationRow",
+				"type": "markup",
+				"description": "Markup of an anchor with the label and caption pair and a chevron icon."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props fixture for a Devices destination captioned 3 paired."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-label-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/DestinationRow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/DestinationRow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

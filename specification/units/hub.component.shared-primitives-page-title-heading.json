@@ -1,10 +1,10 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-page-title-heading",
-	"uid": "u_zmrqtf7wb3",
+	"uid": "u_mzxuehtz6r",
 	"kind": "component",
 	"title": "PageTitleHeading",
-	"responsibility": "Displays the primary heading in the Hub Designs content area.",
+	"responsibility": "Renders a fixed-size, single-line page title as an h1 inside a titled section wrapper.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -25,23 +25,23 @@
 				"name": "PageTitleHeading.label",
 				"type": "string",
 				"required": true,
-				"description": "Visible text for the page heading."
+				"description": "Text shown as the page title heading."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageTitleHeading",
 				"type": "markup",
-				"description": "A section containing a level-one heading with the supplied label."
+				"description": "Markup for a section containing the h1 page title."
 			},
 			{
 				"name": "example",
 				"type": "unknown",
-				"description": "The approved label for the Harness Designs page."
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
 			}
 		],
 		"errors": [],
-		"errorStatus": "declared",
+		"errorStatus": "none-found",
 		"operations": [],
 		"initialization": []
 	},

@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-milestone-item",
-	"uid": "u_ybkajs6q73",
+	"uid": "u_kpfzjrou7c",
 	"kind": "component",
 	"title": "MilestoneItem",
 	"responsibility": "Displays a plan milestone label with its completed or incomplete marker.",

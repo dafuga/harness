@@ -137,7 +137,9 @@ describe('what the reused frame was not held to', () => {
 		const judge = {
 			rows,
 			hash: await partTesterHash(workspace.root, rows),
-			out: join(workspace.root, '.cache/existing')
+			out: join(workspace.root, '.cache/existing'),
+			// Hosts whose Chromium needs extra libraries pass them as a fixed judge does.
+			...(process.env.LD_LIBRARY_PATH ? { libs: process.env.LD_LIBRARY_PATH } : {})
 		};
 		const build = { judge, parts } as unknown as TaskBuild;
 		const verdict = await judgeExistingFile(workspace.root, build, parts[0]);

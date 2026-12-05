@@ -1,10 +1,10 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-add-design-button",
-	"uid": "u_aicdufr5vt",
+	"uid": "u_xal572serb",
 	"kind": "component",
 	"title": "AddDesignButton",
-	"responsibility": "Renders the labeled New design button for the Hub Designs interface.",
+	"responsibility": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page header.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -27,23 +27,37 @@
 				"name": "AddDesignButton.label",
 				"type": "string",
 				"required": true,
-				"description": "Visible button label and accessible name."
+				"description": "Visible button text."
+			},
+			{
+				"name": "AddDesignButton.onclick",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Callback invoked when the button is pressed. Defaults to undefined, so pressing does nothing."
+			},
+			{
+				"name": "AddDesignButton.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Disables the button when true. Defaults to false."
 			}
 		],
 		"outputs": [
 			{
 				"name": "AddDesignButton",
 				"type": "markup",
-				"description": "A native button with the supplied label and a decorative plus icon."
+				"description": "Markup of a button element with a plus icon (hidden on narrow screens) and the label."
 			},
 			{
 				"name": "example",
 				"type": "unknown",
-				"description": "Example label for the approved New design button crop."
+				"description": "Example props fixture with the label New design."
 			}
 		],
 		"errors": [],
-		"errorStatus": "declared",
+		"errorStatus": "none-found",
 		"operations": [],
 		"initialization": []
 	},

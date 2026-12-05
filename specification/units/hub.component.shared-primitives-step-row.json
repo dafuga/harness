@@ -1,10 +1,10 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-step-row",
-	"uid": "u_ekvkrurw3w",
+	"uid": "u_lnbgfngx42",
 	"kind": "component",
 	"title": "StepRow",
-	"responsibility": "Shows the titles of completed steps in a Hub plan detail list.",
+	"responsibility": "Renders a vertical list of step rows, each a bordered row with a check-circle icon and the step title.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -29,23 +29,23 @@
 				"name": "StepRow.rows",
 				"type": "string[]",
 				"required": true,
-				"description": "Completed step titles in display order."
+				"description": "Step titles in display order; one row is rendered per entry."
 			}
 		],
 		"outputs": [
 			{
 				"name": "StepRow",
 				"type": "markup",
-				"description": "An unordered list with a title and a decorative success icon for each entry."
+				"description": "Markup for a list with one icon-and-title row per step title."
 			},
 			{
 				"name": "example",
 				"type": "unknown",
-				"description": "A single completed step with the approved placeholder title."
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
 			}
 		],
 		"errors": [],
-		"errorStatus": "declared",
+		"errorStatus": "none-found",
 		"operations": [],
 		"initialization": []
 	},
