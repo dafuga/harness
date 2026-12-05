@@ -3733,7 +3733,7 @@
         "image": "layout-2.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts",
         "task": "build-6ze785j6sn-page-header",
         "uses": [],
         "reused": false,
@@ -3759,11 +3759,44 @@
             "minutes": 0.02206836250000003
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubConfirmAnswerDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): layout-2.png [picture] expected: the content (text and icons) 453x51 px at 24,1 from its top left corner, as in the design crop; seen: 171x32 px at 24,20 from its top left corner",
+        "module": "hub.component.shared-primitives-page-header",
+        "registered": "63e5d847a1a90a41aad6bc9ff1b77bd2e5799192",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/page-header.deploy-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.filter-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.game-settings-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-account-menu-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-agents-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-computer-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-new-project-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-notification-settings-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-other-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plan-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-view-spec-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.model-picker-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.phone-connection-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.private-takeover-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.thread-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.tracker-inbox-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-add-login-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-import-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-request-review-dialog.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Dialog frame",
