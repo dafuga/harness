@@ -112,7 +112,7 @@ test('authorization covers the method, exact target and raw POST bytes before an
 });
 
 async function proveScopedNode() {
-	const node = 'dcnuc3';
+	const node = 'fixture-node';
 	const nodeKey = new TrackerSyncAuthService('synthetic dedicated nuc key');
 	const { hub, store } = hubFixture({ nodeAuth: new Map([[node, nodeKey]]) });
 	const pull = signedRequest({ method: 'GET', path: '/sync/pull?since=0', node });

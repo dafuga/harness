@@ -1,6 +1,7 @@
 // @harness-uid u_fyf7e7kyi5
 import { realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { isAbsolute } from 'node:path';
 import {
 	controlledTrackerExecutable,
 	runTrackerHostCommand
@@ -77,12 +78,17 @@ export async function trackerManagedProviderCommand(
 	const command =
 		selection.provider === 'gemini'
 			? trackerGeminiCommand(native, input, prompt)
-			: nativeTrackerProviderCommand(native, selection, {
-					prompt,
-					itemId,
-					claudeSession: trackerClaudeSessionId(trackerManagedToken(input.node, input.key)),
-					sessionName
-				});
+			: await nativeTrackerProviderCommand(
+					native,
+					selection,
+					{
+						prompt,
+						itemId,
+						claudeSession: trackerClaudeSessionId(trackerManagedToken(input.node, input.key)),
+						sessionName
+					},
+					host
+				);
 	return command
 		? { ...command, username: command.username ?? (await trackerAccountName()) }
 		: undefined;
@@ -115,16 +121,21 @@ function dockerTrackerCommand(
 	};
 }
 
-function nativeTrackerProviderCommand(
+async function nativeTrackerProviderCommand(
 	profile: NonNullable<TrackerManagedProfiles['native']>,
 	{ provider, model, intelligence }: TrackerHostStartRequest['selection'],
-	launch: TrackerNativeLaunch
-): TrackerManagedCommand {
+	launch: TrackerNativeLaunch,
+	host: typeof process.platform
+): Promise<TrackerManagedCommand> {
 	const { prompt, itemId } = launch;
 	const egress = profile.egress?.items.includes(itemId) ? profile.egress.policy : undefined;
-	if (provider === 'claude')
+	if (provider === 'claude') {
+		const account =
+			host === 'linux'
+				? await trackerLinuxAccount()
+				: { home: homedir(), username: await trackerAccountName() };
 		return {
-			home: homedir(),
+			...account,
 			argv: [
 				profile.claude,
 				...claudeSessionArguments(model, launch, egress),
@@ -134,6 +145,7 @@ function nativeTrackerProviderCommand(
 				prompt
 			]
 		};
+	}
 	return {
 		home: profile.profile,
 		argv: [
@@ -148,6 +160,20 @@ function nativeTrackerProviderCommand(
 			`${prompt} Read the brief in small sections so the tool result does not cut it off.`
 		]
 	};
+}
+
+/** Use the current Unix account even if sudo preserved a different user's HOME. */
+async function trackerLinuxAccount() {
+	const uid = String(process.getuid?.());
+	const { code, stdout } = await runTrackerHostCommand(
+		'/usr/bin/getent',
+		['passwd', uid],
+		AbortSignal.timeout(5000)
+	);
+	const [username, , , , , home] = stdout.trim().split(':');
+	if (code !== 0 || !username || !home || !isAbsolute(home))
+		throw new Error('Tracker could not read the Linux launch account home');
+	return { username, home };
 }
 
 /** Bun reads os.userInfo() from $USER, so ask the system without blocking the Tracker service. */

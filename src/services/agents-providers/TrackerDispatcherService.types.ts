@@ -48,6 +48,7 @@ export interface TrackerDispatchItem extends TrackerLaunchOptions, TrackerDispat
 	id: string;
 	title: string;
 	notes?: string | null;
+	adapter_instructions?: string | null;
 	kind: string;
 	status: TrackerItemStatus;
 	agent?: string | null;

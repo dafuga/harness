@@ -23,10 +23,12 @@ import type {
 	TrackerHostDispatchSettings,
 	TrackerHostRoute,
 	TrackerHostRouteItem,
+	TrackerHostRunnerOptions,
 	TrackerHostTarget
 } from './trackerHostLaunch.types';
 import { clearTrackerQuotaHold, configuredTrackerProviderHold } from './trackerProviderHolds';
 import { adapterProjectCapacity } from './trackerAdapterProjectCapacity';
+import { spokeNucPermit } from './trackerHubPermits';
 import { trackerHostRunner } from './trackerHostRunner';
 import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './trackerQuotaReading';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
@@ -34,12 +36,12 @@ import { HostConcurrencyService } from '../../execution-runtimes/HostConcurrency
 import { sampleHostAdmission } from '../../execution-runtimes/host-concurrency-service/sampleHostAdmission';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
-
 export function trackerHostLaunch(
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
 	effects: TrackerHostLaunchEffects = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
+	const { nucPermit } = effects;
 	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
 	const { node, repositories, opsWorkdir, hostResources, concurrency } = trackerLaunchSettings(
 		store.node,
@@ -49,6 +51,7 @@ export function trackerHostLaunch(
 	const routeFor = (item: TrackerHostRouteItem) =>
 		approvedRoute(item, repositories, node, opsWorkdir);
 	const host = trackerHostRunner(store, driver, routeFor, {
+		nucPermit,
 		tmux: trackerLaunchTmux(config, node, effects.tmuxExecutable),
 		legacyRunDirectory: config.legacyRunDirectory,
 		verifyCommand: (run) =>
@@ -76,7 +79,8 @@ export function trackerHostLaunch(
 				config,
 				routeFor,
 				hostResources,
-				concurrency
+				concurrency,
+				nucPermit
 			}),
 			providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
 			...trackerHostModelPolicy(store, config, { ...effects, routeFor })
@@ -84,7 +88,6 @@ export function trackerHostLaunch(
 		...hostDueSchedule(config, effects.adapter)
 	};
 }
-
 function trackerLaunchSettings(
 	storeNode: string,
 	config: TrackerHostLaunchConfig,
@@ -113,7 +116,6 @@ function hostDueSchedule(config: TrackerHostLaunchConfig, adapter?: TrackerHostA
 		due: () => ({ enabled, paused: false, localDue: true, adapterDue })
 	};
 }
-
 function trackerLaunchTmux(config: TrackerHostLaunchConfig, node: string, configured?: string) {
 	const executable = configured ?? ('managed' in config ? config.managed.tmux : undefined);
 	return executable ? new TrackerTmuxAdapter({ executable, node }) : undefined;
@@ -209,10 +211,11 @@ export function configuredHostDispatch(
 	settings: TrackerHostDispatchSettings
 ) {
 	const { launch, watchdog, adapter, workerClient } = effects ?? {};
-	const { now, automaticEnabled, ladderConfig } = settings;
+	const { now, automaticEnabled, ladderConfig, links } = settings;
 	return launch
 		? trackerHostLaunch(store, launch, {
 				workerClient,
+				nucPermit: spokeNucPermit(store, links),
 				hostResources: effects?.hostResources,
 				automaticEnabled,
 				transcriptRoots: watchdog?.transcriptRoots,

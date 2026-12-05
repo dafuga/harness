@@ -121,4 +121,5 @@ export type TrackerHostLaunchEffects = {
 	now?: () => number;
 	ladderConfig?: TrackerLadderConfig;
 	hostResources?: TrackerHostResources;
+	nucPermit?: unknown;
 };
