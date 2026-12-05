@@ -52,14 +52,14 @@ Look, read from the approved design by script and judged by the shared tester:
 - one box (e44) around the 6 rows from text "Waiting on another item · 2" (e45) to text "Harness Coder · Waits on item · 5h" (e54)
 - one box (e55) around the 3 rows from text "External person · 1" (e56) to text "Shop Coder · Owner · 3d" (e60)
 - one box (e61) around the 4 rows from text "Technical · 1" (e62) to text "Harness Coder · Orchestrator · 4h" (e67)
-- icon beside "All Decision Cost Access Waiting Person Techn..." (e11): <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 3h12l-4.5 5.5V13l-3-1.5V8.5z" fill="currentColor"/></svg>
+- icon beside "All Decision Cost Access Waiting Person Techn..." (e11): <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 3h12l-4.5 5.5V13l-3-1.5V8.5z" fill="currentColor"/></svg>; 16x16px; colour var(--hx-color-text-muted) = #56606a
 - 28px text: "8 blockers"
 - 14px text: "3 need you · 2 wait on anothe...", "Your decision · 2", "Approve the notification serv...", "Choose the canvas opening layout", "Payment / cost · 1", "Allow up to $5 of live checko..." and 9 more
 - 13px text: "All", "Decision", "Cost", "Access", "Waiting", "Person" and 1 more
 - 12px text: "Blockers", "Notes Coder · Needs you · 46m", "Harness Coder · Needs you · 2h", "Shop Coder · Needs you · 12m", "Shop Coder · Orchestrator · 1d", "Shop Coder · Waits on item · 2d" and 3 more
 - 11px text: "2 duplicates merged", "Rechecking", "3 duplicates merged"
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - text "All" (e13): 49x32px, background rgb(228,232,237), border 1px solid rgb(182,200,219), radius pill, padding 6px 14px 6px 14px, text rgb(13,26,38) 13px bold
@@ -89,6 +89,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-chip-rec) = #ecdfb4 (board #f3e4c0)
 - border #e89a2c: no theme token has this value
 - text: var(--hx-color-warning-ink) = #6e4c12
+- icon: var(--hx-color-text-muted) = #56606a (board #5a6674)
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1500: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "Blockers" (p1) at 16,17, 57x14px

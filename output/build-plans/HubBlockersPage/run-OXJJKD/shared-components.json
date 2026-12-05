@@ -62,8 +62,8 @@
       "part": "Duplicate count tag",
       "component": "DuplicateCountTag",
       "target": "packages/hub/src/components/shared-primitives/DuplicateCountTag.svelte",
-      "owner": "HubBlockersPage",
-      "mark": "new-shared"
+      "owner": "this checkout",
+      "mark": "reuse-existing"
     },
     {
       "part": "Recheck status badge",
