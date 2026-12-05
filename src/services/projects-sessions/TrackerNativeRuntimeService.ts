@@ -28,6 +28,7 @@ import { composeTrackerRecurrence } from './tracker-native-runtime-service/compo
 import { composeTrackerIgnoreExpiry } from './tracker-native-runtime-service/composeTrackerIgnoreExpiry';
 import { composeTrackerWebPush } from './tracker-native-runtime-service/composeTrackerWebPush';
 import { configuredHostAdapter } from './tracker-native-runtime-service/trackerHostAdapter';
+import { composeTrackerMapProgress } from './tracker-map-progress-service/composeTrackerMapProgress';
 import {
 	configuredHostWatchdog,
 	type trackerHostWatchdog
@@ -60,6 +61,7 @@ export class TrackerNativeRuntimeService {
 	readonly notifications?: TrackerNotificationService;
 	readonly webPush?: ReturnType<typeof composeTrackerWebPush>;
 	readonly adapter?: TrackerAdapterPollService;
+	readonly maps?: ReturnType<typeof composeTrackerMapProgress>;
 	readonly watchdog?: ReturnType<typeof trackerHostWatchdog>;
 	readonly hostEffectsHeld: boolean;
 	readonly sync?: TrackerHubSyncService;
@@ -86,6 +88,7 @@ export class TrackerNativeRuntimeService {
 		this.ignoreExpiry = composeTrackerIgnoreExpiry(store, options);
 		this.links = composeTrackerLinks(store, options);
 		this.adapter = configuredHostAdapter(store, runs, options, this.now);
+		this.maps = composeTrackerMapProgress(store, this.adapter);
 		const dispatch =
 			options.dispatch ?? configuredHostDispatch(store, hostEffects, { ...options, now: this.now });
 		const composed = composeTrackerDispatch(store, { ...options, dispatch }, this);

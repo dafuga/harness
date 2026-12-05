@@ -48,4 +48,19 @@ export const adapterComments = z
 	)
 	.max(5000);
 
+export const adapterMapTickets = z
+	.array(
+		z.object({
+			number: z.int().positive(),
+			state: z.enum(['open', 'closed']),
+			state_reason: z.string().max(40).nullish(),
+			assignees: z
+				.array(z.object({ login: z.string().max(100) }))
+				.max(100)
+				.nullish(),
+			issue_dependencies_summary: z.object({ blocked_by: z.int().nonnegative() }).nullish()
+		})
+	)
+	.max(5000);
+
 export const adapterWrite = z.strictObject({ acknowledged: z.literal(true) });

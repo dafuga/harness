@@ -1,0 +1,45 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-schema-adapter-tracker-map-progress-table",
+	"uid": "u_numvdskikm",
+	"kind": "adapter",
+	"title": "trackerMapProgressTable",
+	"responsibility": "Creates the local, unjournalled table holding each map-linked item's last ticket counts, read error and poll time.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-schema-adapter/trackerMapProgressTable.ts"],
+		"symbols": ["trackerMapProgressTable"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "trackerMapProgressTable",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-schema-adapter/trackerMapProgressTable.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-schema-adapter/trackerMapProgressTable.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
