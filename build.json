@@ -3779,7 +3779,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.0400341,
   "inventoryMinutes": 0.024907820133333335,
   "taskBuild": {
     "plan": "output/build-plans/HubSignInPage/run-2ez9ot",
@@ -3885,11 +3885,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.03758889444999998
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 4f0c227d5a04fcd3643e1df98e5fd586b3b8783d",
+            "costUsd": 0.0400341,
+            "turns": 2,
+            "result": "pass",
+            "minutes": 1.8960249979166666
           }
         ],
         "module": "hub.component.planning-collaboration-hub-sign-in-google-sign-in-button",
         "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "4f0c227d5a04fcd3643e1df98e5fd586b3b8783d"
       },
       {
         "name": "Sign-in helper text",
