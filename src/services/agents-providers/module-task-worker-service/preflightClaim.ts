@@ -4,6 +4,7 @@ import type { ModuleTask } from '../../../repositories/agents-providers/ModuleTa
 import { readCooldowns } from './providerCooldown';
 import { claimable, claimedTask } from './taskClaim';
 import { taskBlockers, workspacePreflight } from './taskPreflight';
+import { retryableTask } from '../module-task-service/retryableTask';
 
 /**
  * Claims the first task this machine can run. Infrastructure problems are found before a claim,
@@ -34,9 +35,15 @@ export async function preflightClaim(
 		else runnable.add(task.id);
 	}
 	const owner = await repository.owner();
+	// A killed build's claim keeps its task running; it must not hold the module for good.
+	const abandoned = new Set(
+		queue.tasks
+			.filter((task) => task.status === 'running' && retryableTask(task, owner.workspace))
+			.map((task) => task.claim!.token)
+	);
 	// A task queued after the preflight read waits for the next poll's preflight.
 	const claim = await repository.update((current) =>
-		claimedTask(current, worker, modules, { owner, runnable })
+		claimedTask(current, worker, modules, { owner, runnable, abandoned })
 	);
 	return {
 		claim,

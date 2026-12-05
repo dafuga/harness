@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { requeueBlamedChildren } from './buildChildRequeue';
 import { settleExisting } from './buildExistingExtend';
-import { handOffFailures } from './buildFailureHandoff';
+import { settleFailures } from './buildFailureAct';
 import { codePart, contracts, failure, refuse } from './buildTaskPart';
 import { buildBudget, pooled } from './buildTaskPool';
 import { activeParts } from './buildTaskSelect';
@@ -27,8 +27,12 @@ export async function runTaskBuild(
 	const run = newRun(receipt, plan, ports, save);
 	const scope = activeParts(run.build);
 	const waves = taskWaves(scope);
-	if (await prepare(run, scope)) await runWavesWithRequeue(run, scope, waves);
-	await handOffFailures(run, scope);
+	let prepared = Boolean(await prepare(run, scope));
+	if (prepared) await runWavesWithRequeue(run, scope, waves);
+	await settleFailures(run, scope, async (held) => {
+		prepared ||= Boolean(await prepare(run, scope));
+		if (prepared) await runWavesWithRequeue(run, scope, waves, held);
+	});
 	receipt.status = buildOutcome(run.build.parts, scope);
 	const sheet = await buildSheet(run);
 	if (sheet) run.build.sheet = sheet;
@@ -50,11 +54,18 @@ async function buildSheet({ build, plan, ports }: TaskRun): Promise<BuildSheetRe
 	}
 }
 
-async function runWavesWithRequeue(run: TaskRun, scope: BuildPart[], waves: BuildPart[][]) {
+/** The waves in order, and the children a failed page blames again; `held` parts are left as they are. */
+async function runWavesWithRequeue(
+	run: TaskRun,
+	scope: BuildPart[],
+	waves: BuildPart[][],
+	held = new Set<BuildPart>()
+) {
 	const requeued = new Set<string>();
 	for (;;) {
 		for (const [index, wave] of waves.entries()) {
-			const ready = readyParts(wave, waves.slice(0, index).flat());
+			const open = readyParts(wave, waves.slice(0, index).flat());
+			const ready = open.filter((part) => !held.has(part));
 			const label = `wave ${index + 1} of ${waves.length}`;
 			if (ready.length && !(await buildWave(run, ready, label))) return;
 		}

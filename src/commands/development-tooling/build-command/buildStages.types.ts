@@ -23,6 +23,10 @@ export interface BuildOptions {
 	verbose?: boolean;
 	video?: boolean;
 	budgetUsd?: string;
+	/** Pictures a page design is drawn from. */
+	reference?: string[];
+	/** Draw an approved page design again. */
+	redraw?: boolean;
 	model?: string;
 	intelligence?: string;
 	target?: string;

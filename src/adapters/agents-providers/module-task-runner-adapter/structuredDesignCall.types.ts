@@ -8,5 +8,10 @@ export type DesignCall = {
 	prompt: string;
 	images?: Buffer[];
 	schema: z.ZodType;
-	signal: AbortSignal;
+	/** Stops the call from outside, also while it waits for a resource reservation. */
+	signal?: AbortSignal;
+	/** The longest the model may run. The wait for a resource reservation is not counted. */
+	limitMs?: number;
+	/** Told once the call holds its reservation, with the milliseconds it waited for it. */
+	onAdmitted?: (queuedMs: number) => void;
 };

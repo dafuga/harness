@@ -1,31 +1,21 @@
 // @harness-uid u_kw7hf3onif
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { z } from 'zod';
+import { ExpectedCliError } from '../../../core/errors';
 import { mockRun, writeFailureEvidence } from './buildFailureEvidence';
 import type { HandoffEffects, HandoffRequest } from './buildFailureHandoff.types';
+import type { FailureSort } from './buildFailureSort.types';
 import { turnsSpent } from './buildRetry';
-import { built } from './buildTaskWaves';
 import type { BuildPart } from './buildTask.types';
 import type { TaskRun } from './buildTaskRun.types';
+import { trackerCheckAnswers } from './buildTracker';
 
-const settings = z.object({ failureDoctor: z.string().min(1).optional() });
-
-/** The tracker item `harness.build.json` names to take failed parts; none without the file. */
-async function failureDoctor(root: string) {
-	const text = await readFile(join(root, 'harness.build.json'), 'utf8').catch(() => undefined);
-	return text === undefined ? undefined : settings.parse(JSON.parse(text)).failureDoctor;
-}
-
-/** Trouble that is the host's or the budget's, never the script's. */
-const notTheScript = new Set(['budget', 'infra', 'auth', 'spawn']);
-
-/** Pure: a part that ended the run failed by its own build, and was not yet handed over as it is. */
-function unhanded(part: BuildPart) {
-	const last = part.stages.at(-1);
-	if (built(part) || last?.result !== 'fail' || notTheScript.has(last.cause ?? '')) return false;
-	return part.handoff?.rows !== part.stages.length;
-}
+const created = z.object({ id: z.string().min(1) });
+const checkedItem = z.object({
+	id: z.string().min(1),
+	title: z.string(),
+	project: z.string().nullish()
+});
+const checked = z.object({ open: z.array(checkedItem), ignored: z.array(checkedItem) });
 
 /** A hand-over is a report: one that has not come back by then is given up, and the build ends. */
 export const handoffLimitMs = 120_000;
@@ -40,44 +30,64 @@ function withinLimit<Sent>(work: Promise<Sent>): Promise<Sent> {
 	return Promise.race([work, late]).finally(() => clearTimeout(timer));
 }
 
-/** Mark every part the run left failed and hand it over. A lost handover never changes a verdict. */
-export async function handOffFailures(run: TaskRun, scope: BuildPart[]) {
+/** Hand a part over through the build's port; a lost handover never changes a verdict. */
+export async function handOver(run: TaskRun, part: BuildPart, sort: FailureSort) {
 	const { build, plan, ports, receipt } = run;
-	if (!ports.handoff) return;
-	for (const part of scope.filter(unhanded)) {
-		try {
-			const sent = await withinLimit(ports.handoff({ item: receipt.item, build, plan, part }));
-			part.handoff = { ...sent, rows: part.stages.length };
-		} catch (error) {
-			const reason = error instanceof Error ? error.message : String(error);
-			part.handoff = { reason: reason.split('\n')[0].slice(0, 300) };
-		}
-		await run.save();
+	try {
+		const input = { item: receipt.item, build, plan, part, sort };
+		const sent = await withinLimit(ports.handoff!(input));
+		part.handoff = { ...sent, rows: part.stages.length };
+		return true;
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		part.handoff = { reason: reason.split('\n')[0].slice(0, 300) };
+		return false;
 	}
 }
 
-/** Write the part's evidence and tell the doctor item; a note stands in when no session listens. */
+/**
+ * Write the part's evidence. An escalated part opens one tracker item to fix the build tool,
+ * never the page, and the evidence goes on it as a note. A split or variant request keeps its
+ * evidence and opens nothing; a MOCK run opens nothing either.
+ */
 export async function handOffPart(request: HandoffRequest, effects: HandoffEffects) {
 	const evidence = await writeFailureEvidence(request, effects.env);
-	const doctor = mockRun(effects.env) ? undefined : await failureDoctor(request.root);
-	if (!doctor) return { evidence };
+	if (request.sort.action !== 'escalate' || mockRun(effects.env)) return { evidence };
+	const toolFix = await openToolFix(request, evidence, effects);
+	return { evidence, doctor: toolFix };
+}
+
+/** Find an open matching tool-fix item or open one; ignored items are never reopened. */
+async function resolveToolFix(effects: HandoffEffects, title: string) {
+	const raw = await effects.call(['check', title, '--json'], trackerCheckAnswers);
+	const found = checked.parse(JSON.parse(String(raw)));
+	const same = (row: z.infer<typeof checkedItem>) =>
+		row.title === title && (!row.project || row.project === 'harness');
+	const ignored = found.ignored.find(same);
+	if (ignored) throw new ExpectedCliError(`${title} (${ignored.id}) was ignored on the tracker.`);
+	const open = found.open.find(same);
+	if (open) return open.id;
+	const added = await effects.call(['add', title, '--project', 'harness', '--force', '--json']);
+	return created.parse(JSON.parse(String(added))).id;
+}
+
+/**
+ * The one tool-fix item. Opening it is the handover: if that fails the part is handed over
+ * again on the next continue. A refused note never opens a second item.
+ */
+async function openToolFix(request: HandoffRequest, evidence: string, effects: HandoffEffects) {
+	const { item, part } = request;
+	const title = `Tool fix for build ${item}: ${part.component}`;
+	const id = part.handoff?.doctor ?? (await resolveToolFix(effects, title));
 	const message = handoffMessage(request, evidence);
-	await effects
-		.call(['alert', doctor, message, '--peer'])
-		.catch(() => effects.call(['note', doctor, message]));
-	return { evidence, doctor };
+	await effects.call(['note', id, message]).catch(() => undefined);
+	return id;
 }
 
-/** Pure: which of the build rules decides a failed part, by what it spent and why it failed. */
-export function handoffRule(turns: number, cause?: string): string {
-	if (cause === 'differs') return 'never coded, a reuse question: Reuse and Variants';
-	if (turns === 0) return 'never coded, a plan or host fault and no coder failure: Spent 8';
-	return 'name the kind of failure before any rebuild: Spent 2';
-}
-
-function handoffMessage({ item, plan, part }: HandoffRequest, evidence: string) {
-	const last = part.stages.at(-1)!;
+function handoffMessage({ item, plan, part, sort }: HandoffRequest, evidence: string) {
+	const last = part.stages.at(-1);
+	const detail = last ? `${last.stage}: ${last.detail.slice(0, 500)}` : 'no stages recorded';
 	const turns = turnsSpent(part);
-	const rule = `harness info build-rules (${handoffRule(turns, last.cause)})`;
-	return `Failed part for the doctor: ${item} ${part.component} (${plan.name}) after ${turns} coder turn${turns === 1 ? '' : 's'}. Evidence: ${evidence} | ${last.stage}: ${last.detail.slice(0, 500)} | ${rule}`;
+	const rule = `harness info build-rules (${sort.rule}, ${sort.kind}: ${sort.why})`;
+	return `Tool fix for build ${item}: ${part.component} (${plan.name}) failed after ${turns} coder turn${turns === 1 ? '' : 's'}; fix the build tool, not the page, then start the build again. Evidence: ${evidence} | ${detail} | ${rule}`;
 }

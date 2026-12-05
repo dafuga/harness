@@ -73,7 +73,7 @@ async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
 /** Code and tester for one part. Each attempt reserves its spend before the worker is called. */
 export async function codePart(run: TaskRun, part: BuildPart) {
 	if (run.stopped) return false;
-	// One Haiku retry a part, kept over every continue; a part that spent it waits for the doctor.
+	// One Haiku retry a part, kept over every continue; a part that spent it waits for its tool-fix item.
 	while (turnsLeft(part)) {
 		const outcome = await attemptPart(run, part);
 		if (outcome !== 'retry') return outcome;

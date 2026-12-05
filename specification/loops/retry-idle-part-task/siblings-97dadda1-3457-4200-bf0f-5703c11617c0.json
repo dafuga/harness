@@ -1,0 +1,6834 @@
+{
+	"schemaVersion": 1,
+	"revision": "509c0f88d95581f7d795bcdde9bc6d62cb72dab2",
+	"bugClass": {
+		"id": "stale-running-claim",
+		"title": "Dead owners leave claims blocking work",
+		"cause": "A task or resource claim remains marked running after its owning process or worker dies. Owner liveness is checked only during retry or recovery, not when another worker evaluates whether the claim blocks work, so later work is held idle and retries can fail on queued tasks.",
+		"criteria": "A site exhibits this cause if it tracks running or claimed work by an owner/process/worker and either (1) checks owner liveness only during retry/recovery while treating a dead owner's running claim as active and blocking other work, or (2) lets a killed owner leave a claim active so a later worker idles and retry fails against the still-queued task. Each behavior is sufficient.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "status === 'running'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "state === 'running'",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "claimedTask",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "ownerPid",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "workerId",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "isProcessAlive",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "process.kill",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "'queued'",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "status: 'running'",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "claim.owner",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "leaseExpiresAt",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "claimTask",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "heartbeat",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "setInterval",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"claim",
+			"running",
+			"worker",
+			"owner",
+			"retry",
+			"queued",
+			"module",
+			"liveness",
+			"heartbeat",
+			"lease"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 11734,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "8ff2542c59e57c2028f6",
+			"path": "src/utils/execution-runtimes/resourceRequest.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "confirmed",
+			"impact": 4,
+			"evidence": "In `src/utils/execution-runtimes/resourceRequest.ts:21`, automatic resource sizing subtracts the CPU and memory of every top-level job marked `running`. No liveness or stale-claim guard is visible in this calculation, so a dead owner's still-running job reduces headroom for subsequent requests. Impact is capped by the listed CPU and memory reservation sizes, which are not specified here."
+		},
+		{
+			"id": "8bdd426d6485cd38ad10",
+			"path": "src/services/agents-providers/ModuleTaskService.ts",
+			"line": 108,
+			"lastLine": 115,
+			"score": 28,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "status === 'running'",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 3,
+			"evidence": "ModuleTaskService.ts:104-115 shows recovery accepts an already queued task, otherwise requires retryableTask before it moves a task to queued and clears its claim. This is recovery behavior, but the excerpt does not show how other workers evaluate a running claim or whether they check owner liveness there, so the blocking mechanism is not established."
+		},
+		{
+			"id": "967187d8702640b9d1b3",
+			"path": "src/services/execution-runtimes/resource-queue-service/ResourceMonitorService.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 3,
+			"evidence": "In `src/services/execution-runtimes/resource-queue-service/ResourceMonitorService.ts:54`, a child job's parent must still be present in the queue with state `running`, or the check throws. This could depend on a stale parent claim, but the excerpt does not show whether the monitor removes dead owners' claims or whether this check blocks other work."
+		},
+		{
+			"id": "8a5dfdf4e1942b471ea1",
+			"path": "src/services/execution-runtimes/ResourceQueueService.ts",
+			"line": 86,
+			"lastLine": 88,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "At src/services/execution-runtimes/ResourceQueueService.ts:80-88, requests record `ownerPid`, `ownerStarted`, and a heartbeat while entering `queued` state, with a queue size cap of 512. The excerpt does not show whether dead-owner liveness is checked when the resource policy decides what blocks work."
+		},
+		{
+			"id": "57676a0ca99cb8e97dc6",
+			"path": "src/services/execution-runtimes/resource-queue-service/resource-policy/resourcePolicy.ts",
+			"line": 80,
+			"lastLine": 83,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "At src/services/execution-runtimes/resource-queue-service/resource-policy/resourcePolicy.ts:68-83, `grantPool` subtracts all running jobs from CPU and memory before considering queued jobs. No owner-liveness check is visible in this excerpt, but it does not establish that jobs track owners or that dead owners leave jobs running."
+		},
+		{
+			"id": "42cee921a81bfe618bcc",
+			"path": "src/core/execution-runtimes/resourceTypes.ts",
+			"line": 30,
+			"lastLine": 34,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "resourceTypes.ts:20-34 defines jobs with ownerPid, optional workerPid, and queued/running states, but the schema alone does not show when liveness is checked or whether an ownerless running job blocks other work."
+		},
+		{
+			"id": "55eddb25ee4097661377",
+			"path": "src/services/agents-providers/module-task-service/retryableTask.ts",
+			"line": 7,
+			"lastLine": 12,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "claim.owner",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "At src/services/agents-providers/module-task-service/retryableTask.ts:4-12, a running task is considered retryable when its owner's process is absent or its PID has been reused, but only for the same workspace. This establishes owner-liveness logic during retry eligibility; the excerpt does not show the claim-blocking evaluation or whether this check is exclusive to recovery."
+		},
+		{
+			"id": "4f5592df4d3525050806",
+			"path": "src/services/execution-runtimes/resource-queue-service/inheritedLease.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "In `src/services/execution-runtimes/resource-queue-service/inheritedLease.ts:24`, nested work accepts a parent job only when its state is `running`; the excerpt does not show owner-liveness checking or establish that a dead parent's lease blocks other work. The visible size guard limits nested CPU and memory to the parent's reservation."
+		},
+		{
+			"id": "e21ba5bbdadabd36a779",
+			"path": "src/services/projects-sessions/WatchdogStartupService.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "In `src/services/projects-sessions/WatchdogStartupService.ts:79`, startup planning indexes runs marked `running`, but the excerpt does not show owner liveness, whether stale runs remain indexed, or whether this prevents other work from proceeding."
+		},
+		{
+			"id": "66f0ee7ed4f3c844f507",
+			"path": "src/services/projects-sessions/watchdog-recovery-service/watchdogRecoverySessions.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "`watchdogRecoverySessions.ts:55` treats any run in `running` or `verifying` state as active when deciding whether an item has active work. The excerpt shows no owner-liveness check at that decision, but does not establish that the run's owner died or that this result blocks work or causes retry failure."
+		},
+		{
+			"id": "57f3f7a5da4c54671efb",
+			"path": "src/services/projects-sessions/tracker-local-api-service/trackerLocalMessages.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`trackerLocalMessages.ts:45` routes a peer message only when exactly one run has `state === 'running'`, an unset end time, node, and tmux. This can treat a stale run as eligible, but the excerpt does not show owner liveness or that the run blocks work or causes retry failure."
+		},
+		{
+			"id": "4dc5a0ef928213fb36f4",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`trackerFinalReports.ts:38` scans runs marked `running` and looks for a matching pane, item, and final report before recording completion. A stale running row could be considered, but this excerpt does not establish owner liveness, blocking of later work, or retry failure."
+		},
+		{
+			"id": "a0a78694beeddeb874cc",
+			"path": "src/services/projects-sessions/WatchdogIdleService.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`WatchdogIdleService.ts:77` maps runs in `running` state to panes during idle planning. The excerpt does not show owner liveness, a dead owner's claim blocking work, or a retry path."
+		},
+		{
+			"id": "90d648abbabd98197f94",
+			"path": "src/workflows/agents-providers/task-orchestration/runTaskOrchestration.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "At src/workflows/agents-providers/task-orchestration/runTaskOrchestration.ts:62-69, orchestration reports are initialized with `status: 'running'` and saved before the runner starts. The excerpt does not show an owner claim or whether a dead report blocks later work."
+		},
+		{
+			"id": "96aea22cf2636bddba00",
+			"path": "src/services/projects-sessions/trackerDispatchLanes.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "trackerDispatchLanes.ts:35-53 invokes queue.retry for queued work, but the excerpt does not show claim ownership, liveness checks, or whether a stale claim blocks dispatch."
+		},
+		{
+			"id": "3b9c3296d17ebf37733d",
+			"path": "test/repositories/agents-providers/module-task.test.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "claimedTask",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The excerpt only imports `claimedTask` from the task-claim module (line 7); it provides no implementation or trigger path, so owner liveness and whether a claim blocks work cannot be determined."
+		},
+		{
+			"id": "60f597e9ba48dfc15925",
+			"path": "src/services/agents-providers/module-task-worker-service/preflightClaim.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "claimedTask",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7b0b8486b7248a36d6d4",
+			"path": "src/services/agents-providers/module-task-worker-service/taskClaim.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status === 'running'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "db4bbf597edf62ab40cb",
+			"path": "src/services/execution-runtimes/resource-queue-service/resource-policy/resourcePolicy.ts",
+			"line": 145,
+			"lastLine": 153,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9385656432cebce29fee",
+			"path": "src/services/execution-runtimes/resource-queue-service/ResourceMonitorService.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d07638bb3731c0c899a0",
+			"path": "src/services/execution-runtimes/ResourceQueueService.ts",
+			"line": 121,
+			"lastLine": 121,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fc01e70279a45afff922",
+			"path": "src/services/execution-runtimes/resource-queue-service/resource-policy/resourcePolicy.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "79ca7d95fefb728e2aa8",
+			"path": "src/services/execution-runtimes/resource-queue-service/ResourceMonitorService.ts",
+			"line": 116,
+			"lastLine": 116,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6f64d57508117eee7158",
+			"path": "test/services/agents-providers/module-task-preflight.test.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "claimedTask",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7bb43ab4dc743182a949",
+			"path": "src/services/agents-providers/ModuleTaskService.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "357b55593acab3719f26",
+			"path": "src/utils/execution-runtimes/resourceIdentity.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7687efaef90a26cc5de9",
+			"path": "test/repositories/agents-providers/module-task.test.ts",
+			"line": 85,
+			"lastLine": 85,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "claimedTask",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9eac6493ccd3ed953f41",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeLive.ts",
+			"line": 116,
+			"lastLine": 119,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3ea6c7712a815987160a",
+			"path": "test/examples/function.resource-types.test.ts",
+			"line": 54,
+			"lastLine": 56,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c3d66071d4d0995e83df",
+			"path": "test/support/resourceFixture.ts",
+			"line": 38,
+			"lastLine": 40,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aa5afde3845f2d7ec62a",
+			"path": "test/support/trackerUrgentWorkstreamFixture.ts",
+			"line": 70,
+			"lastLine": 75,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c996110906b110bdd908",
+			"path": "packages/desktop/src/utils/agents-providers/cliProcess.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3efbe4ae529d866e5c32",
+			"path": "packages/reports/src/utils/reports-media/reportLock.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e1becebe85030b0a769e",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/taskProcessMonitor.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f159aa64d58331d8355f",
+			"path": "src/repositories/agents-providers/BenchmarkRepository.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7e11e7159bb926a80b0e",
+			"path": "src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.ts",
+			"line": 181,
+			"lastLine": 182,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "889f1c15f792fb73b474",
+			"path": "test/examples/function.resource-identity.test.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8f90594ef483d76baa4c",
+			"path": "test/examples/function.resource-identity.test.ts",
+			"line": 134,
+			"lastLine": 134,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6b0bec1571510477bb63",
+			"path": "test/examples/function.resource-identity.test.ts",
+			"line": 177,
+			"lastLine": 185,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d7b8c52157db0b50304",
+			"path": "test/repositories/resource-queue.test.ts",
+			"line": 22,
+			"lastLine": 24,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2ec44fc7610d1fea64d5",
+			"path": "test/resource-queue.e2e.test.ts",
+			"line": 151,
+			"lastLine": 151,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a709c21463381ca79e3d",
+			"path": "test/setup.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c54eafc69fedc4d1b1f8",
+			"path": "packages/hub/scripts/verify-home-release.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "565d0a0a38c7f5de15bf",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeLive.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bd19fb96dd6ad0a56d40",
+			"path": "src/adapters/accounts-access/vault-browser-docker-adapter/browserDockerJournal.ts",
+			"line": 145,
+			"lastLine": 145,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92560fc4bb45709ab403",
+			"path": "src/adapters/agents-providers/managed-provider-docker-adapter/dockerLaunchJournal.ts",
+			"line": 171,
+			"lastLine": 171,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f1594f480ce68669fc27",
+			"path": "src/adapters/execution-runtimes/BoundedCommandAdapter.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "002d853b1ad32db8dfed",
+			"path": "src/adapters/execution-runtimes/ContainerBrowserAdapter.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "af9f7dfd364a0592a152",
+			"path": "src/cli/program/benchmark-service/runBenchmark.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae2d5346b2605b90f671",
+			"path": "src/commands/agents-providers/ModuleTaskCommand.types.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "workerId",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "95b32c6ce75b8d21224c",
+			"path": "src/core/agents-providers/subagentBenchmarkTypes.ts",
+			"line": 95,
+			"lastLine": 95,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d88e5b2913f2a62b1e6e",
+			"path": "src/repositories/agents-providers/QaSyncStateRepository.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c91f8d1ffb3c8ecc8fdb",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
+			"line": 126,
+			"lastLine": 126,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "54afba73db2217381819",
+			"path": "src/services/agents-providers/module-task-service/queuedTask.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a7bbcd8067cfbd9cc0b6",
+			"path": "src/services/agents-providers/module-task-service/reviewModuleTask.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "10cba2dc1500b8fd3cd4",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runClaim.ts",
+			"line": 85,
+			"lastLine": 85,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c22338ad9d5012a17d71",
+			"path": "src/services/execution-runtimes/ResourceQueueService.ts",
+			"line": 100,
+			"lastLine": 101,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "heartbeat",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "332a3c1afb573168c7c2",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "704184d0430590d961ad",
+			"path": "test/examples/function.resource-identity.test.ts",
+			"line": 119,
+			"lastLine": 124,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2f4f79fdc06ce0aa7081",
+			"path": "test/services/agents-providers/module-task.test.ts",
+			"line": 81,
+			"lastLine": 84,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "24fc9a164852ef6f849f",
+			"path": "test/services/agents-providers/module-task.test.ts",
+			"line": 90,
+			"lastLine": 98,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d2004807b011fa04c8b2",
+			"path": "test/services/resource-queue.test.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b4a2a5ef6538374e4161",
+			"path": "packages/hub/tests/e2e/hub-home-live-fixture.ts",
+			"line": 138,
+			"lastLine": 138,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1b0b32a8063c0ba28731",
+			"path": "packages/hub/tests/e2e/hub-home-live-fixture.ts",
+			"line": 153,
+			"lastLine": 153,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8b4c2a6b7b852eb374d8",
+			"path": "packages/hub/tests/e2e/hub-home-live-overview.spec.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a7ad77bc66559c371f7b",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d4a4c9fc866a9c3e4c70",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeBoardCards.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d41e06ea4246135a650",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeLiveOverview.ts",
+			"line": 167,
+			"lastLine": 167,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92586f0397efddbf7044",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeTrackerAgents.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "88ff9650f267603793e4",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeTrackerAgents.ts",
+			"line": 104,
+			"lastLine": 104,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c34a7d35603d050e3311",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeTrackerThread.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5474d9c5dc4259d8e493",
+			"path": "packages/reports/test/preview-lifecycle.test.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8724de9ec8f5ff05c051",
+			"path": "packages/reports/test/preview-lifecycle.test.ts",
+			"line": 151,
+			"lastLine": 151,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b67a37a6068147f39745",
+			"path": "packages/reports/tests/e2e/support/component-previews/projectAgentRunAssertions.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b1d0f2982d5b2b3967fb",
+			"path": "packages/reports/tests/e2e/support/component-previews/projectAgentRunFixture.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f4aca5cafa41eeb25691",
+			"path": "scripts/hub-home-monitor.ts",
+			"line": 82,
+			"lastLine": 82,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5b69fbde172899443b16",
+			"path": "src/adapters/execution-runtimes/BoundedCommandAdapter.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "df0250c35e1c504e31a6",
+			"path": "src/adapters/execution-runtimes/driver-queue/driverFiles.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d048c710b0c43ce19a4",
+			"path": "src/adapters/projects-sessions/tracker-job-process-adapter/runTrackerJobCommand.ts",
+			"line": 92,
+			"lastLine": 92,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "99ef83ba02014a56175a",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedVerification.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ab5cf1e3652aa207d3cc",
+			"path": "src/commands/development-tooling/build-command/buildStages.types.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2eac1bcdd8f5fbc07066",
+			"path": "src/commands/development-tooling/build-command/mockBuild.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9f11fbd1cc8d4b7195cc",
+			"path": "src/repositories/agents-providers/module-task-repository/taskSchemas.ts",
+			"line": 108,
+			"lastLine": 108,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4b1b371a976fb56a18d7",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runClaim.ts",
+			"line": 119,
+			"lastLine": 119,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f121e781944c15335ca1",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runMonitor.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "717cb2c0f3b108205c51",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runReceipt.types.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "53ac3e167eeb270cb0f5",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runTransition.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c2593cbadb25563a2447",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runTransition.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e1a3541e7cc407b9109b",
+			"path": "src/services/execution-runtimes/resource-queue-service/ResourceQueueRepository.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f7df60ba9a77463022d4",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.ts",
+			"line": 111,
+			"lastLine": 111,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d841f525ff55eb029824",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.types.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1b023a2b3d5a3455efe0",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9e2722e42a379cd82ec5",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "840872e8be89a38014de",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSlotInvariants.ts",
+			"line": 174,
+			"lastLine": 174,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5184b5f8c10cc81a777f",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
+			"line": 163,
+			"lastLine": 163,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c12b23f8b65068229ba4",
+			"path": "src/services/projects-sessions/tracker-phone-replica-service/phoneReplicaRows.ts",
+			"line": 168,
+			"lastLine": 168,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8d531346fea60acd2f6a",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/trackerSupervisorStatus.ts",
+			"line": 111,
+			"lastLine": 111,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "03ad14e7d31bd898ee56",
+			"path": "src/services/projects-sessions/TrackerRecurringService.ts",
+			"line": 74,
+			"lastLine": 74,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "89d1fa1a07c653e9592e",
+			"path": "src/services/projects-sessions/WatchdogPaneService.types.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae33380dbc4b6f7a04b1",
+			"path": "src/workflows/agents-providers/runXDigest.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a790a053060c9625aef6",
+			"path": "test/adapters/agents-providers/task-process-exit-close.test.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fb3e12b7a80f4d3d9968",
+			"path": "test/adapters/agents-providers/task-process-exit-close.test.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6f70ccd901ffaa655ee3",
+			"path": "test/benchmark-trials.test.ts",
+			"line": 160,
+			"lastLine": 160,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4f1673279353ffb493c8",
+			"path": "test/examples/function.resource-identity.test.ts",
+			"line": 74,
+			"lastLine": 79,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "65da50e311ce09dbf0ff",
+			"path": "test/examples/function.resource-identity.test.ts",
+			"line": 94,
+			"lastLine": 94,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ebcfc049acdaedb0b748",
+			"path": "test/examples/repository.benchmark.test.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ef4789401dc015e2e446",
+			"path": "test/examples/repository.benchmark.test.ts",
+			"line": 152,
+			"lastLine": 152,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0d7834802c7675b8762d",
+			"path": "test/services/projects-sessions/tracker-hub-messages.test.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ffe3f5467657ebdf272e",
+			"path": "test/shared-checks.test.ts",
+			"line": 212,
+			"lastLine": 212,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d315ccba796452ccd852",
+			"path": "test/support/packedReports.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "65089c712d7f1807263d",
+			"path": "test/support/release-copy/fixture.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4af7818bf44944ba5b22",
+			"path": "packages/hub/test/utils/hub-home-live-overview.test.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e88b68ce03aa4c105011",
+			"path": "packages/reports/test/preview-lifecycle.test.ts",
+			"line": 173,
+			"lastLine": 173,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4207f04f073b19827bb0",
+			"path": "scripts/native-install/nativeInstallPlan.types.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "leaseExpiresAt",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b1f955e74dfb7c547289",
+			"path": "src/commands/agents-providers/ModuleTaskCommand.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "013b4f1a87c8a701f494",
+			"path": "src/commands/development-tooling/build-command/buildTaskPart.ts",
+			"line": 117,
+			"lastLine": 117,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0c967af4b26f0220fc2d",
+			"path": "src/commands/development-tooling/build-command/buildTaskPorts.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b905f700a7b40dc2bf43",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runReceipt.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fc18ff0d18f538e93d8b",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runTransition.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "54e71f4054cb18250bb5",
+			"path": "src/services/agents-providers/XDigestService.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bdf45fdc58ef7a58b119",
+			"path": "src/services/projects-sessions/tracker-local-api-service/readTrackerRunEndpoint.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "977ff8a7d667d55670f2",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerLinks.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8834d7ff0cc9c540d527",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFleetTelemetry.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7fbf7b5156a98437f608",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostReport.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2ae1d305349052d812c7",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunEvents.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "08ce669db2a4ff2692b6",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2a0baedb179a24549105",
+			"path": "src/services/projects-sessions/tracker-node-service/confirmTrackerLaunch.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e2cbf895c983b4cebe29",
+			"path": "src/services/projects-sessions/trackerDispatchObservations.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5bbd9a5b23cfb015fc07",
+			"path": "src/services/projects-sessions/trackerDispatchObservations.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f5ed8ba75ce887cea924",
+			"path": "src/services/projects-sessions/trackerDispatchObservations.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5eb24c0d8bc855988905",
+			"path": "src/services/projects-sessions/trackerDispatchObservations.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0076dddb91b2cd045b60",
+			"path": "src/services/projects-sessions/WatchdogRecoveryService.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "166ac698b031a4335ce8",
+			"path": "src/services/projects-sessions/WatchdogRecoveryService.types.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "738dfafc1eeb5c1ca203",
+			"path": "src/utils/agents-providers/trackerRunReport.types.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8d7017fe11a944deb74a",
+			"path": "test/examples/function.resource-identity.test.ts",
+			"line": 109,
+			"lastLine": 114,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "db0778ecbb1b5023f86f",
+			"path": "test/examples/repository.benchmark.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9a1328fd703573b5b5e1",
+			"path": "test/native-install.test.ts",
+			"line": 182,
+			"lastLine": 182,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "77b0e8acde0578864ff0",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 135,
+			"lastLine": 135,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "68422ee9f118601dfe28",
+			"path": "test/support/workers.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "be0a2aca01b35591b17c",
+			"path": "test/verify-leak.e2e.test.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5f978c7dd202850f5e59",
+			"path": "packages/desktop/src/services/agents-providers/desktop-run-service/DesktopRunService.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e6ffc97da7b6eb52c3d2",
+			"path": "packages/desktop/src/services/development-tooling/DeploymentActivityService.ts",
+			"line": 85,
+			"lastLine": 86,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "acd5faff16e54836f073",
+			"path": "packages/desktop/src/services/development-tooling/DeploymentActivityService.ts",
+			"line": 128,
+			"lastLine": 128,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2d3cecff694056196693",
+			"path": "packages/hub/test/support/recordedTracker.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aec952eb19d461bb33c1",
+			"path": "packages/reports/test/preview-lifecycle.test.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c69e97aace501595bc5",
+			"path": "packages/reports/tests/e2e/report-liveness.spec.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1f346fda055f0c823159",
+			"path": "src/cli/program/benchmark-service/runBenchmark.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "16a156126ab26821329b",
+			"path": "test/adapters/execution-runtimes/bounded-command.test.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "56febd52329231b4310b",
+			"path": "test/adapters/execution-runtimes/bounded-command.test.ts",
+			"line": 156,
+			"lastLine": 163,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c4fdcb60a3a6824d2207",
+			"path": "test/adapters/execution-runtimes/bounded-command.test.ts",
+			"line": 212,
+			"lastLine": 212,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "24b655c246a84f309a7b",
+			"path": "test/benchmark-process.test.ts",
+			"line": 114,
+			"lastLine": 114,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f82074926700804473f6",
+			"path": "test/module-task-dispatch.e2e.test.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7478521f5a2e843c97a6",
+			"path": "test/services/projects-sessions/tracker-completion-review.test.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "13ee39b827413b16b1d5",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d163fb73c48fe5f5961",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9a0eae6a0d0a3da24e65",
+			"path": "test/support/browserRun.ts",
+			"line": 94,
+			"lastLine": 99,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e98c7ca3a33dc00ea598",
+			"path": "test/support/trackerObservedRunFixture.ts",
+			"line": 206,
+			"lastLine": 206,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9f355c3f34d4fb7ecd30",
+			"path": "test/utils/development-tooling/harborMcpFixture.ts",
+			"line": 85,
+			"lastLine": 85,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dc0e5fc182f62d783742",
+			"path": "test/utils/development-tooling/harborMcpFixture.ts",
+			"line": 123,
+			"lastLine": 123,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "15970c4f20c8c0e512b8",
+			"path": "test/utils/process-descendants.test.ts",
+			"line": 8,
+			"lastLine": 15,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "15b84461b9390bb1b253",
+			"path": "test/utils/run-isolated.test.ts",
+			"line": 16,
+			"lastLine": 24,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f228acde910eba68628e",
+			"path": "test/verify-leak.e2e.test.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "690ba98ebf298cd345f3",
+			"path": "test/verify-snapshot.e2e.test.ts",
+			"line": 166,
+			"lastLine": 166,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ab0a07c7af8ec8c785a3",
+			"path": "test/verify-snapshot.e2e.test.ts",
+			"line": 195,
+			"lastLine": 195,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a133679cb1b3d1f46991",
+			"path": "packages/desktop/test/cli-fixture.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b767e429a89cf645e76e",
+			"path": "packages/desktop/test/cli-fixture.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "827c50488640e43cb214",
+			"path": "packages/reports/scripts/seed-harness-console.ts",
+			"line": 74,
+			"lastLine": 74,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "db8b086951364b65a4b8",
+			"path": "packages/reports/src/repositories/reports-media/report-repository/reportState.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e691ca6b97cfed959ae2",
+			"path": "packages/reports/test/support/previewFixture.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "abba17d5ded26469aac4",
+			"path": "packages/reports/test/utils/report-server-record.test.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f3ac2a4b1ef701d6de70",
+			"path": "packages/reports/test/utils/report-server-record.test.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2405a939f8084d17e4e8",
+			"path": "src/adapters/execution-runtimes/driver-queue/driverWorkerQueue.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3ccc22daf74bbf2535c5",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchHumanRedo.ts",
+			"line": 4,
+			"lastLine": 4,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ac1607446070dd2b1d9c",
+			"path": "src/repositories/projects-sessions/TrackerRecurringRepository.ts",
+			"line": 132,
+			"lastLine": 132,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "00b2713295b0d8687a0e",
+			"path": "test/commands/agents-providers/module-task.test.ts",
+			"line": 62,
+			"lastLine": 63,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "workerId",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e20b45c66c3eb9203e41",
+			"path": "test/native-install.test.ts",
+			"line": 136,
+			"lastLine": 136,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "leaseExpiresAt",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "657611afd83b36638e51",
+			"path": "test/services/agents-providers/module-task-preflight.test.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "07cffbef998cf48a24ec",
+			"path": "test/services/agents-providers/module-task-preflight.test.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3779cbd6e79f80398fe9",
+			"path": "test/services/agents-providers/module-task-preflight.test.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2d08306b910c02d7189a",
+			"path": "test/services/agents-providers/module-task-worker.test.ts",
+			"line": 127,
+			"lastLine": 127,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c2cab24de3ee83583263",
+			"path": "packages/hub/src/routes/api/hub-home/homeLivePayload.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "112d2676d1e563f0677a",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeLive.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fdc41513072ebc002602",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeLive.types.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8f399609d087ec092859",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeSchedule.ts",
+			"line": 159,
+			"lastLine": 159,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8fab6399fad990fc211a",
+			"path": "packages/reports/src/lib/projects-sessions/realtime/followDoorbell.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "heartbeat",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a54d62381d91219a87c4",
+			"path": "packages/reports/test/examples/reports.service.evidence-storage.test.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "86f3a46521c4cf386ff3",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields.ts",
+			"line": 204,
+			"lastLine": 209,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92bf180b1f8955c84128",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1cb9eeafd7ffe9fc3d65",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ed6dfd35dddd520e306f",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bd94d5c15718dabb2810",
+			"path": "src/repositories/projects-sessions/tracker-run-read-repository/trackerRunReplication.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f2d95cfafa3d9bf389bc",
+			"path": "src/repositories/projects-sessions/tracker-run-read-repository/trackerRunReplication.ts",
+			"line": 104,
+			"lastLine": 104,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e0d89402ce3a24e34aef",
+			"path": "src/repositories/projects-sessions/TrackerRecurringRepository.ts",
+			"line": 76,
+			"lastLine": 76,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "621d0d54a0193f50d321",
+			"path": "src/repositories/projects-sessions/TrackerRecurringRepository.types.ts",
+			"line": 38,
+			"lastLine": 40,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "20f9af0a8ca775fc565c",
+			"path": "src/repositories/projects-sessions/TrackerRunReadRepository.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca7e2ddb71b011838b04",
+			"path": "src/services/execution-runtimes/ContainerViewerGateService.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "18ea92200f527d07c3e3",
+			"path": "src/templates/module-system/offlineModule.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5775e1c0ab344dcd39fe",
+			"path": "test/examples/function.history-index-types.test.ts",
+			"line": 95,
+			"lastLine": 95,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "63dabb32a695089ececf",
+			"path": "test/examples/function.legacy-report.test.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae956c96465772a8cf82",
+			"path": "test/examples/function.legacy-report.test.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "015f03c9b07c8ba4cf78",
+			"path": "test/examples/workflow.benchmark-trial.test.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae9d5a3e07159a0595aa",
+			"path": "test/examples/workflow.import-reports.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e8c496c4f477d19b6e22",
+			"path": "test/history-fresh-viewer.e2e.test.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "826cd9493be3cea50206",
+			"path": "test/history-legacy.e2e.test.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2a2a04adedde6a6f15b2",
+			"path": "test/history-legacy.e2e.test.ts",
+			"line": 84,
+			"lastLine": 84,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4639c56ef81a6a9fafe5",
+			"path": "test/module-tasks.e2e.test.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "118cd127b112a5086d05",
+			"path": "test/support/trackerManagedLaunchAssertions.ts",
+			"line": 88,
+			"lastLine": 93,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "97edfcbb79778cbc09db",
+			"path": "test/utils/legacy-report.test.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c3a9ac5f4c1a443a2382",
+			"path": "test/utils/legacy-report.test.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5ee3dae025698fa9e9c2",
+			"path": "packages/desktop/src/components/development-tooling/DeploymentProgress.svelte",
+			"line": 22,
+			"lastLine": 22,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a2206d9a850b80c4b96c",
+			"path": "packages/desktop/src/lib/stores/networking-security/remotePhone.svelte.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ff8aca5d27b2a9e1b3c7",
+			"path": "packages/desktop/src/services/networking-security/remote-host-service/relay-link-service/RelayLinkService.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "af38cf512450d8bcc6b4",
+			"path": "packages/desktop/tests/e2e/ui-deployment-fixture.ts",
+			"line": 133,
+			"lastLine": 133,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "358a948212178738754a",
+			"path": "packages/hub/db/migrations/0005-hub-home-chat.sql",
+			"line": 8,
+			"lastLine": 8,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d38ec9e6d1251f407f0",
+			"path": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7784818b68e220afc7d1",
+			"path": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0acca9b1ddbac4d65d1b",
+			"path": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "be4fc01b750942816894",
+			"path": "packages/hub/src/routes/api/hub-home/homePolicy.ts",
+			"line": 174,
+			"lastLine": 177,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "db5208b5049203dd386e",
+			"path": "packages/hub/tests/e2e/hub-home-board-fixture.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f0d7bb364873b10215d4",
+			"path": "packages/hub/tests/e2e/hub-home-fixture.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "49342ff1f9213168da56",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAgents.svelte",
+			"line": 73,
+			"lastLine": 74,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "64f68eabbd176d1773d0",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte",
+			"line": 75,
+			"lastLine": 75,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cdfb6fb31205238b337f",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeComposer.svelte",
+			"line": 66,
+			"lastLine": 66,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "40cb8d3f88aa07b3f405",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeLiveProject.svelte",
+			"line": 58,
+			"lastLine": 58,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "de5d8b3819f291a2f039",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeLiveOverview.ts",
+			"line": 24,
+			"lastLine": 27,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7b4abaf5b2176d051f35",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeLiveOverview.ts",
+			"line": 149,
+			"lastLine": 149,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "35ae3f5c40cb6451c1a9",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeProviderPayload.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6a372f54476cac9f982a",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeSchedule.ts",
+			"line": 74,
+			"lastLine": 74,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "597603101a0db01a00b5",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeWorkRows.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "de3dfd8f0cf802122137",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c5fb216ad2f976490917",
+			"path": "packages/reports/test/examples/reports.function.replay-video.test.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b2ef71cfb27f11897723",
+			"path": "packages/reports/test/examples/reports.function.report-ingest.test.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "30e33766e9654ca6e3dd",
+			"path": "packages/reports/test/examples/reports.function.report-state.cases.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9835693ff75480154327",
+			"path": "packages/reports/test/examples/reports.repository.site-report.test.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1cb1abf1ef8f5b0b4a62",
+			"path": "packages/reports/test/examples/reports.service.replay-storage.test.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "805086e4b4f6f5d8fa6c",
+			"path": "src/adapters/projects-sessions/TrackerSmsSendAdapter.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "12e8c800602b2beb3967",
+			"path": "src/core/agents-providers/xDigest.types.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2df091322c2f4c62fea6",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl.ts",
+			"line": 71,
+			"lastLine": 71,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "71278b0eb84b1f27779e",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.ts",
+			"line": 172,
+			"lastLine": 172,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b0d4fd00d34fbe3a9527",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fc111f68e604d3be0659",
+			"path": "src/repositories/projects-sessions/TrackerDispatchRepository.ts",
+			"line": 179,
+			"lastLine": 179,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "813aaba6f616c748d068",
+			"path": "src/repositories/projects-sessions/TrackerRecurringRepository.ts",
+			"line": 188,
+			"lastLine": 188,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b9a17f8fda1f1eb42ae",
+			"path": "src/services/execution-runtimes/container-viewer-gate-service/bridgeScreen.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1aec8beae408143edc65",
+			"path": "src/services/execution-runtimes/private-browser-viewer-service/privateScreen.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8b45cab8088d1536fb7d",
+			"path": "src/services/projects-sessions/tracker-change-feed/serveTrackerChanges.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fcbec079b9b7e96f2d39",
+			"path": "src/utils/reports-media/run-isolated/runIsolated.ts",
+			"line": 144,
+			"lastLine": 144,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e7f25dc260ad465abe9a",
+			"path": "test/examples/reports.module.projects-sessions-hub-home-home-board-cards.test.ts",
+			"line": 107,
+			"lastLine": 107,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "352592c6ada2800c03e3",
+			"path": "test/repositories/projects-sessions/tracker-dispatch.test.ts",
+			"line": 47,
+			"lastLine": 50,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "233dabad879211566151",
+			"path": "test/services/agents-providers/tracker-dispatcher-lifecycle.test.ts",
+			"line": 82,
+			"lastLine": 82,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "31f8b43a67fe5bc755d8",
+			"path": "test/services/execution-runtimes/inherited-lease.test.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6a618000b5ca8d9f0164",
+			"path": "test/setup.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b4984ae5acd84117baa2",
+			"path": "test/support/trackerDueLaunchFixture.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ee46f9f8eda1e5428ac8",
+			"path": "test/support/trackerManagedLaunchAssertions.ts",
+			"line": 120,
+			"lastLine": 127,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b2d9b77ce3a423d6222",
+			"path": "test/support/trackerUrgentWorkstreamFixture.ts",
+			"line": 137,
+			"lastLine": 137,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6a67a92195170340658e",
+			"path": "packages/desktop/src/components/development-tooling/DeploymentActivity.svelte",
+			"line": 125,
+			"lastLine": 125,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8e2c739efa85276c3fcb",
+			"path": "packages/desktop/src/components/development-tooling/deploymentActivityLabels.ts",
+			"line": 31,
+			"lastLine": 39,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fb2965a5665f780f4340",
+			"path": "packages/desktop/src/components/development-tooling/deploymentActivityLabels.types.ts",
+			"line": 2,
+			"lastLine": 2,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "188cfc8bf59b45456ccf",
+			"path": "packages/desktop/src/components/development-tooling/DeploymentProgress.svelte",
+			"line": 65,
+			"lastLine": 65,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "15a1853fe16228b385f5",
+			"path": "packages/desktop/src/lib/development-tooling/tracker-inbox/phoneTrackerInboxParse.ts",
+			"line": 171,
+			"lastLine": 171,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "30351a1e8628b7a0c500",
+			"path": "packages/desktop/src/lib/development-tooling/tracker-inbox/trackerInbox.ts",
+			"line": 94,
+			"lastLine": 94,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9fe495aaa392d82f2d4d",
+			"path": "packages/desktop/src/models/development-tooling/Deployment.types.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d1256777a2984aba7100",
+			"path": "packages/desktop/src/models/development-tooling/RunContext.types.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7c93b5b3206b47e88561",
+			"path": "packages/desktop/src/models/development-tooling/TrackerInbox.types.ts",
+			"line": 112,
+			"lastLine": 112,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3473ff408c1e6d4c6d5c",
+			"path": "packages/desktop/src/routes/+page.svelte",
+			"line": 115,
+			"lastLine": 115,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c704ce65f0d9c252164f",
+			"path": "packages/desktop/tests/e2e/support/viewSpecInboxFixture.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b282619f8ea53133ad05",
+			"path": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f3fa18e47f101a1b185d",
+			"path": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+			"line": 19,
+			"lastLine": 20,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5b2275d9e1bf9f84bc6e",
+			"path": "packages/hub/src/services/networking-security/BrowserComputerService.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1a44c592942de8662955",
+			"path": "packages/hub/test/hub-home-release-proof.test.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c2b106c0f11d858478b5",
+			"path": "packages/hub/tests/e2e/hub-home-live-fixture.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bd1a895eede4670a0046",
+			"path": "packages/hub/tests/e2e/hub-home-past-due.spec.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca048a9b0940a2082156",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubDockChat.svelte",
+			"line": 66,
+			"lastLine": 66,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f16907e44840161fe03d",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAsk.svelte",
+			"line": 129,
+			"lastLine": 136,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f609239ee213e5afda93",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeLive.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0df2c5a541a5366e1da0",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeMessages.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "79716881c78256119644",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeMessages.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b8c91379c89e2e9fb29c",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminder.svelte",
+			"line": 78,
+			"lastLine": 83,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "159cd80ce0e116343e32",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeChat.types.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5827644130f7ddc64637",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeLiveOverview.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "838732aabf62dd52df35",
+			"path": "packages/reports/tests/e2e/support/component-previews/remote.svelte.ts",
+			"line": 118,
+			"lastLine": 118,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3f980e0cc07ea2a88114",
+			"path": "scripts/shared-checks/checkLease.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f7f7542a1e5e4e44e87e",
+			"path": "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts",
+			"line": 156,
+			"lastLine": 156,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "caf7faab82915cfc495b",
+			"path": "src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
+			"line": 112,
+			"lastLine": 112,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c75ed2945f5492cc03e",
+			"path": "test/examples/reports.module.projects-sessions-hub-home-home-board-cards.test.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b32751aecb93f65ff6d0",
+			"path": "test/examples/reports.module.projects-sessions-hub-home-home-work-rows.test.ts",
+			"line": 97,
+			"lastLine": 97,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "943eae065b16f5664cd4",
+			"path": "test/examples/reports.module.projects-sessions-hub-home-home-work-rows.test.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ea3edc09fa939764d95e",
+			"path": "test/examples/reports.module.projects-sessions-hub-home-home-work-rows.test.ts",
+			"line": 136,
+			"lastLine": 136,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f2e6a7961a9e1a93a49b",
+			"path": "test/examples/repository.resource-queue.test.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aa4a0ed3905df85dc3fb",
+			"path": "test/examples/workflow.networking-security-run-api-api-agent.test.ts",
+			"line": 87,
+			"lastLine": 89,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "657deea1e0be9d17a06f",
+			"path": "test/services/projects-sessions/tracker-change-feed.test.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9c368ca2e99467eede7d",
+			"path": "test/services/projects-sessions/tracker-dispatch-scheduler.test.ts",
+			"line": 136,
+			"lastLine": 136,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "73853c7cde661b5d2a66",
+			"path": "test/services/projects-sessions/tracker-dispatch-scheduler.test.ts",
+			"line": 184,
+			"lastLine": 184,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "96601b3ffc2edb7ab7cb",
+			"path": "test/services/projects-sessions/tracker-node-host-effects.test.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d78514324e91841fbfac",
+			"path": "test/services/projects-sessions/tracker-run-liveness.test.ts",
+			"line": 128,
+			"lastLine": 128,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "098681ff9f8f4dcaa6a1",
+			"path": "test/services/projects-sessions/tracker-session-health.test.ts",
+			"line": 184,
+			"lastLine": 184,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1e2c719a7320028ef134",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 180,
+			"lastLine": 180,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7c61367a8336e96c5920",
+			"path": "test/support/trackerUrgentWorkstreamFixture.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "42e31e16723e001a523e",
+			"path": "packages/desktop/src/utils/projects-sessions/watchDeploymentActivities.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "41eef7740e0fbd437c9a",
+			"path": "packages/desktop/test/examples/desktop.function.development-tooling-deployment-facts.test.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3df6461d9fee1d0bb5a2",
+			"path": "packages/desktop/test/services/deployment-activity.test.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bee77ce6f461a7287693",
+			"path": "packages/hub/test/utils/hub-home-live-overview.test.ts",
+			"line": 89,
+			"lastLine": 89,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b7a4de41266d54a9683b",
+			"path": "packages/hub/test/utils/hub-home-schedule.test.ts",
+			"line": 39,
+			"lastLine": 45,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "50c6904a957de985020b",
+			"path": "packages/hub/test/utils/hub-home-schedule.test.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "22c5bf24d77dcc48f179",
+			"path": "test/adapters/projects-sessions/tracker-sms-send.test.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a66a8a7065094729064b",
+			"path": "test/adapters/projects-sessions/tracker-sms-send.test.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e424fd87ea6b05c7ebe0",
+			"path": "test/adapters/projects-sessions/tracker-snapshot.test.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c49c351b86f5b62aa03c",
+			"path": "test/examples/function.execution-runtimes-resource-types-types.test.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a9a74f0e7260ea927754",
+			"path": "test/examples/repository.agent-registry.test.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "heartbeat",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fbe959c757e35254f133",
+			"path": "test/examples/repository.agent-registry.test.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "heartbeat",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e53357da9b2e363ef8b0",
+			"path": "test/examples/repository.agent-registry.test.ts",
+			"line": 109,
+			"lastLine": 115,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "heartbeat",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "25585e1f2846ef13c2e2",
+			"path": "test/examples/repository.agent-registry.test.ts",
+			"line": 141,
+			"lastLine": 142,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "heartbeat",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2c6a4a0f0e3e3199f492",
+			"path": "test/examples/service.resource-monitor.test.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "heartbeat",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b4594683328e5bec7dd",
+			"path": "test/score-build-plan-retries.test.ts",
+			"line": 25,
+			"lastLine": 32,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "701c7d94d94cb1651c2c",
+			"path": "test/score-build-plan-retries.test.ts",
+			"line": 35,
+			"lastLine": 43,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "edf5f903f00a16d07ed8",
+			"path": "test/services/agents-providers/x-digest.test.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b742b7aed3cba64f2305",
+			"path": "test/services/projects-sessions/tracker-completion-rejection.test.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca42ab82456a6a2f228f",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 206,
+			"lastLine": 206,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "00b660545ad102a9431c",
+			"path": "test/services/projects-sessions/watchdog-recovery.test.ts",
+			"line": 149,
+			"lastLine": 149,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b77bf53ae7b08ab599a",
+			"path": "test/services/resource-queue.test.ts",
+			"line": 196,
+			"lastLine": 196,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e9dae6c5c1cab8bece5a",
+			"path": "test/support/trackerCliCompatibilityFixture.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d29c391770572920fadb",
+			"path": "test/support/trackerManagedLaunchAssertions.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b114d78322017ce1cc82",
+			"path": "test/support/trackerObservedRunFixture.ts",
+			"line": 181,
+			"lastLine": 181,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "133c8c34795a3c17f6cd",
+			"path": "packages/desktop/test/adapters/phone-tracker-inbox-source.test.ts",
+			"line": 123,
+			"lastLine": 123,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d0b7b66b9100a4a741e1",
+			"path": "packages/desktop/test/adapters/phone-tracker-reminders.test.ts",
+			"line": 23,
+			"lastLine": 24,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b648cd1f3e0fdcdf31bd",
+			"path": "packages/desktop/test/components/deployment-progress.test.ts",
+			"line": 18,
+			"lastLine": 26,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4bc216014e6d295645bd",
+			"path": "packages/desktop/test/components/deployment-progress.test.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ec948817574afdc1481c",
+			"path": "packages/desktop/test/deployment-activity-labels.test.ts",
+			"line": 44,
+			"lastLine": 50,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "67480097ab796c639431",
+			"path": "packages/desktop/test/examples/desktop.function.development-tooling-deployment-activity-labels.cases.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f2b3bd96488bf16db85e",
+			"path": "packages/desktop/test/examples/desktop.function.development-tooling-deployment-activity-labels.cases.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "46c36dcb0e2e2b3d50c3",
+			"path": "packages/desktop/test/examples/desktop.function.development-tooling-deployment-activity-labels.test.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "139d07b641a8df6a8f95",
+			"path": "packages/desktop/test/examples/desktop.function.development-tooling-deployment-activity-labels.test.ts",
+			"line": 112,
+			"lastLine": 119,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c842adcbf4ac62c8acee",
+			"path": "packages/desktop/test/examples/desktop.function.project-agent-events.test.ts",
+			"line": 95,
+			"lastLine": 95,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a0894464acdbcc43903f",
+			"path": "packages/desktop/test/examples/desktop.service.deployment-activity.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0c67a92351f36be22b25",
+			"path": "packages/desktop/test/utils/tracker-inbox-options.test.ts",
+			"line": 98,
+			"lastLine": 103,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e0e2922cb600422b2839",
+			"path": "packages/desktop/test/utils/tracker-inbox.test.ts",
+			"line": 97,
+			"lastLine": 97,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dc2716aaf6359ad1728e",
+			"path": "packages/hub/test/utils/hub-home-live-overview.test.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7d529fc832fc9210dce6",
+			"path": "packages/hub/test/utils/hub-home-schedule.test.ts",
+			"line": 130,
+			"lastLine": 134,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f941fab58dee29ec6db9",
+			"path": "scripts/shared-checks/checkWorker.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3a327a8a6d6b422c49e9",
+			"path": "src/adapters/accounts-access/VaultCdpRelayAdapter.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cc234ed1e862cf496d3f",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/taskProcessMonitor.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c442bad186aafdb48237",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/TrackerOverviewPublisher.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7735f62335a28bec564e",
+			"path": "packages/desktop/scripts/ios-build-processes.ts",
+			"line": 180,
+			"lastLine": 180,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "363e4294755831fea717",
+			"path": "packages/desktop/src/components/development-tooling/TrackerWork.svelte",
+			"line": 90,
+			"lastLine": 90,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "90a6682bb797f73122d4",
+			"path": "packages/desktop/src/components/game-authoring/game-preview/GamePreview.svelte",
+			"line": 98,
+			"lastLine": 98,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5a257082e009f6ec2241",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1857f10dbc89c8a906db",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/liveQuotaSources.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "70a256fa8bc9c9b989ef",
+			"path": "packages/desktop/src/lib/development-tooling/tracker-inbox/followTrackerSource.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6dd6651c4ef670832644",
+			"path": "packages/desktop/src/lib/stores/agents-providers/agentRoster.svelte.ts",
+			"line": 85,
+			"lastLine": 85,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "99f135c0f5dfce0598eb",
+			"path": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e242d6861e168db202f5",
+			"path": "packages/hub/src/routes/tracker-overview/overviewClient.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d10a89912bef454af8ee",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.svelte.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bdf65616452208bc08f8",
+			"path": "packages/reports/src/components/reports-media/analytics-cpu/analyticsCpuClient.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c725d3413dac0ff4df46",
+			"path": "packages/desktop/test/services/relay-link.test.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "af13468b605355b858ec",
+			"path": "src/services/agents-providers/module-task-worker-service/preflightClaim.ts",
+			"line": 41,
+			"lastLine": 46,
+			"score": 31,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status === 'running'",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "claimedTask",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "At src/services/agents-providers/module-task-worker-service/preflightClaim.ts:41-46, this call explicitly finds running tasks whose owners are retryable and passes their claim tokens as `abandoned` into `claimedTask`; whether liveness is complete at this stage depends on the helper evidence, but the next candidate shows abandoned claims are excluded from blocking. The excerpt does not establish a stale claim blocking work."
+		},
+		{
+			"id": "c23c95085748840c347c",
+			"path": "src/repositories/agents-providers/BenchmarkRepository.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status === 'running'",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "BenchmarkRepository.ts:27-40 checks owner liveness when reading a benchmark and changes running trials to interrupted if the owner is dead. This is a visible recovery guard, and no evidence shows the dead claim remains active and blocks other work."
+		},
+		{
+			"id": "6506b7283ba4d2b7ad6f",
+			"path": "src/services/agents-providers/module-task-worker-service/taskClaim.ts",
+			"line": 31,
+			"lastLine": 37,
+			"score": 27,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "claimedTask",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At src/services/agents-providers/module-task-worker-service/taskClaim.ts:31-37, `holding` counts running tasks only when their claim token is not in `abandoned`, then derives the busy modules from those tasks. This is an explicit guard that lets a retryable dead owner's claim stop blocking the module."
+		},
+		{
+			"id": "0618e8375ef363b50e7e",
+			"path": "test/services/agents-providers/module-task-preflight.test.ts",
+			"line": 111,
+			"lastLine": 116,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "claimedTask",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "module-task-preflight.test.ts:111-116 is test code showing that a queued task is claimed only after its own preflight; the supplied excerpt does not establish a dead owner's running claim blocking work."
+		},
+		{
+			"id": "f1b38a0bb47ca2763a8d",
+			"path": "src/commands/development-tooling/build-command/mockBuild.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status === 'running'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `src/commands/development-tooling/build-command/mockBuild.ts:61`, `running` is a receipt status assigned after a mock stage succeeds. This excerpt shows no owner or claim and no later work blocked by a dead owner."
+		},
+		{
+			"id": "6c378b80dc813de16a86",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts:131`, `running` is one of the states in which an answer may be delivered to a session pane. This is delivery eligibility, with no visible resource claim or dead-owner blocking."
+		},
+		{
+			"id": "7bc0ad7e6598b6bef238",
+			"path": "src/services/projects-sessions/WatchdogRecoveryService.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `src/services/projects-sessions/WatchdogRecoveryService.ts:83`, a run still marked `running` is eligible for recovery only when the item is `blocked`. The excerpt does not establish that a dead owner's claim blocks work; it shows a recovery eligibility condition."
+		},
+		{
+			"id": "672368f82b5c5edc3b7f",
+			"path": "src/utils/execution-runtimes/resourceIdentity.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `src/utils/execution-runtimes/resourceIdentity.ts:31`, abandoned resources are identified only after a heartbeat is older than 30 seconds and both owner and worker identities are absent from the process rows. This is an explicit liveness check in the cleanup path; the excerpt does not show a separate blocking path that treats dead claims as active."
+		},
+		{
+			"id": "ddf7dc352fde1f2a2f4c",
+			"path": "src/services/projects-sessions/tracker-host-service-install/stopTrackerSupervisor.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At src/services/projects-sessions/tracker-host-service-install/stopTrackerSupervisor.ts:4-16, the code verifies the supervisor lock and PID before sending SIGTERM. It does not show task/resource claims or a dead owner's claim blocking later work."
+		},
+		{
+			"id": "4e66fbf4c900604037ce",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runReview.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`runReview.ts:75` rejects a completed item only when a local run is still `running` or `verifying`; it reads snapshot run state and shows no owner or liveness check. This is a completion-rejection guard, with no trigger showing a dead owner leaves a claim blocking later work."
+		},
+		{
+			"id": "f8c51dc82d9160681ebb",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAreaDispatch.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`trackerAreaDispatch.ts:72` identifies a run entering execution from a `start` result or a recorded blocked outcome. It does not evaluate whether a dead owner's running claim blocks another worker."
+		},
+		{
+			"id": "6f32b3fd6103fffa7ce1",
+			"path": "packages/desktop/src/utils/projects-sessions/repositoryLease.ts",
+			"line": 97,
+			"lastLine": 97,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`repositoryLease.ts:97` checks process liveness with `process.kill(pid, 0)` and returns false for `ESRCH`. This is a visible owner-liveness guard; the excerpt does not show the dead owner being treated as an active blocking claim."
+		},
+		{
+			"id": "afa086a5c4aa26f719c8",
+			"path": "src/workflows/agents-providers/task-orchestration/runTaskOrchestration.types.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`runTaskOrchestration.types.ts:12` defines the report status union, including `running`; it contains no claim evaluation or blocking behavior."
+		},
+		{
+			"id": "36596e8d6180730a872f",
+			"path": "test/examples/service.resource-queue.test.ts",
+			"line": 174,
+			"lastLine": 176,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This test seeds 512 queue entries in state 'queued' with ownerPid set to the current test process, then checks that a new run rejects because the queue is full (lines 162–176). It does not show a dead owner or a running claim blocking work."
+		},
+		{
+			"id": "9429b467b8f9b3d1ea53",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/hubHomeLive.ts",
+			"line": 78,
+			"lastLine": 79,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This helper formats a row as “running” when its state is running and otherwise displays elapsed time (lines 66–79). It contains no claim ownership or liveness check and does not block work."
+		},
+		{
+			"id": "a2336ea20d92d9f92cd1",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeLiveProject.svelte",
+			"line": 71,
+			"lastLine": 77,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The component groups rows by their displayed state, including running, queued, blocked, and offline (lines 59–77). It shows no owner tracking, claim evaluation, or worker blocking path."
+		},
+		{
+			"id": "2c1d0c5af739f8d027ad",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeLiveOverview.ts",
+			"line": 89,
+			"lastLine": 91,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This overview counts rows by state and limits the displayed rows (lines 77–91). It has no owner-liveness or claim-blocking logic."
+		},
+		{
+			"id": "90d145dc21bdc28db5db",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeSchedule.ts",
+			"line": 105,
+			"lastLine": 108,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "state === 'running'",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The schedule derives live and queued item sets from run records with `ended_at === null` and uses them to build schedule rows (lines 93–108). This is display/scheduling logic; it does not track claim owners or gate workers on dead owners."
+		},
+		{
+			"id": "9e830483b916dd0fcd94",
+			"path": "packages/reports/src/services/reports-media/report-command-service/report-server-service/reportServerRecord.ts",
+			"line": 17,
+			"lastLine": 21,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This code checks whether a recorded server process is still the same before signaling it, then removes the record after the stop attempt (lines 5–21). It manages server shutdown, not task claims or work blocking."
+		},
+		{
+			"id": "42754cf7e76e72ec266e",
+			"path": "src/utils/development-tooling/processDescendants.ts",
+			"line": 146,
+			"lastLine": 146,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The helper filters tracked processes against a process table before sending SIGTERM or SIGKILL and tolerates a process exiting between checks (lines 134–146). It does not maintain running task claims or block other work."
+		},
+		{
+			"id": "e30dab96386b8a9f6ed8",
+			"path": "src/utils/reports-media/groupTeardown.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 7–14 use process.kill only to signal a child process group and ignore the case where the group is already gone. The excerpt shows no tracked task claim, running state, or blocking-work evaluation."
+		},
+		{
+			"id": "0c06299876e1287c004c",
+			"path": "src/utils/reports-media/platformServices.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 102–109 use process.kill(pid, 0) to check whether a process exists, returning false on failure. No task claim or blocking-work path is shown; this is a liveness check, not a stale running claim."
+		},
+		{
+			"id": "d19dad3f080db538a83c",
+			"path": "src/utils/reports-media/run-isolated/settleProcesses.ts",
+			"line": 76,
+			"lastLine": 76,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "process.kill",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 70–81 recheck each judged process and deadline immediately before signaling it, then ignore a process that ended between the check and signal. This is process teardown and exposes no task claim that blocks work."
+		},
+		{
+			"id": "a3656146b038a8101284",
+			"path": "test/examples/function.execution-runtimes-resource-types-types.test.ts",
+			"line": 42,
+			"lastLine": 44,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 39–46 define a queued ResourceJob fixture with ownerPid and heartbeatAt. This is test data only; it does not show claim evaluation, dead-owner handling, or a path where queued work is blocked."
+		},
+		{
+			"id": "fae24a9fcc1ce6b32465",
+			"path": "test/examples/function.resource-policy.test.ts",
+			"line": 40,
+			"lastLine": 42,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 36–45 define a queued job fixture containing ownerPid and heartbeatAt. The excerpt is setup data and shows no claim blocking logic or missing owner-liveness guard."
+		},
+		{
+			"id": "355109e9c4deb56d211f",
+			"path": "test/examples/function.resource-types.test.ts",
+			"line": 19,
+			"lastLine": 21,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 16–24 provide a queued resource job as schema test input. The excerpt validates fixture shape and shows no running claim or work-blocking decision."
+		},
+		{
+			"id": "b21892e057fa55961916",
+			"path": "test/examples/repository.benchmark.test.ts",
+			"line": 45,
+			"lastLine": 51,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "status: 'running'",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 46–54 construct a benchmark trial marked running and include ownerPid at the enclosing record. This is benchmark fixture data and does not show a resource claim, liveness handling, or blocked queued work."
+		},
+		{
+			"id": "80adaf3dbc9087612d0d",
+			"path": "test/examples/repository.resource-queue.fixture.ts",
+			"line": 14,
+			"lastLine": 16,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "ownerPid",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "'queued'",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 7–20 define a queued managed-job fixture with ownerPid and heartbeatAt. The excerpt shows no claim evaluation or evidence that a dead owner's claim remains active and blocks later work."
+		},
+		{
+			"id": "c3590275d69644b8051d",
+			"path": "src/commands/agents-providers/module-task-command/runWorkerPool.ts",
+			"line": 34,
+			"lastLine": 37,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "workerId",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At src/commands/agents-providers/module-task-command/runWorkerPool.ts:22-37, each worker slot waits after an `idle` or `blocked` result when watch mode is enabled. This is an idle polling behavior, but the excerpt does not tie it to a stale owner claim; it shows no claim or liveness mechanism."
+		},
+		{
+			"id": "68b5542fd2c7f5719bb5",
+			"path": "src/workflows/projects-sessions/runActivity.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "heartbeat",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "runActivity.ts:35-48 exposes agent registration, heartbeat, and finish commands; it does not show a running claim that blocks work after an owner dies."
+		},
+		{
+			"id": "55938fb34ac5605b83b6",
+			"path": "scripts/native-install/activateNativeTarget.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "leaseExpiresAt",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The excerpt in scripts/native-install/activateNativeTarget.ts:31-44 creates an activation receipt with a ten-minute lease and status 'activating'. It shows no running claim, owner-liveness check, or mechanism by which a dead owner blocks work."
+		},
+		{
+			"id": "eb4f82e696e3e393bb63",
+			"path": "src/workflows/accounts-access/serveCredentialBroker.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "setInterval",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "serveCredentialBroker.ts:28-44 runs a periodic lease sweep and clears its interval on close. No dead-owner running claim or blocked-work evaluation is visible."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/stale-running-claim.json"
+}

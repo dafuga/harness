@@ -58,11 +58,13 @@ describe('a verdict an earlier build left in the tester folder', () => {
 		const pill = await run();
 		expect(pill.stages.map((row) => [row.stage, row.result, row.detail])).toEqual([
 			['contracts', 'pass', expect.any(String)],
+			['code', 'fail', 'worker idle: no result'],
 			['code', 'fail', 'worker idle: no result']
 		]);
-		// No turn was judged: the part still has its first turn and its one retry.
+		// No turn was judged: the part still has its first turn and its one retry, and was run
+		// once more for free as a host fault.
 		expect(turnsLeft(pill)).toBe(2);
-		expect(fake.calls.filter((call) => call.startsWith('work'))).toHaveLength(1);
+		expect(fake.calls.filter((call) => call.startsWith('work'))).toHaveLength(2);
 	});
 
 	test('is not the verdict of a worker whose turns never reached the tester', async () => {

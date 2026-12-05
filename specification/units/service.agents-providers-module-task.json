@@ -1427,7 +1427,7 @@
 					{
 						"name": "Module task retry ownership or lookup failure",
 						"type": "thrown",
-						"description": "Thrown when the task is missing or cannot be retried because its owner is active, unknown or in another clone; repository failures also propagate."
+						"description": "Thrown when the task is missing or cannot be retried because its owner is active, unknown or in another clone; a task already queued (left by an idle worker) is returned unchanged instead. Repository failures also propagate."
 					},
 					{
 						"name": "ZodError",

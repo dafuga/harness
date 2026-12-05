@@ -399,6 +399,12 @@
 				"description": "The task ids that passed preflight on this machine. When omitted, every otherwise eligible task can run."
 			},
 			{
+				"name": "claimedTask.abandoned",
+				"type": "ReadonlySet<string>",
+				"required": true,
+				"description": "Claim tokens of running tasks whose owner process is gone in this clone (preflightClaim finds them with retryableTask); those tasks no longer keep their module busy."
+			},
+			{
 				"name": "finishTask.queue",
 				"type": "ModuleTaskQueue",
 				"required": true,
@@ -1435,6 +1441,12 @@
 						"type": "ReadonlySet<string>",
 						"required": true,
 						"description": "The task ids that passed preflight on this machine. When omitted, every otherwise eligible task can run."
+					},
+					{
+						"name": "claimedTask.abandoned",
+						"type": "ReadonlySet<string>",
+						"required": true,
+						"description": "Claim tokens of running tasks whose owner process is gone in this clone (preflightClaim finds them with retryableTask); those tasks no longer keep their module busy."
 					}
 				],
 				"outputs": [

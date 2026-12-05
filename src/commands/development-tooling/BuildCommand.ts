@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { planTarget, designTarget } from './build-command/designPlanModes';
+import { designPage } from './build-command/designPageCommand';
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
 import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
@@ -47,6 +48,17 @@ function codeOptions(command: Command) {
 		.option(
 			'--reserve-usd <amount>',
 			'Spend set aside for each code attempt before it starts (default 0.25).'
+		);
+}
+
+/** `harness design page` alone draws a page that has no approved design. */
+function pageDrawOptions(command: Command) {
+	command
+		.option('--redraw', 'Draw an approved page again, from its approved artboards.')
+		.option(
+			'--reference <png>',
+			'Picture to draw from; repeat for more.',
+			(path: string, given: string[] = []) => [...given, path]
 		);
 }
 
@@ -136,8 +148,14 @@ export class BuildCommand {
 				target
 					.option('--goal <text>', 'Design request.')
 					.option('--from <item>', 'Use an existing design request.');
+			const draws = mode === 'design' && kind === 'page';
+			if (draws) pageDrawOptions(target);
 			target.action(async (name: string, options: BuildOptions) =>
-				this.print(await this.start(kind, name, { ...options, [mode]: true }))
+				this.print(
+					await (draws
+						? designPage(name, { ...options, design: true, mock: mockOn(options.mock) })
+						: this.start(kind, name, { ...options, [mode]: true }))
+				)
 			);
 		}
 	}
@@ -154,7 +172,7 @@ export class BuildCommand {
 		return startLiveBuild(kind, name, options);
 	}
 
-	private print(result: Awaited<ReturnType<BuildCommand['start']>>) {
+	private print(result: Awaited<ReturnType<BuildCommand['start'] | typeof designPage>>) {
 		if (typeof result === 'string') console.log(result);
 		else {
 			console.log(JSON.stringify(result, null, 2));

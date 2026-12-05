@@ -399,6 +399,11 @@
 				"description": "Run context supplying the selected provider and model, child working directory, prompt for stdin and signal for cancellation."
 			},
 			{
+				"name": "taskProcess.admitted",
+				"type": "(queued: TaskRunInput) => TaskRunInput",
+				"required": false
+			},
+			{
 				"name": "dockerTaskImage.platform",
 				"type": "TaskPlatform | undefined",
 				"required": true
@@ -1336,6 +1341,11 @@
 						"type": "TaskRunInput",
 						"required": true,
 						"description": "Run context supplying the selected provider and model, child working directory, prompt for stdin and signal for cancellation."
+					},
+					{
+						"name": "taskProcess.admitted",
+						"type": "(queued: TaskRunInput) => TaskRunInput",
+						"required": false
 					}
 				],
 				"outputs": [
