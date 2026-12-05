@@ -3599,7 +3599,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "parts-built",
   "costUsd": 0.01594161,
   "inventoryMinutes": 0.07117433973333333,
   "taskBuild": {
@@ -4206,6 +4206,9 @@
           "props": "{}"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/tracker/managed/776b97655de8adcbca6b46a9e73944bdffde2a43feb3009393581bf44e330d82/milestone-proof/.cache/harness/part-tester/HubPlansPage/run-uPlqHy/sheet.png"
     }
   }
 }
