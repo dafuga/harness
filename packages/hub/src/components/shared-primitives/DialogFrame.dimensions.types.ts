@@ -21,4 +21,7 @@ export type HeaderVariant =
 	| 'computer-detail'
 	| 'new-project-dialog'
 	| 'view-spec-dialog'
-	| 'work-dialog';
+	| 'work-dialog'
+	| 'vault-add-login'
+	| 'vault-import'
+	| 'account-menu-dialog';

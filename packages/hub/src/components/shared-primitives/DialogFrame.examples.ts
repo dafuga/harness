@@ -15,6 +15,9 @@ import { HubComputerDetailDialog } from './DialogFrame.examples/HubComputerDetai
 import { HubNewProjectDialog } from './DialogFrame.examples/HubNewProjectDialog';
 import { HubViewSpecDialog } from './DialogFrame.examples/HubViewSpecDialog';
 import { HubWorkDialog } from './DialogFrame.examples/HubWorkDialog';
+import { VaultAddLoginDialog } from './DialogFrame.examples/VaultAddLoginDialog';
+import { VaultImportDialog } from './DialogFrame.examples/VaultImportDialog';
+import { HubAccountMenuDialog } from './DialogFrame.examples/HubAccountMenuDialog';
 
 /** The default frame's example: the Scheduled tasks header. */
 export const example = {
@@ -41,5 +44,8 @@ export const examples = {
 	HubComputerDetailDialog,
 	HubNewProjectDialog,
 	HubViewSpecDialog,
-	HubWorkDialog
+	HubWorkDialog,
+	VaultAddLoginDialog,
+	VaultImportDialog,
+	HubAccountMenuDialog
 };

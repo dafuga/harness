@@ -197,4 +197,14 @@
 			--frame-body-margin: var(--hx-space-12);
 		}
 	}
+
+	@media (min-width: 601px) {
+		:global(
+			.dialog-frame:not([data-variant])
+				> [data-harness-component='page-header']
+				[data-harness-component='schedule-button']
+		) {
+			width: 93px;
+		}
+	}
 </style>

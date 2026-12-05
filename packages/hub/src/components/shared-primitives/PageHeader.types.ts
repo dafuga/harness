@@ -22,15 +22,27 @@ export type PageHeaderVariant =
 	| 'view-spec-dialog'
 	| 'work-dialog'
 	| 'vault-add-login'
-	| 'vault-import';
+	| 'vault-import'
+	| 'account-menu-dialog'
+	| 'phone-connection-dialog'
+	| 'game-settings-page'
+	| 'filter-dialog'
+	| 'tracker-inbox-detail-dialog'
+	| 'thread-page'
+	| 'deploy-dialog'
+	| 'model-picker-dialog';
 
 export interface PageHeaderProps {
 	title: string;
 	subtitle?: string;
+	overline?: string;
 	status?: string;
+	project?: string;
+	issueId?: string;
 	actions?: Snippet;
 	leading?: Snippet;
 	variant?: PageHeaderVariant;
 	closeLabel?: string;
 	primaryLabel?: string;
+	onClose?: () => void;
 }
