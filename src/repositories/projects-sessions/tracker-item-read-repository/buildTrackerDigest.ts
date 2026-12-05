@@ -148,6 +148,7 @@ function summarize(row: TrackerItemRow, now: number): TrackerDigestItem {
 		needs_daniel: needsDaniel,
 		...(review && { review_status: trackerReviewStatus(review.mode) }),
 		...(isBlockerOlderThanAnswer(row) && { blocker_superseded: true }),
+		...(row.chief_answer && { chief_answered: true }),
 		...(row.next_step && {
 			next_step: row.next_step,
 			...(row.project && { project: row.project })

@@ -156,7 +156,7 @@ export type TrackerDigestItem = Pick<
 	| 'updated_at'
 > &
 	TrackerChase &
-	Partial<Pick<TrackerItem, 'options' | 'confirm' | 'review_status'>> &
+	Partial<Pick<TrackerItem, 'options' | 'confirm' | 'review_status' | 'chief_answered'>> &
 	TrackerNextStep & {
 		project?: string;
 		remind_at?: string;

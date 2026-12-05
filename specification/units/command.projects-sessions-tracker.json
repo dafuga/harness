@@ -30,6 +30,7 @@
 			"src/commands/projects-sessions/tracker-command/nativeTrackerOptions.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerPlanningRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerRequest.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerReviewRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerRunRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerTimedItemRequest.ts",
 			"src/commands/projects-sessions/tracker-command/printNativeTrackerAddHint.ts",
@@ -41,6 +42,7 @@
 			"src/commands/projects-sessions/tracker-command/runTrackerCoordination.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerInstructions.ts",
 			"src/commands/projects-sessions/tracker-command/runTrackerInstructions.types.ts",
+			"src/commands/projects-sessions/tracker-command/trackerActor.ts",
 			"src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.types.ts",
@@ -110,6 +112,7 @@
 			"nativeTrackerPlanningRequest",
 			"nativeTrackerCommands",
 			"nativeTrackerArgs",
+			"nativeTrackerReviewRequest",
 			"nativeTrackerRunRequest",
 			"nativeTrackerQuery",
 			"nativeTrackerTimedItemRequest",
@@ -127,6 +130,7 @@
 			"runTrackerInstructions",
 			"TrackerInstructionsRepair",
 			"TrackerInstructionsResult",
+			"trackerActor",
 			"trackerInstructionsBlock",
 			"repairTrackerInstructions",
 			"trackerLandPull",
@@ -452,6 +456,16 @@
 				"required": true
 			},
 			{
+				"name": "nativeTrackerReviewRequest.words",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerReviewRequest.accept",
+				"type": "boolean",
+				"required": true
+			},
+			{
 				"name": "nativeTrackerRunRequest.command",
 				"type": "string",
 				"required": true
@@ -604,6 +618,21 @@
 			{
 				"name": "runTrackerInstructions.args",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "trackerActor.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerActor.by",
+				"type": "string | boolean | undefined",
+				"required": true
+			},
+			{
+				"name": "trackerActor.node",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -832,6 +861,10 @@
 				"type": "unknown"
 			},
 			{
+				"name": "nativeTrackerReviewRequest",
+				"type": "NativeTrackerRequest"
+			},
+			{
 				"name": "nativeTrackerRunRequest",
 				"type": "NativeTrackerRequest | undefined"
 			},
@@ -890,6 +923,10 @@
 			{
 				"name": "runTrackerInstructions",
 				"type": "number"
+			},
+			{
+				"name": "trackerActor",
+				"type": "string"
 			},
 			{
 				"name": "trackerInstructionsBlock",
@@ -1721,6 +1758,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "nativeTrackerReviewRequest",
+				"inputs": [
+					{
+						"name": "nativeTrackerReviewRequest.words",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerReviewRequest.accept",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerReviewRequest",
+						"type": "NativeTrackerRequest"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "nativeTrackerRunRequest",
 				"inputs": [
 					{
@@ -2084,6 +2149,34 @@
 					{
 						"name": "runTrackerInstructions",
 						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerActor",
+				"inputs": [
+					{
+						"name": "trackerActor.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerActor.by",
+						"type": "string | boolean | undefined",
+						"required": true
+					},
+					{
+						"name": "trackerActor.node",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerActor",
+						"type": "string"
 					}
 				],
 				"errors": [],
