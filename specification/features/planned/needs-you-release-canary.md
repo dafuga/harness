@@ -19,6 +19,10 @@ scripted check to run after it is deployed:
 - Hub web is answered by the script in its own tab of the automation Chrome, on production, by
   opening the Needs you card on the board, then pressing that option in the answer dialog.
   A dialog without option buttons fails.
+- Chief of Staff holds a new ask as a draft that no surface shows. The script then alerts Chief of
+  Staff once for that test item and waits up to ten minutes for the release before the surface's
+  own wait starts. No release, or an ask held until 08:00 Lisbon, is not seen. The script never
+  releases an ask.
 - A surface named in `--tap` is answered by Daniel by hand. This is the only way for the Mac app
   and the iPhone.
 - A surface passes only when the Tracker reads back the expected option and label on an ask
@@ -46,6 +50,7 @@ scripted check to run after it is deployed:
 
 ## Running it
 
+Run it while Chief of Staff is running and outside 22:00-08:00 Lisbon, when released asks are held.
 Run it on the computer with the automation Chrome (primary Mac) after every Hub, Mac or iPhone
 release, before the release item is marked done. Exit code 0 means all three surfaces passed; 10
 means the release item is now held; 1 means the check could not run, so nothing is proven. With

@@ -6,12 +6,14 @@ import type {
 	CanaryOutcome as Outcome,
 	CanaryWeb
 } from './canary.types';
-import { homeAnswerer, surfaceAnswerers } from './canaryAsk';
+import { homeAnswerer, surfaceAnswerers, surfaceNames } from './canaryAsk';
 
 const pollMs = 3000;
 const appearMs = 120_000;
 const reloadMs = 30_000;
 const recordMs = 90_000;
+const reviewMs = 600_000;
+const overnight = 'held until';
 
 const failed = (detail: string): Outcome => ({ state: 'failed', detail });
 
@@ -45,6 +47,34 @@ async function readAnswer(
 		if (options.clock.now() >= end) return null;
 		await options.clock.wait(pollMs);
 	}
+}
+
+/**
+ * Chief of Staff holds a new ask as a draft that no surface shows. Ask for its release once and
+ * wait, so a surface's own time starts when the ask can be seen. Null once it can.
+ */
+export async function awaitRelease(
+	options: CanaryOptions,
+	id: string,
+	ask: CanaryAsk
+): Promise<Outcome | null> {
+	let held = (await options.tracker(['show', id])).review_status;
+	if (!held) return null;
+	const message = `Release canary ${ask.marker}: please release test item ${id} unchanged now, so ${surfaceNames[ask.surface]} can be checked. TEST ONLY.`;
+	await options.tracker(['alert', id, message]);
+	options.log(`WAITING FOR CHIEF OF STAFF: ${message}`);
+	const end = options.clock.now() + reviewMs;
+	while (held) {
+		if (held.startsWith(overnight))
+			return { state: 'not-seen', detail: `the test ask is ${held}; run again after that` };
+		if (options.clock.now() >= end) {
+			const detail = `Chief of Staff did not release the test ask within ${reviewMs / 60_000} minutes`;
+			return { state: 'not-seen', detail };
+		}
+		await options.clock.wait(pollMs);
+		held = (await options.tracker(['show', id])).review_status;
+	}
+	return null;
 }
 
 export async function awaitTap(
