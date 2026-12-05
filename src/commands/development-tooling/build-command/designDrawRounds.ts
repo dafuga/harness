@@ -27,7 +27,10 @@ function correction(drawn: Drawn, layout: keyof Drawn, problems: DesignProblem[]
 /** With no reference pictures, the later layouts take their look from the drawn desktop. */
 function layoutBrief({ sources, drawn }: RoundsState, layout: keyof Drawn) {
 	if (sources.pictures.length || layout === 'desktop' || !drawn.desktop) return sources.brief;
-	const same = 'Keep the content, colour tokens and type of this desktop artboard:';
+	const same =
+		layout === 'tablet'
+			? 'Keep the content, colour tokens, type, full-height sidebar and top-bar status chips of this desktop artboard (never move chips to the bottom or draw designer/explanatory notes):'
+			: 'Keep the content, colour tokens and type of this desktop artboard; show desktop top-bar status chips as compact icon badges in the top header bar, never hide list items without a visible "Show N more" control, and never draw designer/explanatory notes:';
 	return [sources.brief, same, drawn.desktop.html].join('\n\n');
 }
 

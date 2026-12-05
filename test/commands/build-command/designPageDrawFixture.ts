@@ -1,12 +1,18 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
+import {
+	mockDesignPublisher,
+	mockDesignTracker
+} from '../../../src/commands/development-tooling/build-command/designDrawMock';
+import { drawPageDesign } from '../../../src/commands/development-tooling/build-command/designPageDraw';
 import { resolveTrackerBuildDesignDecision } from '../../../src/commands/development-tooling/build-design-input/resolveTrackerBuildDesignDecision';
 import { runHarness } from '../../support/cli';
 import { paidCliSpies } from '../../support/paidCliSpies';
 import type { TemporaryRepo } from '../../support/temporary.types';
-import type { DrawRun, TrackerCalls } from './designPageDrawFixture.types';
+import type { DrawRun, FixtureVariant, TrackerCalls } from './designPageDrawFixture.types';
 
 /** `harness design page <name> --mock --json` with every paid model CLI replaced by a spy. */
 export async function mockDraw(root: string, args: string[], scenario = 'success') {
@@ -90,4 +96,74 @@ export async function pushableRepo({ root, git }: TemporaryRepo, bare: string) {
 	git('push', '-q', 'origin', 'main');
 	return (...args: string[]) =>
 		execFileSync('git', ['--git-dir', bare, ...args], { encoding: 'utf8' }).trim();
+}
+
+const fixturesDir = join(process.cwd(), 'test/commands/build-command/fixtures/hub-reminders-page');
+
+function pngChunk(type: string, data: Buffer) {
+	const head = Buffer.alloc(8);
+	head.writeUInt32BE(data.length, 0);
+	head.write(type, 4, 4, 'ascii');
+	const crc = Buffer.alloc(4);
+	crc.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])), 0);
+	return Buffer.concat([head, data, crc]);
+}
+
+function blankPng(width: number, height: number) {
+	const ihdr = Buffer.alloc(13);
+	ihdr.writeUInt32BE(width, 0);
+	ihdr.writeUInt32BE(height, 4);
+	ihdr[8] = 8; // 8-bit grayscale
+	const raw = Buffer.alloc((width + 1) * height);
+	const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+	return Buffer.concat([
+		sig,
+		pngChunk('IHDR', ihdr),
+		pngChunk('IDAT', deflateSync(raw)),
+		pngChunk('IEND', Buffer.alloc(0))
+	]);
+}
+
+/** Mock-mode draw of HubRemindersPage using committed rejected or approved renders as fixtures. */
+export async function remindersFixtureDraw(
+	root: string,
+	variant: FixtureVariant,
+	mutate?: (layout: 'desktop' | 'tablet' | 'phone', html: string) => string
+) {
+	const dir = join(fixturesDir, variant);
+	const htmls = {
+		desktop: await readFile(join(dir, 'Desktop.html'), 'utf8'),
+		tablet: await readFile(join(dir, 'Tablet.html'), 'utf8'),
+		phone: await readFile(join(dir, 'Phone.html'), 'utf8')
+	};
+	const refs = [
+		['ref-desktop.png', 1440, 960],
+		['ref-tablet.png', 834, 1194],
+		['ref-phone.png', 390, 844]
+	] as const;
+	for (const [name, w, h] of refs) await writeFile(join(root, name), blankPng(w, h));
+	const asked: { stage: string; prompt: string }[] = [];
+	const tracker = mockDesignTracker();
+	const receipt = await drawPageDesign(
+		root,
+		'HubRemindersPage',
+		{ redraw: true, reference: refs.map(([name]) => name) },
+		{
+			call: tracker.call,
+			publisher: mockDesignPublisher,
+			compareReferences: false,
+			mock: 'MOCK: fixture renders; no model called, USD 0.',
+			model: async (_cwd, { prompt }) => {
+				if (prompt.startsWith('Check the rendered artboards')) {
+					asked.push({ stage: 'review', prompt });
+					return { costUsd: 0, data: { findings: [] } };
+				}
+				const layout = /Draw the (\w+) layout/.exec(prompt)![1] as 'desktop' | 'tablet' | 'phone';
+				asked.push({ stage: layout, prompt });
+				const html = mutate ? mutate(layout, htmls[layout]) : htmls[layout];
+				return { costUsd: 0, data: { title: 'Reminders: ' + layout, html } };
+			}
+		}
+	);
+	return { receipt, asked, tracker: tracker.calls };
 }

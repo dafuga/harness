@@ -152,12 +152,14 @@
 			"src/commands/development-tooling/build-command/designCanvasPublish.ts",
 			"src/commands/development-tooling/build-command/designCanvasPublish.types.ts",
 			"src/commands/development-tooling/build-command/designChangeRegions.ts",
+			"src/commands/development-tooling/build-command/designChipChecks.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.types.ts",
 			"src/commands/development-tooling/build-command/designCropSheet.ts",
 			"src/commands/development-tooling/build-command/designCropUnion.ts",
+			"src/commands/development-tooling/build-command/designCrossSizeCheck.ts",
 			"src/commands/development-tooling/build-command/designDrawMock.ts",
 			"src/commands/development-tooling/build-command/designDrawMock.types.ts",
 			"src/commands/development-tooling/build-command/designDrawRounds.ts",
@@ -202,6 +204,9 @@
 			"src/commands/development-tooling/build-command/designReviewPost.types.ts",
 			"src/commands/development-tooling/build-command/designSelfCheck.ts",
 			"src/commands/development-tooling/build-command/designSelfCheck.types.ts",
+			"src/commands/development-tooling/build-command/designSelfCheckDefects.ts",
+			"src/commands/development-tooling/build-command/designSelfCheckDefects.types.ts",
+			"src/commands/development-tooling/build-command/designSelfCheckHeader.ts",
 			"src/commands/development-tooling/build-command/designViewport.ts",
 			"src/commands/development-tooling/build-command/drawnDesignApproval.ts",
 			"src/commands/development-tooling/build-command/duplicatePartPicture.ts",
@@ -854,6 +859,7 @@
 			"regionsOfCells",
 			"overlaps",
 			"changedRegions",
+			"chipConsistencyProblems",
 			"renderedCropBoxes",
 			"elementText",
 			"rectUnion",
@@ -878,6 +884,10 @@
 			"CropProblem",
 			"hasVisibleDetail",
 			"elementUnion",
+			"noteProblems",
+			"sidebarProblems",
+			"phoneListProblems",
+			"crossSizeContentProblems",
 			"mockDesignModel",
 			"mockDesignTracker",
 			"mockDesignPublisher",
@@ -994,6 +1004,7 @@
 			"DesignBudgetExceededError",
 			"referenceRungs",
 			"referenceStartRung",
+			"startsWithHaiku",
 			"rungsFrom",
 			"drawArtboard",
 			"climb",
@@ -1038,6 +1049,18 @@
 			"Rendered",
 			"DesignProblem",
 			"CheckRound",
+			"findDesignerNotes",
+			"findSidebar",
+			"findCards",
+			"SidebarBox",
+			"CardSnapshot",
+			"StatusChipSnapshot",
+			"IconBadgeSnapshot",
+			"BoardSnapshot",
+			"DefectCheck",
+			"findHeaderMeta",
+			"findStatusChips",
+			"findTopIconBadges",
 			"declaredSize",
 			"readDesignViewport",
 			"drawnCanvasName",
@@ -4897,6 +4920,11 @@
 				"required": true
 			},
 			{
+				"name": "chipConsistencyProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
 				"name": "renderedCropBoxes.page",
 				"type": "Page",
 				"required": true,
@@ -5077,6 +5105,26 @@
 				"type": "string[]",
 				"required": true,
 				"description": "Distinct element ids selected for one crop."
+			},
+			{
+				"name": "noteProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
+				"name": "sidebarProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
+				"name": "phoneListProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
+				"name": "crossSizeContentProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
 			},
 			{
 				"name": "mockDesignModel.scenario",
@@ -5805,6 +5853,11 @@
 				"required": true
 			},
 			{
+				"name": "startsWithHaiku.model",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
 				"name": "rungsFrom.model",
 				"type": "string | undefined",
 				"required": true
@@ -6069,6 +6122,36 @@
 			{
 				"name": "selfCheck.ask",
 				"type": "SelfCheckAsk",
+				"required": true
+			},
+			{
+				"name": "findDesignerNotes.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findSidebar.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findCards.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findHeaderMeta.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findStatusChips.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findTopIconBadges.page",
+				"type": "Page",
 				"required": true
 			},
 			{
@@ -17878,6 +17961,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "chipConsistencyProblems",
+				"inputs": [
+					{
+						"name": "chipConsistencyProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "chipConsistencyProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for status chips placed outside the top bar on tablet or mismatched phone icon badges."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "renderedCropBoxes",
 				"inputs": [
 					{
@@ -18263,6 +18366,86 @@
 						"description": "No id, a repeated id, or an id that is not in the primary design element inventory."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "noteProblems",
+				"inputs": [
+					{
+						"name": "noteProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "noteProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for designer or explanatory notes drawn inside the page frame."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sidebarProblems",
+				"inputs": [
+					{
+						"name": "sidebarProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sidebarProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for sidebars shorter than the artboard height."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneListProblems",
+				"inputs": [
+					{
+						"name": "phoneListProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneListProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for list cards omitting items without a matching Show N more control."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "crossSizeContentProblems",
+				"inputs": [
+					{
+						"name": "crossSizeContentProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "crossSizeContentProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for heading, action, section or item drift across Desktop, Tablet and Phone."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -19803,6 +19986,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "startsWithHaiku",
+				"inputs": [
+					{
+						"name": "startsWithHaiku.model",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "startsWithHaiku",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "rungsFrom",
 				"inputs": [
 					{
@@ -19819,7 +20020,7 @@
 				"outputs": [
 					{
 						"name": "rungsFrom",
-						"type": "unknown"
+						"type": "ReferenceRung[]"
 					}
 				],
 				"errors": [
@@ -20364,6 +20565,126 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "findDesignerNotes",
+				"inputs": [
+					{
+						"name": "findDesignerNotes.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findDesignerNotes",
+						"type": "Promise<string[]>",
+						"description": "Visible designer or explanatory note texts inside the page frame."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findSidebar",
+				"inputs": [
+					{
+						"name": "findSidebar.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findSidebar",
+						"type": "Promise<SidebarBox | undefined>",
+						"description": "Measured bounds of the outermost painted left-edge navigation sidebar."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findCards",
+				"inputs": [
+					{
+						"name": "findCards.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findCards",
+						"type": "Promise<CardSnapshot[]>",
+						"description": "Measured list cards with headings, declared counts, row titles and Show N more counts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findHeaderMeta",
+				"inputs": [
+					{
+						"name": "findHeaderMeta.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findHeaderMeta",
+						"type": "Promise<{ heading?: string; actions: string[] }>",
+						"description": "Normalized page heading and non-icon action button labels."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findStatusChips",
+				"inputs": [
+					{
+						"name": "findStatusChips.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findStatusChips",
+						"type": "Promise<StatusChipSnapshot[]>",
+						"description": "Status/attention pill chips and whether each sits in the top header bar."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findTopIconBadges",
+				"inputs": [
+					{
+						"name": "findTopIconBadges.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findTopIconBadges",
+						"type": "Promise<IconBadgeSnapshot[]>",
+						"description": "Compact top-bar status icon buttons with numeric count badges."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "declaredSize",
