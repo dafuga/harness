@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.shared-primitives-page-header-phone-connection-dialog",
+	"kind": "function",
+	"title": "PhoneConnectionDialog",
+	"responsibility": "Owns the PhoneConnectionDialog shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/PhoneConnectionDialog.ts"
+		],
+		"symbols": ["PhoneConnectionDialog"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "PhoneConnectionDialog",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-page-header",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples/PhoneConnectionDialog.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples/PhoneConnectionDialog.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

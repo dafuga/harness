@@ -20,6 +20,8 @@ import { HubViewSpecDialog } from './PageHeader.examples/HubViewSpecDialog';
 import { HubWorkDialog } from './PageHeader.examples/HubWorkDialog';
 import { VaultAddLoginDialog } from './PageHeader.examples/VaultAddLoginDialog';
 import { VaultImportDialog } from './PageHeader.examples/VaultImportDialog';
+import { HubAccountMenuDialog } from './PageHeader.examples/HubAccountMenuDialog';
+import { PhoneConnectionDialog } from './PageHeader.examples/PhoneConnectionDialog';
 import { exampleActions } from './PageHeader.examples/actions';
 
 export const example = {
@@ -51,5 +53,7 @@ export const examples = {
 	HubViewSpecDialog,
 	HubWorkDialog,
 	VaultAddLoginDialog,
-	VaultImportDialog
+	VaultImportDialog,
+	HubAccountMenuDialog,
+	PhoneConnectionDialog
 } satisfies Record<string, PageHeaderProps>;
