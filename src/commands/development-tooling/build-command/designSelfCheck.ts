@@ -9,8 +9,8 @@ import type {
 	CanvasBoard
 } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { listDesigns } from '../../planning-collaboration/design-command/listDesigns';
+import { chipConsistencyProblems } from './designChipChecks';
 import {
-	chipConsistencyProblems,
 	crossSizeContentProblems,
 	noteProblems,
 	phoneListProblems,
@@ -18,14 +18,8 @@ import {
 } from './designCrossSizeCheck';
 import { climb } from './designReferenceDrawing';
 import { shrunkPictures, withArtboardPage } from './designReferenceRender';
-import {
-	findCards,
-	findDesignerNotes,
-	findHeaderMeta,
-	findSidebar,
-	findStatusChips,
-	findTopIconBadges
-} from './designSelfCheckDefects';
+import { findCards, findDesignerNotes, findSidebar } from './designSelfCheckDefects';
+import { findHeaderMeta, findStatusChips, findTopIconBadges } from './designSelfCheckHeader';
 import type { BoardSnapshot } from './designSelfCheckDefects.types';
 import type { CheckRound, DesignProblem, Rendered, SelfCheckAsk } from './designSelfCheck.types';
 

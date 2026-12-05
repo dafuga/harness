@@ -151,6 +151,7 @@
 			"src/commands/development-tooling/build-command/designCanvasPublish.ts",
 			"src/commands/development-tooling/build-command/designCanvasPublish.types.ts",
 			"src/commands/development-tooling/build-command/designChangeRegions.ts",
+			"src/commands/development-tooling/build-command/designChipChecks.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.ts",
@@ -204,6 +205,7 @@
 			"src/commands/development-tooling/build-command/designSelfCheck.types.ts",
 			"src/commands/development-tooling/build-command/designSelfCheckDefects.ts",
 			"src/commands/development-tooling/build-command/designSelfCheckDefects.types.ts",
+			"src/commands/development-tooling/build-command/designSelfCheckHeader.ts",
 			"src/commands/development-tooling/build-command/designViewport.ts",
 			"src/commands/development-tooling/build-command/drawnDesignApproval.ts",
 			"src/commands/development-tooling/build-command/duplicatePartPicture.ts",
@@ -844,6 +846,7 @@
 			"regionsOfCells",
 			"overlaps",
 			"changedRegions",
+			"chipConsistencyProblems",
 			"renderedCropBoxes",
 			"elementText",
 			"rectUnion",
@@ -871,7 +874,6 @@
 			"noteProblems",
 			"sidebarProblems",
 			"phoneListProblems",
-			"chipConsistencyProblems",
 			"crossSizeContentProblems",
 			"mockDesignModel",
 			"mockDesignTracker",
@@ -1036,15 +1038,15 @@
 			"findDesignerNotes",
 			"findSidebar",
 			"findCards",
-			"findHeaderMeta",
-			"findStatusChips",
-			"findTopIconBadges",
 			"SidebarBox",
 			"CardSnapshot",
 			"StatusChipSnapshot",
 			"IconBadgeSnapshot",
 			"BoardSnapshot",
 			"DefectCheck",
+			"findHeaderMeta",
+			"findStatusChips",
+			"findTopIconBadges",
 			"declaredSize",
 			"readDesignViewport",
 			"drawnCanvasName",
@@ -4857,6 +4859,11 @@
 				"required": true
 			},
 			{
+				"name": "chipConsistencyProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
 				"name": "renderedCropBoxes.page",
 				"type": "Page",
 				"required": true,
@@ -5050,11 +5057,6 @@
 			},
 			{
 				"name": "phoneListProblems.snapshots",
-				"type": "BoardSnapshot[]",
-				"required": true
-			},
-			{
-				"name": "chipConsistencyProblems.snapshots",
 				"type": "BoardSnapshot[]",
 				"required": true
 			},
@@ -17694,6 +17696,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "chipConsistencyProblems",
+				"inputs": [
+					{
+						"name": "chipConsistencyProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "chipConsistencyProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for status chips placed outside the top bar on tablet or mismatched phone icon badges."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "renderedCropBoxes",
 				"inputs": [
 					{
@@ -18136,26 +18158,6 @@
 						"name": "phoneListProblems",
 						"type": "DesignProblem[]",
 						"description": "Findings for list cards omitting items without a matching Show N more control."
-					}
-				],
-				"errors": [],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "chipConsistencyProblems",
-				"inputs": [
-					{
-						"name": "chipConsistencyProblems.snapshots",
-						"type": "BoardSnapshot[]",
-						"required": true,
-						"description": "Rendered artboard snapshots across sizes."
-					}
-				],
-				"outputs": [
-					{
-						"name": "chipConsistencyProblems",
-						"type": "DesignProblem[]",
-						"description": "Findings for status chips placed outside the top bar on tablet or mismatched phone icon badges."
 					}
 				],
 				"errors": [],

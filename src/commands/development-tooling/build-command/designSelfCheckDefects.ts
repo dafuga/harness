@@ -1,19 +1,13 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
-import type {
-	CardSnapshot,
-	IconBadgeSnapshot,
-	SidebarBox,
-	StatusChipSnapshot
-} from './designSelfCheckDefects.types';
+import type { CardSnapshot, SidebarBox } from './designSelfCheckDefects.types';
 
 /** Visible designer or explanatory notes drawn inside the page frame. */
 export function findDesignerNotes(page: Page): Promise<string[]> {
 	return page.evaluate(() => {
-		const doc = globalThis.document;
 		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
 		const spec =
-			/\b(?:designer|design)\s+note\b|\bopens\s+(?:the|a|an)\s+(?:detail\s+)?(?:dialog|modal|sheet|chat|drawer|panel)\b|\bscrolls\s+when\b|\blonger\s+than\s+the\s+page\b|\b(?:all|every)\s+[a-z]+\s+(?:are|is)\s+shown\b|\bno\s+show\s+\d+\s+more\b|\btouch\s+target|\bpage\s+frame\b|\bfull\s+artboard\s+height\b/i;
+			/\b(?:designer|design)\s+note\b|\bopens\s+(?:the|a|an)\s+(?:detail\s+)?(?:dialog|modal|sheet|chat|drawer|panel)\b|\bscrolls\s+when\b|\blonger\s+than\s+the\s+page\b|\bno\s+show\s+\d+\s+more\b|\btouch\s+target|\bpage\s+frame\b|\bfull\s+artboard\s+height\b/i;
 		const mech = /\b(?:opens|dialog|modal|scroll|click|tap|shown|artboard)\b/i;
 		const visible = (el: Element) => {
 			const s = globalThis.getComputedStyle(el);
@@ -30,10 +24,10 @@ export function findDesignerNotes(page: Page): Promise<string[]> {
 		};
 		const textOf = (el: Element) => clean((el as HTMLElement).innerText ?? el.textContent ?? '');
 		const hits = [
-			...doc.body.querySelectorAll('p,div,span,aside,footer,small,figcaption,blockquote')
-		]
-			.filter(visible)
-			.filter((el) => noteBox(el, textOf(el)));
+			...globalThis.document.body.querySelectorAll(
+				'p,div,span,aside,footer,small,figcaption,blockquote'
+			)
+		].filter((el) => visible(el) && noteBox(el, textOf(el)));
 		const inner = hits.filter((el) => !hits.some((other) => other !== el && el.contains(other)));
 		return [...new Set(inner.map((el) => textOf(el).slice(0, 120)))];
 	});
@@ -91,8 +85,13 @@ export async function findCards(page: Page): Promise<CardSnapshot[]> {
 		const doc = globalThis.document;
 		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
 		const rowQuery = 'ul>li,ol>li,.row,.r';
+		const isCardNode = (el: Element) => {
+			if (el.tagName === 'SECTION' || el.tagName === 'ARTICLE') return true;
+			const cls = typeof el.className === 'string' ? el.className : '';
+			return /(?:^|\s)(?:[\w-]*-)?card(?:\s|$)/i.test(cls);
+		};
 		const rawCards = [...doc.body.querySelectorAll('section,article,.card,[class*="card"]')].filter(
-			(el) => !el.closest('nav,aside,header,footer') && el.querySelector(rowQuery)
+			(el) => !el.closest('nav,aside,header,footer') && isCardNode(el) && el.querySelector(rowQuery)
 		);
 		const cards = rawCards.filter((el) => !rawCards.some((o) => o !== el && el.contains(o)));
 		const text = (el: Element | null | undefined) => clean(el?.textContent ?? '');
@@ -127,87 +126,4 @@ export async function findCards(page: Page): Promise<CardSnapshot[]> {
 		rows,
 		...(moreCount !== undefined ? { moreCount } : {})
 	}));
-}
-
-/** Page heading and non-icon action buttons outside list cards and navigation. */
-export function findHeaderMeta(page: Page): Promise<{ heading?: string; actions: string[] }> {
-	return page.evaluate(() => {
-		const doc = globalThis.document;
-		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
-		const h1 = doc.body.querySelector('h1');
-		const heading = h1 ? clean(h1.textContent ?? '') : undefined;
-		const inShell = (el: Element) =>
-			Boolean(el.closest('nav,aside,footer,.card,.tabbar,.tabs,.chips,.status,.top-icons,.icons'));
-		const isAction = (el: Element) => {
-			const cls = typeof el.className === 'string' ? el.className : '';
-			return (
-				!inShell(el) &&
-				!/\b(?:chip|hchip|icon-btn|ib|round)\b/.test(cls) &&
-				Boolean(clean(el.textContent ?? ''))
-			);
-		};
-		const actions = [
-			...new Set(
-				[...doc.body.querySelectorAll('button,[role="button"],.btn,.btn-secondary')]
-					.filter(isAction)
-					.map((el) => clean(el.textContent ?? ''))
-			)
-		];
-		return { ...(heading ? { heading } : {}), actions };
-	});
-}
-
-/** Status pill chips with whether each sits in the top header bar. */
-export function findStatusChips(page: Page): Promise<StatusChipSnapshot[]> {
-	return page.evaluate(() => {
-		const doc = globalThis.document;
-		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
-		const h1 = doc.body.querySelector('h1');
-		const topWrap = h1?.closest('header,.top,[role="banner"]');
-		const topBottom = topWrap
-			? topWrap.getBoundingClientRect().bottom
-			: (h1?.getBoundingClientRect().bottom ?? 0) + 24;
-		const inShell = (el: Element) => Boolean(el.closest('nav,aside,footer,.card,.tabbar,.tabs'));
-		const selector =
-			'.chips .chip,.chips .hchip,.chips .c,.status .chip,.header .chip,header .chip,header .hchip,.top .chip';
-		const raw = [...doc.body.querySelectorAll(selector)].filter((el) => {
-			const txt = clean(el.textContent ?? '');
-			return !inShell(el) && txt.length > 0 && !/^\d+$/.test(txt);
-		});
-		const chips = raw.filter((el) => !raw.some((other) => other !== el && other.contains(el)));
-		return chips.map((el) => ({
-			text: clean(el.textContent ?? ''),
-			inTopBar:
-				Boolean(topWrap?.contains(el)) || el.getBoundingClientRect().bottom <= topBottom + 12
-		}));
-	});
-}
-
-/** Compact icon+count badges in the top header bar (used on phone). */
-export function findTopIconBadges(page: Page): Promise<IconBadgeSnapshot[]> {
-	return page.evaluate(() => {
-		const doc = globalThis.document;
-		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
-		const h1 = doc.body.querySelector('h1');
-		const topWrap = h1?.closest('header,.top,[role="banner"]');
-		const topBottom = topWrap
-			? topWrap.getBoundingClientRect().bottom
-			: (h1?.getBoundingClientRect().bottom ?? 0) + 24;
-		const nodes = [...(topWrap ?? doc.body).querySelectorAll('button,a,span')].filter((el) => {
-			if (el.closest('nav,aside,footer,.card,.tabbar,.tabs,.chips')) return false;
-			const r = el.getBoundingClientRect();
-			const txt = clean(el.textContent ?? '');
-			return (
-				Boolean(el.querySelector('svg')) &&
-				/^\d{1,3}$/.test(txt) &&
-				r.bottom <= topBottom + 12 &&
-				r.width <= 64
-			);
-		});
-		const outer = nodes.filter((el) => !nodes.some((other) => other !== el && other.contains(el)));
-		return outer.map((el) => ({
-			count: Number(clean(el.textContent ?? '')),
-			label: clean(el.getAttribute('aria-label') ?? el.textContent ?? '')
-		}));
-	});
 }

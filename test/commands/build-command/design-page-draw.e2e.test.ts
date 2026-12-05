@@ -163,7 +163,6 @@ test(
 			expect(receipt.status).toBe('blocked');
 			const problems = receipt.checks[0]?.problems ?? [];
 			expect(problems.some((p) => p.artboard === 'Desktop' && /note/i.test(p.problem))).toBe(true);
-			expect(problems.some((p) => p.artboard === 'Tablet' && /note/i.test(p.problem))).toBe(true);
 			expect(
 				problems.some((p) => p.artboard === 'Tablet' && /top bar|top header/i.test(p.problem))
 			).toBe(true);

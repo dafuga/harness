@@ -1,72 +1,547 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="artboard-size" content="1440x960"><title>Reminders</title><style>
-:root{--bg:#f2efe3;--sf:#f2f5fa;--card:#f2f5fa;--tx:#0d1a26;--mu:#56606a;--bd:#d2d6dc;--bds:#b2b8bf;--gold:#f3c33b;--err:#d9373f;--warnS:#f3ad4133;--infoS:#73b7ff33;--errS:#f2545b33;--grey:#e3e6eb;--gt:#33414f;--ink:#0d1a26;--ctl:#fff;--icon:#33414f}
-:root[data-theme="dark"]{--bg:#0d1a26;--sf:#101f2d;--card:#101f2d;--tx:#f2f5fa;--mu:#8fa1b8;--bd:#1f3144;--bds:#2c4259;--gold:#f3c33b;--err:#f2545b;--warnS:#f3ad4124;--infoS:#73b7ff24;--errS:#f2545b24;--grey:#1f3144;--gt:#cbd5e1;--ink:#0d1a26;--ctl:#14273a;--icon:#f2f5fa}
-*{box-sizing:border-box;margin:0}
-body{width:1440px;height:960px;background:var(--bg);color:var(--tx);font:13px/1.4 Inter,system-ui,sans-serif;display:flex;overflow:hidden}
-svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-aside{width:220px;height:960px;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:16px 12px}
-.brand{display:flex;gap:10px;align-items:center;font-weight:600;padding:4px 10px 22px}
-.brand i{width:12px;height:12px;background:var(--gold);border-radius:3px}
-nav{display:flex;flex-direction:column;gap:4px;flex:1}
-.n{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:6px;font-size:12px}
-.n.a{background:var(--bd)}
-.n b{margin-left:auto;background:var(--err);color:#fff;border-radius:99px;font-size:10px;min-width:18px;text-align:center}
-.n.a b{background:var(--gold);color:var(--ink)}
-main{flex:1;display:flex;flex-direction:column}
-header{height:64px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 25px}
-h1{font-size:18px;font-weight:600}
-.chips{display:flex;gap:8px}
-.c{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:99px;font-size:11px;border:1px solid var(--bds)}
-.w{background:var(--warnS)}.e{background:var(--errS)}.i{background:var(--infoS)}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--err)}
-.body{padding:24px 25px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
-.mu{color:var(--mu);font-size:11px}
-.btn{min-height:44px;padding:0 18px;border:1px solid var(--bds);background:var(--ctl);color:var(--tx);border-radius:6px;font-weight:600;font-size:12px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:var(--card);border:1px solid var(--bds);border-radius:8px}
-.ch{padding:12px 16px;border-bottom:1px solid var(--bd);font-weight:600;font-size:12px}
-.ch span{font-weight:400;color:var(--mu);margin-left:6px}
-.r{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 16px;border-bottom:1px solid var(--bd);min-height:56px}
-.r:last-child{border:0}
-.t{font-weight:600;font-size:12px}
-.m{display:flex;gap:8px;align-items:center;margin-top:4px;font-size:10px;color:var(--mu)}
-.p{padding:1px 6px;border-radius:3px;background:var(--grey);color:var(--gt);border:1px solid var(--bd)}
-.p.d{background:var(--warnS)}.p.b{background:var(--infoS)}
-.ac{display:flex;gap:0}
-.ac span{width:44px;height:44px;display:grid;place-items:center;color:var(--icon)}
-.ac span i{width:30px;height:30px;border:1.5px solid var(--icon);border-radius:50%;display:grid;place-items:center}
-.ac svg{width:16px;height:16px;stroke-width:2}
-</style></head><body>
-<aside><div class="brand"><i></i>Harness Hub</div><nav>
-<div class="n"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Home</div>
-<div class="n"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>Tasks<b>3</b></div>
-<div class="n a"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/></svg>Reminders<b>2</b></div>
-<div class="n"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="3"/><path d="M12 4v5"/></svg>Agents</div>
-<div class="n"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg>Projects</div>
-<div class="n"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg>Scheduled</div>
-<div class="n"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/></svg>Plans</div></nav>
-<div class="n"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/></svg>Settings</div></aside>
-<main><header><h1>Reminders</h1><div class="chips">
-<span class="c w"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8"/></svg>Laptop overloaded</span>
-<span class="c e"><span class="dot"></span>3 need you</span>
-<span class="c w"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/></svg>2 reminders due</span>
-<span class="c i"><svg viewBox="0 0 24 24"><path d="M14 4h6v16h-6M10 8l4 4-4 4M14 12H3"/></svg>1 login needed</span></div></header>
-<div class="body"><!-- @harness-view overview -->
-<div class="top"><span class="mu">11 in the next 14 days · 2 due now</span><button class="btn">New reminder</button></div>
-<div class="cols">
-<div class="card"><div class="ch">Work<span>7 · 2 due now</span></div>
-<div class="r"><div><div class="t">Run the weekly approvals</div><div class="m"><span class="p d">Due now</span>Atlas · Weekly</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-<div class="r"><div><div class="t">Check the Birch payment balance</div><div class="m"><span class="p d">Due now</span>Birch · Daily</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-<div class="r"><div><div class="t">Renew the Cedar test build</div><div class="m"><span class="p b">Today 18:00</span>Cedar</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-<div class="r"><div><div class="t">Review the Delta store listing</div><div class="m"><span class="p b">Tomorrow 09:00</span>Delta</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-<div class="r"><div><div class="t">Send the Atlas invoice</div><div class="m"><span class="p">Wed 2 Dec</span>Atlas · Monthly</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-<div class="r"><div><div class="t">Rotate the Birch signing key</div><div class="m"><span class="p">Fri 4 Dec</span>Birch · Due Mon 7 Dec</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-<div class="r"><div><div class="t">Plan the Cedar January release</div><div class="m"><span class="p">Mon 7 Dec</span>Cedar</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-</div>
-<div class="card"><div class="ch">Personal<span>4</span></div>
-<div class="r"><div><div class="t">Call the garage about the service</div><div class="m"><span class="p b">Today 17:30</span>Car</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-<div class="r"><div><div class="t">Pay the home insurance</div><div class="m"><span class="p b">Tomorrow</span>Due Thu 3 Dec</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-<div class="r"><div><div class="t">Book the dentist</div><div class="m"><span class="p">Wed 2 Dec</span>Health</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-<div class="r"><div><div class="t">Order a birthday present</div><div class="m"><span class="p">Mon 7 Dec</span>Family</div></div><div class="ac"><span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i></span><span><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4h3"/></svg></i></span></div></div>
-</div></div></div></main></body></html>
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="artboard-size" content="1440x960" />
+		<title>Reminders</title>
+		<style>
+			:root {
+				--bg: #f2efe3;
+				--sf: #f2f5fa;
+				--card: #f2f5fa;
+				--tx: #0d1a26;
+				--mu: #56606a;
+				--bd: #d2d6dc;
+				--bds: #b2b8bf;
+				--gold: #f3c33b;
+				--err: #d9373f;
+				--warnS: #f3ad4133;
+				--infoS: #73b7ff33;
+				--errS: #f2545b33;
+				--grey: #e3e6eb;
+				--gt: #33414f;
+				--ink: #0d1a26;
+				--ctl: #fff;
+				--icon: #33414f;
+			}
+			:root[data-theme='dark'] {
+				--bg: #0d1a26;
+				--sf: #101f2d;
+				--card: #101f2d;
+				--tx: #f2f5fa;
+				--mu: #8fa1b8;
+				--bd: #1f3144;
+				--bds: #2c4259;
+				--gold: #f3c33b;
+				--err: #f2545b;
+				--warnS: #f3ad4124;
+				--infoS: #73b7ff24;
+				--errS: #f2545b24;
+				--grey: #1f3144;
+				--gt: #cbd5e1;
+				--ink: #0d1a26;
+				--ctl: #14273a;
+				--icon: #f2f5fa;
+			}
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+			body {
+				width: 1440px;
+				height: 960px;
+				background: var(--bg);
+				color: var(--tx);
+				font:
+					13px/1.4 Inter,
+					system-ui,
+					sans-serif;
+				display: flex;
+				overflow: hidden;
+			}
+			svg {
+				width: 14px;
+				height: 14px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 1.6;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+				flex: none;
+			}
+			aside {
+				width: 220px;
+				height: 960px;
+				background: var(--sf);
+				border-right: 1px solid var(--bd);
+				display: flex;
+				flex-direction: column;
+				padding: 16px 12px;
+			}
+			.brand {
+				display: flex;
+				gap: 10px;
+				align-items: center;
+				font-weight: 600;
+				padding: 4px 10px 22px;
+			}
+			.brand i {
+				width: 12px;
+				height: 12px;
+				background: var(--gold);
+				border-radius: 3px;
+			}
+			nav {
+				display: flex;
+				flex-direction: column;
+				gap: 4px;
+				flex: 1;
+			}
+			.n {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				min-height: 44px;
+				padding: 0 10px;
+				border-radius: 6px;
+				font-size: 12px;
+			}
+			.n.a {
+				background: var(--bd);
+			}
+			.n b {
+				margin-left: auto;
+				background: var(--err);
+				color: #fff;
+				border-radius: 99px;
+				font-size: 10px;
+				min-width: 18px;
+				text-align: center;
+			}
+			.n.a b {
+				background: var(--gold);
+				color: var(--ink);
+			}
+			main {
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+			}
+			header {
+				height: 64px;
+				border-bottom: 1px solid var(--bd);
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 0 25px;
+			}
+			h1 {
+				font-size: 18px;
+				font-weight: 600;
+			}
+			.chips {
+				display: flex;
+				gap: 8px;
+			}
+			.c {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				min-height: 36px;
+				padding: 0 12px;
+				border-radius: 99px;
+				font-size: 11px;
+				border: 1px solid var(--bds);
+			}
+			.w {
+				background: var(--warnS);
+			}
+			.e {
+				background: var(--errS);
+			}
+			.i {
+				background: var(--infoS);
+			}
+			.dot {
+				width: 6px;
+				height: 6px;
+				border-radius: 50%;
+				background: var(--err);
+			}
+			.body {
+				padding: 24px 25px;
+			}
+			.top {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-bottom: 24px;
+			}
+			.mu {
+				color: var(--mu);
+				font-size: 11px;
+			}
+			.btn {
+				min-height: 44px;
+				padding: 0 18px;
+				border: 1px solid var(--bds);
+				background: var(--ctl);
+				color: var(--tx);
+				border-radius: 6px;
+				font-weight: 600;
+				font-size: 12px;
+			}
+			.cols {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 10px;
+			}
+			.card {
+				background: var(--card);
+				border: 1px solid var(--bds);
+				border-radius: 8px;
+			}
+			.ch {
+				padding: 12px 16px;
+				border-bottom: 1px solid var(--bd);
+				font-weight: 600;
+				font-size: 12px;
+			}
+			.ch span {
+				font-weight: 400;
+				color: var(--mu);
+				margin-left: 6px;
+			}
+			.r {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 6px 8px 6px 16px;
+				border-bottom: 1px solid var(--bd);
+				min-height: 56px;
+			}
+			.r:last-child {
+				border: 0;
+			}
+			.t {
+				font-weight: 600;
+				font-size: 12px;
+			}
+			.m {
+				display: flex;
+				gap: 8px;
+				align-items: center;
+				margin-top: 4px;
+				font-size: 10px;
+				color: var(--mu);
+			}
+			.p {
+				padding: 1px 6px;
+				border-radius: 3px;
+				background: var(--grey);
+				color: var(--gt);
+				border: 1px solid var(--bd);
+			}
+			.p.d {
+				background: var(--warnS);
+			}
+			.p.b {
+				background: var(--infoS);
+			}
+			.ac {
+				display: flex;
+				gap: 0;
+			}
+			.ac span {
+				width: 44px;
+				height: 44px;
+				display: grid;
+				place-items: center;
+				color: var(--icon);
+			}
+			.ac span i {
+				width: 30px;
+				height: 30px;
+				border: 1.5px solid var(--icon);
+				border-radius: 50%;
+				display: grid;
+				place-items: center;
+			}
+			.ac svg {
+				width: 16px;
+				height: 16px;
+				stroke-width: 2;
+			}
+		</style>
+	</head>
+	<body>
+		<aside>
+			<div class="brand"><i></i>Harness Hub</div>
+			<nav>
+				<div class="n">
+					<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z" /></svg>Home
+				</div>
+				<div class="n">
+					<svg viewBox="0 0 24 24">
+						<rect x="3" y="4" width="18" height="16" rx="2" />
+						<path d="M12 4v16" /></svg
+					>Tasks<b>3</b>
+				</div>
+				<div class="n a">
+					<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z" /></svg>Reminders<b
+						>2</b
+					>
+				</div>
+				<div class="n">
+					<svg viewBox="0 0 24 24">
+						<rect x="4" y="9" width="16" height="11" rx="3" />
+						<path d="M12 4v5" /></svg
+					>Agents
+				</div>
+				<div class="n">
+					<svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z" /></svg>Projects
+				</div>
+				<div class="n">
+					<svg viewBox="0 0 24 24">
+						<rect x="4" y="5" width="16" height="15" rx="2" />
+						<path d="M4 10h16" /></svg
+					>Scheduled
+				</div>
+				<div class="n">
+					<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /></svg>Plans
+				</div>
+			</nav>
+			<div class="n">
+				<svg viewBox="0 0 24 24">
+					<path d="M4 8h16M4 16h16" />
+					<circle cx="9" cy="8" r="2" />
+					<circle cx="15" cy="16" r="2" /></svg
+				>Settings
+			</div>
+		</aside>
+		<main>
+			<header>
+				<h1>Reminders</h1>
+				<div class="chips">
+					<span class="c w"
+						><svg viewBox="0 0 24 24">
+							<rect x="3" y="4" width="18" height="12" rx="1" />
+							<path d="M8 20h8" /></svg
+						>Laptop overloaded</span
+					>
+					<span class="c e"><span class="dot"></span>3 need you</span>
+					<span class="c w"
+						><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z" /></svg>2 reminders
+						due</span
+					>
+					<span class="c i"
+						><svg viewBox="0 0 24 24"><path d="M14 4h6v16h-6M10 8l4 4-4 4M14 12H3" /></svg>1 login
+						needed</span
+					>
+				</div>
+			</header>
+			<div class="body">
+				<!-- @harness-view overview -->
+				<div class="top">
+					<span class="mu">11 in the next 14 days · 2 due now</span
+					><button class="btn">New reminder</button>
+				</div>
+				<div class="cols">
+					<div class="card">
+						<div class="ch">Work<span>7 · 2 due now</span></div>
+						<div class="r">
+							<div>
+								<div class="t">Run the weekly approvals</div>
+								<div class="m"><span class="p d">Due now</span>Atlas · Weekly</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="r">
+							<div>
+								<div class="t">Check the Birch payment balance</div>
+								<div class="m"><span class="p d">Due now</span>Birch · Daily</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="r">
+							<div>
+								<div class="t">Renew the Cedar test build</div>
+								<div class="m"><span class="p b">Today 18:00</span>Cedar</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="r">
+							<div>
+								<div class="t">Review the Delta store listing</div>
+								<div class="m"><span class="p b">Tomorrow 09:00</span>Delta</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="r">
+							<div>
+								<div class="t">Send the Atlas invoice</div>
+								<div class="m"><span class="p">Wed 2 Dec</span>Atlas · Monthly</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="r">
+							<div>
+								<div class="t">Rotate the Birch signing key</div>
+								<div class="m"><span class="p">Fri 4 Dec</span>Birch · Due Mon 7 Dec</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="r">
+							<div>
+								<div class="t">Plan the Cedar January release</div>
+								<div class="m"><span class="p">Mon 7 Dec</span>Cedar</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+					</div>
+					<div class="card">
+						<div class="ch">Personal<span>4</span></div>
+						<div class="r">
+							<div>
+								<div class="t">Call the garage about the service</div>
+								<div class="m"><span class="p b">Today 17:30</span>Car</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="r">
+							<div>
+								<div class="t">Pay the home insurance</div>
+								<div class="m"><span class="p b">Tomorrow</span>Due Thu 3 Dec</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="r">
+							<div>
+								<div class="t">Book the dentist</div>
+								<div class="m"><span class="p">Wed 2 Dec</span>Health</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="r">
+							<div>
+								<div class="t">Order a birthday present</div>
+								<div class="m"><span class="p">Mon 7 Dec</span>Family</div>
+							</div>
+							<div class="ac">
+								<span
+									><i
+										><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg></i></span
+								><span
+									><i
+										><svg viewBox="0 0 24 24">
+											<circle cx="12" cy="12" r="8" />
+											<path d="M12 8v4h3" /></svg></i
+								></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>
