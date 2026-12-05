@@ -55,6 +55,7 @@ export const trackerItemFields = [
 	'computer',
 	'model',
 	'explicit_model',
+	'context_limit',
 	'task_type',
 	'sensitive',
 	'launch_target',

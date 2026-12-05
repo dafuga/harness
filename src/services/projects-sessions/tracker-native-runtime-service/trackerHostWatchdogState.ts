@@ -27,6 +27,7 @@ export function watchdogItem(item: TrackerItem): WatchdogItem {
 		needsDaniel: isTrackerAwaitingAnswer(item),
 		resolved: !item.review_status && item.resolved,
 		question: item.question,
+		contextLimit: item.context_limit,
 		notes: item.notes_log.map(({ node, text, at }) => ({
 			node: node ?? '',
 			text,
@@ -45,7 +46,7 @@ export function localWatchdogRuns(store: TrackerPersistenceService): WatchdogRun
 		id, item_id AS itemId, cli, state, tmux, outcome, idle_nudges AS idleNudges,
 		watch_pane AS watchPane, started_at AS startedAt, resumed_at AS resumedAt,
 		idle_nudged_at AS idleNudgedAt, idle_escalated_at AS idleEscalatedAt
-		FROM runs WHERE state IN ('running','observed') AND cli IN ('codex','claude')`
+		FROM runs WHERE state IN ('running','observed') AND cli IN ('codex','claude','gemini')`
 		)
 		.all() as WatchdogRun[];
 }

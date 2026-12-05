@@ -6,14 +6,14 @@ import { measureWorkload } from '../../support/measureWorkload';
 import { TrackerCommand } from '../../../src/commands/projects-sessions/TrackerCommand';
 import { formatNativeTrackerRunRead } from '../../../src/commands/projects-sessions/tracker-command/formatNativeTrackerItem';
 import { nativeTrackerArgs } from '../../../src/commands/projects-sessions/tracker-command/nativeTrackerRequest';
-
 import {
 	compatibilityFixture,
 	fixtureTime,
 	fixtureItem,
 	fixtureTitle,
 	verifyNativeLaunchReceipts,
-	verifyTrackerReminderScheduling
+	verifyTrackerReminderScheduling,
+	verifyTrackerContextLimit
 } from '../../support/trackerCliCompatibilityFixture';
 
 beforeEach(async () => {
@@ -125,6 +125,7 @@ test('native show prints the full human item and returns the enriched JSON for a
 		launch_status: null
 	});
 	await verifyArtifactCommand(run);
+	await verifyTrackerContextLimit(run);
 	vi.stubEnv('TRACKER_RUN_ID', '42');
 	const started = await run('start', 'taskfi', '--json');
 	expect(started.code).toBe(0);
