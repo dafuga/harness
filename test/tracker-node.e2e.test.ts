@@ -25,6 +25,7 @@ import { qualifyWatchdogInbox, seedSpokeRun } from './support/verifyCosDryRun';
 import { verifyTrackerRollback } from './support/verifyTrackerRollback';
 import { proveTrackerJobCommands } from './support/trackerBoxJobCli';
 import { proveTrackerHygieneCloseout } from './support/trackerNodeHygiene';
+import { proveTrackerAgentCommands } from './support/trackerAgentCli';
 
 test(
 	'a launched Tracker CLI requires and saves its hygiene attestation',
@@ -139,14 +140,13 @@ test('startup refuses an unfenced role or competing API, sync or journal owner a
 		expect(existsSync(join(root, 'legacy-used'))).toBe(false);
 	});
 }, 25_000);
-
 test(
 	'a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt',
 	proveTrackerLandingCli,
 	60000
 );
-
 test('the hub CLI manages box jobs and a spoke is refused', proveTrackerJobCommands, 40_000);
+test('persists local agent registrations via CLI', proveTrackerAgentCommands, 45_000);
 
 test('startup refuses a journal its owner cannot write instead of serving failed writes', async () => {
 	await withTempDir('hnt-', async (temporary) => {
