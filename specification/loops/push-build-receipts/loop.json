@@ -1,0 +1,69 @@
+{
+	"name": "push-build-receipts",
+	"goal": "A build run pushes its build/<item> receipt branch to origin itself",
+	"createdAt": "2026-12-05T13:42:03.920Z",
+	"updatedAt": "2026-12-05T14:12:49.138Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T13:42:49.446Z",
+			"evidence": "Failing: a live build writes build.json to local build/<item> only; origin never gets it unless pushed by hand (#918). Expected: each run that writes the receipt pushes that branch."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T13:43:20.934Z",
+			"evidence": "test/commands/build-command/build-live-parts.test.ts runs live start/continue but its fixture repo had no origin remote and asserted only local refs; added a bare origin, ls-remote assertions on finished and failed runs, and cancel, status, adopt, refused-push and MOCK cases."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T13:46:15.240Z",
+			"evidence": "Red recorded at 261a06f10e: 6 of 7 cases fail; origin never receives build/<item> (expected '' to contain/be the receipt branch)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T13:55:07.477Z",
+			"evidence": "94fec5cecb: publishingReceipt wraps start, continue, cancel and adopt; pushes build/<item> unforced."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T13:55:48.808Z",
+			"evidence": "Unchanged test passes at 94fec5cecb (7/7)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:12:49.138Z",
+			"evidence": "siblings-224eef99-7c36-4415-a8d0-facf3ae8fd1a.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
