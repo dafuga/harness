@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
 import type { ContractRow } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
+import { slotBrief } from '../../../src/commands/development-tooling/build-command/buildSlotBrief';
 import { withPhone } from '../../../src/commands/development-tooling/build-command/designPhone';
 import { realPlanFiles } from './partTesterFixture';
 import { realPhoneSight } from './realPhoneSight';
@@ -86,6 +87,31 @@ describe('a part whose crop pieces surround another part', () => {
 		const told = fixed.parts.filter(placed).map((row) => row.part);
 		expect(told).toEqual(['HubListDetailPage', 'To do list']);
 		expect(part('Add item entry')).not.toHaveProperty('slots');
+	});
+
+	test('a piece of its crop that is the whole crop of another part is a slot, and not its rows', () => {
+		// Run x06160fms0: Form field list was cropped at its three fields (e243 e246 e251), each a
+		// part the page composes; the middle one became a slot while its texts stayed list rows.
+		const heading = {
+			name: 'To do heading',
+			description: 'The To do title.',
+			usedBy: ['HubListDetailPage'],
+			image: 'main-3.png'
+		};
+		const crops = check.visual.map((row) =>
+			row.name === 'To do list' ? { ...row, elementIds: ['e76', 'e79', 'e82'] } : row
+		);
+		const visual = [...crops, { name: 'To do heading', elementIds: ['e76'] }];
+		const input = { ...run, shared: [...run.shared, heading], visual, elements: elements as never };
+		const list = buildPartRows(input).parts.find((row) => row.part === 'To do list')!;
+		expect((list.slots ?? []).map((slot) => slot.part).sort()).toEqual([
+			'Add item entry',
+			'To do heading'
+		]);
+		const shown = list.rows.map((row) => row.value);
+		for (const text of ['To do', '7', 'Add an item', 'Add']) expect(shown).not.toContain(text);
+		const brief = slotBrief({ parts: [] } as never, list).join('\n');
+		expect(brief).toContain('draws Add item entry inside this part, below the To do heading slot');
 	});
 });
 
