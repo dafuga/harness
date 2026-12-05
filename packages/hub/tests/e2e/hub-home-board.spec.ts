@@ -5,8 +5,6 @@ import { boardHome, columns, noSidewaysScroll, sizes, titles } from './hub-home-
 import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHomeBoard';
 import { captureNeedsYou } from './hub-home-capture';
 import { backgroundLightness } from './hosted-home';
-
-/** The Home board, drawn from made-up Tracker records that a synthetic linked Mac answers with. */
 test.setTimeout(60000);
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -209,7 +207,6 @@ test('an older Mac says which tasks the board leaves out', async ({ page }) => {
 	await expect(column(page, 'Done')).not.toContainText('this week');
 	await noSidewaysScroll(page, 390);
 });
-
 for (const size of ['desktop', 'phone'] as const)
 	test(`a 1,202-card column stays bounded and reaches the last task (${size})`, async ({
 		page

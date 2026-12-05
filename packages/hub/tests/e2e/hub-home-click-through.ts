@@ -176,7 +176,6 @@ export const widget = (page: Page) =>
 export const cardPanel = (page: Page) =>
 	page.getByRole('dialog').filter({ has: page.locator('[data-harness-component="board-detail"]') });
 
-/** A phone shows one column at a time, picked from the lane switch. */
 export async function showColumn(page: Page, name: ColumnName) {
 	await expect(page.locator('.hb-columns')).toBeVisible();
 	const picker = page.getByRole('group', { name: 'Show one column' });
