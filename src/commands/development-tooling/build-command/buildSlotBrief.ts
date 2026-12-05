@@ -20,7 +20,11 @@ const bottom = (box: DesignBox) => box.y + box.height;
 /** What the design draws just above and just below a slot, among the part's rows and slots. */
 function neighbours(part: PartRows, slot: PartSlot) {
 	const drawn = marks(part, slot);
-	const above = drawn.filter((mark) => bottom(mark.box) <= slot.box.y).at(-1);
+	const above = drawn
+		.filter((mark) => bottom(mark.box) <= slot.box.y)
+		.reduce<
+			(typeof drawn)[number] | undefined
+		>((lowest, mark) => (!lowest || bottom(mark.box) > bottom(lowest.box) ? mark : lowest), undefined);
 	const below = drawn.find((mark) => mark.box.y >= bottom(slot.box));
 	return { above, below };
 }
