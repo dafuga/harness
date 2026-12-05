@@ -16,6 +16,18 @@
 			"at": "2026-12-04T19:14:58.576Z"
 		},
 		{
+			"component": "BrokerStatusBadge",
+			"target": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte"
+			],
+			"owner": "VaultRequestsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "11d48834cfb34362dca25c44097e9b423ce8f6aa",
+			"at": "2026-12-05T08:28:09.728Z"
+		},
+		{
 			"component": "CardFrame",
 			"target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
 			"files": [
