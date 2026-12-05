@@ -10,6 +10,16 @@ Use `harness contracts diff` for HEAD to working-tree changes, `harness contract
 
 Lookup reloads stored unit/scenario JSON; diff/log/last read raw unit JSON snapshots and Git commit metadata. They do not inspect source, infer missing states, or verify registry freshness. Named metadata matches by name, examples and unknown arrays retain order, and formatting-only files are counted separately. Paths are project-root relative; use `--root <project>` from elsewhere. Read dependency contracts first; open source for the units you need to change or a specific contract gap. Use `harness units check` to verify freshness. Run `harness info contracts` for snapshot, count and identity limits.
 
+## Agent skills
+
+### Issue tracker
+
+Planning maps and their tickets are GitHub issues on `dafuga/harness`; `wayfinder` follows the Wayfinding operations there. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Harness contracts are the domain docs: start from `harness contracts map` and `harness info <topic>`.
+
 ## Required Harness Workflow
 
 - Read this file before changing code. Module/pipeline coordinators read `.codex/skills/harness-coordinator/SKILL.md` instead of the full `.codex/skills/harness/SKILL.md` (open specific sections of `.codex/skills/harness/SKILL.md` only when editing UI, layouts, or generators).
