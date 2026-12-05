@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { JudgeCapture } from '../judge-host/judgeHost.types';
+import type { JudgedOn } from '../judge-host/judgeHost.types';
 import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
 import type { EyeReview } from './partEyeReview.types';
@@ -53,7 +53,7 @@ export interface PlacedRow {
 }
 
 /** The shared tester's verdict on one part. */
-export interface PartReport {
+export interface PartReport extends JudgedOn {
 	part: string;
 	kind: BuildPartKind;
 	target: string;
@@ -73,8 +73,6 @@ export interface PartReport {
 	/** A layout part with a content slot: the slot, and where its placeholder child was seen. */
 	shell?: ShellSeen;
 	screenshots: string[];
-	/** The computer that captured and judged the pictures, and the one that handed it there. */
-	captured?: JudgeCapture;
 }
 
 export interface PartJudgeInput {
@@ -100,10 +98,7 @@ export interface PartJudgeInput {
 	look?: string;
 	/** The size the plan measured the design at: the part is rendered in a page of that size. */
 	viewport?: Viewport;
-	/**
-	 * The design crop to hold the built picture against; `must` when the fixed rows name it,
-	 * `none` the reason the build fixed no picture for the part.
-	 */
+	/** The design crop to hold the built picture against; `must` when the fixed rows name it, `none` why none is. */
 	picture?: { crop: string; must: boolean; none?: string };
 	/** A component reused as it is: the fixed rows of the parts above it that are judged in full. */
 	reused?: PartRows[];

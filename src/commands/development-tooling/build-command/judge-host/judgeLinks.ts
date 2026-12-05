@@ -3,9 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { BoundedCommandAdapter } from '../../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { ExpectedCliError } from '../../../../core/errors';
-import type { JudgeLink, JudgeSettings, JudgeSsh } from './judgeHost.types';
-
-type Env = Record<string, string | undefined>;
+import type { JudgeEnv, JudgeLink, JudgeSettings, JudgeSsh } from './judgeHost.types';
 
 const output = 256 * 1024 * 1024;
 
@@ -17,7 +15,7 @@ const sshOptions = (config: string) => [
 ];
 
 /** The settings of the way there, with the config file as this computer names it. */
-function reachable(judging: JudgeSettings, env: Env): JudgeSsh {
+function reachable(judging: JudgeSettings, env: JudgeEnv): JudgeSsh {
 	const only = `Pictures are judged only on ${judging.host}`;
 	if (!judging.ssh)
 		throw new ExpectedCliError(`${only}, and harness.build.json judging.ssh says no way there.`);
@@ -30,7 +28,7 @@ function reachable(judging: JudgeSettings, env: Env): JudgeSsh {
 }
 
 /** The real way to the judging host: SSH by the config the project names, no agent forwarded. */
-export function sshJudgeLink(judging: JudgeSettings, env: Env): JudgeLink {
+export function sshJudgeLink(judging: JudgeSettings, env: JudgeEnv): JudgeLink {
 	const { config, user, checkout, folder } = reachable(judging, env);
 	const as = user ? `sudo -u ${quoted(user)} -H ` : '';
 	return {
@@ -54,7 +52,7 @@ export function sshJudgeLink(judging: JudgeSettings, env: Env): JudgeLink {
  * MOCK: a local folder stands in for the judging host. The same scripts run there in bash, and
  * what they run answers to the host's name. Nothing leaves this computer and no model is called.
  */
-export function mockJudgeLink(folder: string, host: string, env: Env): JudgeLink {
+export function mockJudgeLink(folder: string, host: string, env: JudgeEnv): JudgeLink {
 	const given = {
 		...{ PATH: env.PATH, HOME: env.HOME, TMPDIR: env.TMPDIR },
 		LD_LIBRARY_PATH: env.LD_LIBRARY_PATH,

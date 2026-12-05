@@ -1,5 +1,25 @@
 // @harness-uid u_kw7hf3onif
 import type { BoundedCommandResult } from '../../../../adapters/execution-runtimes/BoundedCommandAdapter.types';
+import type { BuildJudge } from '../buildTask.types';
+
+/** The environment a run is placed by. */
+export type JudgeEnv = Record<string, string | undefined>;
+
+/** The flags of one part check, as the tester parsed them. */
+export type PartFlags = Record<string, string | boolean | string[] | undefined>;
+
+/** What the host answers: the judge it fixed and the files it committed, or why it refused. */
+export interface FixAnswer {
+	judge?: BuildJudge;
+	files?: string[];
+	refused?: string;
+}
+
+/** A judgement that names where it was captured. */
+export interface JudgedOn {
+	/** The computer that captured and judged the pictures, and the one that handed it there. */
+	captured?: JudgeCapture;
+}
 
 /** How a computer off the judging host reaches it over SSH. */
 export interface JudgeSsh {

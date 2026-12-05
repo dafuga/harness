@@ -4,12 +4,9 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
 import type { PartReport } from '../part-tester/partTester.types';
-import type { JudgeAway, JudgeResult } from './judgeHost.types';
+import type { JudgeAway, JudgeResult, PartFlags } from './judgeHost.types';
 import { quoted } from './judgeLinks';
 import { runOnJudgeHost } from './runOnJudgeHost';
-
-/** The flags of one part check, as the tester parsed them. */
-export type PartFlags = Record<string, string | boolean | string[] | undefined>;
 
 /** Inside the 300 s a part task's check has, with room to send the tree and fetch the result. */
 const checkMs = 270_000;

@@ -11,7 +11,6 @@ import { judgePart } from './judgePart';
 import { askedKind } from './partContainer';
 import { askedLayouts } from './partLayoutUse';
 import { eyeReviewAsked, eyeReviewerFrom } from './partEyeMock';
-import type { EyeFlags } from './partEyeReview.types';
 import { eyePhonePort, phonePairFiles } from './partEyePhone';
 import { eyeTier } from './partEyeTier';
 import { openPartPage } from './partPage';
@@ -24,7 +23,8 @@ import { partTesterEntry, partTesterHash } from './partTesterHash';
 import { partTextMode } from './pictureTextMode';
 import { lookReason } from './partUnread';
 import { partTesterProject } from './partTesterProject';
-import type { CheckFlags, PartJudgeInput, PartReport } from './partTester.types';
+import type { PartJudgeInput, PartReport } from './partTester.types';
+import type { Asked } from './partTesterCheck.types';
 import { composeFailures } from './partUses';
 import { openPartRenderer } from './renderPart';
 import { workerTestArgv } from './workerTestArgv';
@@ -65,9 +65,6 @@ export async function partTesterCheck(argv: string[], repo = process.cwd()): Pro
 	if (test && !ownTestPasses(test, repo)) return 1;
 	return placed({ ...values, part, target, rows }, repo);
 }
-
-type Asked = CheckFlags &
-	EyeFlags & { reused?: string } & Record<'part' | 'target' | 'rows', string>;
 
 /** Judge here, or hand the judging to the host the project names when this is another computer. */
 async function placed(values: Asked, repo: string) {

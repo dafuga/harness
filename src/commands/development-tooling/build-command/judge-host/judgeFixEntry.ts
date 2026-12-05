@@ -6,7 +6,7 @@ import { ExpectedCliError } from '../../../../core/errors';
 import { fixBuildJudge } from '../buildJudge';
 import type { JudgeScope } from '../buildLookGate.types';
 import type { PublishedPlan } from '../buildTask.types';
-import type { FixAnswer } from './handOverFix';
+import type { FixAnswer } from './judgeHost.types';
 
 const identity = {
 	...{ GIT_AUTHOR_NAME: 'Harness judge', GIT_AUTHOR_EMAIL: 'judge@harness.invalid' },

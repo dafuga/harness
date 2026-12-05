@@ -39,7 +39,8 @@ export function partReportLines(report: PartReport, file?: string): string[] {
 }
 
 /** Pure: where a judgement handed to another computer was captured; nothing for one made here. */
-export function capturedWords({ captured }: Pick<PartReport, 'captured'>): string {
+export function capturedWords(report: Pick<PartReport, 'captured'>): string {
+	const { captured } = report;
 	if (!captured?.from) return '';
 	const mock = captured.mock ? 'MOCK ' : '';
 	return ` (${mock}captured on ${captured.computer}, handed over from ${captured.from})`;

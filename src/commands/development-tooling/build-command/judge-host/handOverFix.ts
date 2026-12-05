@@ -9,7 +9,7 @@ import type { BuildJudge, PublishedPlan } from '../buildTask.types';
 import { commitPaths } from '../landBuiltParts';
 import { readPageDesign } from '../pageDesignManifest';
 import { partTesterHash } from '../part-tester/partTesterHash';
-import type { JudgeAway, JudgeResult } from './judgeHost.types';
+import type { FixAnswer, JudgeAway, JudgeResult } from './judgeHost.types';
 import { runOnJudgeHost } from './runOnJudgeHost';
 
 /** The file the judging host runs to fix a build's judge. */
@@ -17,13 +17,6 @@ export const judgeFixEntry =
 	'src/commands/development-tooling/build-command/judge-host/judgeFixEntry.ts';
 
 const fixMs = 580_000;
-
-/** What the host answers: the judge it fixed and the files it committed, or why it refused. */
-export interface FixAnswer {
-	judge?: BuildJudge;
-	files?: string[];
-	refused?: string;
-}
 
 /** The approved design the rows are read from may lie on no branch the tree has: send it too. */
 const designCommits = (root: string, name: string) =>

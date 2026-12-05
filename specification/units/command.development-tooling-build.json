@@ -174,6 +174,15 @@
 			"src/commands/development-tooling/build-command/eyeRejudgeTable.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/judge-host/handOverFix.ts",
+			"src/commands/development-tooling/build-command/judge-host/handOverPart.ts",
+			"src/commands/development-tooling/build-command/judge-host/judgeFixEntry.ts",
+			"src/commands/development-tooling/build-command/judge-host/judgeHost.types.ts",
+			"src/commands/development-tooling/build-command/judge-host/judgeLinks.ts",
+			"src/commands/development-tooling/build-command/judge-host/judgePlace.ts",
+			"src/commands/development-tooling/build-command/judge-host/judgeScripts.ts",
+			"src/commands/development-tooling/build-command/judge-host/judgeSnapshot.ts",
+			"src/commands/development-tooling/build-command/judge-host/runOnJudgeHost.ts",
 			"src/commands/development-tooling/build-command/landBuiltParts.ts",
 			"src/commands/development-tooling/build-command/layoutCatalog.ts",
 			"src/commands/development-tooling/build-command/layoutCrops.ts",
@@ -267,6 +276,7 @@
 			"src/commands/development-tooling/build-command/part-tester/partSurface.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTester.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterCheck.ts",
+			"src/commands/development-tooling/build-command/part-tester/partTesterCheck.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterHash.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterProject.ts",
 			"src/commands/development-tooling/build-command/part-tester/partType.ts",
@@ -869,6 +879,35 @@
 			"generateDesignPlan",
 			"designResult",
 			"Design",
+			"judgeFixEntry",
+			"handOverFix",
+			"partCommand",
+			"handOverPart",
+			"JudgeEnv",
+			"PartFlags",
+			"FixAnswer",
+			"JudgedOn",
+			"JudgeSsh",
+			"JudgeSettings",
+			"JudgeLink",
+			"JudgeAway",
+			"JudgeCapture",
+			"JudgeJob",
+			"JudgeResult",
+			"quoted",
+			"sshJudgeLink",
+			"mockJudgeLink",
+			"handedFromName",
+			"mockHostName",
+			"mockComputerName",
+			"judgeSettings",
+			"computerName",
+			"judgeCapture",
+			"judgeAway",
+			"prepareScript",
+			"runScript",
+			"snapshotTree",
+			"runOnJudgeHost",
 			"isCompanion",
 			"partCompanions",
 			"landBuiltParts",
@@ -1168,6 +1207,7 @@
 			"sizeFailures",
 			"contentFailures",
 			"partReportLines",
+			"capturedWords",
 			"partReportSummary",
 			"scaffoldFailures",
 			"textSize",
@@ -1250,6 +1290,7 @@
 			"CheckFlags",
 			"PropMarker",
 			"partTesterCheck",
+			"Asked",
 			"partTesterFolder",
 			"partTesterEntry",
 			"partTesterHash",
@@ -5303,6 +5344,161 @@
 				"description": "Folder the plan's pictures are linked from."
 			},
 			{
+				"name": "handOverFix.away",
+				"type": "JudgeAway",
+				"required": true
+			},
+			{
+				"name": "handOverFix.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "handOverFix.plan",
+				"type": "PublishedPlan",
+				"required": true
+			},
+			{
+				"name": "handOverFix.scope",
+				"type": "JudgeScope",
+				"required": true
+			},
+			{
+				"name": "partCommand.entry",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "partCommand.flags",
+				"type": "PartFlags",
+				"required": true
+			},
+			{
+				"name": "partCommand.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "handOverPart.away",
+				"type": "JudgeAway",
+				"required": true
+			},
+			{
+				"name": "handOverPart.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "handOverPart.entry",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "handOverPart.flags",
+				"type": "PartFlags",
+				"required": true
+			},
+			{
+				"name": "quoted.word",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "sshJudgeLink.judging",
+				"type": "JudgeSettings",
+				"required": true
+			},
+			{
+				"name": "sshJudgeLink.env",
+				"type": "JudgeEnv",
+				"required": true
+			},
+			{
+				"name": "mockJudgeLink.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "mockJudgeLink.host",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "mockJudgeLink.env",
+				"type": "JudgeEnv",
+				"required": true
+			},
+			{
+				"name": "judgeSettings.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "computerName.env",
+				"type": "JudgeEnv",
+				"required": false
+			},
+			{
+				"name": "judgeCapture.env",
+				"type": "JudgeEnv",
+				"required": false
+			},
+			{
+				"name": "judgeAway.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "judgeAway.env",
+				"type": "JudgeEnv",
+				"required": false
+			},
+			{
+				"name": "prepareScript.link",
+				"type": "JudgeLink",
+				"required": true
+			},
+			{
+				"name": "runScript.link",
+				"type": "JudgeLink",
+				"required": true
+			},
+			{
+				"name": "runScript.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runScript.from",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runScript.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "snapshotTree.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runOnJudgeHost.away",
+				"type": "JudgeAway",
+				"required": true
+			},
+			{
+				"name": "runOnJudgeHost.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runOnJudgeHost.job",
+				"type": "JudgeJob",
+				"required": true
+			},
+			{
 				"name": "isCompanion.target",
 				"type": "string",
 				"required": true
@@ -7647,6 +7843,11 @@
 				"required": false,
 				"default": null,
 				"description": "Report file path to name at the end."
+			},
+			{
+				"name": "capturedWords.report",
+				"type": "Pick<PartReport, 'captured'>",
+				"required": true
 			},
 			{
 				"name": "partReportSummary.report",
@@ -17846,6 +18047,358 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "handOverFix",
+				"inputs": [
+					{
+						"name": "handOverFix.away",
+						"type": "JudgeAway",
+						"required": true
+					},
+					{
+						"name": "handOverFix.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "handOverFix.plan",
+						"type": "PublishedPlan",
+						"required": true
+					},
+					{
+						"name": "handOverFix.scope",
+						"type": "JudgeScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "handOverFix",
+						"type": "Promise<BuildJudge | undefined>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "partCommand",
+				"inputs": [
+					{
+						"name": "partCommand.entry",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "partCommand.flags",
+						"type": "PartFlags",
+						"required": true
+					},
+					{
+						"name": "partCommand.repo",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "partCommand",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "handOverPart",
+				"inputs": [
+					{
+						"name": "handOverPart.away",
+						"type": "JudgeAway",
+						"required": true
+					},
+					{
+						"name": "handOverPart.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "handOverPart.entry",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "handOverPart.flags",
+						"type": "PartFlags",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "handOverPart",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "quoted",
+				"inputs": [
+					{
+						"name": "quoted.word",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "quoted",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sshJudgeLink",
+				"inputs": [
+					{
+						"name": "sshJudgeLink.judging",
+						"type": "JudgeSettings",
+						"required": true
+					},
+					{
+						"name": "sshJudgeLink.env",
+						"type": "JudgeEnv",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sshJudgeLink",
+						"type": "JudgeLink"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mockJudgeLink",
+				"inputs": [
+					{
+						"name": "mockJudgeLink.folder",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "mockJudgeLink.host",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "mockJudgeLink.env",
+						"type": "JudgeEnv",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockJudgeLink",
+						"type": "JudgeLink"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "judgeSettings",
+				"inputs": [
+					{
+						"name": "judgeSettings.repo",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgeSettings",
+						"type": "JudgeSettings | undefined"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "computerName",
+				"inputs": [
+					{
+						"name": "computerName.env",
+						"type": "JudgeEnv",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "computerName",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "judgeCapture",
+				"inputs": [
+					{
+						"name": "judgeCapture.env",
+						"type": "JudgeEnv",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgeCapture",
+						"type": "JudgeCapture"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "judgeAway",
+				"inputs": [
+					{
+						"name": "judgeAway.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "judgeAway.env",
+						"type": "JudgeEnv",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgeAway",
+						"type": "JudgeAway | undefined"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "prepareScript",
+				"inputs": [
+					{
+						"name": "prepareScript.link",
+						"type": "JudgeLink",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "prepareScript",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runScript",
+				"inputs": [
+					{
+						"name": "runScript.link",
+						"type": "JudgeLink",
+						"required": true
+					},
+					{
+						"name": "runScript.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runScript.from",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runScript.command",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runScript",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "snapshotTree",
+				"inputs": [
+					{
+						"name": "snapshotTree.repo",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "snapshotTree",
+						"type": "Promise<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runOnJudgeHost",
+				"inputs": [
+					{
+						"name": "runOnJudgeHost.away",
+						"type": "JudgeAway",
+						"required": true
+					},
+					{
+						"name": "runOnJudgeHost.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runOnJudgeHost.job",
+						"type": "JudgeJob",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runOnJudgeHost",
+						"type": "Promise<JudgeResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "isCompanion",
 				"inputs": [
 					{
@@ -22980,6 +23533,24 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "capturedWords",
+				"inputs": [
+					{
+						"name": "capturedWords.report",
+						"type": "Pick<PartReport, 'captured'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "capturedWords",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "partReportSummary",
