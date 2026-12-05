@@ -33,7 +33,10 @@
 			"TrackerDispatchRepository.retireLegacy",
 			"TrackerDispatchRepository.assertLegacyRollbackSafe",
 			"TrackerDispatchRepository.candidates",
+			"TrackerDispatchRepository.rankRuns",
 			"TrackerDispatchRepository.humanRedoCandidates",
+			"TrackerDispatchRepository.runningForPreemption",
+			"TrackerDispatchRepository.preemptRun",
 			"TrackerDispatchRepository.stuckRequests",
 			"TrackerDispatchRepository.readSnapshot",
 			"TrackerDispatchRepositoryOptions",
@@ -44,6 +47,8 @@
 			"dueStartKey",
 			"commitDecision",
 			"retireLegacyRun",
+			"trackerLaunchOverlap",
+			"liveLaunchRun",
 			"TrackerDispatchCommitTarget",
 			"TrackerDispatchCommitRequest",
 			"humanRedoCandidates",
@@ -115,6 +120,21 @@
 				"required": true
 			},
 			{
+				"name": "TrackerDispatchRepository.rankRuns.runs",
+				"type": "readonly TrackerRunReceipt[]",
+				"required": true
+			},
+			{
+				"name": "TrackerDispatchRepository.preemptRun.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "TrackerDispatchRepository.preemptRun.urgentItemId",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "TrackerDispatchRepository.stuckRequests.minimumAge",
 				"type": "number",
 				"required": false,
@@ -152,6 +172,46 @@
 			},
 			{
 				"name": "retireLegacyRun.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.database",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.node",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.startToken",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "liveLaunchRun.run",
+				"type": "TrackerListedRun",
+				"required": true
+			},
+			{
+				"name": "liveLaunchRun.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "liveLaunchRun.now",
 				"type": "number",
 				"required": true
 			},
@@ -430,8 +490,20 @@
 				"type": "TrackerDispatchCandidate[]"
 			},
 			{
+				"name": "TrackerDispatchRepository.rankRuns",
+				"type": "TrackerRunReceipt[]"
+			},
+			{
 				"name": "TrackerDispatchRepository.humanRedoCandidates",
 				"type": "unknown"
+			},
+			{
+				"name": "TrackerDispatchRepository.runningForPreemption",
+				"type": "unknown"
+			},
+			{
+				"name": "TrackerDispatchRepository.preemptRun",
+				"type": "boolean"
 			},
 			{
 				"name": "TrackerDispatchRepository.stuckRequests",
@@ -451,6 +523,14 @@
 			},
 			{
 				"name": "retireLegacyRun",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerLaunchOverlap",
+				"type": "unknown"
+			},
+			{
+				"name": "liveLaunchRun",
 				"type": "unknown"
 			},
 			{
@@ -683,12 +763,65 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "TrackerDispatchRepository.rankRuns",
+				"inputs": [
+					{
+						"name": "TrackerDispatchRepository.rankRuns.runs",
+						"type": "readonly TrackerRunReceipt[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerDispatchRepository.rankRuns",
+						"type": "TrackerRunReceipt[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerDispatchRepository.humanRedoCandidates",
 				"inputs": [],
 				"outputs": [
 					{
 						"name": "TrackerDispatchRepository.humanRedoCandidates",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerDispatchRepository.runningForPreemption",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerDispatchRepository.runningForPreemption",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerDispatchRepository.preemptRun",
+				"inputs": [
+					{
+						"name": "TrackerDispatchRepository.preemptRun.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "TrackerDispatchRepository.preemptRun.urgentItemId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerDispatchRepository.preemptRun",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -786,6 +919,72 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerLaunchOverlap",
+				"inputs": [
+					{
+						"name": "trackerLaunchOverlap.database",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.node",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.startToken",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerLaunchOverlap",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "liveLaunchRun",
+				"inputs": [
+					{
+						"name": "liveLaunchRun.run",
+						"type": "TrackerListedRun",
+						"required": true
+					},
+					{
+						"name": "liveLaunchRun.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "liveLaunchRun.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "liveLaunchRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "humanRedoCandidates",
@@ -1352,7 +1551,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.projects-sessions-tracker-dispatch-repository-dispatch-preempt",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-dispatch-repository-dispatch-priority-sort",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-run-read",
 			"via": "import",
 			"origin": "derived"
 		},

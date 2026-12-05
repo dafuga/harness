@@ -1,9 +1,11 @@
 // @harness-uid u_ksy76trvsj
 import { trackerManualIntakeProjection } from './TrackerItemReadRepository';
+import { trackerBudgetNode } from '../../utils/projects-sessions/trackerCpuBudget';
 import {
-	trackerBudgetNode,
-	trackerHomeProject
-} from '../../utils/projects-sessions/trackerCpuBudget';
+	createParentResolver,
+	queryDispatchCandidates,
+	sortDispatchRuns
+} from './tracker-dispatch-repository/dispatchPrioritySort';
 import type { SqliteDatabase } from '../../core/development-tooling/sqliteTypes';
 import type {
 	TrackerDispatchDecision,
@@ -41,6 +43,10 @@ import {
 	retireLegacyRun
 } from './tracker-dispatch-repository/dispatchCommit';
 import { humanRedoCandidates } from './tracker-dispatch-repository/dispatchHumanRedo';
+import {
+	commitPreemptedRun,
+	findPreemptibleRuns
+} from './tracker-dispatch-repository/dispatchPreempt';
 import { trackerDispatchControl } from './tracker-dispatch-repository/dispatchLaunchControl';
 import { ensureTrackerRunSchema } from './tracker-dispatch-repository/trackerRunSchema';
 
@@ -105,26 +111,33 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 	}
 
 	candidates(): TrackerDispatchCandidate[] {
-		return this.store.database
-			.prepare(
-				`SELECT id, auto, priority, ${dispatchLaunchSource} AS launch_source, nullif(coalesce(launch_target, computer), 'auto') AS launch_target
-			FROM items i WHERE deleted = 0 AND title IS NOT NULL AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL
-			AND status IN ('open','in_progress') AND every IS NULL AND coalesce(kind, 'task') = 'task'
-			AND (i.auto IS NULL OR (
-				NOT EXISTS (SELECT 1 FROM runs r WHERE r.item_id = i.id AND r.auto_token = i.auto)
-				AND NOT EXISTS (SELECT 1 FROM remote_runs r WHERE r.item_id = i.id AND r.auto_token = i.auto)
-			))
-			ORDER BY ${trackerBudgetNode(this.node) ? `lower(coalesce(i.project, i.agent, '')) <> '${trackerHomeProject}',` : ''}
-				(i.auto IS NULL OR launch_source <> 'manual'),
-				CASE i.priority WHEN 'urgent' THEN 0 WHEN 'low' THEN 2 ELSE 1 END,
-				(i.adapter_due_owner IS NULL),
-				(due IS NULL), due, created_at, id`
-			)
-			.all() as TrackerDispatchCandidate[];
+		return queryDispatchCandidates(this.store.database, {
+			budget: trackerBudgetNode(this.node),
+			mapPriority: this.options.policy?.mapPriority
+		});
+	}
+
+	rankRuns(runs: readonly TrackerRunReceipt[]): TrackerRunReceipt[] {
+		return sortDispatchRuns(this.store.database, runs, this.options.policy?.mapPriority);
 	}
 
 	humanRedoCandidates() {
 		return humanRedoCandidates(this.store.database);
+	}
+
+	runningForPreemption() {
+		return findPreemptibleRuns(this.store, this.node, {
+			mapPriority: this.options.policy?.mapPriority,
+			resolveParent: createParentResolver(this.store.database)
+		});
+	}
+
+	preemptRun(run: TrackerRunReceipt, urgentItemId: string): boolean {
+		return commitPreemptedRun(this.store, (id) => this.readSnapshot(id), run, {
+			node: this.node,
+			now: this.options.now ?? this.store.now,
+			urgentItemId
+		});
 	}
 
 	stuckRequests(minimumAge = 300_000) {
@@ -133,32 +146,39 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 	}
 
 	readSnapshot(itemId: string): TrackerDispatchSnapshot {
-		const database = this.store.database;
-		const row = database
-			.prepare(
-				`SELECT i.*, ${dispatchLaunchSource} AS dispatch_source, ${trackerManualIntakeProjection}, ${trackerBriefProjection} FROM items i WHERE i.id = ?`
-			)
-			.get(itemId) as TrackerDispatchRow | undefined;
-		const runs = dispatchRunRows(database, this.node, itemId);
-		const { id } = database
-			.prepare(
-				"SELECT max(coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'runs'), 0), coalesce((SELECT max(id) FROM runs), 0)) + 1 AS id"
-			)
-			.get() as { id: number };
-		const sessions = this.options.sessions?.(itemId);
-		const lastDueStartAt =
-			this.store.getMeta(dueStartKey) ?? this.store.getMeta(previousDueStartKey);
-		return {
-			item: row ? dispatchItem(row, runs, (this.options.now ?? this.store.now)()) : null,
-			runs,
-			nextRunId: id,
-			activeSessionKeys: sessions?.activeSessionKeys,
-			openSession:
-				Boolean(sessions?.openSession) || hasUnmanagedSession(database, itemId, this.options),
-			due: this.options.due?.(),
-			lastDueStartAt: lastDueStartAt === null ? undefined : Number(lastDueStartAt)
-		};
+		return readDispatchSnapshot(this.store, this.node, this.options, itemId);
 	}
+}
+
+function readDispatchSnapshot(
+	store: TrackerPersistenceService,
+	node: string,
+	options: TrackerDispatchRepositoryOptions,
+	itemId: string
+): TrackerDispatchSnapshot {
+	const database = store.database;
+	const row = database
+		.prepare(
+			`SELECT i.*, ${dispatchLaunchSource} AS dispatch_source, ${trackerManualIntakeProjection}, ${trackerBriefProjection} FROM items i WHERE i.id = ?`
+		)
+		.get(itemId) as TrackerDispatchRow | undefined;
+	const runs = dispatchRunRows(database, node, itemId);
+	const { id } = database
+		.prepare(
+			"SELECT max(coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'runs'), 0), coalesce((SELECT max(id) FROM runs), 0)) + 1 AS id"
+		)
+		.get() as { id: number };
+	const sessions = options.sessions?.(itemId);
+	const lastDueStartAt = store.getMeta(dueStartKey) ?? store.getMeta(previousDueStartKey);
+	return {
+		item: row ? dispatchItem(row, runs, (options.now ?? store.now)()) : null,
+		runs,
+		nextRunId: id,
+		activeSessionKeys: sessions?.activeSessionKeys,
+		openSession: Boolean(sessions?.openSession) || hasUnmanagedSession(database, itemId, options),
+		due: options.due?.(),
+		lastDueStartAt: lastDueStartAt === null ? undefined : Number(lastDueStartAt)
+	};
 }
 
 function trackerStuckRequests(

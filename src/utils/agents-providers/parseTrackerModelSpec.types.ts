@@ -37,6 +37,8 @@ export interface TrackerLadderConfig {
 		modelStatusFile?: string;
 		/** Gemini joins hard escalation only when enabled and a launch route exists. */
 		gemini?: { enabled?: boolean; model?: string };
+		/** Ordered list of high-priority maps (e.g. ['dafuga/harness#899', 'dafuga/harness#973']). */
+		mapPriority?: readonly string[];
 	};
 }
 

@@ -7,7 +7,7 @@ import type {
 import type { TrackerItemRow } from './TrackerItemReadRepository.types';
 
 export interface TrackerDispatchRepositoryOptions {
-	policy?: Pick<TrackerDispatchPolicy, 'resolveHost' | 'maxRunMinutes'>;
+	policy?: Pick<TrackerDispatchPolicy, 'resolveHost' | 'maxRunMinutes' | 'mapPriority'>;
 	due?(): TrackerDuePolicy;
 	sessions?(itemId: string): { openSession?: boolean; activeSessionKeys?: readonly string[] };
 	now?: () => number;

@@ -11,27 +11,61 @@ import { trackerHostSessionCap } from './trackerHostAdmission';
 import { watchLaunchRequests } from './trackerWatchLaunchRequests';
 import { trackerCosRound } from './trackerCosRound';
 import type { TrackerHostEffects } from './nativeTrackerHostEffects.types';
-import {
-	activeWatchdogItem,
-	readWatchdogAlerts,
-	staleDispatchAlerts,
-	watchdogSnapshot
-} from './trackerHostWatchdogState';
+import { localWatchdogAlerts } from './trackerHostWatchdogAlerts';
+import { staleDispatchAlerts, watchdogSnapshot } from './trackerHostWatchdogState';
 import { readTrackerSessionHealth, trackerRecoveryLaunch } from './trackerSessionHealthRuntime';
-import { readTrackerSlotState, slotAlertKinds } from './trackerSlotInvariants';
-import { withSlotSummary } from './trackerSlotAlerts';
+import { readTrackerSlotState } from './trackerSlotInvariants';
 import { trackerTranscriptScan } from './trackerTranscriptScan';
-import { trackerCosInboxKinds, trackerCosInboxRetention } from './trackerCosInbox';
 import { trackerWatchdogPort } from './trackerWatchdogPort';
-import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
+import { createPullWatchdog, type TrackerPullWatchSource } from './trackerPullWatchdog';
 import { watchHostSessions } from './trackerWatchHostSessions';
 import { trackerHubMessageDelivery } from './trackerHubMessages';
 import { trackerAnswerDelivery } from './trackerAnswerDelivery';
 import type { WatchdogSessionScan } from './trackerWatchHostSessions.types';
 
-const slotAlerts = new Set(['orphan', 'finished', ...slotAlertKinds]);
-const recoveryFailures = new Set(['recovery-failed', 'handoff-failed']);
-const sessionAlerts = new Set(['idle', 'context', 'overdue', 'startup']);
+type PullWatchdogOptions = {
+	now: () => number;
+	prWatch?: TrackerPullWatchSource;
+	hostEffects?: Pick<TrackerHostEffects, 'launch' | 'adapter'>;
+	modelStatusFile?: string;
+};
+
+function pullWatchdogFor(
+	store: TrackerPersistenceService,
+	chiefOfStaff: boolean,
+	options: PullWatchdogOptions
+) {
+	if (!chiefOfStaff) return undefined;
+	return createPullWatchdog(store, {
+		source: options.prWatch,
+		hostEffects: options.hostEffects,
+		modelStatusFile: options.modelStatusFile,
+		now: options.now
+	});
+}
+
+type TickDeps = {
+	hasRoots: boolean;
+	scanTranscripts: (signal: AbortSignal) => Promise<void>;
+	pollSessions: (signal: AbortSignal) => Promise<Set<string> | undefined>;
+	afterScan: (signal: AbortSignal) => Promise<void>;
+	deliverAnswers: (signal: AbortSignal) => Promise<void>;
+	deliverMessages: (signal: AbortSignal) => Promise<void>;
+};
+
+async function executeWatchdogTick(deps: TickDeps, signal: AbortSignal) {
+	try {
+		try {
+			if (deps.hasRoots) await deps.scanTranscripts(signal);
+			await deps.pollSessions(signal);
+		} finally {
+			await deps.afterScan(signal);
+		}
+	} finally {
+		if (!signal.aborted) await deps.deliverAnswers(signal);
+	}
+	await deps.deliverMessages(signal);
+}
 
 export function trackerHostWatchdog(
 	store: TrackerPersistenceService,
@@ -39,7 +73,8 @@ export function trackerHostWatchdog(
 	options: Pick<
 		WatchdogSessionScan,
 		'now' | 'launch' | 'settle' | 'idleWork' | 'automaticEnabled' | 'slotCap' | 'dispatchAlerts'
-	>
+	> &
+		Omit<PullWatchdogOptions, 'now'>
 ) {
 	const { now, automaticEnabled } = options;
 	const driver = trackerWatchdogPort(config, store.node);
@@ -47,57 +82,59 @@ export function trackerHostWatchdog(
 	const scanTranscripts = trackerTranscriptScan(store, config.transcriptRoots ?? [], now);
 	const items = new TrackerItemReadRepository(store.database, now);
 	const chiefOfStaff = config.chiefOfStaff === true && store.node === 'daniel-primary-mbp';
+	const pollPulls = pullWatchdogFor(store, chiefOfStaff, options);
 	const readItems = () => items.list({ status: 'all', limit: -1 });
 	let liveSessions = new Set<string>();
 	const cos = trackerCosRound(store, driver, {
 		now,
 		local: () => [
-			...localAlerts(store, items, now(), liveSessions),
+			...localWatchdogAlerts(store, items, now(), liveSessions),
 			...(options.dispatchAlerts?.() ?? [])
 		]
 	});
-	const alerts = cos.alerts;
-	const pollSessions = watchHostSessions(
+	const scan = watchHostSessions(
 		{ store, items, driver },
 		{ ...options, readItems, roots: config.transcriptRoots }
 	);
 	const deliverMessages = trackerHubMessageDelivery({ store, driver, now });
 	const deliverAnswers = trackerAnswerDelivery(store, driver, now, chiefOfStaff);
 	return {
-		alerts,
+		alerts: cos.alerts,
 		acknowledge: cos.acknowledge,
 		chiefOfStaff,
 		inspect: inspectHostWatchdog({ store, items, driver }, { ...options, readItems }),
-		async tick(signal: AbortSignal) {
-			try {
-				try {
-					if (config.transcriptRoots?.length) await scanTranscripts(signal);
-					liveSessions = (await pollSessions(signal)) ?? liveSessions;
-				} finally {
-					// A broken pane scan must not also silence the alerts or the stuck-delivery ask.
-					const launchAlert =
-						chiefOfStaff &&
-						watchLaunchRequests(store, now(), !watchdogLaunchHold(automaticEnabled));
-					if (chiefOfStaff && !signal.aborted) await cos.run(signal, launchAlert);
-				}
-			} finally {
-				// Answer delivery checks its own pane, even if the wider watchdog scan fails.
-				if (!signal.aborted) await deliverAnswers(signal);
-			}
-			// Last, so a pane that cannot be typed into never holds back the checks above.
-			await deliverMessages(signal);
-		}
+		tick: (signal: AbortSignal) =>
+			executeWatchdogTick(
+				{
+					hasRoots: Boolean(config.transcriptRoots?.length),
+					scanTranscripts,
+					pollSessions: async (s) => (liveSessions = (await scan(s)) ?? liveSessions),
+					afterScan: async (s) => {
+						const pullAlert = pollPulls ? await pollPulls(items, s) : false;
+						const hold = !watchdogLaunchHold(automaticEnabled);
+						const launchAlert = chiefOfStaff && watchLaunchRequests(store, now(), hold);
+						if (chiefOfStaff && !s.aborted) await cos.run(s, Boolean(launchAlert || pullAlert));
+					},
+					deliverAnswers,
+					deliverMessages
+				},
+				signal
+			)
 	};
 }
 
 export function configuredHostWatchdog(
 	runtime: Pick<
 		TrackerNativeRuntimeService,
-		'store' | 'now' | 'dispatch' | 'role' | 'scheduler' | 'fleetSamples'
+		'store' | 'now' | 'dispatch' | 'role' | 'scheduler' | 'fleetSamples' | 'ladderConfig'
 	>,
-	hostEffects?: Pick<TrackerHostEffects, 'watchdog' | 'launch'>,
-	automaticEnabled?: () => boolean
+	options: {
+		hostEffects?: Pick<TrackerHostEffects, 'watchdog' | 'launch' | 'adapter'>;
+		automaticEnabled?: () => boolean;
+		prWatch?: TrackerPullWatchSource;
+	}
 ) {
+	const { hostEffects, automaticEnabled, prWatch } = options;
 	const watchdog = hostEffects?.watchdog;
 	if (!watchdog) return undefined;
 	const { launch } = hostEffects;
@@ -111,74 +148,28 @@ export function configuredHostWatchdog(
 		automaticEnabled,
 		dispatchAlerts: role === 'hub' ? () => staleDispatchAlerts(runtime) : undefined,
 		idleWork,
-		slotCap: launch ? trackerHostSessionCap(store.node, launch) : null
+		slotCap: launch ? trackerHostSessionCap(store.node, launch) : null,
+		prWatch,
+		hostEffects,
+		modelStatusFile: runtime.ladderConfig?.autolaunch?.modelStatusFile
 	});
 }
 
-function localAlerts(
-	store: TrackerPersistenceService,
-	items: TrackerItemReadRepository,
-	now: number,
-	liveSessions: ReadonlySet<string>
-) {
-	const open = Object.values(readWatchdogAlerts(store)).filter(
-		(alert) => unreadMessage(alert, now) || stillApplies(items, alert, liveSessions)
-	);
-	return open.map((alert) => withSlotSummary(store, alert));
-}
-
-/** A monitor may target a finished or missing item; its message must still be read. */
-function unreadMessage({ kind, at }: TrackerWatchdogAlert, now: number) {
-	return trackerCosInboxKinds.has(kind) && now - at < trackerCosInboxRetention;
-}
-
-function stillApplies(
-	items: TrackerItemReadRepository,
-	{ item_id, kind, session, identity }: TrackerWatchdogAlert,
-	liveSessions: ReadonlySet<string>
-) {
-	// A leaked pane or idle run matters whatever its item says.
-	if (slotAlerts.has(kind)) return true;
-	const item = activeWatchdogItem(items, item_id);
-	if (sessionAlerts.has(kind))
-		return item?.status === 'in_progress' && liveSessions.has(String(session));
-	const rotation = exposureRotationId(kind, identity);
-	if (rotation) {
-		// The scanner uses the first ten hex digits of its event hash as the rotation item ID.
-		return Boolean(activeWatchdogItem(items, rotation));
-	}
-	if (recoveryFailures.has(kind))
-		return item?.status === 'blocked' && item.blocked_reason?.startsWith('Tracker recovery:');
-	return Boolean(item);
-}
-
-function exposureRotationId(kind: string, identity: string) {
-	if (kind.startsWith('credential exposure:') && /^[a-f0-9]{64}:\d+$/.test(identity))
-		return identity.slice(0, 10);
-	return undefined;
-}
+type InspectDeps = {
+	store: TrackerPersistenceService;
+	items: TrackerItemReadRepository;
+	driver: TrackerWatchdogPort;
+};
+type InspectOptions = {
+	readItems: () => readonly TrackerItem[];
+	now: () => number;
+	automaticEnabled?(): boolean;
+	slotCap?: number | null;
+};
 
 function inspectHostWatchdog(
-	{
-		store,
-		items,
-		driver
-	}: {
-		store: TrackerPersistenceService;
-		items: TrackerItemReadRepository;
-		driver: TrackerWatchdogPort;
-	},
-	{
-		readItems,
-		now,
-		automaticEnabled,
-		slotCap = null
-	}: {
-		readItems: () => readonly TrackerItem[];
-		now: () => number;
-		automaticEnabled?(): boolean;
-		slotCap?: number | null;
-	}
+	{ store, items, driver }: InspectDeps,
+	{ readItems, now, automaticEnabled, slotCap = null }: InspectOptions
 ) {
 	return async (id: string | null, signal: AbortSignal) => {
 		const panes = await driver.scan(signal);

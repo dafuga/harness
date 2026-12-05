@@ -10,11 +10,12 @@ export async function serveQueue(
 	queue: TrackerDispatchQueue,
 	work: TrackerDispatchWork,
 	context: TrackerDispatchLaneContext
-): Promise<void> {
+): Promise<boolean> {
 	for (const hung of [false, true]) {
 		const share = workWhere(work, context.failures, hung);
-		if (await serveLanes(queue, share, context)) return;
+		if (await serveLanes(queue, share, context)) return true;
 	}
+	return false;
 }
 
 function workWhere(

@@ -1,0 +1,370 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-tracker-auto-check",
+	"uid": "u_karj5h745q",
+	"kind": "service",
+	"title": "trackerAutoCheck",
+	"responsibility": "Owns the trackerAutoCheck service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-native-runtime-service/trackerAutoCheck.ts"],
+		"symbols": [
+			"defaultCheckerModel",
+			"AutoCheckOptions",
+			"AutoCheckResult",
+			"isReadyForCheckText",
+			"isCheckerItem",
+			"resolveCheckerModel",
+			"extractItemPrUrls",
+			"buildStrictReviewBrief",
+			"findExistingChecker",
+			"ensureAutoCheckerItem"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "isReadyForCheckText.text",
+				"type": "string | null",
+				"required": false
+			},
+			{
+				"name": "isCheckerItem.item",
+				"type": "Pick<TrackerItem, 'title' | 'notes'>",
+				"required": true
+			},
+			{
+				"name": "resolveCheckerModel.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "resolveCheckerModel.modelStatusFile",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "resolveCheckerModel.now",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "extractItemPrUrls.item",
+				"type": "Pick<TrackerItem, 'title' | 'notes' | 'notes_log'>",
+				"required": true
+			},
+			{
+				"name": "buildStrictReviewBrief.source",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "buildStrictReviewBrief.reason",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "buildStrictReviewBrief.prUrls",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "findExistingChecker.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "findExistingChecker.sourceItemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "findExistingChecker.prUrls",
+				"type": "readonly string[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "findExistingChecker.sinceMs",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "ensureAutoCheckerItem.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "ensureAutoCheckerItem.items",
+				"type": "TrackerItemReadRepository",
+				"required": true
+			},
+			{
+				"name": "ensureAutoCheckerItem.sourceItemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ensureAutoCheckerItem.options",
+				"type": "AutoCheckOptions",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "defaultCheckerModel",
+				"type": "unknown"
+			},
+			{
+				"name": "isReadyForCheckText",
+				"type": "boolean"
+			},
+			{
+				"name": "isCheckerItem",
+				"type": "boolean"
+			},
+			{
+				"name": "resolveCheckerModel",
+				"type": "string"
+			},
+			{
+				"name": "extractItemPrUrls",
+				"type": "string[]"
+			},
+			{
+				"name": "buildStrictReviewBrief",
+				"type": "string"
+			},
+			{
+				"name": "findExistingChecker",
+				"type": "{ id: string; status: string; created_at: string | null } | undefined"
+			},
+			{
+				"name": "ensureAutoCheckerItem",
+				"type": "AutoCheckResult | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "isReadyForCheckText",
+				"inputs": [
+					{
+						"name": "isReadyForCheckText.text",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "isReadyForCheckText",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCheckerItem",
+				"inputs": [
+					{
+						"name": "isCheckerItem.item",
+						"type": "Pick<TrackerItem, 'title' | 'notes'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCheckerItem",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveCheckerModel",
+				"inputs": [
+					{
+						"name": "resolveCheckerModel.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "resolveCheckerModel.modelStatusFile",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "resolveCheckerModel.now",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveCheckerModel",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractItemPrUrls",
+				"inputs": [
+					{
+						"name": "extractItemPrUrls.item",
+						"type": "Pick<TrackerItem, 'title' | 'notes' | 'notes_log'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractItemPrUrls",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildStrictReviewBrief",
+				"inputs": [
+					{
+						"name": "buildStrictReviewBrief.source",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "buildStrictReviewBrief.reason",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "buildStrictReviewBrief.prUrls",
+						"type": "readonly string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildStrictReviewBrief",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "findExistingChecker",
+				"inputs": [
+					{
+						"name": "findExistingChecker.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "findExistingChecker.sourceItemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "findExistingChecker.prUrls",
+						"type": "readonly string[]",
+						"required": false,
+						"default": []
+					},
+					{
+						"name": "findExistingChecker.sinceMs",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "findExistingChecker",
+						"type": "{ id: string; status: string; created_at: string | null } | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ensureAutoCheckerItem",
+				"inputs": [
+					{
+						"name": "ensureAutoCheckerItem.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "ensureAutoCheckerItem.items",
+						"type": "TrackerItemReadRepository",
+						"required": true
+					},
+					{
+						"name": "ensureAutoCheckerItem.sourceItemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "ensureAutoCheckerItem.options",
+						"type": "AutoCheckOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureAutoCheckerItem",
+						"type": "AutoCheckResult | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-normalize-tracker-item-fields",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerAutoCheck.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerAutoCheck.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

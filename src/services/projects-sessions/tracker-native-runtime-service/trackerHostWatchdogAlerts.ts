@@ -3,15 +3,72 @@ import { describeTrackerScheduleHold } from '../../../utils/projects-sessions/tr
 import { attemptKey } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
+import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { WatchdogStartupService } from '../WatchdogStartupService';
 import type { WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
 import { trackerContextLimit } from './trackerHandoffTarget';
-import { readWatchdogAlerts } from './trackerHostWatchdogState';
+import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
+import { trackerCosInboxKinds, trackerCosInboxRetention } from './trackerCosInbox';
+import { slotAlertKinds } from './trackerSlotInvariants';
+import { withSlotSummary } from './trackerSlotAlerts';
+import { activeWatchdogItem, readWatchdogAlerts } from './trackerHostWatchdogState';
+import { mapProgressAlertKind, stalePrAlertKind } from './trackerPullWatchdog';
 
 export const urgentQueueAlertKind = 'urgent-launch-queue-stuck';
+const slotAlerts = new Set([
+	'orphan',
+	'finished',
+	stalePrAlertKind,
+	mapProgressAlertKind,
+	...slotAlertKinds
+]);
+const recoveryFailures = new Set(['recovery-failed', 'handoff-failed']);
+const sessionAlerts = new Set(['idle', 'context', 'overdue', 'startup']);
+
+export function localWatchdogAlerts(
+	store: TrackerPersistenceService,
+	items: TrackerItemReadRepository,
+	now: number,
+	liveSessions: ReadonlySet<string>
+) {
+	return Object.values(readWatchdogAlerts(store))
+		.filter((alert) => unreadMessage(alert, now) || stillApplies(items, alert, liveSessions))
+		.map((alert) => withSlotSummary(store, alert));
+}
+
+function unreadMessage({ kind, at }: TrackerWatchdogAlert, now: number) {
+	return trackerCosInboxKinds.has(kind) && now - at < trackerCosInboxRetention;
+}
+
+function stillApplies(
+	items: TrackerItemReadRepository,
+	{ item_id, kind, session, identity }: TrackerWatchdogAlert,
+	liveSessions: ReadonlySet<string>
+) {
+	if (slotAlerts.has(kind)) return true;
+	const item = activeWatchdogItem(items, item_id);
+	if (sessionAlerts.has(kind))
+		return item?.status === 'in_progress' && liveSessions.has(String(session));
+	const rotation = exposureRotation(kind, identity);
+	if (rotation) return Boolean(activeWatchdogItem(items, rotation));
+	if (recoveryFailures.has(kind)) return isRecoveryBlock(item);
+	return Boolean(item);
+}
+
+function exposureRotation(kind: string, identity: string): string | undefined {
+	return kind.startsWith('credential exposure:') && /^[a-f0-9]{64}:\d+$/.test(identity)
+		? identity.slice(0, 10)
+		: undefined;
+}
+
+function isRecoveryBlock(item?: ReturnType<typeof activeWatchdogItem>): boolean {
+	return (
+		item?.status === 'blocked' && Boolean(item.blocked_reason?.startsWith('Tracker recovery:'))
+	);
+}
 
 export function recordStartupAlerts(
 	store: TrackerPersistenceService,

@@ -98,7 +98,7 @@ export class TrackerNativeRuntimeService {
 		const fleet = composeTrackerFleet(runs, { ...options, dispatch }, this);
 		({ tick: this.telemetry, samples: this.fleetSamples } = fleet);
 		this.outgoingDrafts = composeOutgoingDrafts(store, options);
-		this.watchdog = configuredHostWatchdog(this, hostEffects, options.automaticEnabled);
+		this.watchdog = configuredHostWatchdog(this, options);
 		this.items = composeItemApi(this, runs, fleet.apiOptions(options), recurring);
 		this.backups = composeTrackerBackups(this, options);
 		this.sync = composeTrackerResponder(this, runs, fleet.syncOptions, composed);

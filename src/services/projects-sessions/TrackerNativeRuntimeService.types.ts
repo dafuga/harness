@@ -20,6 +20,7 @@ import type { TrackerSpokeLoopOptions } from './TrackerSpokeLoopService.types';
 import type { localTrackerQuotaUsage } from './tracker-native-runtime-service/localTrackerQuotaUsage';
 import type { TrackerHostEffects } from './tracker-native-runtime-service/nativeTrackerHostEffects.types';
 import type { previewDueLaunch } from '../agents-providers/tracker-dispatcher-service/launchIntent';
+import type { TrackerPullWatchSource } from './tracker-native-runtime-service/trackerPullWatchdog';
 
 export interface TrackerDuePreviewPolicy {
 	timeZone: string;
@@ -74,4 +75,6 @@ export interface TrackerNativeRuntimeOptions extends Omit<
 	outgoingProvider?: TrackerOutgoingDraftServiceOptions['provider'];
 	syncResponder?: Omit<TrackerHubOptions, 'store'>;
 	links?: readonly Omit<TrackerSpokeLoopOptions, 'store'>[];
+	/** Optional PR and map-progress watch source used by the hub watchdog. */
+	prWatch?: TrackerPullWatchSource;
 }

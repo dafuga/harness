@@ -8,6 +8,11 @@ import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHo
 import { readWatchdogAlerts } from '../tracker-native-runtime-service/trackerHostWatchdogState';
 import { trackerCosInboxRetention } from '../tracker-native-runtime-service/trackerCosInbox';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import type { TrackerLocalApiOptions } from '../TrackerLocalApiService.types';
+import {
+	ensureAutoCheckerItem,
+	isReadyForCheckText
+} from '../tracker-native-runtime-service/trackerAutoCheck';
 import { readItemBody } from './trackerLocalItemMutation';
 import { trackerResponse } from './trackerLocalResponse';
 import type { TrackerAlertDependencies } from './trackerLocalAlert.types';
@@ -36,7 +41,7 @@ export async function trackerAlertResponse(
 		);
 	const { store, items, options } = dependencies;
 	const now = options.now?.() ?? Date.now();
-	return trackerResponse(200, trackerAlertItem(body, target, { store, items, now }));
+	return trackerResponse(200, trackerAlertItem(body, target, { store, items, options, now }));
 }
 
 /**
@@ -49,6 +54,7 @@ function trackerAlertItem(
 	dependencies: {
 		store: TrackerPersistenceService;
 		items: TrackerItemReadRepository;
+		options: TrackerLocalApiOptions;
 		now: number;
 	}
 ) {
@@ -56,8 +62,10 @@ function trackerAlertItem(
 		.trim()
 		.slice(0, maxMessage);
 	if (!text) throw trackerItemError('alert text required');
-	const { store, items, now } = dependencies;
+	const { store, items, options, now } = dependencies;
 	const itemId = knownItem(items, target);
+	const autoCheck = tryAutoCheck(body, itemId, { store, items, options, now }, text);
+	if (autoCheck) return autoCheck;
 	const { kind, message } = alertMessage(text, body.refused);
 	const reason = itemId ? message : `to "${target.slice(0, 40)}" (no such item): ${message}`;
 	pruneOldAlerts(store, now);
@@ -75,6 +83,33 @@ function trackerAlertItem(
 		now
 	);
 	return { item_id: itemId ?? null, target, kind };
+}
+
+function tryAutoCheck(
+	body: Record<string, unknown>,
+	itemId: string | undefined,
+	{
+		store,
+		items,
+		options,
+		now
+	}: {
+		store: TrackerPersistenceService;
+		items: TrackerItemReadRepository;
+		options: TrackerLocalApiOptions;
+		now: number;
+	},
+	text: string
+) {
+	if (body.refused || !itemId || !isReadyForCheckText(text)) return undefined;
+	const check = ensureAutoCheckerItem(store, items, itemId, {
+		now,
+		reason: text,
+		modelStatusFile: options.ladderConfig?.autolaunch?.modelStatusFile
+	});
+	return (
+		check && { item_id: itemId, target: itemId, kind: 'auto-check', checker_id: check.checkerId }
+	);
 }
 
 function alertMessage(text: string, refusal: unknown) {

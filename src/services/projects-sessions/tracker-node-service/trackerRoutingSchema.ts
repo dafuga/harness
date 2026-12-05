@@ -35,5 +35,6 @@ export const trackerRoutingSchema = z.strictObject({
 	modelStatusFile: z.string().startsWith('/').max(1000).optional(),
 	gemini: z
 		.strictObject({ enabled: z.boolean().optional(), model: z.string().min(1).max(120).optional() })
-		.optional()
+		.optional(),
+	mapPriority: z.array(z.string().trim().min(1).max(160)).max(50).optional()
 });

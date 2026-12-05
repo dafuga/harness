@@ -37,7 +37,7 @@ export interface NativeTrackerItem {
 	kind: string;
 	task_type?: string;
 	task_type_inferred?: boolean;
-	priority?: 'urgent' | 'normal' | 'low';
+	priority?: 'urgent' | 'high' | 'normal' | 'low';
 	title: string;
 	status: string;
 	stage?: TrackerStage;

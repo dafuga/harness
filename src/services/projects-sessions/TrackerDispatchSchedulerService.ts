@@ -9,9 +9,8 @@ import {
 	schedulerWaits
 } from './trackerDispatchObservations';
 import type { TrackerDispatchSchedulerOptions } from './TrackerDispatchSchedulerService.types';
-import { TrackerDispatchQueue } from './trackerDispatchQueue';
 import { TrackerDispatchFailures } from './trackerDispatchFailures';
-import { serveQueue } from './trackerDispatchLanes';
+import { serveQueueWithPreemption } from './tracker-native-runtime-service/trackerDispatchPreemption';
 import { trackerFailureCause } from '../../utils/projects-sessions/trackerFailureCause';
 
 const tickTimeout = 120_000;
@@ -110,27 +109,19 @@ export class TrackerDispatchSchedulerService {
 		signal.throwIfAborted();
 		await reconcileLegacyRuns(this.repository, this.options.runner, signal);
 		signal.throwIfAborted();
-		const queued = await reconcileManagedRuns(
-			{
-				repository: this.repository,
-				dispatcher: this.dispatcher,
-				options: this.options,
-				waits: this.waits,
-				failures: this.failures
-			},
-			signal
-		);
+		const ctx = {
+			repository: this.repository,
+			dispatcher: this.dispatcher,
+			options: this.options,
+			waits: this.waits,
+			failures: this.failures
+		};
+		const queued = await reconcileManagedRuns(ctx, signal);
 		await creditHumanRedos(this.repository, this.dispatcher, signal);
 		signal.throwIfAborted();
-		const queue = new TrackerDispatchQueue(
-			this.repository,
-			this.dispatcher,
-			this.options,
-			this.waits
-		);
 		const candidates = this.repository.candidates();
-		const lanes = { failures: this.failures, waits: this.waits, signal };
-		await serveQueue(queue, { candidates, queued }, lanes);
+		const sortedQueued = this.repository.rankRuns(queued);
+		await serveQueueWithPreemption(ctx, { candidates, queued: sortedQueued }, signal);
 		signal.throwIfAborted();
 		this.lastTickAt = new Date((this.options.policy?.now ?? Date.now)()).toISOString();
 		this.lastError = null;

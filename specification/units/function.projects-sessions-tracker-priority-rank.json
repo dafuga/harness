@@ -1,0 +1,266 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-priority-rank",
+	"uid": "u_gda6t3ccnm",
+	"kind": "function",
+	"title": "trackerPriorityRank",
+	"responsibility": "Compute launch priority ranks across item priority, configurable map priority, and item age.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/utils/projects-sessions/trackerPriorityRank.ts"],
+		"symbols": [
+			"defaultTrackerMapPriority",
+			"TrackerRankableItem",
+			"TrackerRankOptions",
+			"trackerPriorityRank",
+			"trackerMapPriorityRank",
+			"trackerItemAgeMs",
+			"compareTrackerLaunchCandidates"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerPriorityRank.priority",
+				"type": "string | null",
+				"required": false,
+				"default": null,
+				"description": "Item priority string (urgent, high, normal, or low)."
+			},
+			{
+				"name": "trackerMapPriorityRank.item",
+				"type": "TrackerRankableItem",
+				"required": true,
+				"description": "Tracker item whose map references and repo are evaluated."
+			},
+			{
+				"name": "trackerMapPriorityRank.mapPriority",
+				"type": "readonly string[]",
+				"required": false,
+				"default": ["dafuga/harness#899", "dafuga/harness#973"],
+				"description": "Ordered map identifiers receiving priority ahead of unranked maps."
+			},
+			{
+				"name": "trackerMapPriorityRank.resolveParent",
+				"type": "(id: string) => TrackerRankableItem | undefined",
+				"required": false,
+				"default": null,
+				"description": "Optional parent lookup used to inherit map and repo context."
+			},
+			{
+				"name": "trackerItemAgeMs.item",
+				"type": "Pick<TrackerRankableItem, 'clocks' | 'created_at' | 'due'>",
+				"required": true,
+				"description": "Tracker item metadata carrying clocks, creation timestamp, or due date."
+			},
+			{
+				"name": "compareTrackerLaunchCandidates.a",
+				"type": "TrackerRankableItem",
+				"required": true,
+				"description": "First candidate item to compare for launch ordering."
+			},
+			{
+				"name": "compareTrackerLaunchCandidates.b",
+				"type": "TrackerRankableItem",
+				"required": true,
+				"description": "Second candidate item to compare for launch ordering."
+			},
+			{
+				"name": "compareTrackerLaunchCandidates.options",
+				"type": "TrackerRankOptions",
+				"required": false,
+				"default": {},
+				"description": "Optional configurable mapPriority list and resolveParent lookup."
+			}
+		],
+		"outputs": [
+			{
+				"name": "defaultTrackerMapPriority",
+				"type": "readonly string[]",
+				"description": "Default ordered map list (dafuga/harness#899, dafuga/harness#973)."
+			},
+			{
+				"name": "trackerPriorityRank",
+				"type": "number",
+				"description": "Numeric rank where smaller numbers sort earlier (0=urgent..3=low)."
+			},
+			{
+				"name": "trackerMapPriorityRank",
+				"type": "number",
+				"description": "Index in mapPriority, or trailing rank after all ranked maps."
+			},
+			{
+				"name": "trackerItemAgeMs",
+				"type": "number",
+				"description": "Item age timestamp in epoch milliseconds used as oldest-first tiebreaker."
+			},
+			{
+				"name": "compareTrackerLaunchCandidates",
+				"type": "number",
+				"description": "Comparator return value ordering candidates by priority, mapPriority, then age."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "trackerPriorityRank",
+				"inputs": [
+					{
+						"name": "trackerPriorityRank.priority",
+						"type": "string | null",
+						"required": false,
+						"default": null,
+						"description": "Item priority string (urgent, high, normal, or low)."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerPriorityRank",
+						"type": "number",
+						"description": "Numeric rank where smaller numbers sort earlier (0=urgent..3=low)."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerMapPriorityRank",
+				"inputs": [
+					{
+						"name": "trackerMapPriorityRank.item",
+						"type": "TrackerRankableItem",
+						"required": true,
+						"description": "Tracker item whose map references and repo are evaluated."
+					},
+					{
+						"name": "trackerMapPriorityRank.mapPriority",
+						"type": "readonly string[]",
+						"required": false,
+						"default": ["dafuga/harness#899", "dafuga/harness#973"],
+						"description": "Ordered map identifiers receiving priority ahead of unranked maps."
+					},
+					{
+						"name": "trackerMapPriorityRank.resolveParent",
+						"type": "(id: string) => TrackerRankableItem | undefined",
+						"required": false,
+						"default": null,
+						"description": "Optional parent lookup used to inherit map and repo context."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMapPriorityRank",
+						"type": "number",
+						"description": "Index in mapPriority, or trailing rank after all ranked maps."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerItemAgeMs",
+				"inputs": [
+					{
+						"name": "trackerItemAgeMs.item",
+						"type": "Pick<TrackerRankableItem, 'clocks' | 'created_at' | 'due'>",
+						"required": true,
+						"description": "Tracker item metadata carrying clocks, creation timestamp, or due date."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerItemAgeMs",
+						"type": "number",
+						"description": "Item age timestamp in epoch milliseconds used as oldest-first tiebreaker."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "compareTrackerLaunchCandidates",
+				"inputs": [
+					{
+						"name": "compareTrackerLaunchCandidates.a",
+						"type": "TrackerRankableItem",
+						"required": true,
+						"description": "First candidate item to compare for launch ordering."
+					},
+					{
+						"name": "compareTrackerLaunchCandidates.b",
+						"type": "TrackerRankableItem",
+						"required": true,
+						"description": "Second candidate item to compare for launch ordering."
+					},
+					{
+						"name": "compareTrackerLaunchCandidates.options",
+						"type": "TrackerRankOptions",
+						"required": false,
+						"default": {},
+						"description": "Optional configurable mapPriority list and resolveParent lookup."
+					}
+				],
+				"outputs": [
+					{
+						"name": "compareTrackerLaunchCandidates",
+						"type": "number",
+						"description": "Comparator return value ordering candidates by priority, mapPriority, then age."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-next-tracker-clock",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"helperContracts": [
+		{
+			"name": "trackerPriorityRank",
+			"source": "src/utils/projects-sessions/trackerPriorityRank.ts",
+			"inputs": [
+				{
+					"name": "trackerPriorityRank.priority",
+					"type": "string | null",
+					"required": false
+				}
+			],
+			"output": "number",
+			"pure": true,
+			"consumers": [
+				{
+					"unit": "function.projects-sessions-tracker-priority-rank",
+					"symbol": "compareTrackerLaunchCandidates"
+				},
+				{
+					"unit": "repository.projects-sessions-tracker-dispatch-repository-dispatch-preempt"
+				}
+			]
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerPriorityRank.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerPriorityRank.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,4 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
+import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
+import { ensureAutoCheckerItem, isReadyForCheckText } from './trackerAutoCheck';
 import { chooseTrackerFleetHost } from './composeTrackerFleet';
 import type { PeerStarts, TrackerFleetRuntime } from './nativeTrackerDispatch.types';
 import { trackerAreaCommands } from './trackerAreaCommands';
@@ -62,7 +64,7 @@ function nativeDispatch(
 ) {
 	const { due, sessions, runner, scheduleDue, grant: configuredGrant } = options.dispatch;
 	const { now = Date.now, role } = options;
-	const policy = nativeDispatchPolicy(options, options.dispatch.policy, fleet);
+	const policy = nativeDispatchPolicy(store, options, options.dispatch.policy, fleet);
 	const duePolicy = due && (() => liveTrackerDuePolicy(store, due(), role));
 	const repository = new TrackerDispatchRepository(store, {
 		policy,
@@ -101,18 +103,31 @@ function nativeDispatch(
 }
 
 function nativeDispatchPolicy(
+	store: TrackerPersistenceService,
 	options: TrackerNativeRuntimeOptions,
 	supplied: NonNullable<TrackerNativeRuntimeOptions['dispatch']>['policy'],
 	fleet?: TrackerFleetRuntime
 ) {
 	const { node, now = Date.now, role } = options;
+	const items = new TrackerItemReadRepository(store.database, now);
 	const policy: TrackerDispatchPolicy = {
 		...supplied,
 		node,
 		now,
 		hub: role === 'hub',
 		allowDelegatedAdapterDue: role === 'spoke' && Boolean(options.links?.length),
-		automaticEnabled: supplied.automaticEnabled ?? options.automaticEnabled
+		automaticEnabled: supplied.automaticEnabled ?? options.automaticEnabled,
+		mapPriority: supplied.mapPriority ?? options.ladderConfig?.autolaunch?.mapPriority,
+		onFinalReport:
+			supplied.onFinalReport ??
+			((itemId, reason) => {
+				if (isReadyForCheckText(reason))
+					ensureAutoCheckerItem(store, items, itemId, {
+						now: now(),
+						reason,
+						modelStatusFile: options.ladderConfig?.autolaunch?.modelStatusFile
+					});
+			})
 	};
 	if (fleet)
 		policy.chooseHost = chooseTrackerFleetHost(

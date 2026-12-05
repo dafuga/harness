@@ -464,7 +464,7 @@
 				"outputs": [
 					{
 						"name": "serveQueue",
-						"type": "Promise<void>"
+						"type": "Promise<boolean>"
 					}
 				],
 				"errors": [],
@@ -716,6 +716,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-dispatch-preemption",
 			"via": "import",
 			"origin": "derived"
 		},

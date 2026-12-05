@@ -7,4 +7,6 @@ export interface TrackerTaskTable {
 	deployBuildflexity?: string;
 	/** Deploys of every other project. */
 	deploy?: string;
+	/** Model:effort for automated PR / code checks. */
+	checker?: string;
 }

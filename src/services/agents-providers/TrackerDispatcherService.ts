@@ -46,16 +46,19 @@ export class TrackerDispatcherService {
 		});
 	}
 
-	record(
+	async record(
 		itemId: string,
 		attempt: TrackerAttemptVersion,
 		event: TrackerDispatchEvent
 	): Promise<TrackerDispatchResult> {
-		return this.store.update(itemId, (snapshot) => {
+		const result = await this.store.update(itemId, (snapshot) => {
 			const run = this.currentRun(snapshot, attempt);
 			if (!run) return skip('ignored', 'attempt changed or is not owned by this computer');
 			return transitionRun(snapshot, run, event, { policy: this.policy, now: this.policy.now() });
 		});
+		if (event.type === 'final-report' && result.status === 'recorded')
+			this.policy.onFinalReport?.(itemId, event.reason);
+		return result;
 	}
 
 	reject(itemId: string, reason: string): Promise<TrackerDispatchResult> {

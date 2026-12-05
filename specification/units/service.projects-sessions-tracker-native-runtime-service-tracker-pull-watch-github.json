@@ -1,0 +1,212 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-tracker-pull-watch-github",
+	"uid": "u_b3ufumwnee",
+	"kind": "service",
+	"title": "trackerPullWatchGithub",
+	"responsibility": "Owns the trackerPullWatchGithub service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerPullWatchGithub.ts"
+		],
+		"symbols": ["readOpenPulls", "readWatchedMaps", "defaultGithubPullWatch"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "readOpenPulls.reader",
+				"type": "TrackerPullWatchSource | undefined",
+				"required": true
+			},
+			{
+				"name": "readOpenPulls.rows",
+				"type": "readonly TrackerItem[]",
+				"required": true
+			},
+			{
+				"name": "readOpenPulls.isOpenTask",
+				"type": "(item: TrackerItem) => boolean",
+				"required": true
+			},
+			{
+				"name": "readOpenPulls.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "readWatchedMaps.reader",
+				"type": "TrackerPullWatchSource | undefined",
+				"required": true
+			},
+			{
+				"name": "readWatchedMaps.rows",
+				"type": "readonly TrackerItem[]",
+				"required": true
+			},
+			{
+				"name": "readWatchedMaps.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "defaultGithubPullWatch.hostEffects",
+				"type": "Pick<TrackerHostEffects, 'launch' | 'adapter'>",
+				"required": false
+			},
+			{
+				"name": "defaultGithubPullWatch.pollIntervalMs",
+				"type": "number",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "readOpenPulls",
+				"type": "Promise<TrackerWatchedPull[]>"
+			},
+			{
+				"name": "readWatchedMaps",
+				"type": "Promise<TrackerWatchedMap[]>"
+			},
+			{
+				"name": "defaultGithubPullWatch",
+				"type": "TrackerPullWatchSource | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readOpenPulls",
+				"inputs": [
+					{
+						"name": "readOpenPulls.reader",
+						"type": "TrackerPullWatchSource | undefined",
+						"required": true
+					},
+					{
+						"name": "readOpenPulls.rows",
+						"type": "readonly TrackerItem[]",
+						"required": true
+					},
+					{
+						"name": "readOpenPulls.isOpenTask",
+						"type": "(item: TrackerItem) => boolean",
+						"required": true
+					},
+					{
+						"name": "readOpenPulls.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readOpenPulls",
+						"type": "Promise<TrackerWatchedPull[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readWatchedMaps",
+				"inputs": [
+					{
+						"name": "readWatchedMaps.reader",
+						"type": "TrackerPullWatchSource | undefined",
+						"required": true
+					},
+					{
+						"name": "readWatchedMaps.rows",
+						"type": "readonly TrackerItem[]",
+						"required": true
+					},
+					{
+						"name": "readWatchedMaps.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readWatchedMaps",
+						"type": "Promise<TrackerWatchedMap[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "defaultGithubPullWatch",
+				"inputs": [
+					{
+						"name": "defaultGithubPullWatch.hostEffects",
+						"type": "Pick<TrackerHostEffects, 'launch' | 'adapter'>",
+						"required": false
+					},
+					{
+						"name": "defaultGithubPullWatch.pollIntervalMs",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "defaultGithubPullWatch",
+						"type": "TrackerPullWatchSource | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-auto-check",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-map-watchdog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-pull-watchdog",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerPullWatchGithub.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerPullWatchGithub.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

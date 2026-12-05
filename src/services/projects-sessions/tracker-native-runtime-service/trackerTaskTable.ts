@@ -15,7 +15,8 @@ const stored = z.object({
 		coordinator: model,
 		design: model,
 		deployBuildflexity: model,
-		deploy: model
+		deploy: model,
+		checker: model
 	}),
 	set_at: z.number()
 });

@@ -56,9 +56,10 @@ export function composeTrackerFleet(
 function supervisedTelemetry(
 	tick: ((signal: AbortSignal) => Promise<void>) | undefined,
 	view: TrackerFleetView,
-	{ role, dispatch }: TrackerNativeRuntimeOptions
+	{ role, dispatch, ladderConfig }: TrackerNativeRuntimeOptions
 ) {
 	if (!tick) return undefined;
+	const mapPriority = ladderConfig?.autolaunch?.mapPriority ?? dispatch?.policy.mapPriority;
 	return async (signal: AbortSignal) => {
 		signal.throwIfAborted();
 		const deadline = new AbortController();
@@ -74,7 +75,7 @@ function supervisedTelemetry(
 		try {
 			await Promise.race([tick(lifetime), interrupted]);
 			lifetime.throwIfAborted();
-			if (role === 'hub' && dispatch) assignTrackerLaunches(view);
+			if (role === 'hub' && dispatch) assignTrackerLaunches(view, { mapPriority });
 		} finally {
 			clearTimeout(timer);
 			lifetime.removeEventListener('abort', cancel);

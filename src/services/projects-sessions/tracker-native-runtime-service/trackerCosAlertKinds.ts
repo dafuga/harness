@@ -1,6 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
+import { mapProgressAlertKind, stalePrAlertKind } from './trackerPullWatchdog';
 
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { trackerCosInboxKinds } from './trackerCosInbox';
@@ -19,6 +20,8 @@ export function isOutageAlert(kind: string): boolean {
 	return (
 		kind === urgentQueueAlertKind ||
 		kind === urgentWorkstreamAlertKind ||
+		kind === stalePrAlertKind ||
+		kind === mapProgressAlertKind ||
 		kind === 'chief-review-emergency' ||
 		kind === staleDispatchHeartbeatKind ||
 		trackerCosInboxKinds.has(kind) ||

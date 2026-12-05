@@ -17,6 +17,7 @@ import type {
 } from '../WatchdogPaneService.types';
 
 import type { TrackerFinalReport, TrackerReportSession } from './trackerFinalReports.types';
+import { isReadyForCheckText } from './trackerAutoCheck';
 
 const reportIdle = 15 * 60_000;
 const panes = new WatchdogPaneService();
@@ -103,6 +104,11 @@ function checkInReport(
 
 function stopReport(text: string): TrackerFinalReport | undefined {
 	if (watchdogHandoff.test(text)) return undefined;
+	if (isReadyForCheckText(text))
+		return {
+			outcome: 'abandoned',
+			reason: `${finalReportPrefix} ready for check (${text.slice(0, 160)})`
+		};
 	return {
 		outcome: 'abandoned',
 		reason: contextHandoff.test(text)

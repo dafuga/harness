@@ -58,8 +58,8 @@ function reminderRequest(
 }
 
 function priorityRequest(id: string | undefined, words: string[]): NativeTrackerRequest {
-	if (!id || words.length !== 1 || !['urgent', 'normal', 'low'].includes(words[0]))
-		throw new TypeError('usage: tracker priority <id> urgent|normal|low');
+	if (!id || words.length !== 1 || !['urgent', 'high', 'normal', 'low'].includes(words[0]))
+		throw new TypeError('usage: tracker priority <id> urgent|high|normal|low');
 	return {
 		method: 'POST',
 		path: `/items/${encodeURIComponent(id)}/priority`,

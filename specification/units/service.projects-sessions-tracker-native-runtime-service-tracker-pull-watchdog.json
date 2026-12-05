@@ -1,0 +1,158 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-tracker-pull-watchdog",
+	"uid": "u_6pplddl5ap",
+	"kind": "service",
+	"title": "trackerPullWatchdog",
+	"responsibility": "Owns the trackerPullWatchdog service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerPullWatchdog.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerPullWatchdog.types.ts"
+		],
+		"symbols": [
+			"mapProgressAlertKind",
+			"TrackerPullWatchSource",
+			"TrackerWatchedMap",
+			"TrackerWatchedPull",
+			"stalePrAlertKind",
+			"createPullWatchdog",
+			"TrackerWatchedPull",
+			"TrackerWatchedMap",
+			"TrackerPullWatchSource"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "createPullWatchdog.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "createPullWatchdog.source",
+				"type": "TrackerPullWatchSource",
+				"required": false
+			},
+			{
+				"name": "createPullWatchdog.hostEffects",
+				"type": "Pick<TrackerHostEffects, 'launch' | 'adapter'>",
+				"required": false
+			},
+			{
+				"name": "createPullWatchdog.modelStatusFile",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "createPullWatchdog.now",
+				"type": "() => number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "stalePrAlertKind",
+				"type": "unknown"
+			},
+			{
+				"name": "createPullWatchdog",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "createPullWatchdog",
+				"inputs": [
+					{
+						"name": "createPullWatchdog.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "createPullWatchdog.source",
+						"type": "TrackerPullWatchSource",
+						"required": false
+					},
+					{
+						"name": "createPullWatchdog.hostEffects",
+						"type": "Pick<TrackerHostEffects, 'launch' | 'adapter'>",
+						"required": false
+					},
+					{
+						"name": "createPullWatchdog.modelStatusFile",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "createPullWatchdog.now",
+						"type": "() => number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "createPullWatchdog",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-auto-check",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-map-watchdog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-pull-watch-github",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerPullWatchdog.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerPullWatchdog.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

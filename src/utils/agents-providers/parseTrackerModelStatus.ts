@@ -8,6 +8,9 @@ const effort = '(low|medium|high|xhigh|max)';
 const modelId = new RegExp(`\`(claude-[a-z0-9.-]+)\`\\)?,?\\s+${effort}\\b`, 'i');
 const family = `(Opus|Sonnet|Fable|Haiku)\\s+[\\d.]+,?\\s+${effort}\\b`;
 
+const checkerDirective =
+	/\b(?:writing\s+or\s+checking|checking|checker(?:\s+model)?)\b[^.\n]*?\buses\s+`([^`\s]+)`/i;
+
 const spec = (found: RegExpExecArray | null) =>
 	found ? `${found[1].toLowerCase()}:${found[2].toLowerCase()}` : undefined;
 const named = (cell: string) =>
@@ -21,15 +24,21 @@ const labelled = (cell: string, label: string) =>
  */
 export function parseTrackerModelStatus(text: string): TrackerTaskTable {
 	const table: TrackerTaskTable = neonDefault.test(text) ? { defaultGemini: 'neon' } : {};
-	for (const [task, cell] of ruleRows(text)) {
-		if (/coordinator|orchestrator/i.test(task)) table.coordinator = named(cell);
-		else if (/^design\b/i.test(task)) table.design = named(cell);
-		else if (/^deploys?\b/i.test(task)) {
-			table.deployBuildflexity = labelled(cell, 'BuildFlexity');
-			table.deploy = labelled(cell, 'Others');
-		}
-	}
+	const directive = checkerDirective.exec(text)?.[1]?.toLowerCase();
+	if (directive) table.checker = directive;
+	for (const [task, cell] of ruleRows(text)) applyRuleRow(table, task, cell);
 	return Object.fromEntries(Object.entries(table).filter(([, value]) => value));
+}
+
+function applyRuleRow(table: TrackerTaskTable, task: string, cell: string): void {
+	if (/coordinator|orchestrator/i.test(task)) table.coordinator = named(cell);
+	else if (/^design\b/i.test(task)) table.design = named(cell);
+	else if (/^(?:check|checker|pr\s*check|code\s*review)\b/i.test(task))
+		table.checker = named(cell) ?? table.checker;
+	else if (/^deploys?\b/i.test(task)) {
+		table.deployBuildflexity = labelled(cell, 'BuildFlexity');
+		table.deploy = labelled(cell, 'Others');
+	}
 }
 
 function ruleRows(text: string) {

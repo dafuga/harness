@@ -138,6 +138,10 @@ export interface TrackerDispatchPolicy {
 	stallMinutes?: number;
 	defaultEtaMinutes?: number;
 	dueIntervalMs?: number;
+	/** Ordered list of prioritized maps; defaults to Harness #899, #973. */
+	mapPriority?: readonly string[];
+	/** Optional callback invoked after a final-report event is recorded. */
+	onFinalReport?(itemId: string, reason: string): void;
 }
 
 export interface TrackerDuePolicy {
