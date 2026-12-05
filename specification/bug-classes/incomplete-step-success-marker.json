@@ -1,0 +1,98 @@
+{
+	"schemaVersion": 1,
+	"revision": "49dd1c5747d9d8afdee823717aeeeaf1b4f8a7c4",
+	"bugClass": {
+		"id": "incomplete-step-success-marker",
+		"title": "Incomplete steps shown as completed",
+		"cause": "A milestone or plan-step component accepts only display text (such as a label or labels) and unconditionally renders a success/completed marker, so entries that may be incomplete are presented as done.",
+		"criteria": "Include components that render milestone or plan-step labels with an unconditional success marker despite the approved list permitting incomplete entries. Treat label-only and list-of-labels interfaces as independent qualifying cases. Exclude decorative icons and rows that explicitly require completed items.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "CheckCircle",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "CheckIcon",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "CircleCheck",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "label",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "labels",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:component",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "CheckCircle",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "CircleCheck",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"milestone",
+			"plan",
+			"step",
+			"label",
+			"labels",
+			"completed",
+			"success",
+			"hub"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": ".svelte",
+				"weight": 4
+			},
+			{
+				"contains": "specification/",
+				"weight": -1
+			},
+			{
+				"contains": "test/",
+				"weight": -4
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -2
+			}
+		]
+	}
+}

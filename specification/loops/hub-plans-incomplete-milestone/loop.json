@@ -2,7 +2,7 @@
 	"name": "hub-plans-incomplete-milestone",
 	"goal": "Render the approved incomplete Hub milestone marker while preserving the completed marker.",
 	"createdAt": "2026-12-05T08:17:31.504Z",
-	"updatedAt": "2026-12-05T08:30:56.641Z",
+	"updatedAt": "2026-12-05T08:33:47.010Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T08:33:47.010Z",
+			"evidence": "siblings-f94aa64e-1876-4eb7-880f-7a0f4b5314b7.json"
 		},
 		{
 			"id": "verify",

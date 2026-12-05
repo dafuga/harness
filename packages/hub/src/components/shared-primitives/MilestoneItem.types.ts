@@ -1,3 +1,5 @@
+// @harness-uid u_kpfzjrou7c
+
 export interface MilestoneItemProps {
 	/** Visible title and status text. */
 	text: string;

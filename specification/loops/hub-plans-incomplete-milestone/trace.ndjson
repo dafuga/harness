@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-12-05T08:20:10.367Z","loop":"hub-plans-incomplete-milestone","step":"red","evidence":"At 253f388f6 the standard SSR test failed because the incomplete marker still contained the SVG check path."}
 {"event":"step.completed","timestamp":"2026-12-05T08:30:52.991Z","loop":"hub-plans-incomplete-milestone","step":"implement","evidence":"The same item takes an optional completion flag, keeps the completed default, and omits the check for incomplete milestones."}
 {"event":"step.completed","timestamp":"2026-12-05T08:30:56.641Z","loop":"hub-plans-incomplete-milestone","step":"green","evidence":"Unchanged SSR regression passed in the clean snapshot at 67e79622a."}
+{"event":"step.completed","timestamp":"2026-12-05T08:33:47.010Z","loop":"hub-plans-incomplete-milestone","step":"siblings","evidence":"siblings-f94aa64e-1876-4eb7-880f-7a0f4b5314b7.json"}

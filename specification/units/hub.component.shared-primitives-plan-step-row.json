@@ -21,27 +21,16 @@
 			"packages/hub/src/components/shared-primitives/PlanStepRow.svelte",
 			"packages/hub/src/components/shared-primitives/PlanStepRow.types.ts"
 		],
-		"symbols": [
-			"PlanStepRow",
-			"example",
-			"PlanStepRowProps"
-		]
+		"symbols": ["PlanStepRow", "example", "PlanStepRowProps"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
-				"name": "PlanStepRow.text",
-				"type": "string",
+				"name": "PlanStepRow.props",
+				"type": "PlanStepRowProps",
 				"required": true,
-				"description": "Visible name of the plan step."
-			},
-			{
-				"name": "PlanStepRow.done",
-				"type": "boolean",
-				"required": false,
-				"default": true,
-				"description": "Shows a filled dot when true and a muted hollow dot when false."
+				"description": "The visible step label and optional done flag. Omitting done shows the filled marker."
 			}
 		],
 		"outputs": [
