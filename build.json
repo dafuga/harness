@@ -3991,6 +3991,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e190 [style] expected: background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 10px, as the design draws this part (e190); seen: background rgb(242,245,250), border-left 1px solid rgb(207,214,224), square corners | slot:dialog-body [slot] expected: the placeholder child passed as `children` fills the dialog-body slot: 480x170 px at 480,424 on the artboard (each side within 2px or 4%); seen: 480x170 px at 481,454 | Reused as it is from the shared component list, so judged on its own rows only: the style of e190 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (HubConfirmAnswerDialog): 1 content row (e196 text \"Confirm answer\"), the size that follows from it (480x228 in the design) and the picture against layout-1.png.",
             "cause": "differs",
             "minutes": 0.02169199999999934
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-6ze785j6sn-dialog-frame for hub.component.shared-primitives-dialog-frame at ee713414c78219d572c6d7b1f809109cc42b8be9",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.049984631250000286
           }
         ],
         "action": "edit",
