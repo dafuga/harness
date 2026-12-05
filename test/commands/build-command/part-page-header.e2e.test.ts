@@ -127,3 +127,17 @@ test('the page header harness.build.json names is detected, and its part passes 
 	expect({ exit, failures: report.failures }).toEqual({ exit: 0, failures: [] });
 	expect(report.picture?.crop).toBe(join(out, 'desktop.png'));
 }, 180_000);
+
+test('detects a bare <header> inside <main> beside a sidebar as page-header without harness.build.json', async () => {
+	const sidebarHtml = `<!doctype html><html><head><meta charset="utf-8"><meta name="artboard-size" content="1440x960" />
+<style>*{box-sizing:border-box;margin:0}body{display:flex;height:960px}aside{width:220px;height:960px}main{flex:1}header{display:flex;align-items:center;height:64px;padding:0 24px}</style>
+</head><body><aside><nav><div>Home</div><div>Tasks</div><div>Reminders</div></nav></aside><main><header><h1>Reminders</h1></header><div>Content</div></main></body></html>`;
+	const found = await inspectPlanBoard(workspace.root, sidebarHtml, async (page) =>
+		detectLayoutLandmarks(page, {
+			artboard: 'designs/hub-reminders-page/Desktop.html',
+			artboardIndex: 0,
+			pageHeaders: []
+		})
+	);
+	expect(found.find((item) => item.layoutRole === 'page-header')).toBeDefined();
+}, 60_000);
