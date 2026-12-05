@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--bg:rgb(242,239,227);--side:rgb(242,240,231);--card:rgb(242,238,223);--drawer:rgb(242,245,250);--text:#1a2330;--muted:#6f7683;--border:#d9d5c4;--border2:#cfd6e0;--gold:#8a6a10;--ask:#f1e9cf;--askline:#d6c48a;--pink:#f6d9dc;--pinkt:#a3222e;--green:#cdeee0;--greent:#0c6645;--grey:#e3e6ea;--greyt:#444d58;--white:#fafcfe;--scrim:rgba(242,239,227,.0);--hx-color-background:#f2f5fa;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary:#755200;--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-selected:#e0e6ef;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x660">
+<title>New reminder</title>
+<style>
+html,body{margin:0;padding:0;width:390px;height:660px;overflow:hidden;background:var(--drawer);}
+*{box-sizing:border-box;}
+.sheet{width:390px;height:660px;padding:20px 20px 24px;display:flex;flex-direction:column;background:var(--drawer);color:var(--text);font-family:var(--hx-font-family-body);}
+h1{margin:0 0 20px;font-size:22px;line-height:28px;font-weight:700;color:var(--text);}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;min-width:0;}
+.field label{font-size:14px;line-height:20px;font-weight:600;color:var(--hx-color-text-supporting);}
+.input{width:100%;min-width:0;max-width:100%;height:48px;padding:0 14px;border:1px solid var(--hx-color-border-strong);border-radius:12px;background:var(--hx-color-option);color:var(--text);font:400 16px/22px var(--hx-font-family-body);-webkit-appearance:none;appearance:none;}
+.input:focus{outline:2px solid var(--hx-color-primary-line);outline-offset:1px;}
+.group{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;min-width:0;}
+.group .field{margin-bottom:16px;}
+.group .field:last-child{margin-bottom:0;}
+.opt{display:flex;align-items:center;width:100%;min-height:52px;padding:0 16px;border:1px solid var(--hx-color-option-line);border-radius:12px;background:var(--hx-color-option);color:var(--text);font:600 16px/22px var(--hx-font-family-body);text-align:left;cursor:pointer;}
+.opt[aria-pressed="true"]{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-ink);}
+.actions{margin-top:auto;display:flex;flex-direction:column;gap:10px;min-width:0;}
+.btn{width:100%;min-height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-option);color:var(--text);font:600 16px/22px var(--hx-font-family-body);text-align:center;cursor:pointer;}
+.btn-primary{background:var(--hx-color-primary);border-color:var(--hx-color-primary);color:var(--hx-color-on-accent);}
+.btn-primary:disabled{background:var(--grey);border-color:var(--grey);color:var(--greyt);cursor:not-allowed;}
+</style>
+</head>
+<body>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+  <h1 id="dlg-title">New reminder</h1>
+
+  <div class="field">
+    <label for="rem-text">Reminder</label>
+    <input id="rem-text" class="input" type="text" required aria-required="true">
+  </div>
+
+  <div class="group" role="group" aria-label="Area">
+    <button type="button" class="opt" aria-pressed="false">Work</button>
+    <button type="button" class="opt" aria-pressed="false">Personal</button>
+  </div>
+
+  <div class="group" role="group" aria-label="When">
+    <div class="field">
+      <label for="rem-date">Date</label>
+      <input id="rem-date" class="input" type="date">
+    </div>
+    <div class="field">
+      <label for="rem-time">Time (optional)</label>
+      <input id="rem-time" class="input" type="time">
+    </div>
+  </div>
+
+  <div class="actions" role="group" aria-label="Actions">
+    <button type="button" class="btn">Cancel</button>
+    <button type="button" class="btn btn-primary" disabled>Add reminder</button>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubViewSpecDialog",
+  "decision": "approved",
+  "approvalItem": "s7n9882jef",
+  "revision": "0e9903c1ac807f5c680c06f090f76461ccbe21db",
+  "artboards": [
+    {
+      "name": "Spec review dialog: desktop",
+      "path": "designs/hub-view-spec-dialog/Desktop.html",
+      "blob": "fc4005f3dd2fe0f4afc79fd52dacf651d0ef9f56"
+    },
+    {
+      "name": "Spec review: phone",
+      "path": "designs/hub-view-spec-dialog/Phone.html",
+      "blob": "4c45d96e25781ef8b7b93e8e1841aa68186c4adc"
+    }
+  ],
+  "library": []
+}

@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "VaultBackupDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Export backup: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Vault backup dialog: phone"
+		}
+	]
+}

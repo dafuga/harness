@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubMembersPage",
+  "decision": "approved",
+  "approvalItem": "ytf17ykh4z",
+  "revision": "7e7b6466a079ecd13c9a744a5c1dbd73cd10657a",
+  "artboards": [
+    {
+      "name": "HubMembersPage: desktop",
+      "path": "designs/hub-members-page/Desktop.html",
+      "blob": "604ff4143405c6f65724fb17eebfc436804db630"
+    },
+    {
+      "name": "Members: phone",
+      "path": "designs/hub-members-page/Phone.html",
+      "blob": "72b2e580b116443225012207220d634876572a76"
+    }
+  ],
+  "library": []
+}

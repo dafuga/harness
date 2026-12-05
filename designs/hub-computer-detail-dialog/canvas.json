@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubComputerDetailDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Hub computer detail: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Computer detail: phone"
+		}
+	]
+}

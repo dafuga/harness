@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x680">
+<title>Game Views: desktop</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{width:1440px;height:680px;overflow:hidden;font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:13px;line-height:1.4}
+.app{display:flex;width:1440px;height:680px}
+
+/* Sidebar */
+.sidebar{width:220px;flex:0 0 220px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:20px 12px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;align-items:center;gap:8px;padding:6px 10px 18px;font-weight:700;font-size:13px;color:var(--hx-color-text)}
+.brand-mark{width:10px;height:10px;border-radius:2px;background:var(--hx-color-primary);flex:0 0 10px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--hx-color-text-supporting);font-size:13px}
+.nav-item svg{width:16px;height:16px;flex:0 0 16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.nav-item.settings{margin-top:auto}
+
+/* Main content */
+.main{flex:1;min-width:0;padding:28px 32px;display:flex;flex-direction:column}
+.back{align-self:flex-start;font-size:13px;color:var(--hx-color-text-supporting);text-decoration:underline;text-underline-offset:3px}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}
+h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.01em;color:var(--hx-color-text)}
+.btn-primary{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--hx-color-primary-line);background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+
+/* Flow panel */
+.panel{margin-top:20px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.status{margin:0;font-size:14px;color:var(--hx-color-text-supporting)}
+.status strong{color:var(--hx-color-text);font-size:15px;font-weight:700}
+.hint{color:var(--hx-color-text-muted);font-size:13px}
+
+/* Canvas */
+.canvas{display:flex;gap:12px;min-height:340px;border:1px solid var(--hx-color-border);border-radius:10px;background-color:var(--hx-color-background);background-image:radial-gradient(var(--hx-color-border-strong) 1px,transparent 1px);background-size:20px 20px;padding:16px}
+.controls{display:flex;flex-direction:column;gap:6px;align-self:flex-end;flex:0 0 auto}
+.icon-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);color:var(--hx-color-text-supporting);padding:0;cursor:pointer}
+.icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stage{flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
+.flow{display:flex;align-items:flex-start;max-width:100%}
+
+/* Checkpoint nodes */
+.node{flex:0 0 128px;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border-strong);border-radius:10px;text-align:left;font:inherit;color:var(--hx-color-text);cursor:pointer}
+.node svg{display:block;width:100%;height:56px;border-radius:6px}
+.node-title{font-weight:600;font-size:12.5px;line-height:1.3;color:var(--hx-color-text)}
+.node-time{font-size:11px;line-height:1.3;color:var(--hx-color-text-muted)}
+.link{position:relative;flex:1 1 0;min-width:24px;height:2px;margin-top:36px;background:var(--hx-color-border-strong)}
+.link::after{content:"";position:absolute;right:-1px;top:-4px;width:0;height:0;border-left:6px solid var(--hx-color-border-strong);border-top:5px solid transparent;border-bottom:5px solid transparent}
+
+/* Thumbnail parts */
+.t-bg{fill:var(--hx-color-selected)}
+.t-ground{fill:var(--hx-color-border)}
+.t-block{fill:var(--hx-color-info-soft)}
+.t-hero{fill:var(--hx-color-primary)}
+.t-enemy{fill:var(--hx-color-error-soft)}
+.t-goal{fill:var(--hx-color-success-soft)}
+
+/* Trace disclosure */
+.trace{border-top:1px solid var(--hx-color-border);padding-top:10px}
+.trace summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--hx-color-text-supporting);font-weight:600;font-size:13px}
+.trace summary::-webkit-details-marker{display:none}
+.trace summary svg{width:14px;height:14px;flex:0 0 14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:none}
+.trace[open] summary svg{transform:rotate(90deg)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span>Harness Hub</div>
+    <div class="nav-item"><svg viewBox="0 0 16 16"><path d="M2.5 7.5L8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>Home</div>
+    <div class="nav-item"><svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="3" height="10" rx=".5"/><rect x="6.5" y="3" width="3" height="6" rx=".5"/><rect x="10.5" y="3" width="3" height="8" rx=".5"/></svg>Tasks</div>
+    <div class="nav-item"><svg viewBox="0 0 16 16"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z"/><path d="M6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg>Reminders</div>
+    <div class="nav-item"><svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V2.5M6 9h.01M10 9h.01"/></svg>Agents</div>
+    <div class="nav-item active"><svg viewBox="0 0 16 16"><path d="M2.5 4.5a1 1 0 0 1 1-1h2.7l1.3 1.5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>Projects</div>
+    <div class="nav-item"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>Scheduled</div>
+    <div class="nav-item"><svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M6.5 9h4M6.5 11.5h4"/></svg>Plans</div>
+    <div class="nav-item settings"><svg viewBox="0 0 16 16"><path d="M3 5h10M3 11h10"/><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/></svg>Settings</div>
+  </aside>
+
+  <main class="main">
+    <a class="back" href="#back-to-project">← Back to project</a>
+
+    <div class="page-head">
+      <h1>Game Views</h1>
+      <button class="btn-primary" type="button">+ Add checkpoint</button>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <p class="status"><strong>0</strong> of 7 checkpoints complete</p>
+        <span class="hint">Select a checkpoint to edit it</span>
+      </div>
+
+      <div class="canvas">
+        <div class="controls">
+          <button class="icon-btn" type="button" aria-label="Zoom in"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+          <button class="icon-btn" type="button" aria-label="Zoom out"><svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg></button>
+          <button class="icon-btn" type="button" aria-label="Fit view"><svg viewBox="0 0 16 16"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"/></svg></button>
+        </div>
+
+        <div class="stage">
+          <div class="flow">
+            <button class="node" type="button">
+              <svg viewBox="0 0 110 56" aria-hidden="true"><rect class="t-bg" width="110" height="56"/><rect class="t-ground" x="0" y="42" width="110" height="14"/><rect class="t-block" x="18" y="30" width="28" height="5" rx="1"/><rect class="t-hero" x="58" y="30" width="8" height="12" rx="1"/></svg>
+              <span class="node-title">Title screen</span>
+              <span class="node-time">saved 09:12</span>
+            </button>
+            <span class="link" aria-hidden="true"></span>
+            <button class="node" type="button">
+              <svg viewBox="0 0 110 56" aria-hidden="true"><rect class="t-bg" width="110" height="56"/><rect class="t-ground" x="0" y="42" width="110" height="14"/><rect class="t-block" x="50" y="22" width="24" height="5" rx="1"/><rect class="t-hero" x="34" y="30" width="8" height="12" rx="1"/></svg>
+              <span class="node-title">Tutorial: jump</span>
+              <span class="node-time">saved 09:48</span>
+            </button>
+            <span class="link" aria-hidden="true"></span>
+            <button class="node" type="button">
+              <svg viewBox="0 0 110 56" aria-hidden="true"><rect class="t-bg" width="110" height="56"/><rect class="t-ground" x="0" y="42" width="110" height="14"/><rect class="t-block" x="70" y="28" width="30" height="4" rx="1"/><rect class="t-hero" x="22" y="30" width="8" height="12" rx="1"/></svg>
+              <span class="node-title">Level 1 start</span>
+              <span class="node-time">saved 10:20</span>
+            </button>
+            <span class="link" aria-hidden="true"></span>
+            <button class="node" type="button">
+              <svg viewBox="0 0 110 56" aria-hidden="true"><rect class="t-bg" width="110" height="56"/><rect class="t-ground" x="0" y="42" width="110" height="14"/><rect class="t-goal" x="80" y="26" width="8" height="8" rx="4"/><rect class="t-hero" x="50" y="30" width="8" height="12" rx="1"/></svg>
+              <span class="node-title">Collect the key</span>
+              <span class="node-time">saved 11:05</span>
+            </button>
+            <span class="link" aria-hidden="true"></span>
+            <button class="node" type="button">
+              <svg viewBox="0 0 110 56" aria-hidden="true"><rect class="t-bg" width="110" height="56"/><rect class="t-ground" x="0" y="42" width="110" height="14"/><rect class="t-block" x="12" y="28" width="20" height="4" rx="1"/><rect class="t-block" x="46" y="36" width="20" height="4" rx="1"/><rect class="t-hero" x="72" y="30" width="8" height="12" rx="1"/></svg>
+              <span class="node-title">Mid-level save</span>
+              <span class="node-time">saved 12:31</span>
+            </button>
+            <span class="link" aria-hidden="true"></span>
+            <button class="node" type="button">
+              <svg viewBox="0 0 110 56" aria-hidden="true"><rect class="t-bg" width="110" height="56"/><rect class="t-ground" x="0" y="42" width="110" height="14"/><rect class="t-enemy" x="66" y="20" width="28" height="22" rx="4"/><rect class="t-hero" x="24" y="30" width="8" height="12" rx="1"/></svg>
+              <span class="node-title">Boss intro</span>
+              <span class="node-time">saved 13:57</span>
+            </button>
+            <span class="link" aria-hidden="true"></span>
+            <button class="node" type="button">
+              <svg viewBox="0 0 110 56" aria-hidden="true"><rect class="t-bg" width="110" height="56"/><rect class="t-ground" x="0" y="42" width="110" height="14"/><rect class="t-block" x="14" y="30" width="24" height="4" rx="1"/><rect class="t-goal" x="78" y="20" width="12" height="22" rx="2"/><rect class="t-hero" x="44" y="30" width="8" height="12" rx="1"/></svg>
+              <span class="node-title">Level 1 complete</span>
+              <span class="node-time">saved 14:20</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <details class="trace">
+        <summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>Execution trace (0)</summary>
+      </details>
+    </section>
+  </main>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "PrivateBrowsersPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Private browsers: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Private browsers: phone"
+		}
+	]
+}

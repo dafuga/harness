@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubAboutPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Harness front page: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "HubAboutPage: phone"
+		}
+	]
+}

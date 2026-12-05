@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "CatalogPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Catalog: Components desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Components catalog: phone"
+		}
+	]
+}

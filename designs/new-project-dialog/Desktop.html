@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head>
+<style data-design-tokens>
+:root{--bg:rgb(242,239,227);--side:rgb(242,240,231);--card:rgb(242,238,223);--drawer:rgb(242,245,250);--text:#1a2330;--muted:#6f7683;--border:#d9d5c4;--border2:#cfd6e0;--gold:#8a6a10;--ask:#f1e9cf;--askline:#d6c48a;--pink:#f6d9dc;--pinkt:#a3222e;--green:#cdeee0;--greent:#0c6645;--grey:#e3e6ea;--greyt:#444d58;--white:#fafcfe;--scrim:rgba(242,239,227,.0);--hx-color-background:#f2f5fa;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary:#755200;--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-selected:#e0e6ef;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style><meta charset="utf-8"><meta name="artboard-size" content="1440x900"><title>New project</title><style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{width:1440px;height:900px;position:relative;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--hx-font-family-body);font-size:14px}
+[data-behind]{position:absolute;inset:0;display:flex;background:var(--bg)}
+.side{width:220px;background:var(--drawer);border-right:1px solid var(--border2);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;padding:4px 8px 16px}
+.dot{width:10px;height:10px;border-radius:3px;background:var(--gold)}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--hx-color-text-supporting);font-size:13px}
+.nav.on{background:var(--hx-color-selected);color:var(--text);font-weight:600}
+.nav svg{width:15px;height:15px;flex:none}
+.sp{flex:1}
+.main{flex:1;padding:20px 28px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--drawer);border:1px solid var(--border2);border-radius:10px;padding:14px}
+.stat small{color:var(--muted);font-size:12px}
+.stat b{display:block;font-size:26px;margin-top:6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--drawer);border:1px solid var(--border2);border-radius:10px;overflow:hidden}
+.card h2{margin:0;padding:12px 14px;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--border2);font-size:13px}
+.row span.m{color:var(--muted);font-size:12px}
+.chip{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;background:var(--hx-color-chip-grey);color:var(--hx-color-chip-grey-text)}
+.chip.g{background:var(--hx-color-chip-run);color:var(--hx-color-chip-run-text)}
+.chip.r{background:var(--hx-color-chip-need);color:var(--hx-color-error-ink)}
+[data-scrim]{position:absolute;inset:0;background:color-mix(in srgb, var(--text) 28%, transparent)}
+.dlg{position:absolute;left:480px;top:200px;width:480px;background:var(--drawer);border:1px solid var(--border2);border-radius:14px;box-shadow:0 20px 50px color-mix(in srgb, var(--text) 25%, transparent);display:flex;flex-direction:column}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border2)}
+.hd h2{margin:0;font-size:18px}
+.x{width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:var(--white);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0}
+.x svg{width:16px;height:16px}
+.body{padding:20px 24px 24px;display:flex;flex-direction:column;gap:18px}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.status svg{width:16px;height:16px;flex:none}
+.f{display:flex;flex-direction:column;gap:6px}
+label{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--hx-color-text-supporting)}
+input,select{width:100%;height:40px;border-radius:8px;border:1px solid var(--border2);background:var(--grey);color:var(--muted);padding:0 12px;font:inherit;opacity:.8}
+.btn{width:100%;height:42px;border-radius:8px;border:0;background:var(--hx-color-primary);color:var(--hx-color-on-accent);font:inherit;font-weight:700;opacity:.45}
+</style></head><body>
+<div data-behind>
+<aside class="side"><div class="brand"><span class="dot"></span>Harness</div>
+<div class="nav on"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8l6-5 6 5v6H2z"/></svg>Home</div>
+<div class="nav"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg>Tasks</div>
+<div class="nav"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11V7a4 4 0 018 0v4l1 1H3z"/></svg>Reminders</div>
+<div class="nav"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4"/></svg>Computers</div>
+<div class="nav"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h5l1 2h6v7H2z"/></svg>Projects</div>
+<div class="nav"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg>Scheduled</div>
+<div class="sp"></div>
+<div class="nav"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg>Settings</div>
+</aside>
+<section class="main"><h1>Harness</h1>
+<div class="stats"><div class="stat"><small>Projects</small><b>6</b></div><div class="stat"><small>Apps</small><b>4</b></div><div class="stat"><small>Games</small><b>2</b></div><div class="stat"><small>Computers</small><b>3</b></div></div>
+<div class="cols"><div class="card"><h2>Projects</h2>
+<div class="row"><div>Atlas<br><span class="m">App</span></div><span class="chip g">Active</span></div>
+<div class="row"><div>Birch<br><span class="m">Game</span></div><span class="chip g">Active</span></div>
+<div class="row"><div>Cedar<br><span class="m">App</span></div><span class="chip">Idle</span></div>
+<div class="row"><div>Delta<br><span class="m">App</span></div><span class="chip r">Blocked</span></div></div>
+<div class="card"><h2>Computers</h2>
+<div class="row"><div>Laptop<br><span class="m">4 sessions</span></div><span class="chip r">Overloaded</span></div>
+<div class="row"><div>Studio Mac<br><span class="m">3 sessions</span></div><span class="chip g">Fine</span></div>
+<div class="row"><div>Server<br><span class="m">2 sessions</span></div><span class="chip g">Fine</span></div></div></div>
+</section></div>
+<div data-scrim></div>
+<div class="dlg" role="dialog" aria-label="New project">
+<div class="hd"><h2>New project</h2><button class="x" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+<div class="body">
+<div class="status"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>This desktop app cannot create projects yet.</div>
+<div class="f"><label>NAME</label><input type="text" disabled aria-label="NAME"></div>
+<div class="f"><label>PROJECT TYPE</label><select disabled aria-label="PROJECT TYPE"><option selected>App</option><option>Game</option></select></div>
+<button class="btn" disabled>Create project</button>
+</div></div>
+</body></html>

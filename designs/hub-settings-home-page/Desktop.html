@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x800">
+<title>Settings</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:800px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:14px;line-height:1.4}
+.app{display:flex;width:1440px;height:800px}
+
+/* Sidebar */
+.sidebar{width:220px;flex:0 0 220px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);display:flex;flex-direction:column;padding:20px 12px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px;font-size:14px;font-weight:700;color:var(--hx-color-text)}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--hx-color-primary);flex:0 0 8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;font-size:13px;color:var(--hx-color-text-supporting);text-decoration:none;cursor:pointer}
+.nav a.active{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.nav svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.nav .bottom{margin-top:auto}
+
+/* Main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:64px;flex:0 0 64px;display:flex;align-items:center;padding:0 32px;border-bottom:1px solid var(--hx-color-border)}
+.topbar h1{font-size:18px;font-weight:700;color:var(--hx-color-text)}
+.content{padding:32px;display:flex;flex-direction:column;gap:20px;width:100%;max-width:760px}
+
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;overflow:hidden}
+
+/* Account */
+.account{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
+.status-line{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--hx-color-text-supporting);min-width:0}
+.status-name{font-weight:600;color:var(--hx-color-text)}
+.status-sep{width:4px;height:4px;border-radius:50%;background:var(--hx-color-text-muted);flex:0 0 4px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn svg{width:14px;height:14px;flex:0 0 14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Settings destinations list */
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border-top:1px solid var(--hx-color-border);color:var(--hx-color-text);text-decoration:none;cursor:pointer}
+.row:first-child{border-top:0}
+.row-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.row-title{font-size:14px;font-weight:600;color:var(--hx-color-text)}
+.row-meta{font-size:12px;color:var(--hx-color-text-muted)}
+.row svg{width:14px;height:14px;flex:0 0 14px;fill:none;stroke:var(--hx-color-text-muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.row.static{cursor:default}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar" aria-label="Sidebar">
+    <div class="brand"><span class="brand-dot"></span><span>Harness Hub</span></div>
+    <nav class="nav">
+      <a role="link" tabindex="0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg>Home</a>
+      <a role="link" tabindex="0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h3v10H3zM10 3h3v10h-3z"/></svg>Tasks</a>
+      <a role="link" tabindex="0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3z"/><path d="M6.5 14h3"/></svg>Reminders</a>
+      <a role="link" tabindex="0"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 3v2M6 9h.01M10 9h.01"/></svg>Agents</a>
+      <a role="link" tabindex="0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z"/></svg>Projects</a>
+      <a role="link" tabindex="0"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>Scheduled</a>
+      <a role="link" tabindex="0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5l3 3v8H4z"/><path d="M6.5 9h3M6.5 11.5h3"/></svg>Plans</a>
+    </nav>
+    <div class="nav bottom">
+      <a role="link" tabindex="0" class="active" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 11h10"/><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/></svg>Settings</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>Settings</h1>
+    </header>
+
+    <div class="content">
+
+      <section class="card account" aria-label="Account">
+        <div class="status-line" role="status">
+          <span class="status-name">Daniel Fugere</span>
+          <span class="status-sep" aria-hidden="true"></span>
+          <span>Signed in with Google</span>
+        </div>
+        <button class="btn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3H13v10H9.5M6.5 5.5 4 8l2.5 2.5M4 8h6"/></svg>Sign out</button>
+      </section>
+
+      <section class="card" aria-label="Settings destinations">
+        <a class="row" role="link" tabindex="0">
+          <span class="row-main"><span class="row-title">Projects</span></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </a>
+        <a class="row" role="link" tabindex="0">
+          <span class="row-main"><span class="row-title">Devices</span><span class="row-meta">3 paired</span></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </a>
+        <a class="row" role="link" tabindex="0">
+          <span class="row-main"><span class="row-title">Vault</span><span class="row-meta">2 requests waiting</span></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </a>
+        <a class="row" role="link" tabindex="0">
+          <span class="row-main"><span class="row-title">Needs you inbox</span></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </a>
+        <a class="row" role="link" tabindex="0">
+          <span class="row-main"><span class="row-title">Plans and schedule</span></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </a>
+        <a class="row" role="link" tabindex="0">
+          <span class="row-main"><span class="row-title">Agent settings</span></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </a>
+        <div class="row static">
+          <span class="row-main"><span class="row-title">Design options</span><span class="row-meta">3 designs</span></span>
+        </div>
+        <a class="row" role="link" tabindex="0">
+          <span class="row-main"><span class="row-title">Download apps</span></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </a>
+      </section>
+
+    </div>
+  </main>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubMembersPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "HubMembersPage: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Members: phone"
+		}
+	]
+}

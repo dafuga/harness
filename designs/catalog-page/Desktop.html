@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-color-primary:#f3c33b;--hx-color-secondary:#b2b8bf;--hx-color-tertiary:#73b7ff;--hx-color-success:#228065;--hx-color-warning:#f3ad41;--hx-color-error:#ad434b;--hx-color-info:#4875a4;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-border:#d2d6dc;--hx-color-primary-soft:#f3c33b38;--hx-color-primary-tint:#f3c33b57;--hx-color-primary-wash:#f3c33b24;--hx-color-primary-line:#6e612f73;--hx-color-direct:#f2e0a8;--hx-color-primary-light:#ba9936;--hx-color-primary-contrast:#0d1a26;--hx-color-success-soft:#34d3992e;--hx-color-success-line:#22806566;--hx-color-added:#a9c8b7;--hx-color-warning-soft:#f3ad4124;--hx-color-warning-line:#f3ad4166;--hx-color-error-soft:#f2545b1f;--hx-color-error-line:#ad434b66;--hx-color-removed:#dab3ae;--hx-color-info-soft:#73b7ff29;--hx-color-info-line:#4875a466;--hx-color-indirect:#b7c4cd;--hx-color-scrim:#f2efe3db;--hx-color-scrim-strong:#f2efe3db;--hx-color-shadow:#0d1a2629;--hx-color-surface-raised:#e4e8ed;--hx-color-hover:#0d1a260d;--hx-color-selected:#0d1a2614;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;--hx-color-border-strong:#b2b8bf;--hx-color-accent:#6e612f;--hx-shadow-popover:0 8px 24px #0d1a2629;--hx-shadow-overlay:0 16px 40px #0d1a2629;--hx-shadow-dialog:0 24px 80px #0d1a2629;--hx-shadow-sheet:0 -24px 64px #0d1a2629;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-primary-ink:#6b4a00;--hx-color-warning-ink:#6e4c12;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success-ink:#0c6645;--hx-color-info-ink:#1b5a99;--hx-color-on-accent:#ffffff}
+:root[data-theme="dark"]{--hx-color-secondary:#2c4259;--hx-color-success:#34d399;--hx-color-error:#f2545b;--hx-color-info:#73b7ff;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-border:#1f3144;--hx-color-primary-soft:#f3c33b1f;--hx-color-primary-tint:#f3c33b38;--hx-color-primary-wash:#f3c33b0f;--hx-color-primary-line:#f3c33b73;--hx-color-direct:#5e552d;--hx-color-primary-light:#f3d06b;--hx-color-success-soft:#34d39924;--hx-color-success-line:#34d39966;--hx-color-added:#1b5b4e;--hx-color-error-soft:#f2545b24;--hx-color-error-line:#f2545b66;--hx-color-removed:#5d2e39;--hx-color-info-soft:#73b7ff24;--hx-color-info-line:#73b7ff66;--hx-color-indirect:#315172;--hx-color-scrim:#0d1a26cc;--hx-color-scrim-strong:#0d1a26eb;--hx-color-shadow:#0d1a26e6;--hx-color-surface-raised:#14273a;--hx-color-hover:#f2f5fa0d;--hx-color-selected:#f2f5fa14;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border-strong:#2c4259;--hx-color-accent:#f3c33b;--hx-shadow-popover:0 8px 24px #0d1a26e6;--hx-shadow-overlay:0 16px 40px #0d1a26e6;--hx-shadow-dialog:0 24px 80px #0d1a26e6;--hx-shadow-sheet:0 -24px 64px #0d1a26e6;--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success-ink:var(--hx-color-success);--hx-color-info-ink:var(--hx-color-info);--hx-color-on-accent:#0d1a26}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x820">
+<title>Catalog: Components desktop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:820px;overflow:hidden;background:var(--hx-color-background)}
+body{font-family:var(--hx-font-family-body);color:var(--hx-color-text)}
+.artboard{position:relative;width:1440px;height:820px;overflow:hidden;display:flex;background:var(--hx-color-background)}
+
+/* Sidebar (app frame) */
+.sidebar{width:232px;flex:none;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);display:flex;flex-direction:column;padding:24px 16px}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;padding:0 8px 24px}
+.brand-mark{width:14px;height:14px;border-radius:4px;background:var(--hx-color-primary);flex:none}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:12px;height:36px;padding:0 10px;border-radius:8px;font-size:14px;color:var(--hx-color-text-supporting)}
+.nav-item svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--hx-color-border);padding-top:12px}
+
+/* Main page */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding:32px 40px}
+.page-head h1{font-size:28px;font-weight:600;line-height:1.2;color:var(--hx-color-text)}
+.count{margin-top:4px;font-size:13px;color:var(--hx-color-text-muted)}
+.toolbar{display:flex;align-items:center;gap:10px}
+.search{flex:1;display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:8px}
+.search svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--hx-color-text-muted);stroke-width:1.7;stroke-linecap:round}
+.search input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:var(--hx-color-text);outline:none}
+.search input::placeholder{color:var(--hx-color-text-muted);opacity:1}
+.icon-btn{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:8px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);color:var(--hx-color-text)}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+
+/* Entry cards */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px}
+.card h2{font-size:15px;font-weight:600;line-height:1.3;color:var(--hx-color-text)}
+.card .summary{font-size:13px;line-height:1.4;color:var(--hx-color-text-supporting)}
+.preview{height:120px;display:grid;place-items:center;border-radius:8px;background:var(--hx-color-background);border:1px dashed var(--hx-color-border-strong);font-size:12px;color:var(--hx-color-text-muted)}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--hx-color-text-muted)}
+.meta .cross{margin-left:auto;width:12px;height:12px;flex:none;fill:none;stroke:var(--hx-color-error);stroke-width:1.9;stroke-linecap:round}
+.btn-block{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:38px;border:0;border-radius:8px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font:inherit;font-size:13px;font-weight:600}
+.btn-block svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Filter dialog over the page */
+.overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:var(--hx-color-scrim)}
+.dialog{width:460px;display:flex;flex-direction:column;gap:20px;padding:24px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;box-shadow:var(--hx-shadow-dialog)}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:500;color:var(--hx-color-text)}
+.switch{position:relative;width:40px;height:22px;flex:none;border-radius:11px;background:var(--hx-color-border-strong)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--hx-color-surface)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:12px;font-weight:600;color:var(--hx-color-text-muted)}
+.select{display:flex;align-items:center;justify-content:space-between;gap:8px;height:38px;padding:0 12px;border:1px solid var(--hx-color-border-strong);border-radius:8px;background:var(--hx-color-background);font-size:14px;color:var(--hx-color-text)}
+.select svg{width:14px;height:14px;flex:none;fill:none;stroke:var(--hx-color-text-muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.options{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.options.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.options li{padding:6px 8px;border:1px solid var(--hx-color-border);border-radius:999px;text-align:center;font-size:12px;white-space:nowrap;color:var(--hx-color-text-supporting)}
+.options li[aria-selected="true"]{background:color-mix(in srgb, var(--hx-color-primary) 12%, transparent);border-color:var(--hx-color-primary-line);color:var(--hx-color-text);font-weight:600}
+</style>
+</head>
+<body>
+<div class="artboard">
+
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span>Harness Hub</div>
+    <nav class="nav" aria-label="Main">
+      <div class="nav-item">
+        <svg viewBox="0 0 20 20"><path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-4v-4H8v4H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M6.5 10l2.2 2.2 4.8-4.8"/></svg>
+        <span>Tasks</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 20 20"><path d="M5 13V9a5 5 0 0 1 10 0v4l1.5 2h-13z"/><path d="M8.5 17h3"/></svg>
+        <span>Reminders</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 20 20"><path d="M7 5h10M7 10h10M7 15h10"/><path d="M3.5 5h.01M3.5 10h.01M3.5 15h.01"/></svg>
+        <span>Lists</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 20 20"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 17a6.5 6.5 0 0 1 13 0"/></svg>
+        <span>Agents</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 20 20"><path d="M3 6a1 1 0 0 1 1-1h4l2 2h6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Projects</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg>
+        <span>Scheduled</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 20 20"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h5M8 13h5"/></svg>
+        <span>Plans</span>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="nav-item">
+        <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.5"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5 5l1.4 1.4M13.6 13.6L15 15M5 15l1.4-1.4M13.6 6.4L15 5"/></svg>
+        <span>Settings</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="page-head">
+      <h1>Components</h1>
+      <p class="count" role="status">1 component</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/></svg>
+        <input type="search" aria-label="Search components" placeholder="Search components…">
+      </div>
+      <button class="icon-btn" type="button" aria-label="Filters" aria-haspopup="dialog" aria-expanded="true">
+        <svg viewBox="0 0 20 20"><path d="M3 6h14M3 14h14"/><circle cx="7.5" cy="6" r="2"/><circle cx="12.5" cy="14" r="2"/></svg>
+      </button>
+    </div>
+
+    <section class="grid" aria-label="Entries">
+      <article class="card">
+        <h2>Alpha button</h2>
+        <p class="summary">The activity page of Alpha.</p>
+        <div class="preview">No screenshot recorded</div>
+        <div class="meta">
+          <span>component</span>
+          <svg class="cross" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+        </div>
+        <button class="btn-block" type="button">Open component
+          <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </button>
+      </article>
+    </section>
+  </main>
+
+  <div class="overlay">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="Filters">
+      <div class="switch-row">
+        <span id="changed-only">Changed only</span>
+        <span class="switch" role="switch" aria-checked="false" aria-labelledby="changed-only"></span>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-verification">Verification</span>
+        <div class="select" aria-haspopup="listbox" aria-labelledby="lbl-verification">
+          <span>All verification</span>
+          <svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+        <ul class="options" role="listbox" aria-labelledby="lbl-verification">
+          <li role="option" aria-selected="true">All verification</li>
+          <li role="option" aria-selected="false">Verified</li>
+          <li role="option" aria-selected="false">Not verified</li>
+        </ul>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-planning">Planning</span>
+        <div class="select" aria-haspopup="listbox" aria-labelledby="lbl-planning">
+          <span>All planning</span>
+          <svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+        <ul class="options" role="listbox" aria-labelledby="lbl-planning">
+          <li role="option" aria-selected="true">All planning</li>
+          <li role="option" aria-selected="false">Planned</li>
+          <li role="option" aria-selected="false">Implemented</li>
+        </ul>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-order">Order</span>
+        <div class="select" aria-haspopup="listbox" aria-labelledby="lbl-order">
+          <span>Name</span>
+          <svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+        <ul class="options two" role="listbox" aria-labelledby="lbl-order">
+          <li role="option" aria-selected="true">Name</li>
+          <li role="option" aria-selected="false">Design version</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

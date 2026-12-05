@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x760">
+<title>Harness explorer: desktop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:760px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:14px;line-height:1.4}
+.app{display:flex;width:1440px;height:760px;overflow:hidden}
+
+.ico{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* sidebar */
+.sidebar{width:220px;flex:0 0 220px;display:flex;flex-direction:column;padding:20px 12px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px;font-size:14px;font-weight:700}
+.brand-dot{width:10px;height:10px;flex:0 0 10px;border-radius:3px;background:var(--hx-color-primary)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--hx-color-text-supporting)}
+.nav-item.active{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.nav-foot{margin-top:auto}
+
+/* main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--hx-color-background)}
+.header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 28px;border-bottom:1px solid var(--hx-color-border)}
+.header h1{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-0.01em}
+.actions{display:flex;align-items:center;gap:10px}
+.search{display:flex;align-items:center;gap:8px;width:260px;height:36px;padding:0 12px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border-strong);border-radius:8px;color:var(--hx-color-text-muted)}
+.search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--hx-color-text)}
+.icon-btn{width:36px;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;background:var(--hx-color-surface);border:1px solid var(--hx-color-border-strong);border-radius:8px;color:var(--hx-color-text-supporting);cursor:pointer}
+.btn{height:36px;padding:0 14px;display:flex;align-items:center;gap:8px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border-strong);border-radius:8px;color:var(--hx-color-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+
+.content{flex:1;min-width:0;padding:24px 28px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;overflow:hidden}
+
+/* current commit */
+.commit{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 20px}
+.commit-left{display:flex;align-items:center;gap:14px;min-width:0}
+.commit-icon{width:36px;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
+.commit-icon .ico{width:18px;height:18px;flex-basis:18px}
+.commit-line{font-size:13px;color:var(--hx-color-text-muted)}
+.commit-by{margin-top:4px;font-size:13px;color:var(--hx-color-text-supporting)}
+.commit-time{font-size:13px;color:var(--hx-color-text-muted);white-space:nowrap}
+
+/* pages */
+.pages-head{padding:16px 20px;border-bottom:1px solid var(--hx-color-border)}
+.pages-head h2{font-size:16px;font-weight:700}
+.pages-count{margin-top:2px;font-size:13px;color:var(--hx-color-text-muted)}
+.row{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--hx-color-border)}
+.row:last-child{border-bottom:0}
+.row-icon{width:32px;height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--hx-color-selected);color:var(--hx-color-text-supporting)}
+.row-name{flex:1;min-width:0;font-size:14px;font-weight:600}
+.row-route{width:200px;flex:0 0 200px;font-size:13px;color:var(--hx-color-text-muted)}
+.row-time{width:130px;flex:0 0 130px;text-align:right;font-size:13px;color:var(--hx-color-text-muted);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-dot"></span><span>Harness Hub</span></div>
+    <nav class="nav">
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9l7-6 7 6v8H3z"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="4" height="14" rx="1"/><rect x="9" y="3" width="4" height="9" rx="1"/><rect x="15" y="3" width="2" height="6" rx="1"/></svg>
+        <span>Tasks</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13z"/><path d="M8.5 18a1.5 1.5 0 0 0 3 0"/></svg>
+        <span>Reminders</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="6" width="12" height="10" rx="3"/><path d="M10 3v3"/><path d="M7.5 11h.01M12.5 11h.01"/></svg>
+        <span>Agents</span>
+      </div>
+      <div class="nav-item active">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h3l2 2h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Projects</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v4M13 2v4"/></svg>
+        <span>Scheduled</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l3 3v11H5z"/><path d="M8 11h4M8 14h4"/></svg>
+        <span>Plans</span>
+      </div>
+    </nav>
+    <div class="nav-foot">
+      <div class="nav-item">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 14h12"/><circle cx="8" cy="6" r="1.8"/><circle cx="13" cy="14" r="1.8"/></svg>
+        <span>Settings</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <h1>Harness explorer</h1>
+      <div class="actions">
+        <div class="search">
+          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg>
+          <input type="search" aria-label="Search pages">
+        </div>
+        <button type="button" class="icon-btn" aria-label="Filter pages">
+          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3-1.5v-4z"/></svg>
+        </button>
+        <button type="button" class="btn">
+          <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 6.5A6.5 6.5 0 0 0 4.5 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13.5A6.5 6.5 0 0 0 15.5 12"/><path d="M16 16.5V12h-4.5"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="card commit">
+        <div class="commit-left">
+          <span class="commit-icon">
+            <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2"/><path d="M2.5 10h4.3M13.2 10h4.3"/></svg>
+          </span>
+          <div>
+            <p class="commit-line">f7dc7c2 chore: record resumable live build inventories</p>
+            <p class="commit-by">by Harness Pilot</p>
+          </div>
+        </div>
+        <span class="commit-time">3 Dec 23:12</span>
+      </section>
+
+      <section class="card">
+        <header class="pages-head">
+          <h2>Pages</h2>
+          <p class="pages-count">7 pages</p>
+        </header>
+
+        <div class="row">
+          <span class="row-icon"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span>
+          <span class="row-name">Home</span>
+          <span class="row-route">/home</span>
+          <span class="row-time">3 Dec 22:40</span>
+        </div>
+        <div class="row">
+          <span class="row-icon"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span>
+          <span class="row-name">Tracker overview</span>
+          <span class="row-route">/tracker</span>
+          <span class="row-time">3 Dec 21:03</span>
+        </div>
+        <div class="row">
+          <span class="row-icon"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span>
+          <span class="row-name">Needs you</span>
+          <span class="row-route">/needs-you</span>
+          <span class="row-time">2 Dec 18:15</span>
+        </div>
+        <div class="row">
+          <span class="row-icon"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span>
+          <span class="row-name">Plans</span>
+          <span class="row-route">/plans</span>
+          <span class="row-time">2 Dec 09:48</span>
+        </div>
+        <div class="row">
+          <span class="row-icon"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span>
+          <span class="row-name">Vault requests</span>
+          <span class="row-route">/vault/requests</span>
+          <span class="row-time">1 Dec 16:30</span>
+        </div>
+        <div class="row">
+          <span class="row-icon"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span>
+          <span class="row-name">Settings</span>
+          <span class="row-route">/settings</span>
+          <span class="row-time">30 Nov 11:06</span>
+        </div>
+        <div class="row">
+          <span class="row-icon"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span>
+          <span class="row-name">Explorer</span>
+          <span class="row-route">/explorer</span>
+          <span class="row-time">27 Nov 14:52</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+</div>
+</body>
+</html>
