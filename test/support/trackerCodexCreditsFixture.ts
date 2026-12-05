@@ -1,7 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
-import { vi } from 'vitest';
 import { watchCodexRateLimits } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits';
 import { quotaClock, quotaHost } from './trackerQuotaPauseFixture';
 import { withTempDir } from './temporary';
@@ -21,9 +20,8 @@ export function withCreditsHost(
 	) => Promise<void>
 ) {
 	return withTempDir('hnt-credits-', async (root) => {
-		vi.stubEnv('HOME', root);
 		const host = quotaHost(root);
-		const directory = join(root, '.cache', 'harness', 'tracker-quota');
+		const directory = join(root, 'home', '.cache', 'harness', 'tracker-quota');
 		mkdirSync(directory, { recursive: true, mode: 0o700 });
 		const read = async (creditsBalance: string, usedPercent = 100) => {
 			const at = host.clock.now;
@@ -39,7 +37,6 @@ export function withCreditsHost(
 			await use({ ...host, read });
 		} finally {
 			host.database.close();
-			vi.unstubAllEnvs();
 		}
 	});
 }
