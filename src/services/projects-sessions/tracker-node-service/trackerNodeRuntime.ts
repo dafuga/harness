@@ -3,6 +3,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { TrackerJobProcessAdapter } from '../../../adapters/projects-sessions/TrackerJobProcessAdapter';
 import { TrackerMachineSamplerAdapter } from '../../../adapters/projects-sessions/TrackerMachineSamplerAdapter';
+import { configuredTrackerBuildRunner } from '../../../adapters/projects-sessions/tracker-build-job-runner/configuredTrackerBuildRunner';
 import {
 	canonicalNode,
 	trackerFleetNodes
@@ -36,6 +37,7 @@ export function trackerNodeRuntime(
 	const secret = readPrivateText(config.syncSecretFile).trim();
 	if (secret.length < 16) throw new TypeError('Tracker sync key is too short');
 	const hostEffectsHeld = config.hostEffects?.mode === 'held';
+	const hostEffects = configuredHostEffects(config, writeGuestAuth);
 	const notification = hostEffectsHeld ? undefined : trackerNodeNotifications(config);
 	const ladderConfig = { autolaunch: trackerNodeRouting(config) };
 	const ladder = ladderFrom(ladderConfig);
@@ -46,7 +48,8 @@ export function trackerNodeRuntime(
 		backupDirectory: config.backupDirectory,
 		backup: configuredTrackerBackups(config),
 		notification,
-		hostEffects: configuredHostEffects(config, writeGuestAuth),
+		hostEffects,
+		buildJobRunner: configuredTrackerBuildRunner(hostEffects),
 		hostEffectsHeld,
 		// Held and effect-free rehearsal nodes never notify anyone.
 		webPush: config.hostEffects?.mode === 'active' ? { database: config.database } : undefined,

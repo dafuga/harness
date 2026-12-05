@@ -1,0 +1,361 @@
+{
+	"schemaVersion": 1,
+	"id": "repository.projects-sessions-tracker-build-job",
+	"uid": "u_rrdu6jpubv",
+	"kind": "repository",
+	"title": "TrackerBuildJobRepository",
+	"responsibility": "Persist one host-bound, expiring build job lease per approved Tracker vote and retain completed leases to prevent replay.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/repositories/projects-sessions/TrackerBuildJobRepository.ts",
+			"src/repositories/projects-sessions/TrackerBuildJobRepository.types.ts"
+		],
+		"symbols": [
+			"TrackerBuildJobRepository",
+			"TrackerBuildJobRepository.constructor",
+			"TrackerBuildJobRepository.candidates",
+			"TrackerBuildJobRepository.active",
+			"TrackerBuildJobRepository.item",
+			"TrackerBuildJobRepository.reserve",
+			"TrackerBuildJobRepository.leased",
+			"TrackerBuildJobRepository.renew",
+			"TrackerBuildJobRepository.finish",
+			"TrackerBuildJobLease",
+			"TrackerBuildJobCandidate"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "TrackerBuildJobRepository.constructor.database",
+				"type": "SqliteDatabase",
+				"required": true,
+				"description": "Tracker SQLite connection used for lease writes and item reads."
+			},
+			{
+				"name": "TrackerBuildJobRepository.candidates.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in Unix milliseconds for comparing lease expiry."
+			},
+			{
+				"name": "TrackerBuildJobRepository.active.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in Unix milliseconds for comparing lease expiry."
+			},
+			{
+				"name": "TrackerBuildJobRepository.item.id",
+				"type": "string",
+				"required": true,
+				"description": "Tracker item identifier."
+			},
+			{
+				"name": "TrackerBuildJobRepository.reserve.lease",
+				"type": "TrackerBuildJobLease",
+				"required": true,
+				"description": "Host, vote, unique token, attempt, expiry and compute demand to reserve."
+			},
+			{
+				"name": "TrackerBuildJobRepository.reserve.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in Unix milliseconds for comparing lease expiry."
+			},
+			{
+				"name": "TrackerBuildJobRepository.leased.token",
+				"type": "string",
+				"required": true,
+				"description": "Unique opaque lease token."
+			},
+			{
+				"name": "TrackerBuildJobRepository.leased.host",
+				"type": "string",
+				"required": true,
+				"description": "Authenticated node bound to the lease."
+			},
+			{
+				"name": "TrackerBuildJobRepository.leased.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in Unix milliseconds for comparing lease expiry."
+			},
+			{
+				"name": "TrackerBuildJobRepository.renew.token",
+				"type": "string",
+				"required": true,
+				"description": "Unique opaque lease token."
+			},
+			{
+				"name": "TrackerBuildJobRepository.renew.expires",
+				"type": "number",
+				"required": true,
+				"description": "New lease expiry in Unix milliseconds."
+			},
+			{
+				"name": "TrackerBuildJobRepository.finish.token",
+				"type": "string",
+				"required": true,
+				"description": "Unique opaque lease token."
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerBuildJobRepository.candidates",
+				"type": "TrackerBuildJobCandidate[]",
+				"description": "Resolved build review items without a live or completed lease for their current vote."
+			},
+			{
+				"name": "TrackerBuildJobRepository.active",
+				"type": "TrackerBuildJobLease[]",
+				"description": "Unfinished leases whose expiry is in the future."
+			},
+			{
+				"name": "TrackerBuildJobRepository.item",
+				"type": "TrackerItemRow | undefined",
+				"description": "The current non-deleted item row, or undefined if the item was removed."
+			},
+			{
+				"name": "TrackerBuildJobRepository.reserve",
+				"type": "boolean",
+				"description": "True when a new or expired lease was reserved."
+			},
+			{
+				"name": "TrackerBuildJobRepository.leased",
+				"type": "TrackerBuildJobLease | undefined",
+				"description": "The active lease for the requesting host and token, or undefined."
+			},
+			{
+				"name": "TrackerBuildJobRepository.renew",
+				"type": "void",
+				"description": "Extends the already validated lease expiry."
+			},
+			{
+				"name": "TrackerBuildJobRepository.finish",
+				"type": "void",
+				"description": "Marks the already validated lease finished to suppress replay."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "TrackerBuildJobRepository.candidates",
+				"inputs": [
+					{
+						"name": "TrackerBuildJobRepository.candidates.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in Unix milliseconds for comparing lease expiry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerBuildJobRepository.candidates",
+						"type": "TrackerBuildJobCandidate[]",
+						"description": "Resolved build review items without a live or completed lease for their current vote."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerBuildJobRepository.active",
+				"inputs": [
+					{
+						"name": "TrackerBuildJobRepository.active.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in Unix milliseconds for comparing lease expiry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerBuildJobRepository.active",
+						"type": "TrackerBuildJobLease[]",
+						"description": "Unfinished leases whose expiry is in the future."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerBuildJobRepository.item",
+				"inputs": [
+					{
+						"name": "TrackerBuildJobRepository.item.id",
+						"type": "string",
+						"required": true,
+						"description": "Tracker item identifier."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerBuildJobRepository.item",
+						"type": "TrackerItemRow | undefined",
+						"description": "The current non-deleted item row, or undefined if the item was removed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerBuildJobRepository.reserve",
+				"inputs": [
+					{
+						"name": "TrackerBuildJobRepository.reserve.lease",
+						"type": "TrackerBuildJobLease",
+						"required": true,
+						"description": "Host, vote, unique token, attempt, expiry and compute demand to reserve."
+					},
+					{
+						"name": "TrackerBuildJobRepository.reserve.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in Unix milliseconds for comparing lease expiry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerBuildJobRepository.reserve",
+						"type": "boolean",
+						"description": "True when a new or expired lease was reserved."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerBuildJobRepository.leased",
+				"inputs": [
+					{
+						"name": "TrackerBuildJobRepository.leased.token",
+						"type": "string",
+						"required": true,
+						"description": "Unique opaque lease token."
+					},
+					{
+						"name": "TrackerBuildJobRepository.leased.host",
+						"type": "string",
+						"required": true,
+						"description": "Authenticated node bound to the lease."
+					},
+					{
+						"name": "TrackerBuildJobRepository.leased.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in Unix milliseconds for comparing lease expiry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerBuildJobRepository.leased",
+						"type": "TrackerBuildJobLease | undefined",
+						"description": "The active lease for the requesting host and token, or undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerBuildJobRepository.renew",
+				"inputs": [
+					{
+						"name": "TrackerBuildJobRepository.renew.token",
+						"type": "string",
+						"required": true,
+						"description": "Unique opaque lease token."
+					},
+					{
+						"name": "TrackerBuildJobRepository.renew.expires",
+						"type": "number",
+						"required": true,
+						"description": "New lease expiry in Unix milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerBuildJobRepository.renew",
+						"type": "void",
+						"description": "Extends the already validated lease expiry."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerBuildJobRepository.finish",
+				"inputs": [
+					{
+						"name": "TrackerBuildJobRepository.finish.token",
+						"type": "string",
+						"required": true,
+						"description": "Unique opaque lease token."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerBuildJobRepository.finish",
+						"type": "void",
+						"description": "Marks the already validated lease finished to suppress replay."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerBuildJobRepository.constructor",
+				"inputs": [
+					{
+						"name": "TrackerBuildJobRepository.constructor.database",
+						"type": "SqliteDatabase",
+						"required": true,
+						"description": "Tracker SQLite connection used for lease writes and item reads."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerBuildJobRepository.constructor",
+						"type": "unknown",
+						"description": "Repository with the build lease table initialized."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/repositories/projects-sessions/TrackerBuildJobRepository.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/repositories/projects-sessions/TrackerBuildJobRepository.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

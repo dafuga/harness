@@ -44,10 +44,9 @@ export function readyTrackerReview(
 	const delivery = JSON.parse(artifact) as TrackerArtifact;
 	const designs = designAttachments(delivery);
 	const kind = designs.length ? 'design' : 'plan';
-	const attachments = designs.length ? designs : planAttachments(item, delivery);
+	const attachments = designs.length ? designs : planAttachments(item, delivery, stage);
 	if (!attachments.length) return {};
-	const version = createHash('sha256').update(artifact).digest('hex').slice(0, 12);
-	const question = `Review the ${kind} (${version})?`;
+	const question = trackerReviewQuestion(kind, artifact);
 	if (item[`planning_artifact_${stage}`] === artifact && item.question === question) return {};
 	return {
 		question,
@@ -64,6 +63,11 @@ export function readyTrackerReview(
 	};
 }
 
+export function trackerReviewQuestion(kind: 'design' | 'plan', artifact: string): string {
+	const version = createHash('sha256').update(artifact).digest('hex').slice(0, 12);
+	return `Review the ${kind} (${version})?`;
+}
+
 function designAttachments(delivery: TrackerArtifact) {
 	const urls = delivery.links?.map((link) => link.url).filter(pinnedDesignSource);
 	return [...new Set(urls)].slice(0, limits.count - 1).map((url) => ({
@@ -73,8 +77,9 @@ function designAttachments(delivery: TrackerArtifact) {
 	}));
 }
 
-function planAttachments(item: TrackerItemRow, delivery: TrackerArtifact) {
-	if (item.kind !== 'plan' || !delivery.summary) return [];
+function planAttachments(item: TrackerItemRow, delivery: TrackerArtifact, stage: TrackerStage) {
+	const buildPlan = item.kind === 'task' && item.task_type === 'build' && stage === 'design';
+	if ((item.kind !== 'plan' && !buildPlan) || !delivery.summary) return [];
 	return [{ kind: 'doc', title: 'Plan', markdown: planMarkdown(delivery) }];
 }
 

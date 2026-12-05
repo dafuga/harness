@@ -4,7 +4,7 @@
 	"uid": "u_jkomno4o5u",
 	"kind": "service",
 	"title": "TrackerHubSyncService",
-	"responsibility": "Handle authenticated Tracker journal sync, health, due permission, and machine telemetry requests using injected stores.",
+	"responsibility": "Handle authenticated Tracker journal sync, health, due permission, machine telemetry, and leased build job requests using injected stores.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"catalog": {
@@ -741,6 +741,16 @@
 	"dependencies": [
 		{
 			"unit": "service.networking-security-tracker-sync-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-job",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-build-jobs-tracker-build-job-wire",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -19,6 +19,10 @@ import {
 	receiveJournalPush
 } from './tracker-hub-sync/hubRoutes';
 import { readJournalPage } from './tracker-hub-sync/readJournalPage';
+import {
+	trackerBuildJobPath,
+	trackerBuildJobRequest
+} from './tracker-build-jobs/trackerBuildJobWire';
 
 /** Serves the Tracker 122e190 sync protocol over an injected HTTP transport and journal. */
 export class TrackerHubSyncService {
@@ -146,6 +150,12 @@ function coordinateHubRequest(
 	options: TrackerHubOptions,
 	request: { method: string; path: string; body: string; peer: string }
 ) {
+	if (request.method === 'POST' && request.path === trackerBuildJobPath && options.buildJobs) {
+		const parsed = trackerBuildJobRequest.safeParse(parseBody(request.body));
+		return parsed.success
+			? trackerHubResponse(200, options.buildJobs.exchange(request.peer, parsed.data))
+			: trackerHubResponse(400, { error: 'invalid build job request' });
+	}
 	if (request.method !== 'POST' || !['/sync/area-claim', '/sync/landing'].includes(request.path))
 		return trackerHubResponse(404, { error: 'not found' });
 	const command = request.path === '/sync/landing' ? options.landing : options.claimAreas;

@@ -4,8 +4,8 @@
 	"uid": "u_5hr7siszzq",
 	"kind": "service",
 	"title": "trackerLaunchPlacement",
-	"responsibility": "Owns the trackerLaunchPlacement service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Place a Tracker model session or approved command job on a fresh fleet host with project access and enough resources.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -17,6 +17,7 @@
 			"trackerLaunchPlacement",
 			"TrackerPlacementReservation",
 			"TrackerPlacedLaunch",
+			"TrackerBuildJobKind",
 			"TrackerFleetView"
 		]
 	},
@@ -41,6 +42,11 @@
 			{
 				"name": "trackerLaunchPlacement.reserved",
 				"type": "ReadonlyMap<string, TrackerPlacementReservation>",
+				"required": false
+			},
+			{
+				"name": "trackerLaunchPlacement.job",
+				"type": "TrackerBuildJobKind",
 				"required": false
 			}
 		],
@@ -91,6 +97,11 @@
 					{
 						"name": "trackerLaunchPlacement.reserved",
 						"type": "ReadonlyMap<string, TrackerPlacementReservation>",
+						"required": false
+					},
+					{
+						"name": "trackerLaunchPlacement.job",
+						"type": "TrackerBuildJobKind",
 						"required": false
 					}
 				],
