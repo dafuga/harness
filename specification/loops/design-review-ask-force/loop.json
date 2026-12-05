@@ -1,0 +1,65 @@
+{
+	"name": "design-review-ask-force",
+	"goal": "A passing page drawing is still asked for review when the tracker refuses a new item as a look-alike",
+	"createdAt": "2026-12-05T16:21:02.334Z",
+	"updatedAt": "2026-12-05T16:22:36.294Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:21:19.386Z",
+			"evidence": "PR #1004 Sonnet check (tracker cw5r6r): a passing drawing was never asked, the real tracker refused 'add' of 'Review design: <Page>' as a look-alike of ignored fr5c2cv7ss (exit 4). Expected: the same-title guard decides, then the item is added. Reproduced with the live ignored row against guardTrackerDuplicate: refused without force, allowed with it, for HubTasksPage, HubRemindersPage and HubWorkDialog."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:21:20.644Z",
+			"evidence": "design-page tests used mockDesignTracker, which accepts every add, and design-tracker-check covered only the check exit code. Added asksForReview(refuse) in test/commands/build-command/design-tracker-check.test.ts, a reusable offline tracker with the real tracker's refusal, and a case that refuses add without --force."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:22:29.762Z",
+			"evidence": "loop record red at 08b4701a1f5 (test-only commit): 'Tracker add failed (exit 4).' in design-tracker-check.test.ts, new case 'a new review item is added although the tracker refuses a look-alike'."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:22:32.452Z",
+			"evidence": "0e3b129ad7e: findOrAdd in designReviewPost.ts passes --force on add, after the existing same-title ignored (throws) and open (reused) guard. No test change."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:22:36.294Z",
+			"evidence": "loop record green at 0e3b129ad7e: the unchanged design-tracker-check.test.ts passes; all 3 design-page test files 10/10."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
