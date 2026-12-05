@@ -2,7 +2,7 @@
 	"name": "hub-designs-page",
 	"goal": "Show the approved responsive Hub Designs index, open a real canvas, and create a canvas through the project workflow with repeatable browser evidence.",
 	"createdAt": "2026-12-05T04:54:17.845Z",
-	"updatedAt": "2026-12-05T07:06:01.402Z",
+	"updatedAt": "2026-12-05T07:15:33.181Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -26,7 +26,9 @@
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T07:15:33.181Z",
+			"evidence": "35 focused unit/controller checks passed. The built Hub on harbor-mbp-2 passed five browser checks for signed-out gating, project filtering, pinned canvas navigation and responsive layout. Readiness-checked screenshots inspected at 1440, 820, 641 and 390. Sidebar built-worker regression sealed red 89bf93019238 and green 33a7c25626b4. Synthetic API data, no model calls or live writes."
 		},
 		{
 			"id": "verify",
