@@ -9,28 +9,32 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-session-card",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-ul"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/BrowserSessionList.svelte"],
-		"symbols": ["BrowserSessionList"]
+		"symbols": ["BrowserSessionList", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "BrowserSessionList.label",
-				"type": "string",
-				"required": false,
-				"default": "BrowserSessionList"
+				"name": "BrowserSessionList.sessions",
+				"type": "Array<{\n\t\t\tsourceLabel: string;\n\t\t\tsourceHref: string;\n\t\t\tsourceLinked: boolean;\n\t\t\thost: string;\n\t\t\ttaskLabel: string;\n\t\t\ttask: string;\n\t\t\tstatus: string;\n\t\t\tstartedLabel: string;\n\t\t\tstarted: string;\n\t\t\tviewerLabel: string;\n\t\t}>",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "BrowserSessionList",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +44,17 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-session-card",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
 			"via": "import",
 			"origin": "derived"
 		}
