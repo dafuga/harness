@@ -4550,7 +4550,8 @@
         "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
         "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
         "scaffold": "atomic",
-        "checkpoint": "f902f07b5a1107b203d5d5048f6d85d8389d7e31"
+        "checkpoint": "f902f07b5a1107b203d5d5048f6d85d8389d7e31",
+        "landed": "b64abd4e10a80b2e21ca6d98ba78a3f45861f28c"
       },
       {
         "name": "Work reminders section",
