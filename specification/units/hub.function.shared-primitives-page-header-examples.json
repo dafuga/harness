@@ -40,6 +40,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.shared-primitives-page-header-hub-account-menu-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.shared-primitives-page-header-hub-agents-dialog",
 			"via": "import",
 			"origin": "derived"
@@ -116,6 +121,11 @@
 		},
 		{
 			"unit": "hub.function.shared-primitives-page-header-hub-work-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-phone-connection-dialog",
 			"via": "import",
 			"origin": "derived"
 		},
