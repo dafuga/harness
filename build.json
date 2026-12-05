@@ -3977,7 +3977,16 @@
           "owner": "HubNewReminderDialog",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-6y3r76g48s-date-and-time-list for hub.component.shared-primitives-date-and-time-list at edb8797acc66db2feb88e9826506fe314c722950",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03905921180000005
+          }
+        ],
         "module": "hub.component.shared-primitives-date-and-time-list",
         "registered": "edb8797acc66db2feb88e9826506fe314c722950",
         "scaffold": "atomic"
