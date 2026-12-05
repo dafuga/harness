@@ -370,7 +370,7 @@
         "handoff": {
           "evidence": "/Users/danielfugere/.local/state/harness/build-failures/7s87393pep/main-2",
           "doctor": "sbk6zejn71",
-          "rows": 2
+          "rows": 3
         },
         "stages": [
           {
