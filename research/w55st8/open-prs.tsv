@@ -1,0 +1,248 @@
+pr	base	draft	updated	red_checks	ahead	unique	files	vs_base	net_files_if_merged	behind_base	in_ewbxdf_807	in_integration	head	title
+116	main	draft	2026-10-26	2	98	98	219	CONFLICT	-	5019	no	no	dafuga/module-data-validation	feat: validate module data and guide contract-first agents
+211	main	ready	2026-11-22	2	6	6	9	CONFLICT	-	984	yes	yes	fix/ente8j-tracker-readonly-db	fix: native tracker refuses a journal it cannot write
+255	main	draft	2026-11-23	1	19	16	98	clean	96	932	no	no	feat/jw0799-vault-preflight	Require executor preflight for the paired iPhone Vault inbox
+261	main	draft	2026-11-23	1	1	1	3	clean	3	935	yes	yes	docs/q8vws6-app-control	docs: map Harness phone and Mac control
+262	feat/jw0799-vault-preflight	draft	2026-11-23	1	30	26	109	clean	107	932	no	no	feat/tkwbkn-native-vault-receipts	feat: show paired Vault request states on Mac
+270	main	draft	2026-11-24	2	2	2	23	clean	23	928	no	no	bbvy7s-launch-queue-control	feat: persist why a queued Tracker launch is waiting
+272	main	draft	2026-11-27	1	28	21	45	CONFLICT	-	455	no	no	feat/b3k3fs-vault-setup	Add resumable local Vault setup and removal
+273	main	ready	2026-11-24	2	2	2	5	clean	5	919	yes	yes	fix/wmxbfc-ios-15	fix: build Harness Studio with the iOS 27 SDK
+277	main	draft	2026-11-24	1	17	16	73	CONFLICT	-	908	no	no	feat/gg97k9-deploy-approvals	feat: review exact release approvals in Harness
+281	main	draft	2026-11-24	1	12	7	61	clean	61	908	no	no	feat/wttfb9-overview-live-status	feat: publish live Project Overview and open item, decision, and run details
+282	feat/gg97k9-deploy-approvals	draft	2026-11-24	1	21	21	90	CONFLICT	-	927	no	no	feat/6kd8k0-scripted-deploy-runs	feat: control exact scripted deploy runs from Harness
+289	main	draft	2026-11-24	2	3	3	2	clean	2	920	yes	yes	fix/phase4-kernel-memory-875y9x	fix: retain observed kernel memory sample counts
+290	main	draft	2026-11-24	1	2	2	1	CONFLICT	-	920	yes	yes	fix/phase4-comments-12zdx4	fix: verify the fixed visual Plan in desktop comments
+313	main	ready	2026-11-25	2	1	1	31	CONFLICT	-	897	no	no	feat/blockers-inbox	feat: typed Blockers inbox with Daniel escalation and recheck (c41n4y)
+321	main	ready	2026-11-25	2	2	2	8	CONFLICT	-	890	no	no	fix/p7ygk0-tracker-worktree-base	fix: base Tracker worktrees on the fresh remote default
+322	main	draft	2026-11-25	2	4	4	40	CONFLICT	-	890	yes	yes	feat/r9dcbr-security-review	feat: add bounded security review to Harness loops
+323	main	draft	2026-11-28	1	3	3	9	clean	9	266	yes	yes	fix/kdjh3x-designs-toggle-colours	fix: highlight the fixed viewport on the Designs tab
+324	main	draft	2026-11-25	1	7	7	51	clean	50	889	no	no	feat/bswrwa-vault-password-generation	Generate signup passwords inside Harness Vault
+332	main	draft	2026-11-28	1	8	7	19	clean	19	266	yes	yes	feat/zwdy7z-sealed-tracker	feat: add sealed Tracker journal client and migration proof
+333	main	draft	2026-11-28	1	19	17	48	clean	48	266	no	no	feat/1yw97w-sealed-device-enrollment	Enroll and revoke devices on existing sealed accounts
+336	main	draft	2026-11-25	1	4	4	14	clean	14	882	yes	yes	feat/apr0je-sealed-session-stream	feat: publish sealed Mac session streams
+337	feat/blockers-inbox	draft	2026-11-25	1	6	6	36	CONFLICT	-	897	no	no	fix/tracker-blocker-notes-br2dc7	fix: surface unflagged Tracker blocker notes (br2dc7)
+339	main	draft	2026-11-25	1	9	9	32	clean	32	883	yes	yes	feat/z3ba2v-sealed-home	feat: cache and open sealed sessions on Hub Home
+340	main	draft	2026-11-25	1	13	13	38	CONFLICT	-	882	no	no	feat/q5sgn9-iphone-sealed-cache	feat: cache sealed account sessions on iPhone
+341	main	draft	2026-11-25	1	16	16	64	clean	62	881	no	no	feat/3vcmwa-mac-quota	feat: collect local subscription quota for Home
+343	main	draft	2026-11-29	1	2	2	12	CONFLICT	-	255	no	no	fix/drbnen-media-routing	fix: route Tracker media deliverables to Sonnet (drbnen)
+346	main	draft	2026-11-27	0	3	3	14	clean	14	452	no	no	test/z1x1wk-hub-home-tracker-contract	Replay recorded Tracker responses in Hub Home tests
+348	main	draft	2026-11-27	7	3	3	13	clean	13	880	yes	yes	feat/d59zqv-vault-provider-creation	Add private OpenAI and Slack credential issuance runners
+352	main	ready	2026-12-01	2	21	15	29	clean	29	18	no	no	feat/48x8hx-planning-stage-follow-through	feat: show Tracker planning stages in Hub and launch briefs
+356	main	ready	2026-11-25	1	1	1	1	CONFLICT	-	864	yes	yes	docs/3ry3y0-vault-auto-host	docs: let Harness pick the Vault executor host
+373	main	ready	2026-11-28	1	6	2	38	clean	38	266	yes	yes	8ee278-iphone-realtime	feat: push live Tracker changes to the open iPhone inbox (8ee278)
+387	main	ready	2026-11-29	1	9	7	8	clean	8	251	yes	yes	fix/egzf4m-node-webhook-routes	feat: native Tracker config: bot routes and fixed-script callback commands
+389	main	ready	2026-11-26	1	3	1	15	CONFLICT	-	743	yes	yes	fix/58m8yy-mac-packaged-tracker-r847	fix(desktop): packaged Harness.app reports isPackaged and ships no world-writable files
+402	fix/kthwzz-needs-you-row-options	draft	2026-11-26	1	2	2	29	clean	29	752	no	no	test/zchv4r-hub-home-chain	test: run Hub Home tests as the installed app runs, with one chain to the Tracker (zchv4r)
+414	main	ready	2026-11-29	1	10	4	13	clean	13	257	yes	yes	fix/p10gqj-notification-stall	fix: keep a failing notification target from stalling Tracker deliveries
+432	feat/1tehfb-hub-click-through	draft	2026-11-27	4	75	62	219	clean	84	472	no	no	feat/frvcqp-hub-interaction	Confirm Hub answers and show running work first
+434	main	ready	2026-11-27	4	3	3	5	CONFLICT	-	473	yes	yes	fix/57qken-wasm-diagnostics	fix: include linear memory context in wasm trap errors
+435	main	ready	2026-11-27	3	8	8	34	CONFLICT	-	472	no	no	feat/rwejse-computer-health	fix: send actionable computer health alerts to Chief of Staff
+436	main	draft	2026-11-27	3	8	8	80	clean	80	472	yes	yes	feat/kcg5hq-slack-assistant	feat: run the BuildFlexity Slack project assistant through Harness
+439	main	ready	2026-11-28	2	5	5	12	clean	12	447	yes	yes	fix/cf3yyb-service-fixture-cleanup	fix: reap synthetic service fixture process groups
+440	main	draft	2026-11-27	0	7	6	23	clean	23	452	yes	yes	feat/0mrk1c-slack-user-transport	Support workspace-member Slack user grants in the shared transport
+441	main	draft	2026-11-27	3	1	1	33	clean	33	472	yes	yes	feat/m3bybh-message-triggers	feat: add Gmail message triggers to Tracker
+443	feat/1tehfb-hub-click-through	draft	2026-11-27	4	48	41	168	clean	71	472	no	no	fix/qw2gn5-responsive-answer-grid	Use responsive grids for Tracker answer tiles
+444	main	draft	2026-11-29	1	12	12	54	CONFLICT	-	233	no	no	feat/gba52m-computer-hygiene	feat: clean up resources owned by managed Tracker runs
+449	main	draft	2026-11-27	3	6	5	17	clean	17	469	yes	yes	deferred/wave-8-optional-default-proposal	feat: read explicit contract default states
+451	deferred/wave-8-optional-default-proposal	draft	2026-11-27	3	9	8	418	clean	418	469	no	no	deferred/wave-8-default-migration	feat: migrate generated contract defaults
+452	main	draft	2026-12-04	1	111	101	209	clean	209	5	no	no	feat/zgfvhk-login-device-approval	feat: prepare the Hub device-approval foundation
+453	main	draft	2026-11-27	3	2	2	9	clean	9	469	yes	yes	feat/s9prn4-installed-device-proof	Require installed-device sign-in through a verified in-app action
+470	main	draft	2026-11-27	1	1	1	4	clean	4	454	yes	yes	feat/gghp6n-sealed-home-realtime	chore: verify sealed Tracker realtime transport
+476	main	draft	2026-11-28	1	15	13	31	CONFLICT	-	265	no	no	fix/h25wy6-launch-startup-retry	fix: retry Tracker startup and alert Chief of Staff
+479	main	draft	2026-11-28	2	6	6	11	clean	11	447	yes	yes	feat/z7paez-tracker-hygiene	Require computer hygiene proof before Tracker session closeout
+481	main	ready	2026-11-28	2	7	7	15	clean	14	447	yes	yes	fix/4qg6r2-bundled-tracker-shutdown	fix: wait for bundled Tracker shutdown before activating an update
+484	feat/025me5-home-computer-detail	draft	2026-11-28	1	17	15	68	CONFLICT	-	447	no	no	feat/eprdz4-module-progress	feat: show first-release and full module progress on Home
+487	main	draft	2026-11-28	1	8	8	41	CONFLICT	-	443	yes	yes	feat/vj5xv5-session-rules	feat: deliver Tracker incident rules to new sessions
+491	main	draft	2026-11-28	2	1	1	14	clean	14	439	yes	yes	feat/25e3yg-vault-payment	Prepare scoped Vault purchase approval
+492	main	draft	2026-11-28	1	9	9	18	clean	18	438	no	no	fix/x4y6mc-answer-watchdog	fix: suppress ended-run Tracker answer alerts and replays
+497	main	draft	2026-11-28	1	5	5	24	clean	24	422	no	no	fix/tracker-cos-busy-alert	fix: Tracker: wait for a busy Chief of Staff pane
+502	main	draft	2026-11-28	1	3	3	10	clean	10	422	yes	yes	tracker/9v9bfr-screenshot-only	Add screenshot-only Tracker browser control
+520	main	draft	2026-11-29	2	7	4	15	clean	15	245	yes	yes	fix/tracker-answer-keeps-blocked-hrgce0-r197	fix: keep blocked Tracker items blocked after an unasked answer (hrgce0)
+522	main	ready	2026-11-29	1	8	3	27	clean	27	180	yes	yes	feat/attempt-worktree-cleanup-0t3rne	feat: reclaim finished Tracker attempt worktrees (0t3rne)
+536	main	ready	2026-11-28	1	6	5	119	clean	115	266	yes	yes	tkbvwk-registry-rules	fix: register route helpers and Swift feature folders as units (tkbvwk)
+539	main	draft	2026-11-29	1	7	7	20	clean	20	251	no	no	codex/tzd4cw-check-timeouts	Recover timeout-only shared checks with one serial retry
+540	codex/tzd4cw-check-timeouts	draft	2026-11-29	1	9	9	26	clean	26	251	no	no	codex/tzd4cw-impact-workspaces	Scope shared check impact by workspace
+541	codex/tzd4cw-impact-workspaces	draft	2026-11-29	1	10	10	27	clean	27	251	no	no	codex/tzd4cw-fixed-clock	Stabilize the finished-item flag test during quiet hours
+542	main	ready	2026-11-29	1	1	1	6	clean	6	251	yes	yes	tkbvwk-luna-trial	test: examples for three tracker helpers (tkbvwk batch 2)
+544	main	ready	2026-11-29	1	3	3	30	clean	25	245	no	no	fix/z7ks0w-main-audit	fix: restore Harness main audit and unit registry checks
+546	main	ready	2026-11-29	1	6	6	13	clean	13	164	yes	yes	fix/4p0q7c-codex-context	fix: bound managed Tracker launch context (4p0q7c)
+547	main	ready	2026-11-29	1	1	1	10	clean	10	251	yes	yes	tkbvwk-w4-attention	chore: add examples for five attention timing helpers
+548	main	ready	2026-11-29	1	12	12	19	clean	19	243	yes	yes	fix/y9gs37-regression-runner-inputs	fix: scope build configuration changes in regression proof
+550	main	ready	2026-11-29	1	6	4	12	clean	10	233	yes	yes	codex/tzd4cw-swift-profile	fix: keep native account checks within Swift source limits
+551	main	ready	2026-11-29	1	4	4	8	clean	8	245	yes	yes	tkbvwk-w4-project-examples	chore: add examples for three Tracker session helpers
+553	main	ready	2026-11-29	1	3	3	21	clean	21	243	yes	yes	feat/8vwvrr-tracker-notification-agents	Add native Tracker notification bot registration
+554	main	ready	2026-11-29	1	1	1	6	clean	6	243	yes	yes	tkbvwk-r1434-runtime	chore: add examples for three Tracker runtime helpers
+556	main	draft	2026-11-29	1	9	9	6	clean	6	233	no	no	tkbvwk-r1439-hub-theme	fix: capture Hub delivery states in light and dark mode
+557	main	draft	2026-11-29	1	2	2	5	clean	5	233	yes	yes	fix/w4xnzc-tracker-fixture-clock	fix: keep Tracker sync authentication on wall time
+558	main	ready	2026-11-29	1	2	2	4	clean	4	233	yes	yes	fix/fgqxpn-audit-file-path-current	fix: explain when harness audit receives a file
+559	main	ready	2026-11-29	1	5	5	9	clean	9	233	yes	yes	fix/preserve-generated-atom-uids	fix: preserve native atom UIDs when regenerating elements
+560	main	draft	2026-11-29	1	16	16	14	clean	14	233	yes	yes	feat/d59zqv-github-issues-vault	Add private stdin sink for the BuildFlexity GitHub Issues token
+565	main	ready	2026-11-30	1	9	9	138	clean	95	133	no	no	fix/xt89zg-readable-contracts	fix: restore readable contracts and unblock relevant checks
+566	main	ready	2026-11-29	1	7	7	16	clean	16	233	yes	yes	fix/j8gmf4-callback-skip-visibility	fix: show blocked Tracker item callbacks
+569	main	draft	2026-11-29	1	5	5	18	clean	18	232	yes	yes	tkbvwk-r1517-private-hub	fix: store Hub collaboration in private D1
+570	main	ready	2026-11-29	1	1	1	2	clean	2	200	yes	yes	tkbvwk-r1524-ping	chore: add Tracker ping detection examples
+572	main	ready	2026-11-29	1	2	2	4	clean	4	204	yes	yes	fix/pgh9bc-hub-chat-question-count	fix: count pending questions in the Hub chat dock
+573	main	ready	2026-11-29	1	3	3	9	clean	9	218	yes	yes	fix/b6m33n-stale-handoff	fix: keep superseded blockers out of Daniel's to-unblock list (b6m33n)
+575	main	ready	2026-11-29	2	1	1	2	clean	2	204	yes	yes	tkbvwk/next-reminder-slot-examples	test(tkbvwk): examples test for nextReminderSlotAt
+577	main	ready	2026-12-03	3	2	2	97	clean	97	84	yes	yes	feat/h5j9gs-adaptive-concurrency	feat: scale Tracker agents and checks independently
+580	main	draft	2026-11-29	1	9	9	47	CONFLICT	-	194	no	no	fix/6cgws0-native-board-launch	fix: launch the Mac and iPhone into board Home
+589	main	ready	2026-11-30	1	1	1	27	clean	27	128	yes	yes	fix/c8fa56-attempt-retention	feat: reclaim finished Tracker attempt worktrees and directories (c8fa56, 0t3rne)
+597	main	ready	2026-11-29	1	7	7	31	clean	31	174	no	no	fix/g9f6qz-first-option-tap-r265	Fix the first Needs you option tap
+599	main	draft	2026-11-29	1	1	1	4	clean	4	176	yes	yes	release/cli-0.1.6-584ex6	chore: prepare Harness CLI 0.1.6
+600	main	ready	2026-11-30	2	2	2	5	clean	5	126	yes	yes	fix/5jy1kd-ground-digest-suggestions	fix: ground Tracker digest suggestions in open items (5jy1kd)
+606	main	ready	2026-11-29	1	6	6	129	clean	129	171	no	no	ty8h9d/hub-computer-sign-ins	Approve provider login requests from Home
+610	main	ready	2026-12-01	1	6	6	15	clean	15	102	yes	yes	fix/av30fy-headless-shared-checks	fix: repair headless shared check transport and selection
+611	main	ready	2026-11-29	1	5	5	66	clean	66	165	no	no	tracker/jxq0y1-cos-chat-r277	Mirror the live Chief of Staff chat in Hub
+615	main	ready	2026-11-29	1	7	7	18	clean	18	165	no	no	fix/2gh15j-unqueued-tracker-work	Show unqueued Tracker work and correct Hub To do counts
+617	main	ready	2026-11-29	1	7	7	19	clean	19	165	yes	yes	fix/e56khz-release-continuity	Keep approved native releases owned through checks and handoffs
+618	main	ready	2026-11-29	1	4	4	14	clean	14	166	yes	yes	tracker/fr2hsg-agent-chat-design	Design: agent chat with only the conversation, stored in Cloudflare
+620	main	draft	2026-11-29	1	4	4	39	clean	39	165	yes	yes	tracker/hkt7ej-info	feat: add Tracker For you updates
+621	main	ready	2026-11-29	1	10	10	37	clean	37	164	no	no	fix/tracker-codex-only	fix: add Tracker Codex-only launch mode
+626	main	ready	2026-11-29	1	3	3	7	clean	7	164	yes	yes	fix/tracker-stale-running-ggax0r	fix: reconcile Tracker runs with no live tmux panes
+627	main	ready	2026-11-30	2	4	2	38	clean	38	158	yes	yes	tkbvwk-r289-codex-coordinator	Add recorded examples for 19 Harness modules (tkbvwk)
+628	main	draft	2026-11-29	1	2	2	37	clean	37	165	yes	yes	tracker/fr2hsg-agent-chat-build	feat: add device-encrypted agent chat storage and transport
+630	main	ready	2026-11-29	1	8	8	22	CONFLICT	-	164	no	no	fix/thxahb-tracker-dispatch-isolation	fix: isolate stalled Tracker dispatch and restart its worker
+636	main	draft	2026-11-29	1	3	3	35	clean	35	164	no	no	feat/2gr55h-tracker-near-duplicates	Block near-duplicate Tracker items at intake (2gr55h)
+638	main	ready	2026-11-30	1	4	2	68	clean	68	159	yes	yes	tkbvwk-r289-land-nuc2	Add 34 root-verified examples from NUC kit 2 (tkbvwk)
+639	main	ready	2026-11-30	1	8	8	53	clean	53	159	no	no	feat/0s9dxr-modules-status-r300	Report Harness and Harbor module progress in CLI and Hub
+640	main	ready	2026-11-29	1	3	3	4	clean	4	161	yes	yes	fix/8mfmwz-redact-tracker-job-credentials	fix: redact Tracker job authorization credentials
+641	main	ready	2026-11-30	1	10	10	42	clean	42	159	no	no	fix/tracker-codex-pane-submit	fix: verify Tracker messages submit in Codex panes
+642	main	ready	2026-12-01	1	11	11	37	clean	37	102	yes	yes	tracker/6t6fda-capacity-waits	feat: retry Tracker tasks waiting on host or check capacity
+644	main	ready	2026-12-01	1	4	4	31	clean	31	18	yes	yes	feat/j384fz-module-relay	feat: relay reviewed NUC module checkpoints
+646	main	draft	2026-11-30	1	10	10	58	CONFLICT	-	160	yes	yes	feat/b9cq9r-agent-chat	Add Harness agent channel routing and reviewed replies
+649	main	draft	2026-11-30	1	16	16	100	clean	100	159	yes	yes	feat/cev4cd-dictation	Add on-device dictation to Harness writing fields
+651	main	draft	2026-11-30	2	1	1	4	clean	4	159	yes	yes	tkbvwk-r289-nuc2-hub	Verify 2 NUC kit 2 examples in the Hub workspace (tkbvwk)
+652	main	draft	2026-11-30	1	3	2	16	clean	16	159	yes	yes	tkbvwk-r289-land-nuc2-test-only	Recover 8 test-only examples from NUC Kit 2 (tkbvwk)
+653	main	draft	2026-11-30	1	1	1	2	clean	2	159	yes	yes	tkbvwk-r289-nuc2-relay	Verify the NUC Kit 2 socket examples in the Relay workspace (tkbvwk)
+662	main	draft	2026-11-30	2	1	1	52	clean	52	147	yes	yes	feat/8n34tw-needs-you-command-resume	feat: show copyable Tracker commands on Needs You
+664	main	ready	2026-11-30	2	1	1	2	clean	2	144	yes	yes	fix/mr28b1-hub-link-timeout	fix: pass injected clock to spoke sync HMAC authorization (mr28b1)
+665	main	ready	2026-12-01	1	1	1	62	clean	62	84	no	no	fix/tracker-busy-stall-0x210n	fix: deliver Tracker answers while runs work and surface stalls
+667	main	ready	2026-11-30	1	2	2	172	clean	172	127	yes	yes	tkbvwk-r289-examples-batch-64	test: add recorded examples for 86 reviewed Harness modules (tkbvwk)
+677	main	ready	2026-11-30	1	1	1	14	clean	14	136	yes	yes	z50vp8-cos-exit-receipts	feat: record durable CoS tmux and Claude exit receipts (z50vp8)
+678	main	ready	2026-11-30	1	1	1	3	clean	3	133	yes	yes	fix/managed-claude-usage-bun-readlines	fix: avoid FileHandle.readLines in managed Claude usage (84r11v)
+680	main	ready	2026-11-30	1	6	6	16	clean	16	128	yes	yes	feat/9z0dtp-r1767-protected-browser	feat: isolate the private browser phone listener
+682	main	draft	2026-11-30	1	16	15	67	clean	67	128	yes	yes	feat/9z0dtp-r1775-phone-google-binding	feat: trust the protected browser phone through its Google sign-in
+686	fix/zhr8pr-fresh-tracker-alerts	draft	2026-12-01	1	12	12	23	CONFLICT	-	164	no	no	fix/mj359d-retire-ended-run-alerts	fix: retire CoS alerts from finished blocked runs
+691	main	ready	2026-11-30	1	3	3	7	clean	7	124	yes	yes	fix/6sn70r-dispatch-timeout	fix: stop dispatch ticks timing out on old blocked runs (6sn70r)
+692	main	ready	2026-11-30	1	8	8	22	clean	22	124	yes	yes	feat/ayxv61-deterministic-pipeline	feat: deterministic automatic task pipeline (ayxv61)
+693	main	ready	2026-11-30	1	2	2	21	clean	21	111	yes	yes	fix/1pv0r0-blocked-inbox-buckets	fix: split blocked inbox by owner and allow CoS park (1pv0r0)
+695	main	ready	2026-11-30	2	6	6	52	clean	52	126	yes	yes	feat/qdhj29-vault-new-password	feat: Harness Vault password generation and CDP fill (qdhj29)
+698	main	draft	2026-11-30	1	3	3	6	clean	6	110	yes	yes	fix/n50m4e-mac-home-scheduled-chat	fix: open Chief of Staff chat from Mac Home Scheduled
+700	main	ready	2026-11-30	1	10	10	27	clean	27	109	yes	yes	feat/tracker-nuc-overflow-policy-74gj77	feat: add policy-gated Tracker overflow on dcnuc3
+702	main	draft	2026-11-30	1	10	9	35	CONFLICT	-	109	no	no	quota-compact-00yxh0-r1912	fix: compact the Home quota and model usage cards
+703	main	ready	2026-12-03	1	37	37	149	clean	149	7	no	no	feat/683q5a-icon-menus-r1917	feat: use icons for Harness menus across platforms
+705	main	ready	2026-11-30	1	6	6	54	clean	54	110	no	no	fix/tracker-neon-approval-a0nc08	fix: require Neon high approval and enforce module model policy (a0nc08)
+706	main	draft	2026-11-30	1	8	7	16	clean	16	109	no	no	fix/bhpa0x-home-summary	fix: put the shared summary on Hub Home
+707	main	ready	2026-12-03	2	5	5	13	clean	13	7	no	no	fix/tracker-github-tracked-reconciliation	fix: alert when tracked GitHub issues lack live Tracker items (0vd7s5)
+711	main	ready	2026-12-01	1	2	2	2	clean	2	18	yes	yes	docs/6r7qyp-buildflexity-reporter-brief	Point BuildFlexity Tracker briefs at reporter update skills
+713	main	ready	2026-11-30	1	1	1	70	clean	70	109	no	no	tkbvwk-w8-batch-1	feat: add Haiku recorded examples for 35 wave-8 modules (tkbvwk)
+714	main	ready	2026-11-30	1	1	1	72	clean	72	109	no	no	tkbvwk-w8-batch-2	feat: add Haiku recorded examples for 36 wave-8 modules (tkbvwk)
+717	main	ready	2026-11-30	1	1	1	60	clean	60	109	no	no	tkbvwk-w8-batch-3	feat: add Haiku recorded examples for 30 wave-8 modules (tkbvwk)
+719	main	ready	2026-12-01	2	5	5	34	clean	34	102	no	no	tracker/40wba62p2f-placement	feat: enforce Tracker fleet placement by project
+720	main	ready	2026-11-30	1	3	3	14	clean	13	109	yes	yes	fix/d5t7xx-hub-shell-ready	fix: fit the Hub web shell to the viewport
+722	main	ready	2026-11-30	2	3	3	4	clean	4	109	yes	yes	fix/delivery-title-limit	fix: fit delivery titles to the receipt limit
+724	main	draft	2026-11-30	1	1	1	230	clean	230	109	yes	yes	tkbvwk-wave8-115-haiku-examples	test: add recorded examples for 115 wave-8 Harness modules (tkbvwk)
+725	main	draft	2026-11-30	1	5	5	39	clean	39	109	no	no	fix/ery91d-tracker-watchdog	fix: automate Tracker continuation and stopped-session recovery
+726	main	ready	2026-12-03	1	18	18	45	clean	45	7	no	no	fix/v7nqea-wave-8-resume	fix: repair Harness defects found in Wave 8
+729	main	ready	2026-12-03	1	27	27	30	clean	30	7	no	no	feat/x2g626-tracker-stall-retros	fix: create Tracker retros when sessions stall
+731	main	ready	2026-12-01	1	3	3	6	clean	6	106	yes	yes	fix/qc34jq-urgent-tracker-watchdog	fix: alert when urgent Tracker work loses coverage
+732	main	ready	2026-12-01	2	2	2	4	clean	4	106	yes	yes	fix/shared-check-worker-path	fix: add toolchain bins to shared check worker PATH and record pid
+735	main	draft	2026-12-01	1	7	7	18	clean	18	104	yes	yes	fix/e7jpnp-contract-review	fix: address verified Harness contract review findings
+738	main	ready	2026-12-03	1	14	14	122	clean	122	8	yes	yes	feat/efbk7s-contract-tester	feat: prototype a shared exact contract tester (efbk7s)
+740	main	ready	2026-12-01	1	1	1	10	clean	10	102	yes	yes	h12bs4-contract-repairs	fix: correct ten frozen unit contract assertions
+747	main	ready	2026-12-01	1	1	1	17	clean	17	83	yes	yes	feat/nhdy5w-tracker-draft-discard	feat: add tracker draft show and discard CLI commands
+752	main	ready	2026-12-01	1	3	3	19	clean	19	84	yes	yes	feat/rb1qbj-vault-offline-recovery	feat: offline recovery key for iOS Vault backups (rb1qbj)
+753	main	ready	2026-12-01	1	6	5	35	clean	35	84	yes	yes	feat/qt1rdb-face-id-decision-key	feat: require Face-ID decision key for Vault approvals and decisions (qt1rdb)
+754	main	ready	2026-12-01	1	1	1	26	clean	26	84	yes	yes	feat/41q348-retire-coordinator-sessions	feat: retire coordinator sessions across tracker and launcher (41q348)
+756	main	ready	2026-12-04	1	4	4	11	clean	11	5	no	no	fix/needs-you-canary-web-selectors-5zpxw0	fix: needs-you canary answers on the Tasks board and waits for Chief of Staff release (5zpxw0)
+758	main	ready	2026-12-01	1	3	3	16	clean	16	84	no	no	feat/np4vbb-vault-invite-ios	feat: pair a fresh iPhone from the invite file a trusted Mac copies in (np4vbb)
+759	main	ready	2026-12-01	1	6	6	17	clean	17	83	yes	yes	fix/v4393j-ios-vault-affected	fix: check iPhone Vault Swift on a Mac instead of blocking it (v4393j)
+760	main	ready	2026-12-01	1	6	6	29	clean	29	80	yes	yes	fix/862bcn-cos-block-review	fix: keep Chief of Staff block edits out of review (862bcn)
+761	main	ready	2026-12-01	1	1	1	1	clean	1	83	yes	yes	fix/pc9r70-slot-invariants	test: fix the stale Chief of Staff slot summary test (pc9r70)
+763	main	ready	2026-12-01	2	9	9	29	clean	29	83	yes	yes	fix/shared-check-iphone-swift-8mhgzq	fix: check iPhone Swift outside the Vault folder on a Mac (8mhgzq)
+768	main	ready	2026-12-01	1	6	6	2	clean	2	18	yes	yes	fix/xrvxyr-sibling-followup	fix(resources): handle excluded paths, quoted flags, and line continuations in Mac test lane classification
+769	main	ready	2026-12-01	1	3	3	13	clean	13	18	yes	yes	fix/jz9ywq-urgent-alert-delivery	fix: deliver time-critical CoS alerts immediately (jz9ywq)
+770	main	ready	2026-12-01	2	3	3	4	clean	4	18	yes	yes	fix/nq89pr-hub-home-monitor	fix: poll Hub Home until settled in hub-home-monitor
+772	main	ready	2026-12-01	2	3	3	8	clean	8	18	yes	yes	feat/0f7apz-gemini-quota	feat: cache full Gemini quota and expose via gemini-usage and cos-tick (0f7apz)
+773	main	ready	2026-12-01	1	3	3	9	clean	9	18	yes	yes	fix/claude-wrapper-config-dir	fix: set USER/LOGNAME in worker shells and add claude warm-up preflight
+774	main	ready	2026-12-02	2	2	2	16	clean	16	18	yes	yes	feat/fable-design-cost-savings	feat: implement Fable design cost savings (zy1xdw)
+776	main	ready	2026-12-02	1	1	1	3	clean	3	13	yes	yes	fix/rqddpn-check-lease-retry	fix(shared-checks): retry transient checkLease renewal failures and log git push error
+777	main	draft	2026-12-02	2	3	3	13	clean	13	18	yes	yes	fix/hpxbt1-vault-phone-delivery	fix: route Vault iPhone alerts and monitor stale polls
+785	main	ready	2026-12-03	0	75	73	88	clean	87	11	yes	yes	fix/bwstjg-design-crop-selection	Verify every named plan crop against the approved artboard
+786	main	ready	2026-12-03	1	3	3	7	clean	7	8	yes	yes	fix/x9d7xs-monitor-debounce	fix: confirm three unverified Hub Home readings before alerting
+787	main	ready	2026-12-02	2	1	1	2	clean	2	11	no	no	retro/t2h8d1-urgent-no-run	fix(tracker): alert Chief of Staff when urgent task sits 15m with no run
+788	main	ready	2026-12-03	1	6	6	34	clean	34	8	yes	yes	tracker/8vnqcq-context-limit	Tracker: default context limit 150k + per-item override (cap 200k)
+789	main	draft	2026-12-02	1	7	7	12	clean	12	11	yes	yes	feat/d59zqv-provider-runners	feat: add scoped Cloudflare and Nudge Vault runners
+790	main	draft	2026-12-02	2	35	35	59	clean	58	11	yes	yes	fix/zv81my-build-tasks-r94	harness build page: task stages, resume rerun, Hub test entrypoint, writable-files brief (zv81my)
+791	main	draft	2026-12-03	2	29	27	34	clean	34	7	yes	yes	feat/ex5yh1-design-page-fable	harness design page: draw from reference screenshots (Sonnet/Haiku ladder, browser-held model calls)
+792	main	ready	2026-12-03	2	148	142	263	clean	263	7	no	no	feat/sbk6ze-build-parallel-waves	harness build: run part tasks in dependency waves (parallel Haiku workers)
+796	feat/ex5yh1-design-page-fable	draft	2026-12-03	2	27	24	539	clean	539	0	yes	no	feat/ex5yh1-design-style-reference	design page: --style pictures as style reference only (ex5yh1)
+797	main	ready	2026-12-03	1	1	1	1	clean	1	8	yes	yes	docs/y7zkd4-change-mode-spec	docs: change mode for design/plan/build (update an existing page) (y7zkd4)
+798	main	ready	2026-12-03	1	3	3	15	clean	15	7	yes	yes	feat/rgeqhj-vault-requests	feat: manage Vault login requests and devices from the CLI
+799	main	ready	2026-12-03	2	7	7	6	clean	6	7	yes	yes	fix/ac80dj-test-measurers-clip	fix(tests): clip three test-support measurers to overflow-clipping ancestors (ac80dj)
+801	main	ready	2026-12-03	1	1	1	1	clean	0	7	no	no	fix/594jnp-historical-thumbnail	fix: wait for the historical Desktop catalog screenshot to load
+803	main	ready	2026-12-03	0	118	115	224	clean	223	11	no	yes	feat/sbk6ze-build-change-m3	feat: edit an existing page through build edit tasks (change mode M3)
+805	main	ready	2026-12-03	2	1	1	65	clean	65	7	yes	yes	feat/71xe2n-built-pages	feat: show the harness-built Reminders page with live Hub data
+806	main	ready	2026-12-03	0	4	4	1	clean	1	7	yes	yes	docs/3ftqh5-distributed-build-plan	chore: plan design, plan and build across computers
+807	main	ready	2026-12-04	2	978	746	2768	clean	2768	5	yes	no	land/ewbxdf-batch	chore: land the ewbxdf PR batch (merge everything, 3 Dec)
+808	feat/ex5yh1-design-style-reference	ready	2026-12-03	2	46	40	84	clean	84	0	yes	no	feat/ex5yh1-design-polish	harness design page: change mode, dialogs over their page, token rules
+810	feat/ex5yh1-design-polish	ready	2026-12-03	2	88	79	117	clean	117	7	yes	no	fix/68vzvg-design-tries-examples	fix: try each design model twice and draw example values (68vzvg)
+811	main	ready	2026-12-03	1	9	9	19	clean	19	7	no	no	fix/sdnh9c-qa-comment-routing	fix: surface unattended QA and GitHub replies (sdnh9c)
+812	main	ready	2026-12-03	1	3	3	10	clean	10	7	no	no	fix/agm4ca-live-completion-proof	fix: require per-site live evidence before Tracker completion
+813	main	draft	2026-12-03	2	146	140	274	clean	274	7	no	no	fix/sbk6ze-worker-start-stall	fix: bound and report a worker launch that waits for a start
+814	main	ready	2026-12-03	1	1	1	1	clean	1	7	no	no	docs/0n4tc7-vault-crypto-inventory	chore: document Vault post-quantum crypto inventory
+815	main	draft	2026-12-03	1	17	17	53	clean	53	7	no	no	tracker/t4njg4-build-approval-resume	Run approved page steps as Tracker command jobs
+816	main	ready	2026-12-03	1	3	3	5	clean	5	7	no	no	feat/k6t07d-research-placement	fix: place projectless Tracker research on eligible runners
+817	main	ready	2026-12-03	2	3	3	8	clean	8	7	no	no	fix/eqq0m0-sqlite-contention	fix: avoid SQLite lock contention during database open
+818	main	ready	2026-12-03	1	8	8	8	clean	8	7	no	no	feat/2qw7q8-wire-audit	feat: audit wired Svelte parts against the ready catalog
+820	fix/68vzvg-design-tries-examples	ready	2026-12-03	1	102	92	136	clean	136	7	yes	no	feat/68vzvg-design-review-gate	feat: add second-model design review gate, design-patterns rules and quota checks (ex5yh1)
+822	main	ready	2026-12-03	1	3	3	6	clean	6	7	no	no	fix/5twzt8-landing-exit-report	fix: report unattended Tracker landing exits
+823	fix/bwstjg-clipped-crop-check	ready	2026-12-03	1	897	680	2663	clean	2663	7	yes	yes	feat/bwstjg-plan-two-tries-dup-crop	fix: try each plan model twice, allow part-name labels in review, and flag duplicate crop pictures
+824	feat/bwstjg-plan-two-tries-dup-crop	ready	2026-12-03	2	900	683	2666	clean	2666	7	no	yes	fix/bwstjg-plan-artboard-render-sync	fix: preserve document.body element IDs on dialogs, await fonts, and save rendered artboard with plan
+826	main	ready	2026-12-03	2	6	6	11	clean	11	7	no	no	fix/tracker-completed-dependencies	Release Tracker blocks when their dependency is done
+827	main	ready	2026-12-03	2	6	6	12	clean	12	7	no	no	fix/c0nxdq-nuc-gemini-usage	fix: record NUC Gemini run tokens and tidy Home model usage on phone (c0nxdq)
+828	main	ready	2026-12-04	2	8	8	12	clean	12	7	no	yes	feat/sbk6ze-design-colours	feat: give the shared light theme the approved design colours
+829	fix/bwstjg-plan-artboard-render-sync	ready	2026-12-04	2	916	699	2683	clean	2683	7	no	yes	feat/bwstjg-layout-components	feat: recognise and reuse shared layout components in harness plan/build
+830	feat/68vzvg-design-review-gate	ready	2026-12-03	1	106	96	138	clean	138	7	no	no	fix/ex5yh1-fixture-alpha-beta	fix: refuse generic Alpha/Beta fixture names in design checks and review (ex5yh1)
+831	main	ready	2026-12-04	1	7	7	94	clean	94	7	no	no	tracker/ct7cts-real-data	feat: wire live Work/Personal sync, areas, and chat routing (ct7cts)
+832	main	ready	2026-12-04	2	1	1	2	clean	2	7	no	no	tracker/ct7cts-ios-personal-swift	feat: allow exact /api/hub-personal in iOS HubAccountHttp (ct7cts)
+833	feat/sbk6ze-child-requeue	ready	2026-12-04	1	261	238	420	clean	420	7	no	no	feat/sbk6ze-look-must-judge	feat: prove built parts against their design before they pass
+834	feat/zgfvhk-login-device-approval	draft	2026-12-04	1	140	124	219	clean	219	5	no	no	codex/0zrebk-enrollment-issuer	Bind native Google handoff to enrollment keys
+835	feat/sbk6ze-design-colours	draft	2026-12-04	2	12	12	15	clean	15	7	no	yes	feat/sbk6ze-shared-palette	feat: give the light theme the one shared palette
+836	fix/tracker-completed-dependencies	ready	2026-12-04	1	16	16	21	clean	21	7	no	no	fix/tracker-abandoned-run-escalation	Alert Chief of Staff when a Tracker run is abandoned
+837	main	ready	2026-12-04	2	113	113	244	clean	244	6	no	yes	design/j8xn9q-designs	chore: add the drawn and approved Harness screen designs
+838	main	ready	2026-12-04	1	4	4	8	clean	8	5	no	no	fix/mvex0j-cloud-resource-admission	fix: allow resource admission on Linux without cgroup v2
+839	main	ready	2026-12-04	1	2	2	4	clean	4	5	no	no	feat/mvex0j-cloud-setup	feat: add pinned Harness cloud environment setup
+840	main	draft	2026-12-04	1	6	6	12	clean	12	5	no	no	fix/mvex0j-cloud-pilot-r2702	fix: prepare Harness cloud pilot environment (mvex0j)
+841	fix/mvex0j-two-parts-r2702	draft	2026-12-04	1	180	173	378	clean	378	7	no	no	fix/mvex0j-cloud-pilot-r2703	feat: relay Harness cloud pilot model turns through the host session
+843	build/integration-4dec	draft	2026-12-04	1	120	108	504	CONFLICT	-	443	no	no	build/eqgpe2-batch1	Hub work views batch 1
+844	build/eqgpe2-batch1	ready	2026-12-04	1	1	1	9	CONFLICT	-	161	no	no	build/fzpvjd-work-dialog-controls	feat: add Hub Work Dialog control primitives (fzpvjd)
+845	build/integration-4dec	draft	2026-12-04	1	7	6	144	clean	144	303	no	no	build/8t6txz-page-batch	Save four approved Harness batch 12 designs
+846	build/integration-4dec	draft	2026-12-04	1	13	13	294	clean	294	539	no	no	build/dka35g-batch9	Publish six approved Hub designs and plans
+847	build/integration-4dec	draft	2026-12-04	2	1	1	3	clean	3	539	no	no	build/4z7m0f-batch15-pages	Harness batch 15 desktop and phone pages
+848	build/integration-4dec	draft	2026-12-04	1	4	4	195	clean	195	539	no	no	build/49qpgc-batch10	Harness Hub batch 10
+849	main	ready	2026-12-05	1	5	5	7	clean	7	0	no	no	fix/yq6h24-launch-account	fix: export USER and LOGNAME to Tracker workers
+850	build/integration-4dec	draft	2026-12-04	1	6	6	329	clean	329	539	no	no	build/tbmmjq-tracker-pages	Harness batch 14 Desktop Tracker screens
+851	build/integration-4dec	draft	2026-12-04	1	8	8	188	clean	188	539	no	no	build/gwt3ee-batch13	Harness batch 13 Game page designs and plans
+852	build/integration-4dec	draft	2026-12-04	1	4	4	113	clean	113	540	no	no	build/gxt1fh-batch-11-delivery	Harness Batch 11 design and plan evidence
+854	build/integration-4dec	draft	2026-12-05	1	68	58	488	CONFLICT	-	163	no	no	build/s7weq1-batch5-draft	Build Batch 5 Hub pages from accepted designs
+855	main	ready	2026-12-04	1	6	6	30	clean	30	4	no	no	codex/334cpx-pending-invites	feat: show pending invitations in Hub Members
+856	main	draft	2026-12-04	1	4	4	9	clean	9	5	no	no	tracker/1xdyp7fs4k-resume	fix: restore Chief of Staff Tracker history in Agents
+860	main	ready	2026-12-04	1	1	1	3	clean	3	4	no	no	feat/4yfwc7-installer-v2	feat: install google-sign-in skill next to secret-safe-computer-use (4yfwc7)
+861	build/68je25-r179-spec-flow	draft	2026-12-04	1	4	4	6	clean	6	0	no	no	build/mwhd80-spec-flow-admission	Admit the Hub spec dialog Flow section for Batch 3
+862	main	draft	2026-12-04	1	13	13	24	clean	24	4	no	no	ktnmtm-shared-check-workers	Dispatch independent exact checks to a second worker
+863	build/dka35g-batch9	draft	2026-12-04	1	5	5	3	clean	3	0	no	no	build/cm0nych00r-proof	fix: wire native reminder form actions
+865	main	ready	2026-12-04	1	2	2	3	clean	3	4	no	no	fix/dx5w8d-watchdog-encrypted-content	fix: require an OpenAI key boundary in watchdog scans
+868	main	ready	2026-12-04	0	2	2	1	clean	1	2	no	no	docs/4yfwc7-general-login	docs: document the shared Credential Vault login flow
+872	build/integration-4dec	draft	2026-12-04	1	123	111	506	CONFLICT	-	443	no	no	build/eqgpe2-r199-reviewed	Hub build batch 1 reviewed candidate
+874	build/integration-4dec	draft	2026-12-04	1	3	3	5	CONFLICT	-	315	no	no	feat/5wztde-phone-tab-bar-variants	fix: highlight Agents in the Hub phone tab bar
+876	main	ready	2026-12-04	1	6	6	12	clean	12	2	no	no	fix/fluora-tracker-check-binding	fix: bind Fluora landings to the shared check queue
+878	feat/5wztde-phone-tab-bar-variants	draft	2026-12-04	1	1661	1358	1189	clean	1189	6	no	no	feat/5wztde-phone-tab-bar-more-variants	feat: add four verified Hub phone tab bar variants
+881	build/integration-4dec	draft	2026-12-04	1	25	22	118	CONFLICT	-	284	no	no	build/jg08yk-device-access-r2901	feat: New Device Access dialog (Batch 5, for #854)
+890	build/integration-4dec	ready	2026-12-05	1	9	9	173	clean	173	177	no	no	build/dw2h9n-hub-tasks-r2932	feat: Build the Hub Tasks Board
+891	build/integration-4dec	draft	2026-12-05	1	82	79	502	clean	502	163	no	no	build/xy6k6y-r2942	Harness Hub Batch 4 build checkpoint
+893	build/integration-4dec	draft	2026-12-05	1	3	3	95	clean	95	152	no	no	build/q4bgc2-members-page	feat: assemble the whole Hub Members page
+898	main	ready	2026-12-05	0	2	2	2	clean	2	0	no	no	chore/wayfinder-tracker-pointer	chore: point agents at wayfinder issue-tracker operations
+922	main	ready	2026-12-05	0	6	6	20	clean	20	0	no	no	feat/66aydy-pinned-antigravity	fix: route pinned and typed launches to Antigravity Opus
+924	build/integration-4dec	ready	2026-12-05	1	7	6	8	clean	8	0	no	no	av2f8z/layout-copy-component-mark	fix: mark a shared layout's elements by its root component name
+925	main	ready	2026-12-05	0	6	6	32	clean	32	0	no	no	g0bdz8-wayfinder-pickup	feat: pick up Wayfinder frontier tickets in Tracker
