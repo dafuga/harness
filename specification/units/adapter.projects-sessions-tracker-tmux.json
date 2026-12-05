@@ -23,6 +23,7 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedProviderCommands.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.types.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedSessionList.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedVerification.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerResumeTranscripts.ts",
