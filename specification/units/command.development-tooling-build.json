@@ -300,6 +300,7 @@
 			"src/commands/development-tooling/build-command/planChangeContext.ts",
 			"src/commands/development-tooling/build-command/planChangeFit.ts",
 			"src/commands/development-tooling/build-command/planChangeRows.ts",
+			"src/commands/development-tooling/build-command/planReplay.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
@@ -1389,6 +1390,9 @@
 			"fitParts",
 			"partChange",
 			"decideChangeRows",
+			"newPlanRun",
+			"planReplies",
+			"replayReply",
 			"previewBuild",
 			"publishedBuildPlan",
 			"likeSiblings",
@@ -5270,6 +5274,11 @@
 				"description": "Print each model step as it runs. Defaults to false."
 			},
 			{
+				"name": "generateDesignPlan.replies",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "designResult.name",
 				"type": "string",
 				"required": true,
@@ -9065,6 +9074,51 @@
 			{
 				"name": "decideChangeRows.facts",
 				"type": "ChangeFacts",
+				"required": true
+			},
+			{
+				"name": "newPlanRun.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "newPlanRun.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "newPlanRun.replies",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "planReplies.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planReplies.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planReplies.asked",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "replayReply.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "replayReply.step",
+				"type": "{ stage: string; prompt: string }",
+				"required": true
+			},
+			{
+				"name": "replayReply.attempt",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -17730,6 +17784,11 @@
 						"required": false,
 						"default": false,
 						"description": "Print each model step as it runs. Defaults to false."
+					},
+					{
+						"name": "generateDesignPlan.replies",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -26178,6 +26237,100 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "newPlanRun",
+				"inputs": [
+					{
+						"name": "newPlanRun.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "newPlanRun.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "newPlanRun.replies",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "newPlanRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReplies",
+				"inputs": [
+					{
+						"name": "planReplies.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planReplies.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planReplies.asked",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReplies",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replayReply",
+				"inputs": [
+					{
+						"name": "replayReply.folder",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "replayReply.step",
+						"type": "{ stage: string; prompt: string }",
+						"required": true
+					},
+					{
+						"name": "replayReply.attempt",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "replayReply",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "previewBuild",
 				"inputs": [
 					{
@@ -26620,6 +26773,11 @@
 		},
 		{
 			"unit": "command.development-tooling-contracts-command-contracts-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-build-mock-switch",
 			"via": "import",
 			"origin": "derived"
 		},

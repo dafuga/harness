@@ -4,6 +4,7 @@ import { join, delimiter } from 'node:path';
 import { expect, test } from 'vitest';
 import { runHarness } from './support/cli';
 import { withTempDir, withTempRepo } from './support/temporary';
+import { paidCliSpies } from './support/paidCliSpies';
 
 test(
 	'build uses the offline tracker across CLI invocations',
@@ -30,6 +31,35 @@ test(
 			expect(await call('status', start.item, '--mock', '--json')).toEqual(end);
 		}),
 	30_000
+);
+
+test(
+	'design, plan and build in mock mode start no paid model CLI, and mock is refused in production',
+	() =>
+		withTempDir('build-mock-paid-', async (root) => {
+			const spies = await paidCliSpies(root);
+			const env = { PATH: spies.path, HARNESS_ANALYTICS_DISABLED: '1' };
+			const goal = ['--goal', 'A pilot page', '--mock'];
+			const design = await runHarness(['design', 'page', 'Pilot', ...goal], root, true, env);
+			expect(design.stderr).toContain('MOCK mode: no model is called.');
+			const built = await runHarness(['build', 'page', 'Pilot', ...goal], root, true, env);
+			expect(JSON.parse(built.stdout)).toMatchObject({ mode: 'MOCK' });
+			const plan = await runHarness(['plan', 'page', 'Pilot', '--mock'], root, false, env);
+			expect(plan.exitCode).toBe(1);
+			expect(plan.stderr).toMatch(/MOCK plan: no recorded model replies for Pilot\./);
+			const production = { ...env, NODE_ENV: 'production' };
+			for (const command of ['design', 'plan', 'build']) {
+				const refused = await runHarness(
+					[command, 'page', 'Pilot', '--mock'],
+					root,
+					false,
+					production
+				);
+				expect(refused.stderr).toMatch(/MOCK mode is refused in production/);
+			}
+			expect(await spies.paid()).toBe('');
+		}),
+	60_000
 );
 
 test(

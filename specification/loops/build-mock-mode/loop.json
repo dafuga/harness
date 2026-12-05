@@ -1,0 +1,47 @@
+{
+	"name": "build-mock-mode",
+	"goal": "Prove design, plan and build run in mock mode with zero paid model calls, plan replays recorded replies, and mock is refused in production.",
+	"createdAt": "2026-12-05T12:15:10.641Z",
+	"updatedAt": "2026-12-05T12:16:48.207Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:15:40.824Z",
+			"evidence": "Ticket harness#939 on map #899 (Q20): one switch per command, replay recorded replies, MOCK in logs, production guard, zero-paid-call tests."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:16:11.951Z",
+			"evidence": "3e717e8831: buildMockSwitch, taskProcess paid-call guard, plan replay of step files from the newest committed run or --replies, mock runs in .cache unpublished."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:16:48.207Z",
+			"evidence": "25 focused tests pass at 3e717e8831 incl. CLI e2e: design, plan, build --mock start 0 paid CLIs; production refused. 79 dependent provider/eye tests pass. Real-repo replay HubDesignsPage: 13 steps, 32 s, 620 MB RSS, 0 paid calls."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
