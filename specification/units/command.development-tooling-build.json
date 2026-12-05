@@ -360,6 +360,11 @@
 			"checkEnvironment",
 			"blamedChildren",
 			"requeueBlamedChildren",
+			"Colours",
+			"Drawn",
+			"drawn",
+			"valued",
+			"iconColours",
 			"applyColourFacts",
 			"hex",
 			"partColours",
@@ -1340,6 +1345,7 @@
 			"pngPixels",
 			"openPartRenderer",
 			"shapeFill",
+			"shapeColours",
 			"propLeaves",
 			"swapProps",
 			"lineOwnTexts",
@@ -1744,6 +1750,37 @@
 			{
 				"name": "requeueBlamedChildren.requeued",
 				"type": "Set<string>",
+				"required": true
+			},
+			{
+				"name": "drawn.style",
+				"type": "StyleFacts",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "valued.map",
+				"type": "Colours",
+				"required": true
+			},
+			{
+				"name": "valued.colour",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "iconColours.part",
+				"type": "PartRows",
+				"required": true
+			},
+			{
+				"name": "iconColours.theme",
+				"type": "Colours",
+				"required": true
+			},
+			{
+				"name": "iconColours.design",
+				"type": "Colours",
 				"required": true
 			},
 			{
@@ -8830,6 +8867,11 @@
 				"required": true
 			},
 			{
+				"name": "shapeColours.shape",
+				"type": "SVGElement",
+				"required": true
+			},
+			{
 				"name": "propLeaves.value",
 				"type": "unknown",
 				"required": true,
@@ -10147,6 +10189,76 @@
 					{
 						"name": "requeueBlamedChildren",
 						"type": "Promise<BuildPart[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "drawn",
+				"inputs": [
+					{
+						"name": "drawn.style",
+						"type": "StyleFacts",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawn",
+						"type": "Drawn[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "valued",
+				"inputs": [
+					{
+						"name": "valued.map",
+						"type": "Colours",
+						"required": true
+					},
+					{
+						"name": "valued.colour",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "valued",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "iconColours",
+				"inputs": [
+					{
+						"name": "iconColours.part",
+						"type": "PartRows",
+						"required": true
+					},
+					{
+						"name": "iconColours.theme",
+						"type": "Colours",
+						"required": true
+					},
+					{
+						"name": "iconColours.design",
+						"type": "Colours",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "iconColours",
+						"type": "Drawn[]"
 					}
 				],
 				"errors": [],
@@ -25724,6 +25836,24 @@
 					{
 						"name": "shapeFill",
 						"type": "{ colour: number[]; share: number } | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "shapeColours",
+				"inputs": [
+					{
+						"name": "shapeColours.shape",
+						"type": "SVGElement",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shapeColours",
+						"type": "string[]"
 					}
 				],
 				"errors": [],

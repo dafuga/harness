@@ -2,7 +2,7 @@
 	"name": "build-brief-names-every-icon-colour",
 	"goal": "A part's contract brief names every colour role its crop draws, the further colours of a multi-colour mark included (harness#905)",
 	"createdAt": "2026-12-05T13:45:26.990Z",
-	"updatedAt": "2026-12-05T13:45:33.127Z",
+	"updatedAt": "2026-12-05T13:54:52.947Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -25,17 +25,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T13:46:56.283Z",
+			"evidence": "Red recorded at 1ba2821939: both new cases fail (brand mark brief lacks the primary-fill colour; colourBrief lists 16 of 20)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T13:54:48.658Z",
+			"evidence": "86b4e168a2: icons carry their further shape colours (shapeColours, partIcon); partColours names each the theme holds or the design draws with an --hx- token; the icon brief line says them; colourBrief no longer cuts at 16."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T13:54:52.947Z",
+			"evidence": "Green recorded at 86b4e168a2 on the unchanged tests of red 1ba2821939."
 		},
 		{
 			"id": "siblings",
