@@ -47,8 +47,9 @@ async function findOrAdd(call: DesignTrackerCall, title: string, notes: string) 
 	if (ignored) throw new ExpectedCliError(`${title} (${ignored}) was ignored on the tracker.`);
 	const open = await titled(call, checked.open, title);
 	if (open) return { id: open, added: false };
-	const add = ['add', title, '--project', 'harness', '--notes', notes, '--later', '--json'];
-	const { id } = row.parse(JSON.parse(await call(add)));
+	// The server also refuses titles that merely resemble this one; the same title was ruled out above.
+	const add = ['add', title, '--project', 'harness', '--notes', notes];
+	const { id } = row.parse(JSON.parse(await call([...add, '--later', '--force', '--json'])));
 	await call(['unlaunch', id, '--never']);
 	return { id, added: true };
 }
