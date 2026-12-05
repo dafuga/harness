@@ -1,0 +1,119 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-push-push-sender-proof",
+	"uid": "u_cizwld4n54",
+	"kind": "function",
+	"title": "pushSenderProof",
+	"responsibility": "Checks that a push sender request carries an ES256 bearer token signed by the private half of the Hub's VAPID public key, bound to the Hub origin and the sender subject and type.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/push/pushSenderProof.ts",
+			"packages/hub/src/routes/api/push/pushSenderProof.types.ts"
+		],
+		"symbols": ["verifiedSender", "PushSenderProof"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "verifiedSender.request",
+				"type": "Request",
+				"required": true,
+				"description": "The request whose Authorization header should hold 'Bearer <token>'."
+			},
+			{
+				"name": "verifiedSender.publicKey",
+				"type": "string",
+				"required": true,
+				"description": "The base64url uncompressed P-256 VAPID public key the token must verify against."
+			},
+			{
+				"name": "verifiedSender.origin",
+				"type": "string",
+				"required": true,
+				"description": "The Hub's public origin, required as the token audience."
+			},
+			{
+				"name": "verifiedSender.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in milliseconds used to check the token's expiry and 3-minute maximum age, with 60 s clock tolerance."
+			}
+		],
+		"outputs": [
+			{
+				"name": "verifiedSender",
+				"type": "Promise<boolean>",
+				"description": "True when the token verifies; false when it is missing, malformed, expired or signed by another key."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "verifiedSender",
+				"inputs": [
+					{
+						"name": "verifiedSender.request",
+						"type": "Request",
+						"required": true,
+						"description": "The request whose Authorization header should hold 'Bearer <token>'."
+					},
+					{
+						"name": "verifiedSender.publicKey",
+						"type": "string",
+						"required": true,
+						"description": "The base64url uncompressed P-256 VAPID public key the token must verify against."
+					},
+					{
+						"name": "verifiedSender.origin",
+						"type": "string",
+						"required": true,
+						"description": "The Hub's public origin, required as the token audience."
+					},
+					{
+						"name": "verifiedSender.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in milliseconds used to check the token's expiry and 3-minute maximum age, with 60 s clock tolerance."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifiedSender",
+						"type": "Promise<boolean>",
+						"description": "True when the token verifies; false when it is missing, malformed, expired or signed by another key."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-web-push-contract",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/push/pushSenderProof.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/push/pushSenderProof.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

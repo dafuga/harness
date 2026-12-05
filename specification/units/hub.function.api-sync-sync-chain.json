@@ -1,0 +1,167 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-chain",
+	"uid": "u_zx5dtdjahy",
+	"kind": "function",
+	"title": "syncChain",
+	"responsibility": "Serves the sealed sync device chain of the signed-in account: reads it a page at a time and appends one signed entry after checking only its sequence number and the previous entry's hash.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/sync/syncChain.ts",
+			"packages/hub/src/routes/api/sync/syncChain.types.ts"
+		],
+		"symbols": ["readChain", "appendChain", "ChainRow"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readChain.call",
+				"type": "SyncCall",
+				"required": true,
+				"description": "The authenticated sync call; its account picks the chain and the optional `after` query parameter is the last sequence number already seen (defaults to -1, the whole chain)."
+			},
+			{
+				"name": "appendChain.call",
+				"type": "SyncCall",
+				"required": true,
+				"description": "The authenticated sync call whose JSON body, at most 16 KiB, is the signed entry with seq, prev, at, by, body and sig."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readChain",
+				"type": "Promise<Response>",
+				"description": "A private 200 JSON response with up to 200 entries after `after` oldest first, the head sequence number, and `more` when further entries remain."
+			},
+			{
+				"name": "appendChain",
+				"type": "Promise<Response>",
+				"description": "A private 201 JSON response with the stored entry's seq and its hex SHA-256 hash."
+			}
+		],
+		"errors": [
+			{
+				"name": "invalid-input",
+				"type": "400 response",
+				"description": "Returned when the `after` query parameter is not an integer."
+			},
+			{
+				"name": "database error",
+				"type": "propagated",
+				"description": "A failure of the D1 query is not caught and rejects the promise."
+			},
+			{
+				"name": "invalid-input",
+				"type": "400 response",
+				"description": "Returned when the body is too large, not JSON, not a well-formed signed entry, or its prev does not match its position (empty only for seq 0)."
+			},
+			{
+				"name": "chain-conflict",
+				"type": "409 response",
+				"description": "Returned when the entry does not follow the stored head with the matching previous hash, or the insert fails."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readChain",
+				"inputs": [
+					{
+						"name": "readChain.call",
+						"type": "SyncCall",
+						"required": true,
+						"description": "The authenticated sync call; its account picks the chain and the optional `after` query parameter is the last sequence number already seen (defaults to -1, the whole chain)."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readChain",
+						"type": "Promise<Response>",
+						"description": "A private 200 JSON response with up to 200 entries after `after` oldest first, the head sequence number, and `more` when further entries remain."
+					}
+				],
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400 response",
+						"description": "Returned when the `after` query parameter is not an integer."
+					},
+					{
+						"name": "database error",
+						"type": "propagated",
+						"description": "A failure of the D1 query is not caught and rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "appendChain",
+				"inputs": [
+					{
+						"name": "appendChain.call",
+						"type": "SyncCall",
+						"required": true,
+						"description": "The authenticated sync call whose JSON body, at most 16 KiB, is the signed entry with seq, prev, at, by, body and sig."
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendChain",
+						"type": "Promise<Response>",
+						"description": "A private 201 JSON response with the stored entry's seq and its hex SHA-256 hash."
+					}
+				],
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400 response",
+						"description": "Returned when the body is too large, not JSON, not a well-formed signed entry, or its prev does not match its position (empty only for seq 0)."
+					},
+					{
+						"name": "chain-conflict",
+						"type": "409 response",
+						"description": "Returned when the entry does not follow the stored head with the matching previous hash, or the insert fails."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-chain-hash",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncChain.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncChain.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

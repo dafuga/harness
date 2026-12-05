@@ -1,3 +1,4 @@
+// @harness-uid u_zx5dtdjahy
 import type { ChainRow } from './syncChain.types';
 import type { SyncCall } from './syncPolicy.types';
 import { chainHash } from './syncChainHash';

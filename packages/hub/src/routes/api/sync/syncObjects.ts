@@ -1,3 +1,4 @@
+// @harness-uid u_oazfucuvz2
 import type { ObjectRow, ObjectWrite, Upsert } from './syncObjects.types';
 import type { SyncCall } from './syncPolicy.types';
 import { pokeScope } from './syncAccount';

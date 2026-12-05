@@ -1,0 +1,117 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-path-hub-api-controller-hub-design-canvas-read",
+	"uid": "u_rqhuquyehq",
+	"kind": "function",
+	"title": "hubDesignCanvasRead",
+	"responsibility": "Handles GET on a project's designs route: it validates the branch, commit and canvas query and returns the revision's design canvases with one canvas's artboards.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/[...path]/hub-api-controller/hubDesignCanvasRead.ts"],
+		"symbols": ["hubDesignCanvasRead"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "hubDesignCanvasRead.context",
+				"type": "Context",
+				"required": true,
+				"description": "The Hub API request context: the request, the signed-in actor, the project id and the projection service whose designs read is called."
+			}
+		],
+		"outputs": [
+			{
+				"name": "hubDesignCanvasRead",
+				"type": "Promise<Response>",
+				"description": "A JSON response with the design canvas page, or 405 {error: 'method-denied'} for any method but GET."
+			}
+		],
+		"errors": [
+			{
+				"name": "HarnessArtifactUnavailableError",
+				"type": "thrown",
+				"description": "Code 'invalid-input' when the commit is not a 40-character hex SHA or the canvas name is not a valid canvas name."
+			},
+			{
+				"name": "Projection designs failure",
+				"type": "propagated",
+				"description": "Failures of the projection's designs read, such as an unknown branch or canvas, are passed through."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "hubDesignCanvasRead",
+				"inputs": [
+					{
+						"name": "hubDesignCanvasRead.context",
+						"type": "Context",
+						"required": true,
+						"description": "The Hub API request context: the request, the signed-in actor, the project id and the projection service whose designs read is called."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hubDesignCanvasRead",
+						"type": "Promise<Response>",
+						"description": "A JSON response with the design canvas page, or 405 {error: 'method-denied'} for any method but GET."
+					}
+				],
+				"errors": [
+					{
+						"name": "HarnessArtifactUnavailableError",
+						"type": "thrown",
+						"description": "Code 'invalid-input' when the commit is not a 40-character hex SHA or the canvas name is not a valid canvas name."
+					},
+					{
+						"name": "Projection designs failure",
+						"type": "propagated",
+						"description": "Failures of the projection's designs read, such as an unknown branch or canvas, are passed through."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.controller.hub-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.hub-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.hub-json",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/[...path]/hub-api-controller/hubDesignCanvasRead.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/[...path]/hub-api-controller/hubDesignCanvasRead.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-vault-core",
+	"uid": "u_jl62utyypl",
+	"kind": "adapter",
+	"title": "BrokerClient+Backup",
+	"responsibility": "Owns the BrokerClient+Backup integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/ios/App/App/Vault/Core/BrokerClient+Backup.swift",
+			"packages/desktop/ios/App/App/Vault/Core/BrokerClient+Decision.swift",
+			"packages/desktop/ios/App/App/Vault/Core/BrokerClient+Operations.swift",
+			"packages/desktop/ios/App/App/Vault/Core/BrokerClient+Responses.swift",
+			"packages/desktop/ios/App/App/Vault/Core/BrokerClient+Transport.swift",
+			"packages/desktop/ios/App/App/Vault/Core/BrokerClient.swift",
+			"packages/desktop/ios/App/App/Vault/Core/BrokerProtocol.swift",
+			"packages/desktop/ios/App/App/Vault/Core/PairingProtocol.swift",
+			"packages/desktop/ios/App/App/Vault/Core/PasswordImport.swift",
+			"packages/desktop/ios/App/App/Vault/Core/PasswordImportDelivery.swift",
+			"packages/desktop/ios/App/App/Vault/Core/SecretEnvelope.swift",
+			"packages/desktop/ios/App/App/Vault/Core/VaultAdd.swift",
+			"packages/desktop/ios/App/App/Vault/Core/VaultBackup+Types.swift",
+			"packages/desktop/ios/App/App/Vault/Core/VaultBackup.swift",
+			"packages/desktop/ios/App/App/Vault/Core/VaultCiphertext.swift",
+			"packages/desktop/ios/App/App/Vault/Core/VaultContents.swift",
+			"packages/desktop/ios/App/App/Vault/Core/VaultCore.swift",
+			"packages/desktop/ios/App/App/Vault/Core/VaultRelease.swift"
+		],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/Vault/Core/BrokerClient+Backup.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/Vault/Core/BrokerClient+Backup.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

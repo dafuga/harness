@@ -1,3 +1,4 @@
+// @harness-uid u_ycipyoodic
 import type {
 	HomeAgent,
 	HomeChatInput,

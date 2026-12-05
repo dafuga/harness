@@ -1,0 +1,147 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-home-policy",
+	"uid": "u_ycipyoodic",
+	"kind": "function",
+	"title": "homePolicy",
+	"responsibility": "Serves the /api/hub-home routes for the verified owner: the browser reads the snapshot, sends chat, reads documents and changes controlled sessions; the native Mac app publishes the snapshot, uploads documents and reports chat outcomes.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/hub-home/homePolicy.ts",
+			"packages/hub/src/routes/api/hub-home/homePolicy.types.ts"
+		],
+		"symbols": ["serveHubHome", "HomeDeps"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "serveHubHome.request",
+				"type": "Request",
+				"required": true,
+				"description": "The Hub Home HTTP request; its path and method pick the route."
+			},
+			{
+				"name": "serveHubHome.deps",
+				"type": "HomeDeps",
+				"required": true,
+				"description": "The owner actor id, session resolver, cache bucket, optional D1 database, optional account objects for change notices, and the current time."
+			}
+		],
+		"outputs": [
+			{
+				"name": "serveHubHome",
+				"type": "Promise<Response>",
+				"description": "A private, no-store JSON response: the route's result, {granted: false, snapshot: null} for a Home read by anyone but the owner, 404 for other non-owner or unknown routes, 503 when storage is missing, or 400 for invalid input."
+			}
+		],
+		"errors": [
+			{
+				"name": "HubHttpFailure",
+				"type": "HTTP response",
+				"description": "Failures are returned, not thrown: zod and JSON syntax errors become 400 invalid-input, and anything else becomes the response from hubHttpFailure with no-store caching."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "serveHubHome",
+				"inputs": [
+					{
+						"name": "serveHubHome.request",
+						"type": "Request",
+						"required": true,
+						"description": "The Hub Home HTTP request; its path and method pick the route."
+					},
+					{
+						"name": "serveHubHome.deps",
+						"type": "HomeDeps",
+						"required": true,
+						"description": "The owner actor id, session resolver, cache bucket, optional D1 database, optional account objects for change notices, and the current time."
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveHubHome",
+						"type": "Promise<Response>",
+						"description": "A private, no-store JSON response: the route's result, {granted: false, snapshot: null} for a Home read by anyone but the owner, 404 for other non-owner or unknown routes, 503 when storage is missing, or 400 for invalid input."
+					}
+				],
+				"errors": [
+					{
+						"name": "HubHttpFailure",
+						"type": "HTTP response",
+						"description": "Failures are returned, not thrown: zod and JSON syntax errors become 400 invalid-input, and anything else becomes the response from hubHttpFailure with no-store caching."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-hub-home-home-chat-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-document-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-document-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-payload",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.hub-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/homePolicy.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/homePolicy.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

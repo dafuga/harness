@@ -1,0 +1,57 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-sealed",
+	"uid": "u_kumaht3w4x",
+	"kind": "adapter",
+	"title": "SealedBytes",
+	"responsibility": "Owns the SealedBytes integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/ios/App/App/Sealed/SealedBytes.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedChain.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedChainApply.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedChainEntry.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedChainGrant.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedChainState.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedDeviceStore.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedEnroll.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedFrame.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedGrant.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedJson.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedKeys.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedPadding.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedRecord.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedRecovery.swift",
+			"packages/desktop/ios/App/App/Sealed/SealedScopeKeys.swift"
+		],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/Sealed/SealedBytes.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/Sealed/SealedBytes.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
