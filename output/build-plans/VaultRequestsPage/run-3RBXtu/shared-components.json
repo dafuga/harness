@@ -48,17 +48,21 @@
     },
     {
       "part": "Broker list",
-      "component": "BrokerList",
-      "target": "packages/hub/src/components/shared-primitives/BrokerList.svelte",
+      "component": "BrokerStatusList",
+      "target": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
       "owner": "VaultRequestsPage",
-      "mark": "new-shared"
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "30a230bbf0a7a3a86f1647f10664ca6fbf707fb4"
     },
     {
       "part": "Broker row",
-      "component": "BrokerRow",
-      "target": "packages/hub/src/components/shared-primitives/BrokerRow.svelte",
+      "component": "BrokerStatusRow",
+      "target": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
       "owner": "VaultRequestsPage",
-      "mark": "new-shared"
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "74a78367503b08a4c1cbe04af48a7fb86d108c6c"
     },
     {
       "part": "Label and value pair",
