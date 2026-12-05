@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-project-assistant-service-github-format",
+	"title": "service.agents-providers-project-assistant-service-github-format examples",
+	"kind": "headless",
+	"units": [
+		"service.agents-providers-project-assistant-service-github-format"
+	],
+	"builds": [],
+	"states": [
+		{
+			"id": "positive-int-accepts-numeric-values",
+			"title": "positiveInt returns safe integers of 1 or more, from numbers or numeric strings",
+			"coverage": "required"
+		},
+		{
+			"id": "positive-int-rejects-everything-else",
+			"title": "positiveInt throws a ProjectAssistantError for zero, negatives, fractions, text, null and unsafe numbers",
+			"coverage": "required"
+		},
+		{
+			"id": "str-truncates-and-ignores-non-strings",
+			"title": "str truncates to 200 characters by default or to a given max and returns an empty string for non-strings",
+			"coverage": "required"
+		},
+		{
+			"id": "arr-keeps-only-objects",
+			"title": "arr keeps object entries from an array and returns an empty array for anything else",
+			"coverage": "required"
+		},
+		{
+			"id": "issue-line-formats-issue-with-labels",
+			"title": "issueLine shows kind, number, state, title and labels",
+			"coverage": "required"
+		},
+		{
+			"id": "issue-line-marks-pull-requests-and-omits-empty-labels",
+			"title": "issueLine says PR for pull requests and drops the labels suffix when there are none",
+			"coverage": "required"
+		},
+		{
+			"id": "issue-line-truncates-long-fields",
+			"title": "issueLine truncates the title to 200, the state to 10 and each label to 40 characters",
+			"coverage": "required"
+		},
+		{
+			"id": "source-of-accepts-only-github-urls",
+			"title": "sourceOf returns a source for github.com https URLs and nothing otherwise",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-project-assistant-service-github-format.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"positive-int-accepts-numeric-values",
+				"positive-int-rejects-everything-else",
+				"str-truncates-and-ignores-non-strings",
+				"arr-keeps-only-objects",
+				"issue-line-formats-issue-with-labels",
+				"issue-line-marks-pull-requests-and-omits-empty-labels",
+				"issue-line-truncates-long-fields",
+				"source-of-accepts-only-github-urls"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"positive-int-accepts-numeric-values",
+				"positive-int-rejects-everything-else",
+				"str-truncates-and-ignores-non-strings",
+				"arr-keeps-only-objects",
+				"issue-line-formats-issue-with-labels",
+				"issue-line-marks-pull-requests-and-omits-empty-labels",
+				"issue-line-truncates-long-fields",
+				"source-of-accepts-only-github-urls"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"positive-int-accepts-numeric-values",
+				"positive-int-rejects-everything-else",
+				"str-truncates-and-ignores-non-strings",
+				"arr-keeps-only-objects",
+				"issue-line-formats-issue-with-labels",
+				"issue-line-marks-pull-requests-and-omits-empty-labels",
+				"issue-line-truncates-long-fields",
+				"source-of-accepts-only-github-urls"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

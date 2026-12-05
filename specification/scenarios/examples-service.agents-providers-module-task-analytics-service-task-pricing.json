@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-module-task-analytics-service-task-pricing",
+	"title": "service.agents-providers-module-task-analytics-service-task-pricing examples",
+	"kind": "headless",
+	"units": [
+		"service.agents-providers-module-task-analytics-service-task-pricing"
+	],
+	"builds": [],
+	"states": [
+		{
+			"id": "reported-cost-wins",
+			"title": "a CLI-reported cost is used as is, even for an unpriced model",
+			"coverage": "required"
+		},
+		{
+			"id": "invalid-reported-cost-falls-back-to-estimate",
+			"title": "a negative or non-finite reported cost is ignored and tokens are priced instead",
+			"coverage": "required"
+		},
+		{
+			"id": "unknown-model-without-cost-is-unavailable",
+			"title": "an unpriced model with no reported cost is unavailable",
+			"coverage": "required"
+		},
+		{
+			"id": "missing-token-totals-are-incomplete",
+			"title": "a priced model without input or output totals is unavailable as incomplete",
+			"coverage": "required"
+		},
+		{
+			"id": "inconsistent-counts-are-unavailable",
+			"title": "cache tokens larger than input, negative or fractional counts are unavailable as inconsistent",
+			"coverage": "required"
+		},
+		{
+			"id": "known-cache-split-gives-exact-estimate",
+			"title": "when no cache is used the estimate is exact and usd equals the range",
+			"coverage": "required"
+		},
+		{
+			"id": "unknown-cache-split-gives-a-range",
+			"title": "when the cache split is unknown the estimate is a minimum-maximum range with no single usd",
+			"coverage": "required"
+		},
+		{
+			"id": "long-context-threshold-raises-upper-bound",
+			"title": "Haiku input above 100000 tokens uses the long tier for the upper bound",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-module-task-analytics-service-task-pricing.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"reported-cost-wins",
+				"invalid-reported-cost-falls-back-to-estimate",
+				"unknown-model-without-cost-is-unavailable",
+				"missing-token-totals-are-incomplete",
+				"inconsistent-counts-are-unavailable",
+				"known-cache-split-gives-exact-estimate",
+				"unknown-cache-split-gives-a-range",
+				"long-context-threshold-raises-upper-bound"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"reported-cost-wins",
+				"invalid-reported-cost-falls-back-to-estimate",
+				"unknown-model-without-cost-is-unavailable",
+				"missing-token-totals-are-incomplete",
+				"inconsistent-counts-are-unavailable",
+				"known-cache-split-gives-exact-estimate",
+				"unknown-cache-split-gives-a-range",
+				"long-context-threshold-raises-upper-bound"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"reported-cost-wins",
+				"invalid-reported-cost-falls-back-to-estimate",
+				"unknown-model-without-cost-is-unavailable",
+				"missing-token-totals-are-incomplete",
+				"inconsistent-counts-are-unavailable",
+				"known-cache-split-gives-exact-estimate",
+				"unknown-cache-split-gives-a-range",
+				"long-context-threshold-raises-upper-bound"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

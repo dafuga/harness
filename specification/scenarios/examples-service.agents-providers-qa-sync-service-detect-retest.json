@@ -1,0 +1,105 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-qa-sync-service-detect-retest",
+	"title": "service.agents-providers-qa-sync-service-detect-retest examples",
+	"kind": "headless",
+	"units": [
+		"service.agents-providers-qa-sync-service-detect-retest"
+	],
+	"builds": [],
+	"states": [
+		{
+			"id": "requests-name-environments-in-config-order",
+			"title": "A retest request returns the environments named in it",
+			"coverage": "required"
+		},
+		{
+			"id": "request-without-environment-uses-default",
+			"title": "A request that names no environment falls back to the default",
+			"coverage": "required"
+		},
+		{
+			"id": "environment-named-elsewhere-is-used-when-unique",
+			"title": "One environment named outside the request is used, several fall back to the default",
+			"coverage": "required"
+		},
+		{
+			"id": "matching-is-case-insensitive-and-whole-word",
+			"title": "Environment words match ignoring case and only as whole words",
+			"coverage": "required"
+		},
+		{
+			"id": "negated-own-plan-and-question-sentences-are-ignored",
+			"title": "Negations, the sender own plans and plain questions never count",
+			"coverage": "required"
+		},
+		{
+			"id": "quoted-and-code-text-is-ignored",
+			"title": "Quoted lines, code spans and link markup do not count as requests",
+			"coverage": "required"
+		},
+		{
+			"id": "polite-question-still-counts",
+			"title": "A polite question is a request",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-qa-sync-service-detect-retest.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"requests-name-environments-in-config-order",
+				"request-without-environment-uses-default",
+				"environment-named-elsewhere-is-used-when-unique",
+				"matching-is-case-insensitive-and-whole-word",
+				"negated-own-plan-and-question-sentences-are-ignored",
+				"quoted-and-code-text-is-ignored",
+				"polite-question-still-counts"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"requests-name-environments-in-config-order",
+				"request-without-environment-uses-default",
+				"environment-named-elsewhere-is-used-when-unique",
+				"matching-is-case-insensitive-and-whole-word",
+				"negated-own-plan-and-question-sentences-are-ignored",
+				"quoted-and-code-text-is-ignored",
+				"polite-question-still-counts"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"requests-name-environments-in-config-order",
+				"request-without-environment-uses-default",
+				"environment-named-elsewhere-is-used-when-unique",
+				"matching-is-case-insensitive-and-whole-word",
+				"negated-own-plan-and-question-sentences-are-ignored",
+				"quoted-and-code-text-is-ignored",
+				"polite-question-still-counts"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
