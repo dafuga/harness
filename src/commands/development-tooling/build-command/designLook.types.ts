@@ -34,5 +34,7 @@ export interface SavedRender {
 	blob: string;
 	/** How the plan numbered and measured its elements, when its record says. */
 	scheme?: string;
+	/** The computer the plan measured on, when its record says. */
+	host?: string;
 	viewport: { width: number; height: number };
 }

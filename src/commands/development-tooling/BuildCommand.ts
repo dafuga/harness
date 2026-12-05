@@ -10,6 +10,22 @@ import { registerEyeReview } from './build-command/eyeRejudgeCommand';
 import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
+import { buildMockName, buildMockSwitch } from '../../utils/agents-providers/buildMockSwitch';
+
+const mockHelp = {
+	design: 'Use the offline fixture adapters; no model is called.',
+	plan: 'Replay recorded model replies (--replies, else the newest committed run); no model is called.'
+};
+
+/** The one mock switch: once on, this process and its children refuse every paid model call. */
+function mockOn(asked: boolean | undefined) {
+	const on = buildMockSwitch(asked, process.env);
+	if (on && process.env[buildMockName] !== '1') {
+		process.env[buildMockName] = '1';
+		console.error('MOCK mode: no model is called.');
+	}
+	return on;
+}
 
 /** Code-stage options for a page with a published plan. */
 function codeOptions(command: Command) {
@@ -84,7 +100,7 @@ export class BuildCommand {
 					item: string,
 					options: { mock?: boolean; mockReview?: string; concurrency?: string }
 				) => {
-					if (this.offline(options))
+					if (mockOn(options.mock))
 						return this.print(manageBuild(action, item, true, options.mockReview));
 					if (options.mockReview) throw new ExpectedCliError('--mock-review requires mock mode.');
 					return this.print(
@@ -93,10 +109,6 @@ export class BuildCommand {
 				}
 			);
 		}
-	}
-
-	private offline(options: BuildOptions) {
-		return options.mock === true || process.env.HARNESS_BUILD_MOCK === '1';
 	}
 
 	registerPlan(program: Command) {
@@ -113,10 +125,12 @@ export class BuildCommand {
 				.command(kind + ' <name>')
 				.option('--json', 'Print the complete receipt.')
 				.option('--verbose', 'Include the run directory, model, routing and cost receipts.')
-				.option('--budget-usd <amount>', 'Maximum model spend.');
+				.option('--budget-usd <amount>', 'Maximum model spend.')
+				.option('--mock', mockHelp[mode]);
 			if (mode === 'plan')
 				target
 					.option('--shared-only', 'Mark the published plan against the shared list; no model.')
+					.option('--replies <folder>', 'Recorded plan run whose model replies --mock replays.')
 					.option('--target <path>', 'Route file of a page that has none yet: names its package.');
 			if (mode === 'design')
 				target
@@ -129,8 +143,9 @@ export class BuildCommand {
 	}
 
 	private async start(kind: BuildKind, name: string, options: BuildOptions) {
-		if (options.plan) return planTarget(kind, name, options);
-		if (this.offline(options)) return startBuild(kind, name, options);
+		const mock = mockOn(options.mock);
+		if (options.plan) return planTarget(kind, name, { ...options, mock });
+		if (mock) return startBuild(kind, name, options);
 		if (options.design) {
 			const result = await designTarget(kind, name, options);
 			if (result) return result;

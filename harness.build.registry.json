@@ -243,6 +243,20 @@
 			"at": "2026-12-04T19:16:19.204Z"
 		},
 		{
+			"component": "FormFieldList",
+			"target": "packages/hub/src/components/shared-primitives/FormFieldList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/FormFieldList.svelte",
+				"packages/hub/test/components/shared-primitives/form-field-list.test.ts"
+			],
+			"owner": "HubNewReminderDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "05aa1886376214e97209c5b9013a5432c34ee778",
+			"receipt": "f231a5987b0da9bf5a3d92fddcc48171d600dac26c2cbae14cfe485389942ef0",
+			"at": "2026-12-05T15:34:55.959Z"
+		},
+		{
 			"component": "IconOnlyCloseButton",
 			"target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
 			"files": [
@@ -269,6 +283,20 @@
 			"commit": "1af1db960ae621828b24f240ad597c32fb78c984",
 			"receipt": "3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac",
 			"at": "2026-12-04T19:15:03.272Z"
+		},
+		{
+			"component": "LabeledFormRow",
+			"target": "packages/hub/src/components/shared-primitives/LabeledFormRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/LabeledFormRow.svelte",
+				"packages/hub/test/components/shared-primitives/labeled-form-row.test.ts"
+			],
+			"owner": "HubNewReminderDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "202df533cc5910e81c8db9eae4c3aaad8be16d79",
+			"receipt": "e1078b0d9fae321e9e3d6f912cf1798031ee6c716185c9482cc452e77ba539ff",
+			"at": "2026-12-05T14:28:16.205Z"
 		},
 		{
 			"component": "LabeledIconButton",

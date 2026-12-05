@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { readdir, writeFile } from 'node:fs/promises';
+import { hostname } from 'node:os';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { captureLaunch } from './part-tester/captureText';
@@ -72,7 +73,9 @@ export async function saveRenderedArtboard(
 		sourcePath: source.path,
 		blob: source.blob,
 		viewport: primary.viewport,
-		elementIdScheme: 'body-document-order'
+		elementIdScheme: 'body-document-order',
+		// Fonts differ between computers: a check elsewhere allows text drawn a little wider.
+		host: hostname()
 	};
 	await writeFile(join(run, 'artboard-0.html'), primary.html);
 	await writeFile(join(run, 'artboard-render.json'), JSON.stringify(meta, null, 2) + '\n');

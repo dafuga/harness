@@ -2,7 +2,7 @@
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { svelte as sveltePlugin } from '@sveltejs/vite-plugin-svelte';
-import type { createServer as viteServer } from 'vite';
+import type { EnvironmentModuleNode, createServer as viteServer, ViteDevServer } from 'vite';
 import { loadBuildTool } from './loadBuildTool';
 import type { PartProps, PartRenderer, RenderedPart, TesterProject } from './partTester.types';
 
@@ -17,6 +17,36 @@ async function aliases(root: string) {
 		['$lib', join(root, 'src/lib')],
 		...declared.map(([name, path]) => [name, resolve(root, path)])
 	]);
+}
+
+/** A style sheet a module imports for its effect, as `import './sidebar-base.css'`: no query. */
+const sheet = /\.(?:css|scss|sass|less|styl|stylus|pcss|postcss|sss)$/;
+
+/**
+ * Every style sheet the part's module imports, itself or through the modules it imports, in the
+ * order the app loads them: depth first, each import in source order, each sheet once. The SSR
+ * render drops them, so without them a part is drawn in the global styles alone.
+ */
+async function importedSheets(server: ViteDevServer, url: string): Promise<string[]> {
+	const found: string[] = [];
+	const seen = new Set<EnvironmentModuleNode>();
+	const walk = (node: EnvironmentModuleNode) => {
+		if (seen.has(node)) return;
+		seen.add(node);
+		if (sheet.test(node.url)) found.push(node.url);
+		for (const child of node.importedModules) walk(child);
+	};
+	const root = await server.environments.ssr.moduleGraph.getModuleByUrl(url);
+	if (root) walk(root);
+	return found;
+}
+
+/** The sheets a part imports, as one style element to go before its own styles: none, nothing. */
+async function sheetsOf(server: ViteDevServer, url: string): Promise<string> {
+	const inline = (sheet: string) =>
+		server.ssrLoadModule(sheet + '?inline').then((module) => String(module.default));
+	const texts = await Promise.all((await importedSheets(server, url)).map(inline));
+	return texts.length ? `<style>${texts.join('\n')}</style>` : '';
 }
 
 /** Vite and its Svelte plugin, loaded when a renderer is opened and never bundled into the CLI. */
@@ -58,13 +88,22 @@ export async function openPartRenderer(
 	return {
 		project,
 		snippet: (html) => createRawSnippet(() => ({ render: () => html })),
-		/** The part's component, with the example props it exports from its module script. */
+		/**
+		 * The part's component, with the example props it exports from its module script. Its
+		 * render's head carries the sheets it imports ahead of its own styles, as the app loads them.
+		 */
 		async part(target: string) {
-			const module = await server.ssrLoadModule('/' + relative(root, join(repo, target)));
+			const url = '/' + relative(root, join(repo, target));
+			const module = await server.ssrLoadModule(url);
+			const imported = await sheetsOf(server, url);
+			const html = (props: PartProps) => {
+				const { head, body } = render(module.default, { props });
+				return { head: imported + head, body };
+			};
 			return {
 				example: module.example as PartProps | undefined,
 				examples: module.examples as Record<string, PartProps> | undefined,
-				html: (props: PartProps) => render(module.default, { props })
+				html
 			};
 		},
 		/** The project's global stylesheets as one text, imports resolved. */

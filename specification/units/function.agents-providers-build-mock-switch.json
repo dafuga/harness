@@ -1,0 +1,155 @@
+{
+	"schemaVersion": 1,
+	"id": "function.agents-providers-build-mock-switch",
+	"uid": "u_huqz3rk432",
+	"kind": "function",
+	"title": "buildMockSwitch",
+	"responsibility": "Decide whether the build's mock switch is on, refuse it in production, and refuse paid provider calls while it is on.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/agents-providers/buildMockSwitch.ts",
+			"src/utils/agents-providers/buildMockSwitch.types.ts"
+		],
+		"symbols": ["buildMockName", "buildMockSwitch", "paidCallRefusal", "BuildMockEnv"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "buildMockSwitch.asked",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "Whether --mock was passed to the command."
+			},
+			{
+				"name": "buildMockSwitch.env",
+				"type": "Env",
+				"required": true,
+				"description": "Process environment holding HARNESS_BUILD_MOCK and the production markers."
+			},
+			{
+				"name": "paidCallRefusal.command",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "The provider CLI argv about to be spawned."
+			},
+			{
+				"name": "paidCallRefusal.env",
+				"type": "Env",
+				"required": true,
+				"description": "Process environment holding HARNESS_BUILD_MOCK."
+			}
+		],
+		"outputs": [
+			{
+				"name": "buildMockName",
+				"type": "unknown",
+				"description": "HARNESS_BUILD_MOCK: the environment name of the one mock switch."
+			},
+			{
+				"name": "buildMockSwitch",
+				"type": "boolean",
+				"description": "True when mock mode is on."
+			},
+			{
+				"name": "paidCallRefusal",
+				"type": "string | undefined",
+				"description": "The MOCK refusal message, or undefined when the call may start."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "Mock mode was asked while NODE_ENV, HARNESS_ENVIRONMENT or HARNESS_HUB_ENV is production."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "buildMockSwitch",
+				"inputs": [
+					{
+						"name": "buildMockSwitch.asked",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "Whether --mock was passed to the command."
+					},
+					{
+						"name": "buildMockSwitch.env",
+						"type": "Env",
+						"required": true,
+						"description": "Process environment holding HARNESS_BUILD_MOCK and the production markers."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildMockSwitch",
+						"type": "boolean",
+						"description": "True when mock mode is on."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Mock mode was asked while NODE_ENV, HARNESS_ENVIRONMENT or HARNESS_HUB_ENV is production."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "paidCallRefusal",
+				"inputs": [
+					{
+						"name": "paidCallRefusal.command",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "The provider CLI argv about to be spawned."
+					},
+					{
+						"name": "paidCallRefusal.env",
+						"type": "Env",
+						"required": true,
+						"description": "Process environment holding HARNESS_BUILD_MOCK."
+					}
+				],
+				"outputs": [
+					{
+						"name": "paidCallRefusal",
+						"type": "string | undefined",
+						"description": "The MOCK refusal message, or undefined when the call may start."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/agents-providers/buildMockSwitch.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/agents-providers/buildMockSwitch.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

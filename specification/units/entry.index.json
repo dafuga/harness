@@ -200,7 +200,8 @@
 			"TrackerDispatchSchedulerService",
 			"TrackerSupervisorService",
 			"trackerStructuredAsk",
-			"hubSessionMessages"
+			"hubSessionMessages",
+			"buildMockSwitch"
 		]
 	},
 	"contract": {
@@ -376,6 +377,11 @@
 		{
 			"unit": "entry.run-cli",
 			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-build-mock-switch",
+			"via": "reexport",
 			"origin": "derived"
 		},
 		{

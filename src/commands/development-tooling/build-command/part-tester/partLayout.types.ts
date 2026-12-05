@@ -8,8 +8,9 @@ export interface UsedLayout {
 }
 
 /**
- * A shared layout part as the page is searched for it: its rows, and the scoped style classes
- * its own elements carry wherever it is rendered. Without a scoped style it has no mark.
+ * A shared layout part as the page is searched for it: its rows, and the selectors of its own
+ * elements wherever it is rendered: its scoped style classes and its declared component names.
+ * With neither it has no mark.
  */
 export interface LayoutMark extends UsedLayout {
 	marks: string[];

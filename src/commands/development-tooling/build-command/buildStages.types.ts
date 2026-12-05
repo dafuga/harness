@@ -31,6 +31,8 @@ export interface BuildOptions {
 	parts?: string;
 	/** Mark the newest published plan against the shared-component list without planning again. */
 	sharedOnly?: boolean;
+	/** Recorded plan run folder whose model replies a mock plan replays. */
+	replies?: string;
 	eyeModel?: string;
 }
 

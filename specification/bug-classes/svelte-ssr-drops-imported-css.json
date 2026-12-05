@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"revision": "450a6f9881468be15b8f749cf13c2a409f0d30de",
+	"bugClass": {
+		"id": "svelte-ssr-drops-imported-css",
+		"title": "Svelte SSR omits CSS imported by components",
+		"cause": "A Svelte SSR rendering path returns component-generated style blocks but does not collect stylesheets imported as JavaScript or TypeScript modules from the Vite module graph, leaving server-rendered markup unstyled unless the caller gathers those assets separately.",
+		"criteria": "Apply when server-side or partial rendering emits component markup but omits CSS imported by the component or its dependency, and the render path relies only on styles returned by Svelte render(). Either a missing module-graph stylesheet collection step or an equivalent failure to include imported CSS qualifies independently. Do not apply to client-only styling failures or CSS that is present in the response but merely has incorrect rules.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "render",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "import './",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "import \"./",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "<style",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "ssr",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "vite/server",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "ssrLoadModule",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "moduleGraph",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "svelte:head",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{@html",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"svelte",
+			"render",
+			"ssr",
+			"vite",
+			"modulegraph",
+			"stylesheet",
+			"css",
+			"style",
+			"import",
+			"component"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 4
+			},
+			{
+				"contains": "src/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "worker",
+				"weight": -3
+			},
+			{
+				"contains": "server",
+				"weight": -2
+			}
+		]
+	}
+}

@@ -1,0 +1,1269 @@
+{
+  "schemaVersion": 1,
+  "revision": "8a8774b9863c9285cc92b56e7a993140ebc88f9c",
+  "bugClass": {
+    "id": "cross-host-text-measurement-equality",
+    "title": "Exact text geometry comparisons fail across rendering hosts",
+    "cause": "Text geometry measured on one host can differ slightly when rendered on another because font metrics and rasterization vary by OS. Comparing measured text widths or bounding boxes with exact equality therefore rejects visually equivalent layouts.",
+    "criteria": "Match when code compares text-derived width, bounds, or rectangle measurements for exact equality across capture and render contexts without host-aware normalization or tolerance. Admit either direct exact comparison of text dimensions or exact comparison of a rectangle containing text dimensions independently.",
+    "patterns": [
+      {
+        "kind": "text",
+        "value": "designLook",
+        "weight": 5
+      },
+      {
+        "kind": "text",
+        "value": "textWidth",
+        "weight": 4
+      },
+      {
+        "kind": "text",
+        "value": "getBoundingClientRect",
+        "weight": 4
+      },
+      {
+        "kind": "text",
+        "value": "measureText",
+        "weight": 4
+      },
+      {
+        "kind": "text",
+        "value": "width ===",
+        "weight": 3
+      },
+      {
+        "kind": "text",
+        "value": "=== width",
+        "weight": 2
+      },
+      {
+        "kind": "text",
+        "value": "rect.width ===",
+        "weight": 4
+      },
+      {
+        "kind": "text",
+        "value": "bounds.width ===",
+        "weight": 4
+      },
+      {
+        "kind": "text",
+        "value": "fontFamily",
+        "weight": 2
+      },
+      {
+        "kind": "call",
+        "value": "same",
+        "weight": 2
+      },
+      {
+        "kind": "call",
+        "value": "getBoundingClientRect",
+        "weight": 4
+      },
+      {
+        "kind": "call",
+        "value": "measureText",
+        "weight": 4
+      },
+      {
+        "kind": "call",
+        "value": "toEqual",
+        "weight": 1
+      },
+      {
+        "kind": "construct",
+        "value": "DOMRect",
+        "weight": 2
+      }
+    ],
+    "contextTerms": [
+      "width",
+      "bounds",
+      "rect",
+      "font",
+      "measure",
+      "capture",
+      "render",
+      "pixelratio",
+      "tolerance"
+    ],
+    "pathHints": [
+      {
+        "contains": "src/utils/",
+        "weight": 3
+      },
+      {
+        "contains": "packages/desktop/",
+        "weight": 3
+      },
+      {
+        "contains": "packages/hub/",
+        "weight": 2
+      },
+      {
+        "contains": "packages/reports/",
+        "weight": 2
+      },
+      {
+        "contains": "src/adapters/",
+        "weight": 1
+      },
+      {
+        "contains": "specification/",
+        "weight": -2
+      },
+      {
+        "contains": "test/",
+        "weight": -3
+      },
+      {
+        "contains": "test/examples/",
+        "weight": -3
+      },
+      {
+        "contains": "src/commands/",
+        "weight": -1
+      },
+      {
+        "contains": "src/workflows/",
+        "weight": -1
+      }
+    ]
+  },
+  "model": "gpt-6-luna",
+  "scannedFiles": 11728,
+  "skipped": [],
+  "candidates": [
+    {
+      "id": "2d6984684431f007e9c4",
+      "path": "packages/desktop/tests/e2e/tracker-row-choices.spec.ts",
+      "line": 33,
+      "lastLine": 33,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "unconfirmed",
+      "impact": 1,
+      "evidence": "Lines 29\u201337 compare rounded button positions with exact equality, then compare button widths with exact equality. The trigger is the e2e `rowChoices` check for Mac/iPhone layouts. However, the excerpt does not establish that the widths or positions are text-derived, or that values are compared across capture and render hosts; the explicit `Math.round` also normalizes positions."
+    },
+    {
+      "id": "63cbb23a2f0c3f9e17c2",
+      "path": "packages/reports/tests/e2e/support/component-previews/previewCaptureAssertions.ts",
+      "line": 121,
+      "lastLine": 121,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "unconfirmed",
+      "impact": 1,
+      "evidence": "Lines 121\u2013129 show `getBoundingClientRect()` values used to calculate a component's visible width and height, followed by PNG capture dimensions. The excerpt ends before any comparison, and the shown calculations are not exact cross-host text geometry comparisons."
+    },
+    {
+      "id": "6cf75bb1c4d9d9da4ab2",
+      "path": "packages/reports/tests/e2e/support/component-previews/compatibilityPreviewAssertions.ts",
+      "line": 102,
+      "lastLine": 107,
+      "score": 26,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "text",
+          "value": "measureText",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "measureText",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "This test measures selected-label width and available width, then checks needed \u2264 available + 2 (lines 92\u2013107). The tolerance is visible, and it is a same-page readability assertion rather than exact equality across capture and render hosts."
+    },
+    {
+      "id": "0fec03047b435842727e",
+      "path": "packages/reports/src/utils/shared-primitives/trackpadZoom.ts",
+      "line": 23,
+      "lastLine": 23,
+      "score": 24,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "The rectangle is used to locate a zoom point (lines 20\u201326); FIT_TOLERANCE applies to zoom scale (line 11 and line 32). No text geometry is compared for equality across hosts."
+    },
+    {
+      "id": "f3cfcc7924d7b0be89a2",
+      "path": "packages/reports/test/entity-preview-test-cases.spec.ts",
+      "line": 67,
+      "lastLine": 67,
+      "score": 24,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "text",
+          "value": "measureText",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "measureText",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "The test measures text width to calculate character capacity, then asserts a minimum of 18 characters (lines 61\u201372). There is no exact geometry equality or cross-host comparison."
+    },
+    {
+      "id": "469ee9fc89e39c0880ec",
+      "path": "packages/reports/tests/e2e/support/component-previews/measurePreviewBounds.ts",
+      "line": 14,
+      "lastLine": 14,
+      "score": 24,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 9\u201320 read element rectangles to collect visible, nonzero component bounds; the excerpt shows no exact comparison of text-derived dimensions across capture and render hosts."
+    },
+    {
+      "id": "fbff07657106b8bdb77b",
+      "path": "packages/reports/tests/e2e/support/component-previews/mediaPreviewAssertions.ts",
+      "line": 29,
+      "lastLine": 33,
+      "score": 23,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "fontFamily",
+          "weight": 2
+        },
+        {
+          "kind": "text",
+          "value": "measureText",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "measureText",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "The assertion checks placeholder text width against available input width (lines 23\u201334) and uses \u2264. It is a local fit check, not exact equality between measurements from capture and render hosts."
+    },
+    {
+      "id": "aa1a36694a844c9b10b5",
+      "path": "packages/desktop/src/components/shared-primitives/AnnotatedImage.svelte",
+      "line": 41,
+      "lastLine": 41,
+      "score": 23,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 37\u201345 read an element rectangle to normalize pointer coordinates by its width and height, clamping the result to 0\u20131. This is interaction handling, with no exact text-geometry comparison."
+    },
+    {
+      "id": "8abfea769cabbe720041",
+      "path": "packages/reports/tests/e2e/support/component-previews/previewCaptureBounds.ts",
+      "line": 81,
+      "lastLine": 85,
+      "score": 23,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 76\u201385 gather dialog and option rectangles and check for nonzero bounds and viewport containment. The visible comparisons check positivity and viewport limits; none compare text measurements for exact equality across hosts."
+    },
+    {
+      "id": "8eeffa3ede3314ff8766",
+      "path": "packages/reports/tests/e2e/support/pageBenchmarkMarkers.ts",
+      "line": 4,
+      "lastLine": 12,
+      "score": 22,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "construct",
+          "value": "DOMRect",
+          "weight": 2
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 3\u201312 collect bounding rectangles to decide whether markers are visible and compute their union. No text geometry is compared for exact equality across hosts; the visible equality check at line 20 tests whether box area is zero."
+    },
+    {
+      "id": "25349465f15cd9c17855",
+      "path": "packages/reports/tests/e2e/explorer-shell-capture-readiness.spec.ts",
+      "line": 43,
+      "lastLine": 46,
+      "score": 22,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 39\u201346 read an image's bounding-rectangle top to assert it lies below the viewport, then use `toEqual` on image load status and intrinsic pixel dimensions. Neither is an exact cross-host comparison of text geometry."
+    },
+    {
+      "id": "f0159ad24c1ec546145c",
+      "path": "packages/desktop/src/components/shared-primitives/ChoiceDialog.svelte",
+      "line": 51,
+      "lastLine": 58,
+      "score": 22,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 47\u201358 use rectangles to position a dialog relative to its trigger, header, and viewport, recalculating on resize and scroll. No exact text-geometry equality comparison is visible."
+    },
+    {
+      "id": "3e4b52d08179a4165c3a",
+      "path": "packages/desktop/tests/e2e/app-board-iphone-safe-area.ts",
+      "line": 39,
+      "lastLine": 39,
+      "score": 22,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 31\u201339 read a subtitle's `getBoundingClientRect().height` and compare it with a line-height multiple using `toBeLessThanOrEqual`; this is a tolerance-based one-line check. No exact cross-host text-geometry equality is present."
+    },
+    {
+      "id": "75da03664bcd94c60b8c",
+      "path": "packages/desktop/tests/e2e/support/trackerWorkEvidence.ts",
+      "line": 39,
+      "lastLine": 39,
+      "score": 22,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 35\u201345 check that a region's left and right edges stay within viewport padding and that its border exists. These are viewport containment checks, not exact comparisons of text-derived geometry across capture and render hosts."
+    },
+    {
+      "id": "11ee20ab56b247fc1a1a",
+      "path": "packages/desktop/tests/e2e/ui-function-examples-fixture.ts",
+      "line": 170,
+      "lastLine": 177,
+      "score": 22,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 164\u2013177 inspect element right edges to identify viewport overflow and compare document width with viewport width. They neither compare text dimensions for exact equality nor show capture/render host contexts."
+    },
+    {
+      "id": "78cc0cd10011cf308597",
+      "path": "packages/reports/tests/e2e/support/component-previews/catalogBeforeCaptureChecks.ts",
+      "line": 81,
+      "lastLine": 82,
+      "score": 22,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 76\u201382 use `scrollWidth <= clientWidth` and check heading bounds against its containing card. These are fit and containment checks, not exact cross-host equality of text geometry."
+    },
+    {
+      "id": "120989e6a6f2f7645863",
+      "path": "packages/desktop/src/components/projects-sessions/nav-bar/keepActiveInRow.ts",
+      "line": 10,
+      "lastLine": 10,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 6\u201312 use bounding-rectangle positions to calculate a scroll offset and clamp the active link into the row. This is runtime positioning logic; no exact equality comparison or cross-host capture/render path is visible."
+    },
+    {
+      "id": "09a6c8f80244804d6d42",
+      "path": "packages/desktop/tests/e2e/ui-entity-header.spec.ts",
+      "line": 38,
+      "lastLine": 38,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 34\u201345 compare rounded tab top positions to assert they share one row and check for page overflow. The row check uses `Math.round`, and no text-derived width or bounding-box equality across capture and render hosts is shown."
+    },
+    {
+      "id": "3ddf6d7312241f8a4f1f",
+      "path": "packages/desktop/tests/e2e/ui-entity-usage-viewports.spec.ts",
+      "line": 39,
+      "lastLine": 39,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 33\u201343 count distinct rounded button top positions to check mobile tab wrapping and separately check page overflow. This is a tolerant row-layout assertion, not exact equality of text geometry across hosts."
+    },
+    {
+      "id": "484f69cd99b76d1a159b",
+      "path": "packages/desktop/tests/e2e/ui-remote-tablet.spec.ts",
+      "line": 74,
+      "lastLine": 74,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 74\u201378 measure footer boxes in one browser page and compare rounded left positions plus vertical ordering; no exact text-width or text-bounds equality across hosts is shown."
+    },
+    {
+      "id": "d98ebd7c17261a47858f",
+      "path": "packages/desktop/tests/e2e/ui-search-fit.spec.ts",
+      "line": 58,
+      "lastLine": 65,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 58\u201365 use bounding rectangles to check navigation and label containment with 1px margins and positive dimensions. The excerpt shows tolerant fit checks within one page, not exact geometry equality across rendering hosts."
+    },
+    {
+      "id": "eec5a06ad6635e9e326a",
+      "path": "packages/desktop/tests/e2e/ui-test-cases.spec.ts",
+      "line": 72,
+      "lastLine": 77,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 72\u201377 assert row width relative to its parent and vertical non-overlap with greater-than comparisons. No exact comparison of text-derived geometry across hosts appears."
+    },
+    {
+      "id": "e4a34fab3405e001f2ea",
+      "path": "packages/desktop/tests/e2e/ui-workspace.spec.ts",
+      "line": 189,
+      "lastLine": 192,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 189\u2013192 check whether two text-containing elements share a line using a 4px tolerance and whether the time fits inside its parent. These are same-page fit assertions, not exact cross-host geometry comparisons."
+    },
+    {
+      "id": "60e8d44b29ce82acc113",
+      "path": "packages/hub/tests/e2e/hosted-tracker-overview.spec.ts",
+      "line": 40,
+      "lastLine": 43,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 40\u201343 exactly compare document scroll excess and the count of cards past the viewport. The compared values are overflow state and a count, not text dimensions or text-containing rectangle measurements across hosts."
+    },
+    {
+      "id": "8b290c077659c5a9b2da",
+      "path": "packages/hub/tests/e2e/hub-home-board-waiting.spec.ts",
+      "line": 113,
+      "lastLine": 117,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        },
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 113\u2013117 check that text stays inside its button using a 0.5px margin, alongside visibility and clipping checks at specified viewport widths. No exact cross-host geometry equality is shown."
+    },
+    {
+      "id": "6c5280293dd2dd8806b2",
+      "path": "packages/hub/tests/e2e/hub-home-click-through.ts",
+      "line": 125,
+      "lastLine": 132,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 125\u2013132 compare answer-tile x/y positions and rounded tile widths within one browser render. The measured rectangles belong to buttons, and the excerpt does not establish text-derived dimensions or comparisons across capture and render hosts."
+    },
+    {
+      "id": "8feb3f59ce22be57b6a9",
+      "path": "packages/hub/tests/e2e/hub-home-design.spec.ts",
+      "line": 140,
+      "lastLine": 143,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        },
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 140\u2013143 check text clipping and constrain spacing with a less-than-or-equal comparison. The text bounds are not compared for exact equality across hosts."
+    },
+    {
+      "id": "4f1654534d9b9609a7e5",
+      "path": "packages/reports/tests/e2e/explorer-shell-pieces.spec.ts",
+      "line": 37,
+      "lastLine": 39,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 37\u201339 exactly compare SVG icon dimensions to the fixed 24\u00d724 design size in a Playwright test; the measured elements are icons, not text, so cross-host text metric variation is not the cause."
+    },
+    {
+      "id": "2100124d175d56dea440",
+      "path": "packages/reports/tests/e2e/explorer-shell-verdict.spec.ts",
+      "line": 67,
+      "lastLine": 75,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        },
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 63\u201375 check tooltip visibility and whether its measured edges fall within the viewport, using boolean inequalities; the rectangle check has no exact text-dimension equality."
+    },
+    {
+      "id": "e62cb43b620ce76ff0a0",
+      "path": "packages/reports/tests/e2e/harness-explorer-evidence-frame.spec.ts",
+      "line": 30,
+      "lastLine": 30,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 30 onward measure an image frame and verify its aspect ratio with `toBeCloseTo(4 / 3, 2)`; the measured geometry is not text and the comparison allows tolerance."
+    },
+    {
+      "id": "61f6717737c9cdf235e5",
+      "path": "packages/reports/tests/e2e/harness-explorer-usage.spec.ts",
+      "line": 42,
+      "lastLine": 46,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 42\u201346 compare layout booleans (`stacked`, `fits`) and separately inspect text content and links; there is no exact comparison of text width, bounds, or rectangle measurements."
+    },
+    {
+      "id": "2ba180a0ec402f5ed639",
+      "path": "packages/reports/tests/e2e/support/component-previews/contractTablePreviewAssertions.ts",
+      "line": 51,
+      "lastLine": 59,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 51\u201359 compare button edges against frame edges to detect clipping, using inequalities. Although table cells can contain text, the check concerns whether buttons extend beyond a frame, not exact equality of text-derived geometry."
+    },
+    {
+      "id": "dd75bf570facba09187a",
+      "path": "packages/reports/tests/e2e/support/component-previews/desktopArtifactAssertions.ts",
+      "line": 61,
+      "lastLine": 61,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 57\u201361 compare the opened JSON panel's vertical edges to screenshot clip bounds with inequalities and a one-pixel allowance; this is not an exact text geometry equality."
+    },
+    {
+      "id": "6805927ef6bc7a8e600f",
+      "path": "packages/reports/tests/e2e/support/component-previews/desktopPickerAssertions.ts",
+      "line": 108,
+      "lastLine": 109,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 104\u2013109 check that revision-label text fits within its button and is vertically centered within a four-pixel tolerance; all geometry checks use inequalities or tolerance, not exact equality."
+    },
+    {
+      "id": "d7c7995876bd75e8952f",
+      "path": "packages/reports/tests/e2e/support/component-previews/pluginKitPreviewAssertions.ts",
+      "line": 35,
+      "lastLine": 35,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 27\u201335 measure inline badge text width and subtract padding and borders, then allow up to two pixels of excess with `toBeLessThanOrEqual(2)`; the guard is explicitly tolerant."
+    },
+    {
+      "id": "df03a11b511bf3e11060",
+      "path": "packages/reports/tests/e2e/support/component-previews/reportPreviewAssertions.ts",
+      "line": 162,
+      "lastLine": 170,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        },
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 162\u2013170 compare computed colors and shadow strings to detect hover paint, then inspect option rectangles for positive width and height. There is no exact equality comparison of text dimensions across capture and render hosts."
+    },
+    {
+      "id": "521f4664cc0f2f6b5fdf",
+      "path": "packages/reports/tests/e2e/support/component-previews/shellReviewAssertions.ts",
+      "line": 115,
+      "lastLine": 122,
+      "score": 21,
+      "matches": [
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        },
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 103\u2013121 use text ranges and `getBoundingClientRect()` to flag words that wrap across multiple client rects, then check clipping with a \u00b11 pixel allowance. These are threshold/layout checks; no exact cross-host equality of text geometry is shown."
+    },
+    {
+      "id": "35f3b631c6b72db6765f",
+      "path": "packages/hub/tests/e2e/hub-home-live-fixture.ts",
+      "line": 194,
+      "lastLine": 194,
+      "score": 20,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 182\u2013194 check that online and offline card heights match after rounding each measured height to an integer. This is a same-page component consistency check with normalization, not an exact comparison of text geometry across capture and render hosts."
+    },
+    {
+      "id": "dcea6d5a412abbd0f819",
+      "path": "packages/hub/tests/e2e/hub-web-push.spec.ts",
+      "line": 15,
+      "lastLine": 18,
+      "score": 20,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 15\u201318 begin a layout-spacing helper that reads bounding rectangles for notification elements. The excerpt shows no exact text-dimension comparison; rectangle reads alone do not establish the candidate cause."
+    },
+    {
+      "id": "46c2347674c6a8e6619f",
+      "path": "packages/reports/src/components/explorer-ui/HarnessTabs.svelte",
+      "line": 40,
+      "lastLine": 40,
+      "score": 20,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 28\u201340 compare tab and strip rectangle edges to decide whether to adjust scroll position, using inequality checks with a 1-pixel overflow threshold. This is responsive tab visibility logic, not exact cross-host text geometry equality."
+    },
+    {
+      "id": "5db36af91a1ba8dba3d3",
+      "path": "packages/reports/src/components/explorer-ui/usagePreviewStyle.ts",
+      "line": 18,
+      "lastLine": 18,
+      "score": 20,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 6\u201318 use DOM rectangles to position a preview and cap its height based on available space. The excerpt contains no exact equality comparison of text-derived measurements across hosts."
+    },
+    {
+      "id": "1912207c57e625937991",
+      "path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
+      "line": 43,
+      "lastLine": 43,
+      "score": 20,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        },
+        {
+          "kind": "call",
+          "value": "getBoundingClientRect",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 31\u201343 record card heights from `ResizeObserver` or `getBoundingClientRect()` and update a map when a height differs. This is runtime virtualization measurement, with no cross-host exact text-geometry comparison."
+    },
+    {
+      "id": "b37a9f41ed51751b12e8",
+      "path": "src/commands/development-tooling/build-command/designLook.ts",
+      "line": 7,
+      "lastLine": 7,
+      "score": 18,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "designLook",
+          "weight": 5
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "The excerpt only imports designLook-related modules; fitArtboard reads an explicit artboard-size or uses a fixed viewport (lines 15\u201320). It shows no text geometry comparison or cross-host capture/render equality check."
+    },
+    {
+      "id": "c68ef242a687d186e076",
+      "path": "src/commands/development-tooling/build-command/designCropFacts.ts",
+      "line": 44,
+      "lastLine": 44,
+      "score": 16,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "width ===",
+          "weight": 3
+        },
+        {
+          "kind": "text",
+          "value": "rect.width ===",
+          "weight": 4
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "likeLeftOut compares widths exactly (line 44), but the width belongs to crop rectangles for layout grouping. The excerpt does not establish text-derived dimensions or measurements from different hosts."
+    },
+    {
+      "id": "729b27371ed44801cc75",
+      "path": "packages/desktop/tests/e2e/desktop-evidence.ts",
+      "line": 21,
+      "lastLine": 21,
+      "score": 16,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "width ===",
+          "weight": 3
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "The exact width equality at line 21 selects a named viewport category (834 or 1920 pixels). It compares viewport width, not text geometry across rendering hosts."
+    },
+    {
+      "id": "db24d4ec48259af7512c",
+      "path": "src/workflows/verification-evidence/run-verify/verification-service/captureProblem.ts",
+      "line": 91,
+      "lastLine": 91,
+      "score": 13,
+      "matches": [
+        {
+          "kind": "text",
+          "value": "width ===",
+          "weight": 3
+        },
+        {
+          "kind": "text",
+          "value": "=== width",
+          "weight": 2
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 85\u201391 compare decoded image dimensions with viewport dimensions multiplied by capture scale, and require exact pixel-size matching for non-full-page evidence. These are image and viewport dimensions, not text-derived geometry measured across rendering hosts."
+    },
+    {
+      "id": "3c636e78f59ea8196dbc",
+      "path": "packages/reports/tests/e2e/support/component-previews/visualReviewFitAssertions.ts",
+      "line": 70,
+      "lastLine": 77,
+      "score": 12,
+      "matches": [
+        {
+          "kind": "call",
+          "value": "toEqual",
+          "weight": 1
+        },
+        {
+          "kind": "text",
+          "value": "fontFamily",
+          "weight": 2
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "The excerpt compares text widths against available space with a +1 tolerance (lines 70\u201376); it does not perform exact cross-host geometry equality."
+    },
+    {
+      "id": "fc2341da4308ab77a283",
+      "path": "packages/reports/src/utils/explorer-ui/entityReasons.ts",
+      "line": 101,
+      "lastLine": 101,
+      "score": 11,
+      "matches": [
+        {
+          "kind": "call",
+          "value": "same",
+          "weight": 2
+        }
+      ],
+      "verdict": "dismissed",
+      "impact": 0,
+      "evidence": "Lines 89\u2013101 compare behavior and reason-use values via `same`; the excerpt contains no width, bounds, rectangle, or text measurement comparison."
+    }
+  ],
+  "errors": [],
+  "classPath": "specification/bug-classes/cross-host-text-measurement-equality.json",
+  "notReviewed": 6896
+}
