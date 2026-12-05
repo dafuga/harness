@@ -1,0 +1,85 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Account summary\",\"description\":\"Top block of the menu (400x88) showing a 48x48 avatar icon and the signed-in account name \\\"Ada Example\\\" (96x24).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Account navigation list\",\"description\":\"Vertical list (400x280) of four repeated menu entries, each 368x64 with a 32x32 icon container, a 16x16 icon, and a visible label: Projects, Devices, Settings, and Download.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Sign-out footer\",\"description\":\"Bottom block (400x96) containing a full-width \\\"Sign out\\\" button (352x48) with a 16x16 icon and its visible text.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Menu heading\",\"description\":\"Level-2 heading reading \\\"Menu\\\", about 48x24, shown in the dialog's top bar.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Close icon button\",\"description\":\"Icon-only button with the accessible label \\\"Close\\\", about 40x40, containing a 16x16 icon.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"User avatar\",\"description\":\"Span about 48x48 holding a 24x24 icon, shown as the placeholder avatar for the signed-in account.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Menu link list\",\"description\":\"Unordered list of navigation entries, about 400x280, with four rows: Projects, Devices, Settings, and Download.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Menu link row\",\"description\":\"Repeated list item, about 368x64, wrapping a link. Each row shows a 32x32 icon container with a 16x16 icon, a text label, and a 16x16 icon after the label. Instances: Projects, Devices, Settings, Download.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Sign out button\",\"description\":\"Full-width button labelled \\\"Sign out\\\", about 352x48, with a 16x16 icon alongside the label.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne67|-|aside|dialog|||400x904\ne68|e67|header||||400x80\ne69|e68|h2|||Menu|48x24\ne70|e68|button||Close||40x40\ne71|e70|svg||||16x16\ne73|e67|div||||400x88\ne74|e73|span||||48x48\ne75|e74|svg||||24x24\ne78|e73|span|||Ada Example|96x24\ne79|e67|ul||||400x280\ne80|e79|li||||368x64\ne81|e80|a||||368x64\ne82|e81|span||||32x32\ne83|e82|svg||||16x16\ne85|e81|span|||Projects|368x64\ne86|e81|svg||||16x16\ne88|e79|li||||368x64\ne89|e88|a||||368x64\ne90|e89|span||||32x32\ne91|e90|svg||||16x16\ne94|e89|span|||Devices|368x64\ne95|e89|svg||||16x16\ne97|e79|li||||368x64\ne98|e97|a||||368x64\ne99|e98|span||||32x32\ne100|e99|svg||||16x16\ne103|e98|span|||Settings|368x64\ne104|e98|svg||||16x16\ne106|e79|li||||368x64\ne107|e106|a||||368x64\ne108|e107|span||||32x32\ne109|e108|svg||||16x16\ne111|e107|span|||Download|368x64\ne112|e107|svg||||16x16\ne114|e67|div||||400x96\ne115|e114|button|||Sign out|352x48\nt36|e115|text|||Sign out|352x48\ne116|e115|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008014000000000001,
+    "minutes": 0.09590925208333331,
+    "usage": {
+      "input_tokens": 3064,
+      "output_tokens": 990,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Account summary",
+        "ids": [
+          "e73"
+        ]
+      },
+      {
+        "name": "Account navigation list",
+        "ids": [
+          "e79"
+        ]
+      },
+      {
+        "name": "Sign-out footer",
+        "ids": [
+          "e114"
+        ]
+      },
+      {
+        "name": "Menu heading",
+        "ids": [
+          "e69"
+        ]
+      },
+      {
+        "name": "Close icon button",
+        "ids": [
+          "e70"
+        ]
+      },
+      {
+        "name": "User avatar",
+        "ids": [
+          "e74"
+        ]
+      },
+      {
+        "name": "Menu link list",
+        "ids": [
+          "e79"
+        ]
+      },
+      {
+        "name": "Menu link row",
+        "ids": [
+          "e80"
+        ]
+      },
+      {
+        "name": "Sign out button",
+        "ids": [
+          "e115"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

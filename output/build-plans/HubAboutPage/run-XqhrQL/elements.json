@@ -1,0 +1,2093 @@
+[
+  {
+    "id": "e1",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1440x2000",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 2000
+    }
+  },
+  {
+    "id": "e2",
+    "parent": "e1",
+    "tag": "aside",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "224x2000",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 220,
+      "height": 2000
+    }
+  },
+  {
+    "id": "e3",
+    "parent": "e2",
+    "tag": "nav",
+    "role": "",
+    "label": "App navigation",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x280",
+    "rect": {
+      "x": 12,
+      "y": 20,
+      "width": 195,
+      "height": 276
+    }
+  },
+  {
+    "id": "e4",
+    "parent": "e3",
+    "tag": "ul",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x280",
+    "rect": {
+      "x": 12,
+      "y": 20,
+      "width": 195,
+      "height": 276
+    }
+  },
+  {
+    "id": "e5",
+    "parent": "e4",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 20,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e6",
+    "parent": "e5",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 20,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e7",
+    "parent": "e6",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 24,
+      "y": 30,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e9",
+    "parent": "e6",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Home",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 50,
+      "y": 27,
+      "width": 39,
+      "height": 22
+    }
+  },
+  {
+    "id": "e10",
+    "parent": "e4",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 60,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e11",
+    "parent": "e10",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 60,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e12",
+    "parent": "e11",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 24,
+      "y": 70,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e14",
+    "parent": "e11",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Tasks",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 50,
+      "y": 67,
+      "width": 37,
+      "height": 22
+    }
+  },
+  {
+    "id": "e15",
+    "parent": "e4",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 100,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e16",
+    "parent": "e15",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 100,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e17",
+    "parent": "e16",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 24,
+      "y": 110,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e20",
+    "parent": "e16",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Reminders",
+    "painted": false,
+    "trimmed": false,
+    "size": "72x24",
+    "rect": {
+      "x": 50,
+      "y": 107,
+      "width": 69,
+      "height": 22
+    }
+  },
+  {
+    "id": "e21",
+    "parent": "e4",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 140,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e22",
+    "parent": "e21",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 140,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e23",
+    "parent": "e22",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 24,
+      "y": 150,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e26",
+    "parent": "e22",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Agents",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x24",
+    "rect": {
+      "x": 50,
+      "y": 147,
+      "width": 46,
+      "height": 22
+    }
+  },
+  {
+    "id": "e27",
+    "parent": "e4",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 180,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e28",
+    "parent": "e27",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 180,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e29",
+    "parent": "e28",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 24,
+      "y": 190,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e31",
+    "parent": "e28",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Projects",
+    "painted": false,
+    "trimmed": false,
+    "size": "56x24",
+    "rect": {
+      "x": 50,
+      "y": 187,
+      "width": 53,
+      "height": 22
+    }
+  },
+  {
+    "id": "e32",
+    "parent": "e4",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 220,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e33",
+    "parent": "e32",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 220,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e34",
+    "parent": "e33",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 24,
+      "y": 230,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e37",
+    "parent": "e33",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Scheduled",
+    "painted": false,
+    "trimmed": false,
+    "size": "72x24",
+    "rect": {
+      "x": 50,
+      "y": 227,
+      "width": 69,
+      "height": 22
+    }
+  },
+  {
+    "id": "e38",
+    "parent": "e4",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 260,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e39",
+    "parent": "e38",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 260,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e40",
+    "parent": "e39",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 24,
+      "y": 270,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e43",
+    "parent": "e39",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Plans",
+    "painted": false,
+    "trimmed": false,
+    "size": "32x24",
+    "rect": {
+      "x": 50,
+      "y": 267,
+      "width": 35,
+      "height": 22
+    }
+  },
+  {
+    "id": "e44",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 1944,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e45",
+    "parent": "e44",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 1944,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e46",
+    "parent": "e45",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 24,
+      "y": 1954,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e50",
+    "parent": "e45",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Settings",
+    "painted": false,
+    "trimmed": false,
+    "size": "56x24",
+    "rect": {
+      "x": 50,
+      "y": 1951,
+      "width": 54,
+      "height": 22
+    }
+  },
+  {
+    "id": "e51",
+    "parent": "e1",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1224x2000",
+    "rect": {
+      "x": 220,
+      "y": 0,
+      "width": 1220,
+      "height": 2000
+    }
+  },
+  {
+    "id": "e52",
+    "parent": "e51",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1224x64",
+    "rect": {
+      "x": 220,
+      "y": 0,
+      "width": 1220,
+      "height": 60
+    }
+  },
+  {
+    "id": "e53",
+    "parent": "e52",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "96x24",
+    "rect": {
+      "x": 260,
+      "y": 17,
+      "width": 93,
+      "height": 25
+    }
+  },
+  {
+    "id": "e54",
+    "parent": "e53",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 260,
+      "y": 19,
+      "width": 20,
+      "height": 21
+    }
+  },
+  {
+    "id": "e57",
+    "parent": "e53",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Harness",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x24",
+    "rect": {
+      "x": 288,
+      "y": 17,
+      "width": 65,
+      "height": 25
+    }
+  },
+  {
+    "id": "e58",
+    "parent": "e52",
+    "tag": "nav",
+    "role": "",
+    "label": "Page",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "272x40",
+    "rect": {
+      "x": 1130,
+      "y": 11,
+      "width": 270,
+      "height": 37
+    }
+  },
+  {
+    "id": "e59",
+    "parent": "e58",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "How it works",
+    "painted": false,
+    "trimmed": false,
+    "size": "88x24",
+    "rect": {
+      "x": 1130,
+      "y": 19,
+      "width": 84,
+      "height": 21
+    }
+  },
+  {
+    "id": "e60",
+    "parent": "e58",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "Download",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x24",
+    "rect": {
+      "x": 1237,
+      "y": 19,
+      "width": 65,
+      "height": 21
+    }
+  },
+  {
+    "id": "e61",
+    "parent": "e58",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "Log in",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x40",
+    "rect": {
+      "x": 1325,
+      "y": 11,
+      "width": 75,
+      "height": 37
+    }
+  },
+  {
+    "id": "e62",
+    "parent": "e51",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1224x464",
+    "rect": {
+      "x": 220,
+      "y": 60,
+      "width": 1220,
+      "height": 466
+    }
+  },
+  {
+    "id": "e63",
+    "parent": "e62",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x360",
+    "rect": {
+      "x": 260,
+      "y": 116,
+      "width": 542,
+      "height": 362
+    }
+  },
+  {
+    "id": "e64",
+    "parent": "e63",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x16",
+    "rect": {
+      "x": 260,
+      "y": 116,
+      "width": 542,
+      "height": 18
+    }
+  },
+  {
+    "id": "e65",
+    "parent": "e63",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Build with agents.",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x104",
+    "rect": {
+      "x": 260,
+      "y": 146,
+      "width": 542,
+      "height": 105
+    }
+  },
+  {
+    "parent": "e65",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Build with agents.",
+    "trimmed": false,
+    "id": "t49",
+    "size": "368x56",
+    "rect": {
+      "x": 260,
+      "y": 146,
+      "width": 366,
+      "height": 54
+    }
+  },
+  {
+    "id": "e66",
+    "parent": "e65",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Ship what you can prove.",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x104",
+    "rect": {
+      "x": 260,
+      "y": 146,
+      "width": 470,
+      "height": 105
+    }
+  },
+  {
+    "id": "e67",
+    "parent": "e63",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Harness gives every project a clear shape (small focused files, generators and specs) and runs each change as a loop: a failing test first, ",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x112",
+    "rect": {
+      "x": 260,
+      "y": 269,
+      "width": 540,
+      "height": 109
+    }
+  },
+  {
+    "id": "e68",
+    "parent": "e63",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x40",
+    "rect": {
+      "x": 260,
+      "y": 405,
+      "width": 542,
+      "height": 37
+    }
+  },
+  {
+    "id": "e69",
+    "parent": "e68",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "Log in",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x40",
+    "rect": {
+      "x": 260,
+      "y": 405,
+      "width": 75,
+      "height": 37
+    }
+  },
+  {
+    "id": "e70",
+    "parent": "e68",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Mac app coming soon",
+    "painted": true,
+    "trimmed": false,
+    "size": "176x40",
+    "rect": {
+      "x": 346,
+      "y": 405,
+      "width": 179,
+      "height": 37
+    }
+  },
+  {
+    "id": "e71",
+    "parent": "e63",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Mac app · Shared projects in any browser · iPhone app coming soon",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x24",
+    "rect": {
+      "x": 260,
+      "y": 457,
+      "width": 542,
+      "height": 21
+    }
+  },
+  {
+    "id": "e72",
+    "parent": "e62",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "544x312",
+    "rect": {
+      "x": 858,
+      "y": 141,
+      "width": 542,
+      "height": 311
+    }
+  },
+  {
+    "id": "e73",
+    "parent": "e72",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x56",
+    "rect": {
+      "x": 859,
+      "y": 142,
+      "width": 540,
+      "height": 55
+    }
+  },
+  {
+    "id": "e74",
+    "parent": "e73",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Harness loop · checkout-flow",
+    "painted": false,
+    "trimmed": false,
+    "size": "200x24",
+    "rect": {
+      "x": 877,
+      "y": 158,
+      "width": 198,
+      "height": 22
+    }
+  },
+  {
+    "id": "e75",
+    "parent": "e72",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x56",
+    "rect": {
+      "x": 859,
+      "y": 196,
+      "width": 540,
+      "height": 52
+    }
+  },
+  {
+    "id": "e76",
+    "parent": "e75",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Spec: customers can check out",
+    "painted": false,
+    "trimmed": false,
+    "size": "200x24",
+    "rect": {
+      "x": 877,
+      "y": 211,
+      "width": 203,
+      "height": 22
+    }
+  },
+  {
+    "id": "e77",
+    "parent": "e75",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "spec",
+    "painted": true,
+    "trimmed": false,
+    "size": "48x24",
+    "rect": {
+      "x": 1334,
+      "y": 210,
+      "width": 47,
+      "height": 23
+    }
+  },
+  {
+    "id": "e78",
+    "parent": "e72",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x56",
+    "rect": {
+      "x": 859,
+      "y": 247,
+      "width": 540,
+      "height": 52
+    }
+  },
+  {
+    "id": "e79",
+    "parent": "e78",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Failing test recorded first",
+    "painted": false,
+    "trimmed": false,
+    "size": "160x24",
+    "rect": {
+      "x": 877,
+      "y": 262,
+      "width": 162,
+      "height": 22
+    }
+  },
+  {
+    "id": "e80",
+    "parent": "e78",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "red",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 1343,
+      "y": 261,
+      "width": 38,
+      "height": 23
+    }
+  },
+  {
+    "id": "e81",
+    "parent": "e72",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x56",
+    "rect": {
+      "x": 859,
+      "y": 298,
+      "width": 540,
+      "height": 52
+    }
+  },
+  {
+    "id": "e82",
+    "parent": "e81",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Repair passes the same test",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x24",
+    "rect": {
+      "x": 877,
+      "y": 313,
+      "width": 182,
+      "height": 22
+    }
+  },
+  {
+    "id": "e83",
+    "parent": "e81",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "green",
+    "painted": true,
+    "trimmed": false,
+    "size": "56x24",
+    "rect": {
+      "x": 1329,
+      "y": 312,
+      "width": 52,
+      "height": 23
+    }
+  },
+  {
+    "id": "e84",
+    "parent": "e72",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "544x56",
+    "rect": {
+      "x": 859,
+      "y": 349,
+      "width": 540,
+      "height": 52
+    }
+  },
+  {
+    "id": "e85",
+    "parent": "e84",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Audit, tests and screenshots",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x24",
+    "rect": {
+      "x": 877,
+      "y": 364,
+      "width": 194,
+      "height": 22
+    }
+  },
+  {
+    "id": "e86",
+    "parent": "e84",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "proof",
+    "painted": true,
+    "trimmed": false,
+    "size": "48x24",
+    "rect": {
+      "x": 1331,
+      "y": 363,
+      "width": 50,
+      "height": 23
+    }
+  },
+  {
+    "id": "e87",
+    "parent": "e72",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Every change carries its own evidence.",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x48",
+    "rect": {
+      "x": 859,
+      "y": 400,
+      "width": 540,
+      "height": 51
+    }
+  },
+  {
+    "id": "e88",
+    "parent": "e51",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1224x376",
+    "rect": {
+      "x": 220,
+      "y": 525,
+      "width": 1220,
+      "height": 372
+    }
+  },
+  {
+    "id": "e89",
+    "parent": "e88",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "HOW IT WORKS",
+    "painted": false,
+    "trimmed": false,
+    "size": "1144x16",
+    "rect": {
+      "x": 260,
+      "y": 573,
+      "width": 1140,
+      "height": 19
+    }
+  },
+  {
+    "id": "e90",
+    "parent": "e88",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "From an idea to a proven change in three steps",
+    "painted": false,
+    "trimmed": false,
+    "size": "1144x40",
+    "rect": {
+      "x": 260,
+      "y": 601,
+      "width": 1140,
+      "height": 37
+    }
+  },
+  {
+    "id": "e91",
+    "parent": "e88",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1144x184",
+    "rect": {
+      "x": 260,
+      "y": 665,
+      "width": 1140,
+      "height": 184
+    }
+  },
+  {
+    "id": "e92",
+    "parent": "e91",
+    "tag": "article",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "368x184",
+    "rect": {
+      "x": 260,
+      "y": 665,
+      "width": 370,
+      "height": 184
+    }
+  },
+  {
+    "id": "e93",
+    "parent": "e92",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "1",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 281,
+      "y": 686,
+      "width": 28,
+      "height": 29
+    }
+  },
+  {
+    "id": "e94",
+    "parent": "e92",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Describe the change",
+    "painted": false,
+    "trimmed": false,
+    "size": "328x24",
+    "rect": {
+      "x": 281,
+      "y": 726,
+      "width": 328,
+      "height": 23
+    }
+  },
+  {
+    "id": "e95",
+    "parent": "e92",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Write the goal as a short spec. Harness generators lay out the files the way your project expects, so nothing starts from a blank page.",
+    "painted": false,
+    "trimmed": false,
+    "size": "328x72",
+    "rect": {
+      "x": 281,
+      "y": 760,
+      "width": 328,
+      "height": 68
+    }
+  },
+  {
+    "id": "e96",
+    "parent": "e91",
+    "tag": "article",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "368x184",
+    "rect": {
+      "x": 645,
+      "y": 665,
+      "width": 370,
+      "height": 184
+    }
+  },
+  {
+    "id": "e97",
+    "parent": "e96",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "2",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 666,
+      "y": 686,
+      "width": 29,
+      "height": 29
+    }
+  },
+  {
+    "id": "e98",
+    "parent": "e96",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Run the loop",
+    "painted": false,
+    "trimmed": false,
+    "size": "328x24",
+    "rect": {
+      "x": 666,
+      "y": 726,
+      "width": 328,
+      "height": 23
+    }
+  },
+  {
+    "id": "e99",
+    "parent": "e96",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Your agent works in small steps: it records a failing test first, then repairs the code until that same, unchanged test passes.",
+    "painted": false,
+    "trimmed": false,
+    "size": "328x72",
+    "rect": {
+      "x": 666,
+      "y": 760,
+      "width": 328,
+      "height": 68
+    }
+  },
+  {
+    "id": "e100",
+    "parent": "e91",
+    "tag": "article",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "368x184",
+    "rect": {
+      "x": 1030,
+      "y": 665,
+      "width": 370,
+      "height": 184
+    }
+  },
+  {
+    "id": "e101",
+    "parent": "e100",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "3",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1051,
+      "y": 686,
+      "width": 29,
+      "height": 29
+    }
+  },
+  {
+    "id": "e102",
+    "parent": "e100",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Ship the proof",
+    "painted": false,
+    "trimmed": false,
+    "size": "328x24",
+    "rect": {
+      "x": 1051,
+      "y": 726,
+      "width": 328,
+      "height": 23
+    }
+  },
+  {
+    "id": "e103",
+    "parent": "e100",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Each change lands with its tests, audit and screenshots attached. Reviewers see what was proven, not just what was claimed.",
+    "painted": false,
+    "trimmed": false,
+    "size": "328x72",
+    "rect": {
+      "x": 1051,
+      "y": 760,
+      "width": 328,
+      "height": 68
+    }
+  },
+  {
+    "id": "e104",
+    "parent": "e51",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1224x448",
+    "rect": {
+      "x": 220,
+      "y": 896,
+      "width": 1220,
+      "height": 451
+    }
+  },
+  {
+    "id": "e105",
+    "parent": "e104",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "WHY HARNESS",
+    "painted": false,
+    "trimmed": false,
+    "size": "1144x16",
+    "rect": {
+      "x": 260,
+      "y": 944,
+      "width": 1140,
+      "height": 19
+    }
+  },
+  {
+    "id": "e106",
+    "parent": "e104",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Built for people and agents working together",
+    "painted": false,
+    "trimmed": false,
+    "size": "1144x40",
+    "rect": {
+      "x": 260,
+      "y": 972,
+      "width": 1140,
+      "height": 37
+    }
+  },
+  {
+    "id": "e107",
+    "parent": "e104",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1144x264",
+    "rect": {
+      "x": 260,
+      "y": 1036,
+      "width": 1140,
+      "height": 263
+    }
+  },
+  {
+    "id": "e108",
+    "parent": "e107",
+    "tag": "article",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "560x128",
+    "rect": {
+      "x": 260,
+      "y": 1036,
+      "width": 562,
+      "height": 124
+    }
+  },
+  {
+    "id": "e109",
+    "parent": "e108",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "One structure agents can follow",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x24",
+    "rect": {
+      "x": 283,
+      "y": 1059,
+      "width": 516,
+      "height": 23
+    }
+  },
+  {
+    "id": "e110",
+    "parent": "e108",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Generators, specs and audit limits keep files small and predictable, so an agent reads the project the way you do.",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x48",
+    "rect": {
+      "x": 283,
+      "y": 1091,
+      "width": 516,
+      "height": 46
+    }
+  },
+  {
+    "id": "e111",
+    "parent": "e107",
+    "tag": "article",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "560x128",
+    "rect": {
+      "x": 838,
+      "y": 1036,
+      "width": 562,
+      "height": 124
+    }
+  },
+  {
+    "id": "e112",
+    "parent": "e111",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Proof, not promises",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x24",
+    "rect": {
+      "x": 861,
+      "y": 1059,
+      "width": 516,
+      "height": 23
+    }
+  },
+  {
+    "id": "e113",
+    "parent": "e111",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Loops keep the failing run, the repair and the passing run, with fresh screenshots for every UI change.",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x48",
+    "rect": {
+      "x": 861,
+      "y": 1091,
+      "width": 516,
+      "height": 46
+    }
+  },
+  {
+    "id": "e114",
+    "parent": "e107",
+    "tag": "article",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "560x128",
+    "rect": {
+      "x": 260,
+      "y": 1175,
+      "width": 562,
+      "height": 124
+    }
+  },
+  {
+    "id": "e115",
+    "parent": "e114",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Shared with your team",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x24",
+    "rect": {
+      "x": 283,
+      "y": 1198,
+      "width": 516,
+      "height": 23
+    }
+  },
+  {
+    "id": "e116",
+    "parent": "e114",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Invite readers, commenters and writers. Everyone browses the same pages, components and history.",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x48",
+    "rect": {
+      "x": 283,
+      "y": 1230,
+      "width": 516,
+      "height": 46
+    }
+  },
+  {
+    "id": "e117",
+    "parent": "e107",
+    "tag": "article",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "560x128",
+    "rect": {
+      "x": 838,
+      "y": 1175,
+      "width": 562,
+      "height": 124
+    }
+  },
+  {
+    "id": "e118",
+    "parent": "e117",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "On your Mac and in the browser",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x24",
+    "rect": {
+      "x": 861,
+      "y": 1198,
+      "width": 516,
+      "height": 23
+    }
+  },
+  {
+    "id": "e119",
+    "parent": "e117",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "The Mac app runs your local projects with your agents. Shared projects open in any browser, with iPhone next.",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x48",
+    "rect": {
+      "x": 861,
+      "y": 1230,
+      "width": 516,
+      "height": 46
+    }
+  },
+  {
+    "id": "e120",
+    "parent": "e51",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1224x392",
+    "rect": {
+      "x": 220,
+      "y": 1346,
+      "width": 1220,
+      "height": 391
+    }
+  },
+  {
+    "id": "e121",
+    "parent": "e120",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1144x296",
+    "rect": {
+      "x": 260,
+      "y": 1394,
+      "width": 1140,
+      "height": 295
+    }
+  },
+  {
+    "id": "e122",
+    "parent": "e121",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "DOWNLOAD",
+    "painted": false,
+    "trimmed": false,
+    "size": "96x24",
+    "rect": {
+      "x": 293,
+      "y": 1427,
+      "width": 92,
+      "height": 23
+    }
+  },
+  {
+    "id": "e123",
+    "parent": "e121",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Get Harness on your Mac",
+    "painted": false,
+    "trimmed": false,
+    "size": "344x40",
+    "rect": {
+      "x": 293,
+      "y": 1459,
+      "width": 343,
+      "height": 37
+    }
+  },
+  {
+    "id": "e124",
+    "parent": "e121",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "The desktop app opens your projects, runs loops with your coding agents and keeps shared projects in sync with this Hub.",
+    "painted": false,
+    "trimmed": false,
+    "size": "560x48",
+    "rect": {
+      "x": 293,
+      "y": 1507,
+      "width": 560,
+      "height": 46
+    }
+  },
+  {
+    "id": "e125",
+    "parent": "e121",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "360x40",
+    "rect": {
+      "x": 293,
+      "y": 1580,
+      "width": 362,
+      "height": 37
+    }
+  },
+  {
+    "id": "e126",
+    "parent": "e125",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Mac app coming soon",
+    "painted": true,
+    "trimmed": false,
+    "size": "176x40",
+    "rect": {
+      "x": 293,
+      "y": 1580,
+      "width": 179,
+      "height": 37
+    }
+  },
+  {
+    "id": "e127",
+    "parent": "e125",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "iPhone app · Coming soon",
+    "painted": true,
+    "trimmed": false,
+    "size": "176x24",
+    "rect": {
+      "x": 483,
+      "y": 1587,
+      "width": 172,
+      "height": 23
+    }
+  },
+  {
+    "id": "e128",
+    "parent": "e121",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "The Mac build is being prepared and will be posted here.",
+    "painted": false,
+    "trimmed": false,
+    "size": "368x24",
+    "rect": {
+      "x": 293,
+      "y": 1632,
+      "width": 366,
+      "height": 24
+    }
+  },
+  {
+    "id": "e129",
+    "parent": "e51",
+    "tag": "footer",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1224x104",
+    "rect": {
+      "x": 220,
+      "y": 1893,
+      "width": 1220,
+      "height": 107
+    }
+  },
+  {
+    "id": "e130",
+    "parent": "e129",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "392x48",
+    "rect": {
+      "x": 260,
+      "y": 1922,
+      "width": 388,
+      "height": 50
+    }
+  },
+  {
+    "id": "e131",
+    "parent": "e130",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "392x24",
+    "rect": {
+      "x": 260,
+      "y": 1922,
+      "width": 388,
+      "height": 25
+    }
+  },
+  {
+    "id": "e132",
+    "parent": "e131",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 260,
+      "y": 1924,
+      "width": 20,
+      "height": 21
+    }
+  },
+  {
+    "id": "e135",
+    "parent": "e131",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Harness",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x24",
+    "rect": {
+      "x": 288,
+      "y": 1922,
+      "width": 65,
+      "height": 25
+    }
+  },
+  {
+    "id": "e136",
+    "parent": "e130",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Structure, loops and proof for software built with coding agents.",
+    "painted": false,
+    "trimmed": false,
+    "size": "392x24",
+    "rect": {
+      "x": 260,
+      "y": 1952,
+      "width": 388,
+      "height": 20
+    }
+  },
+  {
+    "id": "e137",
+    "parent": "e129",
+    "tag": "nav",
+    "role": "",
+    "label": "Footer",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "272x40",
+    "rect": {
+      "x": 1130,
+      "y": 1929,
+      "width": 270,
+      "height": 37
+    }
+  },
+  {
+    "id": "e138",
+    "parent": "e137",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "How it works",
+    "painted": false,
+    "trimmed": false,
+    "size": "88x24",
+    "rect": {
+      "x": 1130,
+      "y": 1936,
+      "width": 84,
+      "height": 22
+    }
+  },
+  {
+    "id": "e139",
+    "parent": "e137",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "Download",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x24",
+    "rect": {
+      "x": 1237,
+      "y": 1936,
+      "width": 65,
+      "height": 22
+    }
+  },
+  {
+    "id": "e140",
+    "parent": "e137",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "Log in",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x40",
+    "rect": {
+      "x": 1325,
+      "y": 1929,
+      "width": 75,
+      "height": 37
+    }
+  }
+]

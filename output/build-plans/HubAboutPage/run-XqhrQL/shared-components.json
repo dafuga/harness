@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "page": "HubAboutPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubAboutPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Top bar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Hero",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Loop preview",
+      "mark": "page-specific"
+    },
+    {
+      "part": "How it works",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Why Harness",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Download",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Footer",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Log in link",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Mac app download button",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Link list",
+      "component": "LinkList",
+      "target": "packages/hub/src/components/shared-primitives/LinkList.svelte",
+      "owner": "HubAboutPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Text link",
+      "component": "TextLink",
+      "target": "packages/hub/src/components/shared-primitives/TextLink.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Coming-soon button",
+      "component": "ComingSoonButton",
+      "target": "packages/hub/src/components/shared-primitives/ComingSoonButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Loop trace card",
+      "component": "LoopTraceCard",
+      "target": "packages/hub/src/components/shared-primitives/LoopTraceCard.svelte",
+      "owner": "HubAboutPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Loop step list",
+      "component": "LoopStepList",
+      "target": "packages/hub/src/components/shared-primitives/LoopStepList.svelte",
+      "owner": "HubAboutPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Loop step row",
+      "component": "LoopStepRow",
+      "target": "packages/hub/src/components/shared-primitives/LoopStepRow.svelte",
+      "owner": "HubAboutPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Status chip",
+      "component": "StatusChip",
+      "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/s7weq1-status-chip-handoff",
+      "commit": "d3ad9d43fe47eee7c6998a8e59687bcc64c89195"
+    },
+    {
+      "part": "Section heading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "Step card",
+      "component": "StepCard",
+      "target": "packages/hub/src/components/shared-primitives/StepCard.svelte",
+      "owner": "HubAboutPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Feature card",
+      "component": "FeatureCard",
+      "target": "packages/hub/src/components/shared-primitives/FeatureCard.svelte",
+      "owner": "HubAboutPage",
+      "mark": "new-shared"
+    }
+  ]
+}

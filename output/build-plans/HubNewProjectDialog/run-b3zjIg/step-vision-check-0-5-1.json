@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Section heading\",\"description\":\"Heading text \\\"New project\\\" (h2, about 104x24) that titles the dialog.\",\"contains\":[\"h2: New project\"],\"holdsWhole\":[\"h2\"],\"enlarged\":5},{\"name\":\"Icon-only close button\",\"description\":\"Button labeled Close with no visible text, holding a 16x16 icon, about 32x32.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Select field button\",\"description\":\"Full-width button (about 472x40) that shows the placeholder text \\\"Choose a repository\\\" and carries a 16x16 icon. It works as the picker trigger for the repository field.\",\"contains\":[\"span: Choose a repository\",\"svg\"],\"holdsWhole\":[\"button\"]},{\"name\":\"Text input\",\"description\":\"Single-line text input field, about 472x40, with no visible value in the approved design.\",\"contains\":[\"input\"],\"holdsWhole\":[\"input\"]},{\"name\":\"Primary action button\",\"description\":\"Full-width button labeled \\\"Create project\\\", about 472x48.\",\"contains\":[\"button: Create project\"],\"holdsWhole\":[\"button\"]}]",
+    "images": [
+      "24c73ad16debd1a983f57f594ddbfef24766d7650074ba9e8a9158201fe1c7dc",
+      "5f8a7a3cea7dcc2ff2e763375581fc3baef174d8747de56e5e2741be3a30b308",
+      "b3cea205c7f3e7be70ab7587c6d30561f389050f25bc6420e2d26e72d47d338c",
+      "02ab97ff9939873e320fd7cf21ff6f7b61571cd67a52e7205fdec8c1e8a57af9",
+      "aa38784acf875683daf74304e0857b3ca1f6110f256284eba04b35c0e24a48de"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008075999999999999,
+    "minutes": 0.11907091943333326,
+    "usage": {
+      "input_tokens": 2786,
+      "output_tokens": 1058,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The crop shows the full heading text \"New project\" with no cut-off letters and no neighbouring elements."
+      },
+      {
+        "name": "Icon-only close button",
+        "problem": "none",
+        "reason": "The crop shows the whole X icon centred with free space around it, and no other element is included."
+      },
+      {
+        "name": "Select field button",
+        "problem": "none",
+        "reason": "The crop shows the full border, the \"Choose a repository\" placeholder and the chevron icon, with nothing beside the field."
+      },
+      {
+        "name": "Text input",
+        "problem": "none",
+        "reason": "The crop shows the complete empty input box with its rounded border and fill, which matches an input with no value."
+      },
+      {
+        "name": "Primary action button",
+        "problem": "none",
+        "reason": "The crop shows the full grey button with its \"Create project\" label and rounded edges, with nothing extra."
+      }
+    ]
+  },
+  "validation": "passed"
+}

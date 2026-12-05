@@ -1,0 +1,92 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-new-project-dialog-project-name-field",
+	"kind": "component",
+	"title": "HubNewProjectDialogProjectNameField",
+	"responsibility": "Owns the HubNewProjectDialogProjectNameField Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-text-input",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubNewProjectDialogProjectNameField.svelte"
+		],
+		"symbols": ["HubNewProjectDialogProjectNameField", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubNewProjectDialogProjectNameField.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubNewProjectDialogProjectNameField.value",
+				"type": "string",
+				"required": false,
+				"default": ""
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubNewProjectDialogProjectNameField",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-text-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubNewProjectDialogProjectNameField.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubNewProjectDialogProjectNameField.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"NewDeviceCodePage\",\"description\":\"The entire primary page\",\"contains\":[\"h1: Enter this code on your iPhone or Mac\",\"p: Personal account\",\"data: 482 913\",\"svg\",\"span: Waiting for approval from a trusted device…\",\"span: Code expires in 4:32\",\"button: Get a new code\",\"p: Open Harness on a device you already use; it wil\",\"span: This device\",\"span: harbor-mbp-2 (MacBook Pro, macOS)\"],\"holdsWhole\":[]},{\"name\":\"Page heading and account\",\"description\":\"Heading \\\"Enter this code on your iPhone or Mac\\\" with the \\\"Personal account\\\" label below it, identifying which account the code belongs to.\",\"contains\":[\"h1: Enter this code on your iPhone or Mac\",\"p: Personal account\"],\"holdsWhole\":[\"h1\",\"p\"],\"section\":true},{\"name\":\"Pairing code\",\"description\":\"The large pairing code \\\"482 913\\\", shown as two groups of three digits, that the user types into the other device.\",\"contains\":[\"data: 482 913\"],\"holdsWhole\":[\"data\"],\"section\":true},{\"name\":\"Approval status and expiry\",\"description\":\"Status line with a progress indicator and \\\"Waiting for approval from a trusted device…\\\", followed by the \\\"Code expires in 4:32\\\" countdown.\",\"contains\":[\"svg\",\"span: Waiting for approval from a trusted device…\",\"span: Code expires in 4:32\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Get new code action\",\"description\":\"The \\\"Get a new code\\\" button that replaces the current pairing code.\",\"contains\":[\"button: Get a new code\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":3}]",
+    "images": [
+      "45732311cf576d408fccfdd52c84b789e879e0d6a483ad781a086d578ed73678",
+      "298a6de65eab76724b660f18cc9ce767a6c62db380020f649530451caf7862de",
+      "5f7b5ebc5476beebae6c6558ab6fef6afb2f3afc93ceecac509350f3075416a1",
+      "295bd3391e652d55deaedc90a99adb13ccb57a40722500edf3ca55db37a5ab91",
+      "3acdc2f79d15f0103ca8106ddf27c6c2416364fcb325237b9b1e6dcfedef8eea"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.000872,
+    "minutes": 0.10441993054999985,
+    "usage": {
+      "input_tokens": 3735,
+      "output_tokens": 997,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "NewDeviceCodePage",
+        "problem": "none",
+        "reason": "The full page is shown, including the heading, account label, code, status line, button, instruction text, and device footer."
+      },
+      {
+        "name": "Page heading and account",
+        "problem": "none",
+        "reason": "The h1 heading and the \"Personal account\" label are both fully visible, with no cut-off text and no extra content."
+      },
+      {
+        "name": "Pairing code",
+        "problem": "none",
+        "reason": "The complete \"482 913\" code is shown in its grouped digits, within its background block, with nothing extra."
+      },
+      {
+        "name": "Approval status and expiry",
+        "problem": "none",
+        "reason": "The spinner, the \"Waiting for approval from a trusted device…\" text, and the \"Code expires in 4:32\" countdown are all visible and complete."
+      },
+      {
+        "name": "Get new code action",
+        "problem": "none",
+        "reason": "The full \"Get a new code\" button is visible with its border and label intact, enlarged 3 times, and nothing beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

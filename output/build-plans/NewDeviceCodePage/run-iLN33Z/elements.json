@@ -1,0 +1,308 @@
+[
+  {
+    "id": "e1",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1440x904",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "id": "e2",
+    "parent": "e1",
+    "tag": "main",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1440x904",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "id": "e3",
+    "parent": "e2",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "720x504",
+    "rect": {
+      "x": 360,
+      "y": 199,
+      "width": 720,
+      "height": 502
+    }
+  },
+  {
+    "id": "e4",
+    "parent": "e3",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Enter this code on your iPhone or Mac",
+    "painted": false,
+    "trimmed": false,
+    "size": "448x32",
+    "rect": {
+      "x": 497,
+      "y": 240,
+      "width": 446,
+      "height": 34
+    }
+  },
+  {
+    "id": "e5",
+    "parent": "e3",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Personal account",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x24",
+    "rect": {
+      "x": 664,
+      "y": 279,
+      "width": 112,
+      "height": 20
+    }
+  },
+  {
+    "id": "e6",
+    "parent": "e3",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x120",
+    "rect": {
+      "x": 401,
+      "y": 326,
+      "width": 638,
+      "height": 120
+    }
+  },
+  {
+    "id": "e7",
+    "parent": "e6",
+    "tag": "data",
+    "role": "",
+    "label": "",
+    "text": "482 913",
+    "painted": false,
+    "trimmed": false,
+    "size": "608x80",
+    "rect": {
+      "x": 417,
+      "y": 347,
+      "width": 606,
+      "height": 77
+    }
+  },
+  {
+    "id": "e8",
+    "parent": "e3",
+    "tag": "div",
+    "role": "status",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "464x24",
+    "rect": {
+      "x": 487,
+      "y": 469,
+      "width": 466,
+      "height": 20
+    }
+  },
+  {
+    "id": "e9",
+    "parent": "e8",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x24",
+    "rect": {
+      "x": 487,
+      "y": 469,
+      "width": 311,
+      "height": 20
+    }
+  },
+  {
+    "id": "e10",
+    "parent": "e9",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 487,
+      "y": 469,
+      "width": 19,
+      "height": 19
+    }
+  },
+  {
+    "id": "e11",
+    "parent": "e10",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 487,
+      "y": 469,
+      "width": 19,
+      "height": 19
+    }
+  },
+  {
+    "id": "e13",
+    "parent": "e9",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Waiting for approval from a trusted device…",
+    "painted": false,
+    "trimmed": false,
+    "size": "280x24",
+    "rect": {
+      "x": 515,
+      "y": 469,
+      "width": 283,
+      "height": 20
+    }
+  },
+  {
+    "id": "e14",
+    "parent": "e8",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Code expires in 4:32",
+    "painted": false,
+    "trimmed": false,
+    "size": "144x24",
+    "rect": {
+      "x": 813,
+      "y": 469,
+      "width": 140,
+      "height": 20
+    }
+  },
+  {
+    "id": "e15",
+    "parent": "e3",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Get a new code",
+    "painted": true,
+    "trimmed": false,
+    "size": "144x40",
+    "rect": {
+      "x": 647,
+      "y": 512,
+      "width": 146,
+      "height": 41
+    }
+  },
+  {
+    "id": "e16",
+    "parent": "e3",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Open Harness on a device you already use; it will ask you to type this code.",
+    "painted": false,
+    "trimmed": false,
+    "size": "488x24",
+    "rect": {
+      "x": 477,
+      "y": 576,
+      "width": 486,
+      "height": 21
+    }
+  },
+  {
+    "id": "e17",
+    "parent": "e3",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x40",
+    "rect": {
+      "x": 401,
+      "y": 624,
+      "width": 638,
+      "height": 36
+    }
+  },
+  {
+    "id": "e18",
+    "parent": "e17",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "This device",
+    "painted": false,
+    "trimmed": false,
+    "size": "72x16",
+    "rect": {
+      "x": 561,
+      "y": 641,
+      "width": 70,
+      "height": 19
+    }
+  },
+  {
+    "id": "e19",
+    "parent": "e17",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "harbor-mbp-2 (MacBook Pro, macOS)",
+    "painted": false,
+    "trimmed": false,
+    "size": "240x16",
+    "rect": {
+      "x": 638,
+      "y": 641,
+      "width": 241,
+      "height": 19
+    }
+  }
+]

@@ -1,0 +1,84 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-new-device-code-requesting-device",
+	"uid": "u_2fi4ppwqzg",
+	"kind": "component",
+	"title": "NewDeviceCodeRequestingDevice",
+	"responsibility": "Displays a caller-supplied label and name for the requesting device.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-device-label-and-value-pair",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/NewDeviceCodeRequestingDevice.svelte"
+		],
+		"symbols": ["NewDeviceCodeRequestingDevice", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "NewDeviceCodeRequestingDevice.deviceLabel",
+				"type": "string",
+				"required": true,
+				"description": "Label identifying the device field."
+			},
+			{
+				"name": "NewDeviceCodeRequestingDevice.deviceName",
+				"type": "string",
+				"required": true,
+				"description": "Display name supplied by the caller."
+			}
+		],
+		"outputs": [
+			{
+				"name": "NewDeviceCodeRequestingDevice",
+				"type": "markup",
+				"description": "Renders the shared label and value pair in a desktop row or a stacked phone layout."
+			},
+			{
+				"name": "example",
+				"type": "{ deviceLabel: string; deviceName: string }",
+				"description": "Synthetic display values for the component preview."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-device-label-and-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/NewDeviceCodeRequestingDevice.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/NewDeviceCodeRequestingDevice.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Why Harness\",\"description\":\"Value-proposition section (e104): eyebrow (e105), heading (e106), and a two-column grid (e107) of four feature cards (e108, e111, e114, e117) each with a title (h3) and a description paragraph.\",\"contains\":[\"p: WHY HARNESS\",\"h2: Built for people and agents working together\",\"h3: One structure agents can follow\",\"p: Generators, specs and audit limits keep files sm\",\"h3: Proof, not promises\",\"p: Loops keep the failing run, the repair and the p\",\"h3: Shared with your team\",\"p: Invite readers, commenters and writers. Everyone\",\"h3: On your Mac and in the browser\",\"p: The Mac app runs your local projects with your a\"],\"holdsWhole\":[\"section\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Download\",\"description\":\"Download call-to-action section (e120): eyebrow (e122), heading (e123), intro paragraph (e124), action block (e125 with the Mac app coming soon button e126 and the iPhone app coming soon status line e127), and the closing note (e128).\",\"contains\":[\"p: DOWNLOAD\",\"h2: Get Harness on your Mac\",\"p: The desktop app opens your projects, runs loops \",\"button: Mac app coming soon\",\"span: iPhone app · Coming soon\",\"p: The Mac build is being prepared and will be post\"],\"holdsWhole\":[\"section\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Footer\",\"description\":\"Page footer (e129) with the brand block (e130: logo icon e132 and wordmark e135, plus tagline e136) and the Footer nav (e137) containing How it works (e138), Download (e139) and Log in (e140) links.\",\"contains\":[\"svg\",\"span: Harness\",\"p: Structure, loops and proof for software built wi\",\"a: How it works\",\"a: Download\",\"a: Log in\"],\"holdsWhole\":[\"footer\"],\"section\":true},{\"name\":\"Log in link\",\"description\":\"Reusable text-link control to the login entry point, appearing in the top bar (e61), hero actions (e69) and footer nav (e140). Visibility is driven by the browser session.\",\"contains\":[\"a: Log in\"],\"holdsWhole\":[\"a\",\"a\",\"a\"],\"section\":true},{\"name\":\"Mac app download button\",\"description\":\"Reusable button control labeled 'Mac app coming soon', appearing in the hero actions (e70) and the download section (e126). Its state comes from the download availability helper.\",\"contains\":[\"button: Mac app coming soon\"],\"holdsWhole\":[\"button\",\"button\"],\"section\":true}]",
+    "images": [
+      "3ace5bce5d8b9dcaaad27980ae295edd9059a308ee2d53c25f4b6bb61b182150",
+      "c1be0a6367f752bb814b12c99180c809c4092c7579e27f4a1bff90cbff54c110",
+      "dff42a7767d9cbb3731bb9cfe156c6e5657a653c4498be7f8e8c83fef57a0563",
+      "05a13e164b0489379213f46dccb3d9e91c289baa37930ae0bf4c4631c42d7867",
+      "f59a8afcb1bfab563bd1b4d0735b97c657378be4108d3892cea9a126dd9da6c2"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0014753000000000001,
+    "minutes": 0.16810145695000003,
+    "usage": {
+      "input_tokens": 5673,
+      "output_tokens": 1816,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Why Harness",
+        "problem": "none",
+        "reason": "Crop shows the eyebrow, the heading, and all four feature cards with their titles and description paragraphs, with nothing beside the section."
+      },
+      {
+        "name": "Download",
+        "problem": "none",
+        "reason": "Crop shows the eyebrow, heading, intro paragraph, the Mac app button with the iPhone status chip, and the closing note, all within the card."
+      },
+      {
+        "name": "Footer",
+        "problem": "none",
+        "reason": "Crop shows the brand block with logo icon, wordmark and tagline, plus the nav with How it works, Download and Log in, and nothing beyond the footer."
+      },
+      {
+        "name": "Log in link",
+        "problem": "none",
+        "reason": "Crop shows three intact Log in link instances, matching the top bar, hero actions and footer nav the description names, with no other content."
+      },
+      {
+        "name": "Mac app download button",
+        "problem": "none",
+        "reason": "Crop shows two intact Mac app coming soon buttons, one in the hero and one in the download section, with only the surrounding background margin."
+      }
+    ]
+  },
+  "validation": "passed"
+}

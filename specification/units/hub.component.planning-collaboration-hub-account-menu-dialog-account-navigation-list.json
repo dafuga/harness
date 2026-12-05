@@ -1,0 +1,74 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-account-menu-dialog-account-navigation-list",
+	"kind": "component",
+	"title": "HubAccountMenuDialogAccountNavigationList",
+	"responsibility": "Owns the HubAccountMenuDialogAccountNavigationList Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-menu-link-list",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubAccountMenuDialogAccountNavigationList.svelte"
+		],
+		"symbols": ["HubAccountMenuDialogAccountNavigationList", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubAccountMenuDialogAccountNavigationList.rows",
+				"type": "{ label: string; href: string; icon: string }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubAccountMenuDialogAccountNavigationList",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-menu-link-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubAccountMenuDialogAccountNavigationList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubAccountMenuDialogAccountNavigationList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

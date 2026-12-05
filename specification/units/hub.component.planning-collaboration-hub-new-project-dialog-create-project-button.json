@@ -1,0 +1,85 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-new-project-dialog-create-project-button",
+	"kind": "component",
+	"title": "HubNewProjectDialogCreateProjectButton",
+	"responsibility": "Owns the HubNewProjectDialogCreateProjectButton Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-text-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubNewProjectDialogCreateProjectButton.svelte"
+		],
+		"symbols": ["HubNewProjectDialogCreateProjectButton", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubNewProjectDialogCreateProjectButton.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubNewProjectDialogCreateProjectButton.disabled",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "HubNewProjectDialogCreateProjectButton.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubNewProjectDialogCreateProjectButton",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-text-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubNewProjectDialogCreateProjectButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubNewProjectDialogCreateProjectButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

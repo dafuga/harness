@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x2000">
+<title>Harness front page: desktop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;background:var(--hx-color-background)}
+body{font-family:var(--hx-font-family-body);color:var(--hx-color-text);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+ul{list-style:none}
+.artboard{width:1440px;min-height:2000px;display:grid;grid-template-columns:220px 1fr;background:var(--hx-color-background)}
+
+/* app frame: sidebar */
+.sidebar{background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:20px 12px;display:flex;flex-direction:column}
+.nav-list{display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:6px;font-size:14px;color:var(--hx-color-text-supporting);text-decoration:none}
+.nav-foot{margin-top:auto}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* main column */
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 40px;border-bottom:1px solid var(--hx-color-border)}
+.brand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;text-decoration:none;color:var(--hx-color-text)}
+.brand-mark{width:20px;height:20px;flex:none}
+.mark-bg{fill:var(--hx-color-primary)}
+.mark-line{fill:none;stroke:var(--hx-color-primary-contrast);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top-nav{display:flex;align-items:center;gap:24px;font-size:14px}
+.top-nav a:not(.btn){color:var(--hx-color-text-supporting);text-decoration:none}
+
+/* buttons and chips */
+.btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:6px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);font:inherit;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--hx-color-primary);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-contrast)}
+.btn-muted,.btn-muted:disabled{background:var(--hx-color-surface);border-color:var(--hx-color-border);color:var(--hx-color-text-muted);font-weight:500}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;flex:none;white-space:nowrap}
+.chip-spec{background:var(--hx-color-info-soft);color:var(--hx-color-info-ink)}
+.chip-red{background:var(--hx-color-error-soft);color:var(--hx-color-error-ink)}
+.chip-green{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
+.chip-proof{background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink)}
+.chip-line{background:var(--hx-color-info-soft);color:var(--hx-color-info-ink)}
+
+/* type */
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--hx-color-primary-ink)}
+h1{margin-top:14px;font-size:46px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--hx-color-text)}
+h2{margin-top:10px;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--hx-color-text)}
+h3{font-size:17px;line-height:1.3;font-weight:600;color:var(--hx-color-text)}
+.hl{background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink);border-radius:6px;padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lede{margin-top:20px;font-size:17px;line-height:1.6;color:var(--hx-color-text-supporting);max-width:540px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px}
+.status{margin-top:16px;font-size:13px;color:var(--hx-color-text-muted)}
+
+/* cards */
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:10px}
+.card p{font-size:14px;line-height:1.6;color:var(--hx-color-text-supporting)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding:56px 40px 48px}
+.preview{overflow:hidden}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--hx-color-border);font-size:14px;font-weight:600;color:var(--hx-color-text)}
+.step-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--hx-color-border);font-size:14px;color:var(--hx-color-text)}
+.step-row.is-selected{background:var(--hx-color-selected)}
+.step-row.is-selected .step-title{font-weight:600}
+.preview-caption{padding:14px 18px;font-size:13px;color:var(--hx-color-text-supporting)}
+
+/* sections */
+.block{padding:48px 40px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.step{display:flex;flex-direction:column;gap:12px;padding:20px}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-size:13px;font-weight:700;flex:none}
+.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.feature{display:flex;flex-direction:column;gap:10px;padding:22px}
+.download{padding:32px;display:flex;flex-direction:column;align-items:flex-start}
+.download .copy{margin-top:12px;max-width:560px}
+.download .status{margin-top:16px}
+
+/* footer */
+.footer{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 40px;background:var(--hx-color-surface);border-top:1px solid var(--hx-color-border)}
+.footer-copy{margin-top:6px;font-size:13px;color:var(--hx-color-text-muted)}
+.footer-links{display:flex;align-items:center;gap:24px;font-size:14px}
+.footer-links a:not(.btn){color:var(--hx-color-text-supporting);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="artboard" id="top">
+
+  <aside class="sidebar">
+    <nav aria-label="App navigation">
+      <ul class="nav-list">
+        <li><a class="nav-item" href="#top"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg><span>Home</span></a></li>
+        <li><a class="nav-item" href="#top"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 4h10M3 8h10M3 12h6"/></svg><span>Tasks</span></a></li>
+        <li><a class="nav-item" href="#top"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1.5H3z"/><path d="M6.5 14.5a1.5 1.5 0 0 0 3 0"/></svg><span>Reminders</span></a></li>
+        <li><a class="nav-item" href="#top"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5V5M6 9h.01M10 9h.01"/></svg><span>Agents</span></a></li>
+        <li><a class="nav-item" href="#top"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 4.5A1 1 0 0 1 3.5 3.5H6l1.5 1.5h5a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg><span>Projects</span></a></li>
+        <li><a class="nav-item" href="#top"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg><span>Scheduled</span></a></li>
+        <li><a class="nav-item" href="#top"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z"/><path d="M6 9h4M6 11.5h3"/></svg><span>Plans</span></a></li>
+      </ul>
+    </nav>
+    <div class="nav-foot">
+      <a class="nav-item" href="#top"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5h5M12 5h1M3 11h1M8 11h5"/><circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/></svg><span>Settings</span></a>
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <header class="topbar">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect class="mark-bg" x="1" y="1" width="18" height="18" rx="5"/><path class="mark-line" d="M6 7l3 2.5L6 12M10.5 13h3.5"/></svg>
+        <span>Harness</span>
+      </a>
+      <nav class="top-nav" aria-label="Page">
+        <a href="#how-it-works">How it works</a>
+        <a href="#download">Download</a>
+        <a class="btn btn-primary" href="#log-in">Log in</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS</p>
+        <h1>Build with agents. <span class="hl">Ship what you can prove.</span></h1>
+        <p class="lede">Harness gives every project a clear shape (small focused files, generators and specs) and runs each change as a loop: a failing test first, then the repair, then the proof. Your team sees exactly what was checked before anything merges.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#log-in">Log in</a>
+          <button class="btn btn-muted" type="button" disabled>Mac app coming soon</button>
+        </div>
+        <p class="status">Mac app · Shared projects in any browser · iPhone app coming soon</p>
+      </div>
+
+      <div class="card preview">
+        <div class="preview-head"><span>Harness loop · checkout-flow</span></div>
+        <div class="step-row">
+          <span class="step-title">Spec: customers can check out</span>
+          <span class="chip chip-spec">spec</span>
+        </div>
+        <div class="step-row">
+          <span class="step-title">Failing test recorded first</span>
+          <span class="chip chip-red">red</span>
+        </div>
+        <div class="step-row">
+          <span class="step-title">Repair passes the same test</span>
+          <span class="chip chip-green">green</span>
+        </div>
+        <div class="step-row is-selected">
+          <span class="step-title">Audit, tests and screenshots</span>
+          <span class="chip chip-proof">proof</span>
+        </div>
+        <p class="preview-caption">Every change carries its own evidence.</p>
+      </div>
+    </section>
+
+    <section class="block" id="how-it-works">
+      <p class="eyebrow">HOW IT WORKS</p>
+      <h2>From an idea to a proven change in three steps</h2>
+      <div class="steps">
+        <article class="card step">
+          <span class="badge">1</span>
+          <h3>Describe the change</h3>
+          <p>Write the goal as a short spec. Harness generators lay out the files the way your project expects, so nothing starts from a blank page.</p>
+        </article>
+        <article class="card step">
+          <span class="badge">2</span>
+          <h3>Run the loop</h3>
+          <p>Your agent works in small steps: it records a failing test first, then repairs the code until that same, unchanged test passes.</p>
+        </article>
+        <article class="card step">
+          <span class="badge">3</span>
+          <h3>Ship the proof</h3>
+          <p>Each change lands with its tests, audit and screenshots attached. Reviewers see what was proven, not just what was claimed.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" id="why-harness">
+      <p class="eyebrow">WHY HARNESS</p>
+      <h2>Built for people and agents working together</h2>
+      <div class="features">
+        <article class="card feature">
+          <h3>One structure agents can follow</h3>
+          <p>Generators, specs and audit limits keep files small and predictable, so an agent reads the project the way you do.</p>
+        </article>
+        <article class="card feature">
+          <h3>Proof, not promises</h3>
+          <p>Loops keep the failing run, the repair and the passing run, with fresh screenshots for every UI change.</p>
+        </article>
+        <article class="card feature">
+          <h3>Shared with your team</h3>
+          <p>Invite readers, commenters and writers. Everyone browses the same pages, components and history.</p>
+        </article>
+        <article class="card feature">
+          <h3>On your Mac and in the browser</h3>
+          <p>The Mac app runs your local projects with your agents. Shared projects open in any browser, with iPhone next.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" id="download">
+      <div class="card download">
+        <p class="eyebrow">DOWNLOAD</p>
+        <h2>Get Harness on your Mac</h2>
+        <p class="copy">The desktop app opens your projects, runs loops with your coding agents and keeps shared projects in sync with this Hub.</p>
+        <div class="actions">
+          <button class="btn btn-muted" type="button" disabled>Mac app coming soon</button>
+          <span class="chip chip-line">iPhone app · Coming soon</span>
+        </div>
+        <p class="status">The Mac build is being prepared and will be posted here.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect class="mark-bg" x="1" y="1" width="18" height="18" rx="5"/><path class="mark-line" d="M6 7l3 2.5L6 12M10.5 13h3.5"/></svg>
+          <span>Harness</span>
+        </div>
+        <p class="footer-copy">Structure, loops and proof for software built with coding agents.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#how-it-works">How it works</a>
+        <a href="#download">Download</a>
+        <a class="btn" href="#log-in">Log in</a>
+      </nav>
+    </footer>
+
+  </div>
+</div>
+</body>
+</html>

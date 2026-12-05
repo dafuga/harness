@@ -1,0 +1,343 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubAboutPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full-page image shows the sidebar, top bar, hero, loop preview, how-it-works, why-harness, download and footer with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8d36ed77129e9a1dfbc85cf39730736dd0e0b98e4cfc28ffbdccbf3196b1cabe",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "1d1b5eccfd4d9e6d1ef434c77dd8fddaf8953af5eb88f77b85f7d704036d8127"
+    },
+    {
+      "name": "Top bar",
+      "image": "main-0.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the Harness logo icon and wordmark plus the How it works, Download and Log in links, with nothing missing or extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1c33a0a1bb65c956dbeb8e450e8cd653c16c7533e0e7a17416ad4975a92e7922",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Hero",
+      "image": "main-1.png",
+      "elementIds": [
+        "e63"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop holds the eyebrow, the two-line heading with the highlighted span, the intro paragraph, the Log in and Mac app coming soon actions, and the meta line.",
+      "model": "claude-haiku-5-5",
+      "sha256": "923ba56c908a4575f97cddfb7e7e97602cf6abb98a9c52f8692123553158689f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Loop preview",
+      "image": "main-2.png",
+      "elementIds": [
+        "e72"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the header label, all four loop rows with their tags, and the closing caption inside the panel.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ed5daf36d63ab933f7d9446bc612c396128ebe2fa7f82ff6eb919debf6eb47ec",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "How it works",
+      "image": "main-3.png",
+      "elementIds": [
+        "e88"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the eyebrow, heading and all three numbered step cards. The neighbouring Why Harness section is outside the crop and not named by this section's description, so it is not a fault.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3c9ba7dfea492fdd734e029ac3e43bfff72d48298ade1b252c27174c36a065d7",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Why Harness",
+      "image": "main-4.png",
+      "elementIds": [
+        "e104"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the eyebrow, the heading, and all four feature cards with their titles and description paragraphs, with nothing beside the section.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8fecf5a232cd5ba6889f64bcd988e072a63e932dda33760283e252d946b5e7c3",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Download",
+      "image": "main-5.png",
+      "elementIds": [
+        "e120"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the eyebrow, heading, intro paragraph, the Mac app button with the iPhone status chip, and the closing note, all within the card.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b17d500b495b9836b95700306869d76b78a4561dca61ff60521ab258d6f0ef4f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Footer",
+      "image": "main-6.png",
+      "elementIds": [
+        "e129"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the brand block with logo icon, wordmark and tagline, plus the nav with How it works, Download and Log in, and nothing beyond the footer.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ae27139d83519c520fa3a52ec3acca94a26e619bfdd620a98f03ba721af69684",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Log in link",
+      "image": "main-7.png",
+      "elementIds": [
+        "e61",
+        "e69",
+        "e140"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows three intact Log in link instances, matching the top bar, hero actions and footer nav the description names, with no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "80fb783f7a6ecd185ed527bca13113ecccc324b31f6f9e993c22ef802987b8bb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Mac app download button",
+      "image": "main-8.png",
+      "elementIds": [
+        "e70",
+        "e126"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows two intact Mac app coming soon buttons, one in the hero and one in the download section, with only the surrounding background margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "886f46add17ebeeecbb4684d684614535c17a43f493d166b1abe5ecd5b9b7471",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Link list",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all three links (How it works, Download, Log in) inside the nav, with no cut-off and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2cd28eade13f33b86d50aec4d9de7197af86034d65b74d12885579a5994eb850",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Text link",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e59"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete 'How it works' text link with no clipping and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "fff9d5702b5837c3bca7c24d70379345eb7c44e46a151ef09413120494236bb3",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Coming-soon button",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e70"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full bordered button labeled 'Mac app coming soon' with its edges visible and no extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4f6fbbd97858e551dbd6d73be171e400f855c2a46f604711ed19a2b8723db760",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e108"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole bordered card with its heading and paragraph, with rounded corners and bottom edge intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a5448d459a143d54083f9080ae2b3a8bb87fdce2f5bf3b5a29ce86fb730e18d0",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Loop trace card",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e72"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole card: title line, four step rows with chips, and the closing caption, with the card border visible on all sides.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ed5daf36d63ab933f7d9446bc612c396128ebe2fa7f82ff6eb919debf6eb47ec",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Loop step list",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e75",
+        "e78",
+        "e81",
+        "e84"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all four step rows (spec, red, green, proof) with their labels and chips, and nothing beside the list.",
+      "model": "claude-haiku-5-5",
+      "sha256": "418fea21558776b6da00712660b6789b35ba664ce740f3cf82f1873fc4cc2fdb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Loop step row",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e75"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete label and value pair, 'Spec: customers can check out' with the 'spec' chip, with no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9cfffb668af09a4150f6cd8b0f0cf0fec27f3252171d9f6fa77cd5308eeafe31",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status chip",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e77"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole 'spec' pill at 5x enlargement, with its rounded edges and text intact and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5d349cf81470a592de1ebd25cb34d60aaa4d991f4f707d772ebe576aa91b07df",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e90"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete h2 'From an idea to a proven change in three steps' with no clipping and no other text.",
+      "model": "claude-haiku-5-5",
+      "sha256": "caf76d8fe00d8150ea7ad8c48d00f1a58c8c9b2340a9abcdaae1284b3dc67496",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Step card",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e92"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole card with its border on all sides, the yellow '1' marker, the heading 'Describe the change' and the full paragraph.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f5aad198d707c9704cf0f46bdb79ab19f9391e3c93cc435035ec0a3fc373c2fa",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Feature card",
+      "image": "shared-10.png",
+      "elementIds": [
+        "e108"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole card frame with its rounded border on all sides, including the heading 'One structure agents can follow' and both lines of the paragraph. No neighbouring content appears beside the card.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a5448d459a143d54083f9080ae2b3a8bb87fdce2f5bf3b5a29ce86fb730e18d0",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 22,
+  "layout": 1,
+  "main": 10,
+  "shared": 11,
+  "behaviors": 5,
+  "chargedAttempts": 10
+}

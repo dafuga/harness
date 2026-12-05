@@ -1,0 +1,78 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-new-device-code-pairing-instructions",
+	"uid": "u_ieiek35ozv",
+	"kind": "component",
+	"title": "NewDeviceCodePairingInstructions",
+	"responsibility": "Shows instructions for entering a pairing code on a device the user already uses.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/NewDeviceCodePairingInstructions.svelte"
+		],
+		"symbols": ["NewDeviceCodePairingInstructions", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "NewDeviceCodePairingInstructions.text",
+				"type": "string",
+				"required": true,
+				"description": "Caller-supplied instructions displayed beneath the pairing controls."
+			}
+		],
+		"outputs": [
+			{
+				"name": "NewDeviceCodePairingInstructions",
+				"type": "markup",
+				"description": "Renders the instructions as a paragraph that wraps at phone widths."
+			},
+			{
+				"name": "example",
+				"type": "{ text: string }",
+				"description": "Synthetic instructions for the component preview."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/NewDeviceCodePairingInstructions.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/NewDeviceCodePairingInstructions.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

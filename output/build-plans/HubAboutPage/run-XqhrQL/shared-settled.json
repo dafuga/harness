@@ -1,0 +1,112 @@
+{
+  "components": [
+    {
+      "name": "Link list",
+      "description": "Navigation element holding three text links (How it works, Download, Log in). It appears in the top bar and in the footer.",
+      "usedBy": [
+        "Top bar",
+        "Footer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text link",
+      "description": "Anchor showing plain visible text: How it works, Download, or Log in. It is the repeated row of the link list and also the Log in control.",
+      "usedBy": [
+        "Link list",
+        "Log in link"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Coming-soon button",
+      "description": "Button, 176x40, labeled 'Mac app coming soon'. It appears in the hero and in the download section.",
+      "usedBy": [
+        "Hero",
+        "Download",
+        "Mac app download button"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Generic bordered or filled box that wraps grouped content such as a heading, paragraph or rows. The specific cards below are built from it.",
+      "usedBy": [
+        "Loop trace card",
+        "Step card",
+        "Feature card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Loop trace card",
+      "description": "Card built from Card frame, sized 544x312. It shows a title line 'Harness loop · checkout-flow', the loop step list, and a closing caption 'Every change carries its own evidence.'",
+      "usedBy": [
+        "Loop preview"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Loop step list",
+      "description": "Group of four repeated step rows inside the loop trace card: spec, failing test, repair and audit.",
+      "usedBy": [
+        "Loop trace card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Loop step row",
+      "description": "Repeated row that pairs a step label, such as 'Failing test recorded first', with a status chip value, such as 'red'. It is a label and value pair.",
+      "usedBy": [
+        "Loop step list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status chip",
+      "description": "Small tag, 24 px tall, showing one short word: spec, red, green or proof.",
+      "usedBy": [
+        "Loop step row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Second-level heading (h2) that opens a page section's content, such as 'From an idea to a proven change in three steps', 'Built for people and agents working together' or 'Get Harness on your Mac'.",
+      "usedBy": [
+        "How it works",
+        "Why Harness",
+        "Download"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Step card",
+      "description": "Card built from Card frame, sized 368x184. It shows a 32x32 numbered marker (1, 2 or 3), a heading and a paragraph.",
+      "usedBy": [
+        "How it works"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Feature card",
+      "description": "Card built from Card frame, sized 560x128. It shows a heading and a paragraph describing one Harness capability.",
+      "usedBy": [
+        "Why Harness"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

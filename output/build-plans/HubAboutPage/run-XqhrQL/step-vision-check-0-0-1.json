@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubAboutPage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Home\",\"span: Tasks\",\"span: Reminders\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"span: Harness\",\"a: How it works\",\"a: Download\",\"a: Log in\",\"p: FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS\"],\"holdsWhole\":[]},{\"name\":\"Top bar\",\"description\":\"Page-level top bar (e52) with the Harness logo link (e53: icon e54, wordmark e57) and the Page nav (e58) containing the How it works (e59), Download (e60) and Log in (e61) links. Planned as ordinary page content, not as the shared page header.\",\"contains\":[\"svg\",\"span: Harness\",\"a: How it works\",\"a: Download\",\"a: Log in\"],\"holdsWhole\":[\"header\"],\"section\":true},{\"name\":\"Hero\",\"description\":\"Hero text block (e63): eyebrow line (e64), main heading (e65 with 'Build with agents.' and the 'Ship what you can prove.' span e66), intro paragraph (e67), action row (e68 with the Log in link e69 and the Mac app coming soon button e70), and the availability meta line (e71).\",\"contains\":[\"p: FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS\",\"h1: Build with agents.\",\"span: Ship what you can prove.\",\"p: Harness gives every project a clear shape (small\",\"a: Log in\",\"button: Mac app coming soon\",\"p: Mac app · Shared projects in any browser · iPhon\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Loop preview\",\"description\":\"Loop preview panel (e72) with a header label (e73, 'Harness loop · checkout-flow'), four ordered loop rows (e75 spec, e78 red, e81 green, e84 proof) each pairing a text label with a status tag, and a closing caption (e87). Rows are grouped as one repeated list.\",\"contains\":[\"span: Harness loop · checkout-flow\",\"span: Spec: customers can check out\",\"span: spec\",\"span: Failing test recorded first\",\"span: red\",\"span: Repair passes the same test\",\"span: green\",\"span: Audit, tests and screenshots\",\"span: proof\",\"p: Every change carries its own evidence.\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"How it works\",\"description\":\"Three-step section (e88): eyebrow (e89), heading (e90), and a row of three step articles (e92, e96, e100) each with a numbered marker (e93, e97, e101), a title (h3) and a description paragraph.\",\"contains\":[\"p: HOW IT WORKS\",\"h2: From an idea to a proven change in three steps\",\"span: 1\",\"h3: Describe the change\",\"p: Write the goal as a short spec. Harness generato\",\"span: 2\",\"h3: Run the loop\",\"p: Your agent works in small steps: it records a fa\",\"span: 3\",\"h3: Ship the proof\",\"p: Each change lands with its tests, audit and scre\"],\"holdsWhole\":[\"section\"],\"section\":true,\"likeLeftOut\":1}]",
+    "images": [
+      "1116075817d0495fba450a6f9a1784f18591b3fa7466d325447686ffa5af7b60",
+      "02c9a831d4ba807ffa6c504be7f51d0baf4146adf7260579b142515383121546",
+      "848ac2cc95184f14b12befdc2cf388bb350301f0982a86a658ae8b40707a45b9",
+      "876942192d4b477ee01a16cb5c61dfb8097b810b885550c9d800fb6e089672e0",
+      "d64bdb61d870c2847f338d56f3a98d495c70aa06356508a1b00943f9a4e0141c"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0012247,
+    "minutes": 0.13471141804999984,
+    "usage": {
+      "input_tokens": 5137,
+      "output_tokens": 1422,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubAboutPage",
+        "problem": "none",
+        "reason": "The full-page image shows the sidebar, top bar, hero, loop preview, how-it-works, why-harness, download and footer with nothing cut off."
+      },
+      {
+        "name": "Top bar",
+        "problem": "none",
+        "reason": "The crop shows the Harness logo icon and wordmark plus the How it works, Download and Log in links, with nothing missing or extra."
+      },
+      {
+        "name": "Hero",
+        "problem": "none",
+        "reason": "The crop holds the eyebrow, the two-line heading with the highlighted span, the intro paragraph, the Log in and Mac app coming soon actions, and the meta line."
+      },
+      {
+        "name": "Loop preview",
+        "problem": "none",
+        "reason": "The crop shows the header label, all four loop rows with their tags, and the closing caption inside the panel."
+      },
+      {
+        "name": "How it works",
+        "problem": "none",
+        "reason": "The crop shows the eyebrow, heading and all three numbered step cards. The neighbouring Why Harness section is outside the crop and not named by this section's description, so it is not a fault."
+      }
+    ]
+  },
+  "validation": "passed"
+}

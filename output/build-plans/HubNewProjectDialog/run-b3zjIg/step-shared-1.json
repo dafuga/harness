@@ -1,0 +1,76 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubNewProjectDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne105|-|div|dialog|||520x416\ne106|e105|header||||520x72\ne107|e106|h2|||New project|104x24\ne108|e106|button||Close||32x32\ne109|e108|svg||||16x16\ne111|e105|div||||520x272\ne112|e111|div||||472x64\ne113|e112|label|||Repository|472x16\ne114|e112|button||||472x40\ne115|e114|span|||Choose a repository|472x40\ne116|e114|svg||||16x16\ne118|e111|div||||472x64\ne119|e118|label|||Project name|472x16\ne120|e118|input||||472x40\ne121|e111|button|||Create project|472x48\ne122|e105|footer||||520x72\ne123|e122|p|||Connected as ada-example. The server checks again that you administer the repository.|472x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"New project: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|main|dialog|||392x600\\ne2|e1|div||||40x8\\ne3|e1|header||||392x56\\ne4|e3|h1|||New project|112x32\\ne5|e3|button||Close||48x48\\ne6|e5|svg||||24x24\\ne8|e1|div||||392x448\\ne9|e8|div||||352x80\\ne10|e9|label|||Repository|352x16\\ne11|e9|div||||352x56\\ne12|e11|select||||296x48\\ne14|e11|svg||||24x24\\ne16|e8|div||||352x80\\ne17|e16|label|||Project name|352x16\\ne18|e16|div||||352x56\\ne19|e18|input||||320x48\\ne20|e8|button|||Create project|352x56\\ne21|e1|footer||||392x88\\ne22|e21|p|||Connected as ada-example. The server checks again that you administer the repository.|352x40\"}]\nPage sections [\"HubNewProjectDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Repository picker\",\"Project name field\",\"Create project button\",\"Connected account note\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0021893999999999998,
+    "minutes": 0.30934603055,
+    "usage": {
+      "input_tokens": 2624,
+      "output_tokens": 3854,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Section heading",
+        "description": "Heading text \"New project\" (h2, about 104x24) that titles the dialog.",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Icon-only close button",
+        "description": "Button labeled Close with no visible text, holding a 16x16 icon, about 32x32.",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Select field button",
+        "description": "Full-width button (about 472x40) that shows the placeholder text \"Choose a repository\" and carries a 16x16 icon. It works as the picker trigger for the repository field.",
+        "usedBy": [
+          "Repository picker"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Text input",
+        "description": "Single-line text input field, about 472x40, with no visible value in the approved design.",
+        "usedBy": [
+          "Project name field"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Primary action button",
+        "description": "Full-width button labeled \"Create project\", about 472x48.",
+        "usedBy": [
+          "Create project button"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

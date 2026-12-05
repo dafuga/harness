@@ -1,0 +1,67 @@
+{
+	"name": "s7weq1-device-access-phone-footer",
+	"goal": "Keep the New Device Access phone footer at the approved 24px bottom inset without shifting desktop actions.",
+	"createdAt": "2026-12-05T07:55:40.595Z",
+	"updatedAt": "2026-12-05T07:58:58.395Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T07:55:53.864Z",
+			"evidence": "Approved 390x780 artboard ends Deny at y=756, leaving 24px. Exact 356d77db61 mock screenshot ends Deny at y=764, leaving 16px."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T07:55:54.925Z",
+			"evidence": "The existing phone test checked action visibility and right alignment without pinning the bottom inset. Added one assertion to the existing phone case."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T07:57:06.431Z",
+			"evidence": "Harness recorded the committed 8df486fe83 regression. Desktop passed and phone failed the named footer assertion, expected 24px, received 16px, on harbor-mbp-2 with one headless worker."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T07:57:07.930Z",
+			"evidence": "Use the shared 24px spacing token for bottom padding in the phone-only approval footer."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T07:58:58.395Z",
+			"evidence": "Harness recorded green on 44386409d3. The same browser assertion and command passed 2/2 on harbor-mbp-2 with one headless worker and no unexpected browser errors. Both fresh comparisons were inspected."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

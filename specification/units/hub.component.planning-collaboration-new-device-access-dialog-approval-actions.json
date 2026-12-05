@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-new-device-access-dialog-approval-actions",
+	"uid": "u_mc7ydojj3y",
+	"kind": "component",
+	"title": "NewDeviceAccessDialogApprovalActions",
+	"responsibility": "Owns the NewDeviceAccessDialogApprovalActions Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-deny-button",
+			"hub.component.shared-primitives-touch-idconfirm-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogApprovalActions.svelte"
+		],
+		"symbols": ["NewDeviceAccessDialogApprovalActions", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.denyLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.confirmLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.method",
+				"type": "'touchId' | 'faceId'",
+				"required": false,
+				"default": "touchId"
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.busy",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.confirmDisabled",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.onDeny",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalActions.onConfirm",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "NewDeviceAccessDialogApprovalActions",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-deny-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-touch-idconfirm-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogApprovalActions.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogApprovalActions.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

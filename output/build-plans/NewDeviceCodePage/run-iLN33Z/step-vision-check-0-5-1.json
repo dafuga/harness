@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Pairing instructions\",\"description\":\"Explanatory text: \\\"Open Harness on a device you already use; it will ask you to type this code.\\\"\",\"contains\":[\"p: Open Harness on a device you already use; it wil\"],\"holdsWhole\":[\"p\"],\"section\":true},{\"name\":\"Requesting device\",\"description\":\"Row identifying the device requesting access: the \\\"This device\\\" label and the device name \\\"harbor-mbp-2 (MacBook Pro, macOS)\\\".\",\"contains\":[\"span: This device\",\"span: harbor-mbp-2 (MacBook Pro, macOS)\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Main heading\",\"description\":\"The h1 reading \\\"Enter this code on your iPhone or Mac\\\", sized 448x32. It is the top heading of the page.\",\"contains\":[\"h1: Enter this code on your iPhone or Mac\"],\"holdsWhole\":[\"h1\"]},{\"name\":\"Card frame\",\"description\":\"A box that wraps content, sized 640x120 in the approved primary design. It holds only the pairing code data element (482 913, 608x80) and has no text of its own.\",\"contains\":[\"data: 482 913\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Pairing code card\",\"description\":\"A specific card made from the card frame. It shows the pairing code 482 913 inside a 640x120 box.\",\"contains\":[\"data: 482 913\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "334d245e6d8bc854d352f686441171b4a8c997707088e9cc0b09f2c792d75197",
+      "0972a31aa3e854f0a2596649e7283f5427a9796c53ce9febe3aac0e81d001c85",
+      "e885e5701ec35e5065684de520189186a88692e3816c65cbb847aa6b12b610fc",
+      "3d12fb749d442f141d98e1a8a21332c01a60ef04715d802ac33278c596e59fde",
+      "3d12fb749d442f141d98e1a8a21332c01a60ef04715d802ac33278c596e59fde"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010021,
+    "minutes": 0.12835283818333337,
+    "usage": {
+      "input_tokens": 2876,
+      "output_tokens": 1429,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Pairing instructions",
+        "problem": "none",
+        "reason": "The crop shows the full sentence \"Open Harness on a device you already use; it will ask you to type this code.\" with no clipping and no other content."
+      },
+      {
+        "name": "Requesting device",
+        "problem": "none",
+        "reason": "The crop shows both the \"This device\" label and the device name \"harbor-mbp-2 (MacBook Pro, macOS)\". The description names no neighbouring row as part of this section, so the likeLeftOut count does not make it clipped."
+      },
+      {
+        "name": "Main heading",
+        "problem": "none",
+        "reason": "The crop shows the complete h1 \"Enter this code on your iPhone or Mac\" and nothing beside it."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows the full light box with its rounded corners, holding only the code 482 913. It has no text of its own, and the box edges sit within the allowed margin."
+      },
+      {
+        "name": "Pairing code card",
+        "problem": "none",
+        "reason": "The crop shows the full 640x120-style box with the code 482 913 centred inside it, with no clipping and no extra parts."
+      }
+    ]
+  },
+  "validation": "passed"
+}

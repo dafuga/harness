@@ -1,0 +1,80 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-account-menu-dialog-sign-out-footer",
+	"kind": "component",
+	"title": "HubAccountMenuDialogSignOutFooter",
+	"responsibility": "Owns the HubAccountMenuDialogSignOutFooter Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-sign-out-button",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubAccountMenuDialogSignOutFooter.svelte"
+		],
+		"symbols": ["HubAccountMenuDialogSignOutFooter", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubAccountMenuDialogSignOutFooter.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubAccountMenuDialogSignOutFooter.onsignout",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubAccountMenuDialogSignOutFooter",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-sign-out-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubAccountMenuDialogSignOutFooter.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubAccountMenuDialogSignOutFooter.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

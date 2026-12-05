@@ -1,0 +1,109 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Page heading and account\",\"description\":\"Heading \\\"Enter this code on your iPhone or Mac\\\" with the \\\"Personal account\\\" label below it, identifying which account the code belongs to.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Pairing code\",\"description\":\"The large pairing code \\\"482 913\\\", shown as two groups of three digits, that the user types into the other device.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Approval status and expiry\",\"description\":\"Status line with a progress indicator and \\\"Waiting for approval from a trusted device…\\\", followed by the \\\"Code expires in 4:32\\\" countdown.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Get new code action\",\"description\":\"The \\\"Get a new code\\\" button that replaces the current pairing code.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Pairing instructions\",\"description\":\"Explanatory text: \\\"Open Harness on a device you already use; it will ask you to type this code.\\\"\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Requesting device\",\"description\":\"Row identifying the device requesting access: the \\\"This device\\\" label and the device name \\\"harbor-mbp-2 (MacBook Pro, macOS)\\\".\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Main heading\",\"description\":\"The h1 reading \\\"Enter this code on your iPhone or Mac\\\", sized 448x32. It is the top heading of the page.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"A box that wraps content, sized 640x120 in the approved primary design. It holds only the pairing code data element (482 913, 608x80) and has no text of its own.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Pairing code card\",\"description\":\"A specific card made from the card frame. It shows the pairing code 482 913 inside a 640x120 box.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Device label and value pair\",\"description\":\"A single row, 640x40, with a label span \\\"This device\\\" (72x16) followed by a value span \\\"harbor-mbp-2 (MacBook Pro, macOS)\\\" (240x16).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Text button\",\"description\":\"A button labeled \\\"Get a new code\\\", sized 144x40. It is the only button on the page.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|main||||1440x904\ne3|e2|section||||720x504\ne4|e3|h1|||Enter this code on your iPhone or Mac|448x32\ne5|e3|p|||Personal account|112x24\ne6|e3|div||||640x120\ne7|e6|data|||482 913|608x80\ne8|e3|div|status|||464x24\ne9|e8|span||||312x24\ne10|e9|span||||16x16\ne11|e10|svg||||16x16\ne13|e9|span|||Waiting for approval from a trusted device…|280x24\ne14|e8|span|||Code expires in 4:32|144x24\ne15|e3|button|||Get a new code|144x40\ne16|e3|p|||Open Harness on a device you already use; it will ask you to type this code.|488x24\ne17|e3|div||||640x40\ne18|e17|span|||This device|72x16\ne19|e17|span|||harbor-mbp-2 (MacBook Pro, macOS)|240x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010452,
+    "minutes": 0.13228922083333322,
+    "usage": {
+      "input_tokens": 2972,
+      "output_tokens": 1496,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Page heading and account",
+        "ids": [
+          "e4",
+          "e5"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Pairing code",
+        "ids": [
+          "e7"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Approval status and expiry",
+        "ids": [
+          "e8"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Get new code action",
+        "ids": [
+          "e15"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Pairing instructions",
+        "ids": [
+          "e16"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Requesting device",
+        "ids": [
+          "e17"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Main heading",
+        "ids": [
+          "e4"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e6"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Pairing code card",
+        "ids": [
+          "e6"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Device label and value pair",
+        "ids": [
+          "e17"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Text button",
+        "ids": [
+          "e15"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}

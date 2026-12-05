@@ -1,0 +1,921 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubSettingsHomePage",
+    "designRevision": "22d3280a664900ee78d936529cc3b0df091925bd",
+    "approvalItem": "c1mfpf57ha",
+    "imageFolder": "output/build-plans/HubSettingsHomePage/run-5Py6KU",
+    "pictures": [
+      {
+        "name": "HubSettingsHomePage",
+        "file": "artboard-0.png",
+        "sha256": "a1a92918592e57ff2cedab12e1c7d0d435f7e23904926c8c9438de36fbd96441",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "fa3e8ee6530db9a33105f305666ddc39790e60ea37c16bd6351f94c302249b61",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Account card",
+        "file": "main-0.png",
+        "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+        "width": 704,
+        "height": 76,
+        "x": 248,
+        "y": 92
+      },
+      {
+        "name": "Settings destinations list",
+        "file": "main-1.png",
+        "sha256": "f2eff15359b59a9e0c30c0cb05f938f04e21d9066fd03408ba534ae9bcc7be2d",
+        "width": 704,
+        "height": 455,
+        "x": 248,
+        "y": 180
+      },
+      {
+        "name": "Content card frame",
+        "file": "shared-0.png",
+        "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+        "width": 704,
+        "height": 76,
+        "x": 248,
+        "y": 92
+      },
+      {
+        "name": "Signed-in account panel",
+        "file": "shared-1.png",
+        "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+        "width": 704,
+        "height": 76,
+        "x": 248,
+        "y": 92
+      },
+      {
+        "name": "Signed-in status badge",
+        "file": "shared-2.png",
+        "sha256": "795d81814ce6b020cf5bb605b86f766dd1e9afdfb7a50a7999aafaa98e4d7fcc",
+        "width": 262,
+        "height": 28,
+        "x": 269,
+        "y": 116
+      },
+      {
+        "name": "Sign out button",
+        "file": "shared-3.png",
+        "sha256": "1a43315bc0de07857d1c510b2a23190040ec1f6d86d6b5decfd23aa285ac68ad",
+        "width": 113,
+        "height": 42,
+        "x": 818,
+        "y": 109
+      },
+      {
+        "name": "Destinations menu",
+        "file": "shared-4.png",
+        "sha256": "f2eff15359b59a9e0c30c0cb05f938f04e21d9066fd03408ba534ae9bcc7be2d",
+        "width": 704,
+        "height": 455,
+        "x": 248,
+        "y": 180
+      },
+      {
+        "name": "Destination row",
+        "file": "shared-5.png",
+        "sha256": "05654c5ea3967a9b593a770cfa8781423c4eebad10d803472c54e22744295d08",
+        "width": 694,
+        "height": 72,
+        "x": 253,
+        "y": 228
+      },
+      {
+        "name": "Label and value pair",
+        "file": "shared-6.png",
+        "sha256": "d5f7a426fd628030757f0a343810ef828482b6543bdcf25c9248a403edb57f48",
+        "width": 62,
+        "height": 47,
+        "x": 269,
+        "y": 243
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0028904,
+          "minutes": 0.35706196875,
+          "usage": {
+            "input_tokens": 6949,
+            "output_tokens": 4391,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010173,
+          "minutes": 0.16490220624999996,
+          "usage": {
+            "input_tokens": 3733,
+            "output_tokens": 1288,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0039598,
+          "minutes": 0.5521685124999999,
+          "usage": {
+            "input_tokens": 4038,
+            "output_tokens": 7112,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011999,
+          "minutes": 0.1333570180499999,
+          "usage": {
+            "input_tokens": 3904,
+            "output_tokens": 1619,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007784000000000001,
+          "minutes": 0.10058130416666682,
+          "usage": {
+            "input_tokens": 3489,
+            "output_tokens": 859,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009775,
+          "minutes": 0.1106199055500001,
+          "usage": {
+            "input_tokens": 4300,
+            "output_tokens": 1095,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.4186909152666665,
+      "costUsd": 0.010823300000000001,
+      "artboard": "designs/hub-settings-home-page/Desktop.html",
+      "artboardBlob": "a12d292fc6f2e941fdc2dbc65e6dfbb363ed540d"
+    },
+    "main": [
+      {
+        "name": "HubSettingsHomePage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Account card",
+        "description": "Account section at the top of the settings content column. Shows the signed-in user's name (Daniel Fugere), a status indicator, and the sign-in provider text (Signed in with Google), with a Sign out button on the right. The header with the Settings title is excluded because it belongs to the shared page header.",
+        "usedBy": [
+          "HubSettingsHomePage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Settings destinations list",
+        "description": "Vertical list of settings destination rows below the account card. Rows in order: Projects, Devices (3 paired), Vault (2 requests waiting), Needs you inbox, Plans and schedule, Agent settings, Design options (3 designs), and Download apps. Each row has a label, an optional count summary line under the label, and a trailing chevron icon. Design options is a non-link row, and the other rows are links. The repeated rows are grouped into this one section.",
+        "usedBy": [
+          "HubSettingsHomePage"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Content card frame",
+        "description": "Rectangular 696x72 box that groups the account content, with the signed-in status line and the Sign out button inside it.",
+        "usedBy": [
+          "Signed-in account panel"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Signed-in account panel",
+        "description": "The Account card built from the content card frame, 696x72. It shows the signed-in user name, the Signed in with Google status, and the Sign out button.",
+        "usedBy": [
+          "Account card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Signed-in status badge",
+        "description": "Status line, 256x24, with the user name, an 8x8 dot, and the text Signed in with Google. The dot sits between the name and the status text.",
+        "usedBy": [
+          "Signed-in account panel"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Sign out button",
+        "description": "Button, 104x32, with a 16x16 icon and the text Sign out.",
+        "usedBy": [
+          "Signed-in account panel"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Destinations menu",
+        "description": "List container, 696x448, holding eight destination rows: seven links and one plain block for Design options.",
+        "usedBy": [
+          "Settings destinations list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Destination row",
+        "description": "Repeated row, 696x48 or 696x72, showing a label, an optional count caption, and a 16x16 icon. Rows link to Projects, Devices, Vault, Needs you inbox, Plans and schedule, Agent settings, and Download apps; Design options is a plain block.",
+        "usedBy": [
+          "Destinations menu"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Label and value pair",
+        "description": "A label with a smaller count caption beneath it, such as Devices with 3 paired, Vault with 2 requests waiting, and Design options with 3 designs.",
+        "usedBy": [
+          "Destination row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Settings home summary store",
+        "description": "Holds the settings home state: account identity, paired device count, waiting request count and design count, plus loading and error states for each summary.",
+        "usedBy": [
+          "HubSettingsHomePage account section",
+          "HubSettingsHomePage destinations list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Signed-in account session",
+        "description": "Supplies the signed-in browser session, including the account name and sign-in provider shown in the account card.",
+        "usedBy": [
+          "HubSettingsHomePage account section"
+        ],
+        "repoPath": "packages/hub/src/routes/+layout.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Sign-out action",
+        "description": "Ends the signed-in browser session, clears cached account data, and returns the page to the signed-out state.",
+        "usedBy": [
+          "HubSettingsHomePage account section sign-out button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Paired devices read",
+        "description": "Reads the signed-in account's sync state so the Devices destination can report how many devices are paired.",
+        "usedBy": [
+          "Settings home summary store"
+        ],
+        "repoPath": "packages/hub/src/routes/api/sync/syncAccount.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home open asks source",
+        "description": "Shares the single Hub Home reading so the Needs you inbox destination can report how many requests are waiting.",
+        "usedBy": [
+          "Settings home summary store"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Settings destinations helper",
+        "description": "Pure helper that defines the ordered list of settings destinations and formats each destination's count into its summary text, including singular and plural forms.",
+        "usedBy": [
+          "HubSettingsHomePage destinations list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubSettingsHomePage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 800
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 800
+        },
+        "artboard": "designs/hub-settings-home-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 800
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubSettingsHomePage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page is shown: sidebar with all nav links, Settings header, account card, and the destinations list, matching every listed element.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a1a92918592e57ff2cedab12e1c7d0d435f7e23904926c8c9438de36fbd96441",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "fa3e8ee6530db9a33105f305666ddc39790e60ea37c16bd6351f94c302249b61"
+      },
+      {
+        "name": "Account card",
+        "image": "main-0.png",
+        "elementIds": [
+          "e42"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole account card with name, Signed in with Google text, Sign out button, and icon, with its border intact and no header included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Settings destinations list",
+        "image": "main-1.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows all eight rows in order (Projects through Download apps) with their counts and chevrons, and the list border is complete.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f2eff15359b59a9e0c30c0cb05f938f04e21d9066fd03408ba534ae9bcc7be2d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Content card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e42"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full rounded 696x72-sized card with name, status line, and Sign out button inside, with no outside content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Signed-in account panel",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e42"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete account panel with user name, sign-in status, and Sign out button, with its border fully visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Signed-in status badge",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e43"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full name Daniel Fugere, the dot between name and status, and Signed in with Google, with no clipping or extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "795d81814ce6b020cf5bb605b86f766dd1e9afdfb7a50a7999aafaa98e4d7fcc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sign out button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e47"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole button outline with the arrow icon and the Sign out label, fully inside the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1a43315bc0de07857d1c510b2a23190040ec1f6d86d6b5decfd23aa285ac68ad",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Destinations menu",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full list container with all eight rows: seven links with chevrons and the plain Design options block, with no missing rows.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f2eff15359b59a9e0c30c0cb05f938f04e21d9066fd03408ba534ae9bcc7be2d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Destination row",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete Devices row with its label, 3 paired caption, and chevron icon, with only small margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "05654c5ea3967a9b593a770cfa8781423c4eebad10d803472c54e22744295d08",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label and value pair",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e57"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the Devices label with the 3 paired caption beneath it and nothing else beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d5f7a426fd628030757f0a343810ef828482b6543bdcf25c9248a403edb57f48",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 11,
+    "layout": 1,
+    "main": 3,
+    "shared": 7,
+    "behaviors": 6,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubSettingsHomePage.json",
+    "artboards": [
+      {
+        "name": "Settings home: desktop",
+        "path": "designs/hub-settings-home-page/Desktop.html",
+        "blob": "a12d292fc6f2e941fdc2dbc65e6dfbb363ed540d"
+      },
+      {
+        "name": "Settings home: phone",
+        "path": "designs/hub-settings-home-page/Phone.html",
+        "blob": "762ec1a1bd1ada057f905eb99956a5e8604d4f6e"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Settings home summary store",
+          "description": "Holds the settings home state: account identity, paired device count, waiting request count and design count, plus loading and error states for each summary.",
+          "usedBy": [
+            "HubSettingsHomePage account section",
+            "HubSettingsHomePage destinations list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Signed-in account session",
+          "description": "Supplies the signed-in browser session, including the account name and sign-in provider shown in the account card.",
+          "usedBy": [
+            "HubSettingsHomePage account section"
+          ],
+          "repoPath": "packages/hub/src/routes/+layout.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Sign-out action",
+          "description": "Ends the signed-in browser session, clears cached account data, and returns the page to the signed-out state.",
+          "usedBy": [
+            "HubSettingsHomePage account section sign-out button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Paired devices read",
+          "description": "Reads the signed-in account's sync state so the Devices destination can report how many devices are paired.",
+          "usedBy": [
+            "Settings home summary store"
+          ],
+          "repoPath": "packages/hub/src/routes/api/sync/syncAccount.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home open asks source",
+          "description": "Shares the single Hub Home reading so the Needs you inbox destination can report how many requests are waiting.",
+          "usedBy": [
+            "Settings home summary store"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Settings destinations helper",
+          "description": "Pure helper that defines the ordered list of settings destinations and formats each destination's count into its summary text, including singular and plural forms.",
+          "usedBy": [
+            "HubSettingsHomePage destinations list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Account card",
+          "description": "Account section at the top of the settings content column. Shows the signed-in user's name (Daniel Fugere), a status indicator, and the sign-in provider text (Signed in with Google), with a Sign out button on the right. The header with the Settings title is excluded because it belongs to the shared page header."
+        },
+        {
+          "name": "Settings destinations list",
+          "description": "Vertical list of settings destination rows below the account card. Rows in order: Projects, Devices (3 paired), Vault (2 requests waiting), Needs you inbox, Plans and schedule, Agent settings, Design options (3 designs), and Download apps. Each row has a label, an optional count summary line under the label, and a trailing chevron icon. Design options is a non-link row, and the other rows are links. The repeated rows are grouped into this one section."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Content card frame",
+          "description": "Rectangular 696x72 box that groups the account content, with the signed-in status line and the Sign out button inside it.",
+          "usedBy": [
+            "Signed-in account panel"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Signed-in account panel",
+          "description": "The Account card built from the content card frame, 696x72. It shows the signed-in user name, the Signed in with Google status, and the Sign out button.",
+          "usedBy": [
+            "Account card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Signed-in status badge",
+          "description": "Status line, 256x24, with the user name, an 8x8 dot, and the text Signed in with Google. The dot sits between the name and the status text.",
+          "usedBy": [
+            "Signed-in account panel"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Sign out button",
+          "description": "Button, 104x32, with a 16x16 icon and the text Sign out.",
+          "usedBy": [
+            "Signed-in account panel"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Destinations menu",
+          "description": "List container, 696x448, holding eight destination rows: seven links and one plain block for Design options.",
+          "usedBy": [
+            "Settings destinations list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Destination row",
+          "description": "Repeated row, 696x48 or 696x72, showing a label, an optional count caption, and a 16x16 icon. Rows link to Projects, Devices, Vault, Needs you inbox, Plans and schedule, Agent settings, and Download apps; Design options is a plain block.",
+          "usedBy": [
+            "Destinations menu"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label and value pair",
+          "description": "A label with a smaller count caption beneath it, such as Devices with 3 paired, Vault with 2 requests waiting, and Design options with 3 designs.",
+          "usedBy": [
+            "Destination row"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubSettingsHomePage",
+      "file": "artboard-0.png",
+      "sha256": "a1a92918592e57ff2cedab12e1c7d0d435f7e23904926c8c9438de36fbd96441",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "fa3e8ee6530db9a33105f305666ddc39790e60ea37c16bd6351f94c302249b61",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Account card",
+      "file": "main-0.png",
+      "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+      "width": 704,
+      "height": 76,
+      "x": 248,
+      "y": 92
+    },
+    {
+      "name": "Settings destinations list",
+      "file": "main-1.png",
+      "sha256": "f2eff15359b59a9e0c30c0cb05f938f04e21d9066fd03408ba534ae9bcc7be2d",
+      "width": 704,
+      "height": 455,
+      "x": 248,
+      "y": 180
+    },
+    {
+      "name": "Content card frame",
+      "file": "shared-0.png",
+      "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+      "width": 704,
+      "height": 76,
+      "x": 248,
+      "y": 92
+    },
+    {
+      "name": "Signed-in account panel",
+      "file": "shared-1.png",
+      "sha256": "59775ad1fab759f99a898b3a9a4f487a5985146c7d228375e65e14d604f93c26",
+      "width": 704,
+      "height": 76,
+      "x": 248,
+      "y": 92
+    },
+    {
+      "name": "Signed-in status badge",
+      "file": "shared-2.png",
+      "sha256": "795d81814ce6b020cf5bb605b86f766dd1e9afdfb7a50a7999aafaa98e4d7fcc",
+      "width": 262,
+      "height": 28,
+      "x": 269,
+      "y": 116
+    },
+    {
+      "name": "Sign out button",
+      "file": "shared-3.png",
+      "sha256": "1a43315bc0de07857d1c510b2a23190040ec1f6d86d6b5decfd23aa285ac68ad",
+      "width": 113,
+      "height": 42,
+      "x": 818,
+      "y": 109
+    },
+    {
+      "name": "Destinations menu",
+      "file": "shared-4.png",
+      "sha256": "f2eff15359b59a9e0c30c0cb05f938f04e21d9066fd03408ba534ae9bcc7be2d",
+      "width": 704,
+      "height": 455,
+      "x": 248,
+      "y": 180
+    },
+    {
+      "name": "Destination row",
+      "file": "shared-5.png",
+      "sha256": "05654c5ea3967a9b593a770cfa8781423c4eebad10d803472c54e22744295d08",
+      "width": 694,
+      "height": 72,
+      "x": 253,
+      "y": 228
+    },
+    {
+      "name": "Label and value pair",
+      "file": "shared-6.png",
+      "sha256": "d5f7a426fd628030757f0a343810ef828482b6543bdcf25c9248a403edb57f48",
+      "width": 62,
+      "height": 47,
+      "x": 269,
+      "y": 243
+    }
+  ]
+}
