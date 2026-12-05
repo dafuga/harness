@@ -114,10 +114,23 @@ export function sign(
 	return fixture.phone.decide(origin, nonce, decision as VaultApproval, binding);
 }
 
+function fixtureField(fields?: string[]) {
+	return {
+		executor: 'mb2-fixture',
+		origin: 'https://private.fixture.test',
+		tabId: 'fixture-tab',
+		field: fields ? 'fixture-form' : 'fixture-code',
+		fields,
+		action: 'submit-code' as const,
+		recipeDigest: 'd'.repeat(64)
+	};
+}
+
 export async function privateBrowserExecutorFixture(
 	state: string,
 	device: { id: string; signingKey: string },
-	fields?: string[]
+	fields?: string[],
+	ingress: { origin: string; phonePort?: number } = { origin }
 ) {
 	const socketPath = join(state, 'native', 'broker.sock');
 	const agentSocket = join(state, 'native-agent.sock');
@@ -132,8 +145,9 @@ export async function privateBrowserExecutorFixture(
 		socket: socketPath,
 		state,
 		trust,
-		origin,
+		origin: ingress.origin,
 		privateBrowserExecutor: {
+			phonePort: ingress.phonePort,
 			cleanup: {
 				revokeInput: async () => undefined,
 				disposeForm: async () => {
@@ -148,15 +162,7 @@ export async function privateBrowserExecutorFixture(
 				deviceId: device.id,
 				reviewedRead: async () => 'ordinary result'
 			},
-			reviewedField: () => ({
-				executor: 'mb2-fixture',
-				origin: 'https://private.fixture.test',
-				tabId: 'fixture-tab',
-				field: fields ? 'fixture-form' : 'fixture-code',
-				fields,
-				action: 'submit-code',
-				recipeDigest: 'd'.repeat(64)
-			}),
+			reviewedField: () => fixtureField(fields),
 			submitField: async (_scope, plaintext) => {
 				validField = plaintext.equals(expected);
 			}
@@ -165,6 +171,7 @@ export async function privateBrowserExecutorFixture(
 	return {
 		client: new VaultBrokerClientAdapter({ socketPath }),
 		close: broker.close,
+		phonePort: broker.phonePort,
 		disposed: () => disposed,
 		agent: (path: string, method = 'POST') => agentRequest(agentSocket, path, method)
 	};

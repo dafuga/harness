@@ -13,6 +13,12 @@ export interface VaultChallenge {
 	expiresAt: number;
 }
 
+export interface VaultChallengeEntry {
+	device: string;
+	expiresAt: number;
+	path?: string;
+}
+
 /** Validated intent for an enrolled device to acquire a route-scoped challenge. */
 export interface VaultSignedChallengeScope {
 	requestPath: string;
