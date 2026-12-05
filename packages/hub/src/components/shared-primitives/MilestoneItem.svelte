@@ -12,7 +12,12 @@
 </script>
 
 <hx-div data-harness-component="milestone-item" class="milestone-item">
-	<hx-svg class="milestone-icon" class:milestone-icon-open={!done} viewBox="0 0 16 16" aria-hidden="true">
+	<hx-svg
+		class="milestone-icon"
+		class:milestone-icon-open={!done}
+		viewBox="0 0 16 16"
+		aria-hidden="true"
+	>
 		<hx-svg-circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none" />
 		{#if done}
 			<hx-svg-path
