@@ -1,0 +1,49 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-page-header-answer-styles",
+	"uid": "u_syrwikd4j7",
+	"kind": "component",
+	"title": "PageHeaderAnswerStyles",
+	"responsibility": "Owns the PageHeaderAnswerStyles Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": []
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PageHeaderAnswerStyles.svelte"],
+		"symbols": ["PageHeaderAnswerStyles"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "PageHeaderAnswerStyles",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeaderAnswerStyles.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeaderAnswerStyles.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

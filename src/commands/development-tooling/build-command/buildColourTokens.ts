@@ -86,19 +86,20 @@ function drawn(style: StyleFacts = {}): Drawn[] {
 	];
 }
 
+const valued = (map: Record<string, string>, colour: string) =>
+	Object.keys(map).filter((name) => map[name] === colour);
+
 /** Exact matches retain priority; approximation is reserved for nearby shared tokens of the same role. */
 function named(
 	[use, colour, share]: Drawn,
 	theme: Record<string, string>,
-	design: Record<string, string>
+	design: Record<string, string>,
+	other: Record<string, string> = {}
 ): ColourToken {
 	const names = Object.keys(theme);
 	const role = roleOf(use);
 	const mixed = share ? { share } : {};
-	const exact = pick(
-		names.filter((name) => theme[name] === colour),
-		role
-	);
+	const exact = pick(valued(theme, colour), role);
 	if (exact) return { use, colour, token: exact, ...mixed };
 
 	const board = rgb(colour);
@@ -113,10 +114,10 @@ function named(
 	);
 	const token = pick(nearest(close), role);
 	if (token) return { use, colour, token, replacement: theme[token], ...mixed };
-	const own = pick(
-		Object.keys(design).filter((name) => design[name] === colour),
-		role
-	);
+	const own = pick(valued(design, colour), role);
+	// The artboard drew an app token in its dark value (va7nyj: --hx-color-error #f2545b).
+	if (own && theme[own] && other[own] === colour)
+		return { use, colour, token: own, replacement: theme[own], ...mixed };
 	const near = pick(nearest(byGap), role);
 	return {
 		...{ use, colour },
@@ -139,7 +140,8 @@ const iconColours = (part: PartRows): Drawn[] =>
 export function partColours(
 	part: PartRows,
 	theme: Record<string, string>,
-	design: Record<string, string> = {}
+	design: Record<string, string> = {},
+	other: Record<string, string> = {}
 ): ColourToken[] {
 	const all = [
 		...drawn(part.style),
@@ -151,7 +153,7 @@ export function partColours(
 		...(part.marks ?? []).flatMap((mark) => drawn(mark.style))
 	];
 	const once = new Map(all.map((entry) => [entry.join(' '), entry]));
-	return [...once.values()].map((entry) => named(entry, theme, design));
+	return [...once.values()].map((entry) => named(entry, theme, design, other));
 }
 
 /** Remap a board paint token when the app light theme holds that shade under another name (e.g. -fill). */
@@ -177,10 +179,11 @@ function remapPaint(
 export function withColourTokens<Rows extends BuildRows>(
 	rows: Rows,
 	theme: Record<string, string>,
-	design: Record<string, string> = {}
+	design: Record<string, string> = {},
+	other: Record<string, string> = {}
 ): Rows {
 	const parts = rows.parts.map((part) => {
-		const colours = partColours(part, theme, design);
+		const colours = partColours(part, theme, design, other);
 		const mapped = part.rows.map((row) => {
 			const paint = remapPaint(row.look?.paint, row.look?.style?.background, theme, design);
 			return paint && row.look ? { ...row, look: { ...row.look, paint } } : row;

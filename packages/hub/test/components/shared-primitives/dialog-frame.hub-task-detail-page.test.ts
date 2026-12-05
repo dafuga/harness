@@ -1,0 +1,14 @@
+import { createRawSnippet } from 'svelte';
+import { render } from 'svelte/server';
+import { expect, test } from 'vitest';
+import DialogFrame from '../../../src/components/shared-primitives/DialogFrame.svelte';
+import { examples } from '../../../src/components/shared-primitives/DialogFrame.examples';
+
+test('Task Detail leaves its title inside the dialog body', () => {
+	const children = createRawSnippet(() => ({ render: () => '<h1>Task Detail</h1>' }));
+	const { body } = render(DialogFrame, {
+		props: { ...examples.HubTaskDetailPage, children }
+	});
+	expect(body).toContain('<h1>Task Detail</h1>');
+	expect(body).not.toContain('data-harness-component="page-header"');
+});

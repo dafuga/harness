@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.shared-primitives-page-header-hub-other-answer-dialog",
+	"kind": "function",
+	"title": "HubOtherAnswerDialog",
+	"responsibility": "Owns the HubOtherAnswerDialog shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts"
+		],
+		"symbols": ["HubOtherAnswerDialog"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "HubOtherAnswerDialog",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-page-header",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
