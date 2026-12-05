@@ -12,7 +12,13 @@ import { resolveTrackerBuildDesignDecision } from '../../../src/commands/develop
 import { runHarness } from '../../support/cli';
 import { paidCliSpies } from '../../support/paidCliSpies';
 import type { TemporaryRepo } from '../../support/temporary.types';
-import type { DrawRun, FixtureVariant, TrackerCalls } from './designPageDrawFixture.types';
+import type {
+	DrawRun,
+	FixtureDrawSpec,
+	FixtureVariant,
+	LayoutMutator,
+	TrackerCalls
+} from './designPageDrawFixture.types';
 
 /** `harness design page <name> --mock --json` with every paid model CLI replaced by a spy. */
 export async function mockDraw(root: string, args: string[], scenario = 'success') {
@@ -98,8 +104,6 @@ export async function pushableRepo({ root, git }: TemporaryRepo, bare: string) {
 		execFileSync('git', ['--git-dir', bare, ...args], { encoding: 'utf8' }).trim();
 }
 
-const fixturesDir = join(process.cwd(), 'test/commands/build-command/fixtures/hub-reminders-page');
-
 function pngChunk(type: string, data: Buffer) {
 	const head = Buffer.alloc(8);
 	head.writeUInt32BE(data.length, 0);
@@ -124,13 +128,11 @@ function blankPng(width: number, height: number) {
 	]);
 }
 
-/** Mock-mode draw of HubRemindersPage using committed rejected or approved renders as fixtures. */
-export async function remindersFixtureDraw(
-	root: string,
-	variant: FixtureVariant,
-	mutate?: (layout: 'desktop' | 'tablet' | 'phone', html: string) => string
-) {
-	const dir = join(fixturesDir, variant);
+const baseFixturesDir = join(process.cwd(), 'test/commands/build-command/fixtures');
+
+/** Mock-mode draw of a committed fixture set (with optional reference pictures or HTML mutator). */
+export async function pageFixtureDraw(root: string, spec: FixtureDrawSpec) {
+	const dir = join(baseFixturesDir, spec.subdir);
 	const htmls = {
 		desktop: await readFile(join(dir, 'Desktop.html'), 'utf8'),
 		tablet: await readFile(join(dir, 'Tablet.html'), 'utf8'),
@@ -141,29 +143,43 @@ export async function remindersFixtureDraw(
 		['ref-tablet.png', 834, 1194],
 		['ref-phone.png', 390, 844]
 	] as const;
-	for (const [name, w, h] of refs) await writeFile(join(root, name), blankPng(w, h));
+	if (spec.withReferences) {
+		for (const [name, w, h] of refs) await writeFile(join(root, name), blankPng(w, h));
+	}
 	const asked: { stage: string; prompt: string }[] = [];
 	const tracker = mockDesignTracker();
-	const receipt = await drawPageDesign(
-		root,
-		'HubRemindersPage',
-		{ redraw: true, reference: refs.map(([name]) => name) },
-		{
-			call: tracker.call,
-			publisher: mockDesignPublisher,
-			compareReferences: false,
-			mock: 'MOCK: fixture renders; no model called, USD 0.',
-			model: async (_cwd, { prompt }) => {
-				if (prompt.startsWith('Check the rendered artboards')) {
-					asked.push({ stage: 'review', prompt });
-					return { costUsd: 0, data: { findings: [] } };
-				}
-				const layout = /Draw the (\w+) layout/.exec(prompt)![1] as 'desktop' | 'tablet' | 'phone';
-				asked.push({ stage: layout, prompt });
-				const html = mutate ? mutate(layout, htmls[layout]) : htmls[layout];
-				return { costUsd: 0, data: { title: 'Reminders: ' + layout, html } };
+	const options = spec.withReferences
+		? { redraw: true, reference: refs.map(([name]) => name) }
+		: {};
+	const receipt = await drawPageDesign(root, spec.page, options, {
+		call: tracker.call,
+		publisher: mockDesignPublisher,
+		compareReferences: false,
+		mock: 'MOCK: fixture renders; no model called, USD 0.',
+		model: async (_cwd, { prompt }) => {
+			if (prompt.startsWith('Check the rendered artboards')) {
+				asked.push({ stage: 'review', prompt });
+				return { costUsd: 0, data: { findings: [] } };
 			}
+			const layout = /Draw the (\w+) layout/.exec(prompt)![1] as 'desktop' | 'tablet' | 'phone';
+			asked.push({ stage: layout, prompt });
+			const html = spec.mutate ? spec.mutate(layout, htmls[layout]) : htmls[layout];
+			return { costUsd: 0, data: { title: spec.page + ': ' + layout, html } };
 		}
-	);
+	});
 	return { receipt, asked, tracker: tracker.calls };
+}
+
+/** Mock-mode draw of HubRemindersPage using committed rejected or approved renders as fixtures. */
+export function remindersFixtureDraw(
+	root: string,
+	variant: FixtureVariant,
+	mutate?: LayoutMutator
+) {
+	return pageFixtureDraw(root, {
+		page: 'HubRemindersPage',
+		subdir: join('hub-reminders-page', variant),
+		withReferences: true,
+		mutate
+	});
 }

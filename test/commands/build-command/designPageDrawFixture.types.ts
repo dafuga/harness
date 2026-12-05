@@ -1,5 +1,13 @@
 export type TrackerCalls = string[][];
 export type FixtureVariant = 'rejected-round1' | 'rejected-round2' | 'approved';
+export type LayoutMutator = (layout: 'desktop' | 'tablet' | 'phone', html: string) => string;
+
+export interface FixtureDrawSpec {
+	page: string;
+	subdir: string;
+	withReferences: boolean;
+	mutate?: LayoutMutator;
+}
 
 /** The parts of a drawing receipt the tests read. */
 export interface DrawRun {
