@@ -22,17 +22,31 @@ test('alerts Chief of Staff for a persistent stale read, once until recovery', a
 	]);
 });
 
-test('labels missing browser or account proof separately and retries undelivered alerts', async () => {
+test('alerts after three consecutive unverified reads and retries undelivered alerts', async () => {
 	const start = Date.parse('2026-11-30T19:00:00Z');
+	const interval = 120_000;
 	const notify = vi.fn().mockRejectedValueOnce(new Error('Tracker unavailable'));
-	const firstCheck = await observeHome(undefined, 'unverified', start, notify);
-	await expect(observeHome(firstCheck, 'unverified', start + 120_000, notify)).rejects.toThrow(
+	const first = await observeHome(undefined, 'unverified', start, notify);
+	const second = await observeHome(first, 'unverified', start + interval, notify);
+	expect(notify).not.toHaveBeenCalled();
+
+	const recovered = await observeHome(second, 'current', start + 2 * interval, notify);
+	const recurrence = await observeHome(recovered, 'unverified', start + 3 * interval, notify);
+	const next = await observeHome(recurrence, 'unverified', start + 4 * interval, notify);
+	expect(notify).not.toHaveBeenCalled();
+
+	await expect(observeHome(next, 'unverified', start + 5 * interval, notify)).rejects.toThrow(
 		'Tracker unavailable'
 	);
-	expect(firstCheck.alerted).toBe(false);
-	expect((await observeHome(firstCheck, 'unverified', start + 240_000, notify)).alerted).toBe(true);
+	const alerted = await observeHome(next, 'unverified', start + 6 * interval, notify);
+	expect(alerted.alerted).toBe(true);
+	await observeHome(alerted, 'unverified', start + 7 * interval, notify);
 	expect(notify.mock.calls).toEqual([
-		['unverified', start],
-		['unverified', start]
+		['unverified', start + 3 * interval],
+		['unverified', start + 3 * interval]
 	]);
+
+	const legacy = { condition: 'unverified', since: start - 10 * interval, alerted: false } as const;
+	expect((await observeHome(legacy, 'unverified', start, notify)).alerted).toBe(false);
+	expect(notify).toHaveBeenCalledTimes(2);
 });

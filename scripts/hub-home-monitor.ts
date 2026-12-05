@@ -10,6 +10,7 @@ const browser = 'http://127.0.0.1:9333';
 const hub = 'https://dafuga-harness.pages.dev';
 const settleMs = 22_000;
 const repeatMs = 120_000;
+const unverifiedAlertReads = 3;
 const trackerTimeoutMs = 12_000;
 const statePath = join(homedir(), '.local/state/harness/hub-home-monitor.json');
 
@@ -52,18 +53,26 @@ export async function readHubHome(): Promise<HomeCheck> {
 	}
 }
 
-/** Confirm a persistent condition on a second scheduled read and alert once until recovery. */
+/** Confirm stale Home by elapsed time and unverified Home by consecutive readings. */
 export async function observeHome(
 	previous: MonitorState | undefined,
 	condition: HomeCheck,
 	now: number,
 	notify: Notify
 ): Promise<MonitorState> {
-	const episode =
-		previous?.condition === condition && previous.since <= now
+	const continuing = previous?.condition === condition && previous.since <= now;
+	// Older state has no verified count. Retain delivered alerts, or start a fresh count.
+	const episode: MonitorState =
+		continuing && (condition !== 'unverified' || previous.alerted || previous.unverifiedReads)
 			? previous
 			: { condition, since: now, alerted: false };
-	if (condition === 'current' || episode.alerted || now - episode.since < repeatMs) return episode;
+	if (condition === 'current' || episode.alerted) return episode;
+	if (condition === 'unverified') {
+		const unverifiedReads = (episode.unverifiedReads ?? 0) + 1;
+		if (unverifiedReads < unverifiedAlertReads) return { ...episode, unverifiedReads };
+	} else if (now - episode.since < repeatMs) {
+		return episode;
+	}
 	await notify(condition, episode.since);
 	return { ...episode, alerted: true };
 }
@@ -72,7 +81,7 @@ async function notify(item: string, condition: Exclude<HomeCheck, 'current'>, si
 	const detail =
 		condition === 'stale'
 			? 'Production Harness Hub Home says no linked computer answered on two consecutive checks.'
-			: 'The signed-in production Harness Hub Home check could not verify a current reading.';
+			: 'The signed-in production Harness Hub Home check could not verify a current reading on three consecutive checks.';
 	// Tracker deduplicates identical messages. Keep retries stable and distinguish a recurrence.
 	const message = `${detail} First observed at ${new Date(since).toISOString()}.`;
 	const process = Bun.spawn([join(homedir(), '.local/bin/tracker'), 'alert', item, message], {
