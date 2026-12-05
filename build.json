@@ -3965,7 +3965,7 @@
         "image": "layout-1.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/dialog-frame.hub-confirm-answer-dialog.test.ts",
         "task": "build-6ze785j6sn-dialog-frame",
         "uses": [
           "Page header"
@@ -3993,11 +3993,40 @@
             "minutes": 0.02169199999999934
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubConfirmAnswerDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e190 [style] expected: background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 10px, as the design draws this part (e190); seen: background rgb(242,245,250), border-left 1px solid rgb(207,214,224), square corners | slot:dialog-body [slot] expected: the placeholder child passed as `children` fills the dialog-body slot: 480x170 px at 480,424 on the artboard (each side within 2px or 4%); seen: 480x170 px at 481,454 | Reused as it is from the shared component list, so judged on its own rows only: the style of e190 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (HubConfirmAnswerDialog): 1 content row (e196 text \"Confirm answer\"), the size that follows from it (480x228 in the design) and the picture against layout-1.png.",
+        "module": "hub.component.shared-primitives-dialog-frame",
+        "registered": "ee713414c78219d572c6d7b1f809109cc42b8be9",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-account-menu-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-agents-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-computer-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-invite-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-new-project-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-new-reminder-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-notification-settings-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plan-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plans-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-plans-page.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-scheduled-page.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-task-detail-page.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-view-spec-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-work-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.new-device-access-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.private-takeover-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.vault-add-login-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.vault-import-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/dialog-frame.vault-request-review-dialog.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/dialog-frame.hub-confirm-answer-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "SectionHeading",
