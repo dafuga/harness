@@ -1,9 +1,734 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "6y3r76g48s",
   "kind": "page",
   "name": "HubNewReminderDialog",
   "goal": "Build and assemble the approved New reminder dialog page from its published plan, reusing the shared sidebar, dialog frame and existing buttons. Presentation only; no route behaviour changes.",
-  "item": "6y3r76g48s",
   "budgetUsd": 1.5,
+  "costUsd": 0.16767787,
+  "inventoryMinutes": 0.023448391666666665,
+  "status": "build-blocked",
+  "taskBuild": {
+    "plan": "output/build-plans/HubNewReminderDialog/run-vtvCNN",
+    "target": "packages/hub/src/routes/+page.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "medium",
+    "eyeModel": "claude-sonnet-5-5:high",
+    "feature": "build-6y3r76g48s",
+    "worker": "build-6y3r76g48s",
+    "featureAdded": true,
+    "base": "f4841d82eba9ecb6bd058f0598ee9cc47fdb21d2",
+    "changeOut": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/build-change/6y3r76g48s",
+    "concurrency": 4,
+    "reserveUsd": 0.25,
+    "judge": {
+      "rows": "output/build-plans/HubNewReminderDialog/run-vtvCNN/part-rows.json",
+      "hash": "863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce",
+      "out": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/part-tester/HubNewReminderDialog/run-vtvCNN"
+    },
+    "reuse": {
+      "file": "output/build-plans/HubNewReminderDialog/run-vtvCNN/reuse.md",
+      "units": [
+        {
+          "name": "Card",
+          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+          "kit": true,
+          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
+          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
+        },
+        {
+          "name": "Pill",
+          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+          "kit": true,
+          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
+          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
+        },
+        {
+          "name": "Notice",
+          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+          "kit": true,
+          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
+          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
+        },
+        {
+          "name": "EmptyState",
+          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+          "kit": true,
+          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
+          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
+        },
+        {
+          "name": "DataTable",
+          "import": "$shared/shared-primitives/DataTable.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
+          "kit": true,
+          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
+          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
+        },
+        {
+          "name": "DetailList",
+          "import": "$shared/shared-primitives/DetailList.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+          "kit": true,
+          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
+          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
+        },
+        {
+          "name": "CodeLine",
+          "import": "$shared/shared-primitives/CodeLine.svelte",
+          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
+          "kit": true,
+          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
+          "props": "{ text, mode = 'clip', action, className = '' }"
+        },
+        {
+          "name": "Select",
+          "import": "$shared/Select.svelte",
+          "source": "packages/reports/src/components/Select.svelte",
+          "kit": true,
+          "purpose": "Provides a labeled native selection control with shared report styling.",
+          "props": "{ value = $bindable(''), ...props }"
+        },
+        {
+          "name": "SegmentedChoice",
+          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
+          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
+          "kit": true,
+          "purpose": "Offers a labeled group of string-valued choices.",
+          "props": "{ value = $bindable(''), options, label }"
+        },
+        {
+          "name": "Status",
+          "import": "$shared/shared-primitives/status/Status.svelte",
+          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
+          "kit": true,
+          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
+          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
+        },
+        {
+          "name": "ComparePanes",
+          "import": "$shared/shared-primitives/ComparePanes.svelte",
+          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
+          "kit": true,
+          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
+          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
+        },
+        {
+          "name": "Modal",
+          "import": "$shared/Modal.svelte",
+          "source": "packages/reports/src/components/Modal.svelte",
+          "kit": true,
+          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrandMark",
+          "import": "$shared/BrandMark.svelte",
+          "source": "packages/reports/src/components/BrandMark.svelte",
+          "kit": true,
+          "purpose": "Draws the modular Harness H using the surrounding text color.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "AddDesignButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+          "kit": false,
+          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
+          "props": "{ label, onclick, disabled = false }"
+        },
+        {
+          "name": "AnswerTextarea",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
+          "kit": false,
+          "purpose": "Owns the AnswerTextarea Svelte component.",
+          "props": "{ placeholder, label }"
+        },
+        {
+          "name": "BrokerStatusBadge",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusBadge Svelte component.",
+          "props": "{ text }"
+        },
+        {
+          "name": "BrokerStatusList",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusList Svelte component.",
+          "props": "{ rows }"
+        },
+        {
+          "name": "BrokerStatusRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusRow Svelte component.",
+          "props": "{ name, status }"
+        },
+        {
+          "name": "CanvasListRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
+          "kit": false,
+          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
+          "props": "{ item, onSelect }"
+        },
+        {
+          "name": "CloseIconButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+          "kit": false,
+          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
+          "props": "{ label, variant = 'outlined', onclick }"
+        },
+        {
+          "name": "ConfirmAnswerButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
+          "kit": false,
+          "purpose": "Owns the ConfirmAnswerButton Svelte component.",
+          "props": "{ label }"
+        }
+      ]
+    },
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/part-tester/HubNewReminderDialog/run-vtvCNN/sheet.png"
+    },
+    "parts": [
+      {
+        "name": "Sidebar",
+        "kind": "layout",
+        "component": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "image": "layout-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "task": "build-6y3r76g48s-sidebar",
+        "uses": [],
+        "reused": true,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "Sidebar",
+          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+          "owner": "bgpgkd",
+          "branch": "build/integration-4dec",
+          "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa",
+          "backdrop": true
+        }
+      },
+      {
+        "name": "Dialog frame",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+        },
+        "component": "DialogFrame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "image": "layout-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
+        "task": "build-6y3r76g48s-dialog-frame",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout) matches its design: 0 rows seen",
+            "minutes": 0.023250363883333316,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "DialogFrame",
+          "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+          "owner": "bgpgkd",
+          "branch": "build/integration-4dec",
+          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Text input",
+        "kind": "component",
+        "existing": {},
+        "component": "TextInput",
+        "description": "Input field, about 40px tall, with its visible label paired to it. Used for the reminder title (424 wide) and for the date and optional time entries (each 208 wide). No other visible styling is specified in the inventory.",
+        "image": "shared-0.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+        "test": "packages/hub/test/components/shared-primitives/text-input.test.ts",
+        "task": "build-6y3r76g48s-text-input",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-0",
+          "doctor": "sbk6zejn71",
+          "rows": 1
+        },
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextInput.svelte: slot:children [slot] expected: the part passed as `children` (Reminder title field, Date and time fields) is visible to a person; seen: not in the page | Reused as it is from the shared component list: the plan records no style of this part's own, so nothing of its own was judged here. | Left to the part that composes it and is judged in full with this page's content (Reminder title field, Date and time fields, HubNewReminderDialog): its size (422x62 in the design) and the picture against shared-0.png.",
+            "minutes": 0.017920089583333295,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "TextInput",
+          "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+          "owner": "s7weq1",
+          "branch": "share/s7weq1-textinput-sizing",
+          "commit": "bafa3407f8d009c6f10f61de2d72548a60726063",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "Area option button",
+        "kind": "component",
+        "component": "AreaOptionButton",
+        "description": "One of two buttons in the Area group, labeled Work and Personal, each about 208x40. Both share the same size and sit in a group.",
+        "image": "shared-1.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/area-option-button.test.ts",
+        "task": "build-6y3r76g48s-area-option-button",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-area-option-button",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic",
+        "checkpoint": "1db56aacd359fdddf437b73091326942d4969bd1",
+        "landed": "a6881b2dd91757fe6d008afe8164e20d0fa55382",
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-6y3r76g48s-area-option-button for hub.component.shared-primitives-area-option-button at edb8797acc66db2feb88e9826506fe314c722950",
+            "minutes": 0.039735420149999964,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed 1db56aacd359fdddf437b73091326942d4969bd1",
+            "minutes": 1.5136876222166669,
+            "costUsd": 0.02243599,
+            "turns": 1
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: 2 rows seen",
+            "minutes": 6.945000010697792e-8,
+            "costUsd": 0
+          }
+        ],
+        "registry": {
+          "mark": "new-shared",
+          "component": "AreaOptionButton",
+          "target": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
+          "owner": "HubNewReminderDialog",
+          "branch": "build/integration-4dec",
+          "commit": "716123a86437342dbbb0a3b1b5398614dff7864c",
+          "state": "build",
+          "published": true
+        }
+      },
+      {
+        "name": "Section heading",
+        "kind": "component",
+        "component": "SectionHeading",
+        "description": "Plain heading text, about 16px tall, that names a group of fields: Area above the area options and When above the date and time fields.",
+        "image": "shared-2.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+        "test": "packages/hub/test/components/shared-primitives/section-heading.test.ts",
+        "task": "build-6y3r76g48s-section-heading",
+        "uses": [],
+        "reused": true,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "SectionHeading",
+          "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+          "owner": "xy6k6y",
+          "branch": "build/integration-4dec",
+          "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+        }
+      },
+      {
+        "name": "Form field list",
+        "kind": "component",
+        "component": "FormFieldList",
+        "description": "Vertical list of label and control rows in the dialog body, holding the reminder title, the area options, and the when date and time group.",
+        "image": "shared-3.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/FormFieldList.svelte",
+        "test": "packages/hub/test/components/shared-primitives/form-field-list.test.ts",
+        "task": "build-6y3r76g48s-form-field-list",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-form-field-list",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic",
+        "checkpoint": "00a7afe98724779b03481e56585e67fc9209443f",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-3",
+          "doctor": "sbk6zejn71",
+          "rows": 3
+        },
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-6y3r76g48s-form-field-list for hub.component.shared-primitives-form-field-list at edb8797acc66db2feb88e9826506fe314c722950",
+            "minutes": 0.038841525699999935,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Declared task check failed after 2 rounds.",
+            "minutes": 3.3218561173666665,
+            "costUsd": 0.07088227000000001,
+            "turns": 2,
+            "cause": "code"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: e249 expected text \"Work\" visible to a person; seen not in the page (+8 more); eye review REAL: The built part is missing the Reminder input box, the Work and Personal buttons, the Date input with \"3 Dec 2026\", and the Time input; only the labels are shown, so the layout is also much shorter.",
+            "minutes": 7.013333379290998e-8,
+            "costUsd": 0,
+            "cause": "contract"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness build adopt",
+            "minutes": 0.11485524166666668,
+            "costUsd": 0,
+            "result": "fail",
+            "cause": "contract",
+            "detail": "kept candidate 00a7afe987 still fails: the check left no tester report"
+          }
+        ],
+        "registry": {
+          "mark": "new-shared",
+          "component": "FormFieldList",
+          "target": "packages/hub/src/components/shared-primitives/FormFieldList.svelte",
+          "owner": "HubNewReminderDialog",
+          "state": "build"
+        }
+      },
+      {
+        "name": "Labeled form row",
+        "kind": "component",
+        "component": "LabeledFormRow",
+        "description": "Repeated row that pairs a field label or section heading with its control, such as the Reminder title input, the Area option group, or the Date and Time inputs.",
+        "image": "shared-4.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/LabeledFormRow.svelte",
+        "test": "packages/hub/test/components/shared-primitives/labeled-form-row.test.ts",
+        "task": "build-6y3r76g48s-labeled-form-row",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-labeled-form-row",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic",
+        "checkpoint": "de192a556ef60580cb99dd713eb8a28d6c185651",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-4",
+          "doctor": "sbk6zejn71",
+          "rows": 3
+        },
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-6y3r76g48s-labeled-form-row for hub.component.shared-primitives-labeled-form-row at edb8797acc66db2feb88e9826506fe314c722950",
+            "minutes": 0.03815247570000004,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Declared task check failed after 2 rounds.",
+            "minutes": 2.3667768264,
+            "costUsd": 0.054719939999999995,
+            "turns": 2,
+            "cause": "code"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: shared-4.png expected the part 422x62 px, the size the design crop draws it (each side within 2px or 4%); seen 422x9 px (+5 more); eye review REAL: The built part is just a thin flat horizontal line, while the design shows an \"Area\" label with two bordered buttons, \"Work\" and \"Personal\"; the label and both buttons are missing.",
+            "minutes": 7.846666655192773e-8,
+            "costUsd": 0,
+            "cause": "contract"
+          }
+        ],
+        "registry": {
+          "mark": "new-shared",
+          "component": "LabeledFormRow",
+          "target": "packages/hub/src/components/shared-primitives/LabeledFormRow.svelte",
+          "owner": "HubNewReminderDialog",
+          "state": "build"
+        }
+      },
+      {
+        "name": "Date and time list",
+        "kind": "component",
+        "component": "DateAndTimeList",
+        "description": "Group of two label and input rows, Date and Time (optional), placed within the When section.",
+        "image": "shared-5.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/DateAndTimeList.svelte",
+        "test": "packages/hub/test/components/shared-primitives/date-and-time-list.test.ts",
+        "task": "build-6y3r76g48s-date-and-time-list",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-date-and-time-list",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-5",
+          "doctor": "sbk6zejn71",
+          "rows": 2
+        },
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-6y3r76g48s-date-and-time-list for hub.component.shared-primitives-date-and-time-list at edb8797acc66db2feb88e9826506fe314c722950",
+            "minutes": 0.03905921180000005,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker idle: no result",
+            "minutes": 0.043392275683333356,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "new-shared",
+          "component": "DateAndTimeList",
+          "target": "packages/hub/src/components/shared-primitives/DateAndTimeList.svelte",
+          "owner": "HubNewReminderDialog",
+          "state": "build"
+        }
+      },
+      {
+        "name": "Cancel button",
+        "kind": "component",
+        "component": "CancelButton",
+        "description": "Button labeled Cancel, about 88x40, in the form action row.",
+        "image": "shared-6.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/CancelButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/cancel-button.test.ts",
+        "task": "build-6y3r76g48s-cancel-button",
+        "uses": [],
+        "reused": true,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "CancelButton",
+          "target": "packages/hub/src/components/shared-primitives/CancelButton.svelte",
+          "owner": "this checkout"
+        }
+      },
+      {
+        "name": "Add reminder button",
+        "kind": "component",
+        "component": "AddReminderButton",
+        "description": "Button labeled Add reminder, about 128x40, in the form action row.",
+        "image": "shared-7.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/AddReminderButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/add-reminder-button.test.ts",
+        "task": "build-6y3r76g48s-add-reminder-button",
+        "uses": [],
+        "reused": true,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "AddReminderButton",
+          "target": "packages/hub/src/components/shared-primitives/AddReminderButton.svelte",
+          "owner": "this checkout"
+        }
+      },
+      {
+        "name": "Reminder title field",
+        "kind": "section",
+        "component": "HubNewReminderDialogReminderTitleField",
+        "description": "Labeled text input for the reminder title, shown at the top of the form body under the dialog title. Element e243 with its \"Reminder\" label (e244) and input (e245).",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubNewReminderDialogReminderTitleField.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-new-reminder-dialog-reminder-title-field.test.ts",
+        "task": "build-6y3r76g48s-hub-new-reminder-dialog-reminder-title-field",
+        "uses": [
+          "Text input",
+          "Labeled form row"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-reminder-title-field",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Area selector",
+        "kind": "section",
+        "component": "HubNewReminderDialogAreaSelector",
+        "description": "\"Area\" label above a two-option group of Work and Personal buttons, each 208x40, for choosing the reminder's area. Elements e247 through e250.",
+        "image": "main-1.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubNewReminderDialogAreaSelector.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-new-reminder-dialog-area-selector.test.ts",
+        "task": "build-6y3r76g48s-hub-new-reminder-dialog-area-selector",
+        "uses": [
+          "Area option button",
+          "Section heading",
+          "Labeled form row"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-area-selector",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Date and time fields",
+        "kind": "section",
+        "component": "HubNewReminderDialogDateAndTimeFields",
+        "description": "\"When\" heading above a row of two fields: a required Date input (e255, e256) and an optional Time input labeled \"Time (optional)\" (e258, e259). Elements e251 through e259.",
+        "image": "main-2.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubNewReminderDialogDateAndTimeFields.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-new-reminder-dialog-date-and-time-fields.test.ts",
+        "task": "build-6y3r76g48s-hub-new-reminder-dialog-date-and-time-fields",
+        "uses": [
+          "Text input",
+          "Section heading",
+          "Labeled form row",
+          "Date and time list"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-date-and-time-fields",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Form actions",
+        "kind": "section",
+        "component": "HubNewReminderDialogFormActions",
+        "description": "Footer row inside the dialog content with a Cancel button (88x40) and an Add reminder button (128x40). Elements e260 through e262.",
+        "image": "main-3.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubNewReminderDialogFormActions.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-new-reminder-dialog-form-actions.test.ts",
+        "task": "build-6y3r76g48s-hub-new-reminder-dialog-form-actions",
+        "uses": [
+          "Cancel button",
+          "Add reminder button"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "checkpoint": "435e279318f287c4877ec68aad5b3d73e4c64eee",
+        "landed": "a6881b2dd91757fe6d008afe8164e20d0fa55382",
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-6y3r76g48s-hub-new-reminder-dialog-form-actions for hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions at edb8797acc66db2feb88e9826506fe314c722950",
+            "minutes": 0.038354842350000036,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed 435e279318f287c4877ec68aad5b3d73e4c64eee",
+            "minutes": 1.4693393534833334,
+            "costUsd": 0.019639669999999998,
+            "turns": 1
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: 4 rows seen",
+            "minutes": 2.7083332921999196e-8,
+            "costUsd": 0
+          }
+        ]
+      },
+      {
+        "name": "HubNewReminderDialog",
+        "kind": "page",
+        "component": "HubNewReminderDialog",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/routes/+page.svelte",
+        "test": "packages/hub/test/routes/hub-new-reminder-dialog.test.ts",
+        "task": "build-6y3r76g48s-hub-new-reminder-dialog",
+        "uses": [
+          "Dialog frame",
+          "Form field list",
+          "Reminder title field",
+          "Area selector",
+          "Date and time fields",
+          "Form actions"
+        ],
+        "reused": false,
+        "module": "hub.page.root",
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3719,721 +4444,5 @@
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
       }
     ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "build-blocked",
-  "costUsd": 0.16767787,
-  "inventoryMinutes": 0.023448391666666665,
-  "taskBuild": {
-    "plan": "output/build-plans/HubNewReminderDialog/run-vtvCNN",
-    "target": "packages/hub/src/routes/+page.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "medium",
-    "eyeModel": "claude-sonnet-5-5:high",
-    "concurrency": 4,
-    "base": "f4841d82eba9ecb6bd058f0598ee9cc47fdb21d2",
-    "changeOut": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/build-change/6y3r76g48s",
-    "feature": "build-6y3r76g48s",
-    "worker": "build-6y3r76g48s",
-    "parts": [
-      {
-        "name": "Sidebar",
-        "kind": "layout",
-        "component": "Sidebar",
-        "description": "Shared sidebar navigation shell with a page-content slot.",
-        "image": "layout-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
-        "task": "build-6y3r76g48s-sidebar",
-        "uses": [],
-        "reused": true,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "Sidebar",
-          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-          "owner": "bgpgkd",
-          "branch": "build/integration-4dec",
-          "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa",
-          "backdrop": true
-        },
-        "stages": []
-      },
-      {
-        "name": "Dialog frame",
-        "kind": "layout",
-        "component": "DialogFrame",
-        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
-        "image": "layout-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/dialog-frame.test.ts",
-        "task": "build-6y3r76g48s-dialog-frame",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "DialogFrame",
-          "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
-          "owner": "bgpgkd",
-          "branch": "build/integration-4dec",
-          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout) matches its design: 0 rows seen",
-            "minutes": 0.023250363883333316
-          }
-        ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "Text input",
-        "kind": "component",
-        "component": "TextInput",
-        "description": "Input field, about 40px tall, with its visible label paired to it. Used for the reminder title (424 wide) and for the date and optional time entries (each 208 wide). No other visible styling is specified in the inventory.",
-        "image": "shared-0.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
-        "test": "packages/hub/test/components/shared-primitives/text-input.test.ts",
-        "task": "build-6y3r76g48s-text-input",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "TextInput",
-          "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
-          "owner": "s7weq1",
-          "branch": "share/s7weq1-textinput-sizing",
-          "commit": "bafa3407f8d009c6f10f61de2d72548a60726063",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextInput.svelte: slot:children [slot] expected: the part passed as `children` (Reminder title field, Date and time fields) is visible to a person; seen: not in the page | Reused as it is from the shared component list: the plan records no style of this part's own, so nothing of its own was judged here. | Left to the part that composes it and is judged in full with this page's content (Reminder title field, Date and time fields, HubNewReminderDialog): its size (422x62 in the design) and the picture against shared-0.png.",
-            "cause": "differs",
-            "minutes": 0.017920089583333295
-          }
-        ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire",
-        "handoff": {
-          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-0",
-          "doctor": "sbk6zejn71",
-          "rows": 1
-        }
-      },
-      {
-        "name": "Area option button",
-        "kind": "component",
-        "component": "AreaOptionButton",
-        "description": "One of two buttons in the Area group, labeled Work and Personal, each about 208x40. Both share the same size and sit in a group.",
-        "image": "shared-1.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/area-option-button.test.ts",
-        "task": "build-6y3r76g48s-area-option-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "AreaOptionButton",
-          "target": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
-          "owner": "HubNewReminderDialog",
-          "state": "build",
-          "branch": "build/integration-4dec",
-          "commit": "716123a86437342dbbb0a3b1b5398614dff7864c",
-          "published": true
-        },
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-6y3r76g48s-area-option-button for hub.component.shared-primitives-area-option-button at edb8797acc66db2feb88e9826506fe314c722950",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.039735420149999964
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker committed 1db56aacd359fdddf437b73091326942d4969bd1",
-            "costUsd": 0.02243599,
-            "turns": 1,
-            "result": "pass",
-            "minutes": 1.5136876222166669
-          },
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: 2 rows seen",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 6.945000010697792e-8
-          }
-        ],
-        "module": "hub.component.shared-primitives-area-option-button",
-        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
-        "scaffold": "atomic",
-        "checkpoint": "1db56aacd359fdddf437b73091326942d4969bd1",
-        "landed": "a6881b2dd91757fe6d008afe8164e20d0fa55382"
-      },
-      {
-        "name": "Section heading",
-        "kind": "component",
-        "component": "SectionHeading",
-        "description": "Plain heading text, about 16px tall, that names a group of fields: Area above the area options and When above the date and time fields.",
-        "image": "shared-2.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
-        "test": "packages/hub/test/components/shared-primitives/section-heading.test.ts",
-        "task": "build-6y3r76g48s-section-heading",
-        "uses": [],
-        "reused": true,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "SectionHeading",
-          "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
-          "owner": "xy6k6y",
-          "branch": "build/integration-4dec",
-          "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
-        },
-        "stages": []
-      },
-      {
-        "name": "Form field list",
-        "kind": "component",
-        "component": "FormFieldList",
-        "description": "Vertical list of label and control rows in the dialog body, holding the reminder title, the area options, and the when date and time group.",
-        "image": "shared-3.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/FormFieldList.svelte",
-        "test": "packages/hub/test/components/shared-primitives/form-field-list.test.ts",
-        "task": "build-6y3r76g48s-form-field-list",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "FormFieldList",
-          "target": "packages/hub/src/components/shared-primitives/FormFieldList.svelte",
-          "owner": "HubNewReminderDialog",
-          "state": "build"
-        },
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-6y3r76g48s-form-field-list for hub.component.shared-primitives-form-field-list at edb8797acc66db2feb88e9826506fe314c722950",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.038841525699999935
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Declared task check failed after 2 rounds.",
-            "costUsd": 0.07088227000000001,
-            "turns": 2,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 3.3218561173666665
-          },
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "result": "fail",
-            "detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: e249 expected text \"Work\" visible to a person; seen not in the page (+8 more); eye review REAL: The built part is missing the Reminder input box, the Work and Personal buttons, the Date input with \"3 Dec 2026\", and the Time input; only the labels are shown, so the layout is also much shorter.",
-            "costUsd": 0,
-            "cause": "contract",
-            "minutes": 7.013333379290998e-8
-          }
-        ],
-        "module": "hub.component.shared-primitives-form-field-list",
-        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
-        "scaffold": "atomic",
-        "checkpoint": "00a7afe98724779b03481e56585e67fc9209443f",
-        "handoff": {
-          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-3",
-          "doctor": "sbk6zejn71",
-          "rows": 3
-        }
-      },
-      {
-        "name": "Labeled form row",
-        "kind": "component",
-        "component": "LabeledFormRow",
-        "description": "Repeated row that pairs a field label or section heading with its control, such as the Reminder title input, the Area option group, or the Date and Time inputs.",
-        "image": "shared-4.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/LabeledFormRow.svelte",
-        "test": "packages/hub/test/components/shared-primitives/labeled-form-row.test.ts",
-        "task": "build-6y3r76g48s-labeled-form-row",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "LabeledFormRow",
-          "target": "packages/hub/src/components/shared-primitives/LabeledFormRow.svelte",
-          "owner": "HubNewReminderDialog",
-          "state": "build"
-        },
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-6y3r76g48s-labeled-form-row for hub.component.shared-primitives-labeled-form-row at edb8797acc66db2feb88e9826506fe314c722950",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.03815247570000004
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Declared task check failed after 2 rounds.",
-            "costUsd": 0.054719939999999995,
-            "turns": 2,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 2.3667768264
-          },
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "result": "fail",
-            "detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: shared-4.png expected the part 422x62 px, the size the design crop draws it (each side within 2px or 4%); seen 422x9 px (+5 more); eye review REAL: The built part is just a thin flat horizontal line, while the design shows an \"Area\" label with two bordered buttons, \"Work\" and \"Personal\"; the label and both buttons are missing.",
-            "costUsd": 0,
-            "cause": "contract",
-            "minutes": 7.846666655192773e-8
-          }
-        ],
-        "module": "hub.component.shared-primitives-labeled-form-row",
-        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
-        "scaffold": "atomic",
-        "checkpoint": "de192a556ef60580cb99dd713eb8a28d6c185651",
-        "handoff": {
-          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-4",
-          "doctor": "sbk6zejn71",
-          "rows": 3
-        }
-      },
-      {
-        "name": "Date and time list",
-        "kind": "component",
-        "component": "DateAndTimeList",
-        "description": "Group of two label and input rows, Date and Time (optional), placed within the When section.",
-        "image": "shared-5.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/DateAndTimeList.svelte",
-        "test": "packages/hub/test/components/shared-primitives/date-and-time-list.test.ts",
-        "task": "build-6y3r76g48s-date-and-time-list",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "DateAndTimeList",
-          "target": "packages/hub/src/components/shared-primitives/DateAndTimeList.svelte",
-          "owner": "HubNewReminderDialog",
-          "state": "build"
-        },
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-6y3r76g48s-date-and-time-list for hub.component.shared-primitives-date-and-time-list at edb8797acc66db2feb88e9826506fe314c722950",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.03905921180000005
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker idle: no result",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 0.043392275683333356
-          }
-        ],
-        "module": "hub.component.shared-primitives-date-and-time-list",
-        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
-        "scaffold": "atomic",
-        "handoff": {
-          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-5",
-          "doctor": "sbk6zejn71",
-          "rows": 2
-        }
-      },
-      {
-        "name": "Cancel button",
-        "kind": "component",
-        "component": "CancelButton",
-        "description": "Button labeled Cancel, about 88x40, in the form action row.",
-        "image": "shared-6.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/CancelButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/cancel-button.test.ts",
-        "task": "build-6y3r76g48s-cancel-button",
-        "uses": [],
-        "reused": true,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "CancelButton",
-          "target": "packages/hub/src/components/shared-primitives/CancelButton.svelte",
-          "owner": "this checkout"
-        },
-        "stages": []
-      },
-      {
-        "name": "Add reminder button",
-        "kind": "component",
-        "component": "AddReminderButton",
-        "description": "Button labeled Add reminder, about 128x40, in the form action row.",
-        "image": "shared-7.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/AddReminderButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/add-reminder-button.test.ts",
-        "task": "build-6y3r76g48s-add-reminder-button",
-        "uses": [],
-        "reused": true,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "AddReminderButton",
-          "target": "packages/hub/src/components/shared-primitives/AddReminderButton.svelte",
-          "owner": "this checkout"
-        },
-        "stages": []
-      },
-      {
-        "name": "Reminder title field",
-        "kind": "section",
-        "component": "HubNewReminderDialogReminderTitleField",
-        "description": "Labeled text input for the reminder title, shown at the top of the form body under the dialog title. Element e243 with its \"Reminder\" label (e244) and input (e245).",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubNewReminderDialogReminderTitleField.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-new-reminder-dialog-reminder-title-field.test.ts",
-        "task": "build-6y3r76g48s-hub-new-reminder-dialog-reminder-title-field",
-        "uses": [
-          "Text input",
-          "Labeled form row"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-reminder-title-field",
-        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Area selector",
-        "kind": "section",
-        "component": "HubNewReminderDialogAreaSelector",
-        "description": "\"Area\" label above a two-option group of Work and Personal buttons, each 208x40, for choosing the reminder's area. Elements e247 through e250.",
-        "image": "main-1.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubNewReminderDialogAreaSelector.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-new-reminder-dialog-area-selector.test.ts",
-        "task": "build-6y3r76g48s-hub-new-reminder-dialog-area-selector",
-        "uses": [
-          "Area option button",
-          "Section heading",
-          "Labeled form row"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-area-selector",
-        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Date and time fields",
-        "kind": "section",
-        "component": "HubNewReminderDialogDateAndTimeFields",
-        "description": "\"When\" heading above a row of two fields: a required Date input (e255, e256) and an optional Time input labeled \"Time (optional)\" (e258, e259). Elements e251 through e259.",
-        "image": "main-2.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubNewReminderDialogDateAndTimeFields.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-new-reminder-dialog-date-and-time-fields.test.ts",
-        "task": "build-6y3r76g48s-hub-new-reminder-dialog-date-and-time-fields",
-        "uses": [
-          "Text input",
-          "Section heading",
-          "Labeled form row",
-          "Date and time list"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-date-and-time-fields",
-        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Form actions",
-        "kind": "section",
-        "component": "HubNewReminderDialogFormActions",
-        "description": "Footer row inside the dialog content with a Cancel button (88x40) and an Add reminder button (128x40). Elements e260 through e262.",
-        "image": "main-3.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubNewReminderDialogFormActions.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-new-reminder-dialog-form-actions.test.ts",
-        "task": "build-6y3r76g48s-hub-new-reminder-dialog-form-actions",
-        "uses": [
-          "Cancel button",
-          "Add reminder button"
-        ],
-        "reused": false,
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-6y3r76g48s-hub-new-reminder-dialog-form-actions for hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions at edb8797acc66db2feb88e9826506fe314c722950",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.038354842350000036
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker committed 435e279318f287c4877ec68aad5b3d73e4c64eee",
-            "costUsd": 0.019639669999999998,
-            "turns": 1,
-            "result": "pass",
-            "minutes": 1.4693393534833334
-          },
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: 4 rows seen",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 2.7083332921999196e-8
-          }
-        ],
-        "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions",
-        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
-        "checkpoint": "435e279318f287c4877ec68aad5b3d73e4c64eee",
-        "landed": "a6881b2dd91757fe6d008afe8164e20d0fa55382"
-      },
-      {
-        "name": "HubNewReminderDialog",
-        "kind": "page",
-        "component": "HubNewReminderDialog",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/routes/+page.svelte",
-        "test": "packages/hub/test/routes/hub-new-reminder-dialog.test.ts",
-        "task": "build-6y3r76g48s-hub-new-reminder-dialog",
-        "uses": [
-          "Dialog frame",
-          "Form field list",
-          "Reminder title field",
-          "Area selector",
-          "Date and time fields",
-          "Form actions"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.page.root",
-        "registered": "edb8797acc66db2feb88e9826506fe314c722950"
-      }
-    ],
-    "reserveUsd": 0.25,
-    "featureAdded": true,
-    "judge": {
-      "rows": "output/build-plans/HubNewReminderDialog/run-vtvCNN/part-rows.json",
-      "hash": "863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce",
-      "out": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/part-tester/HubNewReminderDialog/run-vtvCNN"
-    },
-    "reuse": {
-      "file": "output/build-plans/HubNewReminderDialog/run-vtvCNN/reuse.md",
-      "units": [
-        {
-          "name": "Card",
-          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
-          "kit": true,
-          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
-          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
-        },
-        {
-          "name": "Pill",
-          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
-          "kit": true,
-          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
-          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
-        },
-        {
-          "name": "Notice",
-          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
-          "kit": true,
-          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
-          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
-        },
-        {
-          "name": "EmptyState",
-          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
-          "kit": true,
-          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
-          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
-        },
-        {
-          "name": "DataTable",
-          "import": "$shared/shared-primitives/DataTable.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
-          "kit": true,
-          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
-          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
-        },
-        {
-          "name": "DetailList",
-          "import": "$shared/shared-primitives/DetailList.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
-          "kit": true,
-          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
-          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
-        },
-        {
-          "name": "CodeLine",
-          "import": "$shared/shared-primitives/CodeLine.svelte",
-          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
-          "kit": true,
-          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
-          "props": "{ text, mode = 'clip', action, className = '' }"
-        },
-        {
-          "name": "Select",
-          "import": "$shared/Select.svelte",
-          "source": "packages/reports/src/components/Select.svelte",
-          "kit": true,
-          "purpose": "Provides a labeled native selection control with shared report styling.",
-          "props": "{ value = $bindable(''), ...props }"
-        },
-        {
-          "name": "SegmentedChoice",
-          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
-          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
-          "kit": true,
-          "purpose": "Offers a labeled group of string-valued choices.",
-          "props": "{ value = $bindable(''), options, label }"
-        },
-        {
-          "name": "Status",
-          "import": "$shared/shared-primitives/status/Status.svelte",
-          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
-          "kit": true,
-          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
-          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
-        },
-        {
-          "name": "ComparePanes",
-          "import": "$shared/shared-primitives/ComparePanes.svelte",
-          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
-          "kit": true,
-          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
-          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
-        },
-        {
-          "name": "Modal",
-          "import": "$shared/Modal.svelte",
-          "source": "packages/reports/src/components/Modal.svelte",
-          "kit": true,
-          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "BrandMark",
-          "import": "$shared/BrandMark.svelte",
-          "source": "packages/reports/src/components/BrandMark.svelte",
-          "kit": true,
-          "purpose": "Draws the modular Harness H using the surrounding text color.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "AddDesignButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
-          "kit": false,
-          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
-          "props": "{ label, onclick, disabled = false }"
-        },
-        {
-          "name": "AnswerTextarea",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
-          "kit": false,
-          "purpose": "Owns the AnswerTextarea Svelte component.",
-          "props": "{ placeholder, label }"
-        },
-        {
-          "name": "BrokerStatusBadge",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusBadge Svelte component.",
-          "props": "{ text }"
-        },
-        {
-          "name": "BrokerStatusList",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusList Svelte component.",
-          "props": "{ rows }"
-        },
-        {
-          "name": "BrokerStatusRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusRow Svelte component.",
-          "props": "{ name, status }"
-        },
-        {
-          "name": "CanvasListRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
-          "kit": false,
-          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
-          "props": "{ item, onSelect }"
-        },
-        {
-          "name": "CloseIconButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
-          "kit": false,
-          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
-          "props": "{ label, variant = 'outlined', onclick }"
-        },
-        {
-          "name": "ConfirmAnswerButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
-          "kit": false,
-          "purpose": "Owns the ConfirmAnswerButton Svelte component.",
-          "props": "{ label }"
-        }
-      ]
-    },
-    "sheet": {
-      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/part-tester/HubNewReminderDialog/run-vtvCNN/sheet.png"
-    }
   }
 }
