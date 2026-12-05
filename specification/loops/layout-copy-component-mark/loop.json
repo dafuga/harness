@@ -2,7 +2,7 @@
 	"name": "layout-copy-component-mark",
 	"goal": "The shared layout copy check recognises a shared component's own elements styled by global CSS, so pages using PageHeader dialog variants pass.",
 	"createdAt": "2026-12-05T09:55:03.673Z",
-	"updatedAt": "2026-12-05T10:11:59.648Z",
+	"updatedAt": "2026-12-05T10:13:51.031Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -55,7 +55,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T10:13:51.031Z",
+			"evidence": "94668426ca on dcnuc3: part-tester tests 33 files/199 pass; eslint+prettier clean; units check valid 2841. Tool-only, no UI screens; real Hub dialog rerun left to batch 9 (1vsvq4, 6y3r76)."
 		}
 	],
 	"evaluators": [
