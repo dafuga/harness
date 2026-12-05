@@ -8,6 +8,7 @@ import {
 	checkPhoneAgentsTabChat,
 	checkPhoneTaskDetail,
 	emulatePhoneSafeArea,
+	expectScheduledChat,
 	expectClearOfPhoneStatusBar,
 	noSidewaysScroll,
 	openBoardProjects,
@@ -147,9 +148,9 @@ for (const surface of ['mac', 'phone'] as const)
 		}
 	});
 
-test('the dock follows the Mac app to its other pages', async ({ page }) => {
+test('the dock follows the Mac app to its other pages', async ({ page }, info) => {
 	await appBoard(page, 'mac');
-	await ready(page, 'mac');
+	await expectScheduledChat(page, info);
 	await page.goto('/tracker?view=work');
 	await expect(page.getByRole('button', { name: 'Agents, 3 have questions' })).toBeVisible();
 });
