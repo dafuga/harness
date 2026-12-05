@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-05T08:17:31.504Z","name":"hub-plans-incomplete-milestone","goal":"Render the approved incomplete Hub milestone marker while preserving the completed marker.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-05T08:17:45.223Z","loop":"hub-plans-incomplete-milestone","step":"spec","evidence":"The approved Plans milestone checklist shows a hollow circle on incomplete items. MilestoneItem always emits the same green check."}
