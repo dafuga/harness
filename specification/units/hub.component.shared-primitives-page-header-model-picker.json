@@ -4,8 +4,8 @@
 	"uid": "u_tjojm63hh5",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Owns the PageHeader Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Holds the global styles for the model-picker-dialog variant of PageHeader; renders no markup.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,12 +16,13 @@
 		"symbols": ["PageHeader.ModelPicker"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "PageHeader.ModelPicker",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders no visible markup; mounting it injects the model-picker-dialog header styles."
 			}
 		],
 		"errors": [],

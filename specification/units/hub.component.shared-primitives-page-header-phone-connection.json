@@ -4,8 +4,8 @@
 	"uid": "u_7niglkzals",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Owns the PageHeader Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the actions area of the phone-connection dialog PageHeader, showing a supplied actions snippet or else a close button, and styles that variant.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -21,25 +21,28 @@
 		"symbols": ["PageHeader.PhoneConnection"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageHeader.PhoneConnection.actions",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Snippet rendered inside the header actions area; when given it takes precedence over the close button. Defaults to undefined, meaning no custom actions."
 			},
 			{
 				"name": "PageHeader.PhoneConnection.closeLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Accessible label for the built-in close button; the button only renders when no actions snippet is given and this is non-empty. Defaults to undefined, meaning no close button."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageHeader.PhoneConnection",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for the header actions container (custom actions or a labelled X close button), or nothing when neither input is set."
 			}
 		],
 		"errors": [],

@@ -19,9 +19,7 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/PageHeaderToolbar.svelte"
-		],
+		"source": ["packages/hub/src/components/shared-primitives/PageHeaderToolbar.svelte"],
 		"symbols": [
 			"PageHeaderToolbar",
 			"example",

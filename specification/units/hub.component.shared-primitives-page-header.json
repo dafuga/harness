@@ -4,7 +4,7 @@
 	"uid": "u_laftdpmrbz",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Renders a heading within its layout slot, with optional supporting text and caller-supplied controls.",
+	"responsibility": "Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing markup and styles per variant.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -17,6 +17,7 @@
 			"hub.component.shared-primitives-page-header-deploy",
 			"hub.component.shared-primitives-page-header-detail-styles",
 			"hub.component.shared-primitives-page-header-dialog-styles",
+			"hub.component.shared-primitives-page-header-example-actions",
 			"hub.component.shared-primitives-page-header-filter",
 			"hub.component.shared-primitives-page-header-game-settings",
 			"hub.component.shared-primitives-page-header-mark",
@@ -42,10 +43,78 @@
 	},
 	"owns": {
 		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.examples.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/DeployDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/FilterDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/GameSettingsPage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsPage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubBrowserViewerDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubComputerDetailDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubConfirmAnswerDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubInviteDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubMembersPage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubNewProjectDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubNotificationSettingsDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlanDetailDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlansDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlansPage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubSettingsHomePage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubViewSpecDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubWorkDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/ModelPickerDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/PhoneConnectionDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/PrivateTakeoverDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/ThreadPage.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/TrackerInboxDetailDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/VaultAddLoginDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/VaultImportDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/actions.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/toolbarExamples.ts",
 			"packages/hub/src/components/shared-primitives/PageHeader.svelte",
 			"packages/hub/src/components/shared-primitives/PageHeader.types.ts"
 		],
-		"symbols": ["PageHeader", "example", "examples", "PageHeaderVariant", "PageHeaderProps"]
+		"symbols": [
+			"example",
+			"examples",
+			"DeployDialog",
+			"FilterDialog",
+			"GameSettingsPage",
+			"HubAccountMenuDialog",
+			"HubAgentsDialog",
+			"HubAgentsPage",
+			"HubBrowserViewerDialog",
+			"HubComputerDetailDialog",
+			"HubConfirmAnswerDialog",
+			"HubInviteDialog",
+			"HubMembersPage",
+			"HubNewProjectDialog",
+			"HubNotificationSettingsDialog",
+			"HubOtherAnswerDialog",
+			"HubPlanDetailDialog",
+			"HubPlansDialog",
+			"HubPlansPage",
+			"HubSettingsHomePage",
+			"HubViewSpecDialog",
+			"HubWorkDialog",
+			"ModelPickerDialog",
+			"PhoneConnectionDialog",
+			"PrivateTakeoverDialog",
+			"ThreadPage",
+			"TrackerInboxDetailDialog",
+			"VaultAddLoginDialog",
+			"VaultImportDialog",
+			"VaultRequestReviewDialog",
+			"toolbarExamples",
+			"PageHeader",
+			"example",
+			"examples",
+			"PageHeaderVariant",
+			"PageHeaderProps"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -53,73 +122,85 @@
 			{
 				"name": "PageHeader.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The heading text; rendered as h1 or h2 depending on variant."
 			},
 			{
 				"name": "PageHeader.subtitle",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Supporting text below the heading. Defaults to undefined, so no subtitle is shown."
 			},
 			{
 				"name": "PageHeader.overline",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Small label above the heading, shown by the deploy-dialog variant only. Defaults to undefined, so none is shown."
 			},
 			{
 				"name": "PageHeader.status",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Status text shown with a ring icon under the heading. Defaults to undefined, so no status is shown."
 			},
 			{
 				"name": "PageHeader.project",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Project name passed to the tracker-inbox-detail-dialog variant. Defaults to undefined, so none is shown."
 			},
 			{
 				"name": "PageHeader.issueId",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Issue identifier passed to the tracker-inbox-detail-dialog variant. Defaults to undefined, so none is shown."
 			},
 			{
 				"name": "PageHeader.actions",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Snippet rendered in the header action area, replacing the built-in variant controls. Defaults to undefined, so the variant default controls are used."
 			},
 			{
 				"name": "PageHeader.leading",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Snippet rendered before the heading in the toolbar variant. Defaults to undefined, so nothing leads."
 			},
 			{
 				"name": "PageHeader.variant",
 				"type": "PageHeaderVariant",
 				"required": false,
-				"default": "panel"
+				"default": "panel",
+				"description": "Selects the layout, heading level, and action controls. Defaults to \"panel\"."
 			},
 			{
 				"name": "PageHeader.closeLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Accessible label for the built-in close button of dialog variants. Defaults to undefined, so no close label is set."
 			},
 			{
 				"name": "PageHeader.primaryLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Label of the primary button in the plans variants. Defaults to undefined, so the primary button is omitted."
 			},
 			{
 				"name": "PageHeader.onClose",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Callback forwarded to the thread-page variant when the close control is used. Defaults to undefined, so nothing is called."
 			}
 		],
 		"outputs": [
@@ -267,6 +348,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.component.shared-primitives-page-header-example-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.component.shared-primitives-page-header-filter",
 			"via": "import",
 			"origin": "derived"
@@ -329,11 +415,6 @@
 		{
 			"unit": "hub.component.shared-primitives-page-header-work-dialog-styles",
 			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.shared-primitives-page-header-examples",
-			"via": "reexport",
 			"origin": "derived"
 		},
 		{
