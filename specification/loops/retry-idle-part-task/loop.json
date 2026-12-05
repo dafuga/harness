@@ -2,7 +2,7 @@
 	"name": "retry-idle-part-task",
 	"goal": "A build's worker claims its part task when an abandoned claim holds the module, and retrying a queued task succeeds",
 	"createdAt": "2026-12-05T14:21:48.742Z",
-	"updatedAt": "2026-12-05T14:24:09.173Z",
+	"updatedAt": "2026-12-05T14:43:11.669Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,22 +27,30 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T14:39:34.281Z",
+			"evidence": "loop record red at 717bf5caac: expected { status: 'idle' } to match object { status: 'review', …(1) }; retry case threw 'Task cannot be retried while its owner is active'"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T14:40:07.709Z",
+			"evidence": "509c0f88d9: preflightClaim passes dead-owner claim tokens so claimedTask frees their module; recoverTask returns a queued task unchanged"
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T14:40:43.437Z",
+			"evidence": "loop record green passed at 509c0f88d9, same command and tests"
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T14:43:11.669Z",
+			"evidence": "siblings-97dadda1-3457-4200-bf0f-5703c11617c0.json"
 		},
 		{
 			"id": "verify",
