@@ -103,6 +103,34 @@ export function fakeRegistry(
 const seen: ExistingVerdict = { passed: true, detail: '3 rows seen' };
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
+function buildRegistryPorts(
+	plan: PublishedPlan,
+	page: string,
+	list: ReturnType<typeof fakeRegistry>,
+	given: {
+		fake: ReturnType<typeof fakePorts>;
+		judged?: (part: BuildPart) => ExistingVerdict;
+		handoff?: TaskBuildPorts['handoff'];
+	}
+) {
+	const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tested' };
+	const names = ['Page header', ...[...plan.main, ...plan.shared].map((part) => part.name)];
+	const rows = JSON.stringify({ parts: names.map((part) => ({ part, rows: [] })), page: [] });
+	const judgedFiles: string[] = [];
+	const ports = {
+		...given.fake.ports,
+		judge: async () => fixed,
+		source: async (path: string) => (path === fixed.rows ? rows : given.fake.ports.source(path)),
+		judgeExisting: async (_: unknown, part: BuildPart) => {
+			judgedFiles.push(part.target);
+			return given.judged?.(part) ?? seen;
+		},
+		...(given.handoff ? { handoff: given.handoff } : {}),
+		registry: list.as(page)
+	};
+	return { judgedFiles, ports };
+}
+
 /**
  * One page planned and built on fake effects: its plan is marked against the list (which writes
  * its new shared parts as PLANNED), then built; every model call is a `work` call. `again` runs
@@ -128,21 +156,11 @@ export async function registryBuild(given: {
 	const saved = registryPlanFixture(page);
 	const marks = await markSharedParts(list.as(page), saved, { page, package: hub });
 	const plan = given.unmarked ? saved : withPlanMarks(saved, marks);
-	const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tested' };
-	const names = ['Page header', ...[...plan.main, ...plan.shared].map((part) => part.name)];
-	const rows = JSON.stringify({ parts: names.map((part) => ({ part, rows: [] })), page: [] });
-	const judgedFiles: string[] = [];
-	const ports = {
-		...fake.ports,
-		judge: async () => fixed,
-		source: async (path: string) => (path === fixed.rows ? rows : fake.ports.source(path)),
-		judgeExisting: async (_: unknown, part: BuildPart) => {
-			judgedFiles.push(part.target);
-			return given.judged?.(part) ?? seen;
-		},
-		...(given.handoff ? { handoff: given.handoff } : {}),
-		registry: list.as(page)
-	};
+	const { ports, judgedFiles } = buildRegistryPorts(plan, page, list, {
+		fake,
+		judged: given.judged,
+		handoff: given.handoff
+	});
 	const receipt = receiptFixture(plan);
 	const again = () => runListedBuild(receipt, plan, ports, async () => undefined);
 	const result = given.start === false ? receipt : await again();

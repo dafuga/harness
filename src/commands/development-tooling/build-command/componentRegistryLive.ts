@@ -36,27 +36,29 @@ async function runTracker(root: string, args: string[]) {
 	return { code: result.code, stdout: result.stdout.toString('utf8') };
 }
 
-/**
- * Whether `owner` currently has a live build run in the tracker.
- * Returns true when the tracker cannot be read, so a build never duplicates a part blind.
- */
+const activeRuns = new Set(['queued', 'running', 'verifying', 'observed']);
+
+function hasLiveRun(runs: { code: number; stdout: string }, allowEmpty: boolean) {
+	if (runs.code !== 0) return true;
+	const list = JSON.parse(runs.stdout) as Array<{ state?: string }>;
+	return (allowEmpty && !list.length) || list.some((r) => activeRuns.has(r.state ?? ''));
+}
+
+/** Whether `owner` has a live build run in the tracker; returns true on read errors. */
 export async function isOwnerPageLive(
 	root: string,
 	owner: string,
-	exec: (args: string[]) => Promise<{ code: number; stdout: string }> = (args) =>
-		runTracker(root, args)
+	exec: (args: string[]) => Promise<{ code: number; stdout: string }> = (a) => runTracker(root, a)
 ): Promise<boolean> {
 	try {
 		const title = `Build page: ${owner}`;
 		const checked = await exec(['check', title, '--json']);
-		if (checked.code !== 0 && checked.code !== 5) return true;
+		if (![0, 4, 5].includes(checked.code)) return true;
 		const open = (JSON.parse(checked.stdout) as { open?: Array<Record<string, string>> }).open;
 		const item = open?.find((row) => row.title === title);
-		if (!item?.id || item.status !== 'in_progress') return false;
+		if (!item?.id || !['open', 'in_progress'].includes(item.status ?? '')) return false;
 		const runs = await exec(['runs', '--item', item.id, '--json']);
-		if (runs.code !== 0) return true;
-		const list = JSON.parse(runs.stdout) as Array<{ state?: string }>;
-		return list.length === 0 || list.some((run) => run.state === 'running');
+		return hasLiveRun(runs, item.status === 'in_progress');
 	} catch {
 		return true;
 	}

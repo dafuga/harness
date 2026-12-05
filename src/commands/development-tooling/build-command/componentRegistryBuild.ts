@@ -67,24 +67,36 @@ const pinned = (run: ListedRun, part: BuildPart): RegistryRow => ({
 
 /** A component this page's plan proposed (or took from an idle owner) is built here, once. */
 async function buildHere(run: ListedRun, port: RegistryPort, part: BuildPart, row?: RegistryRow) {
-	const claim = !row || row.owner !== run.plan.name;
+	const claim = row?.owner !== run.plan.name;
 	if (claim && !(await port.plan(claimOf(run, part), row)))
 		return wait(part, row?.owner ?? part.registry!.owner);
 	part.registry = { ...part.registry!, state: 'build', owner: run.plan.name, reason: undefined };
 	part.existing = undefined;
+	part.refusal = undefined;
 	return undefined;
 }
 
+const canTakeOver = (part: BuildPart) =>
+	!part.registry!.backdrop &&
+	(part.registry!.mark === 'reuse-planned' || part.registry!.mark === 'new-shared');
+
+const ownerOf = (part: BuildPart, row?: RegistryRow) => row?.owner ?? part.registry!.owner;
+
+const isOwnPart = (run: ListedRun, part: BuildPart, owner: string | undefined, row?: RegistryRow) =>
+	owner === run.plan.name || (!row && part.registry!.mark === 'new-shared');
+
+const ownerLive = (port: RegistryPort, owner: string | undefined) =>
+	port.ownerLive && owner ? port.ownerLive(owner) : Promise.resolve(true);
+
 /** One marked part against the list as it is now: reuse it, wait for its owner, or build it here. */
 async function follow(run: ListedRun, port: RegistryPort, part: BuildPart, row?: RegistryRow) {
-	const { mark, owner } = part.registry!;
+	const { mark } = part.registry!;
 	if (row?.status === 'EXISTING') return reuse(run, port, part, row);
 	if (mark === 'reuse-existing' && !row) return reuse(run, port, part, pinned(run, part));
-	const rowOwner = row?.owner ?? owner;
-	const own = row ? row.owner === run.plan.name : mark === 'new-shared';
-	if (own) return buildHere(run, port, part, row);
-	const live = port.ownerLive && rowOwner ? await port.ownerLive(rowOwner) : true;
-	if (mark === 'reuse-planned' && !live) return buildHere(run, port, part, row);
+	const rowOwner = ownerOf(part, row);
+	if (isOwnPart(run, part, rowOwner, row)) return buildHere(run, port, part, row);
+	if (canTakeOver(part) && !(await ownerLive(port, rowOwner)))
+		return buildHere(run, port, part, row);
 	return wait(part, rowOwner);
 }
 
