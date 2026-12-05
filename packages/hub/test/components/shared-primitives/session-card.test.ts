@@ -15,6 +15,7 @@ test('SessionCard shows the openai.com sign-in session from its example props', 
 	expect(visibleText(body)).toBe(
 		'openai.com - Sign in daniel-primary-mbp Task Rotate OpenAI key live Started 23:41 Open viewer'
 	);
+	expect(body).toMatch(/\bclass="[^"]*\bstatus-badge\s+success\b[^"]*"/);
 });
 
 test('SessionCard shows a different session from a second set of props', () => {
@@ -34,4 +35,5 @@ test('SessionCard shows a different session from a second set of props', () => {
 	expect(visibleText(body)).toBe(
 		'github.com/settings/tokens ci-runner-2 Task Create read-only token idle 6 min Started 09:12 Open viewer'
 	);
+	expect(body).toMatch(/\bclass="[^"]*\bstatus-badge\s+warning\b[^"]*"/);
 });

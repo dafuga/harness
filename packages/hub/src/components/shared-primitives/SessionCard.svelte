@@ -42,6 +42,12 @@
 		started: string;
 		viewerLabel: string;
 	} = $props();
+
+	function statusTone(status: string): 'success' | 'warning' | 'neutral' {
+		if (status === 'live') return 'success';
+		if (status === 'idle' || status.startsWith('idle ')) return 'warning';
+		return 'neutral';
+	}
 </script>
 
 <CardFrame appearance="row">
@@ -80,7 +86,7 @@
 
 		<LabelValuePair label={taskLabel} value={task} />
 
-		<StatusBadge text={status} />
+		<StatusBadge text={status} tone={statusTone(status)} />
 
 		<LabelValuePair label={startedLabel} value={started} />
 
