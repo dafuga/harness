@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import type { CropRect } from './designCropCandidates.types';
 import type {
 	DetectedLayout,
+	LayoutBoard,
 	LayoutRole,
 	LayoutSlot,
 	RawLandmark,
@@ -172,15 +173,18 @@ function toDetectedLayout(
 	};
 }
 
-function requestsHeader(items: RawLandmark[], artboard: string) {
-	if (artboard !== 'designs/vault-requests-page/Desktop.html') return undefined;
-	return items.find((c) => c.inMain && c.tag === 'header' && c.cls === 'bar');
+/** The header inside main that `harness.build.json` names as this artboard's page header. */
+function namedHeader(items: RawLandmark[], artboard: string, rules: LayoutBoard['pageHeaders']) {
+	const rule = rules?.find((named) => named.artboard === artboard);
+	if (!rule) return undefined;
+	const [tag, cls] = rule.element.split('.');
+	return items.find((c) => c.inMain && c.tag === tag && c.cls === cls);
 }
 
 /** Detects reusable layout components on the currently rendered artboard. */
 export async function detectLayoutLandmarks(
 	page: Page,
-	board: { artboard: string; artboardIndex: number; phoneOnly?: boolean }
+	board: LayoutBoard
 ): Promise<DetectedLayout[]> {
 	const { vw, vh, hasDialog, items } = await page.evaluate(collectLayoutCandidates);
 	const base = {
@@ -210,7 +214,7 @@ export async function detectLayoutLandmarks(
 	}
 	const sidebar = items.find((c) => isSidebar(c, vw, vh));
 	push('sidebar', sidebar, hasDialog, sidebar ? sidebarSlot(sidebar.rect, vw) : null);
-	push('page-header', requestsHeader(items, board.artboard), false, null);
+	push('page-header', namedHeader(items, board.artboard, board.pageHeaders), false, null);
 
 	if (hasDialog) {
 		const dlg = items.find((c) => c.isOpenDialog);

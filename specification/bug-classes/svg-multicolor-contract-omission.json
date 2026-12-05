@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"revision": "7c8d08cb787f1fbf54de20560ff705a309562734",
+	"bugClass": {
+		"id": "svg-multicolor-contract-omission",
+		"title": "Multicolor SVG contracts omit secondary colors",
+		"cause": "A contract or summary records only the dominant color of a multicolor SVG icon, dropping other colors used by its shapes.",
+		"criteria": "Classify another site when source logic derives or stores a single representative color for an SVG icon or its shapes, so a color present on additional shapes is omitted from the resulting contract, metadata, or brief. Admit either dominant-color selection or aggregation that retains only one of multiple distinct shape colors.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "<svg",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<path",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "fill=",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "stroke=",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "fill:",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stroke:",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "dominantColor",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "primaryColor",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "representativeColor",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "colors[0]",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getComputedStyle",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "querySelectorAll",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "reduce",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 2
+			}
+		],
+		"contextTerms": ["svg", "icon", "color", "fill", "stroke", "shape", "contract", "metadata"],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -1
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": -1
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			}
+		]
+	}
+}
