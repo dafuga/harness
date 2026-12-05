@@ -12,12 +12,7 @@
 			"packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts",
 			"packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.types.ts"
 		],
-		"symbols": [
-			"hubDesignCanvases",
-			"hubAttachedCanvas",
-			"DesignCanvasQuery",
-			"Input"
-		]
+		"symbols": ["hubDesignCanvases", "hubAttachedCanvas", "DesignCanvasQuery", "Input"]
 	},
 	"contract": {
 		"origin": "declared",

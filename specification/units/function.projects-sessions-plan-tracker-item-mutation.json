@@ -11,6 +11,7 @@
 		"source": [
 			"src/utils/projects-sessions/planTrackerItemMutation.ts",
 			"src/utils/projects-sessions/planTrackerItemMutation.types.ts",
+			"src/utils/projects-sessions/trackerBlockItem.ts",
 			"src/utils/projects-sessions/trackerBrief.ts",
 			"src/utils/projects-sessions/trackerItemApiFields.ts",
 			"src/utils/projects-sessions/trackerItemInput.ts",
@@ -35,6 +36,7 @@
 			"TrackerItemChange",
 			"TrackerItemTransition",
 			"TrackerDuplicateProbe",
+			"trackerBlockItem",
 			"trackerBrief",
 			"trackerItemApiFields",
 			"trackerItemInput",
@@ -69,6 +71,18 @@
 				"type": "TrackerItemMutationContext",
 				"required": true,
 				"description": "The caller supplies the node, epoch milliseconds and applicable policy or time-zone inputs."
+			},
+			{
+				"name": "trackerBlockItem.item",
+				"type": "TrackerItemSnapshot",
+				"required": true,
+				"description": "Current Tracker item snapshot checked before applying a block reason or machine wait."
+			},
+			{
+				"name": "trackerBlockItem.body",
+				"type": "TrackerItemInput",
+				"required": true,
+				"description": "Block request body supplying a dependency reason or machine wait payload."
 			},
 			{
 				"name": "trackerBrief.notes",
@@ -240,6 +254,31 @@
 						"name": "planTrackerItemMutation",
 						"type": "TrackerItemMutationPlan<Receipt>",
 						"description": "Target item ID, journal fields and the original receipt when supplied."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerBlockItem",
+				"inputs": [
+					{
+						"name": "trackerBlockItem.item",
+						"type": "TrackerItemSnapshot",
+						"required": true,
+						"description": "Current Tracker item snapshot checked before applying a block reason or machine wait."
+					},
+					{
+						"name": "trackerBlockItem.body",
+						"type": "TrackerItemInput",
+						"required": true,
+						"description": "Block request body supplying a dependency reason or machine wait payload."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBlockItem",
+						"type": "TrackerItemChange"
 					}
 				],
 				"errors": [],

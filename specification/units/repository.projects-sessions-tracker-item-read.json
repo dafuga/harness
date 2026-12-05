@@ -26,6 +26,7 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerAnswerFields.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerForYou.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerForYou.types.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerPublicCallback.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerTaskTypeFields.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerWorkstreamHistory.ts"
 		],
@@ -91,6 +92,7 @@
 			"TrackerUnreadInfoRow",
 			"TrackerInfoDigestItem",
 			"TrackerItemForYouFields",
+			"publicCallback",
 			"trackerTaskTypeFields",
 			"readWorkstreamStepHistory",
 			"workstreamCreatedAt"
@@ -383,6 +385,11 @@
 			{
 				"name": "formatForYouDigest.items",
 				"type": "TrackerInfoDigestItem[]",
+				"required": true
+			},
+			{
+				"name": "publicCallback.raw",
+				"type": "string | null",
 				"required": true
 			},
 			{
@@ -1164,6 +1171,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "publicCallback",
+				"inputs": [
+					{
+						"name": "publicCallback.raw",
+						"type": "string | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "publicCallback",
+						"type": "TrackerItem['callback']"
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerItemReadError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerTaskTypeFields",
 				"inputs": [
 					{
@@ -1382,6 +1412,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read-repository-summarize-tracker-projects",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read-repository-tracker-item-list-filters",
 			"via": "import",
 			"origin": "derived"
 		},

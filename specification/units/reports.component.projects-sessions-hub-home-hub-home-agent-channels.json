@@ -26,12 +26,11 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeAgentChannels.svelte"
 		],
-		"symbols": [
-			"HubHomeAgentChannels"
-		]
+		"symbols": ["HubHomeAgentChannels"]
 	},
 	"contract": {
 		"origin": "declared",
+		"primitives": [],
 		"inputs": [
 			{
 				"name": "HubHomeAgentChannels.agentId",
@@ -56,11 +55,7 @@
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": [],
-		"primitives": [
-			"reports.component.explorer-ui-explorer-kit-pill",
-			"reports.component.select"
-		]
+		"initialization": []
 	},
 	"dependencies": [
 		{

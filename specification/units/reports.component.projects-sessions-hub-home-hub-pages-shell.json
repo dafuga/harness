@@ -24,14 +24,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte"
-		],
-		"symbols": [
-			"HubPagesShell",
-			"HubPagesShell.pageLink",
-			"HubPagesShell.vaultAction"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte"],
+		"symbols": ["HubPagesShell", "HubPagesShell.pageLink", "HubPagesShell.vaultAction"]
 	},
 	"contract": {
 		"origin": "declared",

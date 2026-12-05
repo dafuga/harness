@@ -91,7 +91,9 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostBrief.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostBriefPreamble.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostCos.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostDueDisk.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostEffectsSchema.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostInventory.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.ts",
@@ -329,11 +331,15 @@
 			"formatTrackerHostBrief",
 			"trackerHostRules",
 			"trackerLaunchContext",
+			"standardBriefPreamble",
+			"isBuildFlexity",
 			"unsentCosAlerts",
 			"sendWatchdogAlerts",
 			"recordCosReceipts",
 			"cosReceiptReference",
 			"cosMessageVersioned",
+			"adapterDueDisk",
+			"dueDiskHold",
 			"trackerHostEffectsSchema",
 			"trackerHostInventory",
 			"hasManualTrackerPane",
@@ -1685,6 +1691,31 @@
 				"required": true
 			},
 			{
+				"name": "standardBriefPreamble.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "standardBriefPreamble.rules",
+				"type": "TrackerSessionRule[]",
+				"required": true
+			},
+			{
+				"name": "standardBriefPreamble.soft",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "standardBriefPreamble.hard",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "isBuildFlexity.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
 				"name": "unsentCosAlerts.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1738,6 +1769,41 @@
 			{
 				"name": "cosMessageVersioned.alert",
 				"type": "TrackerWatchdogAlert",
+				"required": true
+			},
+			{
+				"name": "adapterDueDisk.owner",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "adapterDueDisk.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "adapterDueDisk.adapter",
+				"type": "TrackerHostAdapterConfig",
+				"required": false
+			},
+			{
+				"name": "dueDiskHold.source",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "dueDiskHold.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "dueDiskHold.route",
+				"type": "TrackerHostTarget",
+				"required": true
+			},
+			{
+				"name": "dueDiskHold.dueDisk",
+				"type": "TrackerHostAdapterConfig['dueDisk']",
 				"required": true
 			},
 			{
@@ -6161,6 +6227,57 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "standardBriefPreamble",
+				"inputs": [
+					{
+						"name": "standardBriefPreamble.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "standardBriefPreamble.rules",
+						"type": "TrackerSessionRule[]",
+						"required": true
+					},
+					{
+						"name": "standardBriefPreamble.soft",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "standardBriefPreamble.hard",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "standardBriefPreamble",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isBuildFlexity",
+				"inputs": [
+					{
+						"name": "isBuildFlexity.item",
+						"type": "TrackerItem",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isBuildFlexity",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "unsentCosAlerts",
 				"inputs": [
 					{
@@ -6283,6 +6400,67 @@
 					{
 						"name": "cosMessageVersioned",
 						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "adapterDueDisk",
+				"inputs": [
+					{
+						"name": "adapterDueDisk.owner",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "adapterDueDisk.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "adapterDueDisk.adapter",
+						"type": "TrackerHostAdapterConfig",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "adapterDueDisk",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "dueDiskHold",
+				"inputs": [
+					{
+						"name": "dueDiskHold.source",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "dueDiskHold.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					},
+					{
+						"name": "dueDiskHold.route",
+						"type": "TrackerHostTarget",
+						"required": true
+					},
+					{
+						"name": "dueDiskHold.dueDisk",
+						"type": "TrackerHostAdapterConfig['dueDisk']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dueDiskHold",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

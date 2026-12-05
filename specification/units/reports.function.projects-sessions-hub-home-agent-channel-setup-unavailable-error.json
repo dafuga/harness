@@ -11,9 +11,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/AgentChannelSetupUnavailableError.ts"
 		],
-		"symbols": [
-			"AgentChannelSetupUnavailableError"
-		]
+		"symbols": ["AgentChannelSetupUnavailableError"]
 	},
 	"contract": {
 		"origin": "declared",

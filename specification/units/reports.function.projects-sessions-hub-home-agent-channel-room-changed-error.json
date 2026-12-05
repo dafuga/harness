@@ -11,9 +11,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/AgentChannelRoomChangedError.ts"
 		],
-		"symbols": [
-			"AgentChannelRoomChangedError"
-		]
+		"symbols": ["AgentChannelRoomChangedError"]
 	},
 	"contract": {
 		"origin": "declared",

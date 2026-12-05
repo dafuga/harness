@@ -30,12 +30,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubHomeAgents.svelte"
-		],
-		"symbols": [
-			"HubHomeAgents"
-		]
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubHomeAgents.svelte"],
+		"symbols": ["HubHomeAgents"]
 	},
 	"contract": {
 		"origin": "declared",

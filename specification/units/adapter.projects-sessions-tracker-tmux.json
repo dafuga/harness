@@ -15,6 +15,7 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/readClaudeCosReceipt.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/submitClaudeTrackerDraft.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/submitClaudeTrackerDraft.types.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerClaudeAuth.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.ts",
@@ -49,6 +50,7 @@
 			"CosReceipt",
 			"submitClaudeTrackerDraft",
 			"ClaudeComposer",
+			"trackerClaudeAuthProblem",
 			"trackerManagedCodexUsage",
 			"CodexCounters",
 			"trackerManagedHostLauncher",
@@ -203,6 +205,21 @@
 			},
 			{
 				"name": "submitClaudeTrackerDraft.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "trackerClaudeAuthProblem.trackerBin",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerClaudeAuthProblem.command",
+				"type": "TrackerManagedCommand",
+				"required": true
+			},
+			{
+				"name": "trackerClaudeAuthProblem.signal",
 				"type": "AbortSignal",
 				"required": true
 			},
@@ -379,21 +396,6 @@
 			{
 				"name": "trackerManagedProviderEnvironment.command",
 				"type": "TrackerManagedCommand",
-				"required": true
-			},
-			{
-				"name": "trackerClaudeAuthProblem.trackerBin",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "trackerClaudeAuthProblem.command",
-				"type": "TrackerManagedCommand",
-				"required": true
-			},
-			{
-				"name": "trackerClaudeAuthProblem.signal",
-				"type": "AbortSignal",
 				"required": true
 			},
 			{
@@ -1009,6 +1011,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerClaudeAuthProblem",
+				"inputs": [
+					{
+						"name": "trackerClaudeAuthProblem.trackerBin",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerClaudeAuthProblem.command",
+						"type": "TrackerManagedCommand",
+						"required": true
+					},
+					{
+						"name": "trackerClaudeAuthProblem.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerClaudeAuthProblem",
+						"type": "Promise<ClaudeStartupFailure | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerManagedCodexUsage",
 				"inputs": [
 					{
@@ -1380,34 +1410,6 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
-			},
-			{
-				"name": "trackerClaudeAuthProblem",
-				"inputs": [
-					{
-						"name": "trackerClaudeAuthProblem.trackerBin",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "trackerClaudeAuthProblem.command",
-						"type": "TrackerManagedCommand",
-						"required": true
-					},
-					{
-						"name": "trackerClaudeAuthProblem.signal",
-						"type": "AbortSignal",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "trackerClaudeAuthProblem",
-						"type": "Promise<ClaudeStartupFailure | undefined>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "trackerManagedResume",
