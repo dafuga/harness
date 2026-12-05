@@ -23,6 +23,10 @@
 	import PageHeaderAccountMenu from './PageHeader.AccountMenu.svelte';
 	import PageHeaderGameSettings from './PageHeader.GameSettings.svelte';
 	import PageHeaderFilter from './PageHeader.Filter.svelte';
+	import PageHeaderTrackerInboxDetail from './PageHeader.TrackerInboxDetail.svelte';
+	import PageHeaderThread from './PageHeader.Thread.svelte';
+	import PageHeaderDeploy from './PageHeader.Deploy.svelte';
+	import PageHeaderModelPicker from './PageHeader.ModelPicker.svelte';
 
 	let {
 		title,
@@ -32,7 +36,11 @@
 		variant = 'panel',
 		closeLabel,
 		primaryLabel,
-		status
+		status,
+		project,
+		issueId,
+		overline,
+		onClose
 	}: PageHeaderProps = $props();
 </script>
 
@@ -48,24 +56,41 @@
 	<PageHeaderVaultStyles />
 	<PageHeaderDetailStyles />
 	<PageHeaderAnswerStyles />
+	{#if variant === 'model-picker-dialog'}
+		<PageHeaderModelPicker />
+	{/if}
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
 		<PageHeaderMark {variant} />
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'vault-add-login' || variant === 'vault-import' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog' || variant === 'work-dialog'}
-				<hx-h1 class="page-header-title">{title}</hx-h1>
+			{#if variant === 'deploy-dialog'}
+				<PageHeaderDeploy {overline} />
+			{/if}
+			{#if variant === 'tracker-inbox-detail-dialog'}
+				<PageHeaderTrackerInboxDetail {title} {project} {issueId} {status} />
 			{:else}
-				<hx-h2 class="page-header-title">{title}</hx-h2>
-			{/if}
-			{#if subtitle}
-				<hx-p class="page-header-subtitle">{subtitle}</hx-p>
-			{/if}
-			{#if status}
-				<hx-span class="page-header-status">
-					<hx-svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
-						<hx-svg-circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="2" />
-					</hx-svg>
-					{status}
-				</hx-span>
+				{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'vault-add-login' || variant === 'vault-import' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog' || variant === 'work-dialog'}
+					<hx-h1 class="page-header-title">{title}</hx-h1>
+				{:else}
+					<hx-h2 class="page-header-title">{title}</hx-h2>
+				{/if}
+				{#if subtitle}
+					<hx-p class="page-header-subtitle">{subtitle}</hx-p>
+				{/if}
+				{#if status}
+					<hx-span class="page-header-status">
+						<hx-svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+							<hx-svg-circle
+								cx="5"
+								cy="5"
+								r="4"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+							/>
+						</hx-svg>
+						{status}
+					</hx-span>
+				{/if}
 			{/if}
 		</hx-div>
 		{#if variant === 'phone-connection-dialog'}
@@ -76,6 +101,8 @@
 			<PageHeaderGameSettings {actions} {closeLabel} />
 		{:else if variant === 'filter-dialog'}
 			<PageHeaderFilter {actions} {closeLabel} />
+		{:else if variant === 'thread-page'}
+			<PageHeaderThread {actions} {closeLabel} {onClose} />
 		{:else if actions}
 			<hx-div class="page-header-actions">
 				{@render actions()}

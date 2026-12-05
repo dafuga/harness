@@ -24,6 +24,10 @@ import { HubAccountMenuDialog } from './PageHeader.examples/HubAccountMenuDialog
 import { PhoneConnectionDialog } from './PageHeader.examples/PhoneConnectionDialog';
 import { GameSettingsPage } from './PageHeader.examples/GameSettingsPage';
 import { FilterDialog } from './PageHeader.examples/FilterDialog';
+import { TrackerInboxDetailDialog } from './PageHeader.examples/TrackerInboxDetailDialog';
+import { ThreadPage } from './PageHeader.examples/ThreadPage';
+import { DeployDialog } from './PageHeader.examples/DeployDialog';
+import { ModelPickerDialog } from './PageHeader.examples/ModelPickerDialog';
 import { exampleActions } from './PageHeader.examples/actions';
 
 export const example = {
@@ -59,5 +63,9 @@ export const examples = {
 	HubAccountMenuDialog,
 	PhoneConnectionDialog,
 	GameSettingsPage,
-	FilterDialog
+	FilterDialog,
+	TrackerInboxDetailDialog,
+	ThreadPage,
+	DeployDialog,
+	ModelPickerDialog
 } satisfies Record<string, PageHeaderProps>;

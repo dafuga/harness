@@ -40,6 +40,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.shared-primitives-page-header-deploy-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.shared-primitives-page-header-filter-dialog",
 			"via": "import",
 			"origin": "derived"
@@ -135,6 +140,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.shared-primitives-page-header-model-picker-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.shared-primitives-page-header-phone-connection-dialog",
 			"via": "import",
 			"origin": "derived"
@@ -145,7 +155,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.shared-primitives-page-header-thread-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.shared-primitives-page-header-toolbar-examples",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-tracker-inbox-detail-dialog",
 			"via": "import",
 			"origin": "derived"
 		},
