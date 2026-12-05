@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-05T10:33:32.785Z","name":"retry-idle-part-task","goal":"A build retries a queued part task its idle worker left with no result","template":"bug-fix","templateLineage":["bug-fix"]}
