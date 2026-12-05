@@ -2,7 +2,7 @@
 	"name": "host-text-drift",
 	"goal": "Contracts allow text drawn up to 4px wider by another host's fonts; same-host plans stay exact (#964)",
 	"createdAt": "2026-12-05T12:08:44.045Z",
-	"updatedAt": "2026-12-05T12:31:20.203Z",
+	"updatedAt": "2026-12-05T12:52:04.287Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,22 +27,30 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T12:38:20.969Z",
+			"evidence": "c90ccf8659: 2 of 4 fail, expected [ { id: 'e196', …(2) }, …(7) ] to deeply equal [] (loop record red)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T12:38:53.663Z",
+			"evidence": "8a8774b986: hostTextDrift splits host font text drift from moved; new plans record host; same command 4/4 (loop record green); build-part-looks, part-picture-pieces, build-judge-scope/tokens 24/24."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T12:39:42.040Z",
+			"evidence": "8a8774b986: hostTextDrift splits host font text drift from moved; new plans record host; same command 4/4 (loop record green); build-part-looks, part-picture-pieces, build-judge-scope/tokens 24/24."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T12:52:04.287Z",
+			"evidence": "siblings-ab5236e3-42c6-4f77-88c8-e9643d28a020.json"
 		},
 		{
 			"id": "verify",
