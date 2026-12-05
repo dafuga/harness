@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-repository.agents-providers-xdigest-state",
+	"title": "repository.agents-providers-xdigest-state examples",
+	"kind": "headless",
+	"units": ["repository.agents-providers-xdigest-state"],
+	"builds": [],
+	"states": [
+		{
+			"id": "relative-path-rejected",
+			"title": "A relative path is refused at construction",
+			"coverage": "required"
+		},
+		{
+			"id": "missing-file-first-run",
+			"title": "A missing file loads as an empty first-run state",
+			"coverage": "required"
+		},
+		{
+			"id": "save-owner-only-roundtrip",
+			"title": "Save creates owner-only folders and file atomically and load reads it back",
+			"coverage": "required"
+		},
+		{
+			"id": "unknown-format-rejected",
+			"title": "A file with the wrong version or shape is refused",
+			"coverage": "required"
+		},
+		{
+			"id": "unreadable-not-reset",
+			"title": "Corrupt or unreadable files reject instead of resetting",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/repository.agents-providers-xdigest-state.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"relative-path-rejected",
+				"missing-file-first-run",
+				"save-owner-only-roundtrip",
+				"unknown-format-rejected",
+				"unreadable-not-reset"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"relative-path-rejected",
+				"missing-file-first-run",
+				"save-owner-only-roundtrip",
+				"unknown-format-rejected",
+				"unreadable-not-reset"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"relative-path-rejected",
+				"missing-file-first-run",
+				"save-owner-only-roundtrip",
+				"unknown-format-rejected",
+				"unreadable-not-reset"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -1,0 +1,69 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading",
+	"title": "service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading"],
+	"builds": [],
+	"states": [
+		{
+			"id": "fresh",
+			"title": "A fresh private reading returns its percent",
+			"coverage": "required"
+		},
+		{
+			"id": "stale-or-future",
+			"title": "Stale or future readings are ignored",
+			"coverage": "required"
+		},
+		{
+			"id": "not-private",
+			"title": "A group or other readable file is ignored",
+			"coverage": "required"
+		},
+		{
+			"id": "symlink-and-nonfile",
+			"title": "Symlinks, directories and missing files return null",
+			"coverage": "required"
+		},
+		{
+			"id": "bad-content",
+			"title": "Oversize or malformed content returns null",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["fresh", "stale-or-future", "not-private", "symlink-and-nonfile", "bad-content"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["fresh", "stale-or-future", "not-private", "symlink-and-nonfile", "bad-content"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["fresh", "stale-or-future", "not-private", "symlink-and-nonfile", "bad-content"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

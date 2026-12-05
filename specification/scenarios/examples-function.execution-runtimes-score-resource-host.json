@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.execution-runtimes-score-resource-host",
+	"title": "function.execution-runtimes-score-resource-host examples",
+	"kind": "headless",
+	"units": ["function.execution-runtimes-score-resource-host"],
+	"builds": [],
+	"states": [
+		{
+			"id": "runner-preferred",
+			"title": "An idle runner scores 130 for Claude work",
+			"coverage": "required"
+		},
+		{
+			"id": "offline",
+			"title": "Offline or unsampled hosts never fit",
+			"coverage": "required"
+		},
+		{
+			"id": "role-preferences",
+			"title": "Role bonuses depend on the work kind",
+			"coverage": "required"
+		},
+		{
+			"id": "sessions-penalty",
+			"title": "Sessions and heavy groups lower the score and appear in the load line",
+			"coverage": "required"
+		},
+		{
+			"id": "overloaded",
+			"title": "An overloaded host does not fit",
+			"coverage": "required"
+		},
+		{
+			"id": "memory-short",
+			"title": "Work that would eat the free reserve does not fit",
+			"coverage": "required"
+		},
+		{
+			"id": "shared-busy",
+			"title": "A busy shared box does not fit and is penalised",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.execution-runtimes-score-resource-host.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"runner-preferred",
+				"offline",
+				"role-preferences",
+				"sessions-penalty",
+				"overloaded",
+				"memory-short",
+				"shared-busy"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"runner-preferred",
+				"offline",
+				"role-preferences",
+				"sessions-penalty",
+				"overloaded",
+				"memory-short",
+				"shared-busy"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"runner-preferred",
+				"offline",
+				"role-preferences",
+				"sessions-penalty",
+				"overloaded",
+				"memory-short",
+				"shared-busy"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

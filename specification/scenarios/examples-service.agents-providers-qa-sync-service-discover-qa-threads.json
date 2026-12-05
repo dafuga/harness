@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-qa-sync-service-discover-qa-threads",
+	"title": "service.agents-providers-qa-sync-service-discover-qa-threads examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-qa-sync-service-discover-qa-threads"],
+	"builds": [],
+	"states": [
+		{
+			"id": "new-thread",
+			"title": "A new QA parent gets a thread stored in state starting at the first-run cursor",
+			"coverage": "required"
+		},
+		{
+			"id": "existing-thread-kept",
+			"title": "A stored thread keeps its cursor and approvals while its issue follows the heading",
+			"coverage": "required"
+		},
+		{
+			"id": "ignores-non-qa",
+			"title": "Messages from other authors or without a numbered heading are ignored silently",
+			"coverage": "required"
+		},
+		{
+			"id": "ambiguous-warns",
+			"title": "A heading that disagrees with the linked issues is skipped with a warning",
+			"coverage": "required"
+		},
+		{
+			"id": "channels-in-order",
+			"title": "All channels are read in configured order",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-qa-sync-service-discover-qa-threads.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"new-thread",
+				"existing-thread-kept",
+				"ignores-non-qa",
+				"ambiguous-warns",
+				"channels-in-order"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"new-thread",
+				"existing-thread-kept",
+				"ignores-non-qa",
+				"ambiguous-warns",
+				"channels-in-order"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"new-thread",
+				"existing-thread-kept",
+				"ignores-non-qa",
+				"ambiguous-warns",
+				"channels-in-order"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

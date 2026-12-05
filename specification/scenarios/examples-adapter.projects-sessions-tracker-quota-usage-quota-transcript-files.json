@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-adapter.projects-sessions-tracker-quota-usage-quota-transcript-files",
+	"title": "adapter.projects-sessions-tracker-quota-usage-quota-transcript-files examples",
+	"kind": "headless",
+	"units": ["adapter.projects-sessions-tracker-quota-usage-quota-transcript-files"],
+	"builds": [],
+	"states": [
+		{
+			"id": "lists-jsonl",
+			"title": "Only jsonl files are listed, excluding transcript_full.jsonl and symlinks",
+			"coverage": "required"
+		},
+		{
+			"id": "depth-limit",
+			"title": "Directories are walked four levels deep only",
+			"coverage": "required"
+		},
+		{
+			"id": "reads-lines",
+			"title": "readQuotaTranscript delivers lines, joining chunk-split lines and the unterminated tail",
+			"coverage": "required"
+		},
+		{
+			"id": "old-file-skipped",
+			"title": "A file not modified after the cutoff is skipped",
+			"coverage": "required"
+		},
+		{
+			"id": "size-and-symlink",
+			"title": "Oversized files and symlinks are refused",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/adapter.projects-sessions-tracker-quota-usage-quota-transcript-files.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"lists-jsonl",
+				"depth-limit",
+				"reads-lines",
+				"old-file-skipped",
+				"size-and-symlink"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"lists-jsonl",
+				"depth-limit",
+				"reads-lines",
+				"old-file-skipped",
+				"size-and-symlink"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"lists-jsonl",
+				"depth-limit",
+				"reads-lines",
+				"old-file-skipped",
+				"size-and-symlink"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

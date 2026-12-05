@@ -1,0 +1,64 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-health-service-tracker-health-backup-checks",
+	"title": "service.projects-sessions-tracker-health-service-tracker-health-backup-checks examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-health-service-tracker-health-backup-checks"],
+	"builds": [],
+	"states": [
+		{
+			"id": "disabled",
+			"title": "Disabled or absent backups are informational",
+			"coverage": "required"
+		},
+		{
+			"id": "ok",
+			"title": "Fresh error-free backups pass",
+			"coverage": "required"
+		},
+		{
+			"id": "stale",
+			"title": "Stale backups fail, preferring the file error",
+			"coverage": "required"
+		},
+		{
+			"id": "failing",
+			"title": "A last error fails and is cut to 120 characters",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-health-service-tracker-health-backup-checks.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["disabled", "ok", "stale", "failing"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["disabled", "ok", "stale", "failing"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["disabled", "ok", "stale", "failing"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

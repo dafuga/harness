@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.execution-runtimes-scripted-deploy-broker",
+	"title": "function.execution-runtimes-scripted-deploy-broker examples",
+	"kind": "headless",
+	"units": ["function.execution-runtimes-scripted-deploy-broker"],
+	"builds": [],
+	"states": [
+		{
+			"id": "inspect",
+			"title": "Inspect sends the configured target and parses the observation",
+			"coverage": "required"
+		},
+		{
+			"id": "invalid-evidence",
+			"title": "Unparsable or off-schema output is an ExpectedCliError",
+			"coverage": "required"
+		},
+		{
+			"id": "authorize-apply",
+			"title": "Authorize and apply send the plan and parse proof and deployment",
+			"coverage": "required"
+		},
+		{
+			"id": "reconcile",
+			"title": "Reconcile accepts only the three status shapes",
+			"coverage": "required"
+		},
+		{
+			"id": "process-error",
+			"title": "A process failure propagates unchanged",
+			"coverage": "required"
+		},
+		{
+			"id": "note",
+			"title": "Notes go to the tracker command",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.execution-runtimes-scripted-deploy-broker.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"inspect",
+				"invalid-evidence",
+				"authorize-apply",
+				"reconcile",
+				"process-error",
+				"note"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"inspect",
+				"invalid-evidence",
+				"authorize-apply",
+				"reconcile",
+				"process-error",
+				"note"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"inspect",
+				"invalid-evidence",
+				"authorize-apply",
+				"reconcile",
+				"process-error",
+				"note"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

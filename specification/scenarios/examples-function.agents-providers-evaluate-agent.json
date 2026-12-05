@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.agents-providers-evaluate-agent",
+	"title": "function.agents-providers-evaluate-agent examples",
+	"kind": "headless",
+	"units": ["function.agents-providers-evaluate-agent"],
+	"builds": [],
+	"states": [
+		{
+			"id": "returns-typed-verdict",
+			"title": "Resolves with the schema-validated verdict",
+			"coverage": "required"
+		},
+		{
+			"id": "bounded-readonly-command",
+			"title": "Runs a read-only bounded codex command",
+			"coverage": "required"
+		},
+		{
+			"id": "writes-json-schema",
+			"title": "Writes the JSON schema before the run and removes the directory after",
+			"coverage": "required"
+		},
+		{
+			"id": "nonzero-exit",
+			"title": "A non-zero exit is an ExpectedCliError",
+			"coverage": "required"
+		},
+		{
+			"id": "missing-verdict",
+			"title": "A missing verdict file rejects",
+			"coverage": "required"
+		},
+		{
+			"id": "invalid-or-wrong-verdict",
+			"title": "Invalid JSON or off-schema output rejects",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.agents-providers-evaluate-agent.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"returns-typed-verdict",
+				"bounded-readonly-command",
+				"writes-json-schema",
+				"nonzero-exit",
+				"missing-verdict",
+				"invalid-or-wrong-verdict"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"returns-typed-verdict",
+				"bounded-readonly-command",
+				"writes-json-schema",
+				"nonzero-exit",
+				"missing-verdict",
+				"invalid-or-wrong-verdict"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"returns-typed-verdict",
+				"bounded-readonly-command",
+				"writes-json-schema",
+				"nonzero-exit",
+				"missing-verdict",
+				"invalid-or-wrong-verdict"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

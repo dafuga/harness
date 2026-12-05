@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-local-api-service-tracker-local-response",
+	"title": "service.projects-sessions-tracker-local-api-service-tracker-local-response examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-local-api-service-tracker-local-response"],
+	"builds": [],
+	"states": [
+		{
+			"id": "client-error",
+			"title": "A 4xx error exposes its message",
+			"coverage": "required"
+		},
+		{
+			"id": "client-error-body",
+			"title": "An object body is merged into the reply",
+			"coverage": "required"
+		},
+		{
+			"id": "hidden-errors",
+			"title": "Other failures become a bare 500",
+			"coverage": "required"
+		},
+		{
+			"id": "text-response",
+			"title": "trackerResponse sends strings as plain text with a newline",
+			"coverage": "required"
+		},
+		{
+			"id": "json-response",
+			"title": "trackerResponse pretty-prints other values",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-local-api-service-tracker-local-response.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"client-error",
+				"client-error-body",
+				"hidden-errors",
+				"text-response",
+				"json-response"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"client-error",
+				"client-error-body",
+				"hidden-errors",
+				"text-response",
+				"json-response"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"client-error",
+				"client-error-body",
+				"hidden-errors",
+				"text-response",
+				"json-response"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

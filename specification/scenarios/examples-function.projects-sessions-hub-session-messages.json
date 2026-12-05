@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-hub-session-messages",
+	"title": "function.projects-sessions-hub-session-messages examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-hub-session-messages"],
+	"builds": [],
+	"states": [
+		{
+			"id": "folds-delivery-and-reply",
+			"title": "A stored message becomes delivered, then acknowledged with its reply",
+			"coverage": "required"
+		},
+		{
+			"id": "waiting-reason-cleared-on-delivery",
+			"title": "A waiting reason shows while stored and is removed on delivery",
+			"coverage": "required"
+		},
+		{
+			"id": "refused-is-final",
+			"title": "A refused message stays refused even after a reply or late delivery",
+			"coverage": "required"
+		},
+		{
+			"id": "ignores-unknown-and-duplicates",
+			"title": "Other notes, events without a message and repeated message notes are ignored",
+			"coverage": "required"
+		},
+		{
+			"id": "formatters-are-one-line",
+			"title": "The note formatters strip control characters and round-trip through the parser",
+			"coverage": "required"
+		},
+		{
+			"id": "ids-and-pane-text",
+			"title": "Message ids come from the item and uuid, and pane text says how to reply",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-hub-session-messages.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"folds-delivery-and-reply",
+				"waiting-reason-cleared-on-delivery",
+				"refused-is-final",
+				"ignores-unknown-and-duplicates",
+				"formatters-are-one-line",
+				"ids-and-pane-text"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"folds-delivery-and-reply",
+				"waiting-reason-cleared-on-delivery",
+				"refused-is-final",
+				"ignores-unknown-and-duplicates",
+				"formatters-are-one-line",
+				"ids-and-pane-text"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"folds-delivery-and-reply",
+				"waiting-reason-cleared-on-delivery",
+				"refused-is-final",
+				"ignores-unknown-and-duplicates",
+				"formatters-are-one-line",
+				"ids-and-pane-text"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
