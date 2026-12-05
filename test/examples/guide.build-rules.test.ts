@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { buildGuide } from '../../src/guides/development-tooling/build';
 import { buildRulesGuide } from '../../src/guides/development-tooling/buildRules';
 import { availableGuideTopics, findGuide } from '../../src/guides/development-tooling/guide';
-import { handoffRule } from '../../src/commands/development-tooling/build-command/buildFailureHandoff';
+import { sortFailure } from '../../src/commands/development-tooling/build-command/buildFailureSort';
+import type { FailureFacts } from '../../src/commands/development-tooling/build-command/buildFailureSort.types';
+import receipts from '../commands/build-command/fixtures/failure-receipts-5dec.json';
 import { missingTokenBlock } from '../../src/commands/development-tooling/build-command/buildColourTokens';
 
 const sections = ['Colours', 'Variants', 'Reuse', 'Spent', 'Writes', 'Ties'];
@@ -57,13 +59,11 @@ describe('the build rules guide', () => {
 describe('checker hints name rules the guide has', () => {
 	const has = (name: string) => buildRulesGuide.rules.some((rule) => rule.startsWith(`${name}. `));
 
-	test('a failed part handed to the doctor', () => {
-		const cited = [handoffRule(0, 'contract'), handoffRule(2, 'code')].map(
-			(hint) => /: (Spent \d+)$/.exec(hint)?.[1] ?? hint
-		);
-		expect(cited).toEqual(['Spent 8', 'Spent 2']);
-		for (const name of cited) expect(has(name)).toBe(true);
-		expect(handoffRule(0, 'differs')).toMatch(/: Reuse and Variants$/);
+	test('a failed part the build sorts', () => {
+		const rows = receipts as unknown as { facts: FailureFacts }[];
+		const cited = [...new Set(rows.map((row) => sortFailure(row.facts).rule))];
+		expect(cited.length).toBeGreaterThan(4);
+		for (const name of [...cited, 'Spent 2']) expect(has(name)).toBe(true);
 		expect(buildRulesGuide.rules.find((rule) => rule.startsWith('Spent 8. '))).toContain(
 			'0 coder turns'
 		);
