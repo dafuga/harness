@@ -2,13 +2,18 @@
   "version": 1,
   "page": "HubTasksPage",
   "decision": "approved",
-  "approvalItem": "6vbknxx5y0",
-  "revision": "9ccabdc96095a336e6f907972d31b7f13e05aefa",
+  "approvalItem": "gn2v6ht18b",
+  "revision": "f5c96228fcece166f34a69235d246ba0e65e5723",
   "artboards": [
     {
       "name": "Tasks Board desktop",
       "path": "designs/hub-tasks-page/Desktop.html",
       "blob": "264b1f180b35347a7a67d8aeb24e59d27730d2d1"
+    },
+    {
+      "name": "Tasks Board tablet",
+      "path": "designs/hub-tasks-page/Tablet.html",
+      "blob": "986e457f3d34560cca0fc424b0202e9921b6c182"
     },
     {
       "name": "Tasks Board phone",
