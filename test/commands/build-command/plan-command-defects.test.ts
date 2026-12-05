@@ -33,6 +33,17 @@ test('Defect 1: settleSharedParts preserves reuse/adapt against existing shared-
 		decision: 'reuse',
 		library: 'ScheduleButton'
 	});
+	const namedMatch = settleSharedParts(
+		[{ ...part, name: 'StatusChip', library: 'Existing shared-primitives' }],
+		['HubRemindersPage', 'Work reminders'],
+		[],
+		['ScheduleButton', 'StatusChip']
+	);
+	expect(namedMatch.components[0]).toMatchObject({
+		name: 'StatusChip',
+		decision: 'reuse',
+		library: 'StatusChip'
+	});
 });
 
 test('Defect 1: markPlan resolves a shared part matched to an existing library component name', () => {

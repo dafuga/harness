@@ -9,7 +9,8 @@ function settleLibrary(
 	notes: string[]
 ) {
 	const known = [...library, ...existing];
-	const sheet = part.decision === 'new' ? '' : (known.find((l) => same(l, part.library)) ?? '');
+	const match = (candidate: string) => known.find((l) => same(l, candidate));
+	const sheet = part.decision === 'new' ? '' : (match(part.library) ?? match(part.name) ?? '');
 	const decision = sheet ? part.decision : 'new';
 	if (sheet !== part.library || decision !== part.decision)
 		notes.push(part.name + ': library set to ' + (sheet || 'none') + ', decision ' + decision);
