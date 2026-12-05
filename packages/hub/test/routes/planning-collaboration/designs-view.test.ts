@@ -21,5 +21,10 @@ test('the Designs route gates project content on session identity', () => {
 	const signedIn = render(Designs).body;
 	expect(signedIn).toContain('Harness · Designs');
 	expect(signedIn).toContain('Loading projects');
-	expect(signedIn).toMatch(/<button[^>]+disabled[^>]*data-harness-component="add-design-button"/);
+	expect(signedIn).toContain('data-harness-component="add-design-button"');
+	expect(signedIn).not.toMatch(
+		/<button[^>]+disabled[^>]*data-harness-component="add-design-button"/
+	);
+	expect(signedIn).not.toContain('Creating designs is unavailable');
+	expect(signedIn).not.toContain('Filter designs by project');
 });

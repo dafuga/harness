@@ -4,15 +4,17 @@ import { expect, test } from '../../../../test/support/browserTest';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { atlas, borealis, hostedFixture, tip } from './hosted-fixture';
 
+const approved = { state: 'approved', approvedAt: '2026-12-03T10:00:00.000Z' };
+const waiting = { state: 'waiting' };
 const canvases = [
-	['tracker-inbox', 'Tracker inbox page', 2],
-	['vault-requests', 'Vault requests page', 2],
-	['needs-you', 'Hub needs you page', 2],
-	['model-picker', 'Model picker dialog', 1],
-	['project-gate', 'Project gate page', 2],
-	['settings-home', 'Hub settings home', 2]
+	['tracker-inbox', 'Tracker inbox page', waiting],
+	['vault-requests', 'Vault requests page', approved],
+	['needs-you', 'Hub needs you page', approved],
+	['model-picker', 'Model picker dialog', { state: 'redraw' }],
+	['project-gate', 'Project gate page', waiting],
+	['settings-home', 'Hub settings home', approved]
 ] as const;
-const summaries = canvases.map(([name, title, artboards]) => ({ name, title, artboards }));
+const summaries = canvases.map(([name, title, review]) => ({ name, title, artboards: 2, review }));
 
 async function screenshot(page: Page, name: string) {
 	const folder = process.env.DESIGNS_INDEX_PROOF_DIR;
@@ -65,14 +67,10 @@ test('the Designs index lists only the selected project and opens the pinned can
 	}
 
 	await page.goto('/designs');
-	const picker = page.getByRole('combobox', { name: 'Project' });
 	const create = page.getByRole('button', { name: 'New design' });
 	const list = page.getByRole('list', { name: 'Design canvases' });
-	await expect(picker).toBeVisible();
-	await expect(page.getByText('Choose a project to see its designs.')).toBeVisible();
-	expect(reads).toEqual([]);
-
-	await picker.selectOption(atlas);
+	await expect(list.getByRole('button')).toHaveCount(6);
+	await expect(page.getByRole('combobox', { name: 'Project' })).toHaveCount(0);
 	for (const [label, width, height] of [
 		['desktop', 1440, 900],
 		['tablet', 820, 900],
@@ -81,12 +79,12 @@ test('the Designs index lists only the selected project and opens the pinned can
 	] as const) {
 		await page.setViewportSize({ width, height });
 		await expect(page.getByRole('heading', { name: 'Harness · Designs' })).toBeVisible();
-		await expect(create).toBeDisabled();
+		await expect(create).toBeEnabled();
 		await expect(list.getByRole('button')).toHaveCount(6);
-		await expect(list.getByRole('button', { name: /Model picker dialog/ })).toHaveText(
-			/1 artboard\b/
-		);
-		await expect(list.getByText('Review unavailable')).toHaveCount(6);
+		await expect(list.getByText('waiting for review')).toHaveCount(2);
+		await expect(list.getByText('approved 3 Dec')).toHaveCount(3);
+		await expect(list.getByText('redraw requested')).toHaveCount(1);
+		await expect(page.getByText('Creating designs is unavailable')).toHaveCount(0);
 		await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 		if (process.env.DESIGNS_INDEX_PROOF_DIR)
 			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
@@ -103,10 +101,11 @@ test('the Designs index lists only the selected project and opens the pinned can
 		expect(title?.width, 'room for the canvas title beside its icon').toBeGreaterThan(64);
 	}
 
-	await picker.selectOption(borealis);
+	await create.click();
+	await page.goto(`/designs?project=${borealis}`);
 	await expect(page.getByText('No design canvases in this project.')).toBeVisible();
 	await expect(list).toHaveCount(0);
-	await picker.selectOption(atlas);
+	await page.goto('/designs');
 	await list.getByRole('button', { name: /Model picker dialog/ }).click();
 	await expect(page).toHaveURL(
 		new RegExp(`/projects/${atlas}/designs/model-picker\\?branch=main&commit=${tip}$`)
@@ -122,7 +121,6 @@ test('the Designs index lists only the selected project and opens the pinned can
 	expect(reads.map(({ project }) => project)).toEqual([atlas, borealis, atlas, atlas]);
 	expect(reads.every(({ method }) => method === 'GET')).toBe(true);
 	await page.goBack();
-	await expect(picker).toHaveValue(atlas);
 	await expect(list.getByRole('button')).toHaveCount(6);
 });
 

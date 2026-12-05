@@ -19,3 +19,12 @@ test('a canvas row is a button with its title, singular artboard count and statu
 	expect(body).toMatch(/>1 artboard</);
 	expect(body).toContain('redraw requested');
 });
+
+test('a canvas with no recorded review draws no status chip', () => {
+	const { body } = render(CanvasListRow, {
+		props: { item: { id: 'models', title: 'Model picker', artboardCount: 2 } }
+	});
+
+	expect(body).toContain('2 artboards');
+	expect(body).not.toContain('data-harness-component="status-badge"');
+});
