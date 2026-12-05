@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.script.speech-dictation-mac-speech-entitlements",
+	"uid": "u_3hkuzbhumu",
+	"kind": "script",
+	"title": "macSpeechEntitlements",
+	"responsibility": "Allows the hardened Mac speech executable to access microphone input with system permission.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/scripts/speech-dictation/macSpeechEntitlements.plist"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/scripts/speech-dictation/macSpeechEntitlements.plist",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/scripts/speech-dictation/macSpeechEntitlements.plist"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

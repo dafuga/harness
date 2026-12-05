@@ -14,6 +14,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { dictationBinary } from '../src/lib/development-tooling/speech-dictation/dictationChannels';
 import { assembleMacApp, verifyMacAppLayout } from '../scripts/package-mac-app';
 
 const mac = process.platform === 'darwin';
@@ -96,6 +97,12 @@ test.runIf(mac)(
 	},
 	90_000
 );
+
+test.runIf(mac)('the packaged speech helper boots with both permission explanations', () => {
+	expect(plistValue('NSMicrophoneUsageDescription')).toContain('dictate');
+	expect(plistValue('NSSpeechRecognitionUsageDescription')).toContain('on-device');
+	execFileSync(join(app, dictationBinary), ['--probe'], { timeout: 15_000 });
+});
 
 test.runIf(mac)('nothing in the packaged app is writable by group or others', () => {
 	expect(writableByOthers(app)).toEqual([]);

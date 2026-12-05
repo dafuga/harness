@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_mbc4eqnvtp -->
 <script lang="ts">
+	import DictationField from '../../shared-primitives/DictationField.svelte';
 	import Modal from '../../Modal.svelte';
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
 	import { outgoingChannels, outgoingHref } from './hubHomeOutgoingDraft';
@@ -78,13 +79,29 @@
 				</hx-p>
 			{/if}
 		</hx-div>
-		<hx-label
-			>{source.channel === 'post' ? 'Destination' : 'To'}
-			<hx-input bind:value={recipients} required />
-		</hx-label>
-		{#if ccField}<hx-label>Cc <hx-input bind:value={copies} /></hx-label>{/if}
-		{#if subjectField}<hx-label>Subject <hx-input bind:value={subject} /></hx-label>{/if}
-		<hx-label>Message <hx-textarea bind:value={body} rows={6} required></hx-textarea></hx-label>
+		<DictationField disabled={pending}>
+			<hx-label>
+				{source.channel === 'post' ? 'Destination' : 'To'}
+				<hx-input bind:value={recipients} required />
+			</hx-label>
+		</DictationField>
+		{#if ccField}
+			<DictationField disabled={pending}>
+				<hx-label>Cc <hx-input bind:value={copies} /></hx-label>
+			</DictationField>
+		{/if}
+		{#if subjectField}<hx-div>
+				<hx-label for="outgoing-subject">Subject</hx-label>
+				<DictationField disabled={pending}>
+					<hx-input id="outgoing-subject" bind:value={subject} />
+				</DictationField>
+			</hx-div>{/if}
+		<hx-div>
+			<hx-label for="outgoing-message">Message</hx-label>
+			<DictationField disabled={pending}>
+				<hx-textarea id="outgoing-message" bind:value={body} rows={6} required></hx-textarea>
+			</DictationField>
+		</hx-div>
 		{#if error}<hx-p class="outgoing-edit-error" role="alert">{error}</hx-p>{/if}
 	</hx-form>
 	{#snippet footer()}

@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_krdptrx5io -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import { shortCommit } from '$reports/helpers/strings/shortCommit';
 
 	import type { Workspace } from '../../lib/stores/projects-sessions/workspace.svelte';
@@ -86,13 +87,15 @@
 				{#snippet icon()}<Icon name="branch" size={18} /><hx-span>Branch</hx-span>{/snippet}
 				{#snippet children(close: () => void)}
 					<ChoiceRows label="Branches">
-						{#if snapshot.branches.length > filterAbove}<hx-input
-								type="search"
-								aria-label="Filter branches"
-								placeholder="Filter branches"
-								value={filter}
-								oninput={(event) => (filter = event.currentTarget.value)}
-							/>{/if}
+						{#if snapshot.branches.length > filterAbove}<DictationField
+								><hx-input
+									type="search"
+									aria-label="Filter branches"
+									placeholder="Filter branches"
+									value={filter}
+									oninput={(event) => (filter = event.currentTarget.value)}
+								/></DictationField
+							>{/if}
 						{#each shownBranches as item (item.name)}<ChoiceRow
 								name={item.name}
 								meta={dated(item.tip)}
