@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { readAppSettings } from './buildAppSettings';
 import { withColourTokens } from './buildColourTokens';
 import type { BuildRows } from './buildPartRows.types';
 import { inspectPlanBoard } from './designPlanArtboard';
@@ -6,22 +7,23 @@ import { partSightGlobal, partSightScript } from './part-tester/partSightScript'
 import { partTesterProject } from './part-tester/partTesterProject';
 import { openPartRenderer } from './part-tester/renderPart';
 
-/** The project a build writes into when its page target is not given: the Hub. */
-const hubTarget = 'packages/hub/';
-
 /**
  * The app's theme as the tester renders a built part in it: every token the project's global
  * style sheets declare that is a colour, with its value on white. The sheets are rendered with
  * the project's own html attributes (the light theme) and read by script; no app config runs.
  * Nothing for a project that loads no global style sheet: a package without a root layout.
  * `dark` reads the dark theme instead, so a design drawn in a token's dark value is named.
+ * Without a target the package `harness.build.json` names under `app` is read; none, no theme.
  */
 export async function readThemeTokens(
 	root: string,
-	target = hubTarget,
+	target?: string,
 	dark = false
 ): Promise<Record<string, string> | undefined> {
-	const project = partTesterProject(target, root);
+	const fallback = readAppSettings(root).package;
+	const named = target ?? fallback?.replace(/\/?$/, '/');
+	if (!named) return undefined;
+	const project = partTesterProject(named, root);
 	if (!project.styles.length) return undefined;
 	const renderer = await openPartRenderer(root, project);
 	try {

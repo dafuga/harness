@@ -22,10 +22,12 @@ import { runTaskBuild } from '../../../src/commands/development-tooling/build-co
 import { taskInputSchema } from '../../../src/repositories/agents-providers/module-task-repository/taskSchemas';
 import { withTempRepo } from '../../support/temporary';
 import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
+import { fixtureFile } from './partTesterFixture';
 import { realPageTask } from './realPageTask';
 
 const target = 'packages/hub/src/routes/lists/+page.svelte';
-const hubConfig = readFileSync(resolve('packages/hub/svelte.config.js'), 'utf8');
+/** The Hub's package config, as the part tester fixture keeps it: the same import aliases. */
+const hubConfig = readFileSync(fixtureFile('hub/svelte.config.js.txt'), 'utf8');
 const read = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
 let units: ReuseUnit[];
 
