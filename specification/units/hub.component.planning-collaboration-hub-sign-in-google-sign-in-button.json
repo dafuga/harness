@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-sign-in-google-sign-in-button",
+	"kind": "component",
+	"title": "HubSignInGoogleSignInButton",
+	"responsibility": "Owns the HubSignInGoogleSignInButton Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubSignInGoogleSignInButton.svelte"
+		],
+		"symbols": ["HubSignInGoogleSignInButton"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubSignInGoogleSignInButton.label",
+				"type": "string",
+				"required": false,
+				"default": "HubSignInGoogleSignInButton"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubSignInGoogleSignInButton",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubSignInGoogleSignInButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubSignInGoogleSignInButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
