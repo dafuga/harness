@@ -13,9 +13,12 @@ const visibleText = (body: string) =>
 test('PlanStepRow shows the design step name', () => {
 	const { body } = render(PlanStepRow, { props: example });
 	expect(visibleText(body)).toBe('Agree the five sections');
+	expect(body).toMatch(/<circle\b[^>]*fill="currentColor"/);
 });
 
-test('PlanStepRow shows a different step name from its props', () => {
-	const { body } = render(PlanStepRow, { props: { text: 'Mockups at four widths' } });
+test('PlanStepRow shows a hollow marker next to an incomplete step', () => {
+	const incomplete = { text: 'Mockups at four widths', done: false };
+	const { body } = render(PlanStepRow, { props: incomplete });
 	expect(visibleText(body)).toBe('Mockups at four widths');
+	expect(body).toMatch(/<circle\b[^>]*fill="none"/);
 });
