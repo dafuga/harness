@@ -7,11 +7,13 @@ import {
 import { runTaskOrchestration } from '../../workflows/agents-providers/task-orchestration/runTaskOrchestration';
 import type { OrchestratorFlags } from './TaskOrchestrationCommand.types';
 import { TaskOrchestrationError } from './task-orchestration-command/TaskOrchestrationError';
+import { TaskPipelineCommand } from './TaskPipelineCommand';
 import { taskPlatformSchema } from '../../repositories/agents-providers/module-task-repository/taskSchemas';
 
 /** Run an orchestration brief in a supervised foreground provider session. */
 export class TaskOrchestrationCommand {
 	register(task: Command): void {
+		new TaskPipelineCommand().register(task);
 		task
 			.command('orchestrate')
 			.description('Launch and supervise an orchestration brief in this worktree.')
