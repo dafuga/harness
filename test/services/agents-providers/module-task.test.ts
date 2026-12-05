@@ -75,6 +75,13 @@ test('retry preserves abandoned claims and refuses to steal an active owner', as
 			owner = await service.repository.owner();
 		await service.feature(checkoutFeature);
 		await service.add(JSON.parse(await readFile(await f.input(), 'utf8')));
+		// Build 7s87393pep: its worker went idle with no result, so the owning build retries a queued task.
+		const idle = await new ModuleTaskWorkerService(f.root).once('owner', ['another.module']);
+		expect(idle).toEqual({ status: 'idle' });
+		await service.retry('orders-validation');
+		const queued = (await service.show('orders-validation')).task;
+		expect(queued).toMatchObject({ status: 'queued', attempts: [], claimHistory: [] });
+		await expect(service.retry('nope')).rejects.toThrow('active, unknown or in another clone');
 		const token = '733715ae-dd63-4896-b94b-58a51d693a58';
 		await service.repository.update((q) => {
 			q.tasks[0].status = 'running';

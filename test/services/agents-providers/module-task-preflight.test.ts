@@ -1,4 +1,5 @@
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { test } from 'vitest';
 import { expect } from '../../verificationExpect';
@@ -115,6 +116,36 @@ test('a task queued after the preflight read is not claimed until its own prefli
 			claimedTask(queue, 'owner', [], { owner, runnable: new Set(['orders-validation']) })
 		);
 		expect(checked.value?.status).toBe('running');
+	} finally {
+		await f.dispose();
+	}
+});
+
+test('a claim whose owner process is gone does not keep its module busy', async () => {
+	const { f, worker, calls, task } = await queued();
+	try {
+		const service = new ModuleTaskService(f.root);
+		const owner = await service.repository.owner();
+		const claim = (pid: number) => ({
+			worker: 'build-earlier',
+			token: '0d2c5f8e-4f7b-4f43-9f4e-6a1c2b3d4e5f',
+			startedAt: new Date().toISOString(),
+			owner: { ...owner, pid }
+		});
+		// An earlier build of the same part was killed while its worker held the task.
+		await service.repository.update((q) => {
+			q.tasks[0].status = 'running';
+			q.tasks[0].claim = claim(process.pid);
+		});
+		const next = JSON.parse(await readFile(await f.input({ id: 'orders-rebuild' }), 'utf8'));
+		await service.add(next);
+		expect(await worker.once('owner')).toEqual({ status: 'idle' });
+		await service.repository.update((q) => {
+			q.tasks[0].claim = claim(spawnSync('true').pid);
+		});
+		expect(await worker.once('owner')).toMatchObject({ status: 'review', task: 'orders-rebuild' });
+		expect(calls).toEqual(['gpt-6-luna']);
+		expect((await task()).status).toBe('running');
 	} finally {
 		await f.dispose();
 	}
