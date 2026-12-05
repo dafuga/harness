@@ -36,6 +36,7 @@
 			padding: 14px 16px;
 			border-radius: 14px;
 			font-size: 15px;
+			font-weight: 400;
 			line-height: 22px;
 		}
 	}
