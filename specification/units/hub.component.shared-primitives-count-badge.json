@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-count-badge",
+	"uid": "u_aovn62ekzv",
+	"kind": "component",
+	"title": "CountBadge",
+	"responsibility": "Displays the scheduled task count inside a filter option.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-span"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/CountBadge.svelte"],
+		"symbols": ["CountBadge", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "CountBadge.count",
+				"type": "number",
+				"required": true,
+				"description": "The number displayed beside the filter label."
+			}
+		],
+		"outputs": [
+			{
+				"name": "CountBadge",
+				"type": "markup",
+				"description": "An inline numeric badge using the primary text treatment on a transparent background."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Shows the count 6."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/CountBadge.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/CountBadge.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
