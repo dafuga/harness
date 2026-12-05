@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-Jyq6dd/source
+
+ ✓ test/shared-check-type-command.test.ts (2 tests) 3104ms
+   ✓ a Svelte test importing a component module export passes the scoped type check  3102ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  06:58:43
+   Duration  8.79s (transform 202ms, setup 269ms, collect 38ms, tests 3.10s, environment 0ms, prepare 51ms)
+
