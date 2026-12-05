@@ -34,6 +34,13 @@ const defaultLadder: readonly TrackerModelRung[] = [
 const pinnedModels: readonly TrackerModelRung[] = [
 	{ id: 'luna', cli: 'codex', model: 'gpt-6-luna', effort: 'medium', price: null },
 	{
+		id: 'antigravity-claude-sonnet-5-5',
+		cli: 'gemini',
+		model: 'antigravity-claude-sonnet-5-5',
+		effort: 'high',
+		price: null
+	},
+	{
 		id: 'fable',
 		cli: 'claude',
 		model: 'claude-fable-5-2',

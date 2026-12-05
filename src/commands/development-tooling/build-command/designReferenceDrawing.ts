@@ -24,26 +24,40 @@ import type {
 export class DesignBudgetExceededError extends ExpectedCliError {}
 const budgetEpsilon = 1e-9;
 
-export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'sonnet'];
+export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'antigravity-claude-sonnet-5-5'];
 /**
  * The first model per stage; --model overrides it. A failed call or check climbs a rung, so a
  * cheaper first model costs one cheap attempt on the stages it cannot do. A call that never
  * started says nothing about its model: it ends the run instead.
  */
 export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
-	desktop: 'sonnet',
+	desktop: 'haiku',
 	tablet: 'haiku',
 	phone: 'haiku',
-	review: 'sonnet'
+	review: 'antigravity-claude-sonnet-5-5'
 };
 /** The limit of one model call: eight minutes, or HARNESS_DESIGN_CALL_MS milliseconds. */
 const callMs = () =>
 	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_DESIGN_CALL_MS, 480_000);
 
+const modelAliases: Record<string, ReferenceRung> = {
+	haiku: 'haiku',
+	'claude-haiku-5-5': 'haiku',
+	'antigravity-claude-sonnet-5-5': 'antigravity-claude-sonnet-5-5',
+	'antigravity-claude-sonnet-5-5:high': 'antigravity-claude-sonnet-5-5',
+	agy: 'antigravity-claude-sonnet-5-5',
+	sonnet: 'sonnet',
+	'claude-sonnet-5-5': 'sonnet'
+};
+
 /** The rungs a stage may use, from its first model upwards; the top model gets a second try. */
-export function rungsFrom(model: string | undefined, stage: ReferenceStage) {
-	const first = referenceRungs.indexOf((model ?? referenceStartRung[stage]) as ReferenceRung);
-	if (first < 0) throw new ExpectedCliError('--model takes haiku or sonnet.');
+export function rungsFrom(model: string | undefined, stage: ReferenceStage): ReferenceRung[] {
+	const raw =
+		model === undefined ? referenceStartRung[stage] : modelAliases[model.trim().toLowerCase()];
+	if (!raw)
+		throw new ExpectedCliError('--model takes haiku, antigravity-claude-sonnet-5-5, or sonnet.');
+	if (raw === 'sonnet') return ['sonnet', 'sonnet'];
+	const first = referenceRungs.indexOf(raw);
 	const rungs = referenceRungs.slice(first);
 	return rungs.length > 1 ? rungs : [...rungs, ...rungs];
 }
@@ -58,6 +72,9 @@ export const drawArtboard = (
 	check: DrawCheck
 ) => climb(session, { ...step, schema: referenceArtboard }, check);
 
+const stepRungs = <T>(session: DrawSession, step: DrawStep<T>) =>
+	rungsFrom(step.model ?? session.model, step.stage);
+
 /** Ask for one answer, climbing a rung when a call fails or the answer fails a measured check. */
 export async function climb<T>(
 	session: DrawSession,
@@ -66,7 +83,7 @@ export async function climb<T>(
 ): Promise<T> {
 	const failures: string[] = [];
 	let feedback = '';
-	for (const [i, rung] of rungsFrom(session.model, step.stage).entries()) {
+	for (const [i, rung] of stepRungs(session, step).entries()) {
 		const asked = { ...step, prompt: step.prompt + feedback };
 		const { receipt, data, budgetExhausted } = await measuredDraw(session, asked, rung, i + 1);
 		const made =

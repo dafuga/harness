@@ -6,7 +6,7 @@ export async function paidCliSpies(root: string) {
 	const bin = join(root, 'paid-bin');
 	const calls = join(root, 'paid-calls.log');
 	await mkdir(bin, { recursive: true });
-	for (const cli of ['claude', 'codex', 'gemini']) {
+	for (const cli of ['claude', 'codex', 'gemini', 'agy']) {
 		await writeFile(join(bin, cli), `#!/bin/sh\necho "${cli} $*" >> "${calls}"\nexit 1\n`);
 		await chmod(join(bin, cli), 0o755);
 	}

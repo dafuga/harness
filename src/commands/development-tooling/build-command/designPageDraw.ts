@@ -10,6 +10,7 @@ import {
 } from '../../../../packages/reports/src/utils/planning-collaboration/canvasManifest';
 import { drawRounds } from './designDrawRounds';
 import { runFolders } from './designFromReferences';
+import { rungsFrom } from './designReferenceDrawing';
 import { openFailureItem, postBudgetStop, postDesignReview } from './designReviewPost';
 import { drawnCanvasName } from './drawnDesignApproval';
 import type { DrawSession } from './designReferenceDrawing.types';
@@ -122,10 +123,17 @@ export async function drawPageDesign(
 	adapters: DrawAdapters
 ): Promise<PageDesignReceipt> {
 	const budget = designBudget(options.budgetUsd);
+	if (options.model) rungsFrom(options.model, 'desktop');
 	const canvas = canvasFor(root, name);
 	await adapters.publisher.preflight();
 	const folders = await runFolders(root, name);
-	const session: DrawSession = { ...folders, budget, attempts: [], call: adapters.model };
+	const session: DrawSession = {
+		...folders,
+		budget,
+		...(options.model ? { model: options.model } : {}),
+		attempts: [],
+		call: adapters.model
+	};
 	const run = { root, name, options, adapters, session, canvas };
 	try {
 		const made = await drawn(run);

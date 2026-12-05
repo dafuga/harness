@@ -31,6 +31,11 @@ function layoutBrief({ sources, drawn }: RoundsState, layout: keyof Drawn) {
 	return [sources.brief, same, drawn.desktop.html].join('\n\n');
 }
 
+const escalatedModel = (fix: string | undefined, model: string | undefined) =>
+	fix && (!model || model === 'haiku' || model === 'claude-haiku-5-5')
+		? 'antigravity-claude-sonnet-5-5'
+		: undefined;
+
 /** Draw every layout, or only those the last check found a problem in. */
 async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 	const problems = state.checks.at(-1)?.problems;
@@ -38,11 +43,12 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 		const own = problems?.filter((p) => p.artboard === boardName(layout));
 		if (own && !own.length) continue;
 		const fix = own && correction(state.drawn, layout, own);
+		const model = escalatedModel(fix, tools.session.model);
 		const { root, target, compare } = ask;
 		const brief = layoutBrief(state, layout);
 		const { pictures } = state.sources;
 		state.drawn[layout] = await drawLayout(
-			{ root, target, layout, pictures, brief, compare, fix },
+			{ root, target, layout, pictures, brief, compare, fix, model },
 			tools
 		);
 	}

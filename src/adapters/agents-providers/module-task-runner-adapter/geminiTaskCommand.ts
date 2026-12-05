@@ -13,10 +13,14 @@ import type { CodexTaskSelection } from './codexTaskCommand.types';
 const effortSuffix = /-(?:low|medium|high|xhigh|max)$/;
 const geminiQuotaPattern = /quota|rate.?limit|resource_exhausted|429/i;
 
+export function agyModelSlug(model: string, effort?: string): string {
+	const base = model.replace(/^antigravity-/i, '');
+	const chosen = effort && effort.length > 0 ? effort : 'medium';
+	return effortSuffix.test(base) ? base : `${base}-${chosen}`;
+}
+
 export function geminiTaskCommand(selection: CodexTaskSelection): string[] {
-	const model = effortSuffix.test(selection.model)
-		? selection.model
-		: `${selection.model}-${selection.intelligence || 'medium'}`;
+	const model = agyModelSlug(selection.model, selection.intelligence);
 	const resume = selection.session?.resume ? ['--resume', selection.session.resume] : [];
 	return [
 		resolveAgyExecutable(),
@@ -62,7 +66,7 @@ function geminiFailureError(outcome: TaskPublicEvent['geminiResult']): ModuleTas
 	);
 }
 
-function resolveAgyExecutable(): string {
+export function resolveAgyExecutable(): string {
 	const local = join(homedir(), '.local', 'bin', 'agy');
 	return existsSync(local) ? local : 'agy';
 }

@@ -8,7 +8,7 @@ import type { ReferenceLayout } from './designReferenceArtboards.types';
 export type ReferenceStage = ReferenceLayout | 'review';
 
 /** A model rung a reference drawing may start from. */
-export type ReferenceRung = 'haiku' | 'sonnet';
+export type ReferenceRung = 'haiku' | 'antigravity-claude-sonnet-5-5' | 'sonnet';
 
 /** One artboard a model drew. */
 export type DrawnArtboard = z.output<typeof referenceArtboard>;
@@ -57,6 +57,7 @@ export interface DesignAnswer {
 /** One structured answer to ask for: a drawn layout, or what a review of the renders found. */
 export interface DrawStep<T = DrawnArtboard> {
 	stage: ReferenceStage;
+	model?: string;
 	prompt: string;
 	images: Buffer[];
 	schema: z.ZodType<T>;
