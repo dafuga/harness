@@ -27,6 +27,12 @@
 				"required": true
 			},
 			{
+				"name": "recordingFleetStore.onRecorded",
+				"type": "() => void",
+				"required": false,
+				"description": "Wakes the capacity wait worker after a fleet sample and its resource readings are recorded."
+			},
+			{
 				"name": "hubTelemetryTick.fleet",
 				"type": "TrackerHubMachineStore",
 				"required": true
@@ -82,6 +88,12 @@
 						"name": "recordingFleetStore.machines",
 						"type": "TrackerMachineService",
 						"required": true
+				},
+				{
+					"name": "recordingFleetStore.onRecorded",
+					"type": "() => void",
+					"required": false,
+					"description": "Wakes the capacity wait worker after a fleet sample and its resource readings are recorded."
 					}
 				],
 				"outputs": [

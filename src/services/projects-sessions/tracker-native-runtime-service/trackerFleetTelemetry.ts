@@ -12,12 +12,14 @@ const interval = 60_000;
 /** The hub's fleet store, also recording the resource readings its peers report. */
 export function recordingFleetStore(
 	fleet: TrackerHubMachineStore,
-	machines: TrackerMachineService
+	machines: TrackerMachineService,
+	onRecorded?: () => void
 ): TrackerHubMachineStore {
 	return {
 		record(sample) {
 			fleet.record(sample);
 			machines.ingest([sample]);
+			onRecorded?.();
 		},
 		latestSamples: () => fleet.latestSamples()
 	};

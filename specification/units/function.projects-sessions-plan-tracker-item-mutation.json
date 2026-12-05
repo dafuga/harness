@@ -16,6 +16,8 @@
 			"src/utils/projects-sessions/trackerItemInput.ts",
 			"src/utils/projects-sessions/trackerItemLaunchFields.ts",
 			"src/utils/projects-sessions/trackerItemTransitions.ts",
+			"src/utils/projects-sessions/trackerMachineWait.ts",
+			"src/utils/projects-sessions/trackerMachineWait.types.ts",
 			"src/utils/projects-sessions/trackerModelChoiceFields.ts",
 			"src/utils/projects-sessions/trackerOpenDecision.ts"
 		],
@@ -44,6 +46,12 @@
 			"trackerReminderLaunchFields",
 			"trackerItemLaunchFields",
 			"trackerItemTransitions",
+			"trackerMachineWait",
+			"trackerCheckWaitReports",
+			"readTrackerMachineWait",
+			"parseTrackerMachineWait",
+			"trackerMachineWaitReason",
+			"TrackerMachineWait",
 			"trackerModelChoiceFields",
 			"trackerOpenDecision"
 		]
@@ -164,6 +172,24 @@
 				"type": "TrackerItemSnapshot",
 				"required": false,
 				"description": "Existing item used for updates. Missing when this request creates an item."
+			},
+			{
+				"name": "readTrackerMachineWait.raw",
+				"type": "string",
+				"required": true,
+				"description": "Stored JSON text from the machine_wait column of a blocked Tracker item."
+			},
+			{
+				"name": "parseTrackerMachineWait.input",
+				"type": "TrackerItemValue",
+				"required": true,
+				"description": "Machine wait from the block request, with its owner, retry host, next check time, scope and prerequisites."
+			},
+			{
+				"name": "trackerMachineWaitReason.wait",
+				"type": "TrackerMachineWait",
+				"required": true,
+				"description": "Validated machine wait whose prerequisites, owner and next check time are shown in the blocked reason."
 			},
 			{
 				"name": "trackerModelChoiceFields.fields",
@@ -460,6 +486,63 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "readTrackerMachineWait",
+				"inputs": [
+					{
+						"name": "readTrackerMachineWait.raw",
+						"type": "string",
+						"required": true,
+						"description": "Stored JSON text from the machine_wait column of a blocked Tracker item."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerMachineWait",
+						"type": "TrackerMachineWait | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseTrackerMachineWait",
+				"inputs": [
+					{
+						"name": "parseTrackerMachineWait.input",
+						"type": "TrackerItemValue",
+						"required": true,
+						"description": "Machine wait from the block request, with its owner, retry host, next check time, scope and prerequisites."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseTrackerMachineWait",
+						"type": "TrackerMachineWait"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMachineWaitReason",
+				"inputs": [
+					{
+						"name": "trackerMachineWaitReason.wait",
+						"type": "TrackerMachineWait",
+						"required": true,
+						"description": "Validated machine wait whose prerequisites, owner and next check time are shown in the blocked reason."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMachineWaitReason",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerModelChoiceFields",
 				"inputs": [
 					{
@@ -534,6 +617,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-tracker-ask-transitions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		}
