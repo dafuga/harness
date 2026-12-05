@@ -13,9 +13,10 @@ export const slotProp = (name: string) =>
 
 /**
  * Pure: where the design draws one part inside another that does not compose it. A part cropped
- * at several pieces of one parent surrounds what lies between them. When that is the whole crop
- * of another part, and one part composes both, the surrounding part cannot show the design by
- * itself and its composer cannot place the other part beside it: the place is a slot.
+ * at several pieces of one parent holds those pieces and what lies between them. When one of
+ * these, or several, is the whole crop of another part but not of all this part's pieces, and one
+ * part composes both, this part cannot show the design by itself and its composer cannot place
+ * the other part beside it: the place is a slot.
  */
 export function partSlots(
 	input: Pick<PartRowsInput, 'main' | 'shared' | 'visual' | 'elements'>
@@ -24,11 +25,14 @@ export function partSlots(
 	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
 	const tree = designTree(input.elements);
 	return plan.flatMap((host) => {
-		const open = new Set(tree.between(roots.get(host.name) ?? []));
+		const own = roots.get(host.name) ?? [];
+		const between = tree.between(own);
+		const open = new Set(own.length > 1 ? [...own, ...between] : between);
 		if (!open.size) return [];
 		return plan.flatMap((part) => {
 			const pieces = roots.get(part.name) ?? [];
-			const inside = pieces.length > 0 && pieces.every((id) => open.has(id));
+			const whole = own.every((id) => pieces.includes(id));
+			const inside = !whole && pieces.length > 0 && pieces.every((id) => open.has(id));
 			const composed = part.usedBy.includes(host.name) || host.usedBy.includes(part.name);
 			const composers = part.usedBy.filter((name) => host.usedBy.includes(name));
 			return inside && !composed && composers.length

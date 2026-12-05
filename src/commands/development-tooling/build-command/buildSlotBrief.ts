@@ -1,20 +1,31 @@
 // @harness-uid u_kw7hf3onif
-import type { ContractRow, DesignBox, PartPass, PartRows, PartSlot } from './buildPartRows.types';
+import type { ContractRow, PartPass, PartRows, PartSlot } from './buildPartRows.types';
 import type { TaskBuild } from './buildTask.types';
 
 const label = (row: ContractRow) =>
 	`${row.kind === 'text' ? 'text' : row.role} "${row.value}" (${row.id})`;
 
-/** The place in words a worker can find: the rows the design draws just above and just below. */
-function place(rows: ContractRow[], box: DesignBox) {
-	const above = rows.filter((row) => row.box.y + row.box.height <= box.y).at(-1);
-	const below = rows.find((row) => row.box.y >= box.y + box.height);
-	const said = [above && `below ${label(above)}`, below && `above ${label(below)}`];
+/** What a part draws that a slot is placed against, top down: its rows and its other slots. */
+function marks({ rows, slots }: PartRows, slot: PartSlot) {
+	const others = (slots ?? []).filter((other) => other !== slot && !other.frame);
+	const drawn = [
+		...rows.map((row) => ({ box: row.box, said: label(row) })),
+		...others.map((other) => ({ box: other.box, said: `the ${other.part} slot` }))
+	];
+	return drawn.sort((a, b) => a.box.y - b.box.y);
+}
+
+/** The place in words a worker can find: what the design draws just above and just below. */
+function place(part: PartRows, slot: PartSlot) {
+	const drawn = marks(part, slot);
+	const above = drawn.filter((mark) => mark.box.y + mark.box.height <= slot.box.y).at(-1);
+	const below = drawn.find((mark) => mark.box.y >= slot.box.y + slot.box.height);
+	const said = [above && `below ${above.said}`, below && `above ${below.said}`];
 	return said.filter(Boolean).join(' and ') || 'between the pieces of its crop';
 }
 
-const slotLine = (rows: ContractRow[], slot: PartSlot) =>
-	`Slot: the design draws ${slot.part} inside this part, ${place(rows, slot.box)}, but this part does not build it. Take it as an optional snippet prop \`${slot.prop}\` (\`${slot.prop}?: Snippet\`, with \`import type { Snippet } from 'svelte'\`) and render it at that place with \`{@render ${slot.prop}?.()}\`, inside the same frame as the rest. The part that composes this one passes it in. Leave it out of the example props: the shared tester passes a snippet of its own and fails this part unless it shows at that place.`;
+const slotLine = (part: PartRows, slot: PartSlot) =>
+	`Slot: the design draws ${slot.part} inside this part, ${place(part, slot)}, but this part does not build it. Take it as an optional snippet prop \`${slot.prop}\` (\`${slot.prop}?: Snippet\`, with \`import type { Snippet } from 'svelte'\`) and render it at that place with \`{@render ${slot.prop}?.()}\`, inside the same frame as the rest. The part that composes this one passes it in. Leave it out of the example props: the shared tester passes a snippet of its own and fails this part unless it shows at that place.`;
 
 function passLine(build: TaskBuild, pass: PartPass) {
 	const component = (name: string) =>
@@ -36,7 +47,7 @@ const framePassLine = (frame: string) =>
  */
 export function slotBrief(build: TaskBuild, rows: PartRows): string[] {
 	return [
-		...(rows.slots ?? []).map((slot) => (slot.frame ? frameLine(slot) : slotLine(rows.rows, slot))),
+		...(rows.slots ?? []).map((slot) => (slot.frame ? frameLine(slot) : slotLine(rows, slot))),
 		...(rows.passes ?? []).map((pass) => passLine(build, pass))
 	];
 }
