@@ -10,6 +10,7 @@ export type TrackerSupervisorWorker =
 	| 'notifications'
 	| 'recurring'
 	| 'telemetry'
+	| 'sealedSync'
 	| 'watchdog'
 	| 'web_push'
 	| 'worktrees';

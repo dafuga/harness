@@ -99,6 +99,12 @@
 				"required": true
 			},
 			{
+				"name": "TrackerNodeService.start.enrolledScopes",
+				"type": "readonly TrackerSealedNodeOptions[]",
+				"required": false,
+				"default": []
+			},
+			{
 				"name": "TrackerNodeTransportError.constructor.message",
 				"type": "string",
 				"required": true
@@ -561,6 +567,12 @@
 						"name": "TrackerNodeService.start.config",
 						"type": "TrackerNodeConfig",
 						"required": true
+					},
+					{
+						"name": "TrackerNodeService.start.enrolledScopes",
+						"type": "readonly TrackerSealedNodeOptions[]",
+						"required": false,
+						"default": []
 					}
 				],
 				"outputs": [
@@ -1521,6 +1533,16 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-sealed-sync-tracker-sealed-sync",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-sealed-sync-tracker-sealed-tick",
 			"via": "import",
 			"origin": "derived"
 		},
