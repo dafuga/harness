@@ -3774,7 +3774,13 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "routing-design",
+  "status": "design-routed",
   "costUsd": 0,
-  "inventoryMinutes": 0.05052338938333333
+  "inventoryMinutes": 0.05052338938333333,
+  "designRoute": {
+    "item": "gd0dd9ss25",
+    "model": "claude-fable-5-2",
+    "cli": "claude",
+    "effort": "high"
+  }
 }
