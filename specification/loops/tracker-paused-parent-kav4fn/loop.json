@@ -2,7 +2,7 @@
 	"name": "tracker-paused-parent-kav4fn",
 	"goal": "A launch the tracker starts itself never starts a descendant of a paused, parked or never-auto-launch ancestor, and tracker list --all returns every item beyond 500.",
 	"createdAt": "2026-12-05T16:23:44.343Z",
-	"updatedAt": "2026-12-05T16:29:51.759Z",
+	"updatedAt": "2026-12-05T21:57:56.228Z",
 	"template": "regression-prevention",
 	"templateLineage": ["regression-prevention"],
 	"enforceOrder": true,
@@ -60,7 +60,9 @@
 		{
 			"id": "verify",
 			"title": "Repeat until the guard and relevant project checks pass; verify affected UI flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending while proof fails.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T21:57:56.228Z",
+			"evidence": "After rebase onto main 0d59082c36: red eee0ccf84e8 and green e21c59af947 re-recorded; 23 tracker launch test files (90 tests) pass, typecheck and lint of changed files clean, audit has no finding on changed files; units check reports only the stale hosted-workspace unit inherited from main. No UI path changed."
 		}
 	],
 	"evaluators": [
