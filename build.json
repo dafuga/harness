@@ -3722,7 +3722,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.16767787,
   "inventoryMinutes": 0.023448391666666665,
   "taskBuild": {
@@ -4431,6 +4431,9 @@
           "props": "{ label }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/part-tester/HubNewReminderDialog/run-vtvCNN/sheet.png"
     }
   }
 }
