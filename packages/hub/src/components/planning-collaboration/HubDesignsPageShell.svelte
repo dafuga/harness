@@ -52,6 +52,10 @@
 		height: auto;
 	}
 
+	.designs-sidebar :global(.sidebar-slot:empty) {
+		display: none;
+	}
+
 	.designs-panel {
 		flex: 1;
 		min-width: 0;
