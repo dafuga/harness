@@ -3778,7 +3778,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.04745713905,
   "taskBuild": {
@@ -3933,7 +3933,10 @@
           "owner": "HubRemindersPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-new-reminder-button",
+        "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
+        "scaffold": "atomic"
       },
       {
         "name": "SectionHeading",
@@ -3976,7 +3979,10 @@
           "owner": "HubRemindersPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-reminder-row-action-button",
+        "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
+        "scaffold": "atomic"
       },
       {
         "name": "ReminderRow",
@@ -4000,7 +4006,10 @@
           "owner": "HubRemindersPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-reminder-row",
+        "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
+        "scaffold": "atomic"
       },
       {
         "name": "ReminderList",
@@ -4023,7 +4032,10 @@
           "owner": "HubRemindersPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-reminder-list",
+        "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
+        "scaffold": "atomic"
       },
       {
         "name": "Reminders toolbar",
@@ -4039,7 +4051,10 @@
           "NewReminderButton"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
+        "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
+        "scaffold": "atomic"
       },
       {
         "name": "Work reminders section",
@@ -4055,7 +4070,10 @@
           "ReminderList"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-reminders-work-reminders-section",
+        "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
+        "scaffold": "atomic"
       },
       {
         "name": "Personal reminders section",
@@ -4072,7 +4090,10 @@
           "ReminderRow"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-reminders-personal-reminders-section",
+        "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
+        "scaffold": "atomic"
       },
       {
         "name": "HubRemindersPage",
@@ -4093,8 +4114,14 @@
           "Personal reminders section"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.projects-sessions-reminders",
+        "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
