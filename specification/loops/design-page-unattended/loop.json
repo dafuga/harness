@@ -1,0 +1,31 @@
+{
+	"name": "design-page-unattended",
+	"goal": "harness design page draws an unapproved page unattended: three layouts in light and dark, self-checked with at most two fix rounds, then one review ask or one small failure item; mock mode proves it at USD 0",
+	"createdAt": "2026-12-05T14:41:08.315Z",
+	"updatedAt": "2026-12-05T14:43:16.820Z",
+	"completion": {
+		"version": 1,
+		"kind": "coding"
+	},
+	"steps": [
+		{
+			"id": "red",
+			"title": "Mock drawing tests fail on the base: success, fix round, still failing, redraw",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:43:14.216Z",
+			"evidence": "loop record red at 9e664c35590: vitest design-page-draw.e2e fails with 'Provide a name and --goal or --from.' (4 of 4 failed on the base product code)"
+		},
+		{
+			"id": "green",
+			"title": "The same tests pass with the unattended drawing and self-check",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:43:16.820Z",
+			"evidence": "loop record green at 8e124fc72b5: the same command and unchanged tests pass"
+		},
+		{
+			"id": "verify",
+			"title": "Focused dependent tests, tsc, eslint, prettier and audit on the change",
+			"status": "pending"
+		}
+	]
+}
