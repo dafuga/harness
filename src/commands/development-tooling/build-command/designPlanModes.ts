@@ -6,6 +6,10 @@ import { approvedBuildDesign } from './approvedBuildDesign';
 import { readPageDesign, savePageDesign } from './pageDesignManifest';
 import { markPlanRun } from './componentRegistryLive';
 import { publishedBuildPlan } from './publishedBuildPlan';
+import { postPlanReview } from './planReviewPost';
+import { planMarksDigest, planPublication, readPlanReview } from './planReviewRecord';
+import type { PlanMarks } from './componentRegistry.types';
+import type { PostedPlan } from './planReviewPost.types';
 import type { BuildKind, BuildOptions } from './buildStages.types';
 
 function checkPlanInput(options: BuildOptions) {
@@ -24,10 +28,30 @@ export async function planTarget(kind: BuildKind, name: string, options: BuildOp
 	const detailed = [options.verbose, options.json].some(Boolean);
 	const root = process.cwd();
 	const plan = await generateDesignPlan(name, root, { budget, kind, verbose: detailed });
-	const shared = await sharedMarks(root, { ...plan, folder: plan.imageFolder }, options.target);
-	if (!shared) return detailed ? plan : formatDesignOnlyPlan(plan);
-	if (detailed) return { ...plan, sharedComponents: shared.marks ?? shared.text };
-	return formatDesignOnlyPlan(plan) + '\n\n' + shared.text;
+	const run = { ...plan, folder: plan.imageFolder };
+	const shared = await sharedMarks(root, run, options.target);
+	const review = await planReview(root, run, shared?.marks);
+	if (detailed)
+		return { ...plan, ...(shared && { sharedComponents: shared.marks ?? shared.text }), review };
+	return [formatDesignOnlyPlan(plan), shared?.text, review].filter(Boolean).join('\n\n');
+}
+
+/** The plan is paid for and saved: a review that cannot be posted leaves it unposted, with why. */
+const planReview = (root: string, plan: PostedPlan, marks: PlanMarks | undefined) =>
+	postPlanReview(root, plan, { marks }).then(
+		(posted) => posted.text,
+		(error: unknown) =>
+			`Plan review not posted: ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}`
+	);
+
+/** A plan whose review is missing, or older than its publication or marks, is posted again. */
+async function reviewAgain(root: string, plan: PostedPlan, marks: PlanMarks) {
+	const review = await readPlanReview(root, plan.folder);
+	const commit = await planPublication(root, plan.folder);
+	const digest = await planMarksDigest(root, plan.folder);
+	if (review && review.commit === commit && review.marks === digest)
+		return `Plan review already posted on ${review.item}: ${review.question}`;
+	return planReview(root, plan, marks);
 }
 
 /** The plan is paid for and saved: a list that cannot be reached leaves it unmarked, with why. */
@@ -45,7 +69,8 @@ async function markPublishedPlan(name: string, options: BuildOptions) {
 		throw new ExpectedCliError(`${name} has no published plan. Run harness plan page first.`);
 	const shared = await markPlanRun(root, plan, options.target);
 	if (!shared) throw new ExpectedCliError('harness.build.json names no registry branch.');
-	return options.json ? shared.marks : shared.text;
+	const review = await reviewAgain(root, plan, shared.marks);
+	return options.json ? shared.marks : shared.text + '\n\n' + review;
 }
 async function reviewedDesign(kind: BuildKind, name: string) {
 	const root = process.cwd(),

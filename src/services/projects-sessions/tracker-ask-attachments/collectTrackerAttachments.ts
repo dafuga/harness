@@ -1,6 +1,6 @@
 // @harness-uid u_cm73d6d522
 import { readFile } from 'node:fs/promises';
-import { basename } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { parseTrackerAttachmentWord } from '../../../utils/projects-sessions/parseTrackerAttachmentWord';
 import type { TrackerAttachmentInput } from '../../../utils/projects-sessions/trackerAttachment.types';
 import type { TrackerAttachmentWords } from './collectTrackerAttachments.types';
@@ -45,8 +45,14 @@ async function repositoryAttachment(
 async function localAttachment(path: string): Promise<TrackerAttachmentInput> {
 	if (!/\.(?:md|markdown|txt)$/i.test(path))
 		throw new TypeError('--doc takes a .md or .txt file, or owner/repo#PR:path');
-	const markdown = await readFile(path, 'utf8').catch(() => {
-		throw new TypeError(`could not read the document ${basename(path)}`);
+	const name = basename(path);
+	// The pictures beside the file go with it, read as a repository document's images are.
+	const folder = { file: (_repo: string, file: string) => readFile(join(dirname(path), file)) };
+	const document = await snapshotRepositoryDocument(
+		{ repo: '', path: name, ref: '' },
+		folder
+	).catch(() => {
+		throw new TypeError(`could not read the document ${name}`);
 	});
-	return { kind: 'doc', title: basename(path), markdown };
+	return { kind: 'doc', title: name, ...document };
 }
