@@ -3687,7 +3687,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.035792026383333335,
   "taskBuild": {
@@ -3798,7 +3798,10 @@
           "owner": "HubOtherAnswerDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-answer-textarea",
+        "registered": "a19ecc8136dd64345d8f748924b9de6408143adb",
+        "scaffold": "atomic"
       },
       {
         "name": "Cancel button",
@@ -3839,7 +3842,10 @@
           "owner": "HubOtherAnswerDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-send-answer-button",
+        "registered": "a19ecc8136dd64345d8f748924b9de6408143adb",
+        "scaffold": "atomic"
       },
       {
         "name": "Agent question",
@@ -3852,7 +3858,9 @@
         "task": "build-1vsvq44zdy-hub-other-answer-dialog-agent-question",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-other-answer-dialog-agent-question",
+        "registered": "a19ecc8136dd64345d8f748924b9de6408143adb"
       },
       {
         "name": "Answer input",
@@ -3867,7 +3875,10 @@
           "Answer textarea"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-other-answer-dialog-answer-input",
+        "registered": "a19ecc8136dd64345d8f748924b9de6408143adb",
+        "scaffold": "atomic"
       },
       {
         "name": "Dialog actions",
@@ -3883,7 +3894,9 @@
           "Send answer button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-other-answer-dialog-dialog-actions",
+        "registered": "a19ecc8136dd64345d8f748924b9de6408143adb"
       },
       {
         "name": "HubOtherAnswerDialog",
@@ -3901,8 +3914,12 @@
           "Dialog actions"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.root",
+        "registered": "a19ecc8136dd64345d8f748924b9de6408143adb"
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
