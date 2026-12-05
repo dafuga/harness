@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-execute-cli-case",
+	"uid": "u_td7mnxvj43",
+	"kind": "script",
+	"title": "executeCliCase",
+	"responsibility": "Run a Commander registration with explicit argv and compare captured stdout, stderr and exit code.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/executeCliCase.ts"],
+		"symbols": ["executeCliCase"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "executeCliCase.register",
+				"type": "(command: Command) => unknown",
+				"required": true,
+				"description": "Invokes the target registration against a fresh Commander command.",
+				"unknownReason": "The runner accepts fixture or target values without relying on the implementation type. Case validation and exact comparison define the runtime boundary."
+			},
+			{
+				"name": "executeCliCase.test",
+				"type": "CliCase",
+				"required": true,
+				"description": "One schema-checked case bound to its registered source and fixtures."
+			}
+		],
+		"outputs": [
+			{
+				"name": "executeCliCase",
+				"type": "Promise<void>",
+				"description": "Resolves when exit code and both output streams exactly match the case."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract tester error",
+				"type": "thrown",
+				"description": "A built-in Error reports the rejected input, setup condition or mismatch. The callable entries describe their specific failure conditions."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "executeCliCase",
+				"inputs": [
+					{
+						"name": "executeCliCase.register",
+						"type": "(command: Command) => unknown",
+						"required": true,
+						"description": "Invokes the target registration against a fresh Commander command.",
+						"unknownReason": "The runner accepts fixture or target values without relying on the implementation type. Case validation and exact comparison define the runtime boundary."
+					},
+					{
+						"name": "executeCliCase.test",
+						"type": "CliCase",
+						"required": true,
+						"description": "One schema-checked case bound to its registered source and fixtures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "executeCliCase",
+						"type": "Promise<void>",
+						"description": "Resolves when exit code and both output streams exactly match the case."
+					}
+				],
+				"errors": [
+					{
+						"name": "executeCliCase failure",
+						"type": "thrown",
+						"description": "At least one captured output or the exit code disagrees with the case, or the handler throws."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/executeCliCase.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/executeCliCase.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
