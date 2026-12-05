@@ -78,7 +78,11 @@ async function proveJobReceipt() {
 	const { db, store, now, advance } = fixture();
 	const repo = new TrackerRecurringRepository(store);
 	const enqueue = vi.fn();
-	const receipt = { code: 10, timedOut: false, output: 'fixture finding' };
+	const receipt = {
+		code: 10,
+		timedOut: false,
+		output: 'Authorization: Bearer fixture.old-token\nfixture finding Bearer fixture.last-token'
+	};
 	const start = vi.fn().mockRejectedValue(new Error('fixture lost job reply'));
 	const observe = vi.fn().mockResolvedValue(receipt);
 	const jobs = { start, observe };
@@ -109,11 +113,11 @@ async function proveJobReceipt() {
 		key: `recurring_due|${id}|${iso(now())}`,
 		payload: {
 			box_job: { exit_code: 10, timed_out: false, status: 'finding' },
-			finding: 'fixture finding'
+			finding: 'Authorization: [redacted]\nfixture finding Bearer [redacted]'
 		}
 	});
 	expect(repo.history(id)).toMatchObject([
-		{ status: 'done', by: 'box-job', note: 'box job: finding: fixture finding' }
+		{ status: 'done', by: 'box-job', note: 'box job: finding: fixture finding Bearer [redacted]' }
 	]);
 	expect(repo.jobStatus()).toEqual({ jobs: 1, running: [], queued: 0 });
 }
