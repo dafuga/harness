@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { join } from 'node:path';
 import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
+import { themedAttributes } from '../designSizes';
 import { besideFailures, rightEndFailures } from './partBeside';
 import { lookFailures } from './partLookChecks';
 import { orderFailures } from './partOrder';
@@ -179,7 +180,7 @@ function looker(
 		const full = size(viewport) === size(draw.desktop);
 		const width = containerStyle(input, viewport, full);
 		const shot = join(out, `${stem}.${name}-${size(viewport)}.png`);
-		const document = `<!doctype html><html ${project.html}><head><meta charset="utf-8"><style>${await renderer.styles()}</style>${head}</head><body><div id="part" style="${width}">${body}</div></body></html>`;
+		const document = `<!doctype html><html ${themedAttributes(project.html, input.theme)}><head><meta charset="utf-8"><style>${await renderer.styles()}</style>${head}</head><body><div id="part" style="${width}">${body}</div></body></html>`;
 		report.screenshots.push(shot);
 		const whole = kind !== 'component';
 		const loose = (rows.struck ?? []).map((text) => text.value);
@@ -188,7 +189,7 @@ function looker(
 		const layouts =
 			name === 'example' ? layoutsAt(draw.layouts, viewport, draw.desktop) : undefined;
 		const seen = { html: document, viewport, rows: rows.rows, values, shot, whole, loose };
-		const look = { ...seen, proof, layouts, screen: name === 'phone' };
+		const look = { ...seen, proof, layouts, screen: name === 'phone' || name === 'tablet' };
 		const sight = await page.look(look);
 		if (draw.proof && proof) {
 			draw.proof.seen = sight.pictured;

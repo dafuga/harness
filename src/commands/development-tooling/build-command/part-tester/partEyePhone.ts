@@ -2,6 +2,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
+import { isDarkFile, type ThemeName } from '../designSizes';
 import { offPictureRows } from './partEyeKinds';
 import type { Picture } from './partPicture.types';
 import type { PartReport } from './partTester.types';
@@ -30,6 +31,8 @@ export interface PhoneSource {
 	/** The tester's renders of the part; the phone render is one of them. */
 	screenshots: string[];
 	into: PhonePairFiles;
+	/** The theme the rows and renders are of; light unless told. */
+	theme?: ThemeName;
 }
 
 /** Where the tester keeps a part's phone pair, beside its other pictures. */
@@ -91,11 +94,16 @@ function cut(picture: Picture, box: DesignBox): Buffer {
 }
 
 /** The plan's phone artboard: the last one pictured at the size the phone facts declare. */
-async function phoneArtboard(plan: string, view: Size): Promise<Picture | undefined> {
+async function phoneArtboard(
+	plan: string,
+	view: Size,
+	theme: ThemeName
+): Promise<Picture | undefined> {
 	const names = await readdir(plan).catch(() => [] as string[]);
 	const numbered = names.flatMap((name) => {
-		const at = /^artboard-(\d+)\.png$/.exec(name)?.[1];
-		return at === undefined ? [] : [{ name, at: Number(at) }];
+		const at = /^artboard-(\d+)(?:\.dark)?\.png$/.exec(name)?.[1];
+		const asked = isDarkFile(name) === (theme === 'dark');
+		return at === undefined || !asked ? [] : [{ name, at: Number(at) }];
 	});
 	for (const { name } of numbered.sort((one, other) => other.at - one.at)) {
 		const picture = pngPixels(await readFile(join(plan, name)));
@@ -119,7 +127,7 @@ export async function capturePhonePair(source: PhoneSource): Promise<PhonePairFi
 	);
 	const where = phoneCropBox(facts.rows, view);
 	if (!shot || !where) return undefined;
-	const artboard = await phoneArtboard(source.plan, view);
+	const artboard = await phoneArtboard(source.plan, view, source.theme ?? 'light');
 	const render = await readFile(shot).then(pngPixels, () => undefined);
 	const ink = render && inkBox(render);
 	if (!artboard || !render || !ink) return undefined;

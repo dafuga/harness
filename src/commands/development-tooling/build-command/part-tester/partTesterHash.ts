@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
+import type { PartRows } from '../buildPartRows.types';
 
 /** The tester's own folder, relative to the repository it is run in. */
 export const partTesterFolder = 'src/commands/development-tooling/build-command/part-tester';
@@ -12,8 +13,10 @@ export const partTesterEntry = `${partTesterFolder}/partTesterCheck.ts`;
 /** The design pictures the fixed rows name: the crops built parts are held against. */
 async function fixedCrops(file: string): Promise<string[]> {
 	try {
-		const fixed = JSON.parse(await readFile(file, 'utf8')) as { parts?: { picture?: string }[] };
-		const named = (fixed.parts ?? []).flatMap((part) => (part.picture ? [part.picture] : []));
+		const fixed = JSON.parse(await readFile(file, 'utf8')) as { parts?: PartRows[] };
+		// A part's own picture and its dark one.
+		const pictures = (fixed.parts ?? []).flatMap((part) => [part.picture, part.dark?.picture]);
+		const named = pictures.filter((name): name is string => !!name);
 		return [...new Set(named)].sort().map((name) => join(dirname(file), name));
 	} catch {
 		return [];

@@ -2,6 +2,8 @@
 import { readAppSettings } from './buildAppSettings';
 import { withColourTokens } from './buildColourTokens';
 import type { BuildRows } from './buildPartRows.types';
+import { themedAttributes } from './designSizes';
+import type { DesignColours } from './designSizes.types';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { partSightGlobal, partSightScript } from './part-tester/partSightScript';
 import { partTesterProject } from './part-tester/partTesterProject';
@@ -28,7 +30,7 @@ export async function readThemeTokens(
 	const renderer = await openPartRenderer(root, project);
 	try {
 		const styles = await renderer.styles();
-		const attributes = dark ? project.html.replace('"light"', '"dark"') : project.html;
+		const attributes = themedAttributes(project.html, dark ? 'dark' : 'light');
 		const html = `<!doctype html><html ${attributes}><head><meta charset="utf-8"><style>${styles}</style></head><body></body></html>`;
 		const script = await partSightScript();
 		return await inspectPlanBoard(root, html, async (page) => {
@@ -54,7 +56,7 @@ export async function withThemeColours<Rows extends BuildRows>(
 	rows: Rows,
 	root: string,
 	target?: string,
-	design?: Record<string, string>
+	{ design, theme = 'light' }: DesignColours = {}
 ): Promise<Rows> {
 	const styled = rows.parts.some((part) =>
 		[part.style, part.paints?.length, part.rows.some((row) => row.look?.style)].some(Boolean)
@@ -62,8 +64,10 @@ export async function withThemeColours<Rows extends BuildRows>(
 	const drawn = rows.parts.some((part) =>
 		part.icons?.some((icon) => Boolean(icon.colour ?? icon.tile))
 	);
-	const theme = styled || drawn ? await readThemeTokens(root, target) : undefined;
-	if (!theme) return rows;
-	const dark = design ? await readThemeTokens(root, target, true) : undefined;
-	return withColourTokens(rows, theme, design, dark);
+	const dark = theme === 'dark';
+	const tokens = styled || drawn ? await readThemeTokens(root, target, dark) : undefined;
+	if (!tokens) return rows;
+	// A design drawn in a token's value in the other theme is named by it too.
+	const other = design ? await readThemeTokens(root, target, !dark) : undefined;
+	return withColourTokens(rows, tokens, design, other);
 }

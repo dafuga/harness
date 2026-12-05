@@ -4,6 +4,8 @@ import { table } from './buildOutput';
 import type { ChangePlan } from './planChange.types';
 import type { PlannedLayout } from './layoutParts.types';
 import type { SizeVariant, StyleVariant } from './settleSharedParts.types';
+import type { PlanSizes } from './designSizePictures.types';
+import { sizeTables } from './designSizeTable';
 
 const withSizeVariants = (
 	description: string,
@@ -111,6 +113,7 @@ export function formatDesignOnlyPlan(
 			status: string;
 		}[];
 		change?: ChangePlan;
+		sizes?: PlanSizes;
 	},
 	localLinks = false
 ) {
@@ -144,6 +147,7 @@ export function formatDesignOnlyPlan(
 		'',
 		'Non-visual modules',
 		modulesTable(plan.data),
-		...(plan.change ? changeTables(plan.change) : [])
+		...(plan.change ? changeTables(plan.change) : []),
+		...sizeTables(plan.sizes, image)
 	].join('\n');
 }
