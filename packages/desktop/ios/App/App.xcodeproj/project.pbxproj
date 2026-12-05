@@ -83,6 +83,7 @@
 		62F00708D8F3BB47BCD91322 /* EnrollmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4FDD33D8EFC8B9F5C6FF6F /* EnrollmentView.swift */; };
 		75C09D8A31320CCA835F8059 /* BrokerSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 216D9979FBDE2AD820E0A064 /* BrokerSettingsView.swift */; };
 		CE39D31F353D373A2C7BA71B /* BackupViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 627F2767079D03DE83561FC3 /* BackupViews.swift */; };
+		A1B2C3D4E5F60718293A4B01 /* RecoveryBackupViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B02 /* RecoveryBackupViews.swift */; };
 		848B2C97FB6AF0DECE35C003 /* VaultAccountPickerSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B97F309DE832C95ACF58FF3 /* VaultAccountPickerSection.swift */; };
 		558684CE3C3BC1A5D9C489B2 /* VaultAccountMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72ACBAF322B367D4B422B113 /* VaultAccountMatch.swift */; };
 		DEC9D03CE1DB2E9E237C8F90 /* VaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D913EE4E26B652F0508DD4 /* VaultStore.swift */; };
@@ -99,6 +100,7 @@
 		1EAECDC4019B04CB18420B8E /* VaultModel+Decisions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F2B111C6C526B559DC82592 /* VaultModel+Decisions.swift */; };
 		A2798D60CC1CD4570BA39F2B /* VaultModel+Connections.swift in Sources */ = {isa = PBXBuildFile; fileRef = E293D3591EBC7CB970A4E9AA /* VaultModel+Connections.swift */; };
 		557A15B9E0B20CE6B8E296D3 /* VaultModel+Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 228594C599FBFB0DD27601E7 /* VaultModel+Backup.swift */; };
+		A1B2C3D4E5F60718293A4B03 /* VaultModel+RecoveryBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B04 /* VaultModel+RecoveryBackup.swift */; };
 		DF0C22C542FFE80F7FB5611C /* VaultAddFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81AC02E3530621776F7ECE93 /* VaultAddFixture.swift */; };
 		44AA60F212EFCABBA860BAF4 /* RequestPolling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91593203E8243D3BFE8DA59C /* RequestPolling.swift */; };
 		86EACA4F7779E1104DE0DBE7 /* PasswordImportFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BFE7FACFAF57EF1A3364D98 /* PasswordImportFixture.swift */; };
@@ -116,6 +118,7 @@
 		E1042603258901B9D7A1F4E6 /* VaultCiphertext.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF146AA50F2E3E94331454B2 /* VaultCiphertext.swift */; };
 		E91E2FBBABF21A7BF3553F7D /* VaultBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C6EB4F809637BD02B4A98A5 /* VaultBackup.swift */; };
 		EAC407AC2EC6DE22B4C7B0EF /* VaultBackup+Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = 121C3184BDD3343E9F96AA7F /* VaultBackup+Types.swift */; };
+		A1B2C3D4E5F60718293A4B05 /* VaultRecoveryBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B06 /* VaultRecoveryBackup.swift */; };
 		D8BB9CAA05785C1CAAC9F765 /* VaultAdd.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9654CF16BDC42C8A006B3B7F /* VaultAdd.swift */; };
 		317ED4B8A498BA1FF532FAB5 /* SecretEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC32D40C6267E4AF1B25D927 /* SecretEnvelope.swift */; };
 		7ABC67357CCE00F53832AE56 /* PasswordImportDelivery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1548DC7A9846E4782C083751 /* PasswordImportDelivery.swift */; };
@@ -240,6 +243,7 @@
 		ED4FDD33D8EFC8B9F5C6FF6F /* EnrollmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Screens/EnrollmentView.swift"; sourceTree = "<group>"; };
 		216D9979FBDE2AD820E0A064 /* BrokerSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Screens/BrokerSettingsView.swift"; sourceTree = "<group>"; };
 		627F2767079D03DE83561FC3 /* BackupViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Screens/BackupViews.swift"; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B02 /* RecoveryBackupViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Screens/RecoveryBackupViews.swift"; sourceTree = "<group>"; };
 		8B97F309DE832C95ACF58FF3 /* VaultAccountPickerSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Picker/VaultAccountPickerSection.swift"; sourceTree = "<group>"; };
 		72ACBAF322B367D4B422B113 /* VaultAccountMatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Picker/VaultAccountMatch.swift"; sourceTree = "<group>"; };
 		D8D913EE4E26B652F0508DD4 /* VaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Model/VaultStore.swift"; sourceTree = "<group>"; };
@@ -256,6 +260,7 @@
 		8F2B111C6C526B559DC82592 /* VaultModel+Decisions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Model/VaultModel+Decisions.swift"; sourceTree = "<group>"; };
 		E293D3591EBC7CB970A4E9AA /* VaultModel+Connections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Model/VaultModel+Connections.swift"; sourceTree = "<group>"; };
 		228594C599FBFB0DD27601E7 /* VaultModel+Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Model/VaultModel+Backup.swift"; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B04 /* VaultModel+RecoveryBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Model/VaultModel+RecoveryBackup.swift"; sourceTree = "<group>"; };
 		81AC02E3530621776F7ECE93 /* VaultAddFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Model/VaultAddFixture.swift"; sourceTree = "<group>"; };
 		91593203E8243D3BFE8DA59C /* RequestPolling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Model/RequestPolling.swift"; sourceTree = "<group>"; };
 		7BFE7FACFAF57EF1A3364D98 /* PasswordImportFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Model/PasswordImportFixture.swift"; sourceTree = "<group>"; };
@@ -273,6 +278,7 @@
 		DF146AA50F2E3E94331454B2 /* VaultCiphertext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/VaultCiphertext.swift"; sourceTree = "<group>"; };
 		0C6EB4F809637BD02B4A98A5 /* VaultBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/VaultBackup.swift"; sourceTree = "<group>"; };
 		121C3184BDD3343E9F96AA7F /* VaultBackup+Types.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/VaultBackup+Types.swift"; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B06 /* VaultRecoveryBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/VaultRecoveryBackup.swift"; sourceTree = "<group>"; };
 		9654CF16BDC42C8A006B3B7F /* VaultAdd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/VaultAdd.swift"; sourceTree = "<group>"; };
 		FC32D40C6267E4AF1B25D927 /* SecretEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/SecretEnvelope.swift"; sourceTree = "<group>"; };
 		1548DC7A9846E4782C083751 /* PasswordImportDelivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/PasswordImportDelivery.swift"; sourceTree = "<group>"; };
@@ -441,6 +447,7 @@
 				ED4FDD33D8EFC8B9F5C6FF6F /* EnrollmentView.swift */,
 				216D9979FBDE2AD820E0A064 /* BrokerSettingsView.swift */,
 				627F2767079D03DE83561FC3 /* BackupViews.swift */,
+				A1B2C3D4E5F60718293A4B02 /* RecoveryBackupViews.swift */,
 				8B97F309DE832C95ACF58FF3 /* VaultAccountPickerSection.swift */,
 				72ACBAF322B367D4B422B113 /* VaultAccountMatch.swift */,
 				D8D913EE4E26B652F0508DD4 /* VaultStore.swift */,
@@ -457,6 +464,7 @@
 				8F2B111C6C526B559DC82592 /* VaultModel+Decisions.swift */,
 				E293D3591EBC7CB970A4E9AA /* VaultModel+Connections.swift */,
 				228594C599FBFB0DD27601E7 /* VaultModel+Backup.swift */,
+				A1B2C3D4E5F60718293A4B04 /* VaultModel+RecoveryBackup.swift */,
 				81AC02E3530621776F7ECE93 /* VaultAddFixture.swift */,
 				91593203E8243D3BFE8DA59C /* RequestPolling.swift */,
 				7BFE7FACFAF57EF1A3364D98 /* PasswordImportFixture.swift */,
@@ -474,6 +482,7 @@
 				DF146AA50F2E3E94331454B2 /* VaultCiphertext.swift */,
 				0C6EB4F809637BD02B4A98A5 /* VaultBackup.swift */,
 				121C3184BDD3343E9F96AA7F /* VaultBackup+Types.swift */,
+				A1B2C3D4E5F60718293A4B06 /* VaultRecoveryBackup.swift */,
 				9654CF16BDC42C8A006B3B7F /* VaultAdd.swift */,
 				FC32D40C6267E4AF1B25D927 /* SecretEnvelope.swift */,
 				1548DC7A9846E4782C083751 /* PasswordImportDelivery.swift */,
@@ -709,6 +718,7 @@
 				62F00708D8F3BB47BCD91322 /* EnrollmentView.swift in Sources */,
 				75C09D8A31320CCA835F8059 /* BrokerSettingsView.swift in Sources */,
 				CE39D31F353D373A2C7BA71B /* BackupViews.swift in Sources */,
+				A1B2C3D4E5F60718293A4B01 /* RecoveryBackupViews.swift in Sources */,
 				848B2C97FB6AF0DECE35C003 /* VaultAccountPickerSection.swift in Sources */,
 				558684CE3C3BC1A5D9C489B2 /* VaultAccountMatch.swift in Sources */,
 				DEC9D03CE1DB2E9E237C8F90 /* VaultStore.swift in Sources */,
@@ -725,6 +735,7 @@
 				1EAECDC4019B04CB18420B8E /* VaultModel+Decisions.swift in Sources */,
 				A2798D60CC1CD4570BA39F2B /* VaultModel+Connections.swift in Sources */,
 				557A15B9E0B20CE6B8E296D3 /* VaultModel+Backup.swift in Sources */,
+				A1B2C3D4E5F60718293A4B03 /* VaultModel+RecoveryBackup.swift in Sources */,
 				DF0C22C542FFE80F7FB5611C /* VaultAddFixture.swift in Sources */,
 				44AA60F212EFCABBA860BAF4 /* RequestPolling.swift in Sources */,
 				86EACA4F7779E1104DE0DBE7 /* PasswordImportFixture.swift in Sources */,
@@ -742,6 +753,7 @@
 				E1042603258901B9D7A1F4E6 /* VaultCiphertext.swift in Sources */,
 				E91E2FBBABF21A7BF3553F7D /* VaultBackup.swift in Sources */,
 				EAC407AC2EC6DE22B4C7B0EF /* VaultBackup+Types.swift in Sources */,
+				A1B2C3D4E5F60718293A4B05 /* VaultRecoveryBackup.swift in Sources */,
 				D8BB9CAA05785C1CAAC9F765 /* VaultAdd.swift in Sources */,
 				317ED4B8A498BA1FF532FAB5 /* SecretEnvelope.swift in Sources */,
 				7ABC67357CCE00F53832AE56 /* PasswordImportDelivery.swift in Sources */,

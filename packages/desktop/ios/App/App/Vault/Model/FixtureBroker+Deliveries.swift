@@ -52,5 +52,18 @@ extension FixtureBroker {
     func download(sign: BrokerClient.Sign) async throws -> Data {
         throw BrokerError.transport
     }
+
+    func uploadRecoveryBackup(_ blob: Data, sign: BrokerClient.Sign) async throws -> BackupVersionInfo? {
+        BackupVersionInfo(
+            id: "fixture-\(Int64(Date().timeIntervalSince1970 * 1_000))",
+            createdAt: Int64(Date().timeIntervalSince1970 * 1_000),
+            sha256: BrokerProtocol.fingerprint(blob),
+            size: blob.count
+        )
+    }
+
+    func downloadRecoveryBackup(versionID: String?, sign: BrokerClient.Sign) async throws -> BackupDownload {
+        throw BrokerError.http(404)
+    }
 }
 #endif
