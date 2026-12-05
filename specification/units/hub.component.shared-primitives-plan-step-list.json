@@ -9,28 +9,31 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-plan-step-row",
+			"reports.component.shared-primitives-atoms-html-ul"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/PlanStepList.svelte"],
-		"symbols": ["PlanStepList"]
+		"symbols": ["PlanStepList", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "PlanStepList.label",
-				"type": "string",
-				"required": false,
-				"default": "PlanStepList"
+				"name": "PlanStepList.rows",
+				"type": "PlanStepRowProps[]",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "PlanStepList",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "{ rows: PlanStepRowProps[] }"
 			}
 		],
 		"errors": [],
@@ -40,12 +43,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-plan-step-row",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
 			"via": "import",
 			"origin": "derived"
 		}
