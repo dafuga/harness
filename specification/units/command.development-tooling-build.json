@@ -5295,9 +5295,10 @@
 				"description": "The plan's design elements, used to prove the render is the same artboard."
 			},
 			{
-				"name": "readDesignLooks.folder",
-				"type": "string",
-				"required": false
+				"name": "readDesignLooks.source",
+				"type": "string | { folder?: string; designRevision?: string }",
+				"required": false,
+				"description": "Plan run folder or folder and pinned design revision to verify against the approved design."
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
@@ -10684,6 +10685,13 @@
 				"type": "string",
 				"required": true,
 				"description": "Page name of the approved design."
+			},
+			{
+				"name": "publishedBuildPlan.options",
+				"type": "{ includeStale?: boolean }",
+				"required": false,
+				"default": {},
+				"description": "Set includeStale to return a plan whose designRevision differs from the approved design."
 			},
 			{
 				"name": "likeSiblings.elements",
@@ -18860,9 +18868,10 @@
 						"description": "The plan's design elements, used to prove the render is the same artboard."
 					},
 					{
-						"name": "readDesignLooks.folder",
-						"type": "string",
-						"required": false
+						"name": "readDesignLooks.source",
+						"type": "string | { folder?: string; designRevision?: string }",
+						"required": false,
+						"description": "Plan run folder or folder and pinned design revision to verify against the approved design."
 					}
 				],
 				"outputs": [
@@ -30845,6 +30854,13 @@
 						"type": "string",
 						"required": true,
 						"description": "Page name of the approved design."
+					},
+					{
+						"name": "publishedBuildPlan.options",
+						"type": "{ includeStale?: boolean }",
+						"required": false,
+						"default": {},
+						"description": "Set includeStale to return a plan whose designRevision differs from the approved design."
 					}
 				],
 				"outputs": [

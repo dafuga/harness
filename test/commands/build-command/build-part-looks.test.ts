@@ -55,6 +55,16 @@ describe('the plan elements an approved artboard no longer draws where the plan 
 		]);
 		expect(artboardDrift(real.elements.slice(0, 2), real.fresh)).toEqual([]);
 	});
+
+	test('a 1px render drift on any side keeps the plan current, while 2px still reports moved', () => {
+		const element = { id: 'e196', parent: 'e195', tag: 'div', role: '', label: '', text: '' };
+		const plan = [{ ...element, rect: box(100, 200, 471, 305) }];
+		expect(artboardDrift(plan, [{ id: 'e196', rect: box(100, 200, 471, 304) }])).toEqual([]);
+		expect(artboardDrift(plan, [{ id: 'e196', rect: box(101, 199, 472, 304) }])).toEqual([]);
+		expect(artboardDrift(plan, [{ id: 'e196', rect: box(100, 200, 471, 303) }])).toEqual([
+			{ id: 'e196', plan: box(100, 200, 471, 305), now: box(100, 200, 471, 303) }
+		]);
+	});
 });
 
 describe('a loose text run of the plan, found again in the artboard', () => {
