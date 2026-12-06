@@ -150,7 +150,7 @@ function localTrackerNode(): string | undefined {
 	}
 }
 
-export function repositoryName(remote: string) {
+export function repositoryName(remote: string): string {
 	const match =
 		/^(?:git@github\.com:|https:\/\/github\.com\/|ssh:\/\/git@github\.com\/)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(
 			remote
@@ -159,7 +159,7 @@ export function repositoryName(remote: string) {
 	return match[1].toLowerCase();
 }
 
-export function assertSharedCheckScript(packageJson: string) {
+export function assertSharedCheckScript(packageJson: string): void {
 	const pkg = JSON.parse(packageJson) as { scripts?: { check?: string } };
 	if (pkg.scripts?.check !== 'bun scripts/shared-checks.ts')
 		throw new ExpectedCliError(
@@ -167,17 +167,19 @@ export function assertSharedCheckScript(packageJson: string) {
 		);
 }
 
-export function extractCommandStdout(error: unknown): string {
-	return error && typeof error === 'object' && 'stdout' in error && typeof error.stdout === 'string'
-		? error.stdout.trim()
-		: '';
+export function extractCommandStdout(
+	error: { stdout?: string; code?: string | number; killed?: boolean } | null | undefined
+): string {
+	return error && typeof error.stdout === 'string' ? error.stdout.trim() : '';
 }
 
-export function isCheckTimeoutError(error: unknown, signal: AbortSignal): boolean {
-	if (signal.aborted || !error || typeof error !== 'object') return false;
-	const code = 'code' in error ? error.code : undefined;
-	if (code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') return false;
-	return code === 'ETIMEDOUT' || ('killed' in error && error.killed === true);
+export function isCheckTimeoutError(
+	error: { stdout?: string; code?: string | number; killed?: boolean } | null | undefined,
+	signal: AbortSignal
+): boolean {
+	if (signal.aborted || !error) return false;
+	if (error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') return false;
+	return error.code === 'ETIMEDOUT' || error.killed === true;
 }
 
 export async function runCheckWithResume<

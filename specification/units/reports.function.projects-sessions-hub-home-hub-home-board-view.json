@@ -9,10 +9,12 @@
 	"status": "active",
 	"owns": {
 		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/forYouBoardCards.ts",
 			"packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
 			"packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.types.ts"
 		],
 		"symbols": [
+			"forYouBoardCards",
 			"boardColumns",
 			"boardView",
 			"boardSessions",
@@ -28,6 +30,12 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "forYouBoardCards.items",
+				"type": "HomeInfoCard[]",
+				"required": true,
+				"description": "For You information cards to show on the Home board."
+			},
 			{
 				"name": "boardView.live",
 				"type": "HomeLiveOverview | undefined",
@@ -73,6 +81,11 @@
 		],
 		"outputs": [
 			{
+				"name": "forYouBoardCards",
+				"type": "BoardViewCard[]",
+				"description": "One Needs-column board card per item, keyed 'info:<itemId>', carrying the item and a finished, done row titled by the item and updated at its first message's time."
+			},
+			{
 				"name": "boardColumns",
 				"type": "{ id: View.BoardColumnId; label: string }[]",
 				"description": "Ordered list of the five Home board column definitions (needs, todo, progress, waiting, done)."
@@ -101,6 +114,26 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "forYouBoardCards",
+				"inputs": [
+					{
+						"name": "forYouBoardCards.items",
+						"type": "HomeInfoCard[]",
+						"required": true,
+						"description": "For You information cards to show on the Home board."
+					}
+				],
+				"outputs": [
+					{
+						"name": "forYouBoardCards",
+						"type": "BoardViewCard[]",
+						"description": "One Needs-column board card per item, keyed 'info:<itemId>', carrying the item and a finished, done row titled by the item and updated at its first message's time."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "boardView",
 				"inputs": [

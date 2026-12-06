@@ -17,6 +17,7 @@
 	import HubDockList from './HubDockList.svelte';
 	import HubDockPick from './HubDockPick.svelte';
 	import HubDockChat from './HubDockChat.svelte';
+	import HubHomeAgentChannels from './HubHomeAgentChannels.svelte';
 	import { hubDockRequest } from './hubDockRequest.svelte';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/project-overview-cards.css';
@@ -31,7 +32,8 @@
 		now,
 		send,
 		receipt,
-		followScheme = false
+		followScheme = false,
+		channelSetup = false
 	}: {
 		source: HubDockSource;
 		now: number;
@@ -39,6 +41,7 @@
 		receipt: (id: string) => Promise<HomeChatReceipt>;
 		/** Follows the visitor's color scheme; pages that are always dark keep the dock dark. */
 		followScheme?: boolean;
+		channelSetup?: boolean;
 	} = $props();
 
 	let isOpen = $state(false);
@@ -193,6 +196,11 @@
 		{#if chatAgent}
 			{#key chatAgent.id}
 				<HubDockChat agent={chatAgent} asks={source.openAsks} {now} {send} {receipt} />
+				{#if channelSetup}
+					<hx-footer class="hd-foot">
+						<HubHomeAgentChannels agentId={chatAgent.id} name={chatAgent.name} />
+					</hx-footer>
+				{/if}
 			{/key}
 		{:else if view.name === 'pick'}
 			<HubDockPick agents={model.reachable} pick={chat} />

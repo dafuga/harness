@@ -37,7 +37,8 @@ export function syncRecurringResult(
 		`INSERT INTO occurrences (item_id, occurrence, status, result_at, note, by)
 		VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(item_id, occurrence) DO UPDATE SET
 		status = excluded.status, result_at = excluded.result_at, note = excluded.note, by = excluded.by
-		WHERE occurrences.result_at IS NOT excluded.result_at`
+		WHERE occurrences.status IN ('pending', 'missed')
+			OR occurrences.result_at IS NOT excluded.result_at`
 	).run(id, occurrence, status, at ?? null, note ?? null, by ?? null);
 }
 

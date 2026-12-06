@@ -9,11 +9,17 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/hubHomeClient.ts"],
-		"symbols": ["readHome", "homeSnapshot", "homeOutgoing"]
+		"symbols": ["buildHubHomeView", "readHome", "homeSnapshot", "homeOutgoing"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "buildHubHomeView.input",
+				"type": "{ home: ReadHomeResult | null; live: HomeView['computers']; snapshot: OwnerHomeSnapshot | null; controlled: string[]; list: ProjectSummary[] | null; projectsFailed: boolean; projectSnapshots: Record<string, ProjectSnapshot>; now: number; }",
+				"required": true,
+				"description": "Combined Hub Home fetch results, live machine state, project list, and current timestamp."
+			},
 			{
 				"name": "readHome.api",
 				"type": "BrowserApi",
@@ -35,6 +41,11 @@
 		],
 		"outputs": [
 			{
+				"name": "buildHubHomeView",
+				"type": "HomeView",
+				"description": "Derived HomeView model containing board counts, asks, schedule, quota, and computer status."
+			},
+			{
 				"name": "readHome",
 				"type": "Promise<ReadHomeResult>",
 				"description": "Resolves to the owner access result, falling back to unavailable on request failure."
@@ -48,6 +59,26 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "buildHubHomeView",
+				"inputs": [
+					{
+						"name": "buildHubHomeView.input",
+						"type": "{ home: ReadHomeResult | null; live: HomeView['computers']; snapshot: OwnerHomeSnapshot | null; controlled: string[]; list: ProjectSummary[] | null; projectsFailed: boolean; projectSnapshots: Record<string, ProjectSnapshot>; now: number; }",
+						"required": true,
+						"description": "Combined Hub Home fetch results, live machine state, project list, and current timestamp."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildHubHomeView",
+						"type": "HomeView",
+						"description": "Derived HomeView model containing board counts, asks, schedule, quota, and computer status."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
 			{
 				"name": "readHome",
 				"inputs": [
@@ -113,7 +144,27 @@
 	},
 	"dependencies": [
 		{
+			"unit": "desktop.model.desktop-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.config.public-site-home-download",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.browser-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-merge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-presentation",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -10,6 +10,7 @@ import type {
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { count, quotaProvidersFor, staleReading } from './hubHomePresentation';
 import { quotaWindows } from './hubQuotaWindows';
+import { forYouBoardCards } from './forYouBoardCards';
 import { askedCards } from './hubHomeBoardAsks';
 import type {
 	HomeComputer,
@@ -18,7 +19,7 @@ import type {
 import type * as View from './hubHomeBoardView.types';
 
 export const boardColumns: { id: View.BoardColumnId; label: string }[] = [
-	{ id: 'needs', label: 'Needs you' },
+	{ id: 'needs', label: 'For you' },
 	{ id: 'todo', label: 'To do' },
 	{ id: 'progress', label: 'In progress' },
 	{ id: 'waiting', label: 'Waiting' },
@@ -70,6 +71,24 @@ function unlisted(older: HomeLiveOverview | undefined, project: string, listed: 
 	return Math.max(0, open - listed);
 }
 
+function cardMatches(card: View.BoardViewCard, project: string, query: string): boolean {
+	if (project && card.project !== project) return false;
+	if (!query) return true;
+	return `${card.row.title} ${card.project} ${card.row.itemId}`.toLowerCase().includes(query);
+}
+
+function projectTotals(cards: View.BoardViewCard[]) {
+	const totals = new Map<string, number>();
+	for (const card of cards)
+		if (card.column !== 'done') totals.set(card.project, (totals.get(card.project) ?? 0) + 1);
+	return {
+		projects: [...totals]
+			.map(([name, total]) => ({ name, total }))
+			.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)),
+		open: [...totals.values()].reduce((sum, total) => sum + total, 0)
+	};
+}
+
 /** @pure The columns for one project filter and search, with honest counts. */
 export function boardView(
 	live: HomeLiveOverview | undefined,
@@ -79,28 +98,20 @@ export function boardView(
 	const { project, search } = filter;
 	const full = live?.board;
 	const cards = askedCards(full?.cards ?? (live ? cardsFromRows(live) : []), asks);
+	const updates = forYouBoardCards(live?.forYou ?? []);
 	const query = search.trim().toLowerCase();
-	const matches = (card: View.BoardViewCard) =>
-		(!project || card.project === project) &&
-		(!query ||
-			`${card.row.title} ${card.project} ${card.row.itemId}`.toLowerCase().includes(query));
+	const matches = (card: View.BoardViewCard) => cardMatches(card, project, query);
 	const columns = boardColumns.map(({ id, label }) => {
-		const shown = cards.filter((card) => card.column === id && matches(card));
+		const shown = [...cards, ...updates].filter((card) => card.column === id && matches(card));
 		const unsent = query || !full ? 0 : unsentTotal(full, asks, project, id);
 		return { id, label, cards: shown, total: shown.length + unsent };
 	});
-	const totals = new Map<string, number>();
-	for (const card of cards)
-		if (card.column !== 'done') totals.set(card.project, (totals.get(card.project) ?? 0) + 1);
 	const todo = cards.filter((card) => card.column === 'todo' && matches(card)).length;
 	/** A live overview without a board comes from an older Mac. */
 	const older = live && !full ? live : undefined;
 	return {
 		columns,
-		projects: [...totals]
-			.map(([name, total]) => ({ name, total }))
-			.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)),
-		open: [...totals.values()].reduce((sum, total) => sum + total, 0),
+		...projectTotals(cards),
 		partial: Boolean(older),
 		unlistedOpen: unlisted(older, project, todo)
 	};

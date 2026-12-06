@@ -1,0 +1,45 @@
+{
+	"name": "9z0dtp-iphone-google-sign-in",
+	"goal": "The iPhone connects to the protected browser with its own Google sign-in, without a QR code: its compiled sources build the PKCE request, refuse foreign callbacks, bind with an ID token, and then sign a private entry challenge the broker accepts. Google is synthetic; the sign-in sheet, a real account and an installed iPhone are not proven here.",
+	"createdAt": "2026-11-30T15:28:00.015Z",
+	"updatedAt": "2026-11-30T15:29:09.650Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-30T15:29:04.145Z",
+			"evidence": "9z0dtp brief and run notes: no QR; the iPhone does its own Google sign-in and binds to the phone listener built in PR #682. Proof here uses synthetic Google; the sign-in sheet, real account and installed iPhone stay open on the item."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-30T15:29:07.397Z",
+			"evidence": "PhoneSignIn, bindPhone, VaultModel flow, ASWebAuthenticationSession wrapper and the Protected browser section. The section shows only for browsers whose public key the build pins; that list is still empty. Debug simulator build passed; section inspected in light and dark on a throwaway simulator."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-30T15:29:09.650Z",
+			"evidence": "test/credential-vault-ios-phone-sign-in.e2e.test.ts: red 2f31a366dc (PhoneSignIn type missing, compile error), green 5264b31658 unchanged. Not covered: sign-in sheet, card tap, Swift bindPhone HTTP, VaultModel flow, real Google."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

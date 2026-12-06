@@ -2,6 +2,10 @@ import type { Page } from '@playwright/test';
 import { expect as baseExpect, test } from '../../../../test/support/browserTest';
 import { ada } from './hosted-fixture';
 import {
+	expectOverviewEmptyAfterLogout,
+	overviewProjects as projects
+} from './tracker-overview-capture';
+import {
 	capture,
 	grace,
 	open,
@@ -11,14 +15,6 @@ import {
 } from './tracker-overview-fixture';
 const expect = baseExpect.configure({ timeout: 25_000 });
 test.setTimeout(90_000);
-/** The five synthetic project names, one per card state. */
-const projects = [
-	'synthetic-sync',
-	'synthetic-relay',
-	'synthetic-docs',
-	'synthetic-notes',
-	'synthetic-release'
-];
 const cardStates = ['needs-you', 'blocked', 'active', 'quiet', 'done'];
 const bands = ['Needs attention', 'Active', 'Quiet', 'Done'];
 const denial = 'This account cannot read the Project Overview.';
@@ -109,6 +105,17 @@ for (const viewport of viewports) {
 			await expect(page.getByRole('heading', { name: band })).toBeVisible();
 		}
 		await expectFitted(page);
+		const rules = page.getByRole('region', { name: 'Recent session rules' });
+		await expect(rules).toContainText(
+			'Close synthetic browser windows after checking the fixture.'
+		);
+		const textWidth = await rules.evaluate(
+			(section) =>
+				(section.querySelector('dd')?.getBoundingClientRect().width ?? 0) /
+				section.getBoundingClientRect().width
+		);
+		expect(textWidth).toBeGreaterThan(0.8);
+		await expect(rules).toContainText('Use bounded log reads for long-running checks.');
 		await capture(page, testInfo, 'ready', viewport);
 	});
 
@@ -206,9 +213,7 @@ for (const viewport of viewports) {
 		await expect(page.getByText('synthetic-sync', { exact: true })).toBeVisible();
 		state.actor = grace;
 		await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-		await expect(page.getByText(denial)).toBeVisible();
-		for (const name of projects) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
-		await expect(page.getByText(ada.name)).toHaveCount(0);
+		await expectOverviewEmptyAfterLogout(page, denial, projects, ada.name);
 		await capture(page, testInfo, 'switching', viewport);
 	});
 }

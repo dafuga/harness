@@ -1,0 +1,65 @@
+{
+	"name": "pipeline-exact-module-proof",
+	"goal": "Verify the reported worker commit and hold when weekly quota telemetry is missing before landing any module.",
+	"createdAt": "2026-11-30T18:38:50.965Z",
+	"updatedAt": "2026-11-30T18:46:02.021Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-30T18:39:44.478Z",
+			"evidence": "Tracker path checked the integration checkout before fetching the worker revision and treated missing quota data as admission."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-30T18:39:47.410Z",
+			"evidence": "Existing adapter mocks bypassed Git checkout and emitted numeric quota data. The routing suite now tests the real adapter with differing worktree contents and live-shaped Tracker quota JSON."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-30T18:45:03.085Z",
+			"evidence": "The unchanged live adapter fixture failed on 7c1940c58e: both worker proof and missing quota admission returned true."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-30T18:45:19.227Z",
+			"evidence": "Committed a detached exact-commit check and a fail-closed quota gate as a2a13ee26d."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-30T18:46:02.021Z",
+			"evidence": "Unchanged committed routing test passes at a2a13ee26d in a clean snapshot."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

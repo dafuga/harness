@@ -47,6 +47,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Harness uses the microphone when you dictate into a writing field.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Harness uses on-device speech recognition to turn dictation into editable text.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Confirm Vault approvals and deploy, money and secret answers to Tracker asks.</string>
 	<key>NSCameraUsageDescription</key>

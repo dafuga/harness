@@ -9,6 +9,10 @@ import type {
 	TrackerLaunchRequest
 } from '../TrackerDispatcherService.types';
 import {
+	coordinatorRetiredReason,
+	isCoordinatorTask
+} from '../../../utils/agents-providers/trackerTaskType';
+import {
 	automaticRequestHold,
 	canonicalNode,
 	chooseDueTarget,
@@ -51,6 +55,7 @@ function manualIntent(
 	const { item, options, token } = request;
 	if (item.kind === 'reminder' || trackerReminderTitle(item.title))
 		return skip('held', 'reminders cannot launch');
+	if (isCoordinatorTask(item)) return skip('held', coordinatorRetiredReason);
 	const updated = { ...item, ...options };
 	const wanted = (updated.computer ?? 'auto').trim().toLowerCase() || 'auto';
 	const busy = hasOpenSession(snapshot, policy, now);

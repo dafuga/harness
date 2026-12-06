@@ -3,20 +3,13 @@
 <!-- @harness-uid u_mqkhzvyhou -->
 <!-- @harness-view overview -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import { workOverview } from '$reports/components/projects-sessions/hub-home/hubHomeStatusText';
-	import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
-	import { SvelteMap } from 'svelte/reactivity';
-	import type { ProjectSummary } from 'collaboration';
-	import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
-	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import { onMount, tick } from 'svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
-	import { homeSnapshot } from './hubHomeClient';
+	import { buildHubHomeView } from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { provideHubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import { homeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
-	import * as presentation from '$reports/components/projects-sessions/hub-home/hubHomePresentation';
 	import type * as Home from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
@@ -27,9 +20,15 @@
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
-	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
+
+	import { SvelteMap } from 'svelte/reactivity';
+	import type { ProjectSummary } from 'collaboration';
+	import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
+	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { onMount, tick } from 'svelte';
+	let { children }: { children?: Snippet } = $props();
 	const { api, session, projects } = browserContext();
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
 	const initialPage = $derived((page.url.searchParams.get('page') as HubPageId | null) ?? 'home');
@@ -51,46 +50,19 @@
 	const now = $derived(source.now);
 	const controlled = $derived(source.controlled);
 	const snapshot = $derived(source.snapshot);
-	const settled = $derived(Boolean(snapshot) || (home !== null && live !== null));
-	const routinesConnected = $derived(
-		Array.isArray(snapshot?.providers.routines) &&
-			!presentation.staleReading(snapshot.providers.routinesReadAt, now)
-	);
-	const board = $derived(snapshot ? homeBoard(snapshot, routinesConnected, now) : null);
-	const pastDue = $derived(board?.pastDue ?? []);
-	const unavailable = { status: 'unavailable' } as const;
-	const overview = $derived(
-		workOverview(snapshot?.overview ?? (settled ? unavailable : null), pastDue)
-	);
-	const linkedComputers = $derived(live?.linked ?? 0);
 	const projectsFailed = $derived(projectError && !list?.length);
-	const view: Home.HomeView = $derived({
-		overview,
-		agents: snapshot?.agents ?? (settled ? [] : null),
-		openAsks: snapshot?.openAsks ?? [],
-		reminders: snapshot?.reminders ?? null,
-		controlled,
-		plans: snapshot?.plans ?? (settled ? [] : null),
-		schedule: board?.upcoming ?? (settled ? [] : null),
-		pastDue,
-		quota: snapshot?.providers.quota ?? (settled ? [] : null),
-		projects: list,
-		projectsFailed,
-		projectDirectory: snapshot?.projectDirectory ?? homeSnapshot(home)?.projectDirectory,
-		trackerProjects: projectsFailed && overview?.status === 'ready' ? overview : null,
-		projectSnapshots,
-		work: presentation.soonestWork(overview),
-		owner: home?.granted ?? false,
-		needsMac: settled && !snapshot && !linkedComputers,
-		linkedComputers,
-		connectMacHref: homeDownloadConfig.mac.path,
-		computers: live,
-		trackerConnected: overview?.status === 'ready',
-		quotaConnected: Array.isArray(snapshot?.providers.quota),
-		providerPreference: snapshot?.providerPreference,
-		quotaUsage: snapshot?.quotaUsage,
-		now
-	});
+	const view: Home.HomeView = $derived(
+		buildHubHomeView({
+			home,
+			live,
+			snapshot,
+			controlled,
+			list,
+			projectsFailed,
+			projectSnapshots,
+			now
+		})
+	);
 	provideHubSpecDocuments(source.readDocument);
 	function listProjects() {
 		const actor = session.actor?.id;
@@ -163,19 +135,33 @@
 	}
 </script>
 
-<hx-div class="home-scheme">
-	<hx-div class="home-page hh-home">
+{#snippet notifications()}
+	{#if view.owner}<HubHomeNotifications />{/if}
+{/snippet}
+{#snippet liveStatus(legacy: boolean)}
+	{#if link === 'live'}
 		<!-- prettier-ignore -->
-		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name}>
-			{#snippet accountMenu()}<AccountMenu />{/snippet}
-			{#snippet notifications()}<HubHomeNotifications />{/snippet}
-		</HubHomeHeader>
-		{#if link === 'live'}
-			<hx-p class="po-page hh-page hh-live" role="status" aria-label="Updates" data-state={link}>
-				Live
-			</hx-p>
+		<hx-p class={legacy ? 'po-page hh-page hh-live' : 'hh-live'} role="status" aria-label="Updates" data-state={link}>Live</hx-p>
+	{/if}
+{/snippet}
+{#snippet header()}
+	<!-- prettier-ignore -->
+	<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name} notifications={needsOnly ? notifications : undefined}>
+		{#snippet accountMenu()}<AccountMenu />{/snippet}
+	</HubHomeHeader>
+{/snippet}
+<hx-div class="home-scheme">
+	<hx-div class={needsOnly ? 'home-page hh-home' : 'home-page hh-home hub-workspace'}>
+		{#if needsOnly}
+			{@render header()}
+			{@render liveStatus(true)}
 		{/if}
-		<hx-main class="po-page hh-page" data-harness-component="hub-home" aria-labelledby="hh-title">
+		<hx-main
+			class={needsOnly ? 'po-page hh-page' : undefined}
+			data-harness-component="hub-home"
+			aria-labelledby={needsOnly ? 'hh-title' : undefined}
+		>
+			{@render children?.()}
 			{#if needsOnly}<HubHomeCards
 					{view}
 					{open}
@@ -192,7 +178,9 @@
 					send={source.send}
 					receipt={source.receipt}
 					{initialPage}
+					{header}
 				>
+					{#snippet status()}{@render notifications()}{@render liveStatus(false)}{/snippet}
 					{#snippet accountPanel()}<AccountMenu />{/snippet}
 				</HubPersonalWorkspace>{/if}
 		</hx-main>

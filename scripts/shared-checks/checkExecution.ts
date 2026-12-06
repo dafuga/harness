@@ -21,6 +21,8 @@ import type {
 	SharedCheck
 } from './sharedCheck.types';
 
+const plannerVersion = 2;
+
 export async function executeCandidate(
 	queue: CheckQueue,
 	candidate: CandidateTree,
@@ -83,11 +85,10 @@ async function loadCandidatePlan(
 	release: boolean,
 	signal: AbortSignal
 ): Promise<CheckPlan> {
-	const saved = release ? undefined : queue.plan(candidate);
-	const previous = saved?.importsChecked ? saved : undefined;
+	const previous = release ? undefined : currentCheckPlan(queue, candidate);
 	const plan = previous ?? (await checkPlan(candidate, release));
 	signal.throwIfAborted();
-	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
+	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, { ...plan, plannerVersion });
 	return plan;
 }
 
@@ -101,6 +102,11 @@ function hasPendingBrowserWork(
 	);
 }
 
+function currentCheckPlan(queue: CheckQueue, candidate: CandidateTree): CheckPlan | undefined {
+	const cached = queue.plan(candidate);
+	return cached?.importsChecked && cached.plannerVersion === plannerVersion ? cached : undefined;
+}
+
 async function runCandidateChecks(
 	{ queue, candidate, plan, cache }: CandidateRun,
 	satisfied: ReadonlyMap<string, CheckObservation>,
@@ -110,7 +116,7 @@ async function runCandidateChecks(
 	const resources = new ResourceQueueService();
 	try {
 		const failed = await withMacHeavyTestLane(
-			{ enabled: checkNeedsHeavyLane(plan), signal },
+			{ enabled: checkNeedsHeavyLane(plan) && !process.env.HARNESS_PROOF_CHECK_QUEUE, signal },
 			async (env, beforeStart) => {
 				await beforeStart();
 				return await inCheckWorktree(candidate, queue.home, (directory) =>
@@ -139,6 +145,7 @@ function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: nu
 		mode: plan.mode,
 		base: candidate.base,
 		testedCommit: candidate.commit,
+		workerPid: process.pid,
 		workerRssBytes: process.memoryUsage().rss,
 		tree: candidate.tree,
 		checks,

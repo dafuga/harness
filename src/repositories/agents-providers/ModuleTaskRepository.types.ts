@@ -26,6 +26,7 @@ export type TaskSelection = {
 	intelligence: string;
 };
 export interface TaskRunInput extends TaskSelection {
+	hostAdmitted?: boolean;
 	cwd: string;
 	prompt: string;
 	/** Verified extracted frames for this unit; passed as native image inputs. */

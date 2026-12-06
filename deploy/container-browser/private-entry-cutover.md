@@ -29,6 +29,36 @@ credential material. Check local admin and sudo policy, remote login, screen
 sharing, Apple Events, Accessibility, Screen Recording and privileged helper
 access for the exact job identity before admitting work.
 
+## Executor key and phone trust
+
+In the administrator install step, run this once as the executor with the same
+`--state` directory the broker serves:
+
+```sh
+harness credential executor-key --state <executor state directory>
+```
+
+It makes `executor-key.pem` there (mode 0600) unless one exists, and prints only
+the public key. The broker does not start a private browser without it. Add that
+public key to `PrivateBrowserExecutorPins` in the iPhone app, keyed by the
+broker’s exact origin, before building the app. The app refuses private entry
+offers from an origin without a pin, and offers the pinned key did not sign.
+A tunnel or proxy change therefore cannot swap the key the phone encrypts to.
+Replacing the key means a new pin and a new app build.
+
+For phone trust, set `phoneSignIn.subject` in the reviewed driver to the one
+Google account ID allowed to bind a phone. Take it from a trusted source and
+keep it out of this repository. The first valid sign-in binds the phone.
+Replacing the phone means removing `private-phone.json` in an administrator
+step.
+
+On the iPhone, a pinned origin without a connection appears under **Protected
+browser** in the Vault’s Requests tab. **Sign in with Google** asks for Face ID,
+opens Google in the system sign-in sheet, sends the ID token and the phone key to
+`/v1/device/bind`, and saves the connection. There is no pairing code or address
+to type. The app does not store Google’s tokens. If a reply is lost, signing in
+again with the same phone succeeds.
+
 ## Host inventory and proof
 
 On each host, collect these read-only checks under the operator identity.

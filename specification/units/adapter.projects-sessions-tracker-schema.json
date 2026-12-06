@@ -12,6 +12,7 @@
 			"src/adapters/projects-sessions/TrackerSchemaAdapter.ts",
 			"src/adapters/projects-sessions/TrackerSchemaAdapter.types.ts",
 			"src/adapters/projects-sessions/tracker-schema-adapter/chaseProjection.ts",
+			"src/adapters/projects-sessions/tracker-schema-adapter/replaySchemaFields.ts",
 			"src/adapters/projects-sessions/tracker-schema-adapter/trackerAreaProjection.ts"
 		],
 		"symbols": [
@@ -27,6 +28,7 @@
 			"TrackerDatabaseIdentity",
 			"TrackerReplayOperation",
 			"chaseProjection",
+			"replayAddedSchemaFields",
 			"trackerAreaProjection"
 		]
 	},
@@ -58,6 +60,16 @@
 				"name": "TrackerSchemaAdapter.setMeta.value",
 				"type": "string | number",
 				"required": true
+			},
+			{
+				"name": "replayAddedSchemaFields.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "replayAddedSchemaFields.added",
+				"type": "ReadonlySet<string>",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -80,6 +92,10 @@
 			{
 				"name": "chaseProjection",
 				"type": "unknown"
+			},
+			{
+				"name": "replayAddedSchemaFields",
+				"type": "void"
 			},
 			{
 				"name": "trackerAreaProjection",
@@ -136,6 +152,29 @@
 				"outputs": [
 					{
 						"name": "TrackerSchemaAdapter.setMeta",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replayAddedSchemaFields",
+				"inputs": [
+					{
+						"name": "replayAddedSchemaFields.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "replayAddedSchemaFields.added",
+						"type": "ReadonlySet<string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "replayAddedSchemaFields",
 						"type": "void"
 					}
 				],

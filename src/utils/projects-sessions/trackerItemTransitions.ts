@@ -14,17 +14,18 @@ import {
 	trackerIsoTime
 } from './normalizeTrackerDue';
 import { trackerReminderLaunchFields } from './trackerItemLaunchFields';
+import { trackerBlockItem } from './trackerBlockItem';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
 import { trackerAskTransitions } from './trackerAskTransitions';
-import { trackerOpenDecision } from './trackerOpenDecision';
+import { trackerOpenDecision } from '../../helpers/projects-sessions/trackerOpenDecision';
 import {
 	guardTrackerDuplicate,
 	trackerMoveOn,
 	trackerNextStepFields,
-	trackerParkNextStep,
-	trackerResolveItem
+	trackerParkNextStep
 } from './trackerItemInput';
+import { trackerResolveItem } from './trackerResolveItem';
 import { finishTrackerOccurrence, finishTrackerReminder } from './finishTrackerOccurrence';
 const start = { status: 'in_progress' };
 
@@ -35,7 +36,7 @@ export const trackerItemTransitions: Record<
 	start: () => ({ fields: start }),
 	reopen: () => ({ fields: { status: 'open' } }),
 	remove: () => ({ fields: { deleted: 1 } }),
-	block: blockItem,
+	block: trackerBlockItem,
 	unblock: unblockItem,
 	progress: (_, body) => appendText('progress', body.text, start),
 	note: (_, body) => appendText('note', body.text, {}),
@@ -60,16 +61,6 @@ export const trackerItemTransitions: Record<
 	ignore: ignoreItem,
 	unignore: unignoreItem
 };
-/** A block records a dependency. Only `flag` asks Daniel, so blocking never does. */
-function blockItem(_: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
-	const reason = String(trackerItemValueOr(body.reason, '')).trim();
-	if (!reason) throw trackerItemError('block reason required');
-	return {
-		fields: { status: 'blocked', blocked_reason: reason },
-		appendNote: `blocked: ${reason}`
-	};
-}
-
 function unblockItem(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
 	if (item.status !== 'blocked') {
 		throw trackerItemError(

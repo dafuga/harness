@@ -1,22 +1,15 @@
 import { expect, type Page } from '@playwright/test';
-import { at, explorer, tip, verdict } from './explorer';
+import { explorer, tip, verdict } from './explorer';
+import { measurementStates } from './explorerMeasurementStates';
 import { screenStates } from './explorerScreens';
 import { searchStates } from './explorerSearch';
 import { shellStates } from './explorerShells';
-import { seeded, short } from './harnessHistory';
-const { commits, keptBranch } = seeded();
+import { short } from './harnessHistory';
 const { explorerBranch, explorerUnits: units } = explorer();
 const scale = `http://127.0.0.1:${Number(process.env.HARNESS_CONSOLE_E2E_SCALE_PORT || 5593)}`;
 const content = (page: Page) => page.locator('.ex-content');
 const titled = (page: Page, name: string) =>
 	expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
-const measured = async (page: Page, emitted = false) => {
-	await expect(page.getByRole('region', { name: 'Size', exact: true })).toHaveCount(0);
-	const profile = page.getByRole('region', { name: 'Performance profile', exact: true });
-	await expect(profile).toBeVisible();
-	for (const label of ['Source size', 'Complexity', ...(emitted ? ['Emitted size'] : [])])
-		await expect(profile).toContainText(label);
-};
 /**
  * How each state of the explorer scenario is reached in the synthetic history. Every state is a
  * real address of the explorer; none is put together from parts of another revision.
@@ -167,26 +160,7 @@ const reaches: Record<string, (page: Page) => Promise<void>> = {
 		).toBeVisible();
 	},
 	// Complexity nobody counted: unavailable and not frozen, never zero.
-	async unavailable(page) {
-		await page.goto(
-			at(keptBranch, commits.measured, 'functions/kernel.counter/details?tab=measurements')
-		);
-		await measured(page);
-	},
-	// Each emitted size with the limit of its own target.
-	async emitted(page) {
-		await page.goto(
-			at(keptBranch, commits.packed, 'functions/function.packer/details?tab=measurements')
-		);
-		await measured(page, true);
-	},
-	// An output that is no longer built: unavailable with its reason.
-	async 'emitted-gone'(page) {
-		await page.goto(
-			at(keptBranch, commits.vanished, 'functions/function.packer/details?tab=measurements')
-		);
-		await measured(page, true);
-	},
+	...measurementStates,
 	...screenStates,
 	...shellStates,
 	...searchStates,

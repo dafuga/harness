@@ -1,5 +1,6 @@
 // @harness-uid u_jbitb4ddsm
 import { z } from 'zod';
+export { hostConcurrencySchema } from '../../../../../../src/core/execution-runtimes/hostConcurrency';
 const TRACKER_ORIGIN = 'http://127.0.0.1:7701';
 export const TRACKER_TIMEOUT_MS = 1500;
 
@@ -11,7 +12,8 @@ export const TRACKER_GET_URLS = {
 	machines: `${TRACKER_ORIGIN}/machines`,
 	status: `${TRACKER_ORIGIN}/status`,
 	quotaUsage: `${TRACKER_ORIGIN}/quota-usage`,
-	providerPreference: `${TRACKER_ORIGIN}/autolaunch/preference`
+	providerPreference: `${TRACKER_ORIGIN}/autolaunch/preference`,
+	sessionRules: `${TRACKER_ORIGIN}/rules?limit=5`
 } as const;
 
 export const ITEM_STATUSES: ReadonlySet<string> = new Set([

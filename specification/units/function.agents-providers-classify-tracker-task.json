@@ -29,8 +29,12 @@
 			"TrackerTaskSize",
 			"TrackerTaskRoute",
 			"TrackerTaskType",
+			"TrackerSensitiveFlag",
+			"TrackerCoordinatorItem",
 			"trackerTaskTypes",
+			"coordinatorRetiredReason",
 			"isTrackerTaskType",
+			"isCoordinatorTask",
 			"trackerTaskType"
 		]
 	},
@@ -120,6 +124,12 @@
 				"type": "string | null | undefined",
 				"required": true,
 				"description": "A --kind word or stored value to test against the task types."
+			},
+			{
+				"name": "isCoordinatorTask.item",
+				"type": "TrackerCoordinatorItem",
+				"required": true,
+				"description": "Tracker item whose set task type, or title and brief, may mark it as a retired coordinator or orchestrator session; its sensitive flag may be absent."
 			},
 			{
 				"name": "trackerTaskType.item",
@@ -415,6 +425,25 @@
 					{
 						"name": "isTrackerTaskType",
 						"type": "value is TrackerTaskType"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCoordinatorTask",
+				"inputs": [
+					{
+						"name": "isCoordinatorTask.item",
+						"type": "TrackerCoordinatorItem",
+						"required": true,
+						"description": "Tracker item whose set task type, or title and brief, may mark it as a retired coordinator or orchestrator session; its sensitive flag may be absent."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCoordinatorTask",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

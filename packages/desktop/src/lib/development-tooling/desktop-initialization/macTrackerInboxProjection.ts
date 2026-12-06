@@ -6,6 +6,7 @@ import {
 	trackerStageSchema
 } from '../../../../../../src/utils/projects-sessions/trackerPlanning';
 import { trackerUpcomingReminder } from '../../../../../../src/utils/projects-sessions/trackerUpcomingReminder';
+import { isTrackerParked } from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel';
 import { trackerPersonalAgent } from '../../../../../../src/utils/projects-sessions/trackerUnattendedHold';
 import { trackerStructuredAsk } from '../../../../../../src/utils/projects-sessions/trackerStructuredAsk';
 import { sanitizeTrackerText } from '../../../../../../src/utils/projects-sessions/sanitizeTrackerText';
@@ -19,11 +20,17 @@ import type { TrackerInboxItemReply } from './MacTrackerInboxService.types';
 
 export const safeId = /^[a-z0-9_-]{1,80}$/;
 
-export function projectRow(item: TrackerItem): InboxRow {
-	const open = !trackerPersonalAgent(item.agent) && trackerStructuredAsk(item);
+export function projectRow(item: TrackerItem, now: number = Date.now()): InboxRow {
+	const open =
+		!isTrackerParked(item.parked_until, now) &&
+		!trackerPersonalAgent(item.agent) &&
+		trackerStructuredAsk(item);
+	const bucket = itemBucket(item.status ?? 'open', open, item, now);
+	const blocker = bucket === 'waiting' && item.blocked_reason ? safe(item.blocked_reason) : '';
 	return {
 		header: projectHeader(item),
-		bucket: itemBucket(item.status ?? 'open', open),
+		bucket,
+		...(blocker && { blocker }),
 		...(open && {
 			ask: { question: safe(item.question), since: item.asked_at ?? item.updated_at }
 		})
@@ -106,6 +113,11 @@ function askChoices(item: TrackerItem) {
 	return {
 		...(options.length >= 2 && { options }),
 		...(options.length >= 2 && confirm && { confirm: confirm as InboxConfirmKind }),
+		...(options.length >= 2 &&
+			item.ask_command && {
+				ask_command: item.ask_command,
+				...(item.ask_host && { ask_host: item.ask_host })
+			}),
 		...(options.length >= 2 && item.attachments && { attachments: item.attachments })
 	};
 }

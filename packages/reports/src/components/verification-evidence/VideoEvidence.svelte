@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../shared-primitives/atoms -->
 <!-- @harness-uid u_ytdcym5zkw -->
 <script lang="ts">
+	import DictationField from '../shared-primitives/DictationField.svelte';
 	import { onDestroy, untrack } from 'svelte';
 	import type { VideoEvidenceProps } from './VideoEvidence.types';
 	import type { EvidenceVideo } from '../../models/reports-media/Report.types';
@@ -177,14 +178,10 @@
 			</hx-div>
 		{/if}
 		{#if video?.reference && !item.missing}<hx-form onsubmit={save}>
-				<hx-label
-					>Frame note<hx-textarea
-						aria-label="Frame note"
-						bind:value={note}
-						maxlength="2000"
-						rows="2"
-					></hx-textarea></hx-label
-				>
+				<hx-label for="frame-note">Frame note</hx-label>
+				<DictationField disabled={saving}>
+					<hx-textarea id="frame-note" bind:value={note} maxlength="2000" rows="2"></hx-textarea>
+				</DictationField>
 				<hx-p class="muted">Pause playback and let seeking settle before flagging a frame.</hx-p>
 				<hx-button type="submit" disabled={!canFlag()}
 					>{saving ? 'Saving frame…' : 'Flag current frame'}</hx-button

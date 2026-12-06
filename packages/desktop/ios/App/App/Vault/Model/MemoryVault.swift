@@ -68,5 +68,13 @@ final class MemoryVault: VaultStorage {
     func restore(_ entries: [VaultEntry], receipt: VaultBackup.Receipt, source: String, context: LAContext) throws {
         records = entries
     }
+    func recoveryBackupMetadata() throws -> RecoveryBackupMetadata? { journal.recoveryBackup }
+    func recordRecoveryBackup(_ metadata: RecoveryBackupMetadata) throws { journal.recoveryBackup = metadata }
+    func restoreFromRecoveryKey(
+        _ entries: [VaultEntry], metadata: RecoveryBackupMetadata, context: LAContext
+    ) throws {
+        records = entries
+        journal.recoveryBackup = metadata
+    }
 }
 #endif

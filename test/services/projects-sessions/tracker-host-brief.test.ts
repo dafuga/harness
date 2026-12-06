@@ -14,6 +14,10 @@ const item = {
 
 test('every session brief tells the agent to flag with 2 to 4 options and one recommendation', () => {
 	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
+	expect(brief).toContain('## Session rules');
+	expect(brief).toContain('tracker rule list');
+	expect(brief).toContain('secret-safe-computer-use/SKILL.md');
+	expect(brief).toContain('computer-hygiene/SKILL.md');
 	expect(brief).toContain('## Asking Daniel');
 	expect(brief).toContain('tracker draft create <file.json>');
 	expect(brief).toContain('Daniel approves the exact draft by tapping Send');
@@ -39,6 +43,7 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	expect(harness).toContain('bun run check --item abcdef');
 	expect(harness).toContain('host queue with `--release` for the combined release');
 	expect(harness).not.toContain('BuildFlexity issue handling');
+	expect(harness).not.toContain('bf-reporter-thread-updates');
 	for (const recovery of [false, true]) {
 		const buildFlexity = formatTrackerHostBrief(
 			{ ...item, project: 'buildflexity', agent: 'fixture' },
@@ -52,6 +57,24 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 		expect(buildFlexity).toContain('live on staging');
 		expect(buildFlexity).toContain('needs testing on staging');
 	}
+	for (const scope of [{ agent: 'buildflexity' }, { project: 'BuildFlexity-app' }]) {
+		const buildflexity = formatTrackerHostBrief({ ...item, ...scope }, 'Finish.');
+		expect(buildflexity).toContain('gh-issue-iteration-loop');
+		expect(buildflexity).toContain('bf-reporter-thread-updates');
+		expect(buildflexity).toContain("reporter's original Slack thread");
+	}
+});
+
+test.each([
+	[undefined, '150,000', '170,000 hard stop'],
+	[200_000, '200,000', '220,000 hard stop'],
+	[null, '150,000', '170,000 hard stop']
+])('uses the stored context limit %s in the initial and recovery brief', (limit, soft, hard) => {
+	for (const recovery of [false, true]) {
+		const brief = formatTrackerHostBrief({ ...item, context_limit: limit }, '', { recovery });
+		expect(brief).toContain(`Target <=${soft} active context tokens (${hard}).`);
+		expect(brief).toContain(`At ${soft} active context tokens, run tracker note abcdef`);
+	}
 });
 
 test('every session brief points browser work at the automation Chrome, not the main profile', () => {
@@ -59,6 +82,11 @@ test('every session brief points browser work at the automation Chrome, not the 
 	expect(brief).toContain('http://127.0.0.1:9333');
 	expect(brief).toContain('Do not turn on or ask for remote debugging');
 	expect(brief).toContain('~/.local/bin/automation-signin request github');
+	expect(brief).toContain('scripts/tracker-screenshot-browser.md');
+	expect(brief).toContain('Skip the regular computer-use app opener and page inspection');
+	expect(brief).toContain(
+		'Use the Credential Vault script-only route for any step that can reveal a secret.'
+	);
 	expect(brief.indexOf('## Asking Daniel')).toBeLessThan(brief.indexOf('## Automation Chrome'));
 });
 
@@ -82,6 +110,11 @@ test('every session brief requires per-requirement, per-computer proof before tr
 		expect(brief).toContain('including appended ones) to evidence for each named computer');
 		expect(brief).toContain('wait out any grace period');
 		expect(brief).toContain('unproven, unseen or not rolled out, do not run `tracker done`');
+		expect(brief).toContain('Read the `computer-hygiene` skill');
+		expect(brief).toContain('close only the tabs and windows you opened');
+		expect(brief).toContain(
+			'hygiene: closed <N> tabs/windows I opened; left open: <none or what and why>'
+		);
 		expect(brief).toContain('`siblings` and `verify` steps as complete');
 		expect(brief.indexOf(completion)).toBeLessThan(brief.indexOf('## Done proof'));
 	}
@@ -98,6 +131,11 @@ test('every session brief rejects substitutes for live proof and partial release
 		expect(brief).toContain('reads back each installed version');
 		expect(brief).toContain('a required live check is `not seen`');
 		expect(brief).toContain('stays open or blocked');
+		expect(brief).toContain('physical iPhone');
+		expect(brief).toContain('real Google return');
+		expect(brief).toContain('authoritative readback');
+		expect(brief).toContain('one versioned proof record');
+		expect(brief).toContain('link the open installed-path acceptance');
 	}
 });
 
@@ -143,7 +181,7 @@ test('a brief for a long-running item stays small and never sends a session to t
 		recovery: true
 	});
 	const recent = brief.split('## Recent notes')[1].split('## Last handoff')[0];
-	expect(recent.length).toBeLessThan(6_500);
+	expect(recent.length).toBeLessThan(3_500);
 	expect(recent).toContain('newest-requirement');
 	expect(recent).toContain('milestone-129');
 	expect(recent).toContain('x…');

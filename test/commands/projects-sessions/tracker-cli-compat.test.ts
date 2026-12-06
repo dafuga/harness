@@ -1,5 +1,9 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { compatibilityFixture, fixtureTitle } from '../../support/trackerCliCompatibilityFixture';
+import {
+	compatibilityFixture,
+	fixtureItem,
+	fixtureTitle
+} from '../../support/trackerCliCompatibilityFixture';
 import { measureWorkload } from '../../support/measureWorkload';
 
 afterEach(() => {
@@ -8,7 +12,7 @@ afterEach(() => {
 });
 
 test('block accepts --no-needs-daniel and points --needs-daniel at flag', async () => {
-	const { run } = await compatibilityFixture();
+	const { run, route } = await compatibilityFixture();
 	const refused = await run('block', 'taskfi', 'waiting on CI', '--needs-daniel');
 	expect(refused).toMatchObject({ code: 1, err: expect.stringContaining('tracker flag') });
 	expect(JSON.parse((await run('show', 'taskfi', '--json')).out)).toMatchObject({
@@ -20,6 +24,45 @@ test('block accepts --no-needs-daniel and points --needs-daniel at flag', async 
 		status: 'blocked',
 		blocked_reason: 'waiting on CI',
 		needs_daniel: false
+	});
+	await run('unblock', 'taskfi');
+	vi.stubEnv('TRACKER_ITEM_ID', fixtureItem);
+	vi.stubEnv('TRACKER_RUN_ID', '42');
+	const proof = 'hygiene: closed 0 tabs/windows I opened; left open: none';
+	route.mockClear();
+	for (const args of [
+		['block', 'taskfi', 'waiting on CI', '--force'],
+		['block', 'taskfi', 'waiting on CI\nhygiene:'],
+		['done', fixtureItem, '--force'],
+		[
+			'done',
+			'taskfi',
+			'--note',
+			'Verified hygiene: closed 0 tabs/windows I opened; left open: none'
+		],
+		['done', 'taskfi', '--note', 'Verified\nhygiene: closed 0 tabs/windows I opened; left open: ']
+	]) {
+		expect(await run(...args)).toMatchObject({
+			code: 1,
+			err: expect.stringContaining('hygiene: closed')
+		});
+	}
+	expect(route).not.toHaveBeenCalled();
+	const blocker = 'waiting on CI\nhygiene: closed 0 tabs/windows; left open: none';
+	const managedBlock = await run('block', 'taskfi', blocker, '--json');
+	expect(managedBlock).toMatchObject({ code: 0, err: '' });
+	expect(JSON.parse(managedBlock.out)).toMatchObject({
+		status: 'blocked',
+		blocked_reason: blocker
+	});
+	await run('unblock', 'taskfi');
+	const done = await run('done', fixtureItem, '--note', 'Checks passed\n' + proof, '--json');
+	expect(done).toMatchObject({ code: 0, err: '' });
+	expect(JSON.parse(done.out)).toMatchObject({
+		status: 'done',
+		notes_log: expect.arrayContaining([
+			expect.objectContaining({ text: 'Checks passed\n' + proof })
+		])
 	});
 });
 
@@ -66,37 +109,6 @@ test('add still succeeds when the model pick cannot be read', async () => {
 	const added = await run('add', 'Repair the flamingo pond pump');
 	expect(added).toMatchObject({ code: 0, err: '' });
 	expect(added.out).toMatch(/^added \[\w{6}\] Repair the flamingo pond pump.*$/);
-});
-
-test('history prints one line for each occurrence unless JSON is asked for', async () => {
-	const { run, route } = await compatibilityFixture();
-	const rows = [
-		{
-			occurrence: '2026-11-21T09:00:00.000Z',
-			status: 'ok',
-			fired_at: null,
-			result_at: '2026-11-21T09:05:00.000Z',
-			by: 'fixture-bot',
-			note: 'checked'
-		},
-		{
-			occurrence: '2026-11-20T09:00:00.000Z',
-			status: 'missed',
-			fired_at: null,
-			result_at: null,
-			by: null,
-			note: null
-		}
-	];
-	route.mockResolvedValueOnce(Response.json(rows));
-	expect((await run('history', 'taskfi')).out).toBe(
-		'2026-11-21T09:00:00.000Z  ok  (2026-11-21T09:05:00.000Z by fixture-bot)  checked\n' +
-			'2026-11-20T09:00:00.000Z  missed'
-	);
-	route.mockResolvedValueOnce(Response.json([]));
-	expect((await run('history', 'taskfi')).out).toBe('(no occurrences yet)');
-	route.mockResolvedValueOnce(Response.json(rows));
-	expect(JSON.parse((await run('history', 'taskfi', '--json')).out)).toEqual(rows);
 });
 
 test('check and a refused duplicate explain each match and what to do', async () => {
@@ -151,7 +163,7 @@ test('show keeps a long note history bounded and pages through every note', asyn
 	for (const mark of marks) await run('note', 'taskfi', mark + 'x'.repeat(1500));
 
 	const shown = (await run('show', 'taskfi')).out;
-	expect(shown.length).toBeLessThan(16_000);
+	expect(shown.length).toBeLessThan(8_000);
 	expect(shown).toContain(marks.at(-1));
 	expect(shown).toContain(handoff);
 	expect(shown).not.toContain(marks[0]);
@@ -162,7 +174,7 @@ test('show keeps a long note history bounded and pages through every note', asyn
 	for (let page = 1; page <= pages; page++) {
 		const result = await run('show', 'taskfi', '--notes-page', String(page));
 		expect(result).toMatchObject({ code: 0, err: '' });
-		expect(result.out.length).toBeLessThan(13_000);
+		expect(result.out.length).toBeLessThan(6_500);
 		all += result.out + '\n';
 	}
 	for (const text of ['short first note', handoff, ...marks.map((mark) => mark + 'x'.repeat(1500))])

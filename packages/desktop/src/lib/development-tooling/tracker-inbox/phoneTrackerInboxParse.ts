@@ -81,12 +81,16 @@ function parseFlag(value: unknown): InboxFlag | null {
 	if (state === null || question === null) return null;
 	const options = parseOptions(value.options);
 	const confirm = ['deploy', 'money', 'secret'].find((kind) => kind === value.confirm);
+	const command = text(value.ask_command);
+	const host = text(value.ask_host);
 	return {
 		state,
 		at: nullableText(value.at),
 		question,
 		...(options.length >= 2 && { options }),
 		...(options.length >= 2 && confirm && { confirm: confirm as InboxConfirmKind }),
+		...(options.length >= 2 &&
+			command && { ask_command: command, ...(host && { ask_host: host }) }),
 		...attachmentsOf(value.attachments as TrackerAttachmentListingSource)
 	};
 }

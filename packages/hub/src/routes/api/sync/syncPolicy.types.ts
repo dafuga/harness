@@ -1,3 +1,4 @@
+// @harness-uid u_nljqhyunac
 import type { RequestSessionService } from '../../../lib/verification-evidence/server/auth/request-session-service/RequestSessionService';
 
 /** What the sealed sync API needs from the Hub. A missing store disables it. */

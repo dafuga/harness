@@ -1,0 +1,65 @@
+{
+	"name": "tracker-cos-accept-block",
+	"goal": "Chief of Staff can accept a session's held block in one step: the item stays blocked with its reason, the review closes, and nothing is queued again",
+	"createdAt": "2026-12-01T17:56:57.259Z",
+	"updatedAt": "2026-12-01T18:04:25.727Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-01T17:57:05.400Z",
+			"evidence": "CoS note on 862bcn, 1 Dec 16:54Z: on z31n8k CoS had no single step to accept a session's held block. Expected: tracker review <id> --accept --by 'Chief of Staff' closes the review, keeps the item blocked with its reason, and queues nothing."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-01T17:57:06.832Z",
+			"evidence": "tracker-cos-own-block tests cover CoS block edits and answers only; no test posts an accept. Added tracker-chief-review-accept (service) and tracker-cos-accept (CLI parsing) tests."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-01T18:03:57.713Z",
+			"evidence": "loop record red at ae610b1d24: 8 of 9 fail on the unchanged branch; assertion 'Chief of Staff accepts a held block in one step'."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-01T18:04:22.660Z",
+			"evidence": "840f6f18dd: acceptHeldBlock maps accept to a keep-blocked Chief of Staff answer and refuses anything but a held block; CLI review --accept; the alert names the command."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-01T18:04:25.727Z",
+			"evidence": "loop record green passed at 840f6f18dd with unchanged tests and command."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

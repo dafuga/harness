@@ -1,4 +1,5 @@
 // @harness-uid u_b4uzqkb2i6
+import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { access, mkdir, rm, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
@@ -14,7 +15,7 @@ import type { ProviderCooldowns } from './providerCooldown.types';
 export async function workspacePreflight(root: string): Promise<string[]> {
 	const common = await new GitAdapter(root).run(['rev-parse', '--git-common-dir']);
 	const directory = resolve(root, common, '..', '.cache/harness/task-worktrees');
-	const probe = join(directory, `.preflight-${process.pid}`);
+	const probe = join(directory, `.preflight-${randomUUID()}`);
 	try {
 		await mkdir(directory, { recursive: true });
 		await writeFile(probe, '');

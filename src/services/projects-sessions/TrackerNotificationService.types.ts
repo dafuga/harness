@@ -7,10 +7,10 @@ export interface TrackerDestination {
 	id: string;
 }
 
-export interface TrackerItemCallback extends TrackerDestination {
-	node: string;
-	legacyTarget?: string;
-}
+export type TrackerItemCallback = { node: string } & (
+	| (TrackerDestination & { legacyTarget?: string })
+	| { kind: 'unlisted-url' }
+);
 
 export interface TrackerNotificationItem {
 	id: string;
@@ -96,7 +96,8 @@ export interface TrackerNotificationDestinations {
 	available(destination: TrackerDestination): boolean;
 	/**
 	 * Deliver or replay the receipt for (destination, id). Return rejected only when no
-	 * side effect occurred, with a safe diagnostic. Throw for uncertain outcomes.
+	 * side effect occurred, with a safe diagnostic. Throw for uncertain outcomes; the
+	 * tick retries both with backoff, so a replayed id must not repeat the effect.
 	 */
 	send(request: TrackerDeliveryRequest): Promise<TrackerDeliveryResult>;
 }
@@ -138,7 +139,7 @@ export interface TrackerWebhookOptions {
 	urgent?: readonly string[];
 	coalesceMinutes?: number;
 	reminderTimes?: readonly string[];
-	/** For Daniel: rotated one per delivered digest, only between 08:00 and 22:00 Lisbon. */
+	/** Exact item IDs. Open items rotate one per delivered digest from 08:00 to 22:00 Lisbon. */
 	suggestions?: readonly string[];
 }
 
@@ -148,12 +149,15 @@ export interface TrackerNotificationOptions {
 	destinations: TrackerNotificationDestinations;
 	now: () => number;
 	role: 'hub' | 'spoke';
+	onCallbackSkipped?(row: { itemId: string; key: string; reason: string }, now: number): void;
 	chiefOfStaff?: TrackerDestination;
 	scheduledReminders?: TrackerDestination;
 	scheduledOnly?: boolean;
 	webhook?: TrackerWebhookOptions;
 	reminderIntervalMinutes?: number;
 	retryMinutes?: number;
+	/** Receives one safe line for each failed delivery attempt. */
+	log?(message: string): void;
 }
 
 /** Extensible legacy event fields serialized by the notification transport. */

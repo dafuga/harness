@@ -1,0 +1,220 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-live",
+	"uid": "u_conpsxst4d",
+	"kind": "function",
+	"title": "syncLive",
+	"responsibility": "Handles the sync live WebSocket: reads the caller's device id (from a header or an offered subprotocol), refuses cross-origin upgrades and forwards the upgrade to the account object.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/syncLive.ts"],
+		"symbols": ["namedDevice", "foreignUpgrade", "live"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "namedDevice.request",
+				"type": "Request",
+				"required": true,
+				"description": "The sync request carrying X-Harness-Device or, on a live upgrade, a 'harness.sync.device.<id>' subprotocol."
+			},
+			{
+				"name": "namedDevice.parts",
+				"type": "string[]",
+				"required": true,
+				"description": "The sync path after /api/sync/v1/, split; the subprotocol is only read when the first part is 'live'."
+			},
+			{
+				"name": "foreignUpgrade.request",
+				"type": "Request",
+				"required": true,
+				"description": "The sync request whose Origin and Authorization headers are checked."
+			},
+			{
+				"name": "foreignUpgrade.url",
+				"type": "URL",
+				"required": true,
+				"description": "The request URL whose origin is the Hub's own."
+			},
+			{
+				"name": "foreignUpgrade.parts",
+				"type": "string[]",
+				"required": true,
+				"description": "The sync path parts; only a 'live' path is checked."
+			},
+			{
+				"name": "live.call",
+				"type": "SyncCall",
+				"required": true,
+				"description": "The authenticated sync call for the live WebSocket."
+			}
+		],
+		"outputs": [
+			{
+				"name": "namedDevice",
+				"type": "string | null",
+				"description": "The X-Harness-Device header, else the device id from the offered subprotocol on a live path, else null."
+			},
+			{
+				"name": "foreignUpgrade",
+				"type": "boolean",
+				"description": "True for a live request naming another origin without an Authorization header."
+			},
+			{
+				"name": "live",
+				"type": "Promise<Response> | Response",
+				"description": "The account object's upgrade response (echoing the harness.sync.v1 protocol when offered), 426 'upgrade-required' without a websocket Upgrade, or 503 'unavailable' without the binding."
+			}
+		],
+		"errors": [
+			{
+				"name": "upgrade-required",
+				"type": "426",
+				"description": "Returned when the request is not a WebSocket upgrade."
+			},
+			{
+				"name": "unavailable",
+				"type": "503",
+				"description": "Returned when the account objects binding is missing."
+			},
+			{
+				"name": "Durable Object fetch error",
+				"type": "propagated",
+				"description": "The returned promise rejects when the account object call fails."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "namedDevice",
+				"inputs": [
+					{
+						"name": "namedDevice.request",
+						"type": "Request",
+						"required": true,
+						"description": "The sync request carrying X-Harness-Device or, on a live upgrade, a 'harness.sync.device.<id>' subprotocol."
+					},
+					{
+						"name": "namedDevice.parts",
+						"type": "string[]",
+						"required": true,
+						"description": "The sync path after /api/sync/v1/, split; the subprotocol is only read when the first part is 'live'."
+					}
+				],
+				"outputs": [
+					{
+						"name": "namedDevice",
+						"type": "string | null",
+						"description": "The X-Harness-Device header, else the device id from the offered subprotocol on a live path, else null."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "foreignUpgrade",
+				"inputs": [
+					{
+						"name": "foreignUpgrade.request",
+						"type": "Request",
+						"required": true,
+						"description": "The sync request whose Origin and Authorization headers are checked."
+					},
+					{
+						"name": "foreignUpgrade.url",
+						"type": "URL",
+						"required": true,
+						"description": "The request URL whose origin is the Hub's own."
+					},
+					{
+						"name": "foreignUpgrade.parts",
+						"type": "string[]",
+						"required": true,
+						"description": "The sync path parts; only a 'live' path is checked."
+					}
+				],
+				"outputs": [
+					{
+						"name": "foreignUpgrade",
+						"type": "boolean",
+						"description": "True for a live request naming another origin without an Authorization header."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "live",
+				"inputs": [
+					{
+						"name": "live.call",
+						"type": "SyncCall",
+						"required": true,
+						"description": "The authenticated sync call for the live WebSocket."
+					}
+				],
+				"outputs": [
+					{
+						"name": "live",
+						"type": "Promise<Response> | Response",
+						"description": "The account object's upgrade response (echoing the harness.sync.v1 protocol when offered), 426 'upgrade-required' without a websocket Upgrade, or 503 'unavailable' without the binding."
+					}
+				],
+				"errors": [
+					{
+						"name": "upgrade-required",
+						"type": "426",
+						"description": "Returned when the request is not a WebSocket upgrade."
+					},
+					{
+						"name": "unavailable",
+						"type": "503",
+						"description": "Returned when the account objects binding is missing."
+					},
+					{
+						"name": "Durable Object fetch error",
+						"type": "propagated",
+						"description": "The returned promise rejects when the account object call fails."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncLive.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncLive.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

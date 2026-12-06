@@ -3,6 +3,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { acknowledgeCosReceipt, trackerAlertAcknowledged } from './trackerCosAcknowledged';
 import { urgentWorkstreamAlerts } from './trackerUrgentWorkstreamAlerts';
 import { trackerChiefReviewAlerts } from './trackerChiefReviewQueue';
+import { isTimeCriticalAlert } from './trackerCosAlertKinds';
 import { watchCosDelivery } from './trackerCosDelivery';
 import { freshCosInbox, recordFoldedReceipts } from './trackerCosFreshness';
 import { recordCosReceipts, sendWatchdogAlerts, unsentCosAlerts } from './trackerHostCos';
@@ -36,7 +37,7 @@ export function trackerCosRound(
 		alerts,
 		acknowledge: (reference: string) => acknowledgeCosReceipt(store, reference, raised()),
 		async run(signal: AbortSignal, urgent: boolean) {
-			if (!urgent && ports.now() - lastRun < interval) return;
+			if (!roundDue(store, ports, lastRun, urgent)) return;
 			lastRun = ports.now();
 			workstreams = urgentWorkstreamAlerts(store, lastRun);
 			peerAlerts = (await driver.peers?.(signal)) ?? [];
@@ -67,4 +68,17 @@ export function trackerCosRound(
 			recordFoldedReceipts(store, inbox);
 		}
 	};
+}
+
+function roundDue(
+	store: TrackerPersistenceService,
+	ports: TrackerCosRoundPorts,
+	lastRun: number,
+	urgent: boolean
+): boolean {
+	return (
+		urgent ||
+		ports.now() - lastRun >= interval ||
+		unsentCosAlerts(store, ports.local()).some(isTimeCriticalAlert)
+	);
 }

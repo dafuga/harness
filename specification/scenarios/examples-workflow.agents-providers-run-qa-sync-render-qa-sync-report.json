@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-workflow.agents-providers-run-qa-sync-render-qa-sync-report",
+	"title": "workflow.agents-providers-run-qa-sync-render-qa-sync-report examples",
+	"kind": "headless",
+	"units": ["workflow.agents-providers-run-qa-sync-render-qa-sync-report"],
+	"builds": [],
+	"states": [
+		{
+			"id": "renders-actions-warnings-and-errors",
+			"title": "Renders each action, warning and error on its own line",
+			"coverage": "required"
+		},
+		{
+			"id": "renders-empty-dry-run-header",
+			"title": "Renders only the header for an empty dry run",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/workflow.agents-providers-run-qa-sync-render-qa-sync-report.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["renders-actions-warnings-and-errors", "renders-empty-dry-run-header"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["renders-actions-warnings-and-errors", "renders-empty-dry-run-header"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["renders-actions-warnings-and-errors", "renders-empty-dry-run-header"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

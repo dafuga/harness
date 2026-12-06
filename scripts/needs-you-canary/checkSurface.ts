@@ -1,5 +1,5 @@
 // @harness-uid u_cmhc246euj
-import { answerOnWeb, awaitTap } from './awaitAnswer';
+import { answerOnWeb, awaitRelease, awaitTap } from './awaitAnswer';
 import { addArgs, canaryAsk, flagArgs } from './canaryAsk';
 import type {
 	CanaryAsk,
@@ -24,9 +24,9 @@ async function raiseAndAnswer(
 	try {
 		itemId = (await options.tracker(addArgs(ask))).id;
 		await options.tracker(flagArgs(itemId, ask));
-		const outcome = web
-			? await answerOnWeb(options, web, itemId, ask)
-			: await awaitTap(options, itemId, ask);
+		const outcome =
+			(await awaitRelease(options, itemId, ask)) ??
+			(web ? await answerOnWeb(options, web, itemId, ask) : await awaitTap(options, itemId, ask));
 		result = { surface, itemId, ...outcome };
 	} catch (error) {
 		options.log(`${surface}: ${error instanceof Error ? error.message : String(error)}`);
@@ -42,7 +42,9 @@ async function closeTestItem(
 ): Promise<CanaryResult> {
 	try {
 		const item = await options.tracker(['show', id]);
-		if (item.needs_daniel && !item.answered_at) await options.tracker(['unflag', id]);
+		// A draft still under review outlives `done`, and could be released later; `unflag` drops it.
+		const open = item.needs_daniel || item.review_status;
+		if (open && !item.answered_at) await options.tracker(['unflag', id]);
 		const note = `release canary finished: ${result.surface} ${result.state}`;
 		await options.tracker(['done', id, '--note', note]);
 		return result;

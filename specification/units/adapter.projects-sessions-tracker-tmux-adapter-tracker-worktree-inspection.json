@@ -1,0 +1,174 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-tmux-adapter-tracker-worktree-inspection",
+	"uid": "u_pxxv6wmbyf",
+	"kind": "adapter",
+	"title": "trackerWorktreeInspection",
+	"responsibility": "Decide from git whether removing a finished attempt checkout would lose work.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorktreeInspection.ts"],
+		"symbols": ["trackerWorktreeOwner", "inspectTrackerWorktree"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerWorktreeOwner.worktree",
+				"type": "string",
+				"required": true,
+				"description": "Attempt checkout to identify."
+			},
+			{
+				"name": "trackerWorktreeOwner.repositories",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Configured source repositories that may own it."
+			},
+			{
+				"name": "trackerWorktreeOwner.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancels the git reads."
+			},
+			{
+				"name": "inspectTrackerWorktree.worktree",
+				"type": "string",
+				"required": true,
+				"description": "Attempt checkout to inspect."
+			},
+			{
+				"name": "inspectTrackerWorktree.source",
+				"type": "{ repo: string; remotes: TrackerRemoteCache }",
+				"required": true,
+				"description": "Owning repository and the sweep's cache of live remote heads."
+			},
+			{
+				"name": "inspectTrackerWorktree.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancels the git reads."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerWorktreeOwner",
+				"type": "Promise<string | undefined>",
+				"description": "The owning configured repository, or nothing when no configured repository registered the checkout."
+			},
+			{
+				"name": "inspectTrackerWorktree",
+				"type": "Promise<string | null>",
+				"description": "Why the checkout is kept, or null when removal loses no work."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "trackerWorktreeOwner",
+				"inputs": [
+					{
+						"name": "trackerWorktreeOwner.worktree",
+						"type": "string",
+						"required": true,
+						"description": "Attempt checkout to identify."
+					},
+					{
+						"name": "trackerWorktreeOwner.repositories",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Configured source repositories that may own it."
+					},
+					{
+						"name": "trackerWorktreeOwner.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancels the git reads."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerWorktreeOwner",
+						"type": "Promise<string | undefined>",
+						"description": "The owning configured repository, or nothing when no configured repository registered the checkout."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "inspectTrackerWorktree",
+				"inputs": [
+					{
+						"name": "inspectTrackerWorktree.worktree",
+						"type": "string",
+						"required": true,
+						"description": "Attempt checkout to inspect."
+					},
+					{
+						"name": "inspectTrackerWorktree.source",
+						"type": "{ repo: string; remotes: TrackerRemoteCache }",
+						"required": true,
+						"description": "Owning repository and the sweep's cache of live remote heads."
+					},
+					{
+						"name": "inspectTrackerWorktree.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancels the git reads."
+					}
+				],
+				"outputs": [
+					{
+						"name": "inspectTrackerWorktree",
+						"type": "Promise<string | null>",
+						"description": "Why the checkout is kept, or null when removal loses no work."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-worktree-git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-worktree-publication",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-worktree-reclaim",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-worktree-retention",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorktreeInspection.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorktreeInspection.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

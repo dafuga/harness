@@ -30,6 +30,7 @@ import {
 	launchTmux,
 	trackerSocket
 } from './trackerManagedWorkerProcess';
+import { managedSessionListing } from './trackerManagedSessionList';
 import { stopManagedRun } from './trackerTmuxClose';
 import { trackerGeminiModelAvailable } from './trackerManagedGeminiCommand';
 import {
@@ -168,8 +169,9 @@ async function inspectManagedSessions(
 	signal: AbortSignal
 ) {
 	const sessions = [];
+	const unlisted = managedSessionListing(tmux, signal);
 	for (const key of keys) {
-		const session = await inspectManagedSession({ directory, tmux, node, key }, signal);
+		const session = await inspectManagedSession({ directory, tmux, node, key }, signal, unlisted);
 		if (session) sessions.push(session);
 	}
 	return sessions;
@@ -177,18 +179,16 @@ async function inspectManagedSessions(
 
 async function inspectManagedSession(
 	{ directory, tmux, node, key }: { directory: string; tmux: string; node: string; key: string },
-	signal: AbortSignal
+	signal: AbortSignal,
+	unlisted?: ReturnType<typeof managedSessionListing>
 ) {
 	const path = join(directory, trackerManagedToken(node, key));
 	const record = checkTrackerManagedReceipt(path, node, key);
 	if (!record) return undefined;
 	const socket = trackerSocket(node, record.socket);
-	const presence = await probeManagedTmuxSession(
-		{ tmux, socket },
-		record.tmux,
-		record.token,
-		signal
-	);
+	const presence = (await unlisted?.(socket, record.tmux))
+		? 'absent'
+		: await probeManagedTmuxSession({ tmux, socket }, record.tmux, record.token, signal);
 	const session = trackerManagedEvidence(path, record, presence);
 	return session && record.checkClaudeStartup
 		? confirmManagedClaudeStartup(

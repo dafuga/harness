@@ -1,0 +1,259 @@
+{
+	"schemaVersion": 1,
+	"id": "repository.projects-sessions-tracker-item-read-repository-tracker-item-list-filters",
+	"uid": "u_4jznnybpbw",
+	"kind": "repository",
+	"title": "trackerItemListFilters",
+	"responsibility": "Owns the trackerItemListFilters persistence boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerItemListFilters.ts"
+		],
+		"symbols": [
+			"visibleAttention",
+			"addAttentionFilters",
+			"addStatusFilter",
+			"addFieldFilters",
+			"queryFlag"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "addAttentionFilters.filters",
+				"type": "TrackerItemListFilters",
+				"required": true
+			},
+			{
+				"name": "addAttentionFilters.nowMs",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "addAttentionFilters.where",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "addAttentionFilters.values",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "addStatusFilter.filters",
+				"type": "TrackerItemListFilters",
+				"required": true
+			},
+			{
+				"name": "addStatusFilter.where",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "addStatusFilter.values",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "addStatusFilter.activeStatus",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "addFieldFilters.filters",
+				"type": "TrackerItemListFilters",
+				"required": true
+			},
+			{
+				"name": "addFieldFilters.where",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "addFieldFilters.values",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "queryFlag.value",
+				"type": "string | boolean | undefined",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "visibleAttention",
+				"type": "unknown"
+			},
+			{
+				"name": "addAttentionFilters",
+				"type": "unknown"
+			},
+			{
+				"name": "addStatusFilter",
+				"type": "unknown"
+			},
+			{
+				"name": "addFieldFilters",
+				"type": "unknown"
+			},
+			{
+				"name": "queryFlag",
+				"type": "boolean"
+			}
+		],
+		"errors": [
+			{
+				"name": "TrackerItemReadError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "addAttentionFilters",
+				"inputs": [
+					{
+						"name": "addAttentionFilters.filters",
+						"type": "TrackerItemListFilters",
+						"required": true
+					},
+					{
+						"name": "addAttentionFilters.nowMs",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "addAttentionFilters.where",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "addAttentionFilters.values",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "addAttentionFilters",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "addStatusFilter",
+				"inputs": [
+					{
+						"name": "addStatusFilter.filters",
+						"type": "TrackerItemListFilters",
+						"required": true
+					},
+					{
+						"name": "addStatusFilter.where",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "addStatusFilter.values",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "addStatusFilter.activeStatus",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "addStatusFilter",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "addFieldFilters",
+				"inputs": [
+					{
+						"name": "addFieldFilters.filters",
+						"type": "TrackerItemListFilters",
+						"required": true
+					},
+					{
+						"name": "addFieldFilters.where",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "addFieldFilters.values",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "addFieldFilters",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "queryFlag",
+				"inputs": [
+					{
+						"name": "queryFlag.value",
+						"type": "string | boolean | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "queryFlag",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-planning",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/repositories/projects-sessions/tracker-item-read-repository/trackerItemListFilters.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/repositories/projects-sessions/tracker-item-read-repository/trackerItemListFilters.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

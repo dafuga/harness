@@ -1,12 +1,7 @@
 import { test } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { measureWorkload } from '../../support/measureWorkload';
-import { hub, phoneWrite, updatedAt } from './trackerPhoneFixture';
-
-const pullJson = async (fixture: ReturnType<typeof hub>, query?: string) =>
-	(await fixture.pull(query)).json();
-const writeJson = async (fixture: ReturnType<typeof hub>, body: object) =>
-	(await fixture.write(body)).json();
+import { hub, phoneWrite, pullJson, updatedAt, writeJson } from './trackerPhoneFixture';
 
 function checkSnapshot(first: unknown) {
 	expect(first).toMatchObject({
@@ -96,7 +91,9 @@ test('bootstraps a redacted snapshot and sends a replayable delta for a run with
 async function checkReleaseDelta(fixture: ReturnType<typeof hub>, cursor: string) {
 	const ask = {
 		question: 'Review this',
-		options: [{ label: 'Use existing', recommended: true }, { label: 'Start fresh' }]
+		options: [{ label: 'Use existing', recommended: true }, { label: 'Start fresh' }],
+		ask_command: "  printf '%s\\n' 'first fixture'\n  git status --short  ",
+		ask_host: 'primary-mac'
 	};
 	expect((await fixture.release('fixture001', ask)).status).toBe(200);
 	const release = await pullJson(fixture, '&cursor=' + cursor);

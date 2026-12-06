@@ -1,4 +1,5 @@
 // @harness-uid u_xyoozv6qf7
+import { listHomeForYou } from '$reports/lib/projects-sessions/hub-home/homeForYou';
 import { buildHomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLiveOverview';
 import { buildHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeTrackerProjection';
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -23,7 +24,12 @@ export function createHomeSnapshotReader(providerFile?: string, sources?: QuotaS
 		]);
 		const snapshot = buildHomeSnapshot(sources, readings, now);
 		// Added here only: the uploaded copy is built without it and never carries every item.
-		const live = sources && { liveOverview: buildHomeLiveOverview(sources, now) };
+		const live = sources && {
+			liveOverview: {
+				...buildHomeLiveOverview(sources, now),
+				forYou: listHomeForYou(sources.items)
+			}
+		};
 		return { ...snapshot, ...live, ...(quotaUsage && { quotaUsage }) };
 	};
 }

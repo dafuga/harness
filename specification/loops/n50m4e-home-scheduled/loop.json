@@ -1,0 +1,63 @@
+{
+	"name": "n50m4e-home-scheduled",
+	"goal": "Selecting a scheduled Tracker item from Mac Home opens Chief of Staff chat with that item attached and restores focus on close.",
+	"createdAt": "2026-11-30T18:26:57.608Z",
+	"updatedAt": "2026-11-30T18:33:05.379Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-30T18:28:18.026Z",
+			"evidence": "Home > Scheduled > Open scheduled > item opens Chief of Staff chat with that item attached. Sending uses that item and Escape restores focus to its row."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-30T18:28:21.650Z",
+			"evidence": "The Mac app-board Home case checked the dock and Tracker work route without navigating Scheduled. Expand that same case with the rendered Scheduled dialog, item attachment, send receipt, and focus across the desktop viewport matrix."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-30T18:33:04.188Z",
+			"evidence": "Committed browser fixture reproduced missing Attached item at c2fea11446 on harbor-mbp-2 Chromium. Screenshot retained in artifacts-a8y8df."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-30T18:33:05.379Z",
+			"evidence": "Restore the shared Chief of Staff chat renderer alongside the Scheduled modal, using its existing target, attachment, and send flow."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

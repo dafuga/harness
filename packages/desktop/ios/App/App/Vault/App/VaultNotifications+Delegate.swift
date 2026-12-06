@@ -8,7 +8,7 @@ extension VaultNotifications: UNUserNotificationCenterDelegate {
     ) async {
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
               let target = BrokerPushTarget(userInfo: response.notification.request.content.userInfo) else { return }
-        await MainActor.run { tappedRequest = target }
+        await receiveTap(target)
     }
 
     nonisolated func userNotificationCenter(

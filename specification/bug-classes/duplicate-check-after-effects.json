@@ -1,0 +1,127 @@
+{
+	"schemaVersion": 1,
+	"revision": "e055b1d34c55065488f5170808e40d5336f474c5",
+	"bugClass": {
+		"id": "duplicate-check-after-effects",
+		"title": "Side effects occur before duplicate-state checks",
+		"cause": "An ordinary delivery workflow performs expensive or durable side effects before consulting persisted duplicate-event or existing-thread state, so repeated deliveries can repeat work or recording.",
+		"criteria": "Classify a workflow when it independently exhibits either ordering: it generates or records output before checking durable duplicate-event state, or it generates or records output before checking whether an existing thread should be reused. Look for an incoming event handler, then compare the order of its effectful operations with the persisted-state lookup or guard.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "await",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "insert(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "upsert(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "generate(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "createThread(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "findExisting",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "duplicate",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "idempotencyKey",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "createThread",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "generate",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "insert",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "upsert",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "get",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"event",
+			"delivery",
+			"thread",
+			"duplicate",
+			"idempotency",
+			"workflow",
+			"repository",
+			"record"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -1
+			}
+		]
+	}
+}

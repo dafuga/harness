@@ -1,0 +1,114 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.shared-primitives-dictation-field",
+	"uid": "u_hs33j6tzqd",
+	"kind": "component",
+	"title": "DictationField",
+	"responsibility": "Adds an accessible dictation control to an editable field, inserting partial recognition results and preserving the existing send action.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"packages/reports/src/components/shared-primitives/DictationField.types.ts"
+		],
+		"symbols": ["DictationField", "DictationFieldProps"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "DictationField.children",
+				"type": "Snippet",
+				"required": true,
+				"description": "One text input or textarea whose selection and draft may receive speech results."
+			},
+			{
+				"name": "DictationField.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Disables the microphone button and ends an active session. Defaults to false."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DictationField",
+				"type": "markup",
+				"description": "The original field alongside the microphone button and the listening or failure status."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.shared-primitives-dictation-button-dictation-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.shared-primitives-dictation-button-start-dictation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.shared-primitives-dictation-button-write-transcript",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/shared-primitives/DictationField.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

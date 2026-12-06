@@ -1,0 +1,179 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-agent-chat-proof",
+	"uid": "u_fo3cn23nkm",
+	"kind": "function",
+	"title": "agentChatProof",
+	"responsibility": "Sign and verify a short-lived device proof bound to the account and exact chat HTTP operation.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/agentChatProof.ts",
+			"packages/remote/src/utils/networking-security/agentChatProof.types.ts"
+		],
+		"symbols": ["agentChatProof", "verifyAgentChatProof", "AgentChatRequestBinding"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "agentChatProof.binding",
+				"type": "AgentChatRequestBinding",
+				"required": true,
+				"description": "The account, device, method, path including query, and exact serialized request body."
+			},
+			{
+				"name": "agentChatProof.key",
+				"type": "CryptoKey",
+				"required": true,
+				"description": "The enrolled device’s P-256 private signing key."
+			},
+			{
+				"name": "agentChatProof.now",
+				"type": "number",
+				"required": true,
+				"description": "Current Unix time in milliseconds for proof expiry."
+			},
+			{
+				"name": "verifyAgentChatProof.binding",
+				"type": "AgentChatRequestBinding",
+				"required": true,
+				"description": "The account, device, method, path including query, and exact serialized request body."
+			},
+			{
+				"name": "verifyAgentChatProof.proof",
+				"type": "string",
+				"required": true,
+				"description": "The encoded expiry and ECDSA signature received in the chat proof header."
+			},
+			{
+				"name": "verifyAgentChatProof.signingPublic",
+				"type": "string",
+				"required": true,
+				"description": "The active device’s raw P-256 public key, encoded as base64url."
+			},
+			{
+				"name": "verifyAgentChatProof.now",
+				"type": "number",
+				"required": true,
+				"description": "Current Unix time in milliseconds for proof expiry."
+			}
+		],
+		"outputs": [
+			{
+				"name": "agentChatProof",
+				"type": "Promise<string>",
+				"description": "An expiry and base64url signature suitable for the signed device proof header."
+			},
+			{
+				"name": "verifyAgentChatProof",
+				"type": "Promise<boolean>",
+				"description": "True when the proof matches this device, account, request and allowed time window."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "agentChatProof",
+				"inputs": [
+					{
+						"name": "agentChatProof.binding",
+						"type": "AgentChatRequestBinding",
+						"required": true,
+						"description": "The account, device, method, path including query, and exact serialized request body."
+					},
+					{
+						"name": "agentChatProof.key",
+						"type": "CryptoKey",
+						"required": true,
+						"description": "The enrolled device’s P-256 private signing key."
+					},
+					{
+						"name": "agentChatProof.now",
+						"type": "number",
+						"required": true,
+						"description": "Current Unix time in milliseconds for proof expiry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentChatProof",
+						"type": "Promise<string>",
+						"description": "An expiry and base64url signature suitable for the signed device proof header."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifyAgentChatProof",
+				"inputs": [
+					{
+						"name": "verifyAgentChatProof.binding",
+						"type": "AgentChatRequestBinding",
+						"required": true,
+						"description": "The account, device, method, path including query, and exact serialized request body."
+					},
+					{
+						"name": "verifyAgentChatProof.proof",
+						"type": "string",
+						"required": true,
+						"description": "The encoded expiry and ECDSA signature received in the chat proof header."
+					},
+					{
+						"name": "verifyAgentChatProof.signingPublic",
+						"type": "string",
+						"required": true,
+						"description": "The active device’s raw P-256 public key, encoded as base64url."
+					},
+					{
+						"name": "verifyAgentChatProof.now",
+						"type": "number",
+						"required": true,
+						"description": "Current Unix time in milliseconds for proof expiry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyAgentChatProof",
+						"type": "Promise<boolean>",
+						"description": "True when the proof matches this device, account, request and allowed time window."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.function.networking-security-sealed-device",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.function.remote-bytes",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/agentChatProof.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/agentChatProof.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -26,6 +26,7 @@ export const resourceRequestSchema = z.strictObject({
 export const resourceJobSchema = resourceRequestSchema.extend({
 	id: z.string().uuid(),
 	parentId: z.string().uuid().optional(),
+	modelTurn: z.literal(true).optional(),
 	sequence: z.number().int().positive(),
 	ownerPid: z.number().int().positive(),
 	ownerStarted: z.string().min(1),
@@ -43,3 +44,6 @@ export const mib = 1024 * 1024;
  * label rather than a new job field so that older readers of the shared queue still parse it.
  */
 export const scopedVerificationLabel = 'Scoped verification';
+
+/** Ordinary module checks share a host-local limit and leave CPU for release work. */
+export const moduleTaskCheckLabel = 'Module task check';

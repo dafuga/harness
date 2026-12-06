@@ -33,7 +33,9 @@ function askCard(ask: HomeOpenAsk): HomeBoardCard {
  */
 export function askedCards(cards: HomeBoardCard[], asks: HomeOpenAsk[]): View.BoardViewCard[] {
 	const open = new Map(asks.map((ask) => [ask.itemId, ask]));
-	const listed = new Set(cards.map((card) => card.row.itemId));
+	const listed = new Set(
+		cards.filter((card) => card.column !== 'done').map((card) => card.row.itemId)
+	);
 	const missing = asks.filter((ask) => !listed.has(ask.itemId)).map(askCard);
 	return [...cards, ...missing]
 		.map((card): View.BoardViewCard => {

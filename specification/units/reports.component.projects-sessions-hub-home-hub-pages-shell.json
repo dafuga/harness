@@ -89,6 +89,20 @@
 				"description": "Optional vault error message displayed as an alert banner above page content. Defaults to \"\"."
 			},
 			{
+				"name": "HubPagesShell.header",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet rendered at the top of the main column, above the alerts bar. Defaults to undefined."
+			},
+			{
+				"name": "HubPagesShell.status",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet rendered at the end of the top bar, after the alerts and the MOCK badge, such as a live-updates indicator. Defaults to undefined."
+			},
+			{
 				"name": "HubPagesShell.children",
 				"type": "Snippet",
 				"required": false,

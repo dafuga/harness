@@ -48,7 +48,7 @@ describe('phoneTrackerInboxSource overview', () => {
 		const reply = await phoneTrackerInboxSource(t).overview();
 		expect(reply.value?.rows.map((row) => [row.header.id, row.bucket])).toEqual([
 			['aaaaaa1', 'needs-you'],
-			['bbbbbb2', 'blocked']
+			['bbbbbb2', 'waiting']
 		]);
 		expect(reply.value?.unresolvedFlags).toBe(1);
 		expect(reply.value?.needsYouCapped).toBe(false);
@@ -89,11 +89,22 @@ describe('phoneTrackerInboxSource overview', () => {
 
 describe('phoneTrackerInboxSource detail', () => {
 	it('reads an item with its flag, notes, runs and reviewed revision', async () => {
+		const flag = {
+			state: 'open',
+			at: null,
+			question: 'Merge?',
+			options: [
+				{ label: 'Merge', effect: '' },
+				{ label: 'Hold', effect: '' }
+			],
+			ask_command: "  printf '%s\\n' 'fixture build'\n  git status --short  ",
+			ask_host: 'primary-mac'
+		};
 		const { tools: t } = tools(() => ({
 			data: {
 				item: header('cccccc3', 'blocked'),
 				notes: [{ id: 'n1', author: 'Daniel', at: '2026-11-23', text: 'Looked' }],
-				flag: { state: 'open', at: null, question: 'Merge?' },
+				flag,
 				runs: [
 					{
 						id: '7',
@@ -111,7 +122,7 @@ describe('phoneTrackerInboxSource detail', () => {
 		const reply = await phoneTrackerInboxSource(t).detail('cccccc3');
 		expect(reply.value).toMatchObject({
 			header: { id: 'cccccc3' },
-			flag: { question: 'Merge?' },
+			flag,
 			revision: 'rev-9'
 		});
 		expect(reply.value?.runs[0]).toMatchObject({ state: 'done', outcome: 'ok', endedAt: 3 });

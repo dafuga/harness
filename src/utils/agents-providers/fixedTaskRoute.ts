@@ -32,9 +32,8 @@ export function fixedTaskRoute(
 	table: TrackerTaskTable = {}
 ): ClaudeRoute | undefined {
 	if (type === 'deploy') return deployRoute(item, ladder, table);
-	if (type !== 'coordinator' && type !== 'design') return undefined;
-	const builtIn = { coordinator: 'opus:high', design: 'fable:high' }[type];
-	return routeFrom(table[type] ?? builtIn, ladder, type);
+	if (type !== 'design') return undefined;
+	return routeFrom(table.design ?? 'fable:high', ladder, type);
 }
 
 // BuildFlexity deploys stay on one model; other projects' deploys retry on Opus.
@@ -78,6 +77,7 @@ export function configuredTaskRoute(
 	type: TrackerTaskType,
 	{ cfg, claudeOnly }: TrackerRouteContext
 ): ClaudeRoute | undefined {
+	if (type === 'coordinator') return undefined;
 	const specs = cfg?.autolaunch?.taskRoutes?.[type] ?? [];
 	const named = specs.map((spec) => parseUnpinned(spec, ladder));
 	const allowed = named.filter((step) => !claudeOnly || allowedOnClaude(step, type));

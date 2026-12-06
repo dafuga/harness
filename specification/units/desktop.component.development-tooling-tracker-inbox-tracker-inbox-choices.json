@@ -10,6 +10,7 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.explorer-ui-explorer-kit-command-block",
 			"reports.component.modal",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -35,7 +36,7 @@
 				"name": "TrackerInboxChoices.flag",
 				"type": "InboxFlag",
 				"required": true,
-				"description": "The open flag with its question, choices, recommendation and confirm kind."
+				"description": "The open flag with its question, choices, recommendation, confirm kind and optional command and host."
 			},
 			{
 				"name": "TrackerInboxChoices.busy",
@@ -84,6 +85,11 @@
 		},
 		{
 			"unit": "desktop.module.development-tooling-tracker-inbox-tracker-inbox",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-command-block",
 			"via": "import",
 			"origin": "derived"
 		},

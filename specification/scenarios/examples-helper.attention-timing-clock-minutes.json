@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-helper.attention-timing-clock-minutes",
+	"title": "helper.attention-timing-clock-minutes examples",
+	"kind": "headless",
+	"units": ["helper.attention-timing-clock-minutes"],
+	"builds": [],
+	"states": [
+		{
+			"id": "turns-hh-mm-into-minutes-after-midnight",
+			"title": "Converts HH:MM wall-clock text to minutes after midnight",
+			"coverage": "required"
+		},
+		{
+			"id": "accepts-a-one-digit-hour",
+			"title": "Accepts a single-digit hour",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-text-that-is-not-hh-mm",
+			"title": "Throws a RangeError naming the bad text",
+			"coverage": "required"
+		},
+		{
+			"id": "does-not-range-check-hours-or-minutes",
+			"title": "Documents that a well-formed but impossible time is not rejected",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/helper.attention-timing-clock-minutes.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"turns-hh-mm-into-minutes-after-midnight",
+				"accepts-a-one-digit-hour",
+				"rejects-text-that-is-not-hh-mm",
+				"does-not-range-check-hours-or-minutes"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"turns-hh-mm-into-minutes-after-midnight",
+				"accepts-a-one-digit-hour",
+				"rejects-text-that-is-not-hh-mm",
+				"does-not-range-check-hours-or-minutes"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"turns-hh-mm-into-minutes-after-midnight",
+				"accepts-a-one-digit-hour",
+				"rejects-text-that-is-not-hh-mm",
+				"does-not-range-check-hours-or-minutes"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

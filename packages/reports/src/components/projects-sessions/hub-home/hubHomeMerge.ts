@@ -52,7 +52,8 @@ function mergeAgents(all: HomeAgent[]): HomeAgent[] {
 		precedence[a.state] !== precedence[b.state]
 			? precedence[a.state] < precedence[b.state]
 			: Date.parse(a.since) > Date.parse(b.since);
-	const byId = Map.groupBy(all, (agent) => agent.id);
+	const byId = new Map<string, HomeAgent[]>();
+	for (const agent of all) byId.set(agent.id, [...(byId.get(agent.id) ?? []), agent]);
 	return newest(all, (agent) => agent.id, wins)
 		.map((winner) => withLiveWork(winner, byId.get(winner.id) ?? [winner]))
 		.sort((a, b) => precedence[a.state] - precedence[b.state] || a.name.localeCompare(b.name));

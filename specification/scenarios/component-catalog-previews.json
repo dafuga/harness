@@ -287,6 +287,7 @@
 		"reports.component.projects-sessions-hub-home-hub-dock-chat",
 		"reports.component.projects-sessions-hub-home-hub-dock-list",
 		"reports.component.projects-sessions-hub-home-hub-dock-pick",
+		"reports.component.projects-sessions-hub-home-hub-home-agent-channels",
 		"reports.component.projects-sessions-hub-home-hub-home-agents-section",
 		"reports.component.projects-sessions-hub-home-hub-home-board",
 		"reports.component.projects-sessions-hub-home-hub-home-board-card",
@@ -422,6 +423,7 @@
 		"reports.component.shared-primitives-compare-panes",
 		"reports.component.shared-primitives-data-table",
 		"reports.component.shared-primitives-detail-list",
+		"reports.component.shared-primitives-dictation-field",
 		"reports.component.shared-primitives-linkified-text",
 		"reports.component.shared-primitives-loading-state",
 		"reports.component.source-code-action",
@@ -6933,6 +6935,12 @@
 			"units": ["reports.component.projects-sessions-hub-home-hub-dock-pick"]
 		},
 		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-agent-channels",
+			"title": "HubHomeAgentChannels",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-agent-channels"]
+		},
+		{
 			"id": "reports-component-projects-sessions-hub-home-hub-home-agents-section",
 			"title": "HubHomeAgentsSection",
 			"coverage": "required",
@@ -8545,6 +8553,36 @@
 			"title": "DetailList: attributes",
 			"coverage": "required",
 			"units": ["reports.component.shared-primitives-detail-list"]
+		},
+		{
+			"id": "reports-component-shared-primitives-dictation-field",
+			"title": "shared-primitives-dictation-field",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-dictation-field"]
+		},
+		{
+			"id": "reports-component-shared-primitives-dictation-field-starting",
+			"title": "shared-primitives-dictation-field · starting",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-dictation-field"]
+		},
+		{
+			"id": "reports-component-shared-primitives-dictation-field-listening",
+			"title": "shared-primitives-dictation-field · listening",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-dictation-field"]
+		},
+		{
+			"id": "reports-component-shared-primitives-dictation-field-permission-denied",
+			"title": "shared-primitives-dictation-field · permission-denied",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-dictation-field"]
+		},
+		{
+			"id": "reports-component-shared-primitives-dictation-field-disabled",
+			"title": "shared-primitives-dictation-field · disabled",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-dictation-field"]
 		},
 		{
 			"id": "reports-component-shared-primitives-linkified-text",
@@ -10290,6 +10328,7 @@
 				"reports-component-projects-sessions-hub-home-hub-dock-chat",
 				"reports-component-projects-sessions-hub-home-hub-dock-list",
 				"reports-component-projects-sessions-hub-home-hub-dock-pick",
+				"reports-component-projects-sessions-hub-home-hub-home-agent-channels",
 				"reports-component-projects-sessions-hub-home-hub-home-agents-section",
 				"reports-component-projects-sessions-hub-home-hub-home-board",
 				"reports-component-projects-sessions-hub-home-hub-home-board-card",
@@ -10559,6 +10598,11 @@
 				"reports-component-shared-primitives-detail-list-duplicate-labels",
 				"reports-component-shared-primitives-detail-list-flat",
 				"reports-component-shared-primitives-detail-list-attributes",
+				"reports-component-shared-primitives-dictation-field",
+				"reports-component-shared-primitives-dictation-field-starting",
+				"reports-component-shared-primitives-dictation-field-listening",
+				"reports-component-shared-primitives-dictation-field-permission-denied",
+				"reports-component-shared-primitives-dictation-field-disabled",
 				"reports-component-shared-primitives-linkified-text",
 				"reports-component-shared-primitives-loading-state",
 				"reports-component-shared-primitives-loading-state-default-label",

@@ -63,11 +63,16 @@ test('Keeps a done card in Done', () => {
 	const cards = [{ column: 'done' as const, project: 'Agent done', row: row('done') }];
 	const asks = [ask('done', '2026-01-02T00:00:00Z')];
 	const result = askedCards(cards, asks);
-	expect(result).toHaveLength(1);
-	expect(result[0]).toMatchObject({ column: 'done', row: { key: 'done' } });
-	expect(result[0].ask).toBeUndefined();
+	expect(result).toHaveLength(2);
+	expect(result[0]).toMatchObject({ column: 'needs', row: { key: 'ask:done' }, ask: asks[0] });
+	expect(result[1]).toMatchObject({ column: 'done', row: { key: 'done' } });
+	expect(result[1].ask).toBeUndefined();
 	recordExampleCases(meta('keeps-a-done-card-in-done'), [
-		{ name: 'listed ask does not duplicate done card', input: { cards, asks }, output: result }
+		{
+			name: 'open ask on done item stays answerable while done card keeps no ask',
+			input: { cards, asks },
+			output: result
+		}
 	]);
 });
 

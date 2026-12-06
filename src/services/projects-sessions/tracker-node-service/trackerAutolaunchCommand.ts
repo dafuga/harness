@@ -1,22 +1,29 @@
 // @harness-uid u_gvqtr5mdwv
-import { outgoingDraftPath } from '../tracker-outgoing-draft-service/outgoingDraftAgentApi';
+import {
+	outgoingDraftPath,
+	outgoingDraftSubPath
+} from '../tracker-outgoing-draft-service/outgoingDraftAgentApi';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerSupervisorService } from '../TrackerSupervisorService';
 import { trackerLaunchAwareItemResponse } from './confirmTrackerLaunch';
 import { readTrackerNodeInspection } from './readTrackerNodeInspection';
+import { trackerAgentRoute } from './trackerAgentRoute';
 
 const commands = new Set(
 	['pause', 'resume', 'clear-quota', 'prefer'].map((name) => '/autolaunch/' + name)
 );
 
-/** Routes without a fixed case: launch switches, read-only inspections, then items. */
+/** Routes without a fixed case: agents, launch switches, read-only inspections, then items. */
 export function trackerCommandOrItemResponse(
 	request: Request,
 	path: string,
 	runtime: TrackerNativeRuntimeService,
 	supervisor: TrackerSupervisorService
 ) {
-	if (path === outgoingDraftPath) return runtime.outgoingDrafts.route(request);
+	const agent = trackerAgentRoute(request, path, runtime);
+	if (agent) return agent;
+	if (outgoingDraftSubPath(path, outgoingDraftPath) !== undefined)
+		return runtime.outgoingDrafts.route(request);
 	if (request.method === 'POST' && commands.has(path))
 		return runTrackerAutolaunchCommand(request, path, runtime);
 	const inspection =

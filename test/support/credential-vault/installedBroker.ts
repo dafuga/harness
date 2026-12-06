@@ -42,6 +42,13 @@ export function installedBroker(directory: string, deviceId: string) {
 		agentSocket,
 		journal: () => readFileSync(journal, 'utf8'),
 		makeUnsafe: () => chmodSync(driver, 0o666),
+		/** Runs the install step's key command and returns what it prints. */
+		installKey: (state: string) => {
+			const args = [cli, 'credential', 'executor-key', '--state', state];
+			const env = { ...process.env, HARNESS_ANALYTICS_DISABLED: '1' };
+			const printed = execFileSync(process.execPath, args, { env, encoding: 'utf8' });
+			return (JSON.parse(printed) as { publicKey: string }).publicKey;
+		},
 		start: (args: string[]) =>
 			start(cli, [
 				...args,

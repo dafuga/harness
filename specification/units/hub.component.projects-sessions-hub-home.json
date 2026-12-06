@@ -23,11 +23,27 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/HubHome.svelte"],
-		"symbols": ["HubHome", "HubHome.accountMenu", "HubHome.notifications", "HubHome.accountPanel"]
+		"symbols": [
+			"HubHome",
+			"HubHome.notifications",
+			"HubHome.liveStatus",
+			"HubHome.header",
+			"HubHome.accountMenu",
+			"HubHome.status",
+			"HubHome.accountPanel"
+		]
 	},
 	"contract": {
 		"origin": "declared",
-		"inputs": [],
+		"inputs": [
+			{
+				"name": "HubHome.children",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional signed-in Home content rendered above the dashboard cards."
+			}
+		],
 		"outputs": [
 			{
 				"name": "HubHome",
@@ -41,6 +57,48 @@
 		"initialization": [],
 		"snippets": [
 			{
+				"name": "HubHome.notifications",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.notifications",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.liveStatus",
+				"inputs": [
+					{
+						"name": "HubHome.liveStatus.legacy",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHome.liveStatus",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHome.header",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHome.header",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "HubHome.accountMenu",
 				"inputs": [],
 				"outputs": [
@@ -53,11 +111,11 @@
 				"errorStatus": "none-found"
 			},
 			{
-				"name": "HubHome.notifications",
+				"name": "HubHome.status",
 				"inputs": [],
 				"outputs": [
 					{
-						"name": "HubHome.notifications",
+						"name": "HubHome.status",
 						"type": "markup"
 					}
 				],
@@ -115,11 +173,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.config.public-site-home-download",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "hub.function.browser-context",
 			"via": "import",
 			"origin": "derived"
@@ -136,16 +189,6 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-client",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.projects-sessions-hub-home-merge",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.projects-sessions-hub-home-presentation",
 			"via": "import",
 			"origin": "derived"
 		},

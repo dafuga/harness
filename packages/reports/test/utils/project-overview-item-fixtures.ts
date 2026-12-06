@@ -50,10 +50,14 @@ function alphaBetaRows(): Record<string, unknown>[] {
 		}),
 		row(['alpha-app', 'a2', 'in_progress', 'Migrate invoices', '2026-11-19T14:41:00.000Z']),
 		row(['beta-site', 'b1', 'blocked', 'Connect domain', '2026-11-20T15:41:00.000Z'], {
-			extra: { blocked_reason: 'Waiting on DNS from registrar' }
+			extra: {
+				needs_daniel: true,
+				resolved: false,
+				blocked_reason: 'Confirm domain ownership with Daniel'
+			}
 		}),
 		row(['beta-site', 'b2', 'blocked', 'Buy certificate', '2026-11-20T10:41:00.000Z'], {
-			extra: { blocked_reason: 'Old reason: budget' }
+			extra: { needs_daniel: true, resolved: false, blocked_reason: 'Old reason: budget' }
 		})
 	];
 }
@@ -66,7 +70,11 @@ function gammaDeltaRows(): Record<string, unknown>[] {
 			notes: [{ at: '2026-11-20T20:11:00.000Z', node: 'box', text: 'Wrote tests' }]
 		}),
 		row(['gamma-api', 'g2', 'blocked', 'Vendor access', '2026-11-20T17:41:00.000Z'], {
-			extra: { blocked_reason: 'Needs API key from vendor' }
+			extra: {
+				needs_daniel: true,
+				resolved: false,
+				blocked_reason: 'Daniel to share API key'
+			}
 		}),
 		row(['delta-docs', 'd1', 'in_progress', 'Write onboarding guide', '2026-11-20T18:41:00.000Z'])
 	];

@@ -20,16 +20,8 @@ export function createClipInputContext(root: string): ClipInputContext {
 	};
 	for (const path of [...context.paths].filter((path) =>
 		/^specification\/units\/[^/]+\.json$/.test(path)
-	)) {
-		const owner = JSON.parse(readClipInput(context, path).text) as VideoOwner;
-		if (!owner.id || !Array.isArray(owner.owns?.source) || !Array.isArray(owner.dependencies))
-			throw new ExpectedCliError(`Invalid video owner binding ${path}`);
-		if (context.owners.has(owner.id))
-			throw new ExpectedCliError(`Duplicate video owner ${owner.id}`);
-		context.owners.set(owner.id, owner);
-		for (const source of owner.owns.source)
-			context.sourceOwners.set(source, [...(context.sourceOwners.get(source) ?? []), owner.id]);
-	}
+	))
+		registerVideoOwner(context, path);
 	const tool = spawnSync('ffmpeg', ['-version'], {
 		timeout: 5000,
 		maxBuffer: 32_768,
@@ -38,6 +30,17 @@ export function createClipInputContext(root: string): ClipInputContext {
 	if (tool.status !== 0) throw new ExpectedCliError('Missing ffmpeg recording toolchain');
 	context.tool = tool.stdout;
 	return context;
+}
+
+function registerVideoOwner(context: ClipInputContext, path: string): void {
+	const owner = JSON.parse(readClipInput(context, path).text) as VideoOwner;
+	if (!owner.id || !Array.isArray(owner.owns?.source) || !Array.isArray(owner.dependencies))
+		throw new ExpectedCliError(`Invalid video owner binding ${path}`);
+	if (context.owners.has(owner.id)) throw new ExpectedCliError(`Duplicate video owner ${owner.id}`);
+	context.owners.set(owner.id, owner);
+	if (owner.status !== 'active') return;
+	for (const source of owner.owns.source)
+		context.sourceOwners.set(source, [...(context.sourceOwners.get(source) ?? []), owner.id]);
 }
 
 export function readClipInput(context: ClipInputContext, path: string): ClipInputFile {

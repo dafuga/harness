@@ -234,7 +234,7 @@
 			{
 				"name": "RemoteFailure",
 				"type": "thrown",
-				"description": "A RemoteFailure, the only error the client raises itself: its `code` is `offline` when the client is closed or not bound, `deadline` when no answer arrives in time, `request-expired` for a change pending across an epoch change, or the code of an error response from the host. Errors thrown by the caller's `send`, `uuid` or listener functions propagate unchanged."
+				"description": "A RemoteFailure, the only error the client raises itself: its `code` is `offline` when the client is closed or not bound (the default message is “The computer is not connected.”), `deadline` when no answer arrives in time, `request-expired` for a change pending across an epoch change, or the code of an error response from the host. Errors thrown by the caller's `send`, `uuid` or listener functions propagate unchanged."
 			}
 		],
 		"errorStatus": "declared",

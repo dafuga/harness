@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_62ump5nnwq -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import './trackerInboxChoices.css';
 	import { onMount } from 'svelte';
 	import type {
@@ -168,13 +169,15 @@
 				void search(query);
 			}}
 		>
-			<hx-input-search
-				aria-label="Search items by ID or title"
-				placeholder="Search by ID or title"
-				maxlength="160"
-				value={query}
-				oninput={(event: Event) => (query = (event.currentTarget as HTMLInputElement).value)}
-			/>
+			<DictationField
+				><hx-input-search
+					aria-label="Search items by ID or title"
+					placeholder="Search by ID or title"
+					maxlength="160"
+					value={query}
+					oninput={(event: Event) => (query = (event.currentTarget as HTMLInputElement).value)}
+				/></DictationField
+			>
 		</hx-form>
 
 		{#if filter === 'reminders' && !found}

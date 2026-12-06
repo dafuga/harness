@@ -39,7 +39,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.accounts-access-vault",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.accounts-access-vault-management",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.activity",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.agents-providers-assistant",
 			"via": "dynamic-import",
 			"origin": "derived"
 		},

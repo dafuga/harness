@@ -5,9 +5,9 @@ import type {
 } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { isTrackerResumeNote } from '../../../utils/projects-sessions/isTrackerResumeNote';
 
-const recentCount = 10;
-const recentChars = 6_000;
-const noteChars = 1_200;
+const recentCount = 8;
+const recentChars = 3_000;
+const noteChars = 800;
 const handoffChars = 4_000;
 /** Tracker's own bookkeeping, which carries nothing a new session acts on. */
 const routineNote = /^(?:watchdog context:|Closed finished run session |auto-launch requested )/;
@@ -21,8 +21,14 @@ export function trackerBriefNotes(item: TrackerItem, recovery: boolean) {
 		: undefined;
 	return [
 		recentNotes(item, handoff),
-		handoff && `## Last handoff\n\n${cut(handoff.text, handoffChars)}`
+		handoff &&
+			`## Last handoff\n\n${supersededWarning(item, handoff)}${cut(handoff.text, handoffChars)}`
 	];
+}
+
+function supersededWarning(item: TrackerItem, handoff: TrackerItemNote) {
+	if (!(Date.parse(item.answered_at ?? '') > Date.parse(handoff.at))) return '';
+	return `This handoff is older than the latest answer (${item.answered_at}). Where they differ about who owns a step or what blocks it, follow the newer answer and notes.\n\n`;
 }
 
 function recentNotes(item: TrackerItem, handoff?: TrackerItemNote) {

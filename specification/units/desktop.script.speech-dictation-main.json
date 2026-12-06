@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.script.speech-dictation-main",
+	"uid": "u_iestehhlgu",
+	"kind": "script",
+	"title": "main",
+	"responsibility": "Runs a standalone Mac Apple Speech session and writes typed transcript and status events to the private parent-process pipe.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/scripts/speech-dictation/main.swift"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/scripts/speech-dictation/main.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/scripts/speech-dictation/main.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

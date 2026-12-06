@@ -6,9 +6,9 @@ import type { TrackerHostStartRequest } from '../../../services/projects-session
 import type {
 	TrackerManagedExec,
 	TrackerManagedTarget,
-	TrackerManagedReceipt,
-	TrackerManagedPresence
+	TrackerManagedReceipt
 } from './trackerManagedHostLauncher.types';
+import { probeManagedTmuxSession } from './trackerManagedTmuxProbe';
 
 import type { TrackerRunReceipt } from '../../../services/agents-providers/TrackerDispatcherService.types';
 import { attemptKey } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
@@ -18,7 +18,6 @@ import {
 	managedSessionName,
 	trackerManagedToken
 } from './trackerManagedLaunchReceipt';
-import { managedTmuxEnvironment, missingTmuxSession } from './trackerTmuxClose';
 import { trackerManagedProviderEnvironment } from './trackerManagedProviderCommands';
 import { trackerCpuBudgetEnvironment } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerStartupCause } from './trackerStartupCause';
@@ -191,14 +190,4 @@ export async function confirmManagedStartupAbsent(
 	return presence === 'absent' && !hasManagedStartupEvidence(path);
 }
 
-export async function probeManagedTmuxSession(
-	{ tmux, socket }: { tmux: string; socket: string },
-	name: string,
-	token: string | undefined,
-	signal: AbortSignal
-): Promise<TrackerManagedPresence> {
-	const result = await managedTmuxEnvironment(tmux, socket, name, signal);
-	if (token && result.code === 0 && result.stdout.trim() === `HARNESS_TRACKER_ATTEMPT=${token}`)
-		return 'live';
-	return result.code === 1 && missingTmuxSession(result.stderr, name) ? 'absent' : 'unknown';
-}
+export { probeManagedTmuxSession } from './trackerManagedTmuxProbe';

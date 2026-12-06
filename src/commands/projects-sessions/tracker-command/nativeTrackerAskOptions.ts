@@ -39,13 +39,21 @@ export function nativeTrackerFlagBody(
 ): Record<string, unknown> {
 	const question = text.length ? text : values.question;
 	const body = nativeTrackerAskBody(values);
+	if (values.on !== undefined && values.command === undefined)
+		throw new TypeError('--on requires --command');
 	const message = String(question ?? '');
 	if (!isTrackerCosMessage(message)) {
 		requirePlainLanguageAsk(message);
 		requireStructuredAsk(values);
 		requireSpec(message, values);
 	}
-	return { question, force: values.force, ...body };
+	return {
+		question,
+		force: values.force,
+		...body,
+		...(values.command !== undefined && { ask_command: values.command }),
+		...(values.on !== undefined && { ask_host: values.on })
+	};
 }
 
 /** Refusals use the existing Chief of Staff inbox before a flag can reach Daniel. */
@@ -103,5 +111,16 @@ export function nativeTrackerBlockBody(reason: string, values: NativeTrackerAskV
 		throw new TypeError(
 			'tracker block never asks Daniel; use tracker flag <id> "<question>" with --option and --recommend'
 		);
+	const wait = values['machine-wait'];
+	if (typeof wait === 'string')
+		return { reason, force: values.force, machine_wait: parseMachineWaitJson(wait) };
 	return { reason, force: values.force };
+}
+
+function parseMachineWaitJson(value: string): unknown {
+	try {
+		return JSON.parse(value);
+	} catch {
+		throw new TypeError('--machine-wait requires a JSON object');
+	}
 }

@@ -1,42 +1,28 @@
 import { statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { VaultBrokerClientAdapter } from '../../../src/adapters/accounts-access/VaultBrokerClientAdapter';
-import { VaultBrokerServerAdapter } from '../../../src/adapters/accounts-access/VaultBrokerServerAdapter';
+import { VaultPaymentService } from '../../../src/services/accounts-access/VaultPaymentService';
+import type { vaultBroker } from '../../support/credential-vault/broker';
 import {
 	approval,
 	origin,
 	sessionRequest,
 	sessionUid,
-	sign,
-	vaultBroker
+	sign
 } from '../../support/credential-vault/broker';
-import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
-import { PrivateBrowserPhoneService } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService';
-import type { PrivateBrowserPhoneOffer } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService.types';
-import { measureWorkload } from '../../support/measureWorkload';
-import { canary, randomNonce } from '../../support/credential-vault/phone';
+import { closeServedBrokers, served } from '../../support/credential-vault/servedBroker';
+import { canary } from '../../support/credential-vault/phone';
 
-const open: VaultBrokerServerAdapter[] = [];
-afterEach(async () => {
-	await Promise.all(open.splice(0).map((server) => server.close()));
-});
+afterEach(closeServedBrokers);
 
-async function served(
-	peer: number | null = sessionUid,
-	configure: (fixture: ReturnType<typeof vaultBroker>) => object = () => ({})
-) {
-	const fixture = vaultBroker();
-	const socketPath = join(fixture.state, 'sock', 'broker.sock');
-	const server = new VaultBrokerServerAdapter({
+function protectedPayments(fixture: ReturnType<typeof vaultBroker>) {
+	const payments = new VaultPaymentService({
 		...fixture,
-		...configure(fixture),
-		socketPath,
-		peerUid: () => peer
+		host: 'mb2',
+		now: () => fixture.clock.now
 	});
-	open.push(server);
-	await server.listen();
-	return { ...fixture, socketPath, client: new VaultBrokerClientAdapter({ socketPath }) };
+	payments.setEnabled(true);
+	return { payments };
 }
 
 test('a synthetic request goes from session to phone to lease over the socket', async () => {
@@ -125,86 +111,53 @@ test('without a kernel-verified peer the broker files requests but refuses a CDP
 	).rejects.toMatchObject({ status: 403 });
 });
 
-async function servedPrivateOffer() {
-	const checked = { submitted: false };
-	const dispose = async () => undefined;
-	const gate = new PrivateBrowserGateService({
-		revokeInput: dispose,
-		disposeForm: dispose,
-		verifyResult: async () => checked.submitted
-	});
-	await gate.recover();
-	let delivery: PrivateBrowserPhoneService | undefined;
-	const run = await served(sessionUid, ({ devices, clock }) => {
-		delivery = new PrivateBrowserPhoneService({
-			devices,
-			gate,
-			now: () => clock.now,
-			submitField: async (_scope, value) => {
-				checked.submitted = value.equals(Buffer.from(canary.password));
-			}
-		});
-		return { privateBrowser: delivery };
-	});
-	const request = await gate.request(run.phone.deviceId);
-	const offer = delivery?.offer(request?.requestId ?? '', run.phone.deviceId, {
-		executor: 'mb2-fixture',
-		origin: 'https://provider.fixture.test',
-		tabId: 'fixture-tab',
-		field: 'fixture-password',
-		action: 'submit-fixture',
-		recipeDigest: 'b'.repeat(64)
-	});
-	if (!offer) throw new Error('Synthetic private offer was rejected');
-	return { run, gate, offer };
-}
-
-async function verifyPrivateOffer() {
-	const { run, gate, offer } = await servedPrivateOffer();
-	const challengePath = '/v1/private-browser/challenge';
-	const signRoute = async (path: string, body?: object) => {
-		const start = run.phone.prove(origin, challengePath, randomNonce(), {
-			path,
-			expiresAt: run.clock.now + 30_000
-		});
-		const { nonce } = await run.client.call<{ nonce: string }>(challengePath, start);
-		await expect(run.client.call(challengePath, start)).rejects.toMatchObject({ status: 401 });
-		return run.phone.prove(origin, path, nonce, body);
+test('only signed device routes can see and approve a protected executor purchase offer', async () => {
+	const disabled = await served();
+	const queuePath = '/v1/device/purchase/requests';
+	const decisionPath = '/v1/device/purchase/decision';
+	await expect(disabled.client.call(queuePath, {})).rejects.toMatchObject({ status: 404 });
+	const run = await served(sessionUid, protectedPayments);
+	const checkout = {
+		merchant: 'fixture-store',
+		origin: 'https://checkout.stripe.com',
+		binding: 'a'.repeat(64),
+		amountMinor: 3500,
+		currency: 'CAD',
+		mode: 'stripe-test'
 	};
-	const offerPath = '/v1/private-browser/offer';
-	const submitPath = '/v1/private-browser/submit';
-	await expect(
-		run.client.call(challengePath, { deviceId: run.phone.deviceId })
-	).rejects.toMatchObject({ status: 400 });
-	const unrelated = run.phone.prove(origin, challengePath, randomNonce(), {
-		path: '/v1/device/decision',
+	const offer = run.payments.request({
+		checkout,
+		description: 'Fixture purchase',
+		item: '25e3ygwc13',
+		session: 'fixture-session',
+		card: { id: 'd'.repeat(32), lastFour: '4242' },
+		recipeDigest: 'b'.repeat(64),
+		runnerFingerprint: 'c'.repeat(64)
+	});
+	await expect(run.client.call('/v1/session/purchase/claim', offer)).rejects.toMatchObject({
+		status: 404
+	});
+	await expect(run.client.call(queuePath, {})).rejects.toMatchObject({ status: 400 });
+	const challenge = () =>
+		run.client.call<{ nonce: string }>('/v1/device/challenge', {
+			deviceId: run.phone.deviceId
+		});
+	const queue = await run.client.call(
+		queuePath,
+		run.phone.prove(origin, queuePath, (await challenge()).nonce)
+	);
+	expect(queue).toEqual([offer]);
+	const { requestId, scope } = offer;
+	const decision = run.phone.prove(origin, decisionPath, (await challenge()).nonce, {
+		requestId,
+		scope,
+		decision: 'approve',
 		expiresAt: run.clock.now + 30_000
 	});
-	await expect(run.client.call(challengePath, unrelated)).rejects.toMatchObject({
-		status: 400
+	expect(await run.client.call(decisionPath, decision)).toEqual({ status: 'approved' });
+	expect(run.payments.claim(requestId, checkout, scope.runnerFingerprint)).toEqual({
+		requestId,
+		scope,
+		expiresAt: run.clock.now + 30_000
 	});
-	await expect(run.client.call(offerPath, {})).rejects.toMatchObject({ status: 400 });
-	const poll = await signRoute(offerPath);
-	const response = await run.client.call<{ offer: PrivateBrowserPhoneOffer }>(offerPath, poll);
-	expect(response).toEqual({ offer });
-	await expect(run.client.call(offerPath, poll)).rejects.toMatchObject({ status: 401 });
-	const copied = await signRoute(offerPath, { requestId: offer.requestId });
-	await expect(run.client.call(offerPath, copied)).rejects.toMatchObject({ status: 400 });
-	const { runnerPublicKey, ...scope } = response.offer;
-	const sealed = run.seal.seal(runnerPublicKey, scope.requestId, Buffer.from(canary.password));
-	const submission = await signRoute(submitPath, { ...scope, sealed });
-	expect(await run.client.call(submitPath, submission)).toEqual({ status: 'completed' });
-	expect(gate.receipt()).toEqual({ requestId: scope.requestId, outcome: 'completed' });
-	expect(await run.client.call(submitPath, submission)).toEqual({ status: 'unavailable' });
-	expect(await run.client.call(offerPath, await signRoute(offerPath))).toEqual({ offer: null });
-	expect(JSON.stringify([response, gate.receipt(), run.audit.read()])).not.toContain(
-		canary.password
-	);
-}
-
-test('serves a scoped private entry offer and verifies sealed completion over the socket', () =>
-	measureWorkload(
-		'adapter.accounts-access-vault-broker-server',
-		'serve-private-field',
-		verifyPrivateOffer
-	));
+});

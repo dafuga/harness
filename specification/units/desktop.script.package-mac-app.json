@@ -4,7 +4,7 @@
 	"uid": "u_gxxwi43nxg",
 	"kind": "script",
 	"title": "package-mac-app",
-	"responsibility": "Assemble the unsigned Harness.app from the installed Electron distribution under a Harness-named executable with no group or other write access, and refuse bundles that break either rule.",
+	"responsibility": "Assemble the unsigned Harness app with its named Electron executable, bundled Tracker and Apple Speech helper, then restrict group and other write access.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -63,7 +63,7 @@
 			{
 				"name": "assembleMacApp",
 				"type": "Promise<void>",
-				"description": "Resolves when the unsigned bundle, its helpers and the bundled Tracker are staged."
+				"description": "Resolves once the unsigned app, speech and migration helpers, permission descriptions and Tracker are staged."
 			},
 			{
 				"name": "restrictBundleModes",
@@ -73,7 +73,7 @@
 			{
 				"name": "verifyMacAppLayout",
 				"type": "void",
-				"description": "Returns when the executable is named Harness, exists, and nothing is group or world writable."
+				"description": "Returns when the Harness executable and executable Apple Speech helper exist and no bundle entry is group or world writable."
 			}
 		],
 		"errors": [
@@ -105,7 +105,7 @@
 					{
 						"name": "assembleMacApp",
 						"type": "Promise<void>",
-						"description": "Resolves when the unsigned bundle, its helpers and the bundled Tracker are staged."
+						"description": "Resolves once the unsigned app, speech and migration helpers, permission descriptions and Tracker are staged."
 					}
 				],
 				"errors": [],
@@ -145,7 +145,7 @@
 					{
 						"name": "verifyMacAppLayout",
 						"type": "void",
-						"description": "Returns when the executable is named Harness, exists, and nothing is group or world writable."
+						"description": "Returns when the Harness executable and executable Apple Speech helper exist and no bundle entry is group or world writable."
 					}
 				],
 				"errors": [
@@ -162,6 +162,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "desktop.module.development-tooling-speech-dictation-dictation-channels",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "desktop.script.mac-icon",
 			"via": "import",
 			"origin": "derived"
@@ -173,6 +178,11 @@
 		},
 		{
 			"unit": "desktop.script.package-mac-tracker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.script.speech-dictation-stage-mac-dictation",
 			"via": "import",
 			"origin": "derived"
 		}

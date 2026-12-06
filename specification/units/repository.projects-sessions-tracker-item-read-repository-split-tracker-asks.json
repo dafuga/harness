@@ -15,6 +15,7 @@
 			"trackerStaleDecisionMinutes",
 			"isStaleDecision",
 			"splitTrackerAsks",
+			"isBlockerOlderThanAnswer",
 			"listTrackerUnblocks"
 		]
 	},
@@ -29,6 +30,11 @@
 			{
 				"name": "splitTrackerAsks.groups",
 				"type": "TrackerDigestGroups",
+				"required": true
+			},
+			{
+				"name": "isBlockerOlderThanAnswer.row",
+				"type": "TrackerItemRow",
 				"required": true
 			},
 			{
@@ -49,6 +55,10 @@
 			{
 				"name": "splitTrackerAsks",
 				"type": "void"
+			},
+			{
+				"name": "isBlockerOlderThanAnswer",
+				"type": "boolean"
 			},
 			{
 				"name": "listTrackerUnblocks",
@@ -89,6 +99,24 @@
 					{
 						"name": "splitTrackerAsks",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isBlockerOlderThanAnswer",
+				"inputs": [
+					{
+						"name": "isBlockerOlderThanAnswer.row",
+						"type": "TrackerItemRow",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isBlockerOlderThanAnswer",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

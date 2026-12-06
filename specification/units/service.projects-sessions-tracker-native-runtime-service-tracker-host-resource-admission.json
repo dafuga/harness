@@ -37,6 +37,11 @@
 				"required": true
 			},
 			{
+				"name": "trackerHostResourceAdmission.adaptive",
+				"type": "boolean",
+				"required": true
+			},
+			{
 				"name": "trackerHostRamSlots.node",
 				"type": "string",
 				"required": true
@@ -81,6 +86,11 @@
 					{
 						"name": "trackerHostResourceAdmission.occupied",
 						"type": "() => TrackerOccupiedRun[]",
+						"required": true
+					},
+					{
+						"name": "trackerHostResourceAdmission.adaptive",
+						"type": "boolean",
 						"required": true
 					}
 				],

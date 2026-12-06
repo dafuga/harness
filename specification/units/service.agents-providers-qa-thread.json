@@ -12,7 +12,7 @@
 		"symbols": ["QaThreadService", "QaThreadService.constructor", "QaThreadService.handleLabel"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "QaThreadService.constructor.eligibility",
@@ -43,7 +43,8 @@
 		"outputs": [
 			{
 				"name": "QaThreadService.handleLabel",
-				"type": "Promise<QaThreadOutcome>"
+				"type": "Promise<QaThreadOutcome>",
+				"description": "Serializes deliveries for each issue in the service, checks the ledger before generating the runbook and recording, then reserves before posting."
 			}
 		],
 		"errors": [],
@@ -61,7 +62,8 @@
 				"outputs": [
 					{
 						"name": "QaThreadService.handleLabel",
-						"type": "Promise<QaThreadOutcome>"
+						"type": "Promise<QaThreadOutcome>",
+						"description": "Serializes deliveries for each issue in the service, checks the ledger before generating the runbook and recording, then reserves before posting."
 					}
 				],
 				"errors": [],

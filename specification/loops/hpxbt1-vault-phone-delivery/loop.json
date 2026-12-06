@@ -1,0 +1,65 @@
+{
+	"name": "hpxbt1-vault-phone-delivery",
+	"goal": "Deliver closed-app Vault approval alerts and preserve signed queue and Face ID checks",
+	"createdAt": "2026-12-02T10:22:06.466Z",
+	"updatedAt": "2026-12-02T10:35:11.613Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-02T10:23:32.666Z",
+			"evidence": "Installed source polls only within active Vault and has no Vault APNs registration; CoS verified two expired approvals and latest successful empty poll about 15h40m old."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-02T10:23:33.448Z",
+			"evidence": "Existing Swift parse cases bypass startup and signing, and signed queue E2E starts with the native phone already active. Extend the existing project check for device APNs wiring and add a reusable CoS tick monitor test with a synthetic journal and alert sink."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-02T10:35:04.495Z",
+			"evidence": "Recorded at 195d4b0b37: missing device APNs flag and zero stale-poll alerts."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-02T10:35:08.172Z",
+			"evidence": "Harness 92d8a7cdd5 installs the startup notification delegate, forwards callbacks and routes taps; CoS tick scans signed poll records and retries stale alerts."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T10:35:11.613Z",
+			"evidence": "Harness loop replay passed unchanged ios-revision-stamp and cos-tick tests at 92d8a7cdd5."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

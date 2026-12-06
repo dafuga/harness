@@ -15,6 +15,7 @@
 			"hub.component.projects-sessions-hub-home-skeleton",
 			"reports.component.explorer-ui-explorer-kit-empty-state",
 			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.projects-sessions-hub-home-hub-home-agent-channels",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h3",
@@ -51,6 +52,13 @@
 				"required": false,
 				"default": [],
 				"description": "Tracker agent values Daniel added as sessions he controls, shown for removal."
+			},
+			{
+				"name": "HubHomeAgents.channelSetup",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "When true, the selected agent's header shows the 'Add to channel' setup. Defaults to false."
 			},
 			{
 				"name": "HubHomeAgents.changeSession",
@@ -143,6 +151,11 @@
 		},
 		{
 			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-agent-channels",
 			"via": "import",
 			"origin": "derived"
 		},

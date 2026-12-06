@@ -5,12 +5,15 @@ export type TrackerSupervisorWorker =
 	| 'chief-review'
 	| 'dispatch'
 	| 'ignore-expiry'
+	| 'machine-waits'
 	| 'messages'
 	| 'notifications'
 	| 'recurring'
 	| 'telemetry'
+	| 'sealedSync'
 	| 'watchdog'
-	| 'web_push';
+	| 'web_push'
+	| 'worktrees';
 
 export interface TrackerSupervisorOptions {
 	now?: () => number;

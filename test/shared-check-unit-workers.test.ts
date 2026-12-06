@@ -1,18 +1,21 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { delimiter, join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { resourceConfigSchema, mib } from '../src/core/execution-runtimes/resourceTypes';
 import type { IsolatedResult } from '../src/utils/reports-media/run-isolated/runIsolated';
 import {
-	primaryShardBootstrap,
-	runSplitUnitCheck
+	primaryUnitBootstrap,
+	runPreferredUnitCheck
 } from '../scripts/shared-checks/checkPrimaryDispatch';
+import { checkEnvironment } from '../scripts/shared-checks/checkScheduling';
 import {
 	unitTestCommand,
 	unitWorkerArguments,
 	unitWorkerBudget
 } from '../scripts/shared-checks/checkUnitWorkers';
 import { snapshot } from './support/resourceFixture';
+import { createTempDirectorySync } from './support/temporary';
 
 const check = { id: 'test:unit', command: unitTestCommand };
 
@@ -49,28 +52,28 @@ describe('shared release unit workers', () => {
 	test('verifies the published commit and tree before checking out source on the primary', () => {
 		const commit = 'a'.repeat(40);
 		const tree = 'b'.repeat(40);
-		const command = primaryShardBootstrap({ repo: '', base: commit, commit, tree });
+		const command = primaryUnitBootstrap({ repo: '', base: commit, commit, tree });
 		const checkout = command.indexOf('worktree add');
 		expect(command.indexOf('merge-base --is-ancestor')).toBeLessThan(checkout);
 		expect(command.indexOf(`${commit}^{tree}`)).toBeLessThan(checkout);
 		expect(spawnSync('/bin/sh', ['-n'], { input: command }).status).toBe(0);
-		expect(primaryShardBootstrap({ repo: '', base: commit, commit: 'bad; value', tree })).toBe(
+		expect(primaryUnitBootstrap({ repo: '', base: commit, commit: 'bad; value', tree })).toBe(
 			'exit 75'
 		);
 	});
 });
 
-describe('primary shard results', () => {
-	test('falls back to only the remaining local partition when primary admission fails', async () => {
+describe('primary unit check results', () => {
+	test('falls back to the complete local check when primary admission fails', async () => {
 		const local = vi.fn(async (shard: typeof check) => runResult(0, shard.command.at(-1)!));
 		const primary = vi.fn(async () => runResult(75, 'primary'));
-		const result = await runSplitUnitCheck(check, new AbortController().signal, { local, primary });
-		expect(local.mock.calls.map(([option]) => option.command.at(-1))).toEqual([
-			'--shard=1/2',
-			'--shard=2/2'
-		]);
+		const result = await runPreferredUnitCheck(check, new AbortController().signal, {
+			local,
+			primary
+		});
+		expect(local.mock.calls).toEqual([[check]]);
 		expect(result.status).toBe('passed');
-		expect(result.shardLogs).toEqual(['--shard=1/2', 'primary', '--shard=2/2']);
+		expect(result.shardLogs).toEqual(['primary', check.command.at(-1)]);
 	});
 
 	test.each([
@@ -78,18 +81,51 @@ describe('primary shard results', () => {
 		[66, 'failed'],
 		[124, 'timeout']
 	] as const)(
-		'preserves a completed primary result (exit %s) without repeating its partition',
+		'preserves a completed primary result (exit %s) without repeating the check',
 		async (code, status) => {
 			const local = vi.fn(async () => runResult(0, 'local'));
-			const result = await runSplitUnitCheck(check, new AbortController().signal, {
+			const result = await runPreferredUnitCheck(check, new AbortController().signal, {
 				local,
 				primary: async () => runResult(code, 'primary')
 			});
 			expect(result.status).toBe(status);
-			expect(local).toHaveBeenCalledOnce();
-			expect(result.shardLogs).toEqual(['local', 'primary']);
+			expect(local).not.toHaveBeenCalled();
+			expect(result.shardLogs).toEqual(['primary']);
 		}
 	);
+});
+
+describe('shared check toolchain environment', () => {
+	test('appends existing cargo and bun toolchain bin directories when missing from worker PATH', () => {
+		const root = createTempDirectorySync('harness-check-env-');
+		try {
+			const cargoBin = join(root, '.cargo', 'bin');
+			const customCargoHome = join(root, 'custom-cargo');
+			const customCargoBin = join(customCargoHome, 'bin');
+			mkdirSync(cargoBin, { recursive: true });
+			mkdirSync(customCargoBin, { recursive: true });
+
+			const defaultEnv = checkEnvironment({ HOME: root, PATH: '/usr/bin:/bin' });
+			expect(defaultEnv.PATH?.split(delimiter)).toContain(cargoBin);
+
+			const customEnv = checkEnvironment({
+				HOME: root,
+				CARGO_HOME: customCargoHome,
+				PATH: '/usr/bin:/bin'
+			});
+			expect(customEnv.PATH?.split(delimiter)).toContain(customCargoBin);
+
+			const dedupedEnv = checkEnvironment({
+				HOME: root,
+				PATH: [cargoBin, '/usr/bin'].join(delimiter)
+			});
+			expect(dedupedEnv.PATH?.split(delimiter).filter((entry) => entry === cargoBin)).toHaveLength(
+				1
+			);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
 });
 
 function runResult(exitCode: number, path: string): IsolatedResult {

@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_n2npf4lith -->
 <script lang="ts">
+	import DictationField from '../../shared-primitives/DictationField.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import Select from '../../shared-primitives/Select.svelte';
 	import ProviderPickerCards from '../ProviderPickerCards.svelte';
@@ -9,12 +10,13 @@
 	import { pickerDefault } from './providerPickerDefaults';
 	import { failureText, isSnapshot, readSessions, selectionLabel } from './providerPickerReading';
 	import { type PickerClient } from '../../../utils/agents-providers/providerPickerClient';
-	import type { PickerSnapshot, SwitchRequest } from '../../../../../../src/core/development-tooling/pickerTypes';
+	import type {
+		PickerSnapshot,
+		SwitchRequest
+	} from '../../../../../../src/core/development-tooling/pickerTypes';
 	import '../../../lib/styles/provider-picker.css';
 	let { label = 'Model picker' }: { label?: string } = $props();
-
 	const providers: Record<string, string> = { openai: 'OpenAI', 'harness-claude': 'Claude' };
-
 	let client = $state<PickerClient | null>(null);
 	let snapshot = $state<PickerSnapshot | null>(null);
 	let sessions = $state<SwitchRequest[] | null>(null);
@@ -27,7 +29,6 @@
 	let error = $state('');
 	let closed = false;
 	let seen = { provider: '', model: '' };
-
 	const models = $derived(snapshot?.models ?? []);
 	const choices = $derived(models.filter((item) => item.provider === provider));
 	const current = $derived(choices.find((item) => item.model === model));
@@ -113,6 +114,7 @@
 		void client?.close();
 	});
 </script>
+
 <hx-section
 	class="provider-picker"
 	data-harness-component="provider-picker"
@@ -145,10 +147,17 @@
 			<hx-p class="picker-session">Session <hx-code>{sessionId}</hx-code></hx-p>
 		{:else}
 			<hx-form class="picker-bind" onsubmit={bindSession}>
-				<hx-label class="picker-field">
-					<hx-span>Session ID</hx-span>
-					<hx-input bind:value={draftId} autocomplete="off" spellcheck="false" disabled={locked} />
-				</hx-label>
+				<DictationField
+					><hx-label class="picker-field">
+						<hx-span>Session ID</hx-span>
+						<hx-input
+							bind:value={draftId}
+							autocomplete="off"
+							spellcheck="false"
+							disabled={locked}
+						/>
+					</hx-label></DictationField
+				>
 				<hx-button type="submit" disabled={locked || !draftId.trim()}>Bind session</hx-button>
 			</hx-form>
 		{/if}

@@ -69,6 +69,16 @@ async function proveWakeRecovery() {
 	});
 	expect(store.maxSeq()).toBe(highWater);
 	expect(() => repo.assertLegacyRollbackSafe()).not.toThrow();
+	const result = { occurrence: iso(now()), status: 'done', at: null, note: 'Imported', by: null };
+	store.appendLocal({ itemId: id, fields: { last_result: JSON.stringify(result) } });
+	await service.tick(signal);
+	expect(repo.history(id)[0]).toMatchObject({
+		occurrence: result.occurrence,
+		status: 'done',
+		result_at: null,
+		fired_at: iso(now()),
+		note: 'Imported'
+	});
 }
 
 test('adopts a job result after losing the reply and wakes the owner once', () =>
@@ -78,7 +88,11 @@ async function proveJobReceipt() {
 	const { db, store, now, advance } = fixture();
 	const repo = new TrackerRecurringRepository(store);
 	const enqueue = vi.fn();
-	const receipt = { code: 10, timedOut: false, output: 'fixture finding' };
+	const receipt = {
+		code: 10,
+		timedOut: false,
+		output: 'Authorization: Bearer fixture.old-token\nfixture finding Bearer fixture.last-token'
+	};
 	const start = vi.fn().mockRejectedValue(new Error('fixture lost job reply'));
 	const observe = vi.fn().mockResolvedValue(receipt);
 	const jobs = { start, observe };
@@ -109,11 +123,11 @@ async function proveJobReceipt() {
 		key: `recurring_due|${id}|${iso(now())}`,
 		payload: {
 			box_job: { exit_code: 10, timed_out: false, status: 'finding' },
-			finding: 'fixture finding'
+			finding: 'Authorization: [redacted]\nfixture finding Bearer [redacted]'
 		}
 	});
 	expect(repo.history(id)).toMatchObject([
-		{ status: 'done', by: 'box-job', note: 'box job: finding: fixture finding' }
+		{ status: 'done', by: 'box-job', note: 'box job: finding: fixture finding Bearer [redacted]' }
 	]);
 	expect(repo.jobStatus()).toEqual({ jobs: 1, running: [], queued: 0 });
 }

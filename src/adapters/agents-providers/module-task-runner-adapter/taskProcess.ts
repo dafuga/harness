@@ -13,6 +13,7 @@ import {
 	ManagedProviderDockerAdapter,
 	managedProviderDockerResources
 } from '../ManagedProviderDockerAdapter';
+import { withModuleModelTurn } from '../../../services/execution-runtimes/host-concurrency-service/withModuleModelTurn';
 import { resourceWork } from '../../../utils/execution-runtimes/resourceWork';
 import type { ResourceContext } from '../../../core/execution-runtimes/resourceTypes';
 import { ProviderRequestGate } from './ProviderRequestGate';
@@ -31,6 +32,9 @@ export async function taskProcess(
 		process.platform,
 		process.env.HARNESS_TASK_DOCKER_IMAGE
 	);
+	if (input.hostAdmitted && !image) {
+		return withModuleModelTurn((resources) => runNativeTaskProcess(command, input, resources));
+	}
 	return resourceWork(
 		{
 			priority: 'coding',

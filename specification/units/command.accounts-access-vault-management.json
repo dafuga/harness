@@ -1,0 +1,96 @@
+{
+	"schemaVersion": 1,
+	"id": "command.accounts-access-vault-management",
+	"uid": "u_4qnqing5cf",
+	"kind": "command",
+	"title": "VaultManagementCommand",
+	"responsibility": "Owns the VaultManagementCommand command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/accounts-access/VaultManagementCommand.ts"],
+		"symbols": ["VaultManagementCommand", "VaultManagementCommand.register"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "VaultManagementCommand.register.program",
+				"type": "Command",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultManagementCommand.register",
+				"type": "void"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "VaultManagementCommand.register",
+				"inputs": [
+					{
+						"name": "VaultManagementCommand.register.program",
+						"type": "Command",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultManagementCommand.register",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.accounts-access-vault-broker-client",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "validator.accounts-access-vault-management",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "validator.accounts-access-vault-wire",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/accounts-access/VaultManagementCommand.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/accounts-access/VaultManagementCommand.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

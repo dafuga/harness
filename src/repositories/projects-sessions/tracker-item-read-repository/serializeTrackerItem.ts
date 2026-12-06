@@ -11,7 +11,8 @@ import type {
 	TrackerItem,
 	TrackerItemRow
 } from '../TrackerItemReadRepository.types';
-import type { StoredTrackerCallback, StoredTrackerNote } from './serializeTrackerItem.types';
+import type { TrackerInfoMessage, TrackerItemForYouFields } from './trackerForYou.types';
+import type { StoredTrackerNote } from './serializeTrackerItem.types';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import {
 	trackerPlanning,
@@ -19,18 +20,20 @@ import {
 } from '../../../utils/projects-sessions/trackerPlanning';
 import { trackerAskOptions } from '../../../utils/projects-sessions/trackerAskOptions';
 import { trackerTaskTypeFields } from './trackerTaskTypeFields';
-import { TrackerItemReadError } from './TrackerItemReadError';
+import { publicCallback } from './trackerPublicCallback';
 
 /** Shape an item for public reads. SQLite-only fields and callback targets stay private. */
 export function serializeTrackerItem(
 	row: TrackerItemRow,
 	notes: SqliteStatement,
-	now: number
-): TrackerItem {
+	now: number,
+	unread?: TrackerInfoMessage[]
+): TrackerItem & TrackerItemForYouFields {
 	const log = notesLog(row, notes);
 	const workstream = readTrackerWorkstream(row.workstream);
 	return {
 		id: row.id,
+		...(unread?.length && { unread_info: unread }),
 		...trackerTaskTypeFields(row, log),
 		...itemClassification(row),
 		title: row.title,
@@ -50,6 +53,7 @@ export function serializeTrackerItem(
 		computer: nullIfEmpty(row.computer),
 		...launchFields(row, now),
 		model: nullIfEmpty(row.model),
+		context_limit: row.context_limit ? Number(row.context_limit) : null,
 		sensitive: Boolean(Number(row.sensitive)),
 		...recurrenceFields(row),
 		owner: row.owner,
@@ -134,6 +138,7 @@ export function trackerAskFields(row: TrackerItemRow, open: boolean, now: number
 		...trackerAskAge(row, now),
 		...(row.options && { options: trackerAskOptions(row.options) }),
 		...(row.confirm && { confirm: row.confirm }),
+		...commandListing(row, Boolean(row.options)),
 		...attachmentListing(row)
 	};
 }
@@ -141,13 +146,20 @@ export function trackerAskFields(row: TrackerItemRow, open: boolean, now: number
 /** Options travel only on asks that have them, so plain items keep their old shape. */
 function askFields(row: TrackerItemRow) {
 	const options = trackerAskOptions(row.options);
+	const open = Boolean(options.length && row.needs_daniel && !row.resolved);
 	return {
 		...(options.length && { options }),
-		...(options.length && row.needs_daniel && !row.resolved && { asked_at: askedAt(row) }),
+		...(open && { asked_at: askedAt(row) }),
 		...(options.length && row.confirm && { confirm: row.confirm }),
+		...commandListing(row, open),
 		...(!row.chief_answer && row.answer_option && { answer_option: Number(row.answer_option) }),
 		...attachmentListing(row)
 	};
+}
+
+function commandListing(row: TrackerItemRow, open: boolean) {
+	if (!open || !row.ask_command) return {};
+	return { ask_command: row.ask_command, ...(row.ask_host && { ask_host: row.ask_host }) };
 }
 
 /** Only the small listing is read out; documents are fetched one at a time. */
@@ -177,27 +189,6 @@ function nullIfEmpty(value: string | null): string | null {
 function hlcMilliseconds(hlc: string): number {
 	const match = /^(\d{15})-\d{6}-.+$/.exec(hlc);
 	return match ? Number(match[1]) : 0;
-}
-
-function publicCallback(raw: string | null): TrackerItem['callback'] {
-	if (!raw) return null;
-	let callback: StoredTrackerCallback | null;
-	try {
-		callback = JSON.parse(raw);
-	} catch {
-		// Native JSON errors can contain part of the stored command or URL.
-		throw new TrackerItemReadError('Invalid Tracker callback metadata', 500);
-	}
-	if (!callback) return null;
-	return { target: callback.url ? webhookLabel(callback.url) : 'command', node: callback.node };
-}
-
-function webhookLabel(url: string): string {
-	try {
-		return `webhook ${new URL(url).host}`;
-	} catch {
-		return 'webhook';
-	}
 }
 
 function itemClassification({ kind, priority }: TrackerItemRow) {

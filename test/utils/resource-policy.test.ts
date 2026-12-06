@@ -166,3 +166,33 @@ test('memory pressure still admits scoped verification checks, and only them', (
 	const low = snapshot({ memoryPressure: 'warning', memoryAvailableBytes: 100 * mib });
 	expect(resourcePolicy([scoped], low, config).granted).toEqual([]);
 });
+
+test('ordinary module checks leave room for a release check and yield to falling CPU headroom', () => {
+	const label = 'Module task check';
+	const running = Array.from({ length: 7 }, (_, i) =>
+		job({ id: `module-${i}`, label, state: 'running' })
+	);
+	const next = job({ id: 'next-module', label, sequence: 8 });
+	const release = job({ id: 'release', label: 'Shared Harness checks', sequence: 9 });
+	expect(resourcePolicy([...running, next, release], snapshot(), config).granted).toEqual([
+		'release'
+	]);
+	expect(
+		resourcePolicy([next], snapshot({ cpuAvailableCores: 2, cpuUsedPercent: 80 }), config).granted
+	).toEqual([]);
+	expect(resourcePolicy([...running.slice(1), next], snapshot(), config).granted).toEqual([
+		'next-module'
+	]);
+});
+
+test('waiting model turns use the worker pool and only their local commands compete for cores', () => {
+	const models = Array.from({ length: 30 }, (_, i) =>
+		job({ id: `model-${i}`, modelTurn: true, state: 'running', cpus: 1, memoryMiB: 2048 })
+	);
+	const checks = models.map(({ id }, i) =>
+		job({ id: `check-${i}`, label: 'Module task check', parentId: id, sequence: i + 1 })
+	);
+	expect(resourcePolicy([...models, ...checks], snapshot(), config).granted).toEqual(
+		checks.slice(0, 7).map(({ id }) => id)
+	);
+});

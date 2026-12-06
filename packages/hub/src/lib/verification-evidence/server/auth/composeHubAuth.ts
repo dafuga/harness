@@ -23,7 +23,13 @@ function githubServices(parts: HubAuthParts, secrets: AuthSecrets) {
 	const app = config.github;
 	if (!app) return null;
 	const api = new GithubApiAdapter({ fetch: parts.fetch });
-	const tokens = new InstallationTokenService({ app, api, cache: parts.tokenCache, now });
+	// Hosted collaboration writes use D1. This App can only mint source read tokens.
+	const tokens = new InstallationTokenService({
+		app: { ...app, collaboration: null },
+		api,
+		cache: parts.tokenCache,
+		now
+	});
 	const grant = { app, api, store, secrets, origin: config.origin, now };
 	const grants = new GithubGrantService(grant);
 	const owner = new GithubOwnerService({ grants, tokens, api, appId: Number(app.appId) });

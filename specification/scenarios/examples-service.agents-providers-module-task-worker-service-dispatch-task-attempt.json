@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-module-task-worker-service-dispatch-task-attempt",
+	"title": "service.agents-providers-module-task-worker-service-dispatch-task-attempt examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-module-task-worker-service-dispatch-task-attempt"],
+	"builds": [],
+	"states": [
+		{
+			"id": "success-records-execution-and-returns-result-without-sessions",
+			"title": "a successful run is recorded with usage, cost and times and the result drops its sessions",
+			"coverage": "required"
+		},
+		{
+			"id": "success-quotes-requested-model-when-none-reported",
+			"title": "with no reported model the requested model is priced and reportedModel is null",
+			"coverage": "required"
+		},
+		{
+			"id": "failure-records-provider-error-and-rethrows",
+			"title": "a rejected run is recorded as failed with provider-error and the same error is rethrown",
+			"coverage": "required"
+		},
+		{
+			"id": "quota-rejection-is-labelled-quota",
+			"title": "an error flagged quotaRejected is recorded with failureCause quota",
+			"coverage": "required"
+		},
+		{
+			"id": "aborted-signal-is-cancelled-or-timeout",
+			"title": "an aborted signal is recorded as cancelled, or timeout when the abort reason is a TimeoutError",
+			"coverage": "required"
+		},
+		{
+			"id": "non-object-rejection-is-still-recorded",
+			"title": "a rejection with undefined or a string is recorded without crashing and rethrown unchanged",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-module-task-worker-service-dispatch-task-attempt.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"success-records-execution-and-returns-result-without-sessions",
+				"success-quotes-requested-model-when-none-reported",
+				"failure-records-provider-error-and-rethrows",
+				"quota-rejection-is-labelled-quota",
+				"aborted-signal-is-cancelled-or-timeout",
+				"non-object-rejection-is-still-recorded"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"success-records-execution-and-returns-result-without-sessions",
+				"success-quotes-requested-model-when-none-reported",
+				"failure-records-provider-error-and-rethrows",
+				"quota-rejection-is-labelled-quota",
+				"aborted-signal-is-cancelled-or-timeout",
+				"non-object-rejection-is-still-recorded"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"success-records-execution-and-returns-result-without-sessions",
+				"success-quotes-requested-model-when-none-reported",
+				"failure-records-provider-error-and-rethrows",
+				"quota-rejection-is-labelled-quota",
+				"aborted-signal-is-cancelled-or-timeout",
+				"non-object-rejection-is-still-recorded"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -168,9 +168,23 @@ export async function appBoard(
 export async function openBoardProjects(page: Page, surface: AppSurface) {
 	const phone = surface === 'phone';
 	const navigation = page.getByRole('navigation', { name: phone ? 'Main tabs' : 'Pages' });
-	if (phone) await navigation.getByText('More', { exact: true }).click();
+	if (phone) await navigation.locator('[aria-label="More"], summary:not([aria-label])').click();
 	await navigation.getByRole('button', { name: 'Projects', exact: true }).click();
 	await page.getByRole('button', { name: 'Open projects', exact: true }).click();
+}
+
+export async function installMacHomeOverride(page: Page, home: OwnerHomeSnapshot) {
+	await page.addInitScript((snapshot) => {
+		const { harness } = window as unknown as { harness: object };
+		Object.assign(harness, {
+			homeSnapshot: async () => snapshot,
+			hostedStatus: async () => ({
+				configured: true,
+				state: 'signed-in',
+				actor: { id: 'google:mock', name: 'Owner', email: 'owner@example.invalid' }
+			})
+		});
+	}, home);
 }
 
 export const sent = (page: Page) =>

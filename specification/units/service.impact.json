@@ -115,6 +115,11 @@
 						}
 					}
 				]
+			},
+			{
+				"name": "ImpactService.compute.checkedElsewhere",
+				"type": "(path: string) => boolean",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -269,6 +274,11 @@
 								}
 							}
 						]
+					},
+					{
+						"name": "ImpactService.compute.checkedElsewhere",
+						"type": "(path: string) => boolean",
+						"required": false
 					}
 				],
 				"outputs": [

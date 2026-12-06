@@ -1,3 +1,5 @@
+import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import type { TrackerHostRunnerOptions } from './trackerHostLaunch.types';
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerEgressPolicy } from '../../../utils/projects-sessions/trackerEgressPolicy.types';
 import type { TrackerGithubFollowUpPolicy } from '../TrackerAdapterPollService.types';
@@ -23,6 +25,7 @@ export interface TrackerHostEffects {
 	watchdog?:
 		| (({ driver: string } | { tmux: string }) & {
 				chiefOfStaff?: true;
+				cosReceiptDirectory?: string;
 				idleWorkMinutes?: number;
 				transcriptRoots?: string[];
 		  })
@@ -44,6 +47,8 @@ export type TrackerHostLaunchConfig = TrackerHostResourceLimits & {
 	defaultEtaMinutes?: number;
 	stallMinutes?: number;
 	maxRunMinutes?: number;
+	/** How long a finished attempt keeps its clean, published worktree. Default 24. */
+	worktreeGraceHours?: number;
 } & ({ driver: string } | { managed: TrackerManagedLaunchConfig });
 
 export interface TrackerManagedLaunchConfig {
@@ -80,6 +85,7 @@ export type TrackerHostAdapterBinding =
 	| { github: { executable: string; configDirectory: string } };
 
 export type TrackerHostAdapterConfig = TrackerHostAdapterBinding & {
+	gmail?: { account: string; tokenDriver: string };
 	manual?: true;
 	followUp?: TrackerGithubFollowUpPolicy & {
 		target: string;
@@ -106,3 +112,16 @@ export type TrackerGuestAuthWriter = (scope: {
 	key: string;
 	apiPort: number;
 }) => void;
+
+export type TrackerHostLaunchEffects = {
+	tmuxExecutable?: string;
+	recoverDroppedSessions?: boolean;
+	automaticEnabled?(): boolean;
+	adapter?: TrackerHostAdapterConfig;
+	workerClient?: TrackerWorkerClient;
+	transcriptRoots?: readonly string[];
+	now?: () => number;
+	ladderConfig?: TrackerLadderConfig;
+	hostResources?: TrackerHostResources;
+	nucPermit?: TrackerHostRunnerOptions['nucPermit'];
+};

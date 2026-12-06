@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-health-service-tracker-health-host-checks",
+	"title": "service.projects-sessions-tracker-health-service-tracker-health-host-checks examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-health-service-tracker-health-host-checks"],
+	"builds": [],
+	"states": [
+		{
+			"id": "healthy-host-passes-every-check",
+			"title": "Returns four passing checks in a fixed order for a healthy host",
+			"coverage": "required"
+		},
+		{
+			"id": "disk-check-needs-five-gigabytes",
+			"title": "Fails the disk check below 5 GB free and passes at exactly 5 GB",
+			"coverage": "required"
+		},
+		{
+			"id": "memory-check-is-skipped-when-unknown-and-needs-1024-mb",
+			"title": "Omits the memory check when memory is unknown and fails below 1024 MB",
+			"coverage": "required"
+		},
+		{
+			"id": "load-check-allows-two-per-core",
+			"title": "Fails when the 15-minute load reaches two per core",
+			"coverage": "required"
+		},
+		{
+			"id": "stray-service-detection",
+			"title": "Flags another long-lived tracker serve process on the same config",
+			"coverage": "required"
+		},
+		{
+			"id": "unlistable-processes-gives-an-informational-check",
+			"title": "Reports an info check and still runs the other checks when ps is unavailable",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-health-service-tracker-health-host-checks.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"healthy-host-passes-every-check",
+				"disk-check-needs-five-gigabytes",
+				"memory-check-is-skipped-when-unknown-and-needs-1024-mb",
+				"load-check-allows-two-per-core",
+				"stray-service-detection",
+				"unlistable-processes-gives-an-informational-check"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"healthy-host-passes-every-check",
+				"disk-check-needs-five-gigabytes",
+				"memory-check-is-skipped-when-unknown-and-needs-1024-mb",
+				"load-check-allows-two-per-core",
+				"stray-service-detection",
+				"unlistable-processes-gives-an-informational-check"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"healthy-host-passes-every-check",
+				"disk-check-needs-five-gigabytes",
+				"memory-check-is-skipped-when-unknown-and-needs-1024-mb",
+				"load-check-allows-two-per-core",
+				"stray-service-detection",
+				"unlistable-processes-gives-an-informational-check"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

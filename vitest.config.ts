@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config';
 import { resourceWorkers } from './src/utils/execution-runtimes/resourceWorkers';
 /** Test discovery stays private to the config which resolves it for each workspace. */
 const testDiscoveryExcludes = [
+	'deploy/**',
 	'packages/**',
 	'**/node_modules/**',
 	'dist/**',

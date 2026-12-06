@@ -2,7 +2,6 @@ import { expect, test } from 'vitest';
 import { measureWorkload } from '../../../../test/support/measureWorkload';
 import { overviewKey } from '../../src/routes/api/tracker-overview/trackerOverviewCache';
 import { MAX_BODY_BYTES } from '../../src/routes/api/tracker-overview/trackerOverviewInput';
-import { overviewSessions } from '../../src/routes/api/tracker-overview/trackerOverviewPolicy';
 import {
 	NOW,
 	OTHER,
@@ -75,13 +74,24 @@ test('the owner publishes with a bearer and reads back the same snapshot, never 
 		const before = await f.handle(overviewRequest('GET', { bearer }));
 		expect(before.status).toBe(503);
 		expect(await before.json()).toEqual({ status: 'unavailable' });
-		const put = await f.handle(overviewRequest('PUT', { bearer }, snapshot()));
+		const current = {
+			...snapshot(),
+			sessionRules: [
+				{
+					at: '2026-11-28T11:50:42.133Z',
+					incident: 'fixture123',
+					skill: 'computer-hygiene',
+					text: 'Close the fixture after testing.'
+				}
+			]
+		};
+		const put = await f.handle(overviewRequest('PUT', { bearer }, current));
 		expect(put.status).toBe(204);
 		expect(await put.text()).toBe('');
 		const cookie = await f.browser();
 		const get = await f.handle(overviewRequest('GET', { cookie }));
 		expect(get.status).toBe(200);
-		expect(await get.json()).toEqual(snapshot());
+		expect(await get.json()).toEqual(current);
 		expect(get.headers.get('cache-control')).toBe('private, no-store');
 		expect(get.headers.get('access-control-allow-origin')).toBeNull();
 	}));
@@ -197,18 +207,4 @@ test('recognized credentials are redacted from display text before anything is s
 	const text = await (await f.handle(overviewRequest('GET', { bearer }))).text();
 	expect(text).toContain('[redacted]');
 	expect(text).not.toContain(token);
-});
-
-test('an unavailable publish clears the stored snapshot', async () => {
-	const f = overviewFixture();
-	const bearer = await f.native();
-	await f.handle(overviewRequest('PUT', { bearer }, snapshot()));
-	expect(
-		(await f.handle(overviewRequest('PUT', { bearer }, { status: 'unavailable' }))).status
-	).toBe(204);
-	expect((await f.handle(overviewRequest('GET', { bearer }))).status).toBe(503);
-});
-
-test('no session store means no overview session at all', () => {
-	expect(overviewSessions({})).toBeNull();
 });

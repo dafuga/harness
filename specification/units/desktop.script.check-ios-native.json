@@ -8,7 +8,27 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["packages/desktop/scripts/check-ios-native.ts"],
+		"source": [
+			"packages/desktop/ios/Checks/Native/ArtifactChecks.swift",
+			"packages/desktop/ios/Checks/Native/Bench.swift",
+			"packages/desktop/ios/Checks/Native/BudgetChecks.swift",
+			"packages/desktop/ios/Checks/Native/CacheChecks.swift",
+			"packages/desktop/ios/Checks/Native/DecisionAlertChecks.swift",
+			"packages/desktop/ios/Checks/Native/EvidenceChecks.swift",
+			"packages/desktop/ios/Checks/Native/HubAccountChecks.swift",
+			"packages/desktop/ios/Checks/Native/HubAccountGoogleChecks.swift",
+			"packages/desktop/ios/Checks/Native/HubOverviewChecks.swift",
+			"packages/desktop/ios/Checks/Native/RedirectChecks.swift",
+			"packages/desktop/ios/Checks/Native/SessionChecks.swift",
+			"packages/desktop/ios/Checks/Native/Support.swift",
+			"packages/desktop/ios/Checks/Native/TrackerReplicaBudgetChecks.swift",
+			"packages/desktop/ios/Checks/Native/TrackerReplicaChecks.swift",
+			"packages/desktop/ios/Checks/Native/TrackerReplicaLifecycleChecks.swift",
+			"packages/desktop/ios/Checks/Native/TrackerReplicaReminderChecks.swift",
+			"packages/desktop/ios/Checks/Native/TrackerReplicaWriteSessionChecks.swift",
+			"packages/desktop/ios/Checks/Native/main.swift",
+			"packages/desktop/scripts/check-ios-native.ts"
+		],
 		"symbols": []
 	},
 	"contract": {

@@ -4,14 +4,14 @@ import type { TrackerLadderConfig } from '../../utils/agents-providers/parseTrac
 import type { TrackerDispatcherService } from '../agents-providers/TrackerDispatcherService';
 import type { TrackerDispatchSchedulerService } from './TrackerDispatchSchedulerService';
 import { TrackerItemReadRepository } from '../../repositories/projects-sessions/TrackerItemReadRepository';
-import { TrackerNotificationQueueRepository } from '../../repositories/projects-sessions/TrackerNotificationQueueRepository';
-import { TrackerNotificationSourceRepository } from '../../repositories/projects-sessions/TrackerNotificationSourceRepository';
+import type { TrackerNotificationSourceRepository } from '../../repositories/projects-sessions/TrackerNotificationSourceRepository';
 import { TrackerRunReadRepository } from '../../repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerRecurringRepository } from '../../repositories/projects-sessions/TrackerRecurringRepository';
 import { composeTrackerBackups } from './tracker-backup-service/composeTrackerBackups';
 import type { TrackerAdapterPollService } from './TrackerAdapterPollService';
 import type { TrackerHubSyncService } from './TrackerHubSyncService';
 import { composeOutgoingDrafts } from './tracker-native-runtime-service/composeOutgoingDrafts';
+import { composeTrackerOutbound as composeOutbound } from './tracker-native-runtime-service/composeTrackerOutbound';
 import { TrackerLocalApiService } from './TrackerLocalApiService';
 import { TrackerPhoneReplicaService } from './TrackerPhoneReplicaService';
 import type {
@@ -26,7 +26,8 @@ import { trackerAutolaunchAdmin } from './tracker-native-runtime-service/tracker
 import { composeTrackerResponder } from './tracker-native-runtime-service/composeTrackerResponder';
 import { composeTrackerRecurrence } from './tracker-native-runtime-service/composeTrackerRecurrence';
 import { composeTrackerIgnoreExpiry } from './tracker-native-runtime-service/composeTrackerIgnoreExpiry';
-import { composeTrackerWebPush } from './tracker-native-runtime-service/composeTrackerWebPush';
+import { composeTrackerWorktreeReclaim } from './tracker-native-runtime-service/composeTrackerWorktreeReclaim';
+import type { composeTrackerWebPush } from './tracker-native-runtime-service/composeTrackerWebPush';
 import { configuredHostAdapter } from './tracker-native-runtime-service/trackerHostAdapter';
 import {
 	configuredHostWatchdog,
@@ -41,9 +42,7 @@ import {
 } from './tracker-native-runtime-service/nativeTrackerLinks';
 import { TrackerMachineService } from './TrackerMachineService';
 import { composeTrackerFleet } from './tracker-native-runtime-service/composeTrackerFleet';
-import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
-import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
 
 export class TrackerNativeRuntimeService {
 	readonly outgoingDrafts: ReturnType<typeof composeOutgoingDrafts>;
@@ -57,6 +56,7 @@ export class TrackerNativeRuntimeService {
 	readonly store: TrackerPersistenceService;
 	readonly items: TrackerLocalApiService;
 	readonly notifications?: TrackerNotificationService;
+	readonly notificationSource: TrackerNotificationSourceRepository;
 	readonly webPush?: ReturnType<typeof composeTrackerWebPush>;
 	readonly adapter?: TrackerAdapterPollService;
 	readonly watchdog?: ReturnType<typeof trackerHostWatchdog>;
@@ -64,8 +64,10 @@ export class TrackerNativeRuntimeService {
 	readonly sync?: TrackerHubSyncService;
 	readonly recurring?: TrackerRecurringService;
 	readonly ignoreExpiry?: () => void;
+	readonly worktreeReclaim?: (signal: AbortSignal) => Promise<void>;
 	readonly telemetry?: (signal: AbortSignal) => Promise<void>;
 	readonly fleetSamples?: () => readonly unknown[];
+	readonly fleetChanged?: () => AbortSignal;
 	readonly machines: TrackerMachineService;
 	readonly now: () => number;
 	private readonly links: TrackerSpokeLoopService[];
@@ -79,10 +81,11 @@ export class TrackerNativeRuntimeService {
 		this.hostEffectsHeld = options.hostEffectsHeld === true;
 		const runs = new TrackerRunReadRepository(database, node);
 		this.machines = new TrackerMachineService(store, { now, sampler: options.machineSampler });
-		[this.notifications, this.webPush] = composeOutbound(store, options);
+		[this.notifications, this.webPush, this.notificationSource] = composeOutbound(store, options);
 		const recurring = composeTrackerRecurrence(store, options, this.notifications);
 		this.recurring = recurring?.worker;
 		this.ignoreExpiry = composeTrackerIgnoreExpiry(store, options);
+		this.worktreeReclaim = composeTrackerWorktreeReclaim(store, options);
 		this.links = composeTrackerLinks(store, options);
 		this.adapter = configuredHostAdapter(store, runs, options, this.now);
 		const dispatch =
@@ -95,7 +98,7 @@ export class TrackerNativeRuntimeService {
 			duePreview: this.duePreview
 		} = composed);
 		const fleet = composeTrackerFleet(runs, { ...options, dispatch }, this);
-		({ tick: this.telemetry, samples: this.fleetSamples } = fleet);
+		({ tick: this.telemetry, samples: this.fleetSamples, changed: this.fleetChanged } = fleet);
 		this.outgoingDrafts = composeOutgoingDrafts(store, options);
 		this.watchdog = configuredHostWatchdog(this, hostEffects, options.automaticEnabled);
 		this.items = composeItemApi(this, runs, fleet.apiOptions(options), { recurring, dispatch });
@@ -118,6 +121,7 @@ export class TrackerNativeRuntimeService {
 		const controller = new AbortController();
 		const lifetime = AbortSignal.any([signal, controller.signal]);
 		const links = this.links.map((link) => link.run(lifetime));
+		if (this.outgoingDrafts.channels) links.push(this.outgoingDrafts.channels.run(lifetime));
 		try {
 			await Promise.all(links);
 		} finally {
@@ -182,32 +186,6 @@ function validateLinks({
 		throw new TypeError('Tracker recurrence needs a hub with a configured notification outbox');
 	const kinds = new Set(links.map((link) => link.link ?? 'hub'));
 	if (kinds.size !== links.length) throw new TypeError('Duplicate Tracker spoke link');
-}
-function composeOutbound(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
-	return [composeNotifications(store, options), composeTrackerWebPush(store, options)] as const;
-}
-
-function composeNotifications(
-	store: TrackerPersistenceService,
-	options: TrackerNativeRuntimeOptions
-) {
-	const notification = configuredTrackerReminderHost(options);
-	if (!notification) return undefined;
-	const { resolveDestination, legacyDestinations, queue, ...delivery } = notification;
-	const resolve = resolveDestination ?? configuredTrackerDestinations(legacyDestinations ?? {});
-	const now = options.now ?? Date.now;
-	return new TrackerNotificationService({
-		...delivery,
-		role: options.role,
-		now,
-		queue:
-			queue ??
-			new TrackerNotificationQueueRepository(store.database, { resolveDestination: resolve, now }),
-		source: new TrackerNotificationSourceRepository(store, {
-			timeZone: options.timeZone ?? 'Europe/Lisbon',
-			resolveDestination: resolve
-		})
-	});
 }
 
 export {

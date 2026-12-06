@@ -1,3 +1,4 @@
+import type { AgentChannelManagement } from './tracker-native-runtime-service/agent-channel-management/agentChannelManagement.types';
 import type { LandingDecision } from './tracker-hub-sync/trackerLandingQueue.types';
 import type { AreaDecision } from './tracker-hub-sync/trackerAreaClaim.types';
 // @harness-uid u_jkomno4o5u
@@ -42,6 +43,7 @@ export type TrackerHubPayload =
 			db_id: string;
 			hub: string;
 			due_policy?: unknown;
+			journal_scope?: 'harness';
 	  }
 	| { ok: true; hub: string; db_id: string; max: number }
 	| { allowed: boolean }
@@ -75,7 +77,9 @@ export interface TrackerHubOptions {
 	claimAreas?: (input: unknown, node: string) => AreaDecision;
 	auth: TrackerSyncAuthService;
 	nodeAuth?: ReadonlyMap<string, TrackerSyncAuthService>;
+	allowNucItem?(id: string, token?: string): boolean;
 	outgoingDrafts?: TrackerOutgoingDraftService;
+	agentChannelManagement?: AgentChannelManagement;
 	outgoingOwnerAuth?: TrackerSyncAuthService;
 	store: TrackerHubStore;
 	machines?: TrackerHubMachineStore;

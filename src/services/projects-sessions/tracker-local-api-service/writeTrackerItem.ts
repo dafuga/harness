@@ -6,6 +6,7 @@ import type { TrackerItemFields } from '../../../utils/projects-sessions/normali
 import { notifyBlockedWaitersOnDone } from './notifyBlockedWaitersOnDone';
 import { recordCosFlag } from './recordCosFlag';
 import { writeChiefReview } from './trackerChiefReview';
+import { writeTrackerForYou } from './trackerForYouWrite';
 import { readActor } from './trackerLocalActor';
 import {
 	itemAction,
@@ -30,6 +31,8 @@ export async function writeTrackerItem(
 	[, id, verb]: string[],
 	ports: TrackerLocalApiDependencies
 ): Promise<Response | undefined> {
+	if (verb === 'inform' || verb === 'read')
+		return writeTrackerForYou(request, ['items', id, verb], ports);
 	const route = itemRoute(request.method, { id, verb }, ports);
 	if (!route) return undefined;
 	const input = await readItemBody(request);
@@ -37,7 +40,7 @@ export async function writeTrackerItem(
 	const actor = readActor(request.headers);
 	const reviewed = id && writeChiefReview(ports, id, { verb, actor, body: input });
 	if (reviewed) return reviewed;
-	if (route.release) return trackerResponse(404, { error: 'review queue unavailable' });
+	if (route.reviewOnly) return trackerResponse(404, { error: 'review queue unavailable' });
 	return applyItemWrite(ports, route, { actor, input });
 }
 
@@ -49,8 +52,8 @@ function itemRoute(
 	const action = itemAction(method, id, verb);
 	const posted = method === 'POST' && Boolean(id);
 	const manual = Boolean(options.manualLaunch) && posted && isTrackerManualLaunch(verb);
-	const release = posted && verb === 'release';
-	return action || manual || release ? { id, verb, action, manual, release } : undefined;
+	const reviewOnly = posted && (verb === 'release' || verb === 'accept');
+	return action || manual || reviewOnly ? { id, verb, action, manual, reviewOnly } : undefined;
 }
 
 function applyItemWrite(

@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-repository.projects-sessions-tracker-ignore-expiry",
+	"title": "repository.projects-sessions-tracker-ignore-expiry examples",
+	"kind": "headless",
+	"units": ["repository.projects-sessions-tracker-ignore-expiry"],
+	"builds": [],
+	"states": [
+		{
+			"id": "reads-ignores-with-end",
+			"title": "The scan selects only live ignored items that have an end, ordered by id",
+			"coverage": "required"
+		},
+		{
+			"id": "commits-planned-restore",
+			"title": "A planned row is re-read and committed with the fields planned from the current row",
+			"coverage": "required"
+		},
+		{
+			"id": "unplanned-rows-take-no-lock",
+			"title": "Rows the plan does not end are never committed",
+			"coverage": "required"
+		},
+		{
+			"id": "row-vanished-no-operation",
+			"title": "A row that no longer matches under the lock writes nothing",
+			"coverage": "required"
+		},
+		{
+			"id": "replan-declines-no-operation",
+			"title": "A current row the plan now declines writes nothing",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/repository.projects-sessions-tracker-ignore-expiry.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"reads-ignores-with-end",
+				"commits-planned-restore",
+				"unplanned-rows-take-no-lock",
+				"row-vanished-no-operation",
+				"replan-declines-no-operation"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"reads-ignores-with-end",
+				"commits-planned-restore",
+				"unplanned-rows-take-no-lock",
+				"row-vanished-no-operation",
+				"replan-declines-no-operation"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"reads-ignores-with-end",
+				"commits-planned-restore",
+				"unplanned-rows-take-no-lock",
+				"row-vanished-no-operation",
+				"replan-declines-no-operation"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
