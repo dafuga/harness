@@ -5,6 +5,7 @@ export const trackerItemApiFields = [
 	'title',
 	'status',
 	'due',
+	'start',
 	'owner',
 	'agent',
 	'notes',

@@ -13,6 +13,7 @@ import type {
 	TrackerAdapterIntakeContext,
 	TrackerAdapterIntakeRecord
 } from '../TrackerAdapterPollService.types';
+import { matchesWayfinderItem } from './matchesWayfinderIssue';
 import { matchesGithubIssue } from './githubIntakeRecord';
 
 export function planTrackerIntake(
@@ -71,7 +72,9 @@ function existingIntakeItem(
 		? repository.candidates().find((item) => item.id === coveredId)
 		: repository.candidates().find(
 				(item) =>
-					matchesGithubIssue(source, record, item, policy?.matchesItem) &&
+					(source.type === 'wayfinder'
+						? matchesWayfinderItem(source, record.key, item.title)
+						: matchesGithubIssue(source, record, item, policy?.matchesItem)) &&
 					matchesTrackerIntakeScope(item, record, {
 						issueItem,
 						followUps: Boolean(policy?.followUp)
@@ -152,6 +155,8 @@ export function trackerEventFields(
 	}
 	if (link.owned && closed) {
 		fields.due = null;
+		fields.needs_daniel = 0;
+		fields.resolved = 1;
 		if (item.launch_source === 'due') fields.auto = null;
 	}
 	return fields;
@@ -186,7 +191,8 @@ function newItemFields(
 		...(record.autoLaunch
 			? { due: time }
 			: { schedule_off: 1, schedule_hold_reason: manualIntakeReason }),
-		...(dueOwner && { adapter_due_owner: dueOwner })
+		...(dueOwner && { adapter_due_owner: dueOwner }),
+		...record.overrides
 	};
 }
 

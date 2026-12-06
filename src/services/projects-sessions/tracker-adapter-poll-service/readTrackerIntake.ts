@@ -14,6 +14,7 @@ import {
 	applyTrackerIntakeEvents,
 	recordIssueAcceptance
 } from './applyTrackerIntakeEvents';
+import { leftToOtherIntake } from './matchesWayfinderIssue';
 import { assertTrackerPollActive } from './trackerAdapterPollError';
 import { commitTrackerIntake, planTrackerIntake } from './commitTrackerIntake';
 import {
@@ -39,7 +40,7 @@ export async function readTrackerIssues(
 	const seen = new Set<number>();
 	for await (const issue of dependencies.provider.readIssues(source, query)) {
 		assertTrackerPollActive(query.signal);
-		if (seen.has(issue.id) || issue.pull_request) continue;
+		if (seen.has(issue.id) || leftToOtherIntake(context, source, issue)) continue;
 		seen.add(issue.id);
 		let link = repository.link(source.id, String(issue.id));
 		const options = {

@@ -48,6 +48,7 @@ const normalizers = {
 	status: normalizeStatus,
 	title: normalizeTitle,
 	due: normalizeTrackerDue,
+	start: normalizeTrackerDue,
 	remind_at: normalizeInstant,
 	parked_until: normalizeInstant,
 	workstream: normalizeTrackerWorkstream,

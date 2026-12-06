@@ -53,6 +53,7 @@ export interface NativeTrackerItem {
 	every?: string;
 	every_tz?: string;
 	due?: string;
+	start?: string;
 	remind_at?: string | null;
 	next_step?: string;
 	parked_until?: string;

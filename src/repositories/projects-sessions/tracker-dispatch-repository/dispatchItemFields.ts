@@ -42,6 +42,7 @@ export function dispatchItem(
 		owner: row.owner,
 		agent: row.agent,
 		due: row.due,
+		start: row.start,
 		project: row.project,
 		repo: row.repo,
 		computer: row.computer,
@@ -133,6 +134,7 @@ export function trackerStoredSchedulingHold(item: TrackerItem, now: number) {
 			scheduleOff: item.schedule_off,
 			scheduleHoldReason: item.schedule_hold && describeTrackerScheduleHold(item.schedule_hold),
 			recurring: item.recurring,
+			start: item.start,
 			parkedUntil: Date.parse(item.parked_until ?? '')
 		},
 		now
