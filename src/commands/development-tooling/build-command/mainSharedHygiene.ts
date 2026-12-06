@@ -1,0 +1,199 @@
+// @harness-uid u_kw7hf3onif
+import type { CheckInput } from './checkDesignPlan.types';
+import type { Elements } from './designCropCandidates.types';
+import { heldElements } from './oversizedParts';
+import type { PlanSections, Review } from './splitPlanParts.types';
+
+const reusableControlLabel = /\breusable\s+control\b/i;
+const leadingReusableLabel = /^\s*reusable\s+control[\s,.:;-]*/i;
+const wrapperFrameName = /\b(card|frame|panel|box|surface|container|wrapper)\b/i;
+
+export type MainSharedCleanup = {
+	removeFiles: string[];
+	renameFiles: { from: string; to: string }[];
+};
+
+type SharedRef = { name: string; ids: string[]; usedBy?: string[] };
+type KeptMain = { name: string; held: Set<string> };
+type OwnerRep = { forMatch: string; matchName: string; fallback: string };
+
+function freeSharedFile(pictures: Review['pictures']): string {
+	const taken = new Set(pictures.map((p) => p.file));
+	let n = 0;
+	while (taken.has(`shared-${n}.png`)) n++;
+	return `shared-${n}.png`;
+}
+
+function cleanReusableDescription(text: string): string {
+	const cleaned = text.replace(leadingReusableLabel, '').trim();
+	return cleaned ? cleaned[0].toUpperCase() + cleaned.slice(1) : text.trim();
+}
+
+function overlapsIds(mainIds: string[], sharedIds: string[]): boolean {
+	if (!sharedIds.length) return false;
+	if (mainIds.length === 1 && sharedIds.includes(mainIds[0])) return true;
+	if (mainIds.length !== sharedIds.length) return false;
+	const set = new Set(sharedIds);
+	return mainIds.every((id) => set.has(id));
+}
+
+function findMatchingShared(
+	mainName: string,
+	mainIds: string[],
+	shared: SharedRef[],
+	mainDescription = ''
+): SharedRef | undefined {
+	if (!mainIds.length) return undefined;
+	const isReusableMain = reusableControlLabel.test(mainDescription);
+	return shared.find((part) => {
+		if (!overlapsIds(mainIds, part.ids)) return false;
+		return isReusableMain || !wrapperFrameName.test(part.name) || !part.usedBy?.includes(mainName);
+	});
+}
+
+function enclosingMainFor(
+	elements: Elements,
+	mainIds: string[],
+	candidates: KeptMain[],
+	pageName: string
+): string {
+	if (!mainIds.length) return pageName;
+	const ownSize = heldElements(elements, mainIds).length;
+	const match = candidates.find(
+		(c) => c.held.size > ownSize && mainIds.every((id) => c.held.has(id))
+	);
+	return match?.name ?? pageName;
+}
+
+function replaceOwners(
+	owners: string[],
+	partName: string,
+	replacements: Map<string, OwnerRep>
+): string[] {
+	const next = owners.map((owner) => {
+		const rep = replacements.get(owner);
+		if (!rep) return owner;
+		return partName === rep.matchName ? rep.forMatch : rep.fallback;
+	});
+	return [...new Set(next.filter((u) => u && u !== partName))];
+}
+
+function remapUsedBy(stages: PlanSections, replacements: Map<string, OwnerRep>) {
+	for (const part of stages.shared.components) {
+		part.usedBy = replaceOwners(part.usedBy, part.name, replacements);
+		for (const variant of [...(part.sizeVariants ?? []), ...(part.styleVariants ?? [])]) {
+			variant.usedBy = replaceOwners(variant.usedBy, part.name, replacements);
+		}
+	}
+}
+
+function classifyMainSections(
+	stages: PlanSections,
+	vis: Map<string, string[]>,
+	sharedRefs: SharedRef[]
+) {
+	const duplicates = new Map<string, string>();
+	const toPromote = new Set<string>();
+	for (const sec of stages.main.sections) {
+		const dup = findMatchingShared(sec.name, vis.get(sec.name) ?? [], sharedRefs, sec.description);
+		if (dup) duplicates.set(sec.name, dup.name);
+		else if (reusableControlLabel.test(sec.description)) toPromote.add(sec.name);
+	}
+	return { duplicates, toPromote };
+}
+
+function promoteMainSection(
+	sec: { name: string; description: string },
+	owner: string,
+	stages: PlanSections,
+	review: Review
+): { from: string; to: string } | undefined {
+	const pic = review.pictures.find((p) => p.name === sec.name);
+	const v = review.visual.find((item) => item.name === sec.name);
+	let renamed: { from: string; to: string } | undefined;
+	if (pic && v) {
+		const nextFile = freeSharedFile(review.pictures);
+		renamed = { from: pic.file, to: nextFile };
+		pic.file = nextFile;
+		v.image = nextFile;
+	}
+	stages.shared.components.push({
+		name: sec.name,
+		description: cleanReusableDescription(sec.description),
+		usedBy: [owner],
+		decision: 'new',
+		library: ''
+	});
+	return renamed;
+}
+
+/**
+ * Pure: enforces main vs shared separation. Drops main sections that duplicate a shared component
+ * (remapping usedBy to the shared component or enclosing main section) and promotes remaining
+ * "Reusable control"-labeled main sections into shared components.
+ */
+export function separateMainAndSharedParts(
+	elements: Elements,
+	stages: PlanSections,
+	review: Review,
+	pageName: string
+): MainSharedCleanup {
+	const vis = new Map(review.visual.map((v) => [v.name, v.elementIds ?? []]));
+	const sharedRefs = stages.shared.components.map((c) => ({
+		name: c.name,
+		ids: vis.get(c.name) ?? [],
+		usedBy: c.usedBy
+	}));
+	const { duplicates, toPromote } = classifyMainSections(stages, vis, sharedRefs);
+	if (!duplicates.size && !toPromote.size) return { removeFiles: [], renameFiles: [] };
+	const keptMains: KeptMain[] = stages.main.sections
+		.filter((s) => !duplicates.has(s.name) && !toPromote.has(s.name))
+		.map((s) => ({
+			name: s.name,
+			held: new Set(heldElements(elements, vis.get(s.name) ?? []).map((e) => e.id))
+		}))
+		.sort((a, b) => a.held.size - b.held.size);
+	const replacements = new Map<string, OwnerRep>();
+	for (const [secName, matchName] of duplicates) {
+		const owner = enclosingMainFor(elements, vis.get(secName) ?? [], keptMains, pageName);
+		replacements.set(secName, { forMatch: owner, matchName, fallback: matchName });
+	}
+	const renameFiles: { from: string; to: string }[] = [];
+	for (const sec of stages.main.sections) {
+		if (!toPromote.has(sec.name)) continue;
+		const owner = enclosingMainFor(elements, vis.get(sec.name) ?? [], keptMains, pageName);
+		const mv = promoteMainSection(sec, owner, stages, review);
+		if (mv) renameFiles.push(mv);
+	}
+	const removeFiles = review.pictures.filter((p) => duplicates.has(p.name)).map((p) => p.file);
+	stages.main.sections = stages.main.sections.filter(
+		(s) => !duplicates.has(s.name) && !toPromote.has(s.name)
+	);
+	review.pictures = review.pictures.filter((p) => !duplicates.has(p.name));
+	review.visual = review.visual.filter((v) => !duplicates.has(v.name));
+	remapUsedBy(stages, replacements);
+	return { removeFiles, renameFiles };
+}
+
+/** Pure: self-check fault when a main page section is labeled as a reusable control or duplicates a shared part. */
+export function mainSharedOverlapFault(
+	plan: CheckInput,
+	vis: Map<string, string[]>
+): string | undefined {
+	const sharedRefs: SharedRef[] = plan.shared.map((s) => ({
+		name: s.name ?? s.image,
+		ids: vis.get(s.image) ?? [],
+		usedBy: s.usedBy
+	}));
+	for (const sec of plan.main.slice(1)) {
+		const secName = sec.name ?? sec.image;
+		if (reusableControlLabel.test(sec.description ?? '')) {
+			return `Main page section "${secName}" is labeled as a reusable control: a part is either page-specific or shared, never both.`;
+		}
+		const dup = findMatchingShared(secName, vis.get(sec.image) ?? [], sharedRefs, sec.description);
+		if (dup) {
+			return `Main page section "${secName}" duplicates shared component "${dup.name}": a part is either page-specific or shared, never both.`;
+		}
+	}
+	return undefined;
+}

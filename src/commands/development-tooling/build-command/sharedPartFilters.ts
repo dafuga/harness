@@ -26,18 +26,26 @@ const mediaOrControlTag = new Set([
 ]);
 
 const canonicalButtonNames: Record<string, string> = {
+	'button:close': 'Close button',
 	'button:icon': 'Icon button',
 	'button:action': 'Action button'
 };
 
-/** Pure: classifies a button control as icon-only or text-labeled action button. */
+const closeButtonHint = /\b(close|dismiss)\b/i;
+
+/** Pure: classifies a button control as close icon, general icon-only, or simple action button. */
 export function buttonGroupKey(
 	elements: Elements,
 	el: RenderedItem
-): 'button:icon' | 'button:action' | undefined {
+): 'button:close' | 'button:icon' | 'button:action' | undefined {
 	if (controlKind(el) !== 'button') return undefined;
-	const hasText = heldElements(elements, [el.id]).some((item) => Boolean(item.text.trim()));
-	return hasText ? 'button:action' : 'button:icon';
+	const held = heldElements(elements, [el.id]);
+	const textItems = held.filter((item) => Boolean(item.text.trim()));
+	if (!textItems.length) {
+		return closeButtonHint.test(`${el.label} ${el.text}`) ? 'button:close' : 'button:icon';
+	}
+	if (textItems.length > 1 || el.rect.height > 56) return undefined;
+	return 'button:action';
 }
 
 function opaqueRootIds(

@@ -89,7 +89,7 @@ export function mergeControlVariants(elements: Elements, stages: PlanSections, r
 		const el = controlOf(byId, visual, part.name);
 		if (!el) continue;
 		const shape = partControlShape(part, el, shapeOf);
-		const isBtn = shape === 'button:icon' || shape === 'button:action';
+		const isBtn = shape === 'button:icon' || shape === 'button:action' || shape === 'button:close';
 		const match = kept.find(
 			(k) => k.shape === shape && (isBtn || !sameSize(k.el, el) || styleOf(k.el) !== styleOf(el))
 		);

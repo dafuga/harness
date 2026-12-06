@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import { rm, writeFile } from 'node:fs/promises';
+import { rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
 	attachControlSizeVariants,
@@ -9,6 +9,8 @@ import {
 import { elementBoxes } from './designCropCandidates';
 import { cropCuts } from './designCropFacts';
 import { hasVisibleDetail } from './designCropSheet';
+import { separateMainAndSharedParts } from './mainSharedHygiene';
+import { normalizeChatMessageBubbles } from './messageBubbleRole';
 import { replaceCrop, type DesignPicture } from './designPlanPictures';
 import { coveredInside, heldElements, oversizedPart, plannedAlike } from './oversizedParts';
 import { paddedCropBoxes } from './paddedCropBoxes';
@@ -40,6 +42,10 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 		for (const file of files) await rm(join(context.session.run, file), { force: true });
 	};
 	const cleanShared = async () => {
+		const sep = separateMainAndSharedParts(context.elements, stages, review, name);
+		for (const mv of sep.renameFiles)
+			await rename(join(context.session.run, mv.from), join(context.session.run, mv.to));
+		await removeFiles(sep.removeFiles);
 		await removeFiles(dropOpaqueEmbeddedParts(context.elements, stages, review, name));
 		await removeFiles(dropPlainTextSharedParts(context.elements, stages, review, name));
 		await removeFiles(mergeControlVariants(context.elements, stages, review));
@@ -53,6 +59,7 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 		pageName: name,
 		layouts: context.layouts
 	});
+	normalizeChatMessageBubbles(context.elements, stages, review, context.sharedLibrary ?? []);
 	applySharedLibraryMatches(context.elements, stages, review, context.sharedLibrary ?? []);
 	await removeFiles(
 		collapseSingleUseLibraryWrappers(context.elements, stages, review, {
