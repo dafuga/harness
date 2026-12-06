@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox, DesignElement, MovedElement } from './buildPartRows.types';
+import { flowDrift } from './designHostFlow';
 import type { HostDriftRead, HostTextDrift, RenderHosts } from './designHostDrift.types';
 
 /** Minimum width slack (px) for a run of text under another computer's fonts. */
@@ -47,9 +48,7 @@ function carriedByParent(
 	if (!parent || !item.now) return false;
 	const own = boxDelta(item);
 	const par = boxDelta(parent);
-	return (
-		abs(own.w) <= 1 && abs(own.h) <= 1 && abs(own.x - par.x) <= 1 && abs(own.y - par.y) <= 1
-	);
+	return abs(own.w) <= 1 && abs(own.h) <= 1 && abs(own.x - par.x) <= 1 && abs(own.y - par.y) <= 1;
 }
 
 /** A shrink-to-fit wrapper whose move/resize is bounded by its drifted direct children. */
@@ -126,6 +125,7 @@ export function hostTextDrift(
 			held.set(item.id, item);
 	}
 	propagateDrift(plan, moved, held);
+	for (const item of flowDrift(plan, moved)) held.set(item.id, item);
 	return {
 		moved: moved.filter(({ id }) => !held.has(id)),
 		drift: moved.filter(({ id }) => held.has(id))
