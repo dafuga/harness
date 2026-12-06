@@ -1,0 +1,159 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "VaultAddLoginDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full-page screenshot: beige backdrop on the left and the whole dialog on the right, with header, Login card, three buttons and empty space below all intact and nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "dbe8dc39d2af1c7898345620ed970d98a591256e7269e5cd7251a32a6f2aa299",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Header",
+      "image": "main-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the 'Add login' title, the bordered icon-only close (X) button and the header's bottom rule; nothing else beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "10a0cde39b0a31f6604f976c98557c6cbbd337e4e28defc7cb599a40c8f59064",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Login details",
+      "image": "main-1.png",
+      "elementIds": [
+        "e8"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the LOGIN heading, 'Add a login for npm', and the Site, Computer and Time left rows with the 45s pill inside the card's full border; no buttons or header.",
+      "model": "claude-haiku-5-5",
+      "sha256": "31702c78b1075fa7ab3ef62bcd4dd968cd9859c61d31181c1f36ebae2add5167",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Action buttons",
+      "image": "main-2.png",
+      "elementIds": [
+        "e21"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all three full-width buttons with their icons (scan, check, ban) and whole borders, with only a small margin; no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9384db9ff569f40599ac9867607453a660a8b7ce7c458d3cf0ef66b3dea02ae2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Dialog surface",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e1"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the entire panel: header with close button, Login card with three rows, the three action buttons, and the panel's left edge with empty space below; nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "792cb7fd0b2523e81383c74355d41bfd72d42cbe853aedbf706561e2beea205a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon button",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e4"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Rounded square button with its full border visible on all sides shows one centred X close icon. No text or other content is beside it, and the margin is small.",
+      "model": "claude-haiku-5-5",
+      "sha256": "64e6be341d91c8fc16395640f07d0d1d24c65c141783fe42fd121e6867aecb93",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e10"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole card border is visible on all four sides, with the Add a login for npm heading and the Site, Computer and Time left rows inside. No Login heading or other content is beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "21ed5fe43a67df48a1f02e8d7baebab6780245956d317caede0950752d8e325a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Login card",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e8"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The small uppercase Login heading above the card is the card's own heading, so it is not extra. The card below it is complete with its border, the Add a login for npm line, and the Site, Computer and Time left pairs.",
+      "model": "claude-haiku-5-5",
+      "sha256": "31702c78b1075fa7ab3ef62bcd4dd968cd9859c61d31181c1f36ebae2add5167",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label and value pair",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e12"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "One row shows the Site label and the npmjs.com value, both fully visible, with a row divider along the bottom. No neighbouring rows or headings are included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "753f17099d57197d0c3e8b8dc9f04aab6bd3f8efe9d64f02f61004b92f34dec0",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Action button",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e22"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The rounded tan button with its full outline shows the Face ID icon and the Review with Face ID label, uncut and with nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f2bb5c7b827b3ed9c081cbc542ae2b17a95868e543ad99455b23178bdd79dffe",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 10,
+  "layout": 0,
+  "main": 4,
+  "shared": 6,
+  "behaviors": 5,
+  "chargedAttempts": 6
+}

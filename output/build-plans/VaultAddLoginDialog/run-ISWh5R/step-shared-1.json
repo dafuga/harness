@@ -1,0 +1,85 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; each list, including a settings list of label and control rows, and separately its repeated item (call a wide horizontal strip a row, and a boxy tile or card a card — never call a tile a row; do not mint single-use list or row wrappers inside a card when a label-value pair already covers its rows); a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button kind, named by kind (one \"Action button\" covering primary, secondary and plain variants, and one \"Icon button\" covering all icon-only toolbar buttons — never list Back/Forward/Reload/Keyboard or Take over/End session as separate components). Leave out layout wrappers, rows inside a card, plain text fragments/headings/labels/status lines (text styles are tokens, not components), embedded/remote page content inside a browser viewport (opaque), and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library and existing shared primitives. Use reuse or adapt with the exact library name when matched; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for VaultAddLoginDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|section||||640x800\ne2|e1|div||||640x80\ne3|e2|h1|||Add login|96x24\ne4|e2|button||Close||40x40\ne5|e4|svg||||16x16\ne7|e1|div||||640x480\ne8|e7|div||||584x240\ne9|e8|h2|||Login|584x16\ne10|e8|div||||584x208\ne11|e10|div|||Add a login for npm|544x40\ne12|e10|div||||544x48\ne13|e12|span|||Site|24x16\ne14|e12|span|||npmjs.com|80x16\ne15|e10|div||||544x48\ne16|e15|span|||Computer|64x16\ne17|e15|span|||Studio Mac|80x16\ne18|e10|div||||544x40\ne19|e18|span|||Time left|56x16\ne20|e18|span|||45s|56x24\ne21|e7|div||||584x160\ne22|e21|button|||Review with Face ID|584x48\nt21|e22|text|||Review with Face ID|584x48\ne23|e22|svg||||16x16\ne25|e21|button|||Add with Face ID|584x48\nt24|e25|text|||Add with Face ID|584x48\ne26|e25|svg||||16x16\ne28|e21|button|||Deny|584x48\nt27|e28|text|||Deny|584x48\ne29|e28|svg||||16x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Add login: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|header||||392x72\\ne2|e1|h1|||Add login|88x24\\ne3|e1|button||Close||48x48\\ne4|e3|svg||||24x24\\ne6|-|main||||392x688\\ne7|e6|section||||360x224\\ne8|e7|h2|||Login|328x16\\ne9|e7|p|||Add a login for npm|328x24\\ne10|e7|div||||328x48\\ne11|e10|span|||Site|24x24\\ne12|e10|span|||npmjs.com|80x24\\ne13|e7|div||||328x48\\ne14|e13|span|||Computer|72x24\\ne15|e13|span|||Studio Mac|80x24\\ne16|e7|div||||328x48\\ne17|e16|span|||Time left|64x24\\ne18|e16|span|||45s|48x24\\ne19|e6|div||||360x168\\ne20|e19|button|||Review with Face ID|360x48\\nt19|e20|text|||Review with Face ID|360x48\\ne21|e20|svg||||24x24\\ne23|e19|button|||Add with Face ID|360x48\\nt22|e23|text|||Add with Face ID|360x48\\ne24|e23|svg||||24x24\\ne26|e19|button|||Deny|360x48\"}]\nPage sections [\"VaultAddLoginDialog\",\"Header\",\"Login details\",\"Action buttons\"]\nDesign library []\nExisting shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0244535,
+    "minutes": 19.173955872433332,
+    "usage": {
+      "input_tokens": 3490,
+      "output_tokens": 48209,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Dialog surface",
+        "description": "The whole VaultAddLoginDialog panel. It contains the Add login header with a close icon button, the Login card, and the group of action buttons.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "decision": "reuse",
+        "library": "DialogFrame"
+      },
+      {
+        "name": "Icon button",
+        "description": "Icon-only button in the dialog header. It shows a small close icon with no visible text and has the accessible label Close.",
+        "usedBy": [
+          "Header"
+        ],
+        "decision": "adapt",
+        "library": "IconOnlyCloseButton"
+      },
+      {
+        "name": "Card frame",
+        "description": "Box that groups a block of content. It is the generic container that the Login card is built from.",
+        "usedBy": [
+          "Login card"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "Login card",
+        "description": "Card that holds the Login heading, the line Add a login for npm, and label and value pairs for Site (npmjs.com), Computer (Studio Mac) and Time left (45s).",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Label and value pair",
+        "description": "A short label paired with its value. The dialog uses it for Site with npmjs.com, Computer with Studio Mac, and Time left with 45s.",
+        "usedBy": [
+          "Login card"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      },
+      {
+        "name": "Action button",
+        "description": "Button with a text label and a small icon, covering primary, secondary and plain variants. The dialog shows Review with Face ID, Add with Face ID and Deny.",
+        "usedBy": [
+          "Action buttons"
+        ],
+        "decision": "adapt",
+        "library": "LabeledIconButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}
