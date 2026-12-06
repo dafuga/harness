@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-UohjeU/source
+
+ ✓ test/commands/build-command/plan-cross-page-reuse.test.ts (2 tests) 6701ms
+   ✓ cross-page reuse-planned matching in harness plan > VaultImportDialog (run-LlPj6J) reuses Login card, expiry helper, and biometric gate planned by VaultAddLoginDialog (run-ISWh5R)  3258ms
+   ✓ cross-page reuse-planned matching in harness plan > VaultAddLoginDialog (run-ISWh5R) reuses Detail card, expiry timer, and biometric confirmation planned by VaultImportDialog (run-LlPj6J)  3440ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:22:25
+   Duration  10.69s (transform 120ms, setup 142ms, collect 52ms, tests 6.70s, environment 0ms, prepare 32ms)
+
