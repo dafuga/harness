@@ -19,12 +19,7 @@ export async function keepEdits(page: Page) {
 	await viewSettings(page);
 	await expect(title).toHaveValue(value);
 	await closeViewSettings(page);
-	const unloading = page.waitForEvent('dialog', { timeout: 2000 });
-	const reload = page.reload({ timeout: 2000 }).catch(() => undefined);
-	const prompt = await unloading;
-	expect(prompt.type()).toBe('beforeunload');
-	await prompt.dismiss();
-	await reload;
+	await cancelReload(page);
 	await expect(page).toHaveURL(address);
 	await viewSettings(page);
 	await expect(title).toHaveValue(value);
@@ -84,6 +79,16 @@ export async function keepNativeNavigation(page: Page) {
 	await expect(page.getByText('Unsaved changes', { exact: true })).toBeVisible();
 }
 
+async function cancelReload(page: Page) {
+	const token = `stay-${Date.now()}-${Math.random()}`;
+	await page.evaluate((value) => Reflect.set(window, '__gameStayToken', value), token);
+	const unloading = page.waitForEvent('dialog', { timeout: 2000 });
+	const reloading = page.evaluate(() => location.reload());
+	const prompt = await unloading;
+	expect(prompt.type()).toBe('beforeunload');
+	await Promise.all([prompt.dismiss(), reloading]);
+	expect(await page.evaluate(() => Reflect.get(window, '__gameStayToken'))).toBe(token);
+}
 /** Typing marks the game unsaved before the field is left, and a canceled reload keeps the text. */
 async function typeAndKeep(page: Page, field: Locator, text: string) {
 	const unsaved = page.getByText('Unsaved changes', { exact: true });
@@ -103,10 +108,7 @@ async function typeAndKeep(page: Page, field: Locator, text: string) {
 		});
 	}
 	await expect(unsaved, `typing "${text}" must mark the game unsaved at once`).toBeVisible();
-	const unloading = page.waitForEvent('dialog', { timeout: 2000 });
-	const reload = page.reload({ timeout: 2000 }).catch(() => undefined);
-	await (await unloading).dismiss();
-	await reload;
+	await cancelReload(page);
 	await expect(field).toHaveValue(text);
 	const dialog = page.getByRole('dialog');
 	const title = (await dialog.count())

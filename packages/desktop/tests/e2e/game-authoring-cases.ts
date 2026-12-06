@@ -74,3 +74,44 @@ export async function checkCheckpointFocus(page: Page) {
 		'After the garden'
 	);
 }
+
+/** Held arrow keys keep real-time speed when rendering runs at 4 fps (250 ms/frame). */
+export async function checkSlowFrameMovement(page: Page) {
+	await page.addInitScript(() => {
+		let now = 1000;
+		let nextId = 1;
+		const queue = new Map<number, FrameRequestCallback>();
+		Object.defineProperty(performance, 'now', { value: () => now, configurable: true });
+		window.requestAnimationFrame = (callback) => {
+			const id = nextId++;
+			queue.set(id, callback);
+			return id;
+		};
+		window.cancelAnimationFrame = (id) => {
+			queue.delete(id);
+		};
+		Object.assign(window, {
+			stepSlowFrame: (ms: number) => {
+				now += ms;
+				for (const [id, callback] of [...queue]) {
+					queue.delete(id);
+					callback(now);
+				}
+			}
+		});
+	});
+	await page.goto('/game');
+	await page.getByRole('button', { name: 'Preview', exact: true }).click();
+	await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
+	await page.locator('canvas').click();
+	await page.keyboard.down('ArrowRight');
+	for (let i = 0; i < 6; i++)
+		await page.evaluate(() =>
+			(window as unknown as { stepSlowFrame(ms: number): void }).stepSlowFrame(250)
+		);
+	await page.keyboard.up('ArrowRight');
+	await expect(
+		page.getByText('Door open', { exact: true }),
+		'1.5 s of held ArrowRight at 250 ms/frame must reach and open the door'
+	).toBeVisible({ timeout: 1000 });
+}
