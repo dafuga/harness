@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Bordered or filled box that wraps the content of a page section. Health summary, Capacity and Running sessions each sit inside one of these boxes.",
+      "usedBy": [
+        "Health summary",
+        "Capacity",
+        "Running sessions"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Label and value pair",
+      "description": "Pairs a short label with a value. Repeats three times in Capacity: RAM with '{free} GB free of {total} GB', CPU · 1 minute with '{load} load / {cores} · {free} estimated free cores', and Startup disk with '{free} GB free'.",
+      "usedBy": [
+        "Capacity"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "Session list",
+      "description": "Group of running-session entries that sits under the Running sessions heading. The primary design shows one entry; the count line below it is plain text outside the list.",
+      "usedBy": [
+        "Running sessions"
+      ],
+      "decision": "reuse",
+      "library": "ItemList"
+    },
+    {
+      "name": "Session row",
+      "description": "Wide horizontal strip for one running session. Holds a session title link and a 'From {origin}' caption. It is named a row because it is a wide strip rather than a boxy card, so the SessionCard name does not match it.",
+      "usedBy": [
+        "Session list"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

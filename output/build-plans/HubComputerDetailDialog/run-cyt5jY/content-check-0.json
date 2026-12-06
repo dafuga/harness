@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Session list",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e217"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Session list has the same picture as Session row: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d37cf3bdcd6afa02855e5f5376edfc66dd757619482a4d7c83e7aea5da6b4529",
+      "priorFailures": [
+        "unrelated: Session list has the same picture as Session row: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}

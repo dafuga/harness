@@ -1,0 +1,11 @@
+[
+  {
+    "parent": "Capacity",
+    "reason": "holds a repeated group together with its frame",
+    "children": [
+      "Capacity row"
+    ],
+    "reused": [],
+    "unsplit": []
+  }
+]

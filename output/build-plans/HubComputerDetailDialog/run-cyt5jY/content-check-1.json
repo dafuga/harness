@@ -1,0 +1,23 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Session list",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e215"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "The list box with the {session title} link and the From {origin} chip is complete, but the crop also shows the neighbouring 'Running sessions' heading above it and the '{count} without listed details' line below it, which the description places outside the list.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c272c611a05e0c51b3197155d95d901a6d01856e050b53402201b64d1f50ea98",
+      "priorFailures": [
+        "unrelated: Session list has the same picture as Session row: pick a container showing multiple items instead of a single item.",
+        "extra: The list box with the {session title} link and the From {origin} chip is complete, but the crop also shows the neighbouring 'Running sessions' heading above it and the '{count} without listed details' line below it, which the description places outside the list."
+      ],
+      "retries": []
+    }
+  ]
+}

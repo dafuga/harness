@@ -1,0 +1,69 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; each list, including a settings list of label and control rows, and separately its repeated item (call a wide horizontal strip a row, and a boxy tile or card a card — never call a tile a row; do not mint single-use list or row wrappers inside a card when a label-value pair already covers its rows); a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button kind, named by kind (one \"Action button\" covering primary, secondary and plain variants, and one \"Icon button\" covering all icon-only toolbar buttons — never list Back/Forward/Reload/Keyboard or Take over/End session as separate components). Leave out layout wrappers, rows inside a card, plain text fragments/headings/labels/status lines (text styles are tokens, not components), embedded/remote page content inside a browser viewport (opaque), and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library and existing shared primitives. Use reuse or adapt with the exact library name when matched; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubComputerDetailDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||640x624\ne196|e190|div||||640x528\ne197|e196|div||||584x136\ne198|e197|div|||{reason} · {reason}|552x24\ne199|e197|div|||CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target|552x24\ne200|e197|div||||552x40\ne201|e200|svg||||16x16\ne204|e200|span|||{pressure message}|552x40\ne205|e196|div||||584x176\ne206|e205|div||||552x40\ne207|e206|span|||RAM|32x24\ne208|e206|span|||{free} GB free of {total} GB|176x24\ne209|e205|div||||552x40\ne210|e209|span|||CPU · 1 minute|96x24\ne211|e209|span|||{load} load / {cores} · {free} estimated free cores|328x24\ne212|e205|div||||552x40\ne213|e212|span|||Startup disk|80x24\ne214|e212|span|||{free} GB free|96x24\ne215|e196|div||||584x136\ne216|e215|h2|||Running sessions|552x24\ne217|e215|div||||552x48\ne218|e217|a|||{session title}|96x24\ne219|e217|span|||From {origin}|96x24\ne220|e215|div|||{count} without listed details|552x24\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Computer detail: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x1000\\ne2|e1|div||||40x8\\ne3|e1|div||||360x56\\ne4|e3|div||||48x48\\ne5|e4|svg||||24x24\\ne8|e3|div||||152x56\\ne9|e8|h1|||{computer name}|152x24\\ne10|e8|span|||{status}|80x24\\nt8|e10|text|||{status}|80x24\\ne11|e10|svg||||8x8\\ne13|e1|div||||360x152\\ne14|e13|p|||{reason} · {reason}|328x24\\ne15|e13|p|||CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target|328x40\\ne16|e13|div||||328x40\\ne17|e16|svg||||16x16\\ne20|e16|p|||{pressure message}|328x40\\ne21|e1|div||||360x224\\ne22|e21|div||||328x48\\ne23|e22|span|||RAM|328x16\\ne24|e22|span|||{free} GB free of {total} GB|328x24\\ne25|e21|div||||328x72\\ne26|e25|span|||CPU · 1 minute|328x16\\ne27|e25|span|||{load} load / {cores} · {free} estimated free cores|328x40\\ne28|e21|div||||328x56\\ne29|e28|span|||Startup disk|328x16\\ne30|e28|span|||{free} GB free|328x24\\ne31|e1|div||||360x192\\ne32|e31|h2|||Running sessions|328x24\\ne33|e31|div||||328x48\\ne34|e33|a|||{session title}|96x24\\ne35|e33|span|||From {origin}|96x24\\ne36|e31|div||||328x48\\ne37|e36|a|||{session title}|96x24\\ne38|e36|span|||From {origin}|96x24\\ne39|e31|p|||{count} without listed details|328x24\"}]\nPage sections [\"HubComputerDetailDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Health summary\",\"Capacity\",\"Running sessions\"]\nDesign library []\nExisting shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0281534,
+    "minutes": 27.673083192216662,
+    "usage": {
+      "input_tokens": 3799,
+      "output_tokens": 55547,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Card frame",
+        "description": "Bordered or filled box that wraps the content of a page section. Health summary, Capacity and Running sessions each sit inside one of these boxes.",
+        "usedBy": [
+          "Health summary",
+          "Capacity",
+          "Running sessions"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "Label and value pair",
+        "description": "Pairs a short label with a value. Repeats three times in Capacity: RAM with '{free} GB free of {total} GB', CPU · 1 minute with '{load} load / {cores} · {free} estimated free cores', and Startup disk with '{free} GB free'.",
+        "usedBy": [
+          "Capacity"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      },
+      {
+        "name": "Session list",
+        "description": "Group of running-session entries that sits under the Running sessions heading. The primary design shows one entry; the count line below it is plain text outside the list.",
+        "usedBy": [
+          "Running sessions"
+        ],
+        "decision": "reuse",
+        "library": "ItemList"
+      },
+      {
+        "name": "Session row",
+        "description": "Wide horizontal strip for one running session. Holds a session title link and a 'From {origin}' caption. It is named a row because it is a wide strip rather than a boxy card, so the SessionCard name does not match it.",
+        "usedBy": [
+          "Session list"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

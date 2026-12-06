@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubComputerDetailDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: {computer name}\",\"span: {status}\",\"svg\",\"div: {reason} · {reason}\",\"div: CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram t\",\"span: {pressure message}\",\"span: RAM\",\"span: {free} GB free of {total} GB\",\"span: CPU · 1 minute\",\"span: {load} load / {cores} · {free} estimated free co\",\"span: Startup disk\",\"span: {free} GB free\",\"h2: Running sessions\",\"a: {session title}\"],\"holdsWhole\":[]},{\"name\":\"Health summary\",\"description\":\"Covers e197: the pressure reasons line (e198), the CPU and RAM percentages against their targets (e199), and the pressure message row with its icon (e200, e201, e204).\",\"contains\":[\"div: {reason} · {reason}\",\"div: CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram t\",\"svg\",\"span: {pressure message}\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Capacity\",\"description\":\"Covers e205: three repeated label-and-value rows (e206, e209, e212) showing RAM as GB free of GB total, CPU load over one minute with estimated free cores, and startup disk GB free.\",\"contains\":[\"span: RAM\",\"span: {free} GB free of {total} GB\",\"span: CPU · 1 minute\",\"span: {load} load / {cores} · {free} estimated free co\",\"span: Startup disk\",\"span: {free} GB free\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Running sessions\",\"description\":\"Covers e215: the 'Running sessions' heading (e216), one row per listed session with a title link and a 'From {origin}' label (e217, e218, e219), and the count of sessions without listed details (e220).\",\"contains\":[\"h2: Running sessions\",\"a: {session title}\",\"span: From {origin}\",\"div: {count} without listed details\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that wraps the content of a page section. Health summary, Capacity and Running sessions each sit inside one of these boxes.\",\"contains\":[\"div: {reason} · {reason}\",\"div: CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram t\",\"svg\",\"span: {pressure message}\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "d885c6ba10d9c419837c0e5757093161b673c6a232ce1e6f775b9255e64ec5b7",
+      "73c631de2a5513bc50975a59d127bb49de764f112cf66d59bda567ea322e273e",
+      "4f3abf73c3e8008fb71827b79be268d77612f31ff3aba1af967c3e77f77047c3",
+      "6d7e2c2ac8ed6aee7e31b390bc0ec1db797d7bba59d529d57fa2ff9a3857bf5f",
+      "73c631de2a5513bc50975a59d127bb49de764f112cf66d59bda567ea322e273e"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.018850699999999998,
+    "minutes": 7.332048041416666,
+    "usage": {
+      "input_tokens": 4172,
+      "output_tokens": 36867,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubComputerDetailDialog",
+        "problem": "none",
+        "reason": "The crop is the full page screenshot: sidebar, header chips, summary cards, lists and the centred dialog are all visible with nothing cut at the edges. The description defines this part as the entire primary page, so the surrounding app content belongs to it rather than being extra."
+      },
+      {
+        "name": "Health summary",
+        "problem": "none",
+        "reason": "The beige card shows the red reasons line, the CPU and RAM percentages against their targets, and the yellow pressure-message row with its warning icon. The card border is complete on all sides with only a few pixels of margin, and no neighbouring content appears."
+      },
+      {
+        "name": "Capacity",
+        "problem": "none",
+        "reason": "The complete beige card shows all three label-and-value rows (RAM, CPU · 1 minute, Startup disk) with their values and dividers. The card border is intact on every side, and no heading or neighbouring content is included."
+      },
+      {
+        "name": "Running sessions",
+        "problem": "none",
+        "reason": "The card shows the Running sessions heading, the session row with its underlined title link and From origin chip, and the count line without listed details. The card border is complete, and nothing from other sections is included."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows one complete bordered, filled box (the Health summary card) with its own contents inside. As a generic frame, one intact representative instance suffices, and nothing beside the box is included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

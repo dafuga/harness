@@ -1,0 +1,185 @@
+[
+  {
+    "name": "HubComputerDetailDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop is the full page screenshot: sidebar, header chips, summary cards, lists and the centred dialog are all visible with nothing cut at the edges. The description defines this part as the entire primary page, so the surrounding app content belongs to it rather than being extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "77ec9c07662f09bca482ff116609d10427258c89e13de0820baeb320d1cefb2b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e190"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+    "sha256": "8ca5f95a270ad72ede6ec58faa01bdd4f5f84e848b53b1388bbb4665448b3c38"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e191.",
+    "sha256": "afb24067cbd4417a0f843f8ff08f16969048bdea099f8d4a059d0cd73340a9ff"
+  },
+  {
+    "name": "Health summary",
+    "image": "main-0.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The beige card shows the red reasons line, the CPU and RAM percentages against their targets, and the yellow pressure-message row with its warning icon. The card border is complete on all sides with only a few pixels of margin, and no neighbouring content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8dec0ff56a63e04c4f8ad74331e8eadfb0b66218dec4561584cad3c6dbfcfc66",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Capacity",
+    "image": "main-1.png",
+    "elementIds": [
+      "e205"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The complete beige card shows all three label-and-value rows (RAM, CPU · 1 minute, Startup disk) with their values and dividers. The card border is intact on every side, and no heading or neighbouring content is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "bcd8565191b219dd241b99d6b0e35c4ee6f27391b3c5a4ae854e11c6ba7da1da",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Running sessions",
+    "image": "main-2.png",
+    "elementIds": [
+      "e215"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The card shows the Running sessions heading, the session row with its underlined title link and From origin chip, and the count line without listed details. The card border is complete, and nothing from other sections is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c272c611a05e0c51b3197155d95d901a6d01856e050b53402201b64d1f50ea98",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete bordered, filled box (the Health summary card) with its own contents inside. As a generic frame, one intact representative instance suffices, and nothing beside the box is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8dec0ff56a63e04c4f8ad74331e8eadfb0b66218dec4561584cad3c6dbfcfc66",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Label and value pair",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e206"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one intact instance: the 'RAM' label and the '{free} GB free of {total} GB' value, with no clipping and no extra content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b299fc219e6797744f5f54c67fff92ed8834852c86d1b991750eed95fdb3edf2",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Session list",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e218",
+      "e219"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "Shows one complete session entry: the underlined {session title} link on the left and the green From {origin} pill on the right, both belonging to the entry. No heading, count or other neighbouring content appears, and nothing of the entry is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f652b0c1122543f21f9a0ab9fc5d7456ff0a10f8dda131b1e6509476c026b0ba",
+    "priorFailures": [
+      "unrelated: Session list has the same picture as Session row: pick a container showing multiple items instead of a single item.",
+      "extra: The list box with the {session title} link and the From {origin} chip is complete, but the crop also shows the neighbouring 'Running sessions' heading above it and the '{count} without listed details' line below it, which the description places outside the list.",
+      "unrelated: Session list has the same picture as Session row: pick a container showing multiple items instead of a single item."
+    ],
+    "retries": [
+      {
+        "attempt": 1,
+        "reason": "The list box with the {session title} link and the From {origin} chip is complete, but the crop also shows the neighbouring 'Running sessions' heading above it and the '{count} without listed details' line below it, which the description places outside the list.",
+        "model": "claude-haiku-5-5"
+      }
+    ]
+  },
+  {
+    "name": "Session row",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e217"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full wide strip for one session with its title link and 'From {origin}' caption, uncut and with no other parts.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d37cf3bdcd6afa02855e5f5376edfc66dd757619482a4d7c83e7aea5da6b4529",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Capacity row",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e209"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Cut by code from one design element to split Capacity; whole and not blank.",
+    "model": "code",
+    "sha256": "8719828d91488bb85f4363227284138458bf5341262002f94ab8ae1d7ef97a0c",
+    "priorFailures": [],
+    "retries": []
+  }
+]
