@@ -4112,7 +4112,7 @@
         "image": "shared-3.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-        "test": "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/label-value-pair.vault-backup-dialog.test.ts",
         "task": "build-1xen70ntt2-label-value-pair",
         "uses": [],
         "reused": false,
@@ -4138,9 +4138,21 @@
             "minutes": 1.3259335340166698
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "VaultBackupDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabelValuePair.svelte: e77 [example] expected: text \"Device ID\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e78 [example] expected: text \"HX-7K2Q-4M9P-0D15\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | shared-3.png [picture] expected: text and icons as heavy as in the design crop: 374.9 pixels of full contrast against the background (within 15%); seen: 474.5 pixels: 27% heavier (bolder, larger or darker) | shared-3.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 16% without one, mostly within 132x34 px at 0,5 of the part: another shape, size, weight, colour or place",
+        "module": "hub.component.shared-primitives-label-value-pair",
+        "registered": "6fa620f4d27f60f2ecaf95aeb8d6a7b8e1750dd3",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
+            "packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/label-value-pair.vault-backup-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Details list",
