@@ -614,19 +614,19 @@
 				"packages/hub/src/components/shared-primitives/Sidebar.svelte",
 				"packages/hub/test/components/shared-primitives/sidebar.hub-browser-viewer-dialog.test.ts",
 				"packages/hub/test/components/shared-primitives/sidebar.hub-members-page.test.ts",
-				"packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts",
 				"packages/hub/test/components/shared-primitives/sidebar.private-browsers-page.test.ts",
 				"packages/hub/test/components/shared-primitives/sidebar.test.ts",
 				"packages/hub/test/components/shared-primitives/sidebar.vault-request-review-dialog.test.ts",
 				"packages/hub/test/components/shared-primitives/sidebar.vault-requests-page.test.ts",
-				"packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts"
+				"packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts"
 			],
-			"owner": "HubRemindersPage",
+			"owner": "PrivateBrowserViewerPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
-			"receipt": "695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7",
-			"at": "2026-12-06T10:17:15.921Z",
+			"commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
+			"receipt": "34223190896254a8620509a6ffef9337641fb4b02e873afb1c9c37c9ef40c22d",
+			"at": "2026-12-06T19:33:40.198Z",
 			"note": "REGISTRY v1 layout"
 		},
 		{
