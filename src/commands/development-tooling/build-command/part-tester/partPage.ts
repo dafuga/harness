@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { chromium, type Page } from '@playwright/test';
+import { closeBrowser } from '../heldDescriptors';
 import type { DesignBox } from '../buildPartRows.types';
 import { captureLaunch, type TextMode } from './captureText';
 import type { LayoutCopy, LayoutMark } from './partLayout.types';
@@ -150,6 +151,6 @@ export async function openPartPage(
 				await context.close();
 			}
 		},
-		close: () => browser.close()
+		close: () => closeBrowser(browser)
 	};
 }

@@ -224,6 +224,7 @@
 			"src/commands/development-tooling/build-command/eyeRejudgeTable.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/heldDescriptors.ts",
 			"src/commands/development-tooling/build-command/judge-host/handOverFix.ts",
 			"src/commands/development-tooling/build-command/judge-host/handOverPart.ts",
 			"src/commands/development-tooling/build-command/judge-host/judgeFixEntry.ts",
@@ -1130,6 +1131,7 @@
 			"generateDesignPlan",
 			"designResult",
 			"Design",
+			"closeBrowser",
 			"judgeFixEntry",
 			"handOverFix",
 			"partCommand",
@@ -6718,6 +6720,11 @@
 				"type": "string",
 				"required": true,
 				"description": "Folder the plan's pictures are linked from."
+			},
+			{
+				"name": "closeBrowser.browser",
+				"type": "{ close(): Promise<void> }",
+				"required": true
 			},
 			{
 				"name": "handOverFix.away",
@@ -22278,6 +22285,24 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "closeBrowser",
+				"inputs": [
+					{
+						"name": "closeBrowser.browser",
+						"type": "{ close(): Promise<void> }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "closeBrowser",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "handOverFix",

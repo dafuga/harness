@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"revision": "8bb3ad13d88fe5e1567f800a9084eb231eed2d28",
+	"bugClass": {
+		"id": "deferred-fd-reuse",
+		"title": "Deferred subprocess finalization double-closes reused file descriptors",
+		"cause": "A subprocess cleanup path releases pipe or pid file descriptors without first closing them or marking them unavailable. A later child process can reuse those descriptor numbers before lazy garbage collection finalizes the original subprocess, whose finalizer then closes the reused descriptors and disrupts the later process.",
+		"criteria": "Classify another site when it has either of these mechanisms: (1) subprocess or browser shutdown frees pipe or pid file descriptors, while cleanup is deferred to a finalizer or lazy garbage collection and can close the same descriptor numbers again; or (2) shutdown avoids that reuse hazard by retaining released descriptors on `/dev/null` or otherwise keeping the descriptor numbers reserved until finalization. The cause is relevant where in-process browser or subprocess APIs share the runtime's descriptor table with later child commands.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "browser.close()",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "browserDescriptors",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "FinalizationRegistry",
+				"weight": 4
+			},
+			{
+				"kind": "construct",
+				"value": "FinalizationRegistry",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "Bun.spawn",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "Bun.spawn",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "process.finalize",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "pidfd",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "pipeFd",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "closeOnExec",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "\\/dev\\/null",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "close",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"bun",
+			"subprocess",
+			"browser",
+			"pipe",
+			"pidfd",
+			"finalizer",
+			"gc",
+			"descriptors"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/",
+				"weight": 4
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 1
+			},
+			{
+				"contains": "src/services/",
+				"weight": 1
+			}
+		]
+	}
+}
