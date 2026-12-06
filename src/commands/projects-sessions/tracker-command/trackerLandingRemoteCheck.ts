@@ -79,6 +79,10 @@ export function remoteCheckInvocation(
 		'StrictHostKeyChecking=yes',
 		'-o',
 		'ConnectTimeout=10',
+		'-o',
+		'ServerAliveInterval=30',
+		'-o',
+		'ServerAliveCountMax=20',
 		'--',
 		host,
 		remoteCheckScript(target)
@@ -112,7 +116,7 @@ function remoteCheckScript({
 		`git -C "$repo" fetch -q --no-tags --no-auto-gc --no-write-fetch-head origin '${head}' || exit 75`,
 		`[ "$(git -C "$repo" rev-parse '${head}^{tree}')" = '${tree}' ] || exit 75`,
 		'scratch="$(mktemp -d "${TMPDIR:-/tmp}/harness-land-check.XXXXXX")" || exit 75',
-		'cleanup() { cd /; git -C "$repo" worktree remove --force "$scratch/checkout" 2>/dev/null || true; rm -rf -- "$scratch" 2>/dev/null || true; }',
+		'cleanup() { cd /; git -C "$repo" worktree remove --force "$scratch/checkout" 2>/dev/null || true; rm -rf -- "$scratch" 2>/dev/null || true; git -C "$repo" worktree prune 2>/dev/null || true; }',
 		'trap cleanup EXIT',
 		`git -C "$repo" worktree add -q --detach "$scratch/checkout" '${head}' || exit 75`,
 		'cd "$scratch/checkout" || exit 75',
@@ -144,6 +148,46 @@ function localTrackerNode(): string | undefined {
 	} catch {
 		return undefined;
 	}
+}
+
+export function repositoryName(remote: string) {
+	const match =
+		/^(?:git@github\.com:|https:\/\/github\.com\/|ssh:\/\/git@github\.com\/)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(
+			remote
+		);
+	if (!match) throw new ExpectedCliError('Landing needs one github.com origin');
+	return match[1].toLowerCase();
+}
+
+export function assertSharedCheckScript(packageJson: string) {
+	const pkg = JSON.parse(packageJson) as { scripts?: { check?: string } };
+	if (pkg.scripts?.check !== 'bun scripts/shared-checks.ts')
+		throw new ExpectedCliError(
+			'Shared focused check entry point from tzd4cw is required before landing'
+		);
+}
+
+export function extractCommandStdout(error: unknown): string {
+	return error && typeof error === 'object' && 'stdout' in error && typeof error.stdout === 'string'
+		? error.stdout.trim()
+		: '';
+}
+
+export function isCheckTimeoutError(error: unknown, signal: AbortSignal): boolean {
+	if (signal.aborted || !error || typeof error !== 'object') return false;
+	return (
+		('killed' in error && error.killed === true) || ('code' in error && error.code === 'ETIMEDOUT')
+	);
+}
+
+export async function runCheckWithResume<
+	T extends { ok: boolean; stdout: string; timedOut?: boolean }
+>(run: () => Promise<T>, maxAttempts = 6): Promise<T> {
+	let last = await run();
+	for (let attempt = 1; !last.ok && last.timedOut && attempt < maxAttempts; attempt++) {
+		last = await run();
+	}
+	return last;
 }
 
 export function sameCheckout(a: Checkout, b: Checkout) {
