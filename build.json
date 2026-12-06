@@ -4193,7 +4193,7 @@
         "image": "shared-4.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-only-close-button.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-request-review-dialog.test.ts",
         "task": "build-0zk96dmeef-icon-only-close-button",
         "uses": [],
         "reused": false,
@@ -4219,9 +4219,20 @@
             "minutes": 2.5715785592166553
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "VaultRequestReviewDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte: e37 [style] expected: border 1px solid rgb(207,214,224), 36x36px, as the design draws this part (e37); seen: border 1px solid rgb(182,200,219), 40x40px | shared-4.png [picture] expected: the part 36x36 px, the size the design crop draws it (each side within 2px or 4%); seen: 40x40 px | shared-4.png [picture] expected: rgb(207,214,224) (light grey tinted blue) over 7% of the part, as in the design crop; seen: that colour over 2% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-4.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-4.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on all four sides, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-4.png [picture] expected: text and icons as heavy as in the design crop: 23.9 pixels of full contrast against the background (within 15%); seen: 31.7 pixels: 33% heavier (bolder, larger or darker)",
+        "module": "hub.component.shared-primitives-icon-only-close-button",
+        "registered": "b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/icon-only-close-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-request-review-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Request details section",
