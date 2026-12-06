@@ -3899,7 +3899,7 @@
         "image": "shared-1.png",
         "decision": "adapt",
         "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-button.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/icon-button.vault-add-login-dialog.test.ts",
         "task": "build-bx3hb4gw4q-icon-button",
         "uses": [],
         "reused": false,
@@ -3925,9 +3925,20 @@
             "minutes": 2.580649183766666
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "VaultAddLoginDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconButton.svelte: e4 [example] expected: button \"Close\" reachable by role and name; seen: no control with that name; controls here: button \"Back\" | e5 [look] expected: the icon (e5) drawn as the design has it: <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 3l10 10M13 3L3 13\"/></svg>; seen: another icon: <svg viewBox=\"0 0 24 24\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg> | e4 [style] expected: padding 1px 6px 1px 6px, as the design draws this part (e4); seen: no padding | shared-1.png [picture] expected: text and icons as heavy as in the design crop: 50.4 pixels of full contrast against the background (within 15%); seen: 24.5 pixels: 51% lighter (thinner, smaller or paler) | shared-1.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 10% without one, mostly within 12x12 px at 12,12 of the part: another shape, size, weight, colour or place",
+        "module": "hub.component.shared-primitives-icon-button",
+        "registered": "3a0e5228cb3fd813075ee5b974038891d7688638",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/icon-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/icon-button.vault-add-login-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Card frame",
