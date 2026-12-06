@@ -519,14 +519,15 @@
 			"target": "packages/hub/src/components/shared-primitives/ReminderRow.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/ReminderRow.svelte",
-				"packages/hub/test/components/shared-primitives/reminder-row.test.ts"
+				"packages/hub/test/components/shared-primitives/reminder-row.test.ts",
+				"packages/hub/test/components/shared-primitives/reminder-row.hub-reminders-page.test.ts"
 			],
 			"owner": "HubRemindersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "684d9ccc868f5a1ec6f1849905ffeb30abb8402a",
-			"receipt": "51d15bb8ecb33b4a2650eb0a228b5678ec7636d613aaf033087bb3fc4d145ae6",
-			"at": "2026-12-06T08:26:44.653Z"
+			"commit": "d85fa557c171b3aaf8fffc88466f88f949081356",
+			"receipt": "2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43",
+			"at": "2026-12-06T16:38:12.524Z"
 		},
 		{
 			"component": "ReminderRowActionButton",
