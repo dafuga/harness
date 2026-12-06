@@ -40,47 +40,23 @@ function computerDetailElements(withPlaceholders: boolean): Elements {
 	];
 }
 
-async function writeComputerDetailRun(
-	root: string,
-	name: string,
-	opts: { withPlaceholders: boolean; sharedName?: string; sharedUsedBy?: string[] }
+function buildPlanPayload(
+	shas: { board: string; card: string; session: string },
+	sharedName: string,
+	sharedUsedBy: string[]
 ) {
-	const run = join(root, name);
-	await mkdir(run, { recursive: true });
-	const elements = computerDetailElements(opts.withPlaceholders);
-	const boardPng = tinyPng(1440, 960);
-	const cardPng = tinyPng(596, 148);
-	const sessionPng = tinyPng(564, 52);
-	await writeFile(join(run, 'artboard-0.png'), boardPng);
-	await writeFile(join(run, 'main-0.png'), cardPng);
-	await writeFile(join(run, 'shared-0.png'), cardPng);
-	await writeFile(join(run, 'shared-1.png'), sessionPng);
-	await writeFile(join(run, 'elements.json'), JSON.stringify(elements));
-	const htmlBody = opts.withPlaceholders
-		? '<h1>{computer name}</h1><span>{status}</span><div>{reason} · {reason}</div>'
-		: '<h1>Laptop</h1><span>Overloaded</span><div>High CPU · Low free memory</div>';
-	await writeFile(join(run, 'artboard-0.html'), `<!doctype html><html><body>${htmlBody}</body></html>`);
-
-	const boardSha = sha(boardPng);
-	const cardSha = sha(cardPng);
-	const sessionSha = sha(sessionPng);
-	const sharedName = opts.sharedName ?? 'Card frame';
-	const sharedUsedBy = opts.sharedUsedBy ?? ['Capacity status', 'Resource usage', 'Running sessions'];
-
 	const pictures = [
-		{ name: 'HubComputerDetailDialog', file: 'artboard-0.png', x: 0, y: 0, width: 1440, height: 960, sha256: boardSha },
-		{ name: 'Capacity status', file: 'main-0.png', x: 422, y: 296, width: 596, height: 148, sha256: cardSha },
-		{ name: sharedName, file: 'shared-0.png', x: 422, y: 296, width: 596, height: 148, sha256: cardSha },
-		{ name: 'Session card', file: 'shared-1.png', x: 438, y: 496, width: 564, height: 52, sha256: sessionSha }
+		{ name: 'HubComputerDetailDialog', file: 'artboard-0.png', x: 0, y: 0, width: 1440, height: 960, sha256: shas.board },
+		{ name: 'Capacity status', file: 'main-0.png', x: 422, y: 296, width: 596, height: 148, sha256: shas.card },
+		{ name: sharedName, file: 'shared-0.png', x: 422, y: 296, width: 596, height: 148, sha256: shas.card },
+		{ name: 'Session card', file: 'shared-1.png', x: 438, y: 496, width: 564, height: 52, sha256: shas.session }
 	];
 	const visual: Visual[] = [
-		{ name: 'HubComputerDetailDialog', image: 'artboard-0.png', sha256: boardSha, elementIds: [], verdict: 'OK', model: 'code', reason: 'ok' },
-		{ name: 'Capacity status', image: 'main-0.png', sha256: cardSha, elementIds: ['e197'], verdict: 'OK', model: 'code', reason: 'ok' },
-		{ name: sharedName, image: 'shared-0.png', sha256: cardSha, elementIds: ['e197'], verdict: 'OK', model: 'code', reason: 'ok' },
-		{ name: 'Session card', image: 'shared-1.png', sha256: sessionSha, elementIds: ['e217'], verdict: 'OK', model: 'code', reason: 'ok' }
+		{ name: 'HubComputerDetailDialog', image: 'artboard-0.png', sha256: shas.board, elementIds: [], verdict: 'OK', model: 'code', reason: 'ok' },
+		{ name: 'Capacity status', image: 'main-0.png', sha256: shas.card, elementIds: ['e197'], verdict: 'OK', model: 'code', reason: 'ok' },
+		{ name: sharedName, image: 'shared-0.png', sha256: shas.card, elementIds: ['e197'], verdict: 'OK', model: 'code', reason: 'ok' },
+		{ name: 'Session card', image: 'shared-1.png', sha256: shas.session, elementIds: ['e217'], verdict: 'OK', model: 'code', reason: 'ok' }
 	];
-	const tableText = ['Non-visual modules', '/artboard-0.png)', '/main-0.png)', '/shared-0.png)', '/shared-1.png)'].join('\n');
-	await writeFile(join(run, 'plan.txt'), tableText + '\n');
 	const plan = {
 		pictures,
 		main: [
@@ -97,6 +73,36 @@ async function writeComputerDetailRun(
 			costUsd: 0
 		}
 	};
+	return { plan, visual };
+}
+
+async function writeComputerDetailRun(
+	root: string,
+	name: string,
+	opts: { withPlaceholders: boolean; sharedName?: string; sharedUsedBy?: string[] }
+) {
+	const run = join(root, name);
+	await mkdir(run, { recursive: true });
+	const boardPng = tinyPng(1440, 960);
+	const cardPng = tinyPng(596, 148);
+	const sessionPng = tinyPng(564, 52);
+	await writeFile(join(run, 'artboard-0.png'), boardPng);
+	await writeFile(join(run, 'main-0.png'), cardPng);
+	await writeFile(join(run, 'shared-0.png'), cardPng);
+	await writeFile(join(run, 'shared-1.png'), sessionPng);
+	await writeFile(join(run, 'elements.json'), JSON.stringify(computerDetailElements(opts.withPlaceholders)));
+	const htmlBody = opts.withPlaceholders
+		? '<h1>{computer name}</h1><span>{status}</span><div>{reason} · {reason}</div>'
+		: '<h1>Laptop</h1><span>Overloaded</span><div>High CPU · Low free memory</div>';
+	await writeFile(join(run, 'artboard-0.html'), `<!doctype html><html><body>${htmlBody}</body></html>`);
+	const tableText = ['Non-visual modules', '/artboard-0.png)', '/main-0.png)', '/shared-0.png)', '/shared-1.png)'].join('\n');
+	await writeFile(join(run, 'plan.txt'), tableText + '\n');
+	const shas = { board: sha(boardPng), card: sha(cardPng), session: sha(sessionPng) };
+	const { plan, visual } = buildPlanPayload(
+		shas,
+		opts.sharedName ?? 'Card frame',
+		opts.sharedUsedBy ?? ['Capacity status', 'Resource usage', 'Running sessions']
+	);
 	return { run, plan, tableText, visual };
 }
 
