@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"revision": "d6e9ccdd67b8dd1283add2281baae99d566ea383",
+	"bugClass": {
+		"id": "alias-reference-metadata-loss",
+		"title": "Alias and reference handling loses names or metadata",
+		"cause": "Reference and alias processing applies inconsistent name normalization and fallback rules, or replaces an existing reference without preserving its associated metadata. This can truncate dotted aliases, fail to recognize PascalCase wrapper names, omit retry or existing-reference fallbacks, and mismatch picture names against file fields.",
+		"criteria": "Classify another site when source code independently exhibits at least one of these behaviors: (1) alias or wrapper-name parsing uses basename/stem truncation or word-boundary matching that breaks dotted names or PascalCase identifiers; (2) creating or updating a reference replaces an existing value while dropping attached fields such as crop or alias metadata; (3) resolving a reference alias lacks a retry or existing-reference fallback; or (4) picture resolution compares a name against a field inconsistent with the actual file-name property. These are separate qualifying failure paths.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "stem",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "basename",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "\\b",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "\\w",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "replace",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "crop",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "alias",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "EXISTING",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "retry",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "pic.file",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "file.name",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["stem", "alias", "crop", "ref", "picture", "file", "retry", "existing"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/",
+				"weight": -1
+			}
+		]
+	}
+}
