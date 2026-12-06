@@ -1,21 +1,20 @@
 // @harness-uid u_kw7hf3onif
 import type { CheckInput } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
+import type {
+	KeptMain,
+	MainSharedCleanup,
+	OwnerRep,
+	SharedRef
+} from './mainSharedHygiene.types';
 import { heldElements } from './oversizedParts';
 import type { PlanSections, Review } from './splitPlanParts.types';
+
+export type { MainSharedCleanup } from './mainSharedHygiene.types';
 
 const reusableControlLabel = /\breusable\s+control\b/i;
 const leadingReusableLabel = /^\s*reusable\s+control[\s,.:;-]*/i;
 const wrapperFrameName = /\b(card|frame|panel|box|surface|container|wrapper)\b/i;
-
-export type MainSharedCleanup = {
-	removeFiles: string[];
-	renameFiles: { from: string; to: string }[];
-};
-
-type SharedRef = { name: string; ids: string[]; usedBy?: string[] };
-type KeptMain = { name: string; held: Set<string> };
-type OwnerRep = { forMatch: string; matchName: string; fallback: string };
 
 function freeSharedFile(pictures: Review['pictures']): string {
 	const taken = new Set(pictures.map((p) => p.file));
@@ -127,6 +126,32 @@ function promoteMainSection(
 	return renamed;
 }
 
+function buildReplacements(
+	duplicates: Map<string, string>,
+	findOwner: (name: string) => string
+): Map<string, OwnerRep> {
+	const replacements = new Map<string, OwnerRep>();
+	for (const [secName, matchName] of duplicates) {
+		replacements.set(secName, { forMatch: findOwner(secName), matchName, fallback: matchName });
+	}
+	return replacements;
+}
+
+function promoteReusableMains(
+	stages: PlanSections,
+	review: Review,
+	toPromote: Set<string>,
+	findOwner: (name: string) => string
+): { from: string; to: string }[] {
+	const renameFiles: { from: string; to: string }[] = [];
+	for (const sec of stages.main.sections) {
+		if (!toPromote.has(sec.name)) continue;
+		const mv = promoteMainSection(sec, findOwner(sec.name), stages, review);
+		if (mv) renameFiles.push(mv);
+	}
+	return renameFiles;
+}
+
 /**
  * Pure: enforces main vs shared separation. Drops main sections that duplicate a shared component
  * (remapping usedBy to the shared component or enclosing main section) and promotes remaining
@@ -153,18 +178,10 @@ export function separateMainAndSharedParts(
 			held: new Set(heldElements(elements, vis.get(s.name) ?? []).map((e) => e.id))
 		}))
 		.sort((a, b) => a.held.size - b.held.size);
-	const replacements = new Map<string, OwnerRep>();
-	for (const [secName, matchName] of duplicates) {
-		const owner = enclosingMainFor(elements, vis.get(secName) ?? [], keptMains, pageName);
-		replacements.set(secName, { forMatch: owner, matchName, fallback: matchName });
-	}
-	const renameFiles: { from: string; to: string }[] = [];
-	for (const sec of stages.main.sections) {
-		if (!toPromote.has(sec.name)) continue;
-		const owner = enclosingMainFor(elements, vis.get(sec.name) ?? [], keptMains, pageName);
-		const mv = promoteMainSection(sec, owner, stages, review);
-		if (mv) renameFiles.push(mv);
-	}
+	const findOwner = (secName: string) =>
+		enclosingMainFor(elements, vis.get(secName) ?? [], keptMains, pageName);
+	const replacements = buildReplacements(duplicates, findOwner);
+	const renameFiles = promoteReusableMains(stages, review, toPromote, findOwner);
 	const removeFiles = review.pictures.filter((p) => duplicates.has(p.name)).map((p) => p.file);
 	stages.main.sections = stages.main.sections.filter(
 		(s) => !duplicates.has(s.name) && !toPromote.has(s.name)
