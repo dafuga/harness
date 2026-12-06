@@ -3845,7 +3845,8 @@
           "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
           "owner": "PrivateBrowserViewerPage",
           "branch": "build/integration-4dec",
-          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de"
+          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3870,7 +3871,8 @@
           "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
           "owner": "VaultSettingsPage",
           "branch": "build/integration-4dec",
-          "commit": "1d685a3a76131f7b3caa66de61741cb06780aa4d"
+          "commit": "1d685a3a76131f7b3caa66de61741cb06780aa4d",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3895,9 +3897,11 @@
           "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
           "owner": "VaultSettingsPage",
           "branch": "build/integration-4dec",
-          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0"
+          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "StatusBadge",
@@ -3917,9 +3921,11 @@
           "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
           "owner": "xsfsb8",
           "branch": "share/xsfsb8-status-badge-metadata",
-          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "LabeledIconButton",
@@ -3939,9 +3945,11 @@
           "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
           "owner": "vsg883",
           "branch": "build/vsg883-r2772",
-          "commit": "101b3d165f77437464e3fa77176554a5b129cfb4"
+          "commit": "101b3d165f77437464e3fa77176554a5b129cfb4",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "DetailRow",
@@ -3961,9 +3969,11 @@
           "target": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
           "owner": "NewDeviceAccessDialog",
           "branch": "build/integration-4dec",
-          "commit": "c80cc97d4f3994e3fa9b56713092f359b4cec3a5"
+          "commit": "c80cc97d4f3994e3fa9b56713092f359b4cec3a5",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "CardFrame",
@@ -3983,9 +3993,11 @@
           "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
           "owner": "vsg883",
           "branch": "share/vsg883-card-frame-label-value",
-          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "SessionCard",
@@ -4011,9 +4023,11 @@
           "target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
           "owner": "vsg883",
           "branch": "build/vsg883-r2772",
-          "commit": "7e64b97514f873d3f62d413af854177ebaf378da"
+          "commit": "7e64b97514f873d3f62d413af854177ebaf378da",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Running browsers",
