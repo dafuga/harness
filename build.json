@@ -3980,8 +3980,22 @@
           "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextButton.svelte: e73 [example] expected: text \"Take over\" visible to a person; seen: not in the page (DOM text: \"Get a new code\") | e73 [example] expected: button \"Take over\" reachable by role and name; seen: no control with that name; controls here: button \"Get a new code\" | Action button [example] expected: text \"Get a new code\" rendered without horizontal truncation within 76px; seen: text truncated/overflows at 104px (28px past 76px) | e73 [style] expected: width ~97px, as the design draws Action button; seen: 147px (overflows design box by 50px) | e73 [look] expected: something painted rgb(117,82,0), as the design paints this element; seen: painted here: rgb(242,245,250) | e73 [style] expected: background rgb(117,82,0), no border, padding 0px 16px 0px 16px, 96x34px, text colour rgb(255,255,255), as the design draws this part (e73); seen: background rgb(242,245,250), border 1px solid rgb(182,200,219), padding 12px 20px 12px 20px, 146x40px, text colour rgb(13,26,38) | shared-2.png [picture] expected: the part 97x34 px, the size the design crop draws it (each side within 2px or 4%); seen: 147x40 px | shared-2.png [picture] expected: background rgb(117,82,0) (dark brown) behind the content, as the design crop draws it; seen: no background of its own: rgb(242,245,250) (light grey) shows from behind the part | shared-2.png [picture] expected: rgb(117,82,0) (dark brown) over 87% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-2.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 6% of the built part | shared-2.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-2.png [picture] expected: the content (text and icons) 65x10 px at 16,12 from its top left corner, as in the design crop; seen: 104x11 px at 21,14 from its top left corner | shared-2 (captured on dcnuc3, handed over from Mac)",
+            "cause": "differs",
+            "minutes": 3.0455983270833347
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Browser toolbar",
