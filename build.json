@@ -4186,6 +4186,13 @@
           "added": [
             "packages/hub/test/components/shared-primitives/card-frame.vault-settings-page.test.ts"
           ]
+        },
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
         }
       },
       {
