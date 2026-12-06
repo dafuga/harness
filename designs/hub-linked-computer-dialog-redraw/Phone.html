@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-size" content="390x844">
+<title>HubLinkedComputerDialog: phone</title>
+<style>
+:root {
+  color-scheme: light;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface-raised: #e4e8ed;
+  --hx-color-surface-card: #fafcfe;
+  --hx-color-surface-card-line: #cfd6e0;
+  --hx-color-control: #ffffff;
+  --hx-color-option: #f6f5ef;
+  --hx-color-option-line: #c9c4ac;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #3b4650;
+  --hx-color-text-muted: #56606a;
+  --hx-color-text-dialog: #1a2330;
+  --hx-color-border: #d2d6dc;
+  --hx-color-border-strong: #b2b8bf;
+  --hx-color-primary: #755200;
+  --hx-color-primary-contrast: #ffffff;
+  --hx-color-primary-soft: #f3c33b38;
+  --hx-color-primary-wash: #f3c33b24;
+  --hx-color-primary-ink: #6b4a00;
+  --hx-color-success: #0c6645;
+  --hx-color-success-ink: #0c6645;
+  --hx-color-success-soft: #34d3992e;
+  --hx-color-success-line: #22806566;
+  --hx-color-warning: #8f4300;
+  --hx-color-warning-ink: #6e4c12;
+  --hx-color-warning-soft: #f3ad4124;
+  --hx-color-warning-line: #f3ad4166;
+  --hx-color-selected: #0d1a2614;
+  --hx-color-hover: #0d1a260d;
+  --hx-color-scrim: #f2efe3db;
+  --hx-color-shadow: #0d1a2629;
+
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-type-size-2xs: 0.6875rem;
+  --hx-type-size-xs: 0.75rem;
+  --hx-type-size-compact: 0.8125rem;
+  --hx-type-size-sm: 0.875rem;
+  --hx-type-size-md: 0.9375rem;
+  --hx-type-size-lg: 1.125rem;
+  --hx-type-size-xl: 1.25rem;
+  --hx-type-size-3xl: 2rem;
+  --hx-style-weight-medium: 500;
+  --hx-style-weight-semibold: 600;
+  --hx-style-leading-none: 1;
+  --hx-style-leading-tight: 1.2;
+  --hx-style-leading-normal: 1.5;
+  --hx-style-tracking-tight: -0.02em;
+  --hx-space-2: 2px;
+  --hx-space-4: 4px;
+  --hx-space-6: 6px;
+  --hx-space-8: 8px;
+  --hx-space-10: 10px;
+  --hx-space-12: 12px;
+  --hx-space-14: 14px;
+  --hx-space-16: 16px;
+  --hx-space-18: 18px;
+  --hx-space-20: 20px;
+  --hx-space-24: 24px;
+  --hx-border-thin: 1px;
+  --hx-border-thick: 2px;
+  --hx-radius-compact: 6px;
+  --hx-radius-control: var(--hx-radius-compact);
+  --hx-radius: 10px;
+  --hx-radius-panel: var(--hx-radius);
+  --hx-radius-sheet: 14px;
+  --hx-radius-pill: 999px;
+  --hx-shadow-dialog: 0 24px 80px var(--hx-color-shadow);
+  --hx-shadow-selected: inset var(--hx-border-thick) 0 0 var(--hx-color-primary);
+  --hx-layer-tabbar: 10;
+  --hx-layer-sheet-scrim: 55;
+  --hx-layout-dialog-offset: min(12vh, 96px);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-background: #0d1a26;
+  --hx-color-surface-raised: #14273a;
+  --hx-color-surface-card: var(--hx-color-surface-raised);
+  --hx-color-surface-card-line: var(--hx-color-border-strong);
+  --hx-color-control: var(--hx-color-surface-raised);
+  --hx-color-option: var(--hx-color-surface-raised);
+  --hx-color-option-line: var(--hx-color-border-strong);
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-text-dialog: var(--hx-color-text);
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-contrast: var(--hx-color-background);
+  --hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+  --hx-color-primary-wash: color-mix(in srgb, var(--hx-color-primary) 6%, transparent);
+  --hx-color-primary-ink: var(--hx-color-primary);
+  --hx-color-success: #34d399;
+  --hx-color-success-ink: var(--hx-color-success);
+  --hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+  --hx-color-success-line: color-mix(in srgb, var(--hx-color-success) 40%, transparent);
+  --hx-color-warning: #f3ad41;
+  --hx-color-warning-ink: var(--hx-color-warning);
+  --hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
+  --hx-color-warning-line: color-mix(in srgb, var(--hx-color-warning) 40%, transparent);
+  --hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+  --hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
+  --hx-color-scrim: color-mix(in srgb, var(--hx-color-background) 80%, transparent);
+  --hx-color-shadow: color-mix(in srgb, var(--hx-color-background) 90%, transparent);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{width:390px;height:844px;background:var(--hx-color-background)}
+body{margin:0;width:390px;height:844px;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:var(--hx-type-size-md);line-height:var(--hx-style-leading-normal);-webkit-font-smoothing:antialiased}
+h1,h2,p,dl,dd,dt,ul,li{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;margin:0;padding:0}
+
+.shell{position:relative;display:flex;flex-direction:column;width:390px;height:100%;overflow:hidden;background:var(--hx-color-background)}
+.main{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column}
+
+.top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--hx-space-16);min-height:76px;padding:var(--hx-space-16) var(--hx-space-16) var(--hx-space-8);background:var(--hx-color-background)}
+.top-title{display:flex;flex-wrap:wrap;align-items:center;gap:var(--hx-space-14);min-width:0}
+.top h1{font-size:var(--hx-type-size-3xl);font-weight:var(--hx-style-weight-semibold);line-height:var(--hx-style-leading-tight);letter-spacing:var(--hx-style-tracking-tight);overflow-wrap:anywhere}
+
+.content{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:var(--hx-space-24);padding:var(--hx-space-8) var(--hx-space-16) 88px}
+
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--hx-space-12)}
+.actions .btn{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--hx-space-8);min-height:44px;padding:0 var(--hx-space-18);border:0;border-radius:var(--hx-radius-control);font-size:var(--hx-type-size-sm);font-weight:var(--hx-style-weight-semibold);line-height:var(--hx-style-leading-none);white-space:nowrap;cursor:pointer}
+.btn-primary{background:var(--hx-color-primary);border:var(--hx-border-thin) solid var(--hx-color-primary);color:var(--hx-color-primary-contrast)}
+.btn-secondary{background:var(--hx-color-control);border:var(--hx-border-thin) solid var(--hx-color-border-strong);color:var(--hx-color-text)}
+
+.chip{display:inline-flex;align-items:center;gap:var(--hx-space-6);min-height:28px;padding:var(--hx-space-4) var(--hx-space-10);border-radius:var(--hx-radius-pill);font-size:var(--hx-type-size-xs);font-weight:var(--hx-style-weight-semibold);line-height:var(--hx-style-leading-tight);white-space:nowrap}
+.chip-ok{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink);border:var(--hx-border-thin) solid var(--hx-color-success-line)}
+.chip-warn{background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink);border:var(--hx-border-thin) solid var(--hx-color-warning-line)}
+
+.card{min-width:0;overflow:hidden;background:var(--hx-color-surface-card);border:var(--hx-border-thin) solid var(--hx-color-surface-card-line);border-radius:var(--hx-radius-panel)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:var(--hx-space-12);min-height:56px;padding:0 var(--hx-space-16)}
+.card-head h2{font-size:var(--hx-type-size-lg);font-weight:var(--hx-style-weight-semibold);line-height:var(--hx-style-leading-tight)}
+.quiet{display:inline-flex;align-items:center;min-height:44px;font-size:var(--hx-type-size-sm);color:var(--hx-color-text-muted);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hx-space-10);padding:0 var(--hx-space-16) var(--hx-space-16)}
+.tile-btn{display:flex;flex-direction:column;justify-content:space-between;gap:var(--hx-space-8);width:100%;aspect-ratio:1 / 1;min-height:44px;padding:var(--hx-space-12);border:var(--hx-border-thin) solid var(--hx-color-option-line);border-radius:var(--hx-radius);background:var(--hx-color-option);text-align:left;cursor:pointer}
+.tile-btn.is-open{background:var(--hx-color-selected);box-shadow:var(--hx-shadow-selected)}
+.tile-ico{align-self:flex-start;width:36px;height:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--hx-radius);background:var(--hx-color-hover);color:var(--hx-color-text-supporting)}
+.tile-text{display:flex;flex-direction:column;gap:var(--hx-space-4);min-width:0}
+.tile-name{font-size:var(--hx-type-size-md);font-weight:var(--hx-style-weight-semibold);line-height:var(--hx-style-leading-normal);color:var(--hx-color-text);overflow-wrap:anywhere}
+.tile-meta{display:flex;align-items:center;gap:var(--hx-space-6);min-width:0;font-size:var(--hx-type-size-compact);line-height:var(--hx-style-leading-normal);color:var(--hx-color-text-muted)}
+.tile-sub{font-size:var(--hx-type-size-compact);line-height:var(--hx-style-leading-normal);color:var(--hx-color-text-muted);overflow-wrap:anywhere}
+
+.status{display:flex;flex-direction:column;align-items:flex-start;gap:var(--hx-space-10);padding-top:var(--hx-space-4)}
+.muted{font-size:var(--hx-type-size-compact);color:var(--hx-color-text-muted);line-height:var(--hx-style-leading-normal)}
+
+.ico{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico-sm{width:12px;height:12px;stroke-width:2.2}
+.ico-lg{width:22px;height:22px}
+.ico-dot{fill:currentColor;stroke:none}
+.dot{width:8px;height:8px;flex:0 0 8px;fill:currentColor}
+.dot-ok{color:var(--hx-color-success)}
+.dot-warn{color:var(--hx-color-warning)}
+.dot-muted{color:var(--hx-color-text-muted)}
+
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:var(--hx-layer-tabbar);display:flex;align-items:stretch;height:64px;padding:var(--hx-space-4) var(--hx-space-8) 0;background:var(--hx-color-background);border-top:var(--hx-border-thin) solid var(--hx-color-border)}
+.tab{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--hx-space-2);min-height:44px;border-radius:var(--hx-radius-compact);color:var(--hx-color-text-muted);font-size:var(--hx-type-size-2xs);font-weight:var(--hx-style-weight-medium);line-height:var(--hx-style-leading-tight);text-decoration:none;white-space:nowrap}
+.tab-ico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:26px;border-radius:var(--hx-radius-pill)}
+.tab[aria-current="page"]{color:var(--hx-color-text);font-weight:var(--hx-style-weight-semibold)}
+.tab[aria-current="page"] .tab-ico{background:var(--hx-color-primary-wash);color:var(--hx-color-primary-ink)}
+
+.scrim{position:absolute;inset:0;z-index:var(--hx-layer-sheet-scrim);display:flex;align-items:flex-start;justify-content:center;padding:var(--hx-layout-dialog-offset) var(--hx-space-20) var(--hx-space-20);background:var(--hx-color-scrim)}
+.modal{width:100%;max-width:100%;display:flex;flex-direction:column;background:var(--hx-color-surface-card);color:var(--hx-color-text-dialog);border:var(--hx-border-thin) solid var(--hx-color-surface-card-line);border-radius:var(--hx-radius-sheet);box-shadow:var(--hx-shadow-dialog)}
+.modal-head{display:flex;align-items:center;gap:var(--hx-space-14);padding:var(--hx-space-20) var(--hx-space-12) var(--hx-space-8) var(--hx-space-20)}
+.tile{width:44px;height:44px;flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--hx-radius);background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink)}
+.modal-title{flex:1 1 auto;min-width:0}
+.modal-title h2{font-size:var(--hx-type-size-xl);font-weight:var(--hx-style-weight-semibold);line-height:var(--hx-style-leading-tight);overflow-wrap:anywhere}
+.modal-title .muted{margin-top:var(--hx-space-4)}
+.icon-btn{flex:0 0 44px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--hx-radius-compact);background:none;color:var(--hx-color-text-muted);cursor:pointer}
+.modal-body{padding:var(--hx-space-8) var(--hx-space-20) 0}
+.facts{display:flex;flex-direction:column}
+.fact{display:grid;grid-template-columns:118px minmax(0,1fr);gap:var(--hx-space-16);align-items:center;min-height:48px;padding:var(--hx-space-8) 0;border-top:var(--hx-border-thin) solid var(--hx-color-border)}
+.fact dt{font-size:var(--hx-type-size-sm);color:var(--hx-color-text-muted)}
+.fact dd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--hx-space-8) var(--hx-space-10);font-size:var(--hx-type-size-sm);color:var(--hx-color-text)}
+.modal-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--hx-space-12);padding:var(--hx-space-20) var(--hx-space-20) var(--hx-space-24)}
+.modal-foot .btn{flex:1 1 auto}
+</style>
+</head>
+<body>
+<!-- @harness-view overview -->
+<div class="shell">
+  <main class="main">
+    <header class="top">
+      <div class="top-title">
+        <h1>Linked computers</h1>
+        <span class="chip chip-warn" role="img" aria-label="1 needs approval"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20.5h20L12 3z"/><path d="M12 10v4M12 17.5h.01"/></svg><span aria-hidden="true">1</span></span>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="actions">
+        <button type="button" class="btn btn-primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Link computer</button>
+        <button type="button" class="btn btn-secondary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>Refresh</button>
+      </div>
+
+      <section class="card" aria-labelledby="computers-title">
+        <div class="card-head">
+          <h2 id="computers-title">Computers</h2>
+          <a class="quiet" href="#">View activity</a>
+        </div>
+        <ul class="tiles">
+          <li>
+            <button type="button" class="tile-btn is-open" aria-haspopup="dialog">
+              <span class="tile-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+              <span class="tile-text">
+                <span class="tile-name">Studio Mac</span>
+                <span class="tile-meta"><svg class="dot dot-ok" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>Online</span>
+                <span class="tile-sub">Last seen just now</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tile-btn" aria-haspopup="dialog">
+              <span class="tile-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+              <span class="tile-text">
+                <span class="tile-name">Birch</span>
+                <span class="tile-meta"><svg class="dot dot-warn" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>Waiting for approval</span>
+                <span class="tile-sub">Region not recorded</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tile-btn" aria-haspopup="dialog">
+              <span class="tile-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+              <span class="tile-text">
+                <span class="tile-name">Cedar</span>
+                <span class="tile-meta"><svg class="dot dot-muted" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>Offline</span>
+                <span class="tile-sub">Last seen 3 days ago</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="tile-btn" aria-haspopup="dialog">
+              <span class="tile-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+              <span class="tile-text">
+                <span class="tile-name">Atlas</span>
+                <span class="tile-meta"><svg class="dot dot-muted" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>Idle</span>
+                <span class="tile-sub">Last seen 1 hour ago</span>
+              </span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <aside class="status" aria-label="Hub status">
+        <span class="chip chip-ok"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Hub connected</span>
+        <p class="muted">Last synced 2 min ago</p>
+      </aside>
+    </div>
+  </main>
+
+  <nav class="tabbar" aria-label="Hub">
+    <a class="tab" href="#"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg></span>Home</a>
+    <a class="tab" href="#"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>Tasks</a>
+    <a class="tab" href="#"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>Reminders</a>
+    <a class="tab" href="#"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/></svg></span>Agents</a>
+    <a class="tab" href="#" aria-current="page"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="ico-dot" cx="5" cy="12" r="1.8"/><circle class="ico-dot" cx="12" cy="12" r="1.8"/><circle class="ico-dot" cx="19" cy="12" r="1.8"/></svg></span>More</a>
+  </nav>
+
+  <div class="scrim">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="linked-computer-title">
+      <div class="modal-head">
+        <span class="tile"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+        <div class="modal-title">
+          <h2 id="linked-computer-title">Studio Mac</h2>
+          <p class="muted">Linked computer &middot; macOS</p>
+        </div>
+        <button type="button" class="icon-btn" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <dl class="facts">
+          <div class="fact">
+            <dt>Status</dt>
+            <dd><span class="chip chip-ok"><svg class="dot" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>Online</span></dd>
+          </div>
+          <div class="fact">
+            <dt>Trust</dt>
+            <dd><span class="chip chip-ok"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Approved</span><span class="muted">with Face ID on phone</span></dd>
+          </div>
+          <div class="fact">
+            <dt>Sign-in region</dt>
+            <dd>Atlas region</dd>
+          </div>
+          <div class="fact">
+            <dt>Last seen</dt>
+            <dd>Just now</dd>
+          </div>
+          <div class="fact">
+            <dt>Linked</dt>
+            <dd>Oct 3, 2026</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>Unlink computer</button>
+        <button type="button" class="btn btn-secondary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Rename</button>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

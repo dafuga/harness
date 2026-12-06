@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "page": "GameSettingsPage",
+  "decision": "approved",
+  "approvalItem": "kjqdhzc61v",
+  "revision": "ceb2e9c0e00ed589dcaebe5d297daa658fa10152",
+  "artboards": [
+    {
+      "name": "GameSettingsPage: desktop",
+      "path": "designs/game-settings-page-redraw/Desktop.html",
+      "blob": "5813973b1059159f2f5cfea3d0c40b2d718869b1"
+    },
+    {
+      "name": "GameSettingsPage: tablet",
+      "path": "designs/game-settings-page-redraw/Tablet.html",
+      "blob": "c2e3a4cdc7c2a978b1a4511c5ee216894e6966fe"
+    },
+    {
+      "name": "GameSettingsPage: phone",
+      "path": "designs/game-settings-page-redraw/Phone.html",
+      "blob": "c034ee464df8ba3b5bf4302105ad45cd851538cf"
+    }
+  ],
+  "library": []
+}

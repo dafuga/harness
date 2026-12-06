@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "HubNewReminderDialog: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "HubNewReminderDialog: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "HubNewReminderDialog: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "HubNewReminderDialog: phone"
+		}
+	]
+}

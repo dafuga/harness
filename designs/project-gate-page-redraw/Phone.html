@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-size" content="390x844">
+<title>ProjectGatePage: phone</title>
+<style>
+:root {
+  color-scheme: light;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface-card: #fafcfe;
+  --hx-color-surface-card-line: #b2b8bf;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-muted: #56606a;
+  --hx-color-primary: #755200;
+  --hx-color-accent: #6e612f;
+  --hx-color-on-accent: #ffffff;
+  --hx-color-shadow: #0d1a2629;
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-type-size-sm: 0.875rem;
+  --hx-type-size-md: 0.9375rem;
+  --hx-type-size-3xl: 2rem;
+  --hx-style-weight-semibold: 600;
+  --hx-style-leading-tight: 1.2;
+  --hx-style-leading-normal: 1.5;
+  --hx-style-tracking-tight: -0.02em;
+  --hx-space-12: 12px;
+  --hx-space-20: 20px;
+  --hx-space-24: 24px;
+  --hx-space-40: 40px;
+  --hx-border-thin: 1px;
+  --hx-border-thick: 2px;
+  --hx-radius-compact: 6px;
+  --hx-radius-control: var(--hx-radius-compact);
+  --hx-radius-xlarge: 16px;
+  --hx-shadow-popover: 0 8px 24px var(--hx-color-shadow);
+  --hx-effect-hover-dim: brightness(0.95);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-background: #0d1a26;
+  --hx-color-surface-card: #14273a;
+  --hx-color-surface-card-line: #2c4259;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-primary: #f3c33b;
+  --hx-color-accent: var(--hx-color-primary);
+  --hx-color-on-accent: var(--hx-color-background);
+  --hx-color-shadow: #0d1a26e6;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+html { background: var(--hx-color-background); }
+body {
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body);
+  font-size: var(--hx-type-size-sm);
+  line-height: var(--hx-style-leading-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+.hx-artboard {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--hx-color-background);
+}
+
+.hx-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--hx-space-20);
+}
+
+.hx-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--hx-space-40) var(--hx-space-24) var(--hx-space-24);
+  background: var(--hx-color-surface-card);
+  border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+  border-radius: var(--hx-radius-xlarge);
+  box-shadow: var(--hx-shadow-popover);
+  text-align: center;
+}
+
+.hx-brand-mark {
+  display: block;
+  width: 48px;
+  height: 48px;
+  color: var(--hx-color-primary);
+}
+.hx-brand-tile { fill: currentColor; }
+.hx-brand-ink {
+  fill: none;
+  stroke: var(--hx-color-surface-card);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.hx-brand-node { fill: var(--hx-color-surface-card); }
+
+.hx-gate-title {
+  margin: var(--hx-space-24) 0 0;
+  font-size: var(--hx-type-size-3xl);
+  font-weight: var(--hx-style-weight-semibold);
+  line-height: var(--hx-style-leading-tight);
+  letter-spacing: var(--hx-style-tracking-tight);
+  color: var(--hx-color-text);
+  text-wrap: balance;
+}
+
+.hx-button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hx-space-12);
+  width: 100%;
+  min-height: 48px;
+  margin: var(--hx-space-24) 0 0;
+  padding: 0 var(--hx-space-20);
+  border: 0;
+  border-radius: var(--hx-radius-control);
+  background: var(--hx-color-accent);
+  color: var(--hx-color-on-accent);
+  font-family: inherit;
+  font-size: var(--hx-type-size-md);
+  font-weight: var(--hx-style-weight-semibold);
+  line-height: var(--hx-style-leading-tight);
+  cursor: pointer;
+}
+.hx-button-primary:hover { filter: var(--hx-effect-hover-dim); }
+.hx-button-primary:focus-visible {
+  outline: var(--hx-border-thick) solid var(--hx-color-primary);
+  outline-offset: 3px;
+}
+.hx-google-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.hx-gate-status {
+  margin: var(--hx-space-12) 0 0;
+  font-size: var(--hx-type-size-sm);
+  line-height: var(--hx-style-leading-normal);
+  color: var(--hx-color-text-muted);
+  text-wrap: balance;
+}
+</style>
+</head>
+<body>
+<div class="hx-artboard">
+<div class="hx-shell">
+<main class="hx-gate">
+<svg class="hx-brand-mark" viewBox="0 0 48 48" role="img" aria-label="Harness Hub">
+<rect class="hx-brand-tile" x="0" y="0" width="48" height="48" rx="12"></rect>
+<path class="hx-brand-ink" d="M24 24V9M24 24L11 33M24 24L37 33"></path>
+<circle class="hx-brand-node" cx="24" cy="9" r="3.5"></circle>
+<circle class="hx-brand-node" cx="11" cy="33" r="3.5"></circle>
+<circle class="hx-brand-node" cx="37" cy="33" r="3.5"></circle>
+<circle class="hx-brand-node" cx="24" cy="24" r="5"></circle>
+</svg>
+<h1 class="hx-gate-title">Atlas is locked</h1>
+<button class="hx-button-primary" type="button">
+<svg class="hx-google-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"></path></svg>
+<span>Sign in with Google</span>
+</button>
+<p class="hx-gate-status">Studio Mac unlocks Atlas after your phone approves it.</p>
+</main>
+</div>
+</div>
+</body>
+</html>

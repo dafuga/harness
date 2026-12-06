@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "page": "ProjectGatePage",
+  "decision": "approved",
+  "approvalItem": "en77zx96z9",
+  "revision": "dc1ddb1d3f3454e7f5144a46b7f233118ca2ee9e",
+  "artboards": [
+    {
+      "name": "ProjectGatePage: desktop",
+      "path": "designs/project-gate-page-redraw/Desktop.html",
+      "blob": "7e5473c16cb52c439154644096e71c7522b1c32a"
+    },
+    {
+      "name": "ProjectGatePage: tablet",
+      "path": "designs/project-gate-page-redraw/Tablet.html",
+      "blob": "67bd9c92716159938fa79cb663aa376321f81c46"
+    },
+    {
+      "name": "ProjectGatePage: phone",
+      "path": "designs/project-gate-page-redraw/Phone.html",
+      "blob": "27b25819a834039ebc57e2f99e8e48e557230796"
+    }
+  ],
+  "library": []
+}

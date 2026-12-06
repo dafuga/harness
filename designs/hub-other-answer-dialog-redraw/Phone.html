@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-size" content="390x844">
+<title>HubOtherAnswerDialog: phone</title>
+<style>
+:root {
+  color-scheme: light;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface-card: #fafcfe;
+  --hx-color-surface-card-line: #cfd6e0;
+  --hx-color-control: #ffffff;
+  --hx-color-option: #f6f5ef;
+  --hx-color-option-line: #c9c4ac;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-dialog: #1a2330;
+  --hx-color-text-supporting: #3b4650;
+  --hx-color-text-muted: #56606a;
+  --hx-color-border: #d2d6dc;
+  --hx-color-border-strong: #b2b8bf;
+  --hx-color-primary: #755200;
+  --hx-color-on-accent: #ffffff;
+  --hx-color-primary-line: #6e612f73;
+  --hx-color-primary-tint: #f3c33b57;
+  --hx-color-chip-rec: #ecdfb4;
+  --hx-color-chip-rec-text: #5e4500;
+  --hx-color-warning-soft: #f3ad4124;
+  --hx-color-warning-ink: #6e4c12;
+  --hx-color-selected: #0d1a2614;
+  --hx-color-hover: #0d1a260d;
+  --hx-color-scrim: #f2efe3db;
+  --hx-color-shadow: #0d1a2629;
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-type-size-2xs: 0.6875rem;
+  --hx-type-size-compact: 0.8125rem;
+  --hx-type-size-sm: 0.875rem;
+  --hx-type-size-md: 0.9375rem;
+  --hx-type-size-base: 1rem;
+  --hx-type-size-xl: 1.25rem;
+  --hx-type-size-2xl: 1.5rem;
+  --hx-style-weight-medium: 500;
+  --hx-style-weight-semibold: 600;
+  --hx-style-leading-tight: 1.2;
+  --hx-style-leading-snug: 1.4;
+  --hx-style-leading-normal: 1.5;
+  --hx-style-tracking-tight: -0.02em;
+  --hx-style-numeric-tabular: tabular-nums;
+  --hx-space-4: 4px;
+  --hx-space-6: 6px;
+  --hx-space-8: 8px;
+  --hx-space-10: 10px;
+  --hx-space-12: 12px;
+  --hx-space-14: 14px;
+  --hx-space-16: 16px;
+  --hx-space-18: 18px;
+  --hx-space-20: 20px;
+  --hx-space-24: 24px;
+  --hx-border-thin: 1px;
+  --hx-border-thick: 2px;
+  --hx-border-heavy: 3px;
+  --hx-radius-compact: 6px;
+  --hx-radius: 10px;
+  --hx-radius-large: 12px;
+  --hx-radius-sheet: 14px;
+  --hx-radius-pill: 999px;
+  --hx-shadow-dialog: 0 24px 80px var(--hx-color-shadow);
+  --hx-shadow-halo: 0 0 0 var(--hx-border-heavy) var(--hx-color-primary-tint);
+  --hx-layer-tabbar: 10;
+  --hx-layer-overlay: 50;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-background: #0d1a26;
+  --hx-color-surface-card: #14273a;
+  --hx-color-surface-card-line: #2c4259;
+  --hx-color-control: #14273a;
+  --hx-color-option: #101f2d;
+  --hx-color-option-line: #2c4259;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-dialog: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-primary: #f3c33b;
+  --hx-color-on-accent: #0d1a26;
+  --hx-color-primary-line: #f3c33b73;
+  --hx-color-chip-rec: #f3c33b24;
+  --hx-color-chip-rec-text: #f3c33b;
+  --hx-color-warning-soft: #f3ad4124;
+  --hx-color-warning-ink: #f3ad41;
+  --hx-color-selected: #f2f5fa14;
+  --hx-color-hover: #f2f5fa0d;
+  --hx-color-scrim: #0d1a26cc;
+  --hx-color-shadow: #0d1a26e6;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  width: 100%;
+  overflow: hidden;
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body);
+  font-size: var(--hx-type-size-sm);
+  line-height: var(--hx-style-leading-normal);
+}
+button, textarea { margin: 0; }
+:focus-visible { outline: var(--hx-border-thick) solid var(--hx-color-primary); outline-offset: 2px; }
+.ic {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--hx-color-text-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--hx-color-background);
+}
+.topbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--hx-space-12);
+  min-height: 64px;
+  padding: var(--hx-space-12) var(--hx-space-16);
+  background: var(--hx-color-background);
+}
+.brand-mark { flex: none; width: 28px; height: 28px; }
+.bm-tile { fill: var(--hx-color-primary); }
+.bm-glyph { fill: none; stroke: var(--hx-color-on-accent); stroke-width: 3.4; stroke-linecap: round; }
+.page-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--hx-type-size-2xl);
+  font-weight: var(--hx-style-weight-semibold);
+  line-height: var(--hx-style-leading-tight);
+  letter-spacing: var(--hx-style-tracking-tight);
+  overflow-wrap: anywhere;
+}
+.chip-attn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--hx-space-6);
+  min-height: 28px;
+  padding: 0 var(--hx-space-10);
+  border-radius: var(--hx-radius-pill);
+  background: var(--hx-color-warning-soft);
+  color: var(--hx-color-warning-ink);
+  font-size: var(--hx-type-size-compact);
+  font-weight: var(--hx-style-weight-semibold);
+  font-variant-numeric: var(--hx-style-numeric-tabular);
+  white-space: nowrap;
+}
+.chip-attn .ic { width: 14px; height: 14px; stroke: var(--hx-color-warning-ink); stroke-width: 2.2; }
+.content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--hx-space-24);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--hx-space-8) var(--hx-space-16) var(--hx-space-16);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.actions { display: flex; flex-wrap: wrap; gap: var(--hx-space-10); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hx-space-8);
+  min-height: 44px;
+  padding: 0 var(--hx-space-18);
+  border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  font-family: inherit;
+  font-size: var(--hx-type-size-sm);
+  font-weight: var(--hx-style-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn .ic { width: 18px; height: 18px; stroke: var(--hx-color-text); }
+.btn-primary {
+  background: var(--hx-color-primary);
+  border-color: var(--hx-color-primary);
+  color: var(--hx-color-on-accent);
+}
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hx-space-6);
+  min-width: 0;
+  padding: var(--hx-space-20);
+  border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+  border-radius: var(--hx-radius-large);
+  background: var(--hx-color-surface-card);
+}
+.eyebrow { margin: 0; font-size: var(--hx-type-size-compact); color: var(--hx-color-text-muted); }
+.question-title {
+  margin: 0;
+  font-size: var(--hx-type-size-xl);
+  font-weight: var(--hx-style-weight-semibold);
+  line-height: var(--hx-style-leading-snug);
+  overflow-wrap: anywhere;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--hx-space-12);
+  margin-top: var(--hx-space-18);
+}
+.tile {
+  display: flex;
+  align-items: center;
+  gap: var(--hx-space-10);
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 var(--hx-space-16);
+  border: var(--hx-border-thin) solid var(--hx-color-option-line);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-option);
+  color: var(--hx-color-text);
+  font-family: inherit;
+  font-size: var(--hx-type-size-md);
+  font-weight: var(--hx-style-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+.tile-label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.tile-rec { border-color: var(--hx-color-primary-line); }
+.badge-rec {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 var(--hx-space-8);
+  border-radius: var(--hx-radius-pill);
+  background: var(--hx-color-chip-rec);
+  color: var(--hx-color-chip-rec-text);
+  font-size: var(--hx-type-size-2xs);
+  font-weight: var(--hx-style-weight-semibold);
+  white-space: nowrap;
+}
+.tile-other { border-style: dashed; border-color: var(--hx-color-border-strong); color: var(--hx-color-text-supporting); }
+.tile-other .ic { width: 18px; height: 18px; stroke: var(--hx-color-text-supporting); }
+.status {
+  margin: 0;
+  font-size: var(--hx-type-size-compact);
+  line-height: var(--hx-style-leading-normal);
+  color: var(--hx-color-text-muted);
+}
+.tabbar {
+  position: relative;
+  z-index: var(--hx-layer-tabbar);
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--hx-space-4);
+  padding: var(--hx-space-6) var(--hx-space-8) var(--hx-space-10);
+  border-top: var(--hx-border-thin) solid var(--hx-color-border);
+  background: var(--hx-color-background);
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hx-space-4);
+  min-width: 0;
+  min-height: 52px;
+  color: var(--hx-color-text-muted);
+  font-size: var(--hx-type-size-2xs);
+  font-weight: var(--hx-style-weight-medium);
+  line-height: var(--hx-style-leading-tight);
+  text-align: center;
+  text-decoration: none;
+}
+.tab-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 28px;
+  border-radius: var(--hx-radius-pill);
+}
+.tab .ic { width: 22px; height: 22px; stroke: var(--hx-color-text-muted); }
+.tab-dot { fill: var(--hx-color-text-muted); stroke: none; }
+.tab[aria-current="page"] { color: var(--hx-color-text); font-weight: var(--hx-style-weight-semibold); }
+.tab[aria-current="page"] .tab-pill { background: var(--hx-color-selected); }
+.tab[aria-current="page"] .ic { stroke: var(--hx-color-primary); }
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--hx-layer-overlay);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 128px var(--hx-space-16) var(--hx-space-16);
+  background: var(--hx-color-scrim);
+}
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hx-space-16);
+  width: 100%;
+  max-width: 560px;
+  padding: var(--hx-space-20);
+  border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+  border-radius: var(--hx-radius-sheet);
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text-dialog);
+  box-shadow: var(--hx-shadow-dialog);
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--hx-space-12); }
+.modal-title {
+  margin: 0;
+  font-size: var(--hx-type-size-xl);
+  font-weight: var(--hx-style-weight-semibold);
+  line-height: var(--hx-style-leading-tight);
+}
+.icon-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--hx-radius-compact);
+  background: none;
+  cursor: pointer;
+}
+.icon-btn .ic { width: 20px; height: 20px; stroke: var(--hx-color-text-muted); }
+.modal-context {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hx-space-4);
+  padding: var(--hx-space-12) var(--hx-space-14);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-hover);
+}
+.modal-kicker { font-size: var(--hx-type-size-compact); color: var(--hx-color-text-muted); }
+.modal-quote {
+  font-size: var(--hx-type-size-md);
+  font-weight: var(--hx-style-weight-medium);
+  line-height: var(--hx-style-leading-snug);
+  color: var(--hx-color-text-supporting);
+}
+.field { display: flex; flex-direction: column; gap: var(--hx-space-8); }
+.field-label { font-size: var(--hx-type-size-sm); font-weight: var(--hx-style-weight-semibold); }
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 104px;
+  margin: 0;
+  padding: var(--hx-space-12) var(--hx-space-14);
+  border: var(--hx-border-thin) solid var(--hx-color-primary);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  font-family: inherit;
+  font-size: var(--hx-type-size-md);
+  line-height: var(--hx-style-leading-normal);
+  resize: none;
+  box-shadow: var(--hx-shadow-halo);
+}
+.field-foot {
+  display: flex;
+  justify-content: flex-end;
+  font-size: var(--hx-type-size-compact);
+  color: var(--hx-color-text-muted);
+  font-variant-numeric: var(--hx-style-numeric-tabular);
+}
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--hx-space-10); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect class="bm-tile" width="32" height="32" rx="9"/><path class="bm-glyph" d="M10 8.5v15M22 8.5v15M10 16h12"/></svg>
+    <h1 class="page-title">Atlas</h1>
+    <span class="chip-attn" role="img" aria-label="1 waiting for you"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.6V12l3 2"/></svg>1</span>
+  </header>
+
+  <main class="content">
+    <div class="actions">
+      <button class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10A2.5 2.5 0 0 1 19.5 7v5.5A2.5 2.5 0 0 1 17 15h-6.5L7 18.5V15a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 7 4.5z"/></svg>Open chat</button>
+    </div>
+    <section class="question" aria-labelledby="question-title">
+      <p class="eyebrow">Question</p>
+      <h2 class="question-title" id="question-title">Which environment should Cedar deploy to?</h2>
+      <div class="tiles">
+        <button class="tile tile-rec" type="button"><span class="tile-label">Staging</span><span class="badge-rec">Recommended</span></button>
+        <button class="tile" type="button"><span class="tile-label">Preview</span></button>
+        <button class="tile" type="button"><span class="tile-label">Production</span></button>
+        <button class="tile tile-other" type="button" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5 9 18.5 19 8.5 15.5 5 5.5 15z"/><path d="m13.8 6.7 3.5 3.5"/></svg><span class="tile-label">Other…</span></button>
+      </div>
+    </section>
+    <p class="status">Studio Mac · Connected · Updated 4 min ago</p>
+  </main>
+
+  <nav class="tabbar" aria-label="Hub">
+    <a class="tab" href="#home"><span class="tab-pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></span><span>Home</span></a>
+    <a class="tab" href="#tasks"><span class="tab-pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></svg></span><span>Tasks</span></a>
+    <a class="tab" href="#reminders"><span class="tab-pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.8h-14z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span>Reminders</span></a>
+    <a class="tab" href="#agents" aria-current="page"><span class="tab-pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7.5" width="14" height="11.5" rx="3.5"/><path d="M12 4.5v3M9.5 12.5h1M13.5 12.5h1"/></svg></span><span>Agents</span></a>
+    <a class="tab" href="#more"><span class="tab-pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="tab-dot" cx="6" cy="12" r="1.6"/><circle class="tab-dot" cx="12" cy="12" r="1.6"/><circle class="tab-dot" cx="18" cy="12" r="1.6"/></svg></span><span>More</span></a>
+  </nav>
+
+  <div class="scrim">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="other-title">
+      <div class="modal-head">
+        <h2 class="modal-title" id="other-title">Other answer</h2>
+        <button class="icon-btn" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+      </div>
+      <div class="modal-context">
+        <span class="modal-kicker">Question from Atlas</span>
+        <span class="modal-quote">Which environment should Cedar deploy to?</span>
+      </div>
+      <div class="field">
+        <label class="field-label" for="other-answer">Your answer</label>
+        <textarea class="textarea" id="other-answer" rows="3" maxlength="280">Staging, but only after the smoke tests pass.</textarea>
+        <div class="field-foot"><span>45 / 280</span></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button">Cancel</button>
+        <button class="btn btn-primary" type="button">Send answer</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

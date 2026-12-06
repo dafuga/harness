@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "page": "HubNewReminderDialog",
+  "decision": "approved",
+  "approvalItem": "he9hr80a7z",
+  "revision": "75c41bfd6d35855920f3d8a729b867c7b82b5425",
+  "artboards": [
+    {
+      "name": "HubNewReminderDialog: desktop",
+      "path": "designs/hub-new-reminder-dialog-redraw/Desktop.html",
+      "blob": "5babb2e1ffb5cc54b1db6c80b6822c0270b034a5"
+    },
+    {
+      "name": "HubNewReminderDialog: tablet",
+      "path": "designs/hub-new-reminder-dialog-redraw/Tablet.html",
+      "blob": "9af886684c539039b1fc6158c2caa816682c7803"
+    },
+    {
+      "name": "HubNewReminderDialog: phone",
+      "path": "designs/hub-new-reminder-dialog-redraw/Phone.html",
+      "blob": "724fdbecb22854e5a0dd143f86440a31dc7bd8b7"
+    }
+  ],
+  "library": []
+}

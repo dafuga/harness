@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "page": "HubLinkedComputerDialog",
+  "decision": "approved",
+  "approvalItem": "6ejtmwzerv",
+  "revision": "3e421c7e9ab2f920394576216c3b4cb237cc9c2b",
+  "artboards": [
+    {
+      "name": "HubLinkedComputerDialog: desktop",
+      "path": "designs/hub-linked-computer-dialog-redraw/Desktop.html",
+      "blob": "f2bd35f509c9ec25329868b01e3abb6dfb5c8bad"
+    },
+    {
+      "name": "HubLinkedComputerDialog: tablet",
+      "path": "designs/hub-linked-computer-dialog-redraw/Tablet.html",
+      "blob": "79ba2122335d172831fb947af3e3f3bf51705803"
+    },
+    {
+      "name": "HubLinkedComputerDialog: phone",
+      "path": "designs/hub-linked-computer-dialog-redraw/Phone.html",
+      "blob": "4655c9300e73f1007d55ca5d8d623acc950571fb"
+    }
+  ],
+  "library": []
+}
