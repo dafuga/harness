@@ -44,6 +44,8 @@ function testerFault(facts: FailureFacts, turns: number): FailureSort | undefine
 
 /** Spent 8: a part no coder ever wrote is a reuse question or a plan fault. */
 function neverCoded({ stages }: FailureFacts): FailureSort {
+	if (stages.some((row) => row.cause === 'differs'))
+		return sort('Spent 8', 'reuse', 'variant-request', 'the existing component differs here');
 	if (stages.at(-1)?.stage === 'contracts')
 		return sort('Spent 8', 'plan', 'escalate', 'the plan stopped it before any coder turn');
 	return sort('Spent 8', 'unsorted', 'escalate', 'it failed with no coder turn and no known cause');
@@ -78,17 +80,38 @@ function tooMuch({ stages, controls }: FailureFacts) {
 	return undefined;
 }
 
+const unextended = ({ kind, stages }: FailureFacts) =>
+	kind === 'component' && stages.some((row) => row.cause === 'differs');
+
 function coded(facts: FailureFacts, turns: number, freeUsed: boolean): FailureSort {
 	if (!freeUsed && visualOnly(facts))
 		return sort('Spent 4', 'visual', 'adopt', 'only visual rows failed and no eye judged them');
 	const contract = contractFault(facts);
 	if (contract) return sort('Spent 5', 'contract', 'escalate', contract);
+	if (unextended(facts))
+		return sort(
+			'Spent 8',
+			'reuse',
+			'variant-request',
+			'the differing shared component could not be extended additively'
+		);
 	const judged = facts.stages.at(-1)?.stage === 'tester';
 	if (turns < 2 || !judged)
 		return sort('Spent 2', 'unsorted', 'escalate', 'no Spent rule names this failure');
 	const oversized = tooMuch(facts);
 	if (oversized) return sort('Spent 6', 'oversized', 'split', oversized);
 	return sort('Spent 7', 'real', 'escalate', 'real rows still fail after both coder turns');
+}
+
+function rejudgeSpent(facts: FailureFacts, fault: FailureSort): FailureSort {
+	if (unextended(facts) && facts.stages.at(-1)?.stage === 'code')
+		return sort(
+			'Spent 8',
+			'reuse',
+			'variant-request',
+			'the differing shared component could not be extended additively'
+		);
+	return { ...fault, action: 'escalate', why: `${fault.why}; the free rejudge did not clear it` };
 }
 
 /**
@@ -99,11 +122,16 @@ function coded(facts: FailureFacts, turns: number, freeUsed: boolean): FailureSo
 export function sortFailure(facts: FailureFacts, freeUsed = false): FailureSort {
 	const turns = turnsSpent(facts);
 	const fault = testerFault(facts, turns);
-	if (fault)
-		return freeUsed
-			? { ...fault, action: 'escalate', why: `${fault.why}; the free rejudge did not clear it` }
-			: fault;
-	if (facts.stages.at(-1)?.cause === 'differs')
+	if (fault) return freeUsed ? rejudgeSpent(facts, fault) : fault;
+	const lastCause = facts.stages.at(-1)?.cause;
+	if (lastCause === 'differs')
 		return sort('Spent 8', 'reuse', 'variant-request', 'the existing component differs here');
+	if (lastCause === 'compat')
+		return sort(
+			'Spent 8',
+			'reuse',
+			'variant-request',
+			'the existing component cannot change without breaking a user'
+		);
 	return turns === 0 ? neverCoded(facts) : coded(facts, turns, freeUsed);
 }

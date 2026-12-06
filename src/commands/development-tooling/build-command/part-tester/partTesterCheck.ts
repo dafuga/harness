@@ -5,6 +5,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ExpectedCliError } from '../../../../core/errors';
 import type { BuildRows } from '../buildPartRows.types';
+import { isFrameSlotSource } from '../buildOwnRows';
 import { handOverPart } from '../judge-host/handOverPart';
 import { judgeAway, judgeCapture } from '../judge-host/judgePlace';
 import { judgePart } from './judgePart';
@@ -97,13 +98,14 @@ async function verdict(values: Asked, repo: string) {
 	const picture = askedCrop(resolve(repo, dirname(values.rows)), rows, stem);
 	const layouts = askedLayouts(values.layouts, fixed);
 	const reused = askedReused(values.reused, fixed, rows.part);
+	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
+	const frameSlot = isFrameSlotSource(source);
 	const shown = { rows, props, out, stem, look, viewport, picture, layouts, pageName, reused };
-	const part = { repo, kind, layout, target, ...shown };
+	const part = { repo, kind, layout, target, frameSlot, ...shown };
 	// Read before the renderer starts: its tools change the environment of this process.
 	const captured = judgeCapture();
 	const report: PartReport = { ...(await judged(part, libs)), captured };
 	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
-	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
 	const shared = layouts.map((used) => used.target);
 	report.failures.push(...composeFailures(source, target, usedFiles(values.uses), shared));
 	// A part that began as the project's scaffold keeps it: the registry's own rule, before landing.

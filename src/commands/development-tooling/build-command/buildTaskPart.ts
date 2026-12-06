@@ -3,6 +3,7 @@ import { brokeUser, changeReport, changeWords, compatStop } from './buildChangeC
 import { isInfraFailure, maxInfraRetries } from './buildInfraRetry';
 import { storedRowsBlock } from './buildGateScope';
 import { lostChild, relaunched } from './buildLaunchRetry';
+import { frameOwnRows } from './buildOwnRows';
 import { unshownNote } from './buildPartUses';
 import { turnsLeft, turnsTaken } from './buildRetry';
 import type { JudgedBuildRows } from './buildPartUses.types';
@@ -67,7 +68,7 @@ async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
 	if (block) throw new Error(block);
 	const rows = fixed?.parts.find((row) => row.part === part.name);
 	if (!rows) throw new Error(`The fixed rows in ${file} name no part "${part.name}".`);
-	return rows;
+	return frameOwnRows(run, part, fixed!, rows);
 }
 
 /** Code and tester for one part. Each attempt reserves its spend before the worker is called. */
@@ -193,11 +194,8 @@ async function testerWords({ build, ports }: TaskRun, part: BuildPart, ok: boole
 	};
 }
 
-const authError = (text: string | undefined) =>
-	Boolean(
-		text &&
-		/not logged in|authentication|oauth token|please run \/login|invalid api key/i.test(text)
-	);
+const authRx = /not logged in|authentication|oauth token|please run \/login|invalid api key/i;
+const authError = (text: string | undefined) => Boolean(text && authRx.test(text));
 
 function codeRow(model: string, outcome: WorkerOutcome): TaskBuildRow {
 	const wrote = outcome.status === 'review' && !outcome.error;

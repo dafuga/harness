@@ -100,8 +100,9 @@ export interface PartJudgeInput {
 	viewport?: Viewport;
 	/** The design crop to hold the built picture against; `must` when the fixed rows name it, `none` why none is. */
 	picture?: { crop: string; must: boolean; none?: string };
-	/** A component reused as it is: the fixed rows of the parts above it that are judged in full. */
+	/** Shared parts reused or extended (`frameSlot` keeps composers' content on children-slot frames). */
 	reused?: PartRows[];
+	frameSlot?: boolean;
 }
 
 export type PartProps = Record<string, unknown>;
@@ -191,24 +192,14 @@ export interface PropLeaf {
 	value: string;
 }
 
+type CheckFlagHead = 'part' | 'kind' | 'target' | 'rows' | 'hash' | 'test';
+type CheckFlagTail = 'props' | 'out' | 'stem' | 'libs' | 'scaffold' | 'layouts';
+
 /** The flags of the part task check. */
-export type CheckFlags = Partial<
-	Record<
-		| 'part'
-		| 'kind'
-		| 'target'
-		| 'rows'
-		| 'hash'
-		| 'test'
-		| 'props'
-		| 'out'
-		| 'stem'
-		| 'libs'
-		| 'scaffold'
-		| 'layouts',
-		string
-	>
-> & { selftest?: boolean; uses?: string[] };
+export type CheckFlags = Partial<Record<CheckFlagHead | CheckFlagTail, string>> & {
+	selftest?: boolean;
+	uses?: string[];
+};
 
 /** One example prop value the example render showed, and the marker that replaces it. */
 export interface PropMarker {

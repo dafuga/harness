@@ -21,6 +21,9 @@ describe('a failure hand-off that never returns', () => {
 		const running = registryBuild({
 			rows: existing(),
 			judged: (part) => (part.component === 'StatusChip' ? differs : { passed: true, detail: '' }),
+			outcome: (module) =>
+				module === 'hub.StatusChip' ? { status: 'failed', checkPassed: false, turns: 1 } : {},
+			change: async () => ({ cause: 'compat', detail: 'new prop required', ran: [] }),
 			handoff: () => new Promise(() => undefined)
 		}).finally(() => (ended = true));
 		for (let turn = 0; turn < 50 && !ended; turn++)
@@ -30,10 +33,9 @@ describe('a failure hand-off that never returns', () => {
 		expect(built.result.status).toBe('build-blocked');
 		expect(built.part('StatusChip').stages.at(-1)).toMatchObject({
 			result: 'fail',
-			cause: 'differs'
+			cause: 'compat'
 		});
 		expect(built.part('StatusChip').handoff?.reason).toMatch(/did not return within/);
 		expect(built.part('StatusChip').registry).toMatchObject({ state: 'differs' });
-		expect(built.modelCalls('StatusChip')).toEqual([]);
 	});
 });
