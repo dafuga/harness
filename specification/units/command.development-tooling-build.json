@@ -101,6 +101,7 @@
 			"src/commands/development-tooling/build-command/buildSheetCheck.ts",
 			"src/commands/development-tooling/build-command/buildSheetHtml.ts",
 			"src/commands/development-tooling/build-command/buildShellBrief.ts",
+			"src/commands/development-tooling/build-command/buildSizeRows.types.ts",
 			"src/commands/development-tooling/build-command/buildSlotBrief.ts",
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
@@ -119,6 +120,9 @@
 			"src/commands/development-tooling/build-command/buildTaskSelect.ts",
 			"src/commands/development-tooling/build-command/buildTaskStages.ts",
 			"src/commands/development-tooling/build-command/buildTaskWaves.ts",
+			"src/commands/development-tooling/build-command/buildThemeBrief.ts",
+			"src/commands/development-tooling/build-command/buildThemeRows.ts",
+			"src/commands/development-tooling/build-command/buildThemeRows.types.ts",
 			"src/commands/development-tooling/build-command/buildThemeTokens.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/buildTracker.types.ts",
@@ -178,6 +182,7 @@
 			"src/commands/development-tooling/build-command/designHostDrift.ts",
 			"src/commands/development-tooling/build-command/designHostDrift.types.ts",
 			"src/commands/development-tooling/build-command/designHubAppMap.ts",
+			"src/commands/development-tooling/build-command/designHubAppMap.types.ts",
 			"src/commands/development-tooling/build-command/designLook.ts",
 			"src/commands/development-tooling/build-command/designLook.types.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
@@ -217,6 +222,7 @@
 			"src/commands/development-tooling/build-command/designReviewPost.ts",
 			"src/commands/development-tooling/build-command/designReviewPost.types.ts",
 			"src/commands/development-tooling/build-command/designSectionDraw.ts",
+			"src/commands/development-tooling/build-command/designSectionMatch.ts",
 			"src/commands/development-tooling/build-command/designSectionSplit.ts",
 			"src/commands/development-tooling/build-command/designSectionSplit.types.ts",
 			"src/commands/development-tooling/build-command/designSelfCheck.ts",
@@ -237,6 +243,11 @@
 			"src/commands/development-tooling/build-command/designShellPixelCheck.ts",
 			"src/commands/development-tooling/build-command/designShellPixelCompare.ts",
 			"src/commands/development-tooling/build-command/designShellReRender.ts",
+			"src/commands/development-tooling/build-command/designSizePictures.ts",
+			"src/commands/development-tooling/build-command/designSizePictures.types.ts",
+			"src/commands/development-tooling/build-command/designSizeTable.ts",
+			"src/commands/development-tooling/build-command/designSizes.ts",
+			"src/commands/development-tooling/build-command/designSizes.types.ts",
 			"src/commands/development-tooling/build-command/designViewport.ts",
 			"src/commands/development-tooling/build-command/drawnDesignApproval.ts",
 			"src/commands/development-tooling/build-command/duplicatePartPicture.ts",
@@ -267,6 +278,9 @@
 			"src/commands/development-tooling/build-command/liveReceipt.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.types.ts",
 			"src/commands/development-tooling/build-command/liveTaskBuild.ts",
+			"src/commands/development-tooling/build-command/mainSharedHygiene.ts",
+			"src/commands/development-tooling/build-command/mainSharedHygiene.types.ts",
+			"src/commands/development-tooling/build-command/messageBubbleRole.ts",
 			"src/commands/development-tooling/build-command/mockBuild.ts",
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
@@ -358,6 +372,8 @@
 			"src/commands/development-tooling/build-command/part-tester/partTesterHash.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterProject.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTextWidthChecks.ts",
+			"src/commands/development-tooling/build-command/part-tester/partThemes.ts",
+			"src/commands/development-tooling/build-command/part-tester/partThemes.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partType.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTypeChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTypeWords.ts",
@@ -397,6 +413,9 @@
 			"src/commands/development-tooling/build-command/planReviewPost.ts",
 			"src/commands/development-tooling/build-command/planReviewPost.types.ts",
 			"src/commands/development-tooling/build-command/planReviewRecord.ts",
+			"src/commands/development-tooling/build-command/planReviewSheet.ts",
+			"src/commands/development-tooling/build-command/planReviewSheet.types.ts",
+			"src/commands/development-tooling/build-command/planReviewSheetFont.ts",
 			"src/commands/development-tooling/build-command/planReviewTable.ts",
 			"src/commands/development-tooling/build-command/planReviewTable.types.ts",
 			"src/commands/development-tooling/build-command/planReviewThumbnail.ts",
@@ -434,6 +453,7 @@
 			"src/commands/development-tooling/build-command/singleUseLibraryWrapper.types.ts",
 			"src/commands/development-tooling/build-command/splitPlanParts.ts",
 			"src/commands/development-tooling/build-command/splitPlanParts.types.ts",
+			"src/commands/development-tooling/build-command/syncPlanPictures.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -638,6 +658,8 @@
 			"DesignBox",
 			"DesignElement",
 			"PartRoots",
+			"PhoneFacts",
+			"PhoneShare",
 			"ContractRow",
 			"RowLook",
 			"StruckText",
@@ -650,8 +672,6 @@
 			"PartSlot",
 			"PartPass",
 			"PartFields",
-			"PhoneShare",
-			"PhoneFacts",
 			"PartRows",
 			"SlotPlace",
 			"BuildRows",
@@ -681,6 +701,7 @@
 			"UnshownUse",
 			"JudgedPartRows",
 			"JudgedBuildRows",
+			"narrowBrief",
 			"phoneBrief",
 			"buildPlanDetails",
 			"validatePictures",
@@ -738,6 +759,9 @@
 			"shellFacts",
 			"shellBrief",
 			"shellInput",
+			"PhoneShare",
+			"PhoneFacts",
+			"SizeReasons",
 			"slotBrief",
 			"slotInput",
 			"stagePlan",
@@ -811,6 +835,10 @@
 			"built",
 			"readyParts",
 			"waveNote",
+			"themeBrief",
+			"gatedThemes",
+			"sizedThemes",
+			"ThemeInput",
 			"readThemeTokens",
 			"withThemeColours",
 			"trackerCheckAnswers",
@@ -1025,6 +1053,7 @@
 			"isMappedHubAppPage",
 			"expectedShellSelection",
 			"requireShellSelection",
+			"HubNavSelection",
 			"artboardDrift",
 			"pageLooks",
 			"readDesignLooks",
@@ -1059,12 +1088,16 @@
 			"extractPageSummary",
 			"canonicalRank",
 			"findDuplicateReason",
+			"narrowView",
 			"phoneSize",
+			"readNarrowDesign",
 			"readPhoneDesign",
 			"phoneRows",
 			"phoneFacts",
+			"withNarrow",
 			"withPhone",
 			"PhoneDesign",
+			"PageSections",
 			"phoneClaim",
 			"phoneOwners",
 			"phoneHolds",
@@ -1182,12 +1215,18 @@
 			"shouldSplitDesignDraw",
 			"isDesignCallLimitMessage",
 			"drawSplitLayout",
+			"findForbiddenSectionTags",
+			"sectionForbiddenTagFeedback",
+			"matchFailingSectionIds",
 			"designSplitBudgets",
 			"extractDesignSections",
 			"extractEmbeddedHtml",
 			"compactDesignBrief",
+			"unescapeDoubleEscaped",
 			"assembleSectionArtboard",
+			"findForbiddenSectionTags",
 			"matchFailingSectionIds",
+			"sectionForbiddenTagFeedback",
 			"DesignSectionKind",
 			"DesignSectionSpec",
 			"ArtboardOutline",
@@ -1210,6 +1249,8 @@
 			"SearchBoxSnapshot",
 			"StatusBlockSnapshot",
 			"ListGeometrySnapshot",
+			"TileGapSnapshot",
+			"NarrowTileSnapshot",
 			"BrandLogoStatus",
 			"RawBrandLogo",
 			"TopHeaderBox",
@@ -1258,6 +1299,35 @@
 			"compareShellRegions",
 			"findPinnedDesignReview",
 			"reRenderSharedShell",
+			"planSizePictures",
+			"SizeAsked",
+			"SizeCapture",
+			"SizeView",
+			"PartViews",
+			"PlanSizes",
+			"SizedReview",
+			"SizeBoards",
+			"DarkBoards",
+			"PutImage",
+			"sizeTables",
+			"NarrowSize",
+			"SizeName",
+			"ThemeName",
+			"sizeNames",
+			"themeNames",
+			"sizeName",
+			"drawsDark",
+			"inTheme",
+			"darkFile",
+			"isDarkFile",
+			"lightFile",
+			"themedFile",
+			"themedAttributes",
+			"SizeName",
+			"NarrowSize",
+			"ThemeName",
+			"ShownDesign",
+			"DesignColours",
 			"declaredSize",
 			"readDesignViewport",
 			"drawnCanvasName",
@@ -1353,6 +1423,16 @@
 			"startTaskBuild",
 			"positiveOption",
 			"continueTaskBuild",
+			"MainSharedCleanup",
+			"separateMainAndSharedParts",
+			"mainSharedOverlapFault",
+			"MainSharedCleanup",
+			"SharedRef",
+			"KeptMain",
+			"OwnerRep",
+			"isChatMessageBubble",
+			"normalizeChatMessageBubbles",
+			"chatBubbleAsCardFault",
 			"startBuild",
 			"manageBuild",
 			"saveReceipt",
@@ -1366,6 +1446,8 @@
 			"RepoModuleCatalog",
 			"PlannedModuleInput",
 			"PlannedModuleRow",
+			"validateDataFieldDump",
+			"validateStep1ModuleRows",
 			"validateStep1Modules",
 			"modulePlanFault",
 			"controlKind",
@@ -1708,7 +1790,6 @@
 			"PartPage",
 			"PartTools",
 			"LookAt",
-			"PhoneLooks",
 			"PropLeaf",
 			"CheckFlags",
 			"PropMarker",
@@ -1722,6 +1803,22 @@
 			"noExampleFailure",
 			"missingRows",
 			"textWidthFailures",
+			"darkInput",
+			"sizeVerdicts",
+			"bothThemes",
+			"judgeThemes",
+			"sizesLine",
+			"FailureScreen",
+			"ThemeAsked",
+			"SizeVerdict",
+			"SizedReport",
+			"PhoneLooks",
+			"ThemesAsked",
+			"ThemePorts",
+			"Used",
+			"ReviewContext",
+			"NarrowInput",
+			"NarrowViewport",
 			"typeFacts",
 			"LinePieces",
 			"linePieces",
@@ -1882,9 +1979,24 @@
 			"writePlanReview",
 			"planMarksDigest",
 			"planPublication",
+			"renderPartsSheet",
+			"Rgba",
+			"SheetCanvas",
+			"SheetRect",
+			"TextStyle",
+			"SheetPart",
+			"textWidth",
+			"fillRect",
+			"strokeRect",
+			"drawText",
+			"partsSheetImage",
+			"planReviewEntries",
 			"planReviewTable",
+			"PlanPartGroup",
+			"PlanPartAction",
 			"ReviewPart",
 			"ReviewablePlan",
+			"PlanReviewEntry",
 			"PlanColourRole",
 			"PlanColourRoles",
 			"PlanReviewTable",
@@ -2005,6 +2117,9 @@
 			"Piece",
 			"SplitReceipt",
 			"Splitting",
+			"dropReviewPictures",
+			"visualIdsByKind",
+			"syncReviewPictures",
 			"visibleBuildPictures"
 		]
 	},
@@ -2936,6 +3051,12 @@
 				"required": true
 			},
 			{
+				"name": "readLayoutBoards.theme",
+				"type": "ThemeName",
+				"required": false,
+				"default": "light"
+			},
+			{
 				"name": "saveLayoutBoards.root",
 				"type": "string",
 				"required": true
@@ -3510,6 +3631,21 @@
 				"required": false,
 				"default": [],
 				"description": "Planned children not asked of the part. Defaults to none."
+			},
+			{
+				"name": "narrowBrief.kind",
+				"type": "BuildPartKind",
+				"required": true
+			},
+			{
+				"name": "narrowBrief.rows",
+				"type": "PartRows",
+				"required": true
+			},
+			{
+				"name": "narrowBrief.size",
+				"type": "NarrowSize",
+				"required": true
 			},
 			{
 				"name": "phoneBrief.kind",
@@ -4444,6 +4580,36 @@
 				"description": "Each part of the wave with the stage rows this wave added, in receipt order."
 			},
 			{
+				"name": "themeBrief.part",
+				"type": "PartRows",
+				"required": true
+			},
+			{
+				"name": "gatedThemes.input",
+				"type": "ThemeInput",
+				"required": true
+			},
+			{
+				"name": "gatedThemes.selected",
+				"type": "string[]",
+				"required": false
+			},
+			{
+				"name": "sizedThemes.input",
+				"type": "ThemeInput",
+				"required": true
+			},
+			{
+				"name": "sizedThemes.light",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "sizedThemes.dark",
+				"type": "unknown",
+				"required": true
+			},
+			{
 				"name": "readThemeTokens.root",
 				"type": "string",
 				"required": true
@@ -4478,6 +4644,12 @@
 				"name": "withThemeColours.design",
 				"type": "Record<string, string>",
 				"required": false
+			},
+			{
+				"name": "withThemeColours.theme",
+				"type": "string",
+				"required": false,
+				"default": "light"
 			},
 			{
 				"name": "trackerBuildCall.args",
@@ -6008,13 +6180,13 @@
 			},
 			{
 				"name": "readDesignLooks.source",
-				"type": "string | { folder?: string; designRevision?: string }",
+				"type": "string | (ShownDesign & { designRevision?: string })",
 				"required": false,
 				"description": "Plan run folder or folder and pinned design revision to verify against the approved design."
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
-				"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; }",
+				"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; sizes?: PlanSizes; }",
 				"required": true,
 				"description": "Plan generated from approved visual artifacts."
 			},
@@ -6160,10 +6332,47 @@
 				"required": true
 			},
 			{
+				"name": "narrowView.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "narrowView.size",
+				"type": "NarrowSize",
+				"required": true
+			},
+			{
+				"name": "narrowView.path",
+				"type": "string",
+				"required": false,
+				"default": ""
+			},
+			{
 				"name": "phoneSize.html",
 				"type": "string",
 				"required": true,
 				"description": "Artboard HTML that declares its size."
+			},
+			{
+				"name": "readNarrowDesign.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readNarrowDesign.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readNarrowDesign.size",
+				"type": "NarrowSize",
+				"required": true
+			},
+			{
+				"name": "readNarrowDesign.theme",
+				"type": "ThemeName",
+				"required": false,
+				"default": "light"
 			},
 			{
 				"name": "readPhoneDesign.root",
@@ -6184,6 +6393,11 @@
 				"description": "Texts and controls seen on the rendered phone artboard."
 			},
 			{
+				"name": "phoneRows.mark",
+				"type": "unknown",
+				"required": false
+			},
+			{
 				"name": "phoneFacts.part",
 				"type": "PartRows",
 				"required": true,
@@ -6194,6 +6408,37 @@
 				"type": "Exclude<PhoneDesign, { reason: string }>",
 				"required": true,
 				"description": "The phone artboard as read, with size and sight."
+			},
+			{
+				"name": "phoneFacts.mark",
+				"type": "unknown",
+				"required": false
+			},
+			{
+				"name": "withNarrow.rows",
+				"type": "Rows",
+				"required": true
+			},
+			{
+				"name": "withNarrow.pages",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "withNarrow.sections",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "withNarrow.design",
+				"type": "PhoneDesign",
+				"required": true
+			},
+			{
+				"name": "withNarrow.size",
+				"type": "NarrowSize",
+				"required": false,
+				"default": "phone"
 			},
 			{
 				"name": "withPhone.rows",
@@ -6214,11 +6459,10 @@
 				"description": "The phone artboard as read, or the reason it was not."
 			},
 			{
-				"name": "withPhone.parts",
+				"name": "withPhone.sections",
 				"type": "PlanPart[]",
 				"required": false,
-				"default": [],
-				"description": "The plan's sections or layout parts, which share the phone rows. Defaults to none."
+				"default": []
 			},
 			{
 				"name": "phoneClaim.desk",
@@ -7056,6 +7300,26 @@
 				"required": true
 			},
 			{
+				"name": "findForbiddenSectionTags.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "sectionForbiddenTagFeedback.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "matchFailingSectionIds.sections",
+				"type": "SectionDrawResult[]",
+				"required": true
+			},
+			{
+				"name": "matchFailingSectionIds.failure",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "extractDesignSections.html",
 				"type": "string",
 				"required": true
@@ -7067,6 +7331,11 @@
 			},
 			{
 				"name": "compactDesignBrief.brief",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "unescapeDoubleEscaped.raw",
 				"type": "string",
 				"required": true
 			},
@@ -7083,16 +7352,6 @@
 			{
 				"name": "assembleSectionArtboard.options",
 				"type": "{ size: ArtboardSize; hasSharedShell: boolean }",
-				"required": true
-			},
-			{
-				"name": "matchFailingSectionIds.sections",
-				"type": "SectionDrawResult[]",
-				"required": true
-			},
-			{
-				"name": "matchFailingSectionIds.failure",
-				"type": "string",
 				"required": true
 			},
 			{
@@ -7291,6 +7550,12 @@
 				"required": true
 			},
 			{
+				"name": "productRuleProblems.target",
+				"type": "string",
+				"required": false,
+				"default": ""
+			},
+			{
 				"name": "shellConsistencyProblems.snapshots",
 				"type": "BoardSnapshot[]",
 				"required": true
@@ -7366,6 +7631,77 @@
 				"required": true
 			},
 			{
+				"name": "planSizePictures.asked",
+				"type": "SizeAsked",
+				"required": true
+			},
+			{
+				"name": "sizeTables.sizes",
+				"type": "PlanSizes | undefined",
+				"required": true
+			},
+			{
+				"name": "sizeTables.image",
+				"type": "(file: string) => string",
+				"required": true
+			},
+			{
+				"name": "sizeName.width",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "drawsDark.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inTheme.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inTheme.theme",
+				"type": "ThemeName",
+				"required": true
+			},
+			{
+				"name": "darkFile.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isDarkFile.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "lightFile.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "themedFile.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "themedFile.theme",
+				"type": "ThemeName",
+				"required": true
+			},
+			{
+				"name": "themedAttributes.attributes",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "themedAttributes.theme",
+				"type": "ThemeName",
+				"required": false,
+				"default": "light"
+			},
+			{
 				"name": "declaredSize.html",
 				"type": "string",
 				"required": true
@@ -7391,9 +7727,24 @@
 				"required": true
 			},
 			{
+				"name": "duplicatePictureFaults.elements",
+				"type": "Elements",
+				"required": false
+			},
+			{
 				"name": "duplicatePictureFault.plan",
 				"type": "CheckInput",
 				"required": true
+			},
+			{
+				"name": "duplicatePictureFault.elements",
+				"type": "Elements",
+				"required": false
+			},
+			{
+				"name": "duplicatePictureFault.visual",
+				"type": "Visual[]",
+				"required": false
 			},
 			{
 				"name": "rejudgeBundle.folder",
@@ -8030,6 +8381,86 @@
 				"description": "Commit the continued build runs from."
 			},
 			{
+				"name": "separateMainAndSharedParts.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "separateMainAndSharedParts.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "separateMainAndSharedParts.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "separateMainAndSharedParts.pageName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "mainSharedOverlapFault.plan",
+				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "mainSharedOverlapFault.vis",
+				"type": "Map<string, string[]>",
+				"required": true
+			},
+			{
+				"name": "isChatMessageBubble.part",
+				"type": "{ name?: string; description?: string }",
+				"required": true
+			},
+			{
+				"name": "isChatMessageBubble.el",
+				"type": "RenderedItem | undefined",
+				"required": true
+			},
+			{
+				"name": "isChatMessageBubble.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "normalizeChatMessageBubbles.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "normalizeChatMessageBubbles.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "normalizeChatMessageBubbles.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "normalizeChatMessageBubbles.catalog",
+				"type": "SharedLibraryEntry[]",
+				"required": true
+			},
+			{
+				"name": "chatBubbleAsCardFault.plan",
+				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "chatBubbleAsCardFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "chatBubbleAsCardFault.vis",
+				"type": "Map<string, string[]>",
+				"required": true
+			},
+			{
 				"name": "startBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -8141,6 +8572,21 @@
 				"type": "PlannedModuleCandidate[]",
 				"required": false,
 				"default": []
+			},
+			{
+				"name": "validateDataFieldDump.rows",
+				"type": "{ name: string }[]",
+				"required": true
+			},
+			{
+				"name": "validateStep1ModuleRows.items",
+				"type": "PlannedModuleInput[]",
+				"required": true
+			},
+			{
+				"name": "validateStep1ModuleRows.catalog",
+				"type": "RepoModuleCatalog",
+				"required": true
 			},
 			{
 				"name": "validateStep1Modules.items",
@@ -9734,6 +10180,12 @@
 				"description": "Phone viewport."
 			},
 			{
+				"name": "sidewaysFailures.check",
+				"type": "NarrowSize",
+				"required": false,
+				"default": "phone"
+			},
+			{
 				"name": "phoneFailures.wanted",
 				"type": "PartRows",
 				"required": true,
@@ -9753,21 +10205,14 @@
 			},
 			{
 				"name": "phoneFailures.view",
-				"type": "Viewport",
+				"type": "NarrowViewport",
 				"required": true,
 				"description": "Phone viewport."
 			},
 			{
-				"name": "judgePhone.target",
-				"type": "string",
-				"required": true,
-				"description": "File of the part."
-			},
-			{
-				"name": "judgePhone.rows",
-				"type": "PartRows",
-				"required": true,
-				"description": "The part's fixed rows with phone facts when read."
+				"name": "judgePhone.input",
+				"type": "NarrowInput",
+				"required": true
 			},
 			{
 				"name": "judgePhone.report",
@@ -9776,26 +10221,8 @@
 				"description": "Report the phone failures and screenshots are added to."
 			},
 			{
-				"name": "judgePhone.example",
-				"type": "PartProps",
-				"required": true,
-				"description": "Example props of the part."
-			},
-			{
-				"name": "judgePhone.at",
-				"type": "(rows?: PartRows) => LookAt",
-				"required": true,
-				"description": "Opens a look at a viewport for the given rows."
-			},
-			{
-				"name": "judgePhone.desk",
-				"type": "PageSight",
-				"required": true,
-				"description": "Sight of the desktop render, for comparison."
-			},
-			{
-				"name": "judgePhone.wide",
-				"type": "Viewport",
+				"name": "judgePhone.looks",
+				"type": "PhoneLooks",
 				"required": true
 			},
 			{
@@ -9819,8 +10246,13 @@
 				"required": true
 			},
 			{
-				"name": "groundFailures.viewport",
-				"type": "string",
+				"name": "groundFailures.view",
+				"type": "Viewport",
+				"required": true
+			},
+			{
+				"name": "groundFailures.which",
+				"type": "NarrowSize",
 				"required": true
 			},
 			{
@@ -9837,6 +10269,12 @@
 				"name": "phoneTypeFailures.viewport",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "phoneTypeFailures.which",
+				"type": "NarrowSize",
+				"required": false,
+				"default": "phone"
 			},
 			{
 				"name": "askedCrop.folder",
@@ -10711,6 +11149,66 @@
 				"type": "string",
 				"required": true,
 				"description": "Viewport label such as 1440x960 for any emitted failures."
+			},
+			{
+				"name": "darkInput.light",
+				"type": "PartJudgeInput",
+				"required": true
+			},
+			{
+				"name": "darkInput.fixed",
+				"type": "BuildRows",
+				"required": true
+			},
+			{
+				"name": "darkInput.flags",
+				"type": "Pick<CheckFlags, 'layouts'> & { reused?: string }",
+				"required": true
+			},
+			{
+				"name": "darkInput.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "sizeVerdicts.asked",
+				"type": "ThemesAsked",
+				"required": true
+			},
+			{
+				"name": "sizeVerdicts.light",
+				"type": "PartReport",
+				"required": true
+			},
+			{
+				"name": "sizeVerdicts.dark",
+				"type": "PartReport",
+				"required": false
+			},
+			{
+				"name": "bothThemes.light",
+				"type": "PartReport",
+				"required": true
+			},
+			{
+				"name": "bothThemes.dark",
+				"type": "PartReport",
+				"required": false
+			},
+			{
+				"name": "judgeThemes.asked",
+				"type": "ThemesAsked",
+				"required": true
+			},
+			{
+				"name": "judgeThemes.ports",
+				"type": "ThemePorts",
+				"required": true
+			},
+			{
+				"name": "sizesLine.sizes",
+				"type": "unknown",
+				"required": true
 			},
 			{
 				"name": "typeFacts.el",
@@ -11899,6 +12397,87 @@
 				"required": true
 			},
 			{
+				"name": "renderPartsSheet.planName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderPartsSheet.parts",
+				"type": "readonly SheetPart[]",
+				"required": true
+			},
+			{
+				"name": "textWidth.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "textWidth.scale",
+				"type": "number",
+				"required": false,
+				"default": 1
+			},
+			{
+				"name": "fillRect.canvas",
+				"type": "SheetCanvas",
+				"required": true
+			},
+			{
+				"name": "fillRect.rect",
+				"type": "SheetRect",
+				"required": true
+			},
+			{
+				"name": "fillRect.colour",
+				"type": "Rgba",
+				"required": true
+			},
+			{
+				"name": "strokeRect.canvas",
+				"type": "SheetCanvas",
+				"required": true
+			},
+			{
+				"name": "strokeRect.rect",
+				"type": "SheetRect",
+				"required": true
+			},
+			{
+				"name": "strokeRect.colour",
+				"type": "Rgba",
+				"required": true
+			},
+			{
+				"name": "drawText.canvas",
+				"type": "SheetCanvas",
+				"required": true
+			},
+			{
+				"name": "drawText.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "drawText.origin",
+				"type": "{ x: number; y: number }",
+				"required": true
+			},
+			{
+				"name": "drawText.style",
+				"type": "TextStyle",
+				"required": true
+			},
+			{
+				"name": "planReviewEntries.plan",
+				"type": "ReviewablePlan",
+				"required": true
+			},
+			{
+				"name": "planReviewEntries.marks",
+				"type": "PlanMarks",
+				"required": false
+			},
+			{
 				"name": "planReviewTable.plan",
 				"type": "ReviewablePlan",
 				"required": true
@@ -12661,6 +13240,41 @@
 			{
 				"name": "reviewPlanParts.stages",
 				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "dropReviewPictures.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "dropReviewPictures.dropped",
+				"type": "Set<string>",
+				"required": true
+			},
+			{
+				"name": "dropReviewPictures.kind",
+				"type": "'main' | 'shared'",
+				"required": true
+			},
+			{
+				"name": "visualIdsByKind.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "visualIdsByKind.kind",
+				"type": "'main' | 'shared'",
+				"required": true
+			},
+			{
+				"name": "syncReviewPictures.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "syncReviewPictures.review",
+				"type": "Review",
 				"required": true
 			},
 			{
@@ -14848,6 +15462,12 @@
 						"name": "readLayoutBoards.plan",
 						"type": "PublishedPlan",
 						"required": true
+					},
+					{
+						"name": "readLayoutBoards.theme",
+						"type": "ThemeName",
+						"required": false,
+						"default": "light"
 					}
 				],
 				"outputs": [
@@ -16165,6 +16785,34 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "narrowBrief",
+				"inputs": [
+					{
+						"name": "narrowBrief.kind",
+						"type": "BuildPartKind",
+						"required": true
+					},
+					{
+						"name": "narrowBrief.rows",
+						"type": "PartRows",
+						"required": true
+					},
+					{
+						"name": "narrowBrief.size",
+						"type": "NarrowSize",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "narrowBrief",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "phoneBrief",
@@ -18217,6 +18865,75 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "themeBrief",
+				"inputs": [
+					{
+						"name": "themeBrief.part",
+						"type": "PartRows",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "themeBrief",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "gatedThemes",
+				"inputs": [
+					{
+						"name": "gatedThemes.input",
+						"type": "ThemeInput",
+						"required": true
+					},
+					{
+						"name": "gatedThemes.selected",
+						"type": "string[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "gatedThemes",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sizedThemes",
+				"inputs": [
+					{
+						"name": "sizedThemes.input",
+						"type": "ThemeInput",
+						"required": true
+					},
+					{
+						"name": "sizedThemes.light",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "sizedThemes.dark",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizedThemes",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readThemeTokens",
 				"inputs": [
 					{
@@ -18267,6 +18984,12 @@
 						"name": "withThemeColours.design",
 						"type": "Record<string, string>",
 						"required": false
+					},
+					{
+						"name": "withThemeColours.theme",
+						"type": "string",
+						"required": false,
+						"default": "light"
 					}
 				],
 				"outputs": [
@@ -21614,7 +22337,7 @@
 					},
 					{
 						"name": "readDesignLooks.source",
-						"type": "string | { folder?: string; designRevision?: string }",
+						"type": "string | (ShownDesign & { designRevision?: string })",
 						"required": false,
 						"description": "Plan run folder or folder and pinned design revision to verify against the approved design."
 					}
@@ -21634,7 +22357,7 @@
 				"inputs": [
 					{
 						"name": "formatDesignOnlyPlan.plan",
-						"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; }",
+						"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; sizes?: PlanSizes; }",
 						"required": true,
 						"description": "Plan generated from approved visual artifacts."
 					},
@@ -21960,6 +22683,35 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "narrowView",
+				"inputs": [
+					{
+						"name": "narrowView.html",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "narrowView.size",
+						"type": "NarrowSize",
+						"required": true
+					},
+					{
+						"name": "narrowView.path",
+						"type": "string",
+						"required": false,
+						"default": ""
+					}
+				],
+				"outputs": [
+					{
+						"name": "narrowView",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "phoneSize",
 				"inputs": [
 					{
@@ -21978,6 +22730,40 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "readNarrowDesign",
+				"inputs": [
+					{
+						"name": "readNarrowDesign.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readNarrowDesign.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readNarrowDesign.size",
+						"type": "NarrowSize",
+						"required": true
+					},
+					{
+						"name": "readNarrowDesign.theme",
+						"type": "ThemeName",
+						"required": false,
+						"default": "light"
+					}
+				],
+				"outputs": [
+					{
+						"name": "readNarrowDesign",
+						"type": "Promise<PhoneDesign>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "readPhoneDesign",
@@ -22013,6 +22799,11 @@
 						"type": "DesignSight",
 						"required": true,
 						"description": "Texts and controls seen on the rendered phone artboard."
+					},
+					{
+						"name": "phoneRows.mark",
+						"type": "unknown",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -22039,6 +22830,11 @@
 						"type": "Exclude<PhoneDesign, { reason: string }>",
 						"required": true,
 						"description": "The phone artboard as read, with size and sight."
+					},
+					{
+						"name": "phoneFacts.mark",
+						"type": "unknown",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -22050,6 +22846,45 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "withNarrow",
+				"inputs": [
+					{
+						"name": "withNarrow.rows",
+						"type": "Rows",
+						"required": true
+					},
+					{
+						"name": "withNarrow.pages",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "withNarrow.sections",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "withNarrow.design",
+						"type": "PhoneDesign",
+						"required": true
+					},
+					{
+						"name": "withNarrow.size",
+						"type": "NarrowSize",
+						"required": false,
+						"default": "phone"
+					}
+				],
+				"outputs": [
+					{
+						"name": "withNarrow",
+						"type": "Rows"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "withPhone",
@@ -22073,11 +22908,10 @@
 						"description": "The phone artboard as read, or the reason it was not."
 					},
 					{
-						"name": "withPhone.parts",
+						"name": "withPhone.sections",
 						"type": "PlanPart[]",
 						"required": false,
-						"default": [],
-						"description": "The plan's sections or layout parts, which share the phone rows. Defaults to none."
+						"default": []
 					}
 				],
 				"outputs": [
@@ -23907,6 +24741,65 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "findForbiddenSectionTags",
+				"inputs": [
+					{
+						"name": "findForbiddenSectionTags.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findForbiddenSectionTags",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sectionForbiddenTagFeedback",
+				"inputs": [
+					{
+						"name": "sectionForbiddenTagFeedback.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sectionForbiddenTagFeedback",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchFailingSectionIds",
+				"inputs": [
+					{
+						"name": "matchFailingSectionIds.sections",
+						"type": "SectionDrawResult[]",
+						"required": true
+					},
+					{
+						"name": "matchFailingSectionIds.failure",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchFailingSectionIds",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "extractDesignSections",
 				"inputs": [
 					{
@@ -23961,6 +24854,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "unescapeDoubleEscaped",
+				"inputs": [
+					{
+						"name": "unescapeDoubleEscaped.raw",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unescapeDoubleEscaped",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "assembleSectionArtboard",
 				"inputs": [
 					{
@@ -23983,29 +24894,6 @@
 					{
 						"name": "assembleSectionArtboard",
 						"type": "{ title: string; html: string }"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "matchFailingSectionIds",
-				"inputs": [
-					{
-						"name": "matchFailingSectionIds.sections",
-						"type": "SectionDrawResult[]",
-						"required": true
-					},
-					{
-						"name": "matchFailingSectionIds.failure",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "matchFailingSectionIds",
-						"type": "string[]"
 					}
 				],
 				"errors": [],
@@ -24042,7 +24930,7 @@
 				"outputs": [
 					{
 						"name": "findContentParityExtras",
-						"type": "Promise<{ searchBoxes: SearchBoxSnapshot[]; statusBlocks: StatusBlockSnapshot[]; lists: ListGeometrySnapshot[]; bodyText: string; }>",
+						"type": "Promise<{ searchBoxes: SearchBoxSnapshot[]; statusBlocks: StatusBlockSnapshot[]; lists: ListGeometrySnapshot[]; tileGaps: TileGapSnapshot[]; narrowTiles: NarrowTileSnapshot[]; bodyText: string; }>",
 						"description": "Search input placement, non-header status blocks, repeating list geometry, and visible text."
 					}
 				],
@@ -24581,6 +25469,12 @@
 						"type": "boolean",
 						"required": true,
 						"description": "Whether reference PNGs were supplied for an existing approved row layout."
+					},
+					{
+						"name": "productRuleProblems.target",
+						"type": "string",
+						"required": false,
+						"default": ""
 					}
 				],
 				"outputs": [
@@ -24756,6 +25650,207 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "planSizePictures",
+				"inputs": [
+					{
+						"name": "planSizePictures.asked",
+						"type": "SizeAsked",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planSizePictures",
+						"type": "Promise<PlanSizes>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sizeTables",
+				"inputs": [
+					{
+						"name": "sizeTables.sizes",
+						"type": "PlanSizes | undefined",
+						"required": true
+					},
+					{
+						"name": "sizeTables.image",
+						"type": "(file: string) => string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizeTables",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sizeName",
+				"inputs": [
+					{
+						"name": "sizeName.width",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizeName",
+						"type": "SizeName"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "drawsDark",
+				"inputs": [
+					{
+						"name": "drawsDark.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawsDark",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inTheme",
+				"inputs": [
+					{
+						"name": "inTheme.html",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "inTheme.theme",
+						"type": "ThemeName",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "inTheme",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "darkFile",
+				"inputs": [
+					{
+						"name": "darkFile.file",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "darkFile",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isDarkFile",
+				"inputs": [
+					{
+						"name": "isDarkFile.file",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isDarkFile",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "lightFile",
+				"inputs": [
+					{
+						"name": "lightFile.file",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "lightFile",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "themedFile",
+				"inputs": [
+					{
+						"name": "themedFile.file",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "themedFile.theme",
+						"type": "ThemeName",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "themedFile",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "themedAttributes",
+				"inputs": [
+					{
+						"name": "themedAttributes.attributes",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "themedAttributes.theme",
+						"type": "ThemeName",
+						"required": false,
+						"default": "light"
+					}
+				],
+				"outputs": [
+					{
+						"name": "themedAttributes",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "declaredSize",
 				"inputs": [
 					{
@@ -24821,6 +25916,11 @@
 						"name": "duplicatePictureFaults.parts",
 						"type": "PicturedPart[]",
 						"required": true
+					},
+					{
+						"name": "duplicatePictureFaults.elements",
+						"type": "Elements",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -24839,6 +25939,16 @@
 						"name": "duplicatePictureFault.plan",
 						"type": "CheckInput",
 						"required": true
+					},
+					{
+						"name": "duplicatePictureFault.elements",
+						"type": "Elements",
+						"required": false
+					},
+					{
+						"name": "duplicatePictureFault.visual",
+						"type": "Visual[]",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -26299,6 +27409,151 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "separateMainAndSharedParts",
+				"inputs": [
+					{
+						"name": "separateMainAndSharedParts.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "separateMainAndSharedParts.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "separateMainAndSharedParts.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "separateMainAndSharedParts.pageName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "separateMainAndSharedParts",
+						"type": "MainSharedCleanup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mainSharedOverlapFault",
+				"inputs": [
+					{
+						"name": "mainSharedOverlapFault.plan",
+						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "mainSharedOverlapFault.vis",
+						"type": "Map<string, string[]>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mainSharedOverlapFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isChatMessageBubble",
+				"inputs": [
+					{
+						"name": "isChatMessageBubble.part",
+						"type": "{ name?: string; description?: string }",
+						"required": true
+					},
+					{
+						"name": "isChatMessageBubble.el",
+						"type": "RenderedItem | undefined",
+						"required": true
+					},
+					{
+						"name": "isChatMessageBubble.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isChatMessageBubble",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "normalizeChatMessageBubbles",
+				"inputs": [
+					{
+						"name": "normalizeChatMessageBubbles.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "normalizeChatMessageBubbles.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "normalizeChatMessageBubbles.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "normalizeChatMessageBubbles.catalog",
+						"type": "SharedLibraryEntry[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "normalizeChatMessageBubbles",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "chatBubbleAsCardFault",
+				"inputs": [
+					{
+						"name": "chatBubbleAsCardFault.plan",
+						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "chatBubbleAsCardFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "chatBubbleAsCardFault.vis",
+						"type": "Map<string, string[]>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "chatBubbleAsCardFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "startBuild",
 				"inputs": [
 					{
@@ -26558,6 +27813,57 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "validateDataFieldDump",
+				"inputs": [
+					{
+						"name": "validateDataFieldDump.rows",
+						"type": "{ name: string }[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateDataFieldDump",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "validateStep1ModuleRows",
+				"inputs": [
+					{
+						"name": "validateStep1ModuleRows.items",
+						"type": "PlannedModuleInput[]",
+						"required": true
+					},
+					{
+						"name": "validateStep1ModuleRows.catalog",
+						"type": "RepoModuleCatalog",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateStep1ModuleRows",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "validateStep1Modules",
 				"inputs": [
 					{
@@ -26577,12 +27883,7 @@
 						"type": "unknown"
 					}
 				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -30066,6 +31367,12 @@
 						"type": "Viewport",
 						"required": true,
 						"description": "Phone viewport."
+					},
+					{
+						"name": "sidewaysFailures.check",
+						"type": "NarrowSize",
+						"required": false,
+						"default": "phone"
 					}
 				],
 				"outputs": [
@@ -30101,7 +31408,7 @@
 					},
 					{
 						"name": "phoneFailures.view",
-						"type": "Viewport",
+						"type": "NarrowViewport",
 						"required": true,
 						"description": "Phone viewport."
 					}
@@ -30120,16 +31427,9 @@
 				"name": "judgePhone",
 				"inputs": [
 					{
-						"name": "judgePhone.target",
-						"type": "string",
-						"required": true,
-						"description": "File of the part."
-					},
-					{
-						"name": "judgePhone.rows",
-						"type": "PartRows",
-						"required": true,
-						"description": "The part's fixed rows with phone facts when read."
+						"name": "judgePhone.input",
+						"type": "NarrowInput",
+						"required": true
 					},
 					{
 						"name": "judgePhone.report",
@@ -30138,26 +31438,8 @@
 						"description": "Report the phone failures and screenshots are added to."
 					},
 					{
-						"name": "judgePhone.example",
-						"type": "PartProps",
-						"required": true,
-						"description": "Example props of the part."
-					},
-					{
-						"name": "judgePhone.at",
-						"type": "(rows?: PartRows) => LookAt",
-						"required": true,
-						"description": "Opens a look at a viewport for the given rows."
-					},
-					{
-						"name": "judgePhone.desk",
-						"type": "PageSight",
-						"required": true,
-						"description": "Sight of the desktop render, for comparison."
-					},
-					{
-						"name": "judgePhone.wide",
-						"type": "Viewport",
+						"name": "judgePhone.looks",
+						"type": "PhoneLooks",
 						"required": true
 					}
 				],
@@ -30214,8 +31496,13 @@
 						"required": true
 					},
 					{
-						"name": "groundFailures.viewport",
-						"type": "string",
+						"name": "groundFailures.view",
+						"type": "Viewport",
+						"required": true
+					},
+					{
+						"name": "groundFailures.which",
+						"type": "NarrowSize",
 						"required": true
 					}
 				],
@@ -30245,6 +31532,12 @@
 						"name": "phoneTypeFailures.viewport",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "phoneTypeFailures.which",
+						"type": "NarrowSize",
+						"required": false,
+						"default": "phone"
 					}
 				],
 				"outputs": [
@@ -32254,6 +33547,131 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "darkInput",
+				"inputs": [
+					{
+						"name": "darkInput.light",
+						"type": "PartJudgeInput",
+						"required": true
+					},
+					{
+						"name": "darkInput.fixed",
+						"type": "BuildRows",
+						"required": true
+					},
+					{
+						"name": "darkInput.flags",
+						"type": "Pick<CheckFlags, 'layouts'> & { reused?: string }",
+						"required": true
+					},
+					{
+						"name": "darkInput.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "darkInput",
+						"type": "PartJudgeInput | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sizeVerdicts",
+				"inputs": [
+					{
+						"name": "sizeVerdicts.asked",
+						"type": "ThemesAsked",
+						"required": true
+					},
+					{
+						"name": "sizeVerdicts.light",
+						"type": "PartReport",
+						"required": true
+					},
+					{
+						"name": "sizeVerdicts.dark",
+						"type": "PartReport",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizeVerdicts",
+						"type": "SizeVerdict[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "bothThemes",
+				"inputs": [
+					{
+						"name": "bothThemes.light",
+						"type": "PartReport",
+						"required": true
+					},
+					{
+						"name": "bothThemes.dark",
+						"type": "PartReport",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "bothThemes",
+						"type": "PartReport"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "judgeThemes",
+				"inputs": [
+					{
+						"name": "judgeThemes.asked",
+						"type": "ThemesAsked",
+						"required": true
+					},
+					{
+						"name": "judgeThemes.ports",
+						"type": "ThemePorts",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgeThemes",
+						"type": "Promise<PartReport>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sizesLine",
+				"inputs": [
+					{
+						"name": "sizesLine.sizes",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizesLine",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "typeFacts",
@@ -34851,6 +36269,165 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "renderPartsSheet",
+				"inputs": [
+					{
+						"name": "renderPartsSheet.planName",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "renderPartsSheet.parts",
+						"type": "readonly SheetPart[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderPartsSheet",
+						"type": "Buffer | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "textWidth",
+				"inputs": [
+					{
+						"name": "textWidth.text",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "textWidth.scale",
+						"type": "number",
+						"required": false,
+						"default": 1
+					}
+				],
+				"outputs": [
+					{
+						"name": "textWidth",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "fillRect",
+				"inputs": [
+					{
+						"name": "fillRect.canvas",
+						"type": "SheetCanvas",
+						"required": true
+					},
+					{
+						"name": "fillRect.rect",
+						"type": "SheetRect",
+						"required": true
+					},
+					{
+						"name": "fillRect.colour",
+						"type": "Rgba",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fillRect",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "strokeRect",
+				"inputs": [
+					{
+						"name": "strokeRect.canvas",
+						"type": "SheetCanvas",
+						"required": true
+					},
+					{
+						"name": "strokeRect.rect",
+						"type": "SheetRect",
+						"required": true
+					},
+					{
+						"name": "strokeRect.colour",
+						"type": "Rgba",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "strokeRect",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "drawText",
+				"inputs": [
+					{
+						"name": "drawText.canvas",
+						"type": "SheetCanvas",
+						"required": true
+					},
+					{
+						"name": "drawText.text",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "drawText.origin",
+						"type": "{ x: number; y: number }",
+						"required": true
+					},
+					{
+						"name": "drawText.style",
+						"type": "TextStyle",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawText",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReviewEntries",
+				"inputs": [
+					{
+						"name": "planReviewEntries.plan",
+						"type": "ReviewablePlan",
+						"required": true
+					},
+					{
+						"name": "planReviewEntries.marks",
+						"type": "PlanMarks",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReviewEntries",
+						"type": "PlanReviewEntry[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "planReviewTable",
 				"inputs": [
 					{
@@ -36162,7 +37739,7 @@
 				"outputs": [
 					{
 						"name": "buttonGroupKey",
-						"type": "'button:icon' | 'button:action' | undefined"
+						"type": "'button:close' | 'button:icon' | 'button:action' | undefined"
 					}
 				],
 				"errors": [],
@@ -36473,6 +38050,80 @@
 					{
 						"name": "reviewPlanParts",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dropReviewPictures",
+				"inputs": [
+					{
+						"name": "dropReviewPictures.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "dropReviewPictures.dropped",
+						"type": "Set<string>",
+						"required": true
+					},
+					{
+						"name": "dropReviewPictures.kind",
+						"type": "'main' | 'shared'",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dropReviewPictures",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "visualIdsByKind",
+				"inputs": [
+					{
+						"name": "visualIdsByKind.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "visualIdsByKind.kind",
+						"type": "'main' | 'shared'",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "visualIdsByKind",
+						"type": "Map<string, string[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "syncReviewPictures",
+				"inputs": [
+					{
+						"name": "syncReviewPictures.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "syncReviewPictures.review",
+						"type": "Review",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "syncReviewPictures",
+						"type": "string[]"
 					}
 				],
 				"errors": [],
