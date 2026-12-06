@@ -318,13 +318,15 @@
 			"target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-				"packages/hub/test/components/shared-primitives/label-value-pair.test.ts"
+				"packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
+				"packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts"
 			],
-			"owner": "vsg883",
+			"owner": "VaultSettingsPage",
 			"status": "EXISTING",
-			"branch": "share/vsg883-card-frame-label-value",
-			"commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
-			"at": "2026-12-04T16:15:00.000Z",
+			"branch": "build/integration-4dec",
+			"commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
+			"receipt": "c086bb7385595bcd966e046e31576746ea3c76fb132c76b8ffa69bcf2d37632b",
+			"at": "2026-12-06T19:24:33.174Z",
 			"aliases": [
 				"LabelAndValuePair",
 				"DeviceLabelAndValuePair"
