@@ -8,7 +8,7 @@ import { checkArtboard } from './designReferenceArtboards';
 import { renderedCheck } from './designReferenceRender';
 import {
 	assembleSectionArtboard, compactDesignBrief, designSplitBudgets, extractDesignSections,
-	extractEmbeddedHtml, matchFailingSectionIds, sectionForbiddenTagFeedback
+	extractEmbeddedHtml, matchFailingSectionIds, sectionForbiddenTagFeedback, unescapeDoubleEscaped
 } from './designSectionSplit';
 import type { ArtboardOutline, DesignSectionSpec, SectionDrawResult, SplitDrawContext } from './designSectionSplit.types';
 import type { DrawTools, LayoutAsk } from './designFromReferences.types';
@@ -24,13 +24,13 @@ const sectionSpecSchema = z.object({
 export const artboardOutlineSchema = z.object({
 	title: z.string().trim().min(1).max(120),
 	pageClass: z.string().trim().min(1).max(60),
-	sharedCss: z.string(),
+	sharedCss: z.string().transform(unescapeDoubleEscaped),
 	sections: z.array(sectionSpecSchema).min(1).max(designSplitBudgets.maxSectionsPerArtboard)
 });
 
 export const sectionDrawSchema = z.object({
-	css: z.string(),
-	html: z.string().trim().min(1)
+	css: z.string().transform(unescapeDoubleEscaped),
+	html: z.string().trim().min(1).transform(unescapeDoubleEscaped)
 });
 
 const clampDesignPrompt = (parts: string[]) =>

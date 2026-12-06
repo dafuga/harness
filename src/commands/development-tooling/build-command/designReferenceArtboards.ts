@@ -13,6 +13,7 @@ import type { ArtboardSize } from '../../../../packages/reports/src/utils/planni
 import { DesignCanvasError } from '../../../../packages/reports/src/models/planning-collaboration/DesignCanvasError';
 import { appStyleTokensConfig } from '../../../../packages/reports/src/configs/shared-primitives/appStyleTokensConfig';
 import { undefinedFailure } from './designArtboardTokens';
+import { unescapeDoubleEscaped } from './designSectionSplit';
 import type {
 	ReferenceAsk,
 	ReferenceLayout,
@@ -21,7 +22,7 @@ import type {
 
 export const referenceArtboard = z.object({
 	title: z.string().trim().min(1).max(120),
-	html: z.string().min(1)
+	html: z.string().min(1).transform(unescapeDoubleEscaped)
 });
 export const referenceLayouts: readonly ReferenceLayout[] = ['desktop', 'tablet', 'phone'];
 export const presetSizes = {

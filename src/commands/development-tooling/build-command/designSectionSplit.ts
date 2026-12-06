@@ -171,6 +171,21 @@ export function compactDesignBrief(brief: string): string {
 	return text.slice(0, designSplitBudgets.maxCompactBriefChars).trim();
 }
 
+/** Unescapes model-emitted double-escaped JSON string literals (literal \\n / \\") in CSS/HTML. */
+export function unescapeDoubleEscaped(raw: string): string {
+	const trimmed = raw.trim();
+	if (!trimmed || /[\r\n]/.test(trimmed) || trimmed.replace(/\\./g, '').includes('"')) return raw;
+	const looksEscaped =
+		/<[a-zA-Z][\w-]*\b[^>]*=\\"/.test(trimmed) || />\\n\s*</.test(trimmed) || /[{};]\\n/.test(trimmed);
+	if (!looksEscaped) return raw;
+	try {
+		const parsed: unknown = JSON.parse(`"${trimmed}"`);
+		return typeof parsed === 'string' ? parsed : raw;
+	} catch {
+		return raw;
+	}
+}
+
 /** Deterministically assembles section CSS and HTML into one complete or content-only artboard. */
 export function assembleSectionArtboard(
 	outline: { title: string; pageClass: string; sharedCss: string },
@@ -178,11 +193,11 @@ export function assembleSectionArtboard(
 	options: { size: ArtboardSize; hasSharedShell: boolean }
 ): { title: string; html: string } {
 	const cssParts = [outline.sharedCss, ...sections.map((s) => s.css)]
-		.map((c) => c.replace(/<\/?style\b[^>]*>/gi, '').trim())
+		.map((c) => unescapeDoubleEscaped(c).replace(/<\/?style\b[^>]*>/gi, '').trim())
 		.filter(Boolean);
 	const style = `<style>\n${cssParts.join('\n')}\n</style>`;
 	const body = sections
-		.map((s) => `<!-- harness-section:start:${s.id} -->\n${s.html.trim()}\n<!-- harness-section:end:${s.id} -->`)
+		.map((s) => `<!-- harness-section:start:${s.id} -->\n${unescapeDoubleEscaped(s.html).trim()}\n<!-- harness-section:end:${s.id} -->`)
 		.join('\n');
 	const inner = `${style}\n<div class="${outline.pageClass}">\n${body}\n</div>`;
 	if (options.hasSharedShell) return { title: outline.title, html: inner };

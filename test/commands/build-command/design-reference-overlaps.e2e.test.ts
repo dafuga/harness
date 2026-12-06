@@ -108,7 +108,14 @@ test('coveredTexts still catches real in-dialog and visible page overlaps while 
 				expect(spills.some(([text]) => /Visible text spilling/i.test(text))).toBe(true);
 			}
 		);
+	} finally {
+		await browser.close();
+	}
+}, 90_000);
 
+test('assembleSectionArtboard unescapes double-escaped model css and html while preserving normal literals', async () => {
+	const browser = await (await loadChromium(process.cwd())).launch();
+	try {
 		const doubleEscapedCss =
 			'.scrim {\\n  position: fixed;\\n  inset: 0;\\n  padding: 16px;\\n  background: #f2efe3;\\n}\\n' +
 			'.hx-modal {\\n  padding: 14px;\\n  border: 1px solid #cfd6e0;\\n  border-radius: 16px;\\n  background: #fafcfe;\\n}';
