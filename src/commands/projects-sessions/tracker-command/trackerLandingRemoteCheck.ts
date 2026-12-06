@@ -112,10 +112,11 @@ function remoteCheckScript({
 		`git -C "$repo" fetch -q --no-tags --no-auto-gc --no-write-fetch-head origin '${head}' || exit 75`,
 		`[ "$(git -C "$repo" rev-parse '${head}^{tree}')" = '${tree}' ] || exit 75`,
 		'scratch="$(mktemp -d "${TMPDIR:-/tmp}/harness-land-check.XXXXXX")" || exit 75',
-		'cleanup() { cd /; git -C "$repo" worktree remove --force "$scratch/checkout" 2>/dev/null; rmdir "$scratch" 2>/dev/null || true; }',
+		'cleanup() { cd /; git -C "$repo" worktree remove --force "$scratch/checkout" 2>/dev/null || true; rm -rf -- "$scratch" 2>/dev/null || true; }',
 		'trap cleanup EXIT',
 		`git -C "$repo" worktree add -q --detach "$scratch/checkout" '${head}' || exit 75`,
 		'cd "$scratch/checkout" || exit 75',
+		'if [ -f bun.lock ] || [ -f bun.lockb ]; then bun install --frozen-lockfile --network-concurrency 1 >&2 || exit 75; elif [ -f package.json ]; then bun install --network-concurrency 1 >&2 || exit 75; fi',
 		`bun run check --item '${id}' --commit '${head}' --exact --json`
 	].join('\n');
 }
