@@ -1,0 +1,176 @@
+{
+	"schemaVersion": 1,
+	"id": "service.execution-runtimes-mythos-key-rotation",
+	"uid": "u_ja4366trbn",
+	"kind": "service",
+	"title": "MythosKeyRotationService",
+	"responsibility": "Rotate 7-day Mythos workspace API keys before expiry, verify CA VPN readback, and revoke the prior key.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/execution-runtimes/MythosKeyRotationService.ts",
+			"src/services/execution-runtimes/MythosKeyRotationService.types.ts"
+		],
+		"symbols": [
+			"MythosKeyRotationService",
+			"MythosKeyRotationService.constructor",
+			"MythosKeyRotationService.isRotationDue",
+			"MythosKeyRotationService.rotate",
+			"MythosProvisionedKey",
+			"MythosKeyRotationDeps",
+			"MythosRotationOptions",
+			"MythosRotationResult"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "MythosKeyRotationService.constructor.deps",
+				"type": "MythosKeyRotationDeps",
+				"required": true
+			},
+			{
+				"name": "MythosKeyRotationService.isRotationDue.receipt",
+				"type": "MythosKeyReceipt | null",
+				"required": true
+			},
+			{
+				"name": "MythosKeyRotationService.isRotationDue.nowMs",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "MythosKeyRotationService.isRotationDue.renewBeforeMs",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "MythosKeyRotationService.rotate.options",
+				"type": "MythosRotationOptions",
+				"required": false,
+				"default": {}
+			}
+		],
+		"outputs": [
+			{
+				"name": "MythosKeyRotationService.isRotationDue",
+				"type": "boolean"
+			},
+			{
+				"name": "MythosKeyRotationService.rotate",
+				"type": "Promise<MythosRotationResult>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "MythosKeyRotationService.isRotationDue",
+				"inputs": [
+					{
+						"name": "MythosKeyRotationService.isRotationDue.receipt",
+						"type": "MythosKeyReceipt | null",
+						"required": true
+					},
+					{
+						"name": "MythosKeyRotationService.isRotationDue.nowMs",
+						"type": "number",
+						"required": false
+					},
+					{
+						"name": "MythosKeyRotationService.isRotationDue.renewBeforeMs",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "MythosKeyRotationService.isRotationDue",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MythosKeyRotationService.rotate",
+				"inputs": [
+					{
+						"name": "MythosKeyRotationService.rotate.options",
+						"type": "MythosRotationOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "MythosKeyRotationService.rotate",
+						"type": "Promise<MythosRotationResult>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "MythosKeyRotationService.constructor",
+				"inputs": [
+					{
+						"name": "MythosKeyRotationService.constructor.deps",
+						"type": "MythosKeyRotationDeps",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "MythosKeyRotationService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.execution-runtimes-mythos-secret-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/execution-runtimes/MythosKeyRotationService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/execution-runtimes/MythosKeyRotationService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

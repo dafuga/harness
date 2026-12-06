@@ -1,0 +1,189 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.execution-runtimes-run-mythos-mythos-schedule",
+	"uid": "u_ei5qww33nb",
+	"kind": "workflow",
+	"title": "mythosSchedule",
+	"responsibility": "Render and manage the macOS LaunchAgent plist for periodic Mythos key auto-rotation checks.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/execution-runtimes/run-mythos/mythosSchedule.ts"],
+		"symbols": [
+			"MYTHOS_LAUNCH_LABEL",
+			"mythosPlistPath",
+			"renderMythosRotatePlist",
+			"manageMythosSchedule"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "mythosPlistPath.home",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "renderMythosRotatePlist.harnessBin",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderMythosRotatePlist.logPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderMythosRotatePlist.intervalSeconds",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "manageMythosSchedule.op",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "manageMythosSchedule.stateDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "manageMythosSchedule.home",
+				"type": "string",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "MYTHOS_LAUNCH_LABEL",
+				"type": "unknown"
+			},
+			{
+				"name": "mythosPlistPath",
+				"type": "string"
+			},
+			{
+				"name": "renderMythosRotatePlist",
+				"type": "string"
+			},
+			{
+				"name": "manageMythosSchedule",
+				"type": "Promise<Record<string, unknown>>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "mythosPlistPath",
+				"inputs": [
+					{
+						"name": "mythosPlistPath.home",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "mythosPlistPath",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderMythosRotatePlist",
+				"inputs": [
+					{
+						"name": "renderMythosRotatePlist.harnessBin",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "renderMythosRotatePlist.logPath",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "renderMythosRotatePlist.intervalSeconds",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderMythosRotatePlist",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "manageMythosSchedule",
+				"inputs": [
+					{
+						"name": "manageMythosSchedule.op",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "manageMythosSchedule.stateDir",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "manageMythosSchedule.home",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "manageMythosSchedule",
+						"type": "Promise<Record<string, unknown>>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/execution-runtimes/run-mythos/mythosSchedule.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/execution-runtimes/run-mythos/mythosSchedule.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
