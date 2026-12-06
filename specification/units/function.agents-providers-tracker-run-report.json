@@ -53,6 +53,13 @@
 				"type": "(row: TrackerRunRow) => TaskApiCost",
 				"required": true,
 				"description": "Supplies the recorded estimate or price bounds for each finished attempt."
+			},
+			{
+				"name": "trackerRunReport.incidents",
+				"type": "readonly TrackerModelIncident[]",
+				"required": false,
+				"default": [],
+				"description": "Recorded model quality incidents rolled up alongside finished run counts."
 			}
 		],
 		"outputs": [
@@ -117,6 +124,13 @@
 						"type": "(row: TrackerRunRow) => TaskApiCost",
 						"required": true,
 						"description": "Supplies the recorded estimate or price bounds for each finished attempt."
+					},
+					{
+						"name": "trackerRunReport.incidents",
+						"type": "readonly TrackerModelIncident[]",
+						"required": false,
+						"default": [],
+						"description": "Recorded model quality incidents rolled up alongside finished run counts."
 					}
 				],
 				"outputs": [

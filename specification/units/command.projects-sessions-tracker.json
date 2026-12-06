@@ -16,6 +16,7 @@
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerInspection.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerItem.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerMatches.ts",
+			"src/commands/projects-sessions/tracker-command/formatNativeTrackerModels.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerNotes.ts",
 			"src/commands/projects-sessions/tracker-command/keepRefusedTrackerFlag.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.ts",
@@ -64,6 +65,7 @@
 			"formatListedRun",
 			"formatNativeTrackerCheck",
 			"formatNativeTrackerMatches",
+			"formatNativeTrackerModels",
 			"formatNativeTrackerNotes",
 			"renderTrackerNotesPage",
 			"keepRefusedTrackerFlag",
@@ -270,6 +272,11 @@
 			{
 				"name": "formatNativeTrackerMatches.prefix",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "formatNativeTrackerModels.data",
+				"type": "NativeTrackerRunReport | TrackerModelIncident",
 				"required": true
 			},
 			{
@@ -747,6 +754,10 @@
 			},
 			{
 				"name": "formatNativeTrackerMatches",
+				"type": "string"
+			},
+			{
+				"name": "formatNativeTrackerModels",
 				"type": "string"
 			},
 			{
@@ -1273,6 +1284,24 @@
 				"outputs": [
 					{
 						"name": "formatNativeTrackerMatches",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatNativeTrackerModels",
+				"inputs": [
+					{
+						"name": "formatNativeTrackerModels.data",
+						"type": "NativeTrackerRunReport | TrackerModelIncident",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatNativeTrackerModels",
 						"type": "string"
 					}
 				],
@@ -2372,6 +2401,11 @@
 		},
 		{
 			"unit": "command.projects-sessions-tracker-supervise",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-pick-tracker-model",
 			"via": "import",
 			"origin": "derived"
 		},

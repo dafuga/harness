@@ -11,6 +11,8 @@
 		"source": [
 			"src/repositories/projects-sessions/TrackerRunReadRepository.ts",
 			"src/repositories/projects-sessions/TrackerRunReadRepository.types.ts",
+			"src/repositories/projects-sessions/tracker-run-read-repository/trackerModelIncidents.ts",
+			"src/repositories/projects-sessions/tracker-run-read-repository/trackerModelIncidents.types.ts",
 			"src/repositories/projects-sessions/tracker-run-read-repository/trackerRunReplication.ts"
 		],
 		"symbols": [
@@ -19,6 +21,8 @@
 			"TrackerRunReadRepository.list",
 			"TrackerRunReadRepository.launchConsumed",
 			"TrackerRunReadRepository.finished",
+			"TrackerRunReadRepository.incidents",
+			"TrackerRunReadRepository.runsById",
 			"TrackerRunReadRepository.latestLocalRunId",
 			"TrackerRunReadRepository.activeLocal",
 			"TrackerRunReadRepository.localQuotaAttempts",
@@ -30,6 +34,9 @@
 			"TrackerRunFilters",
 			"TrackerListedRun",
 			"TrackerRunTable",
+			"readTrackerModelIncidents",
+			"StoredIncidentRow",
+			"IncidentPayload",
 			"localTrackerRunHistory",
 			"relayedTrackerRunHistory",
 			"importTrackerRunHistory"
@@ -71,6 +78,16 @@
 				"default": false
 			},
 			{
+				"name": "TrackerRunReadRepository.runsById.id",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerRunReadRepository.runsById.node",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "TrackerRunReadRepository.localQuotaAttempts.since",
 				"type": "number",
 				"required": true
@@ -93,6 +110,11 @@
 			{
 				"name": "TrackerRunReadRepository.importLinkHistory.rows",
 				"type": "readonly TrackerWireValue[]",
+				"required": true
+			},
+			{
+				"name": "readTrackerModelIncidents.database",
+				"type": "SqliteDatabase",
 				"required": true
 			},
 			{
@@ -145,6 +167,14 @@
 				"type": "TrackerListedRun[]"
 			},
 			{
+				"name": "TrackerRunReadRepository.incidents",
+				"type": "unknown"
+			},
+			{
+				"name": "TrackerRunReadRepository.runsById",
+				"type": "TrackerListedRun[]"
+			},
+			{
 				"name": "TrackerRunReadRepository.latestLocalRunId",
 				"type": "unknown"
 			},
@@ -175,6 +205,10 @@
 			{
 				"name": "TrackerRunReadRepository.importLinkHistory",
 				"type": "void"
+			},
+			{
+				"name": "readTrackerModelIncidents",
+				"type": "TrackerModelIncident[]"
 			},
 			{
 				"name": "localTrackerRunHistory",
@@ -246,6 +280,41 @@
 				"outputs": [
 					{
 						"name": "TrackerRunReadRepository.finished",
+						"type": "TrackerListedRun[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerRunReadRepository.incidents",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerRunReadRepository.incidents",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerRunReadRepository.runsById",
+				"inputs": [
+					{
+						"name": "TrackerRunReadRepository.runsById.id",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "TrackerRunReadRepository.runsById.node",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerRunReadRepository.runsById",
 						"type": "TrackerListedRun[]"
 					}
 				],
@@ -378,6 +447,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "readTrackerModelIncidents",
+				"inputs": [
+					{
+						"name": "readTrackerModelIncidents.database",
+						"type": "SqliteDatabase",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerModelIncidents",
+						"type": "TrackerModelIncident[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "localTrackerRunHistory",
 				"inputs": [
 					{
@@ -481,6 +568,11 @@
 	"dependencies": [
 		{
 			"unit": "adapter.sqlite",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-pick-tracker-model",
 			"via": "import",
 			"origin": "derived"
 		},
