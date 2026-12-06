@@ -4118,7 +4118,7 @@
         "image": "shared-5.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-tile.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/icon-tile.vault-settings-page.test.ts",
         "task": "build-wmyeh91y1s-icon-tile",
         "uses": [],
         "reused": false,
@@ -4144,9 +4144,20 @@
             "minutes": 3.0822601680666635
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "VaultSettingsPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconTile.svelte: e73 [look] expected: the icon [laptop] (e73) drawn as the design has it: <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M8 20h8M12 16v4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" fill=\"none\"/></svg>; seen: another icon: <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 14l5-4 4 3 3-2 6 5\"/></svg> | e72 [style] expected: background rgb(228,232,237), 44x44px, as the design draws this part (e72); seen: background rgb(242,239,227), 32x32px | shared-5.png [picture] expected: the part 44x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 32x32 px | shared-5.png [picture] expected: background rgb(228,232,237) (light grey) behind the content, as the design crop draws it; seen: background rgb(242,239,227) (light yellow) | shared-5.png [picture] expected: rgb(228,232,237) (light grey) over 93% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-5.png [picture] expected: rgb(59,70,80) (dark grey tinted blue) over 6% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-5.png [picture] expected: no large area of rgb(242,239,227) (light yellow): the design crop has it over 0% of the part; seen: over 73% of the built part | shared-5.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 10% of the built part | shared-5.png [picture] expected: the content (text and icons) 20x18 px at 12,13 from its top left corner, as in the design crop; seen: 14x12 px at 9,10 from its top left corner | shared-5.png [picture] expected: what t (captured on dcnuc3, handed over from Mac)",
+        "module": "hub.component.shared-primitives-icon-tile",
+        "registered": "3d0d32964ed02f57ef62a0bddf890f8ac3546e9d",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/icon-tile.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/icon-tile.vault-settings-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Label and value pair",
