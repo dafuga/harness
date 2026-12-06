@@ -2,6 +2,7 @@
 import { ExpectedCliError } from '../../../core/errors';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
+import { closeBrowser } from './heldDescriptors';
 import { drawSources } from './designDrawSources';
 import { boardName, drawLayout, saveArtboards } from './designFromReferences';
 import { referenceLayouts } from './designReferenceArtboards';
@@ -107,7 +108,7 @@ export async function drawRounds(ask: RoundsAsk): Promise<DrawRounds> {
 			...(stopped?.budgetExceeded ? { budgetExceeded: true } : {})
 		};
 	} finally {
-		await browser.close();
+		await closeBrowser(browser);
 	}
 }
 

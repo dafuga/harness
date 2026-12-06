@@ -8,7 +8,7 @@ import type { RenderedItem } from './designCropCandidates.types';
 import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/EvidenceTreeAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
-import { browserDescriptors } from './heldDescriptors';
+import { closeBrowser } from './heldDescriptors';
 
 export async function inspectPlanBoard<T>(
 	root: string,
@@ -27,12 +27,7 @@ export async function inspectPlanBoard<T>(
 		await page.setContent(html, { waitUntil: 'load' });
 		return await run(page);
 	} finally {
-		const closed = browserDescriptors();
-		try {
-			await browser.close();
-		} finally {
-			closed();
-		}
+		await closeBrowser(browser);
 	}
 }
 /** Shows one artboard at the size it declares (or desktop 1440x900), waits for fonts, and returns the viewport. */

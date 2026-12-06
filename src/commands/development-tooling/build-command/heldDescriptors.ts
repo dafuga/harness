@@ -37,8 +37,18 @@ function hold(numbers: Set<number>) {
  * be a browser's pipe too. They are never released: whether the late close has happened cannot be
  * asked. Node does not do this and holds nothing.
  */
-export function browserDescriptors() {
+function browserDescriptors(): () => void {
 	if (!('Bun' in globalThis)) return () => undefined;
 	const lent = open();
 	return () => hold(new Set(lent.filter((descriptor) => !isOpen(descriptor))));
+}
+
+/** Closes a Playwright browser while holding any freed descriptor numbers on the null device. */
+export async function closeBrowser(browser: { close(): Promise<void> }): Promise<void> {
+	const closed = browserDescriptors();
+	try {
+		await browser.close();
+	} finally {
+		closed();
+	}
 }
