@@ -1,0 +1,205 @@
+[
+  {
+    "name": "HubRemindersPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full page is shown with sidebar, top bar, toolbar, both reminder groups and the page heading. Nothing named is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e6c8e4dc275fe66c59b460c19b386dd32fdd37c978b6e53a1a611b3d9b7c06be",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e1"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e1.",
+    "sha256": "c1f7dc87d98d7d3f129d2190aa1dac210fb9161128b4fd6901f0e250390e6df2"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e37"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e37.",
+    "sha256": "c110329e781546e1a02ad121e92a5e5be4a666e57743efcdb3e662b58d1d0717"
+  },
+  {
+    "name": "Phone tab bar",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e138"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e138.",
+    "sha256": "51abc1556222fce7991c13e4e73f406c70efaac254267eb41b7634bc538f610c"
+  },
+  {
+    "name": "Reminders toolbar",
+    "image": "main-0.png",
+    "elementIds": [
+      "e53"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the summary line \"11 in the next 14 days · 2 due now\" and the \"New reminder\" button. The desktop toolbar has only these two items, so the crop is complete with no extra content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1a959eeb6a9334b9a0926c5815ae701668d9ed2c293ede347f050b8784871f2d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work reminders section",
+    "image": "main-1.png",
+    "elementIds": [
+      "e57"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the header \"Work 7 · 2 due now\" and all 7 reminder rows, each with title, tag, due label and two icon controls. The card body and edges are intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7a8138f5766cd0d4662a2f5e3d0196ae066e23f7627f637fc4ce6397c30392f5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Personal reminders section",
+    "image": "main-2.png",
+    "elementIds": [
+      "e165"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the header \"Personal 4\" and all 4 reminder rows, each with title, tag, due label and two icon controls. The card is complete.",
+    "model": "claude-haiku-5-5",
+    "sha256": "3884977e97feb4523f17bd723f1975bb04e79e52c552ef42d465e8c7214389df",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "PageTitleHeading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e38"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the single heading text \"Reminders\" in full with no neighbouring elements.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5a30fa9e7ce54c1fac05534caf686e82b618cce1b31046351e108e5c842630c0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "StatusChip",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e40"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one intact 'Laptop overloaded' chip with its leading monitor icon and border; a representative instance suffices and nothing extra is shown.",
+    "model": "claude-haiku-5-5",
+    "sha256": "ba87a4c7edb5d04a7d68a91fda60684301617028bfe3a281435b67e457c469fb",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "NewReminderButton",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e55"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete 'New reminder' button with its border and label, with no neighbouring controls.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5891822eac5fd37771d41cab2b873c2d2c217d6d1691a0b510ef08cb856c2afb",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "SectionHeading",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'Work' title with its trailing '7 · 2 due now' count, which is the full heading as described.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d96471203bccd13161f117bb25ecded8a5a65369dc863188d70917f4edfe94aa",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "ReminderList",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e60",
+      "e150"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full list of seven ReminderRow items, matching the Work count of 7, with no heading or other neighbouring parts included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1055a8c464b54e5a8dadda262b45504395510e359cd46b8a33db099f3a256f85",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "ReminderRow",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one complete reminder row: bold title, 'Due now' label, 'Atlas · Weekly' meta text and the two icon actions at the right edge.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8c747940726b7a00849a4f488132ae9190c6170c306f02dc95328303078bde7c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "ReminderRowActionButton",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete icon-only action: a circle with a checkmark inside a light 48px area. Nothing from a neighbouring element appears, and the icon is not cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a4e3a65204f5dfc70e6102a1d9f72f50581e4b6268dad293464737a7cc039b2c",
+    "priorFailures": [],
+    "retries": []
+  }
+]

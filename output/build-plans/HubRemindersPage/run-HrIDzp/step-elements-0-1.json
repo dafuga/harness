@@ -1,0 +1,92 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. For a singular repeated part (such as one row, chip, or button), never select the whole list or container holding all instances. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Reminders toolbar\",\"description\":\"Top action row of the page. Shows the summary line \\\"11 in the next 14 days · 2 due now\\\" and a \\\"New reminder\\\" button that opens the create flow. On tablet and phone, this bar also carries the \\\"Reminders\\\" title and the status chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed). Chips route to the related item. On phone, the chips are compact icon buttons with count badges.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Work reminders section\",\"description\":\"Group card for work reminders. Its header shows the \\\"Work\\\" label and the count \\\"7 · 2 due now\\\". Each reminder row shows the title, a meta line with the group tag (for example, \\\"Atlas · Weekly\\\") and a due label (for example, \\\"Due now\\\", \\\"Today 18:00\\\", \\\"Tomorrow 09:00\\\"). Each row has two icon-only row controls: Mark done and Snooze. Desktop lists all 7 reminders. Tablet uses the same content in a narrower card. Phone shows the first 4 rows, with a \\\"Show 3 more\\\" button to reveal the rest. Phone rows use labeled \\\"Mark done\\\" and \\\"Snooze\\\" buttons.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Personal reminders section\",\"description\":\"Group card for personal reminders. Its header shows the \\\"Personal\\\" label and a count of 4. Each reminder row shows the title, a meta line with the group tag (for example, \\\"Car\\\", \\\"Health\\\", \\\"Family\\\") and a due label (for example, \\\"Today 17:30\\\", \\\"Due Thu 3 Dec\\\", \\\"Wed 2 Dec\\\"). Each row has the same two row controls as the work group (Mark done and Snooze). Desktop lists all 4 reminders. Tablet uses the same content in a narrower card. Phone shows the first 2 rows, with a \\\"Show 2 more\\\" button to reveal the rest.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"PageTitleHeading\",\"description\":\"Top-bar heading that shows the page title 'Reminders'. Reused from the existing primitive, since it is a plain page title heading and the top bar is planned as ordinary page content.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"StatusChip\",\"description\":\"Small status labels in the toolbar: 'Laptop overloaded' (with a leading icon), '3 need you' (with an 8px dot), '2 reminders due' (with an icon) and '1 login needed' (with an icon). Each row also shows a 'Due now' status label. Tablet and phone variants show the same statuses as compact header icon badges with counts, which are described here and not listed separately.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"NewReminderButton\",\"description\":\"Primary create button labelled 'New reminder' at the right of the toolbar row, with a text label and no visible icon in the primary design. It is the same kind of add button as the existing New plan button, so it is adapted by changing the label to 'New reminder'.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"SectionHeading\",\"description\":\"Heading for each reminder group: a title ('Work' or 'Personal') followed by a trailing count text ('7 · 2 due now' for Work, '4' for Personal). Reused from the existing section heading primitive.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"ReminderList\",\"description\":\"The list of reminder items inside a group, placed below the group's section heading. Its items are the repeated ReminderRow. The phone variant adds a 'Show N more' button under the list, which is a phone-only control and is not listed as its own row.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"ReminderRow\",\"description\":\"Repeated row in a reminder list. It shows a reminder title (for example 'Run the weekly approvals'), a meta line with a source or category and a recurrence or owner (for example 'Atlas · Weekly', 'Cedar', 'Car'), a due label or date/time text (for example 'Due now', 'Today 18:00', 'Wed 2 Dec'), and two icon-only actions at its right edge. No existing row primitive is a reminder row; the listed row primitives cover other content such as canvas items, steps, exclusions and menu links.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"ReminderRowActionButton\",\"description\":\"Icon-only action at the right edge of each reminder row. The primary design shows two icon-only actions per row, each with a 16px icon in a 48px hit area. The phone variant labels them 'Mark done' and 'Snooze'. No existing icon-only action primitive is a general row action, so this is new.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|aside||||224x960\ne2|e1|div|||Harness Hub|192x48\nt2|e2|text|||Harness Hub|80x16\ne3|e2|i||||16x16\ne4|e1|nav||||192x840\ne5|e4|div|||Home|192x48\nt6|e5|text|||Home|32x16\ne6|e5|svg||||16x16\ne8|e4|div|||Tasks|192x48\nt9|e8|text|||Tasks|32x16\ne9|e8|svg||||16x16\ne12|e8|b|||3|16x16\ne13|e4|div|||Reminders|192x48\nt13|e13|text|||Reminders|64x16\ne14|e13|svg||||16x16\ne16|e13|b|||2|16x16\ne17|e4|div|||Agents|192x48\nt17|e17|text|||Agents|40x16\ne18|e17|svg||||16x16\ne21|e4|div|||Projects|192x48\nt20|e21|text|||Projects|48x16\ne22|e21|svg||||16x16\ne24|e4|div|||Scheduled|192x48\nt23|e24|text|||Scheduled|64x16\ne25|e24|svg||||16x16\ne28|e4|div|||Plans|192x48\nt26|e28|text|||Plans|32x16\ne29|e28|svg||||16x16\ne31|e1|div|||Settings|192x48\nt29|e31|text|||Settings|48x16\ne32|e31|svg||||16x16\ne36|-|main||||1224x960\ne37|e36|header||||1224x64\ne38|e37|h1|||Reminders|96x24\ne39|e37|div||||528x40\ne40|e39|span|||Laptop overloaded|144x40\nt36|e40|text|||Laptop overloaded|144x40\ne41|e40|svg||||16x16\ne44|e39|span|||3 need you|96x40\nt39|e44|text|||3 need you|96x40\ne45|e44|span||||8x8\ne46|e39|span|||2 reminders due|136x40\nt42|e46|text|||2 reminders due|136x40\ne47|e46|svg||||16x16\ne49|e39|span|||1 login needed|128x40\nt45|e49|text|||1 login needed|128x40\ne50|e49|svg||||16x16\ne52|e36|div||||1224x560\ne53|e52|div||||1168x48\ne54|e53|span|||11 in the next 14 days · 2 due now|176x16\ne55|e53|button|||New reminder|120x48\ne56|e52|div||||1168x440\ne57|e56|div||||584x440\ne58|e57|div|||Work|576x40\nt54|e58|text|||Work|32x16\ne59|e58|span|||7 · 2 due now|80x16\ne60|e57|div||||576x56\ne61|e60|div||||152x40\ne62|e61|div|||Run the weekly approvals|152x16\ne63|e61|div|||Atlas · Weekly|152x16\nt60|e63|text|||Atlas · Weekly|72x16\ne64|e63|span|||Due now|56x16\ne65|e60|div||||88x48\ne66|e65|span||||48x48\ne67|e66|i||||32x32\ne68|e67|svg||||16x16\ne70|e65|span||||48x48\ne71|e70|i||||32x32\ne72|e71|svg||||16x16\ne75|e57|div||||576x56\ne76|e75|div||||192x40\ne77|e76|div|||Check the Birch payment balance|192x16\ne78|e76|div|||Birch · Daily|192x16\nt73|e78|text|||Birch · Daily|56x16\ne79|e78|span|||Due now|56x16\ne80|e75|div||||88x48\ne81|e80|span||||48x48\ne82|e81|i||||32x32\ne83|e82|svg||||16x16\ne85|e80|span||||48x48\ne86|e85|i||||32x32\ne87|e86|svg||||16x16\ne90|e57|div||||576x56\ne91|e90|div||||160x40\ne92|e91|div|||Renew the Cedar test build|160x16\ne93|e91|div|||Cedar|160x16\nt86|e93|text|||Cedar|32x16\ne94|e93|span|||Today 18:00|72x16\ne95|e90|div||||88x48\ne96|e95|span||||48x48\ne97|e96|i||||32x32\ne98|e97|svg||||16x16\ne100|e95|span||||48x48\ne101|e100|i||||32x32\ne102|e101|svg||||16x16\ne105|e57|div||||576x56\ne106|e105|div||||168x40\ne107|e106|div|||Review the Delta store listing|168x16\ne108|e106|div|||Delta|168x16\nt99|e108|text|||Delta|24x16\ne109|e108|span|||Tomorrow 09:00|96x16\ne110|e105|div||||88x48\ne111|e110|span||||48x48\ne112|e111|i||||32x32\ne113|e112|svg||||16x16\ne115|e110|span||||48x48\ne116|e115|i||||32x32\ne117|e116|svg||||16x16\ne120|e57|div||||576x56\ne121|e120|div||||144x40\ne122|e121|div|||Send the Atlas invoice|144x16\ne123|e121|div|||Atlas · Monthly|144x16\nt112|e123|text|||Atlas · Monthly|72x16\ne124|e123|span|||Wed 2 Dec|64x16\ne125|e120|div||||88x48\ne126|e125|span||||48x48\ne127|e126|i||||32x32\ne128|e127|svg||||16x16\ne130|e125|span||||48x48\ne131|e130|i||||32x32\ne132|e131|svg||||16x16\ne135|e57|div||||576x56\ne136|e135|div||||168x40\ne137|e136|div|||Rotate the Birch signing key|168x16\ne138|e136|div|||Birch · Due Mon 7 Dec|168x16\nt125|e138|text|||Birch · Due Mon 7 Dec|104x16\ne139|e138|span|||Fri 4 Dec|56x16\ne140|e135|div||||88x48\ne141|e140|span||||48x48\ne142|e141|i||||32x32\ne143|e142|svg||||16x16\ne145|e140|span||||48x48\ne146|e145|i||||32x32\ne147|e146|svg||||16x16\ne150|e57|div||||576x56\ne151|e150|div||||184x40\ne152|e151|div|||Plan the Cedar January release|184x16\ne153|e151|div|||Cedar|184x16\nt138|e153|text|||Cedar|32x16\ne154|e153|span|||Mon 7 Dec|64x16\ne155|e150|div||||88x48\ne156|e155|span||||48x48\ne157|e156|i||||32x32\ne158|e157|svg||||16x16\ne160|e155|span||||48x48\ne161|e160|i||||32x32\ne162|e161|svg||||16x16\ne165|e56|div||||584x440\ne166|e165|div|||Personal|576x40\nt149|e166|text|||Personal|48x16\ne167|e166|span|||4|8x16\ne168|e165|div||||576x56\ne169|e168|div||||192x40\ne170|e169|div|||Call the garage about the service|192x16\ne171|e169|div|||Car|192x16\nt155|e171|text|||Car|16x16\ne172|e171|span|||Today 17:30|72x16\ne173|e168|div||||88x48\ne174|e173|span||||48x48\ne175|e174|i||||32x32\ne176|e175|svg||||16x16\ne178|e173|span||||48x48\ne179|e178|i||||32x32\ne180|e179|svg||||16x16\ne183|e165|div||||576x56\ne184|e183|div||||144x40\ne185|e184|div|||Pay the home insurance|144x16\ne186|e184|div|||Due Thu 3 Dec|144x16\nt168|e186|text|||Due Thu 3 Dec|72x16\ne187|e186|span|||Tomorrow|64x16\ne188|e183|div||||88x48\ne189|e188|span||||48x48\ne190|e189|i||||32x32\ne191|e190|svg||||16x16\ne193|e188|span||||48x48\ne194|e193|i||||32x32\ne195|e194|svg||||16x16\ne198|e165|div||||576x56\ne199|e198|div||||104x40\ne200|e199|div|||Book the dentist|104x16\ne201|e199|div|||Health|104x16\nt181|e201|text|||Health|32x16\ne202|e201|span|||Wed 2 Dec|64x16\ne203|e198|div||||88x48\ne204|e203|span||||48x48\ne205|e204|i||||32x32\ne206|e205|svg||||16x16\ne208|e203|span||||48x48\ne209|e208|i||||32x32\ne210|e209|svg||||16x16\ne213|e165|div||||576x56\ne214|e213|div||||144x40\ne215|e214|div|||Order a birthday present|144x16\ne216|e214|div|||Family|144x16\nt194|e216|text|||Family|32x16\ne217|e216|span|||Mon 7 Dec|64x16\ne218|e213|div||||88x48\ne219|e218|span||||48x48\ne220|e219|i||||32x32\ne221|e220|svg||||16x16\ne223|e218|span||||48x48\ne224|e223|i||||32x32\ne225|e224|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0025934,
+    "minutes": 0.29116004268333323,
+    "usage": {
+      "input_tokens": 6669,
+      "output_tokens": 3853,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Reminders toolbar",
+        "ids": [
+          "e53"
+        ]
+      },
+      {
+        "name": "Work reminders section",
+        "ids": [
+          "e57"
+        ]
+      },
+      {
+        "name": "Personal reminders section",
+        "ids": [
+          "e165"
+        ]
+      },
+      {
+        "name": "PageTitleHeading",
+        "ids": [
+          "e38"
+        ]
+      },
+      {
+        "name": "StatusChip",
+        "ids": [
+          "e40"
+        ]
+      },
+      {
+        "name": "NewReminderButton",
+        "ids": [
+          "e55"
+        ]
+      },
+      {
+        "name": "SectionHeading",
+        "ids": [
+          "e58"
+        ]
+      },
+      {
+        "name": "ReminderList",
+        "ids": [
+          "e60",
+          "e150"
+        ]
+      },
+      {
+        "name": "ReminderRow",
+        "ids": [
+          "e60"
+        ]
+      },
+      {
+        "name": "ReminderRowActionButton",
+        "ids": [
+          "e66"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "parent": "Personal reminders section",
+    "reason": "holds a repeated group together with its frame",
+    "children": [],
+    "reused": [
+      "ReminderRow"
+    ],
+    "unsplit": []
+  }
+]
