@@ -3940,10 +3940,23 @@
           "commit": "3889a020710992737182921072541e68e3bba41b",
           "state": "reuse"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/PhoneTabBar.svelte (the packages/hub/src/components/shared-primitives/PhoneTabBar.svelte layout) matches its design: 12 rows seen",
+            "minutes": 0.05373603711666656
+          }
+        ],
         "existing": {
           "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "PageTitleHeading",
