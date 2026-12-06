@@ -1,7 +1,11 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { expect, test } from 'vitest';
 import { ModuleTaskRunnerAdapter } from '../../../src/adapters/agents-providers/ModuleTaskRunnerAdapter';
-import { partLimit } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
+import { isInfraFailure } from '../../../src/commands/development-tooling/build-command/buildInfraRetry';
+import {
+	partLimit,
+	workerOutcome
+} from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 
 test('partLimit does not start counting until resource admission calls start()', async () => {
 	const limit = partLimit(60);
@@ -71,4 +75,41 @@ test('ModuleTaskRunnerAdapter invokes onAdmitted when the executor admits the ru
 		}
 	});
 	expect(admittedCount).toBe(1);
+});
+
+test('queued part reports waiting for resources (memory pressure) instead of a code failure', async () => {
+	const notices: string[] = [];
+	const limit = partLimit(60, (msg) => notices.push(msg), 20);
+	try {
+		await delay(40);
+		expect(notices).toEqual(['waiting for resources (memory pressure)']);
+		const result = workerOutcome(
+			{
+				status: 'failed',
+				task: {} as never,
+				result: {
+					provider: 'claude',
+					model: 'claude-haiku-5-5',
+					intelligence: 'max',
+					reportedModel: null,
+					text: '',
+					worktree: '.',
+					changedFiles: [],
+					error: 'Timed out waiting for resource reservation',
+					checkRounds: [],
+					fallback: false,
+					finishedAt: '',
+					attempt: 'a1',
+					sourceCommit: 'abc',
+					executions: []
+				}
+			},
+			limit
+		);
+		expect(result.status).toBe('blocked');
+		expect(result.error).toContain('waiting for resources (memory pressure)');
+		expect(isInfraFailure(result.error)).toBe(true);
+	} finally {
+		limit.clear();
+	}
 });
