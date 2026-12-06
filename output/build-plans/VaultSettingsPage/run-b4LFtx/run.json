@@ -1,0 +1,1216 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "VaultSettingsPage",
+    "designRevision": "466f2480236432e8300740c16f70219861cf6d8c",
+    "approvalItem": "tbwr73ezn0",
+    "imageFolder": "output/build-plans/VaultSettingsPage/run-b4LFtx",
+    "pictures": [
+      {
+        "name": "VaultSettingsPage",
+        "file": "artboard-0.png",
+        "sha256": "14debd60f7f06d8e0eef8392046ab9afda26a947d5e593981cffd1dd7abb20f2",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "adc54407590039eed13afbac91e742d94fbf172eb271df0b730d435d75da1870",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-1.png",
+        "sha256": "b4d996421840ae1c9869da37133a6469ac5f606e323cdafa3d633d64cb94b078",
+        "width": 390,
+        "height": 81,
+        "x": 0,
+        "y": 763
+      },
+      {
+        "name": "Vault settings title",
+        "file": "main-0.png",
+        "sha256": "945d8b7be7a3b53a7b3d93c96a8d20f7b25dd596313ead93c3a5d92370ce6831",
+        "width": 158,
+        "height": 37,
+        "x": 248,
+        "y": 17
+      },
+      {
+        "name": "Trusted computer count",
+        "file": "main-1.png",
+        "sha256": "e0efa346b45b07c9722d038a7628e79c5ae0f5dfb406ebfb36ce09e890b8fb84",
+        "width": 161,
+        "height": 36,
+        "x": 409,
+        "y": 10
+      },
+      {
+        "name": "Backup button",
+        "file": "main-2.png",
+        "sha256": "21aea0fc9f72ef6c37bd866d67fd72d5d6accbabf2968bb94514f88580e69596",
+        "width": 127,
+        "height": 52,
+        "x": 248,
+        "y": 100
+      },
+      {
+        "name": "Notifications button",
+        "file": "main-3.png",
+        "sha256": "32a11831a1ff9b8e96a8b03c89daeb2b13b101a6fd230ef1007e1efd8dbedca3",
+        "width": 163,
+        "height": 52,
+        "x": 378,
+        "y": 100
+      },
+      {
+        "name": "Trusted computers list",
+        "file": "main-4.png",
+        "sha256": "2d17ae09cb11d27aad55e46e269afef07289fb390596a241bb72bfd5487c2b5c",
+        "width": 728,
+        "height": 170,
+        "x": 248,
+        "y": 172
+      },
+      {
+        "name": "Trust and backup footnote",
+        "file": "main-5.png",
+        "sha256": "68639565603744bed6c461f2661f45c94339dcbb6fdd999d4b04800f4e252b4a",
+        "width": 1164,
+        "height": 28,
+        "x": 248,
+        "y": 361
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-0.png",
+        "sha256": "35830b7f9fa70b1bcbe00473edb4127632c8d628cb77c6280ba475237fed6a85",
+        "width": 106,
+        "height": 37,
+        "x": 261,
+        "y": 292
+      },
+      {
+        "name": "Action button",
+        "file": "shared-1.png",
+        "sha256": "21aea0fc9f72ef6c37bd866d67fd72d5d6accbabf2968bb94514f88580e69596",
+        "width": 127,
+        "height": 52,
+        "x": 248,
+        "y": 100
+      },
+      {
+        "name": "Card list",
+        "file": "shared-2.png",
+        "sha256": "2d17ae09cb11d27aad55e46e269afef07289fb390596a241bb72bfd5487c2b5c",
+        "width": 728,
+        "height": 170,
+        "x": 248,
+        "y": 172
+      },
+      {
+        "name": "Trusted computer card",
+        "file": "shared-3.png",
+        "sha256": "05e74d582b8a6aef84ca5ddf0857604c96672579e84483a86a54a8b336b28a2d",
+        "width": 179,
+        "height": 170,
+        "x": 248,
+        "y": 172
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-4.png",
+        "sha256": "05e74d582b8a6aef84ca5ddf0857604c96672579e84483a86a54a8b336b28a2d",
+        "width": 179,
+        "height": 170,
+        "x": 248,
+        "y": 172
+      },
+      {
+        "name": "Icon tile",
+        "file": "shared-5.png",
+        "sha256": "6892601104363a6ee0e4f5ef66b73ecc1063ebcf27c285f18b2fe40a83b225a8",
+        "width": 52,
+        "height": 52,
+        "x": 261,
+        "y": 185
+      },
+      {
+        "name": "Label and value pair",
+        "file": "shared-6.png",
+        "sha256": "cd9b7a1edb74c09cd517687dc8777beb901c920130b43574deb630749fd5fa73",
+        "width": 94,
+        "height": 52,
+        "x": 261,
+        "y": 239
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0122583,
+          "minutes": 2.137234369433333,
+          "usage": {
+            "input_tokens": 9088,
+            "output_tokens": 22699,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.022360500000000002,
+          "minutes": 4.8982971152833334,
+          "usage": {
+            "input_tokens": 5495,
+            "output_tokens": 43622,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0237658,
+          "minutes": 5.7574934243,
+          "usage": {
+            "input_tokens": 6128,
+            "output_tokens": 46306,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0065784,
+          "minutes": 1.3165534062499995,
+          "usage": {
+            "input_tokens": 4079,
+            "output_tokens": 12341,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0018605,
+          "minutes": 2.991939195833334,
+          "usage": {
+            "input_tokens": 2745,
+            "output_tokens": 3172,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0047393,
+          "minutes": 3.7838827208333337,
+          "usage": {
+            "input_tokens": 3898,
+            "output_tokens": 8699,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0130621,
+          "minutes": 4.9759815361,
+          "usage": {
+            "input_tokens": 3406,
+            "output_tokens": 25443,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 25.861381768033333,
+      "costUsd": 0.0846249,
+      "artboard": "designs/vault-settings-page-redraw/Desktop.html",
+      "artboardBlob": "08b7dd2128a725bf50f124ba71d5937dac5df9e1"
+    },
+    "main": [
+      {
+        "name": "VaultSettingsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Vault settings title",
+        "description": "Main page heading 'Vault settings' at the start of the top bar.",
+        "usedBy": [
+          "VaultSettingsPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Trusted computer count",
+        "description": "Count line '3 computers trusted' with a small status dot in the top bar. Shows how many computers are trusted through the account.",
+        "usedBy": [
+          "VaultSettingsPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Backup button",
+        "description": "Button labeled 'Backup' with a 16px icon, first control in the Vault actions group. Pressing it starts a vault backup.",
+        "usedBy": [
+          "VaultSettingsPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Notifications button",
+        "description": "Button labeled 'Notifications' with a 16px icon, second control in the Vault actions group. Pressing it opens the owner's notification settings.",
+        "usedBy": [
+          "VaultSettingsPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Trusted computers list",
+        "description": "Labeled list 'Your computers trusted via your account' with one repeated row per trusted computer. Each row shows a 24px icon in a 48px tile, the computer name, a last seen or last synced line, and a connection status label with a dot. The design shows Studio Mac (Active now, Connected), Atlas Book (Synced 2 min ago, Connected), and Birch Mini (Seen 1 hour ago, Idle).",
+        "usedBy": [
+          "VaultSettingsPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Trust and backup footnote",
+        "description": "Single line of helper text below the list: 'Trusted via your Google account · Last backup not recorded'.",
+        "usedBy": [
+          "VaultSettingsPage"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Status badge",
+        "description": "Bounded badge with a small dot and short status text, such as \"Connected\" or \"Idle\" on the trusted computer cards and the \"3 computers trusted\" count.",
+        "usedBy": [
+          "Trusted computer count",
+          "Trusted computer card"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusBadge",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Action button",
+        "description": "Button that shows a text label together with a small icon. Covers primary, secondary and plain variants. Shown as \"Backup\" and \"Notifications\".",
+        "usedBy": [
+          "Backup button",
+          "Notifications button"
+        ],
+        "decision": "adapt",
+        "designMatch": "LabeledIconButton",
+        "image": "shared-1.png",
+        "sizeVariants": [
+          {
+            "size": "155x44",
+            "width": 155,
+            "height": 44,
+            "elementId": "e66",
+            "usedBy": [
+              "Notifications button"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "bg:rgb(228, 232, 237);fg:rgb(13, 26, 38);border:rgb(178, 184, 191)",
+            "label": "Notifications",
+            "elementId": "e66",
+            "usedBy": [
+              "Notifications button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Card list",
+        "description": "List whose items are trusted computer cards, one card per list item.",
+        "usedBy": [
+          "Trusted computers list"
+        ],
+        "decision": "adapt",
+        "designMatch": "ItemList",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Trusted computer card",
+        "description": "Card for one trusted computer. It holds an icon tile, a label and value pair giving the computer name and its activity text (such as \"Active now\" or \"Synced 2 min ago\"), and a status badge (such as \"Connected\" or \"Idle\"). It is built on a card frame.",
+        "usedBy": [
+          "Card list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Box surface that wraps a card's content, drawn around each trusted computer card.",
+        "usedBy": [
+          "Trusted computer card"
+        ],
+        "decision": "reuse",
+        "designMatch": "CardFrame",
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Icon tile",
+        "description": "Square tile holding one icon glyph, shown inside each trusted computer card.",
+        "usedBy": [
+          "Trusted computer card"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconTile",
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Label and value pair",
+        "description": "Pair of a label text and a value text. In the trusted computer card, the computer name is the label and its activity text is the value.",
+        "usedBy": [
+          "Trusted computer card"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabelValuePair",
+        "image": "shared-6.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Trusted computers reads",
+        "description": "Reads the computers linked to the signed-in account, including ones not online right now, with each computer's connection state and its last seen or last synced time.",
+        "usedBy": [
+          "Trusted computers list",
+          "Trusted computer count"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Vault status store / API",
+        "description": "Loads the vault summary for this page: the account's trust method and the last backup record, and keeps the last complete snapshot while it refreshes.",
+        "usedBy": [
+          "Trust and backup footnote"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Vault backup action",
+        "description": "Starts a vault backup when Backup is pressed, tracks its pending and failed states, and refreshes the last backup record once it finishes.",
+        "usedBy": [
+          "Backup button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Notification settings action",
+        "description": "Opens notification settings from the Notifications button and reads or saves the owner's notification settings.",
+        "usedBy": [
+          "Notifications button"
+        ],
+        "repoPath": "packages/hub/src/routes/api/push/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Computer status formatter",
+        "description": "Pure helper that turns each computer's connection state and last seen or last synced time into its status label and relative time text, and builds the trusted-count text.",
+        "usedBy": [
+          "Trusted computers list",
+          "Trusted computer count"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "VaultSettingsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/vault-settings-page-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 900
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "VaultSettingsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e56",
+        "rect": {
+          "x": 0,
+          "y": 763,
+          "width": 390,
+          "height": 81
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/vault-settings-page-redraw/Phone.html",
+        "artboardIndex": 2,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "VaultSettingsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page shows the sidebar nav, top bar heading and count chip, Backup and Notifications buttons, device cards and caption; nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "14debd60f7f06d8e0eef8392046ab9afda26a947d5e593981cffd1dd7abb20f2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "adc54407590039eed13afbac91e742d94fbf172eb271df0b730d435d75da1870"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e56.",
+        "sha256": "b4d996421840ae1c9869da37133a6469ac5f606e323cdafa3d633d64cb94b078"
+      },
+      {
+        "name": "Vault settings title",
+        "image": "main-0.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop holds only the complete 'Vault settings' heading with ascenders and descender intact; no chip or buttons beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "945d8b7be7a3b53a7b3d93c96a8d20f7b25dd596313ead93c3a5d92370ce6831",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Trusted computer count",
+        "image": "main-1.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full pill with its status dot and '3 computers trusted' text, both rounded ends visible; nothing else included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e0efa346b45b07c9722d038a7628e79c5ae0f5dfb406ebfb36ce09e890b8fb84",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Backup button",
+        "image": "main-2.png",
+        "elementIds": [
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole yellow button with download icon and 'Backup' label, all four rounded corners visible; no other control included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "21aea0fc9f72ef6c37bd866d67fd72d5d6accbabf2968bb94514f88580e69596",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Notifications button",
+        "image": "main-3.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole grey button with bell icon and 'Notifications' label, all four corners visible; no other control included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "32a11831a1ff9b8e96a8b03c89daeb2b13b101a6fd230ef1007e1efd8dbedca3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Trusted computers list",
+        "image": "main-4.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all three trusted-computer rows (Studio Mac, Atlas Book, Birch Mini) with card borders intact; only plain background lies beyond the cards, and no heading or other part appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2d17ae09cb11d27aad55e46e269afef07289fb390596a241bb72bfd5487c2b5c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Trust and backup footnote",
+        "image": "main-5.png",
+        "elementIds": [
+          "e101"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full line 'Trusted via your Google account · Last backup not recorded' is visible with its end intact, and nothing else appears beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "68639565603744bed6c461f2661f45c94339dcbb6fdd999d4b04800f4e252b4a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged pill shows the whole Connected badge with its dot and rounded outline on all sides, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "35830b7f9fa70b1bcbe00473edb4127632c8d628cb77c6280ba475237fed6a85",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Action button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged Backup button shows its download icon and label with rounded edges intact; one representative instance suffices for a non-section part.",
+        "model": "claude-haiku-5-5",
+        "sha256": "21aea0fc9f72ef6c37bd866d67fd72d5d6accbabf2968bb94514f88580e69596",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card list",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole list of three trusted-computer cards is visible with borders intact; each card is one list item and only plain background lies beyond them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2d17ae09cb11d27aad55e46e269afef07289fb390596a241bb72bfd5487c2b5c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Trusted computer card",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e71"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole card: icon tile, Studio Mac label, Active now value and Connected badge, with the card frame edges visible on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "05e74d582b8a6aef84ca5ddf0857604c96672579e84483a86a54a8b336b28a2d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e71"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the card's box surface with its own contents inside, and all four edges and corners of the frame are visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "05e74d582b8a6aef84ca5ddf0857604c96672579e84483a86a54a8b336b28a2d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon tile",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete rounded square tile with the monitor glyph centred inside, all corners visible and only a small margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6892601104363a6ee0e4f5ef66b73ecc1063ebcf27c285f18b2fe40a83b225a8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label and value pair",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows only the Studio Mac label and the Active now value, both complete and unclipped, with nothing else beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cd9b7a1edb74c09cd517687dc8777beb901c920130b43574deb630749fd5fa73",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 16,
+    "layout": 2,
+    "main": 7,
+    "shared": 7,
+    "behaviors": 5,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/VaultSettingsPage.json",
+    "artboards": [
+      {
+        "name": "Vault settings: desktop",
+        "path": "designs/vault-settings-page-redraw/Desktop.html",
+        "blob": "08b7dd2128a725bf50f124ba71d5937dac5df9e1"
+      },
+      {
+        "name": "Vault settings: tablet",
+        "path": "designs/vault-settings-page-redraw/Tablet.html",
+        "blob": "fe51e986ea7a2becb7fea75731f1dd9634414503"
+      },
+      {
+        "name": "Vault settings: phone",
+        "path": "designs/vault-settings-page-redraw/Phone.html",
+        "blob": "308402d07797d57aa2c2c1da2c25fe02ceddf18a"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Trusted computers reads",
+          "description": "Reads the computers linked to the signed-in account, including ones not online right now, with each computer's connection state and its last seen or last synced time.",
+          "usedBy": [
+            "Trusted computers list",
+            "Trusted computer count"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Vault status store / API",
+          "description": "Loads the vault summary for this page: the account's trust method and the last backup record, and keeps the last complete snapshot while it refreshes.",
+          "usedBy": [
+            "Trust and backup footnote"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Vault backup action",
+          "description": "Starts a vault backup when Backup is pressed, tracks its pending and failed states, and refreshes the last backup record once it finishes.",
+          "usedBy": [
+            "Backup button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Notification settings action",
+          "description": "Opens notification settings from the Notifications button and reads or saves the owner's notification settings.",
+          "usedBy": [
+            "Notifications button"
+          ],
+          "repoPath": "packages/hub/src/routes/api/push/+server.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Computer status formatter",
+          "description": "Pure helper that turns each computer's connection state and last seen or last synced time into its status label and relative time text, and builds the trusted-count text.",
+          "usedBy": [
+            "Trusted computers list",
+            "Trusted computer count"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Vault settings title",
+          "description": "Main page heading 'Vault settings' at the start of the top bar."
+        },
+        {
+          "name": "Trusted computer count",
+          "description": "Count line '3 computers trusted' with a small status dot in the top bar. Shows how many computers are trusted through the account."
+        },
+        {
+          "name": "Backup button",
+          "description": "Button labeled 'Backup' with a 16px icon, first control in the Vault actions group. Pressing it starts a vault backup."
+        },
+        {
+          "name": "Notifications button",
+          "description": "Button labeled 'Notifications' with a 16px icon, second control in the Vault actions group. Pressing it opens the owner's notification settings."
+        },
+        {
+          "name": "Trusted computers list",
+          "description": "Labeled list 'Your computers trusted via your account' with one repeated row per trusted computer. Each row shows a 24px icon in a 48px tile, the computer name, a last seen or last synced line, and a connection status label with a dot. The design shows Studio Mac (Active now, Connected), Atlas Book (Synced 2 min ago, Connected), and Birch Mini (Seen 1 hour ago, Idle)."
+        },
+        {
+          "name": "Trust and backup footnote",
+          "description": "Single line of helper text below the list: 'Trusted via your Google account · Last backup not recorded'."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Status badge",
+          "description": "Bounded badge with a small dot and short status text, such as \"Connected\" or \"Idle\" on the trusted computer cards and the \"3 computers trusted\" count.",
+          "usedBy": [
+            "Trusted computer count",
+            "Trusted computer card"
+          ],
+          "decision": "reuse",
+          "library": "StatusBadge"
+        },
+        {
+          "name": "Action button",
+          "description": "Button that shows a text label together with a small icon. Covers primary, secondary and plain variants. Shown as \"Backup\" and \"Notifications\".",
+          "usedBy": [
+            "Backup button",
+            "Notifications button"
+          ],
+          "decision": "adapt",
+          "library": "LabeledIconButton",
+          "sizeVariants": [
+            {
+              "size": "155x44",
+              "width": 155,
+              "height": 44,
+              "elementId": "e66",
+              "usedBy": [
+                "Notifications button"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "bg:rgb(228, 232, 237);fg:rgb(13, 26, 38);border:rgb(178, 184, 191)",
+              "label": "Notifications",
+              "elementId": "e66",
+              "usedBy": [
+                "Notifications button"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Card list",
+          "description": "List whose items are trusted computer cards, one card per list item.",
+          "usedBy": [
+            "Trusted computers list"
+          ],
+          "decision": "adapt",
+          "library": "ItemList"
+        },
+        {
+          "name": "Trusted computer card",
+          "description": "Card for one trusted computer. It holds an icon tile, a label and value pair giving the computer name and its activity text (such as \"Active now\" or \"Synced 2 min ago\"), and a status badge (such as \"Connected\" or \"Idle\"). It is built on a card frame.",
+          "usedBy": [
+            "Card list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Box surface that wraps a card's content, drawn around each trusted computer card.",
+          "usedBy": [
+            "Trusted computer card"
+          ],
+          "decision": "reuse",
+          "library": "CardFrame"
+        },
+        {
+          "name": "Icon tile",
+          "description": "Square tile holding one icon glyph, shown inside each trusted computer card.",
+          "usedBy": [
+            "Trusted computer card"
+          ],
+          "decision": "reuse",
+          "library": "IconTile"
+        },
+        {
+          "name": "Label and value pair",
+          "description": "Pair of a label text and a value text. In the trusted computer card, the computer name is the label and its activity text is the value.",
+          "usedBy": [
+            "Trusted computer card"
+          ],
+          "decision": "reuse",
+          "library": "LabelValuePair"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "VaultSettingsPage",
+      "file": "artboard-0.png",
+      "sha256": "14debd60f7f06d8e0eef8392046ab9afda26a947d5e593981cffd1dd7abb20f2",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "adc54407590039eed13afbac91e742d94fbf172eb271df0b730d435d75da1870",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-1.png",
+      "sha256": "b4d996421840ae1c9869da37133a6469ac5f606e323cdafa3d633d64cb94b078",
+      "width": 390,
+      "height": 81,
+      "x": 0,
+      "y": 763
+    },
+    {
+      "name": "Vault settings title",
+      "file": "main-0.png",
+      "sha256": "945d8b7be7a3b53a7b3d93c96a8d20f7b25dd596313ead93c3a5d92370ce6831",
+      "width": 158,
+      "height": 37,
+      "x": 248,
+      "y": 17
+    },
+    {
+      "name": "Trusted computer count",
+      "file": "main-1.png",
+      "sha256": "e0efa346b45b07c9722d038a7628e79c5ae0f5dfb406ebfb36ce09e890b8fb84",
+      "width": 161,
+      "height": 36,
+      "x": 409,
+      "y": 10
+    },
+    {
+      "name": "Backup button",
+      "file": "main-2.png",
+      "sha256": "21aea0fc9f72ef6c37bd866d67fd72d5d6accbabf2968bb94514f88580e69596",
+      "width": 127,
+      "height": 52,
+      "x": 248,
+      "y": 100
+    },
+    {
+      "name": "Notifications button",
+      "file": "main-3.png",
+      "sha256": "32a11831a1ff9b8e96a8b03c89daeb2b13b101a6fd230ef1007e1efd8dbedca3",
+      "width": 163,
+      "height": 52,
+      "x": 378,
+      "y": 100
+    },
+    {
+      "name": "Trusted computers list",
+      "file": "main-4.png",
+      "sha256": "2d17ae09cb11d27aad55e46e269afef07289fb390596a241bb72bfd5487c2b5c",
+      "width": 728,
+      "height": 170,
+      "x": 248,
+      "y": 172
+    },
+    {
+      "name": "Trust and backup footnote",
+      "file": "main-5.png",
+      "sha256": "68639565603744bed6c461f2661f45c94339dcbb6fdd999d4b04800f4e252b4a",
+      "width": 1164,
+      "height": 28,
+      "x": 248,
+      "y": 361
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-0.png",
+      "sha256": "35830b7f9fa70b1bcbe00473edb4127632c8d628cb77c6280ba475237fed6a85",
+      "width": 106,
+      "height": 37,
+      "x": 261,
+      "y": 292
+    },
+    {
+      "name": "Action button",
+      "file": "shared-1.png",
+      "sha256": "21aea0fc9f72ef6c37bd866d67fd72d5d6accbabf2968bb94514f88580e69596",
+      "width": 127,
+      "height": 52,
+      "x": 248,
+      "y": 100
+    },
+    {
+      "name": "Card list",
+      "file": "shared-2.png",
+      "sha256": "2d17ae09cb11d27aad55e46e269afef07289fb390596a241bb72bfd5487c2b5c",
+      "width": 728,
+      "height": 170,
+      "x": 248,
+      "y": 172
+    },
+    {
+      "name": "Trusted computer card",
+      "file": "shared-3.png",
+      "sha256": "05e74d582b8a6aef84ca5ddf0857604c96672579e84483a86a54a8b336b28a2d",
+      "width": 179,
+      "height": 170,
+      "x": 248,
+      "y": 172
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-4.png",
+      "sha256": "05e74d582b8a6aef84ca5ddf0857604c96672579e84483a86a54a8b336b28a2d",
+      "width": 179,
+      "height": 170,
+      "x": 248,
+      "y": 172
+    },
+    {
+      "name": "Icon tile",
+      "file": "shared-5.png",
+      "sha256": "6892601104363a6ee0e4f5ef66b73ecc1063ebcf27c285f18b2fe40a83b225a8",
+      "width": 52,
+      "height": 52,
+      "x": 261,
+      "y": 185
+    },
+    {
+      "name": "Label and value pair",
+      "file": "shared-6.png",
+      "sha256": "cd9b7a1edb74c09cd517687dc8777beb901c920130b43574deb630749fd5fa73",
+      "width": 94,
+      "height": 52,
+      "x": 261,
+      "y": 239
+    }
+  ]
+}
