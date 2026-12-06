@@ -3872,7 +3872,17 @@
           "owner": "NewDeviceCodePage",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The design's look could not be read for 3 of 11 parts of NewDeviceCodePage (NewDeviceCodePage, Heading and account line, Approval status and expiry): e4 is at 497,240 446x34 in the plan and at 484,240 472x34 in the approved artboard as it renders now, and 2 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page NewDeviceCodePage) and build again.",
+            "cause": "contract",
+            "minutes": 1.6192158577833335
+          }
+        ],
         "module": "hub.component.shared-primitives-pairing-code-card",
         "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
         "scaffold": "atomic"
