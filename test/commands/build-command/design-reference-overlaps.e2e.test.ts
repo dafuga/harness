@@ -9,7 +9,10 @@ import {
 import { withArtboardPage } from '../../../src/commands/development-tooling/build-command/designReferenceRender';
 import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
 
-const fixtureDir = join(process.cwd(), 'test/commands/build-command/fixtures/design-overlap-zwjr6s');
+const fixtureDir = join(
+	process.cwd(),
+	'test/commands/build-command/fixtures/design-overlap-zwjr6s'
+);
 
 const falsePositiveCases = [
 	{
