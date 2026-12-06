@@ -3959,9 +3959,10 @@
           "component": "StatusBadge",
           "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
           "owner": "xsfsb8",
-          "branch": "share/xsfsb8-status-badge-metadata",
-          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
-          "state": "reuse"
+          "branch": "build/integration-4dec",
+          "commit": "5ef51a26afd8a1a397107b5e7d20c7dabfadaccb",
+          "state": "reuse",
+          "published": true
         },
         "stages": [
           {
@@ -4002,6 +4003,14 @@
             "result": "fail",
             "cause": "code",
             "minutes": 32.39473921851667
+          },
+          {
+            "stage": "tester",
+            "actor": "harness build adopt",
+            "minutes": 3.654542541533336,
+            "costUsd": 0,
+            "result": "pass",
+            "detail": "adopted checkpoint 5b094ef3ca with no coder turn: 1 rows seen"
           }
         ],
         "action": "edit",
@@ -4025,7 +4034,8 @@
           "action": "rejudge",
           "why": "no tester stage judged the worker",
           "freeUsed": true
-        }
+        },
+        "landed": "7ce3507bc525a94cd7dd69fa6f4fb7c271e08c12"
       },
       {
         "name": "LabeledIconButton",
