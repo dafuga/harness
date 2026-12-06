@@ -3923,6 +3923,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e34 [style] expected: border 1px solid rgb(178,184,191), as the design draws this part (e34); seen: border 1px solid rgb(182,200,219) | layout-1.png [picture] expected: a border rgb(178,184,191) (grey) on the top, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on the top",
             "cause": "differs",
             "minutes": 2.7174099096499997
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-0zk96dmeef-dialog-frame for hub.component.shared-primitives-dialog-frame at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.11639200389999993
           }
         ],
         "action": "edit",
