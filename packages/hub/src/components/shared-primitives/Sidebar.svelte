@@ -181,6 +181,11 @@
 		width: 1220px;
 		height: 960px;
 	}
+	/* The PrivateBrowserViewerPage variant: the current row sits on the raised surface token, the approved 37px band.
+	   Two classes outrank the translucent selection tint in sidebar-base.css. */
+	.sidebar.sidebar-viewer .sidebar-item-current {
+		background: var(--hx-color-surface-raised);
+	}
 	@media (max-width: 600px) {
 		.sidebar.sidebar-rail {
 			flex: 1 1 auto;

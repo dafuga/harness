@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import Sidebar from '../../../src/components/shared-primitives/Sidebar.svelte';
@@ -53,4 +54,40 @@ test('Sidebar PrivateBrowserViewerPage variant draws other props on the same rai
 	expect(linkNamed(body, 'Notes')).toContain('aria-current="page"');
 	expect(linkNamed(body, 'Inbox')).not.toContain('aria-current');
 	expect(linkNamed(body, 'Preferences')).toContain('href="/prefs"');
+});
+
+const sidebarSource = readFileSync(
+	new URL('../../../src/components/shared-primitives/Sidebar.svelte', import.meta.url),
+	'utf8'
+);
+const bandRule = /\.sidebar\.sidebar-viewer \.sidebar-item-current\s*\{([^}]*)\}/;
+
+test('Sidebar PrivateBrowserViewerPage paints the current row with the raised surface token, not the selection tint', () => {
+	const band = sidebarSource.match(bandRule)?.[1] ?? '';
+	expect(band).toContain('background: var(--hx-color-surface-raised);');
+	expect(band).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|--hx-color-selected/i);
+});
+
+test('Sidebar PrivateBrowserViewerPage rail is 800px tall and its rule comes after the private rail it overrides', () => {
+	const variants = readFileSync(
+		new URL('../../../src/lib/styles/sidebar-variants.css', import.meta.url),
+		'utf8'
+	);
+	const privateRail = variants.search(/\]\.sidebar-private\s*\{/);
+	const viewerRail = variants.search(/\]\.sidebar-viewer\s*\{/);
+	expect(variants).toMatch(/\.sidebar-viewer\s*\{\s*--sidebar-rail-height: 800px;/);
+	expect(privateRail).toBeGreaterThan(-1);
+	expect(viewerRail).toBeGreaterThan(privateRail);
+});
+
+test('Sidebar PrivateBrowserViewerPage marks exactly one row as the band', () => {
+	const { body } = render(Sidebar, { props: examples.PrivateBrowserViewerPage });
+	expect(body.match(/class="[^"]*sidebar-item-current[^"]*"/g)).toHaveLength(1);
+});
+
+test('Sidebar only the PrivateBrowserViewerPage example takes the viewer rail class, so the band rule changes no other page', () => {
+	const viewerRails = Object.entries(examples)
+		.filter(([, props]) => /class="[^"]*\bsidebar-viewer\b/.test(render(Sidebar, { props }).body))
+		.map(([name]) => name);
+	expect(viewerRails).toEqual(['PrivateBrowserViewerPage']);
 });
