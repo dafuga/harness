@@ -68,13 +68,15 @@ function registerModeOptions(target: Command, mode: 'design' | 'plan') {
 			.option('--replies <folder>', 'Recorded plan run whose model replies --mock replays.')
 			.option('--target <path>', 'Route file of a page that has none yet: names its package.')
 			.option('--from <item>', 'Use an existing plan review item.')
-			.option('--feedback <text>', 'Review comments fed back into plan rework.');
+			.option('--feedback <text>', 'Review comments fed back into plan rework.')
+			.option('--follow', 'Wait for a pinned Approve answer and start the build automatically.');
 		return;
 	}
 	target
 		.option('--goal <text>', 'Design request.')
 		.option('--from <item>', 'Use an existing design request.')
-		.option('--feedback <text>', 'Review comments fed back into design rework.');
+		.option('--feedback <text>', 'Review comments fed back into design rework.')
+		.option('--follow', 'Wait for pinned Approve answers and run plan then build automatically.');
 }
 
 export class BuildCommand {
@@ -180,7 +182,9 @@ export class BuildCommand {
 		return startLiveBuild(kind, name, options);
 	}
 
-	private print(result: Awaited<ReturnType<BuildCommand['start'] | typeof designPage>>) {
+	private print(
+		result: Awaited<ReturnType<BuildCommand['start'] | typeof designPage | typeof manageLiveBuild>>
+	) {
 		if (typeof result === 'string') console.log(result);
 		else {
 			console.log(JSON.stringify(result, null, 2));
