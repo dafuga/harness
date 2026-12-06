@@ -4038,6 +4038,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextButton.svelte: e32 [example] expected: text \"Import with Face ID\" visible to a person; seen: not in the page (DOM text: \"Get a new code\") | e32 [example] expected: button \"Import with Face ID\" reachable by role and name; seen: no control with that name; controls here: button \"Get a new code\" | e32 [style] expected: width ~471px, as the design draws Action button; seen: 147px | e32 [look] expected: something painted rgb(117,82,0), as the design paints this element; seen: painted here: rgb(242,245,250) | e32 [style] expected: background rgb(117,82,0), border 1px solid rgb(117,82,0), padding 12px 16px 12px 16px, 471x45px, text colour rgb(255,255,255), font-weight 700, as the design draws this part (e32); seen: background rgb(242,245,250), border 1px solid rgb(182,200,219), padding 12px 20px 12px 20px, 146x40px, text colour rgb(13,26,38), font-weight 600 | shared-4.png [picture] expected: the part 471x45 px, the size the design crop draws it (each side within 2px or 4%); seen: 147x40 px | shared-4.png [picture] expected: background rgb(117,82,0) (dark brown) behind the content, as the design crop draws it; seen: no background of its own: rgb(242,245,250) (light grey) shows from behind the part | shared-4.png [picture] expected: rgb(117,82,0) (dark brown) over 96% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-4.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 6% of the built part | shared-4.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-4.png [picture] expected: the content (text and icons) 140x15 px at 166,16 from its top left corner, as in the design crop; seen: 104x11 px at 21,14 from its top left corner | shared-4.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those",
             "cause": "differs",
             "minutes": 1.2867467324833328
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-d1y7tvnxhb-text-button for hub.component.shared-primitives-text-button at dac84046a4ccd796ec013c755db926ecdf508c57",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.12325115881666812
           }
         ],
         "action": "edit",
