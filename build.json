@@ -4290,7 +4290,16 @@
         "task": "build-wmyeh91y1s-vault-settings-vault-settings-title",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-wmyeh91y1s-vault-settings-vault-settings-title for hub.component.planning-collaboration-vault-settings-vault-settings-title at bd97b30164f0409087e742fc797819bb807a43cf",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.0438915729166707
+          }
+        ],
         "module": "hub.component.planning-collaboration-vault-settings-vault-settings-title",
         "registered": "bd97b30164f0409087e742fc797819bb807a43cf",
         "scaffold": "atomic"
