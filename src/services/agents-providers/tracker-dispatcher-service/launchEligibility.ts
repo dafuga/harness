@@ -1,4 +1,5 @@
 // @harness-uid u_rzpjc6wqqy
+import { trackerTimeZone } from '../../../utils/projects-sessions/normalizeTrackerDue';
 import {
 	trackerReminderTitle,
 	trackerUnattendedHold
@@ -107,7 +108,9 @@ export function mayScheduleHere(
 }
 
 export function dueItemHold(item: TrackerDispatchItem, policy: TrackerDispatchPolicy, now: number) {
-	return automaticRequestHold(item, policy, now) ?? (item.due ? null : 'item is not due');
+	return (
+		automaticRequestHold(item, policy, now) ?? (item.due || item.start ? null : 'item is not due')
+	);
 }
 
 export function automaticEnabled(
@@ -123,7 +126,7 @@ export function automaticRequestHold(
 	continuingStartedWork = false
 ) {
 	return (
-		schedulingHold(item, now) ??
+		schedulingHold(item, now, policy.timezone) ??
 		(automaticEnabled(policy) ? null : 'automatic launcher disabled') ??
 		(!continuingStartedWork && item.due && !isDueNow(item.due, policy.timezone, now)
 			? 'item is not due'
@@ -144,19 +147,30 @@ export function schedulingHold(
 		| 'scheduleOff'
 		| 'scheduleHoldReason'
 		| 'recurring'
+		| 'start'
 		| 'parkedUntil'
 	>,
-	now: number
+	now: number,
+	timezone: string = trackerTimeZone
 ): string | null {
 	if (item.deleted || item.status === 'done' || item.status === 'ignored')
 		return 'item is inactive';
 	if (item.scheduleOff) return schedulePauseReason(item.scheduleHoldReason);
 	if (item.kind !== 'task') return `item is a ${item.kind}; only tasks can launch`;
 	if (item.recurring) return 'recurring item';
+	return stateHold(item, now, timezone) ?? trackerUnattendedHold(item);
+}
+
+function stateHold(
+	item: Pick<TrackerDispatchItem, 'awaitingAnswer' | 'status' | 'start' | 'parkedUntil'>,
+	now: number,
+	timezone: string
+): string | null {
 	if (item.awaitingAnswer) return 'waiting on Daniel';
 	if (item.status === 'blocked') return 'item is blocked';
+	if (item.start && !isDueNow(item.start, timezone, now)) return 'item start date is in the future';
 	if (Number(item.parkedUntil) > now) return 'item is parked';
-	return trackerUnattendedHold(item);
+	return null;
 }
 
 function schedulePauseReason(reason: string | undefined) {

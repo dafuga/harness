@@ -72,7 +72,21 @@ function wayfinderSettings(input: TrackerAdapterSourceFields) {
 	const unused = ['kind', 'every', 'every_tz', 'include_labels', 'exclude_labels'];
 	if (unused.some((key) => word(input, key)))
 		throw trackerItemError('wayfinder adapters take no kind, schedule or label filters');
-	return { kind: 'task', auto_launch: autoLaunch };
+	const cap = maxConcurrent(input);
+	return {
+		kind: 'task',
+		auto_launch: autoLaunch,
+		...(cap !== undefined && { max_concurrent: cap })
+	};
+}
+
+function maxConcurrent(input: TrackerAdapterSourceFields): number | undefined {
+	const raw = word(input, 'max_concurrent');
+	if (!raw) return undefined;
+	const value = Number(raw);
+	if (!Number.isInteger(value) || value < 1)
+		throw trackerItemError('max-concurrent must be a positive integer');
+	return value;
 }
 
 function schedule(input: TrackerAdapterSourceFields, kind: string, now: number) {

@@ -60,6 +60,7 @@ const itemOptions = {
 	...launchOptions,
 	kind: text,
 	due: text,
+	start: text,
 	owner: text,
 	agent: text,
 	notes: text,

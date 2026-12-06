@@ -155,6 +155,8 @@ export function trackerEventFields(
 	}
 	if (link.owned && closed) {
 		fields.due = null;
+		fields.needs_daniel = 0;
+		fields.resolved = 1;
 		if (item.launch_source === 'due') fields.auto = null;
 	}
 	return fields;

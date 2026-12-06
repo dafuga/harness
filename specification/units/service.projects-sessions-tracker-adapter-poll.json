@@ -24,7 +24,8 @@
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterPollError.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.types.ts",
-			"src/services/projects-sessions/tracker-adapter-poll-service/wayfinderRecord.ts"
+			"src/services/projects-sessions/tracker-adapter-poll-service/wayfinderRecord.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/wayfinderState.ts"
 		],
 		"symbols": [
 			"TrackerAdapterIntakePolicy",
@@ -86,6 +87,8 @@
 			"leftToOtherIntake",
 			"isWayfinderFrontier",
 			"planWayfinderTicket",
+			"wayfinderChain",
+			"wayfinderWhereToLook",
 			"readTrackerIssues",
 			"readTrackerComments",
 			"trackerTesterLogin",
@@ -94,6 +97,7 @@
 			"TrackerWayfinderTicket",
 			"TrackerWayfinderMap",
 			"TrackerWayfinderPlan",
+			"TrackerWayfinderItemState",
 			"TrackerAdapterPollError",
 			"TrackerAdapterPollError.constructor",
 			"assertTrackerPollActive",
@@ -101,7 +105,16 @@
 			"TrackerAdapterSourceFields",
 			"wayfinderRecord",
 			"raiseWayfinderAsk",
-			"clearWayfinderAsk"
+			"clearWayfinderAsk",
+			"defaultWayfinderMapConcurrency",
+			"readWayfinderItemState",
+			"isFutureStartDate",
+			"countActiveMapRuns",
+			"collectChainTickets",
+			"linkChainTickets",
+			"hasOpenSiblingInChain",
+			"activateStartedItem",
+			"commitWayfinderPickUp"
 		]
 	},
 	"contract": {
@@ -419,12 +432,27 @@
 				"required": true
 			},
 			{
+				"name": "planWayfinderTicket.source",
+				"type": "Pick<TrackerAdapterSource, 'project' | 'target'>",
+				"required": true
+			},
+			{
 				"name": "planWayfinderTicket.map",
 				"type": "TrackerWayfinderMap",
 				"required": true
 			},
 			{
 				"name": "planWayfinderTicket.ticket",
+				"type": "TrackerWayfinderTicket",
+				"required": true
+			},
+			{
+				"name": "wayfinderChain.ticket",
+				"type": "TrackerWayfinderTicket",
+				"required": true
+			},
+			{
+				"name": "wayfinderWhereToLook.ticket",
 				"type": "TrackerWayfinderTicket",
 				"required": true
 			},
@@ -535,7 +563,7 @@
 			},
 			{
 				"name": "wayfinderRecord.input",
-				"type": "{ map: TrackerWayfinderMap; ticket: TrackerWayfinderTicket; plan: TrackerWayfinderPlan }",
+				"type": "{ map: TrackerWayfinderMap; ticket: TrackerWayfinderTicket; tickets?: TrackerWayfinderTicket[]; plan: TrackerWayfinderPlan; }",
 				"required": true
 			},
 			{
@@ -561,6 +589,131 @@
 			{
 				"name": "clearWayfinderAsk.itemId",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readWayfinderItemState.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "readWayfinderItemState.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isFutureStartDate.start",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "isFutureStartDate.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "countActiveMapRuns.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "countActiveMapRuns.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "countActiveMapRuns.map",
+				"type": "TrackerWayfinderMap",
+				"required": true
+			},
+			{
+				"name": "countActiveMapRuns.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "collectChainTickets.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "collectChainTickets.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "collectChainTickets.input",
+				"type": "{ map: TrackerWayfinderMap; first: TrackerWayfinderTicket; chain: string }",
+				"required": true
+			},
+			{
+				"name": "linkChainTickets.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "linkChainTickets.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "linkChainTickets.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "linkChainTickets.tickets",
+				"type": "TrackerWayfinderTicket[]",
+				"required": true
+			},
+			{
+				"name": "hasOpenSiblingInChain.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "hasOpenSiblingInChain.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "hasOpenSiblingInChain.input",
+				"type": "{ map: TrackerWayfinderMap; itemId: string; closingTicketId: number }",
+				"required": true
+			},
+			{
+				"name": "activateStartedItem.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "activateStartedItem.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "activateStartedItem.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "activateStartedItem.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "commitWayfinderPickUp.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "commitWayfinderPickUp.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "commitWayfinderPickUp.input",
+				"type": "{ record: TrackerAdapterIntakeRecord; planned: TrackerAdapterAction; action: TrackerAdapterAction; tickets: TrackerWayfinderTicket[]; plan: TrackerWayfinderPlan; now: number; consumesSlot: boolean; }",
 				"required": true
 			}
 		],
@@ -678,6 +831,14 @@
 				"type": "TrackerWayfinderPlan"
 			},
 			{
+				"name": "wayfinderChain",
+				"type": "string | undefined"
+			},
+			{
+				"name": "wayfinderWhereToLook",
+				"type": "string | undefined"
+			},
+			{
 				"name": "readTrackerIssues",
 				"type": "unknown"
 			},
@@ -716,6 +877,42 @@
 			{
 				"name": "clearWayfinderAsk",
 				"type": "void"
+			},
+			{
+				"name": "defaultWayfinderMapConcurrency",
+				"type": "unknown"
+			},
+			{
+				"name": "readWayfinderItemState",
+				"type": "TrackerWayfinderItemState | undefined"
+			},
+			{
+				"name": "isFutureStartDate",
+				"type": "boolean"
+			},
+			{
+				"name": "countActiveMapRuns",
+				"type": "number"
+			},
+			{
+				"name": "collectChainTickets",
+				"type": "TrackerWayfinderTicket[]"
+			},
+			{
+				"name": "linkChainTickets",
+				"type": "void"
+			},
+			{
+				"name": "hasOpenSiblingInChain",
+				"type": "boolean"
+			},
+			{
+				"name": "activateStartedItem",
+				"type": "boolean"
+			},
+			{
+				"name": "commitWayfinderPickUp",
+				"type": "TrackerAdapterAction"
 			}
 		],
 		"errors": [
@@ -1380,6 +1577,11 @@
 				"name": "planWayfinderTicket",
 				"inputs": [
 					{
+						"name": "planWayfinderTicket.source",
+						"type": "Pick<TrackerAdapterSource, 'project' | 'target'>",
+						"required": true
+					},
+					{
 						"name": "planWayfinderTicket.map",
 						"type": "TrackerWayfinderMap",
 						"required": true
@@ -1394,6 +1596,42 @@
 					{
 						"name": "planWayfinderTicket",
 						"type": "TrackerWayfinderPlan"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wayfinderChain",
+				"inputs": [
+					{
+						"name": "wayfinderChain.ticket",
+						"type": "TrackerWayfinderTicket",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wayfinderChain",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wayfinderWhereToLook",
+				"inputs": [
+					{
+						"name": "wayfinderWhereToLook.ticket",
+						"type": "TrackerWayfinderTicket",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wayfinderWhereToLook",
+						"type": "string | undefined"
 					}
 				],
 				"errors": [],
@@ -1605,7 +1843,7 @@
 					},
 					{
 						"name": "wayfinderRecord.input",
-						"type": "{ map: TrackerWayfinderMap; ticket: TrackerWayfinderTicket; plan: TrackerWayfinderPlan }",
+						"type": "{ map: TrackerWayfinderMap; ticket: TrackerWayfinderTicket; tickets?: TrackerWayfinderTicket[]; plan: TrackerWayfinderPlan; }",
 						"required": true
 					}
 				],
@@ -1664,6 +1902,235 @@
 					{
 						"name": "clearWayfinderAsk",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readWayfinderItemState",
+				"inputs": [
+					{
+						"name": "readWayfinderItemState.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "readWayfinderItemState.itemId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readWayfinderItemState",
+						"type": "TrackerWayfinderItemState | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isFutureStartDate",
+				"inputs": [
+					{
+						"name": "isFutureStartDate.start",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "isFutureStartDate.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isFutureStartDate",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "countActiveMapRuns",
+				"inputs": [
+					{
+						"name": "countActiveMapRuns.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "countActiveMapRuns.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "countActiveMapRuns.map",
+						"type": "TrackerWayfinderMap",
+						"required": true
+					},
+					{
+						"name": "countActiveMapRuns.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "countActiveMapRuns",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "collectChainTickets",
+				"inputs": [
+					{
+						"name": "collectChainTickets.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "collectChainTickets.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "collectChainTickets.input",
+						"type": "{ map: TrackerWayfinderMap; first: TrackerWayfinderTicket; chain: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "collectChainTickets",
+						"type": "TrackerWayfinderTicket[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "linkChainTickets",
+				"inputs": [
+					{
+						"name": "linkChainTickets.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "linkChainTickets.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "linkChainTickets.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "linkChainTickets.tickets",
+						"type": "TrackerWayfinderTicket[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "linkChainTickets",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasOpenSiblingInChain",
+				"inputs": [
+					{
+						"name": "hasOpenSiblingInChain.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "hasOpenSiblingInChain.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "hasOpenSiblingInChain.input",
+						"type": "{ map: TrackerWayfinderMap; itemId: string; closingTicketId: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasOpenSiblingInChain",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "activateStartedItem",
+				"inputs": [
+					{
+						"name": "activateStartedItem.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "activateStartedItem.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "activateStartedItem.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "activateStartedItem.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "activateStartedItem",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "commitWayfinderPickUp",
+				"inputs": [
+					{
+						"name": "commitWayfinderPickUp.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "commitWayfinderPickUp.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "commitWayfinderPickUp.input",
+						"type": "{ record: TrackerAdapterIntakeRecord; planned: TrackerAdapterAction; action: TrackerAdapterAction; tickets: TrackerWayfinderTicket[]; plan: TrackerWayfinderPlan; now: number; consumesSlot: boolean; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "commitWayfinderPickUp",
+						"type": "TrackerAdapterAction"
 					}
 				],
 				"errors": [],
@@ -1747,6 +2214,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-adapter-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-tracker-dispatcher",
 			"via": "import",
 			"origin": "derived"
 		},

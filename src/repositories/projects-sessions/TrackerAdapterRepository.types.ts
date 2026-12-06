@@ -11,6 +11,7 @@ export interface TrackerAdapterSource extends GithubIssueIntakeSource {
 	computer: string;
 	every?: string;
 	every_tz?: string;
+	max_concurrent?: number;
 	cursor: number;
 	paused: boolean;
 }

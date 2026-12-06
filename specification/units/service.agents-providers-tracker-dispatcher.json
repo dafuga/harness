@@ -420,13 +420,18 @@
 			},
 			{
 				"name": "schedulingHold.item",
-				"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'parkedUntil' >",
+				"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'start' | 'parkedUntil' >",
 				"required": true
 			},
 			{
 				"name": "schedulingHold.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "schedulingHold.timezone",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "finalReportHold.run",
@@ -1642,13 +1647,18 @@
 				"inputs": [
 					{
 						"name": "schedulingHold.item",
-						"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'parkedUntil' >",
+						"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'start' | 'parkedUntil' >",
 						"required": true
 					},
 					{
 						"name": "schedulingHold.now",
 						"type": "number",
 						"required": true
+					},
+					{
+						"name": "schedulingHold.timezone",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -2847,6 +2857,11 @@
 	"dependencies": [
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-normalize-tracker-item-fields",
 			"via": "import",
 			"origin": "derived"
 		},

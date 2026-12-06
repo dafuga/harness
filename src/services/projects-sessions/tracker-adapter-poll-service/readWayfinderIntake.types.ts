@@ -23,8 +23,22 @@ export interface TrackerWayfinderMap {
 }
 
 export interface TrackerWayfinderPlan {
-	/** `launch` is agent work, `chief` needs a human in the loop, `held` waits for the map. */
+	/** `launch` is agent work, `chief` needs a human in the loop, `held` waits for the map or rules. */
 	route: 'launch' | 'chief' | 'held';
 	reason?: string;
 	model?: string;
+	grilling?: boolean;
+	chain?: string;
+	whereToLook?: string;
+}
+
+export interface TrackerWayfinderItemState {
+	id: string;
+	status: string | null;
+	deleted: number;
+	start: string | null;
+	due: string | null;
+	auto: string | null;
+	schedule_off: string | null;
+	owner: string | null;
 }

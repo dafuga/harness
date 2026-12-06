@@ -37,19 +37,34 @@ export function wayfinderMap(tickets: TrackerWayfinderTicket[], notes = ''): Tra
 	};
 }
 
-export function wayfinderFixture() {
+export function wayfinderFixture(
+	sourceOverrides: { target?: string; project?: string; max_concurrent?: string | number } = {}
+) {
 	const fixture = adapterFixture();
+	let seq = 0;
+	(fixture.service as unknown as { dependencies: { itemId: () => string } }).dependencies.itemId =
+		() => `wf-${String(++seq).padStart(3, '0')}`;
+	const target = sourceOverrides.target ?? 'example/widgets';
+	const sourceId = `wayfinder:${target}`;
 	addTrackerAdapterSource(fixture.service.owner(), {
 		...trackerAdapterSourceInput(
-			{ type: 'wayfinder', target: 'example/widgets', agent: 'fixture' },
+			{
+				type: 'wayfinder',
+				target,
+				agent: sourceOverrides.project ?? 'fixture',
+				...(sourceOverrides.project && { project: sourceOverrides.project }),
+				...(sourceOverrides.max_concurrent !== undefined && {
+					max_concurrent: String(sourceOverrides.max_concurrent)
+				})
+			},
 			adapterEnabledAt
 		)
 	});
 	const items = () =>
 		fixture.database
 			.prepare(
-				'SELECT title, status, owner, model, due, schedule_off, schedule_hold_reason, adapter_instructions FROM items ORDER BY title'
+				'SELECT id, title, status, owner, model, due, start, needs_daniel, resolved, question, options, schedule_off, schedule_hold_reason, adapter_instructions FROM items ORDER BY title'
 			)
 			.all() as Record<string, unknown>[];
-	return { ...fixture, rows: items, poll: () => fixture.service.poll(wayfinderSourceId) };
+	return { ...fixture, sourceId, rows: items, poll: () => fixture.service.poll(sourceId) };
 }
