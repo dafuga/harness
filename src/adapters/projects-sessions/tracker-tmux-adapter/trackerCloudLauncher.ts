@@ -125,13 +125,6 @@ function cloudArguments(
 ): string[] {
 	return [
 		'--cloud',
-		'--input-format',
-		'stream-json',
-		'--output-format',
-		'stream-json',
-		'--verbose',
-		'--permission-mode',
-		cloud?.permissionMode ?? 'dontAsk',
 		'--model',
 		input.selection.model,
 		...(input.selection.intelligence ? ['--effort', input.selection.intelligence] : []),
@@ -145,7 +138,7 @@ async function waitForCloudStart(
 	options: { directory: string; node: string; key: string; trackerBin: string; now: () => number },
 	signal: AbortSignal
 ): Promise<TrackerHostSession | undefined> {
-	const deadline = Date.now() + 5000;
+	const deadline = Date.now() + 20_000;
 	while (Date.now() < deadline) {
 		signal.throwIfAborted();
 		if (existsSync(join(attemptDir, 'cloud-session.json')) || existsSync(join(attemptDir, 'exit')))
@@ -205,6 +198,6 @@ async function cloudEnvironment(trackerBin: string): Promise<Record<string, stri
 		HOME: homedir(),
 		...(user && { USER: user }),
 		TERM: 'xterm-256color',
-		PATH: `${trackerBin}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin`
+		PATH: `${trackerBin}:${homedir()}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin`
 	};
 }

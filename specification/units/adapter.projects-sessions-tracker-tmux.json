@@ -19,6 +19,7 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerCloudEvents.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerCloudLauncher.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerCloudRunnerSource.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerCloudTeleport.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostInspect.ts",
@@ -67,6 +68,9 @@
 			"inspectCloudSession",
 			"readCloudUsage",
 			"cloudRunnerSource",
+			"TeleportInit",
+			"readTeleportedResult",
+			"parseJsonObject",
 			"trackerManagedCodexUsage",
 			"CodexCounters",
 			"managedProviderRejection",
@@ -405,6 +409,31 @@
 			},
 			{
 				"name": "readCloudUsage.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readTeleportedResult.init",
+				"type": "TeleportInit | undefined",
+				"required": true
+			},
+			{
+				"name": "readTeleportedResult.cloudSessionId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readTeleportedResult.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readTeleportedResult.fallbackCwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseJsonObject.line",
 				"type": "string",
 				"required": true
 			},
@@ -1586,6 +1615,57 @@
 					{
 						"name": "readCloudUsage",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTeleportedResult",
+				"inputs": [
+					{
+						"name": "readTeleportedResult.init",
+						"type": "TeleportInit | undefined",
+						"required": true
+					},
+					{
+						"name": "readTeleportedResult.cloudSessionId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readTeleportedResult.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readTeleportedResult.fallbackCwd",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTeleportedResult",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseJsonObject",
+				"inputs": [
+					{
+						"name": "parseJsonObject.line",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseJsonObject",
+						"type": "Record<string, unknown> | undefined"
 					}
 				],
 				"errors": [],

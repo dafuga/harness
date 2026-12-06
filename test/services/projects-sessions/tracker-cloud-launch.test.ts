@@ -26,24 +26,17 @@ async function assertStartedCloudRun(
 		model: 'claude-haiku-5-5',
 		launch_target: 'claude-cloud',
 		cloud_session_id: 'session_01CloudMock001',
-		cloud_url: 'https://claude.ai/code/session_01CloudMock001'
+		cloud_url: 'https://claude.ai/code/session_01CloudMock001?from=cli&m=0'
 	});
 	const calls = readFileSync(join(root, 'cloud-invocations.ndjson'), 'utf8')
 		.trim()
 		.split('\n')
 		.map((line) => JSON.parse(line));
 	expect(calls[0].cwd).toBe(root);
-	expect(calls[0].argv).toEqual(
-		expect.arrayContaining([
-			'--cloud',
-			'--input-format',
-			'stream-json',
-			'--output-format',
-			'--model',
-			'claude-haiku-5-5'
-		])
-	);
+	expect(calls[0].isTTY).toBe(true);
+	expect(calls[0].argv).toEqual(expect.arrayContaining(['--cloud', '--model', 'claude-haiku-5-5']));
 	expect(calls[0].argv).not.toContain('--dangerously-skip-permissions');
+	expect(calls[0].argv).not.toContain('--print');
 	expect(calls[0].prompt).toContain('Update the cloud runner docs.');
 }
 
@@ -60,7 +53,6 @@ async function assertCompletedCloudRun(runtime: TrackerNativeRuntimeService, id:
 	expect(detail.runs[0]).toMatchObject({
 		state: 'finished',
 		outcome: 'done',
-		cost_usd: 0.03,
 		input_tokens: 400,
 		output_tokens: 120
 	});

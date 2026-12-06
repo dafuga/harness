@@ -96,63 +96,74 @@ export async function launchCloudItem(
 export function mockCloudSuccessScript(logDir: string): string {
 	return `
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const readline = require('node:readline');
 const argv = process.argv.slice(2);
 if (argv[0] === 'auth' && argv[1] === 'status') {
 	process.stdout.write(JSON.stringify({ loggedIn: true, authMethod: 'claude.ai' }));
 	process.exit(0);
 }
+const stateFile = path.join(${JSON.stringify(logDir)}, 'cloud-poll-count.txt');
+if (argv[0] === '--teleport') {
+	const count = fs.existsSync(stateFile) ? Number(fs.readFileSync(stateFile, 'utf8')) + 1 : 1;
+	fs.writeFileSync(stateFile, String(count));
+	const slug = process.cwd().replace(/[^a-zA-Z0-9]/g, '-');
+	const projDir = path.join(process.env.HOME || os.homedir(), '.claude', 'projects', slug);
+	fs.mkdirSync(projDir, { recursive: true });
+	const localId = 'mock-teleport-' + count + '-' + process.pid;
+	const rows = [
+		{ type: 'user', message: { role: 'user', content: 'Update the cloud runner docs.' } }
+	];
+	if (count >= 2) {
+		rows.push({
+			type: 'assistant',
+			message: {
+				role: 'assistant',
+				stop_reason: 'end_turn',
+				content: [{ type: 'text', text: 'Implemented the docs update.\\nTRACKER_STATUS: done\\nTRACKER_SUMMARY: Updated docs and ran focused unit checks.' }],
+				usage: { input_tokens: 400, output_tokens: 120, cache_read_input_tokens: 50, cache_creation_input_tokens: 25 }
+			}
+		});
+		rows.push({ type: 'system', subtype: 'stop_hook_summary', preventedContinuation: false });
+	}
+	rows.push({ type: 'user', message: { role: 'user', content: 'This session is being continued from another machine.' } });
+	fs.writeFileSync(path.join(projDir, localId + '.jsonl'), rows.map((r) => JSON.stringify(r)).join('\\n') + '\\n');
+	process.stdout.write(JSON.stringify({ type: 'system', subtype: 'init', cwd: process.cwd(), session_id: localId }) + '\\n');
+	setTimeout(() => process.exit(0), 200);
+	return;
+}
 const logFile = path.join(${JSON.stringify(logDir)}, 'cloud-invocations.ndjson');
-const rl = readline.createInterface({ input: process.stdin });
-rl.on('line', (line) => {
-	if (!line.trim()) return;
-	const msg = JSON.parse(line);
-	if (msg.type !== 'user') return;
-	fs.appendFileSync(logFile, JSON.stringify({ argv, cwd: process.cwd(), prompt: msg.message?.content ?? null }) + '\\n');
-	const sessionId = 'session_01CloudMock001';
-	process.stdout.write(JSON.stringify({
-		type: 'system', subtype: 'init', session_id: sessionId,
-		cloud_session: { id: sessionId, view_url: 'https://claude.ai/code/' + sessionId }
-	}) + '\\n');
-	setTimeout(() => {
-		process.stdout.write(JSON.stringify({
-			type: 'result', subtype: 'success', is_error: false, session_id: sessionId, total_cost_usd: 0.03,
-			usage: { input_tokens: 400, output_tokens: 120, cache_read_input_tokens: 50, cache_creation_input_tokens: 25 },
-			result: 'Implemented the docs update.\\nTRACKER_STATUS: done\\nTRACKER_SUMMARY: Updated docs and ran focused unit checks.'
-		}) + '\\n');
-		process.exit(0);
-	}, 120);
-});
+const cloudIndex = argv.indexOf('--cloud');
+const prompt = cloudIndex >= 0 ? argv[cloudIndex + 1] : null;
+fs.appendFileSync(logFile, JSON.stringify({ argv, cwd: process.cwd(), isTTY: Boolean(process.stdout.isTTY), prompt }) + '\\n');
+const sessionId = 'session_01CloudMock001';
+process.stdout.write('Created cloud session: Add docs for cloud runner\\n');
+process.stdout.write('View: https://claude.ai/code/' + sessionId + '?from=cli&m=0\\n');
+process.stdout.write('Resume with: claude --teleport ' + sessionId + '\\n');
+process.exit(0);
 `;
 }
 
 export const mockCloudReconnectScript = `
-const readline = require('node:readline');
 const argv = process.argv.slice(2);
 if (argv[0] === 'auth' && argv[1] === 'status') {
 	process.stdout.write(JSON.stringify({ loggedIn: true, authMethod: 'claude.ai' }));
 	process.exit(0);
 }
-const cloudIndex = argv.indexOf('--cloud');
-const attachId = cloudIndex >= 0 && argv[cloudIndex + 1] && !argv[cloudIndex + 1].startsWith('-') ? argv[cloudIndex + 1] : null;
-if (attachId) {
+const tpIndex = argv.indexOf('--teleport');
+const teleportId = tpIndex >= 0 ? argv[tpIndex + 1] : null;
+if (teleportId) {
 	process.stdout.write(JSON.stringify({
-		type: 'result', subtype: 'success', is_error: false, session_id: attachId,
+		type: 'result', subtype: 'success', is_error: false, session_id: teleportId,
 		result: 'Need API schema clarification.\\nTRACKER_STATUS: blocked\\nTRACKER_REASON: Missing schema confirmation\\nTRACKER_ALERT: Cloud session needs schema confirmation\\nTRACKER_SUMMARY: Blocked on missing schema confirmation.'
 	}) + '\\n');
 	process.exit(0);
 }
-const rl = readline.createInterface({ input: process.stdin });
-rl.on('line', (line) => {
-	if (!line.trim()) return;
-	const sessionId = 'session_01Reconnect002';
-	process.stdout.write(JSON.stringify({
-		type: 'system', subtype: 'init', session_id: sessionId,
-		cloud_session: { id: sessionId, view_url: 'https://claude.ai/code/' + sessionId }
-	}) + '\\n');
-	setTimeout(() => process.exit(0), 30);
-});
+const sessionId = 'session_01Reconnect002';
+process.stdout.write('Created cloud session: Check schema in cloud\\n');
+process.stdout.write('View: https://claude.ai/code/' + sessionId + '\\n');
+process.stdout.write('Resume with: claude --teleport ' + sessionId + '\\n');
+process.exit(0);
 `;
 
 export const mockCloudLongRunScript = `
@@ -161,10 +172,12 @@ if (argv[0] === 'auth' && argv[1] === 'status') {
 	process.stdout.write(JSON.stringify({ loggedIn: true, authMethod: 'claude.ai' }));
 	process.exit(0);
 }
+if (argv[0] === '--teleport') {
+	process.exit(0);
+}
 const sessionId = 'session_01CapTest_' + Math.random().toString(16).slice(2, 8);
-process.stdout.write(JSON.stringify({
-	type: 'system', subtype: 'init', session_id: sessionId,
-	cloud_session: { id: sessionId, view_url: 'https://claude.ai/code/' + sessionId }
-}) + '\\n');
-setInterval(() => {}, 1000);
+process.stdout.write('Created cloud session: Cap test\\n');
+process.stdout.write('View: https://claude.ai/code/' + sessionId + '\\n');
+process.stdout.write('Resume with: claude --teleport ' + sessionId + '\\n');
+process.exit(0);
 `;

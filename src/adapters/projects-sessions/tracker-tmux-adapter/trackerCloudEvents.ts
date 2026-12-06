@@ -125,8 +125,11 @@ function readEventLogs(attemptDir: string) {
 }
 
 function readStderrLog(attemptDir: string): string {
-	const file = join(attemptDir, 'cloud-stderr.log');
-	return existsSync(file) ? readFileSync(file, 'utf8') : '';
+	return ['cloud-launch.log', 'cloud-stderr.log']
+		.map((name) => join(attemptDir, name))
+		.filter((file) => existsSync(file))
+		.map((file) => readFileSync(file, 'utf8'))
+		.join('\n');
 }
 
 function readCloudSessionMeta(
@@ -145,7 +148,7 @@ export function buildCloudSession(
 	const events = readCloudEvents(attemptDir);
 	const diagnostic = readDiagnostic(attemptDir, exitCode);
 	const finished = resolveCloudOutcome(events, { exitCode, live, diagnostic });
-	const state = cloudSessionState({ finished: Boolean(finished), live, exitCode });
+	const state = cloudSessionState(Boolean(finished), live, exitCode, Boolean(events.cloudSessionId));
 	return {
 		itemId: receipt.itemId,
 		key: receipt.key,
@@ -153,7 +156,7 @@ export function buildCloudSession(
 		state,
 		startedAt: receipt.issuedAt,
 		...(events.activityAt && { activityAt: Math.min(events.activityAt, now) }),
-		...(exitCode !== undefined && { exitCode }),
+		...(state === 'exited' && exitCode !== undefined && { exitCode }),
 		...(diagnostic && { diagnostic }),
 		...(events.cloudSessionId && { cloudSessionId: events.cloudSessionId }),
 		...(events.cloudUrl && { cloudUrl: events.cloudUrl }),
@@ -162,16 +165,15 @@ export function buildCloudSession(
 	};
 }
 
-function cloudSessionState({
-	finished,
-	live,
-	exitCode
-}: {
-	finished: boolean;
-	live: boolean;
-	exitCode?: number;
-}): TrackerHostSession['state'] {
-	if (finished || exitCode !== undefined) return 'exited';
+function cloudSessionState(
+	finished: boolean,
+	live: boolean,
+	exitCode: number | undefined,
+	hasCloudSession: boolean
+): TrackerHostSession['state'] {
+	if (finished) return 'exited';
+	if (exitCode === 0 && hasCloudSession) return 'live';
+	if (exitCode !== undefined) return 'exited';
 	return live ? 'live' : 'lost';
 }
 

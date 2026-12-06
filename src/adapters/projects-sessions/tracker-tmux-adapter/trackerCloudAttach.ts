@@ -1,12 +1,18 @@
 // @harness-uid u_fyf7e7kyi5
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { TrackerRunReceipt } from '../../../services/agents-providers/TrackerDispatcherService.types';
 import { attemptKey } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerCloudReceipt } from './trackerManagedHostLauncher.types';
 import { readCloudEvents } from './trackerCloudEvents';
+import {
+	parseJsonObject,
+	readTeleportedResult,
+	type TeleportInit
+} from './trackerCloudTeleport';
 import { hasManagedStartupEvidence, trackerManagedToken } from './trackerManagedLaunchReceipt';
 
 export async function pollCloudSessionAttach(
@@ -18,52 +24,91 @@ export async function pollCloudSessionAttach(
 	const events = readCloudEvents(attemptDir);
 	if (!events.cloudSessionId) return false;
 	const args = [
-		'--cloud',
+		'--teleport',
 		events.cloudSessionId,
-		'--input-format',
-		'stream-json',
+		'--print',
 		'--output-format',
 		'stream-json',
-		'--verbose'
+		'--verbose',
+		'--tools',
+		'',
+		'--',
+		'status'
 	];
-	const result = await runPollProcess(receipt.claude, args, { cwd: receipt.repo, env, signal });
-	if (result.stdout) {
-		const tmp = join(attemptDir, 'cloud-poll.jsonl.tmp');
-		writeFileSync(tmp, result.stdout, { mode: 0o600 });
-		renameSync(tmp, join(attemptDir, 'cloud-poll.jsonl'));
-	}
-	return hasResultLine(result.stdout);
+	const poll = await runTeleportPoll(receipt.claude, args, { cwd: receipt.repo, env, signal });
+	const line =
+		poll.resultLine ??
+		readTeleportedResult(poll.init, events.cloudSessionId, {
+			home: env.HOME ?? homedir(),
+			fallbackCwd: receipt.repo
+		});
+	if (!line) return false;
+	const tmp = join(attemptDir, 'cloud-poll.jsonl.tmp');
+	writeFileSync(tmp, `${line}\n`, { mode: 0o600 });
+	renameSync(tmp, join(attemptDir, 'cloud-poll.jsonl'));
+	return true;
 }
 
-function hasResultLine(stdout: string): boolean {
-	return stdout.includes('"type":"result"') || stdout.includes('"type": "result"');
-}
-
-function runPollProcess(
+function runTeleportPoll(
 	executable: string,
 	args: string[],
 	{ cwd, env, signal }: { cwd: string; env: Record<string, string>; signal: AbortSignal }
-): Promise<{ code: number | null; stdout: string }> {
+): Promise<{ resultLine?: string; init?: TeleportInit }> {
 	return new Promise((resolve) => {
-		const child = spawn(executable, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
-		let stdout = '';
-		const timer = setTimeout(() => child.stdin.end(), 2500);
-		const killTimer = setTimeout(() => child.kill('SIGTERM'), 7000);
-		const onAbort = () => child.kill('SIGTERM');
-		signal.addEventListener('abort', onAbort, { once: true });
+		const child = spawn(executable, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+		let buffer = '';
+		const found: { resultLine?: string; init?: TeleportInit } = {};
+		let stopped = false;
+		const stopChild = () => {
+			if (stopped) return;
+			stopped = true;
+			try {
+				child.kill('SIGTERM');
+			} catch {
+				// Process already exited.
+			}
+		};
+		const killTimer = setTimeout(stopChild, 15_000);
+		signal.addEventListener('abort', stopChild, { once: true });
 		child.stdout.on('data', (chunk: Buffer) => {
-			stdout += chunk.toString('utf8');
-			if (hasResultLine(stdout)) child.stdin.end();
+			buffer = consumePollLines(buffer + chunk.toString('utf8'), found, stopChild);
 		});
-		const finish = (code: number | null) => {
-			clearTimeout(timer);
+		const finish = () => {
 			clearTimeout(killTimer);
-			signal.removeEventListener('abort', onAbort);
-			resolve({ code, stdout });
+			signal.removeEventListener('abort', stopChild);
+			resolve(found);
 		};
 		child.on('close', finish);
-		child.on('error', () => finish(1));
+		child.on('error', finish);
 	});
+}
+
+function consumePollLines(
+	text: string,
+	found: { resultLine?: string; init?: TeleportInit },
+	stopChild: () => void
+): string {
+	const parts = text.split('\n');
+	const remainder = parts.pop() ?? '';
+	for (const raw of parts) {
+		const parsed = parseJsonObject(raw);
+		if (!parsed) continue;
+		if (parsed.type === 'result') {
+			found.resultLine = raw.trim();
+			stopChild();
+		} else if (
+			parsed.type === 'system' &&
+			parsed.subtype === 'init' &&
+			typeof parsed.session_id === 'string'
+		) {
+			found.init = {
+				sessionId: parsed.session_id,
+				cwd: typeof parsed.cwd === 'string' ? parsed.cwd : undefined
+			};
+			stopChild();
+		}
+	}
+	return remainder;
 }
 
 export async function stopCloudSession(
