@@ -3793,7 +3793,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.50864778,
+  "costUsd": 0.56874065,
   "inventoryMinutes": 0.039664938149999995,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
@@ -4459,11 +4459,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.0636803751999978
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 8ed7c0a411b0eaf9ef07a82f6c8d8eaa34ca903f",
+            "costUsd": 0.06009287000000001,
+            "turns": 2,
+            "result": "pass",
+            "minutes": 2.775476264916667
           }
         ],
         "module": "hub.component.shared-primitives-reminder-list",
         "registered": "01ddb722a3ec49718d122803ed7c2a751197ee6a",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "8ed7c0a411b0eaf9ef07a82f6c8d8eaa34ca903f"
       },
       {
         "name": "Reminders toolbar",
