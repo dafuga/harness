@@ -4228,6 +4228,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte: shared-6.png [picture] expected: the part 44x45 px, the size the design crop draws it (each side within 2px or 4%); seen: 48x48 px",
             "cause": "differs",
             "minutes": 2.553105736866667
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-h1hjvd6vg6-reminder-row-action-button for hub.component.shared-primitives-reminder-row-action-button at 4edec38b8f5b01c12b4002762af95d9e353f75cb",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.08392212044999857
           }
         ],
         "action": "edit",
