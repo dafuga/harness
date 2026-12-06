@@ -55,9 +55,21 @@ export async function trackerManagedProviderCommand(
 	briefPath: string,
 	host: typeof process.platform
 ): Promise<TrackerManagedCommand | undefined> {
-	const { native, docker } = profiles;
-	const { platform, backend, itemId, selection, sessionName } = input;
-	if (backend === 'docker') return dockerTrackerCommand(docker, input, briefPath);
+	const command =
+		input.backend === 'docker'
+			? dockerTrackerCommand(profiles.docker, input, briefPath)
+			: nativeTrackerCommand(profiles.native, input, briefPath, host);
+	if (!command) return undefined;
+	return { ...command, username: await trackerAccountName() };
+}
+
+function nativeTrackerCommand(
+	native: TrackerManagedProfiles['native'],
+	input: TrackerHostStartRequest,
+	briefPath: string,
+	host: typeof process.platform
+): TrackerManagedCommand | undefined {
+	const { platform, itemId, selection, sessionName } = input;
 	if (host !== (platform === 'macos' ? 'darwin' : 'linux') || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
 	if (selection.provider === 'gemini') return trackerGeminiCommand(native, input, prompt);
@@ -97,17 +109,16 @@ function dockerTrackerCommand(
 	};
 }
 
-async function nativeTrackerProviderCommand(
+function nativeTrackerProviderCommand(
 	profile: NonNullable<TrackerManagedProfiles['native']>,
 	{ provider, model, intelligence }: TrackerHostStartRequest['selection'],
 	launch: TrackerNativeLaunch
-): Promise<TrackerManagedCommand> {
+): TrackerManagedCommand {
 	const { prompt, itemId } = launch;
 	const egress = profile.egress?.items.includes(itemId) ? profile.egress.policy : undefined;
 	if (provider === 'claude')
 		return {
 			home: homedir(),
-			username: await trackerAccountName(),
 			argv: [
 				profile.claude,
 				...claudeSessionArguments(model, launch, egress),
@@ -148,7 +159,7 @@ export function trackerManagedProviderEnvironment(
 	const { home, username } = command;
 	return {
 		HOME: home,
-		...(username && { USER: username }),
+		...(username && { USER: username, LOGNAME: username }),
 		TERM: 'xterm-256color',
 		PATH: `${trackerBin}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin`
 	};

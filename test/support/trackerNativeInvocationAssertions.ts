@@ -63,7 +63,6 @@ export function verifyNativeInvocations(
 			expect.stringContaining('def123abc4')
 		],
 		image: null,
-		user: null,
 		secret: false,
 		client: { node, apiPort: client.apiPort },
 		legacy: '/dev/null/tracker',
@@ -85,7 +84,6 @@ export function verifyNativeInvocations(
 			expect.stringContaining('def123abc4')
 		],
 		image: null,
-		user: spawnSync('/usr/bin/id', ['-un'], { encoding: 'utf8' }).stdout.trim(),
 		secret: false,
 		client: { node, apiPort: client.apiPort },
 		legacy: '/dev/null/tracker',

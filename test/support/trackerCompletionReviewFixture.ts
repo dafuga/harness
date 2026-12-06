@@ -17,13 +17,15 @@ const client = { node: reviewNode, role: 'hub' as const, apiPort: 49281, syncPor
 /** A real runtime and managed macOS launcher over a fake tmux and provider. */
 export function completionReviewFixture({ root, git }: TemporaryRepo, verify?: string) {
 	git('commit', '--allow-empty', '-m', 'Fixture source');
-	const { config } = managedFixtureBindings(root);
+	const { config, profiles } = managedFixtureBindings(root);
+	vi.stubEnv('HOME', profiles.accountHome);
 	const database = new DatabaseSync(':memory:');
 	const platform = Object.getOwnPropertyDescriptor(process, 'platform')!;
 	const lifetimes: AbortController[] = [];
 	onTestFinished(() => {
 		for (const lifetime of lifetimes) lifetime.abort();
 		database.close();
+		vi.unstubAllEnvs();
 	});
 	const boot = () => {
 		const lifetime = new AbortController();
