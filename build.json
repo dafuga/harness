@@ -6,7 +6,7 @@
   "name": "HubRemindersPage",
   "goal": "Build HubRemindersPage from approved plan HrIDzp (after #1169/#1182/#1185)",
   "budgetUsd": 5,
-  "costUsd": 0.7104906,
+  "costUsd": 1.0491826999999998,
   "inventoryMinutes": 0.055057074983333336,
   "status": "queued-task",
   "taskBuild": {
@@ -397,6 +397,18 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/page-title-heading.hub-reminders-page.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-title-heading.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/page-title-heading.hub-reminders-page.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
         },
         "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageTitleHeading.svelte: e38 [example] expected: text \"Reminders\" visible to a person; seen: not in the page (DOM text: \"Harness · Designs\") | PageTitleHeading [example] expected: text \"Harness · Designs\" rendered without horizontal truncation within 93px; seen: text truncated/overflows at 153px (60px past 93px) | e38 [style] expected: width ~93px, as the design draws PageTitleHeading; seen: 184px (overflows design box by 91px) | shared-0.png [picture] expected: the part 93x27 px, the size the design crop draws it (each side within 2px or 4%); seen: 93x24 px",
@@ -439,6 +451,15 @@
             "costUsd": 0,
             "turns": 1,
             "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 3967871a860c5f0784a259b5756cc634bda4338d",
+            "costUsd": 0.33869209999999994,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 16.671480756483327
           }
         ],
         "registry": {
@@ -449,7 +470,8 @@
           "branch": "build/integration-4dec",
           "commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa",
           "state": "differs"
-        }
+        },
+        "checkpoint": "3967871a860c5f0784a259b5756cc634bda4338d"
       },
       {
         "name": "StatusChip",
