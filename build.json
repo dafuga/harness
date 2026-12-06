@@ -4125,6 +4125,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e54 [style] expected: padding 16px 20px 16px 20px, as the design draws this part (e54); seen: padding 14px 16px 14px 16px | Reused as it is from the shared component list, so judged on its own rows only: the style of e54 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Running browsers, PrivateBrowsersPage): 9 content rows (e59 text \"openai.com - Sign in\", e64 text \"daniel-primary-mbp\", e66 text \"Task\", e67 text \"Rotate OpenAI key\", e69 text \"live\", e72 text \"Started\", e73 text \"23:41\", e74 text \"Open viewer\", and 1 more), the size that follows from them (1148x73 in the design) and the picture against shared-6.png.",
             "cause": "differs",
             "minutes": 0.08408287525000051
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-bzf357n3t9-card-frame for hub.component.shared-primitives-card-frame at 9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.14252468051666511
           }
         ],
         "action": "edit",
