@@ -2,7 +2,7 @@
 	"name": "bun-lost-child-after-browser",
 	"goal": "A child command started after an in-process browser is closed is still watched under Bun",
 	"createdAt": "2026-12-06T09:56:41.857Z",
-	"updatedAt": "2026-12-06T09:57:45.099Z",
+	"updatedAt": "2026-12-06T10:28:13.937Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,27 +27,37 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T10:03:39.153Z",
+			"evidence": "loop record red at 15d2a17c3b: build-runtime.e2e failed under Bun with 'no exit reported'; Node case passed."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T10:09:48.358Z",
+			"evidence": "8bb3ad13d8: heldDescriptors.ts holds descriptors open while browser runs and free after close on /dev/null so Bun's late double-close cannot hit a child."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T10:10:32.973Z",
+			"evidence": "loop record green passed at 8bb3ad13d8 on the unchanged build-runtime.e2e.test.ts"
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T10:17:09.985Z",
+			"evidence": "siblings-37f4b71d-db12-4e4f-989d-4b1d06a7031c.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T10:28:13.937Z",
+			"evidence": "build-runtime.e2e.test.ts passed 3 consecutive runs on dcnuc3; bounded-command, bounded-command-orphan-pipe, capture-text-launch, design-page-draw.e2e (20/20), tsc --noEmit, eslint, prettier, audit, and units index passed."
 		}
 	],
 	"evaluators": [

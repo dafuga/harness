@@ -224,6 +224,7 @@
 			"src/commands/development-tooling/build-command/eyeRejudgeTable.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/heldDescriptors.ts",
 			"src/commands/development-tooling/build-command/judge-host/handOverFix.ts",
 			"src/commands/development-tooling/build-command/judge-host/handOverPart.ts",
 			"src/commands/development-tooling/build-command/judge-host/judgeFixEntry.ts",
@@ -922,6 +923,7 @@
 			"MockDesignItem",
 			"MockDesignTracker",
 			"maxFixRounds",
+			"layoutBrief",
 			"drawRounds",
 			"RoundsAsk",
 			"RoundsState",
@@ -1128,6 +1130,7 @@
 			"generateDesignPlan",
 			"designResult",
 			"Design",
+			"closeBrowser",
 			"judgeFixEntry",
 			"handOverFix",
 			"partCommand",
@@ -5403,6 +5406,21 @@
 				"default": []
 			},
 			{
+				"name": "layoutBrief.sources",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "layoutBrief.drawn",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "layoutBrief.layout",
+				"type": "keyof Drawn",
+				"required": true
+			},
+			{
 				"name": "drawRounds.ask",
 				"type": "RoundsAsk",
 				"required": true
@@ -6682,6 +6700,11 @@
 				"type": "string",
 				"required": true,
 				"description": "Folder the plan's pictures are linked from."
+			},
+			{
+				"name": "closeBrowser.browser",
+				"type": "{ close(): Promise<void> }",
+				"required": true
 			},
 			{
 				"name": "handOverFix.away",
@@ -19341,6 +19364,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "layoutBrief",
+				"inputs": [
+					{
+						"name": "layoutBrief.sources",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "layoutBrief.drawn",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "layoutBrief.layout",
+						"type": "keyof Drawn",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutBrief",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "drawRounds",
 				"inputs": [
 					{
@@ -22168,6 +22219,24 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "closeBrowser",
+				"inputs": [
+					{
+						"name": "closeBrowser.browser",
+						"type": "{ close(): Promise<void> }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "closeBrowser",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "handOverFix",
