@@ -56,7 +56,8 @@ export function isChatMessageBubble(
 function renameSharedPart(stages: PlanSections, review: Review, oldName: string, nextName: string) {
 	const taken = new Set([
 		...stages.main.sections.map((s) => s.name.toLowerCase()),
-		...stages.shared.components.map((c) => c.name.toLowerCase())
+		...stages.shared.components.map((c) => c.name.toLowerCase()),
+		...review.pictures.map((p) => p.name.toLowerCase())
 	]);
 	if (oldName === nextName || taken.has(nextName.toLowerCase())) return;
 	for (const part of stages.shared.components) {

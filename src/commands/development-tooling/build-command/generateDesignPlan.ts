@@ -46,8 +46,8 @@ async function planOnPage(
 	const boards = await capture(page, design, 'artboards', at);
 	const library = await capture(page, design, 'library', at);
 	const primary = boards[0];
-	const { picture: board, elements, layouts } = primary;
 	const prep = await preparePageLayouts({ page, root, name, run }, design, boards);
+	const { picture: board, elements, layouts } = primary;
 	const libNames = design.library.map((l) => l.name);
 	const sharedLibrary = await discoverSharedLibrary(root, libNames);
 	const stages = await runDesignStages(
@@ -163,6 +163,12 @@ export function designResult(
 	const { data, main, shared, crops, steps } = stages;
 	const pictures = crops.map(({ bytes: _, ...p }) => p);
 	const picture = new Map(pictures.map((p) => [p.name, p.file]));
+	const mainPicture = new Map(
+		pictures.filter((p, i) => i > 0 && p.file.startsWith('main-')).map((p) => [p.name, p.file])
+	);
+	const sharedPicture = new Map(
+		pictures.filter((p, i) => i > 0 && p.file.startsWith('shared-')).map((p) => [p.name, p.file])
+	);
 	const generation = {
 		steps,
 		minutes: steps.reduce((sum, s) => sum + s.minutes, 0),
@@ -186,7 +192,7 @@ export function designResult(
 				name: p.name,
 				description: p.description,
 				usedBy: [name],
-				image: picture.get(p.name)!
+				image: (mainPicture.get(p.name) ?? picture.get(p.name))!
 			}))
 		],
 		shared: shared.components.map((p) => ({
@@ -196,7 +202,7 @@ export function designResult(
 			decision: p.decision,
 			designMatch: p.library || null,
 			...(p.plannedBy ? { plannedBy: p.plannedBy } : {}),
-			image: picture.get(p.name)!,
+			image: (sharedPicture.get(p.name) ?? picture.get(p.name))!,
 			...(p.sizeVariants?.length ? { sizeVariants: p.sizeVariants } : {}),
 			...(p.styleVariants?.length ? { styleVariants: p.styleVariants } : {})
 		})),

@@ -9,6 +9,7 @@ import { sameSize, treeReader } from './repeatedInstance';
 import type { SharedPart, SizeVariant } from './settleSharedParts.types';
 import { buttonGroupKey, canonicalizeMergedButton, opaqueDescendantIds } from './sharedPartFilters';
 import type { PlanSections, Review } from './splitPlanParts.types';
+import { dropReviewPictures } from './syncPlanPictures';
 
 const unique = (items: string[]) => [...new Set(items)];
 const sizeBox = ({ width, height }: SizeVariant) => ({ rect: { x: 0, y: 0, width, height } });
@@ -68,11 +69,8 @@ function controlOf(byId: Map<string, RenderedItem>, visual: Map<string, string[]
 
 function dropMerged(stages: PlanSections, review: Review, dropped: Set<string>): string[] {
 	if (!dropped.size) return [];
-	const files = review.pictures.filter((p) => dropped.has(p.name)).map((p) => p.file);
 	stages.shared.components = stages.shared.components.filter((p) => !dropped.has(p.name));
-	review.pictures = review.pictures.filter((p) => !dropped.has(p.name));
-	review.visual = review.visual.filter((v) => !dropped.has(v.name));
-	return files;
+	return dropReviewPictures(review, dropped, 'shared');
 }
 
 /**

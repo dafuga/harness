@@ -8,6 +8,7 @@ import type {
 	SharedRef
 } from './mainSharedHygiene.types';
 import { heldElements } from './oversizedParts';
+import { syncReviewPictures, visualIdsByKind } from './syncPlanPictures';
 import type { PlanSections, Review } from './splitPlanParts.types';
 
 export type { MainSharedCleanup } from './mainSharedHygiene.types';
@@ -107,8 +108,10 @@ function promoteMainSection(
 	stages: PlanSections,
 	review: Review
 ): { from: string; to: string } | undefined {
-	const pic = review.pictures.find((p) => p.name === sec.name);
-	const v = review.visual.find((item) => item.name === sec.name);
+	const pic =
+		review.pictures.find((p, i) => i > 0 && p.name === sec.name && p.file.startsWith('main-')) ??
+		review.pictures.find((p, i) => i > 0 && p.name === sec.name && !p.file.startsWith('shared-'));
+	const v = pic && review.visual.find((item, i) => i > 0 && item.image === pic.file);
 	let renamed: { from: string; to: string } | undefined;
 	if (pic && v) {
 		const nextFile = freeSharedFile(review.pictures);
@@ -116,24 +119,21 @@ function promoteMainSection(
 		pic.file = nextFile;
 		v.image = nextFile;
 	}
-	stages.shared.components.push({
-		name: sec.name,
-		description: cleanReusableDescription(sec.description),
-		usedBy: [owner],
-		decision: 'new',
-		library: ''
-	});
+	if (!stages.shared.components.some((c) => c.name === sec.name))
+		stages.shared.components.push({
+			name: sec.name,
+			description: cleanReusableDescription(sec.description),
+			usedBy: [owner],
+			decision: 'new',
+			library: ''
+		});
 	return renamed;
 }
 
-function buildReplacements(
-	duplicates: Map<string, string>,
-	findOwner: (name: string) => string
-): Map<string, OwnerRep> {
+function buildReplacements(duplicates: Map<string, string>, findOwner: (name: string) => string) {
 	const replacements = new Map<string, OwnerRep>();
-	for (const [secName, matchName] of duplicates) {
+	for (const [secName, matchName] of duplicates)
 		replacements.set(secName, { forMatch: findOwner(secName), matchName, fallback: matchName });
-	}
 	return replacements;
 }
 
@@ -163,31 +163,30 @@ export function separateMainAndSharedParts(
 	review: Review,
 	pageName: string
 ): MainSharedCleanup {
-	const vis = new Map(review.visual.map((v) => [v.name, v.elementIds ?? []]));
+	const mainVis = visualIdsByKind(review, 'main');
+	const sharedVis = visualIdsByKind(review, 'shared');
 	const sharedRefs = stages.shared.components.map((c) => ({
 		name: c.name,
-		ids: vis.get(c.name) ?? [],
+		ids: sharedVis.get(c.name) ?? [],
 		usedBy: c.usedBy
 	}));
-	const { duplicates, toPromote } = classifyMainSections(stages, vis, sharedRefs);
+	const { duplicates, toPromote } = classifyMainSections(stages, mainVis, sharedRefs);
 	if (!duplicates.size && !toPromote.size) return { removeFiles: [], renameFiles: [] };
 	const keptMains: KeptMain[] = stages.main.sections
 		.filter((s) => !duplicates.has(s.name) && !toPromote.has(s.name))
 		.map((s) => ({
 			name: s.name,
-			held: new Set(heldElements(elements, vis.get(s.name) ?? []).map((e) => e.id))
+			held: new Set(heldElements(elements, mainVis.get(s.name) ?? []).map((e) => e.id))
 		}))
 		.sort((a, b) => a.held.size - b.held.size);
 	const findOwner = (secName: string) =>
-		enclosingMainFor(elements, vis.get(secName) ?? [], keptMains, pageName);
+		enclosingMainFor(elements, mainVis.get(secName) ?? [], keptMains, pageName);
 	const replacements = buildReplacements(duplicates, findOwner);
 	const renameFiles = promoteReusableMains(stages, review, toPromote, findOwner);
-	const removeFiles = review.pictures.filter((p) => duplicates.has(p.name)).map((p) => p.file);
 	stages.main.sections = stages.main.sections.filter(
 		(s) => !duplicates.has(s.name) && !toPromote.has(s.name)
 	);
-	review.pictures = review.pictures.filter((p) => !duplicates.has(p.name));
-	review.visual = review.visual.filter((v) => !duplicates.has(v.name));
+	const removeFiles = syncReviewPictures(stages, review);
 	remapUsedBy(stages, replacements);
 	return { removeFiles, renameFiles };
 }

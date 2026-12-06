@@ -27,6 +27,8 @@ const findings = z.strictObject({
 const box = ({ x, y, width, height }: CropRect) => ({ x, y, width, height });
 /** What code alone can tell is wrong with a crop, before any model opinion counts. */
 async function codeFinding(c: Context, row: Row) {
+	if (row.file !== c.board.file && (!row.ids.length || row.picture.file !== row.file))
+		return { problem: 'empty' as const, reason: 'No valid element selection was cropped for this part.' };
 	const cuts = cropCuts(c.elements, row.boxes);
 	const blank = !(await hasVisibleDetail(c.page, row.picture));
 	const reason = blank

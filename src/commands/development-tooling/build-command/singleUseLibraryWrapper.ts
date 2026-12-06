@@ -5,6 +5,7 @@ import { controlKind, heldElements } from './oversizedParts';
 import type { SharedLibraryEntry } from './sharedLibraryCatalog.types';
 import type { PlannedSharedLike } from './singleUseLibraryWrapper.types';
 import type { PlanSections, Review } from './splitPlanParts.types';
+import { dropReviewPictures } from './syncPlanPictures';
 
 const cardWrapperName = /\b(card|frame|panel|box|surface|container|wrapper)\b/i;
 const cardFrameEntryName = /^(?:content)?cardframe$/i;
@@ -111,7 +112,8 @@ function transferUsedBy(
 function renameSharedPart(stages: PlanSections, review: Review, oldName: string, nextName: string) {
 	const taken = new Set([
 		...stages.main.sections.map((s) => s.name.toLowerCase()),
-		...stages.shared.components.map((c) => c.name.toLowerCase())
+		...stages.shared.components.map((c) => c.name.toLowerCase()),
+		...review.pictures.map((p) => p.name.toLowerCase())
 	]);
 	if (oldName === nextName || taken.has(nextName.toLowerCase())) return;
 	for (const part of stages.shared.components) {
@@ -161,11 +163,8 @@ export function collapseSingleUseLibraryWrappers(
 		}
 	}
 	if (!dropped.size) return [];
-	const files = review.pictures.filter((p) => dropped.has(p.name)).map((p) => p.file);
 	stages.shared.components = stages.shared.components.filter((p) => !dropped.has(p.name));
-	review.pictures = review.pictures.filter((p) => !dropped.has(p.name));
-	review.visual = review.visual.filter((v) => !dropped.has(v.name));
-	return files;
+	return dropReviewPictures(review, dropped, 'shared');
 }
 
 /** Pure: self-check fault when a plan retains a single-use NEW wrapper around a library part. */

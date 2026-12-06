@@ -4,6 +4,7 @@ import { heldElements } from './oversizedParts';
 import { drawnAlike, treeReader } from './repeatedInstance';
 import type { HeldPart, SharedSingle } from './repeatedInstanceUnion.types';
 import type { PlanSections, Review } from './splitPlanParts.types';
+import { dropReviewPictures } from './syncPlanPictures';
 
 function singleSharedParts(
 	byId: Map<string, RenderedItem>,
@@ -106,10 +107,8 @@ export function dropRepeatedInstanceUnions(
 			dropped.set(section.name, [...new Set(containers)]);
 	}
 	if (!dropped.size) return [];
-	const files = review.pictures.filter((p) => dropped.has(p.name)).map((p) => p.file);
 	stages.main.sections = stages.main.sections.filter((s) => !dropped.has(s.name));
-	review.pictures = review.pictures.filter((p) => !dropped.has(p.name));
-	review.visual = review.visual.filter((v) => !dropped.has(v.name));
+	const files = dropReviewPictures(review, new Set(dropped.keys()), 'main');
 	pruneUsedBy(stages, dropped, pageName);
 	return files;
 }
@@ -179,8 +178,5 @@ export function dropSingleUseNestedWrappers(
 		}
 	}
 	if (!dropped.size) return [];
-	const files = review.pictures.filter((p) => dropped.has(p.name)).map((p) => p.file);
-	review.pictures = review.pictures.filter((p) => !dropped.has(p.name));
-	review.visual = review.visual.filter((v) => !dropped.has(v.name));
-	return files;
+	return dropReviewPictures(review, dropped, 'shared');
 }

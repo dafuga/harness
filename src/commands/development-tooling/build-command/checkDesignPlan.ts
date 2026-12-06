@@ -61,7 +61,12 @@ export async function checkDesignPlan(
 	stepOrder(plan);
 	const primary = plan.pictures[0];
 	const rows = plannedRowFiles(plan);
-	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
+	if (
+		!primary ||
+		rows.some((r) => !r) ||
+		rows.length !== plan.pictures.length ||
+		new Set(rows).size !== rows.length
+	)
 		throw new ExpectedCliError('A visual row lacks a unique picture.');
 	await verifyPictures(run, plan, rows);
 	if (visual.length !== rows.length || plan.pictures.some((p, i) => !verifiedCrop(visual[i], p)))

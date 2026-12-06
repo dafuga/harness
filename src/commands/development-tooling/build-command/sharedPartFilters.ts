@@ -5,6 +5,7 @@ import { controlKind, heldElements } from './oversizedParts';
 import { matchSharedLibrary } from './sharedLibraryCatalog';
 import type { SharedLibraryEntry } from './sharedLibraryCatalog.types';
 import type { PlanSections, Review } from './splitPlanParts.types';
+import { dropReviewPictures } from './syncPlanPictures';
 
 const opaqueSectionPattern =
 	/\b(?:remote|embedded)\b[\s\S]{0,60}\b(?:page|viewport|content|browser|frame|screen|webview)\b/i;
@@ -106,10 +107,8 @@ function dropSharedNames(
 	pageName: string
 ): string[] {
 	if (!dropped.size) return [];
-	const files = review.pictures.filter((p) => dropped.has(p.name)).map((p) => p.file);
 	stages.shared.components = stages.shared.components.filter((p) => !dropped.has(p.name));
-	review.pictures = review.pictures.filter((p) => !dropped.has(p.name));
-	review.visual = review.visual.filter((v) => !dropped.has(v.name));
+	const files = dropReviewPictures(review, dropped, 'shared');
 	for (const part of stages.shared.components) {
 		const kept = part.usedBy.filter((u) => !dropped.has(u));
 		part.usedBy = kept.length ? kept : [pageName];
@@ -155,7 +154,8 @@ export function canonicalizeMergedButton(
 	if (!next || !label || !match.part.name.toLowerCase().includes(label)) return;
 	const taken = new Set([
 		...stages.main.sections.map((s) => s.name.toLowerCase()),
-		...stages.shared.components.map((c) => c.name.toLowerCase())
+		...stages.shared.components.map((c) => c.name.toLowerCase()),
+		...review.pictures.map((p) => p.name.toLowerCase())
 	]);
 	if (match.part.name === next || taken.has(next.toLowerCase())) return;
 	applyPartRename(stages, review, match.part.name, next);
