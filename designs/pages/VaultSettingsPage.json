@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "page": "VaultSettingsPage",
+  "decision": "approved",
+  "approvalItem": "tbwr73ezn0",
+  "revision": "466f2480236432e8300740c16f70219861cf6d8c",
+  "artboards": [
+    {
+      "name": "Vault settings: desktop",
+      "path": "designs/vault-settings-page-redraw/Desktop.html",
+      "blob": "08b7dd2128a725bf50f124ba71d5937dac5df9e1"
+    },
+    {
+      "name": "Vault settings: tablet",
+      "path": "designs/vault-settings-page-redraw/Tablet.html",
+      "blob": "fe51e986ea7a2becb7fea75731f1dd9634414503"
+    },
+    {
+      "name": "Vault settings: phone",
+      "path": "designs/vault-settings-page-redraw/Phone.html",
+      "blob": "308402d07797d57aa2c2c1da2c25fe02ceddf18a"
+    }
+  ],
+  "library": []
+}
