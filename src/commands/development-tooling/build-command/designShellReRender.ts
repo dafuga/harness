@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { Browser } from '@playwright/test';
 import { z } from 'zod';
+import { DesignCanvasError } from '../../../../packages/reports/src/models/planning-collaboration/DesignCanvasError';
 import { ExpectedCliError } from '../../../core/errors';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
@@ -15,6 +16,7 @@ import { checkArtboard, presetSizes, referenceLayouts } from './designReferenceA
 import type { ReferenceLayout } from './designReferenceArtboards.types';
 import { renderedCheck } from './designReferenceRender';
 import type { DesignTrackerCall } from './designReviewPost.types';
+import type { DesignProblem } from './designSelfCheck.types';
 import { selfCheck } from './designSelfCheck';
 import {
 	composeSharedShellArtboard,
@@ -62,6 +64,21 @@ function pinnedFromItem(raw: unknown) {
 	return undefined;
 }
 
+const listRows = z.array(reviewRow);
+
+async function listMatchingReviews(call: DesignTrackerCall, title: string) {
+	const fromCheck = similarRows.safeParse(
+		parseJson(await call(['check', title, '--json'], trackerCheckAnswers).catch(() => undefined))
+	);
+	const open = fromCheck.success ? fromCheck.data.open : [];
+	const allRaw = parseJson(
+		await call(['list', '--all', '--search', title, '--json']).catch(() => undefined)
+	);
+	const extra = listRows.safeParse(allRaw).success ? listRows.parse(allRaw) : [];
+	const seen = new Set(open.map((r) => r.id));
+	return [...open, ...extra.filter((r) => !seen.has(r.id))].filter((r) => r.title === title);
+}
+
 /** Find the pinned design review canvas and commit for `name` (or `itemId`), even when approved. */
 export async function findPinnedDesignReview(
 	call: DesignTrackerCall,
@@ -73,11 +90,7 @@ export async function findPinnedDesignReview(
 		return pinnedFromItem(raw);
 	}
 	const title = `Review design: ${name}`;
-	const checked = similarRows.safeParse(
-		parseJson(await call(['check', title, '--json'], trackerCheckAnswers).catch(() => undefined))
-	);
-	if (!checked.success) return undefined;
-	for (const row of checked.data.open.filter((entry) => entry.title === title)) {
+	for (const row of await listMatchingReviews(call, title)) {
 		const raw = parseJson(await call(['show', row.id, '--json']).catch(() => undefined));
 		const pinned = pinnedFromItem(raw);
 		if (pinned) return pinned;
@@ -86,8 +99,9 @@ export async function findPinnedDesignReview(
 }
 
 const layoutFromFile = (file: string): ReferenceLayout | undefined => {
-	const name = file.replace(/\.html$/i, '').toLowerCase();
-	if (name === 'desktop' || name === 'tablet' || name === 'phone') return name;
+	const match = /(?:^|[/:_.\s-])(desktop|tablet|phone)(?:\.html)?$/i.exec(file.trim());
+	const matched = match?.[1]?.toLowerCase();
+	if (matched === 'desktop' || matched === 'tablet' || matched === 'phone') return matched;
 	return undefined;
 };
 
@@ -107,7 +121,7 @@ async function existingBoards(run: PageRun) {
 	if (!saved) return [];
 	return Promise.all(
 		saved.artboards.map(async (b) => ({
-			file: b.name + '.html',
+			file: layoutFromFile(b.path) ? b.path : b.name,
 			html: await saved.tree.read(b.path)
 		}))
 	);
@@ -118,8 +132,9 @@ async function composeAllLayouts(
 	shell: SharedHubShell,
 	byLayout: Map<ReferenceLayout, string>,
 	browser: Browser
-): Promise<Drawn> {
+): Promise<{ drawn: Drawn; problems: DesignProblem[] }> {
 	const drawn: Drawn = {};
+	const problems: DesignProblem[] = [];
 	for (const layout of referenceLayouts) {
 		const existing = byLayout.get(layout);
 		if (!existing) continue;
@@ -132,12 +147,38 @@ async function composeAllLayouts(
 			extractPageContent(existing)
 		).html;
 		const made = { title, html };
-		checkArtboard(layout, size)(made);
-		await renderedCheck(browser, made, { size, run: run.session.run, file: `shell-${layout}.png` });
+		try {
+			checkArtboard(layout, size)(made);
+			await renderedCheck(browser, made, {
+				size,
+				run: run.session.run,
+				file: `shell-${layout}.png`
+			});
+		} catch (error) {
+			if (!(error instanceof ExpectedCliError || error instanceof DesignCanvasError)) throw error;
+			const artboard = layout[0].toUpperCase() + layout.slice(1);
+			problems.push({ artboard, problem: error.message });
+		}
 		drawn[layout] = { ...made, size };
 	}
-	return drawn;
+	return { drawn, problems };
 }
+
+const blockedReRender = (
+	shell: SharedHubShell,
+	drawn: Drawn,
+	artboards: DrawnPage['artboards'],
+	check: DrawnPage['checks'][number]
+): DrawnPage => ({
+	sources: { brief: '', pictures: [], sharedShell: shell },
+	drawn,
+	artboards,
+	checks: [check],
+	costUsd: 0,
+	reason: check.problems.length
+		? check.problems.map((p) => `${p.artboard}: ${p.problem}`).join(' | ')
+		: undefined
+});
 
 /** Re-render only the shared Hub shell around existing page artboards without altering content. */
 export async function reRenderSharedShell(run: PageRun): Promise<DrawnPage> {
@@ -153,7 +194,9 @@ export async function reRenderSharedShell(run: PageRun): Promise<DrawnPage> {
 	const shell = await loadSharedShell(run.root);
 	const browser = await (await loadChromium(run.root)).launch();
 	try {
-		const drawn = await composeAllLayouts(run, shell, byLayout, browser);
+		const { drawn, problems } = await composeAllLayouts(run, shell, byLayout, browser);
+		if (problems.length)
+			return blockedReRender(shell, drawn, [], { round: 0, pictures: [], problems });
 		const artboards = saveArtboards(
 			{ root: run.root, canvasRoot: run.session.run },
 			{ canvas: run.canvas, name: run.name },
@@ -169,17 +212,7 @@ export async function reRenderSharedShell(run: PageRun): Promise<DrawnPage> {
 			round: 0,
 			hasReferences: false
 		});
-		const reason = check.problems.length
-			? check.problems.map((p) => `${p.artboard}: ${p.problem}`).join(' | ')
-			: undefined;
-		return {
-			sources: { brief: '', pictures: [], sharedShell: shell },
-			drawn,
-			artboards,
-			checks: [check],
-			costUsd: 0,
-			reason
-		};
+		return blockedReRender(shell, drawn, artboards, check);
 	} finally {
 		await browser.close();
 	}

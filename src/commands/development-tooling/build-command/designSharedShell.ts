@@ -18,7 +18,9 @@ import {
 	parseSidebarExample,
 	registryTarget
 } from './designSharedShellExtract';
+import { escHtml } from './designSharedShellHtml';
 import { loadThemeTokens } from './designSharedShellTokens';
+export { extractPageContent } from './designSharedShellHtml';
 
 const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
@@ -37,7 +39,7 @@ const navTargets: [RegExp, { sidebar: string; phoneTab: string }][] = [
 export function usesHubShell(target: string): boolean {
 	const clean = target.replace(/^the page\s+/i, '').trim();
 	if (/(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(clean)) return false;
-	if (/\bGame/i.test(clean)) return false;
+	if (/(?:^|[^a-z])Game|^HubGame/i.test(clean)) return false;
 	return /^(?:Hub|Vault|Tracker|Private|Lists|Reminders|Tasks|Plans|Scheduled|ConnectDevice|Xfeed)/i.test(
 		clean
 	);
@@ -93,9 +95,9 @@ function renderNavItem(item: ShellNavItem, active: boolean) {
 	const cls = active ? 'sidebar-item sidebar-item-current' : 'sidebar-item';
 	const cur = active ? ' aria-current="page"' : '';
 	const badge = item.count
-		? `<span class="sidebar-count sidebar-count-${item.tone ?? 'primary'}">${item.count}</span>`
+		? `<span class="sidebar-count sidebar-count-${item.tone ?? 'primary'}">${escHtml(String(item.count))}</span>`
 		: '';
-	return `<a class="${cls}" href="${item.href}"${cur}>${item.iconSvg}<span>${item.label}</span>${badge}</a>`;
+	return `<a class="${cls}" href="${escHtml(item.href)}"${cur}>${item.iconSvg}<span>${escHtml(item.label)}</span>${badge}</a>`;
 }
 
 function renderTabItem(tab: ShellTabItem, active: boolean) {
@@ -103,9 +105,9 @@ function renderTabItem(tab: ShellTabItem, active: boolean) {
 	const ink = active ? 'phone-tab-bar-ink-current' : 'phone-tab-bar-ink-muted';
 	const cur = active ? ' aria-current="page"' : '';
 	const badge = tab.count
-		? `<span class="phone-tab-bar-count phone-tab-bar-count-${tab.tone === 'error' ? 'error' : 'primary'}">${tab.count}</span>`
+		? `<span class="phone-tab-bar-count phone-tab-bar-count-${tab.tone === 'error' ? 'error' : 'primary'}">${escHtml(String(tab.count))}</span>`
 		: '';
-	return `<div class="${cls}"${cur}><span class="phone-tab-bar-icon-wrap"><span class="phone-tab-bar-ink ${ink}">${tab.iconSvg}</span>${badge}</span><span class="phone-tab-bar-label phone-tab-bar-ink ${ink}">${tab.label}</span></div>`;
+	return `<div class="${cls}"${cur}><span class="phone-tab-bar-icon-wrap"><span class="phone-tab-bar-ink ${ink}">${tab.iconSvg}</span>${badge}</span><span class="phone-tab-bar-label phone-tab-bar-ink ${ink}">${escHtml(tab.label)}</span></div>`;
 }
 
 /** Build the shared shell HTML wrapper and CSS for one layout size with a `<!-- PAGE_CONTENT -->` slot. */
@@ -126,7 +128,7 @@ html,body{width:${size.width}px;max-width:100%;height:${size.height}px;margin:0;
 [data-harness-component='sidebar'].sidebar{height:100%;min-height:${size.height}px}
 [data-harness-component='sidebar'] .sidebar-slot:empty{display:none}
 [data-harness-component='phone-tab-bar']{--phone-tab-bar-icon-size:20px}
-[data-harness-component='sidebar'] .sidebar-count-primary,.phone-tab-bar-count-primary{color:#0d1a26}`.trim();
+[data-harness-component='sidebar'] .sidebar-count-primary,.phone-tab-bar-count-primary{color:var(--hx-color-text)}`.trim();
 
 	if (layout === 'phone') {
 		const tabs = shell.phoneTabs.map((t) => renderTabItem(t, norm(t.label) === activeTab)).join('');
@@ -143,7 +145,7 @@ html,body{width:${size.width}px;max-width:100%;height:${size.height}px;margin:0;
 		.map((item) => renderNavItem(item, norm(item.label) === activeNav))
 		.join('');
 	const foot = renderNavItem(shell.settingsItem, norm(shell.settingsItem.label) === activeNav);
-	const aside = `<aside class="sidebar" data-harness-component="sidebar"><div class="sidebar-brand">${shell.logoSvg}<span>${shell.brand}</span></div><nav class="sidebar-nav" aria-label="Primary">${links}</nav><div class="sidebar-foot">${foot}</div></aside>`;
+	const aside = `<aside class="sidebar" data-harness-component="sidebar"><div class="sidebar-brand">${shell.logoSvg}<span>${escHtml(shell.brand)}</span></div><nav class="sidebar-nav" aria-label="Primary">${links}</nav><div class="sidebar-foot">${foot}</div></aside>`;
 	return {
 		layout,
 		activeNav,
@@ -174,28 +176,10 @@ export function composeSharedShellArtboard(
 	const bodyMatch = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(stripped);
 	const inner = (bodyMatch ? bodyMatch[1] : stripped).trim();
 	const body = rendered.markup.replace('<!-- PAGE_CONTENT -->', inner);
-	const allCss = [shell.lightTokensCss, shell.darkTokensCss, ...styles, rendered.css].join('\n');
+	const shellTokens = `/* HARNESS_SHELL_TOKENS_START */\n${shell.lightTokensCss}\n${shell.darkTokensCss}\n/* HARNESS_SHELL_TOKENS_END */`;
+	const shellFrame = `/* HARNESS_SHELL_FRAME_START */\n${rendered.css}\n/* HARNESS_SHELL_FRAME_END */`;
+	const allCss = [shellTokens, ...styles, shellFrame].join('\n');
 	const box = `${size.width}x${size.height}`;
-	const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="artboard-size" content="${box}"><title>${target}: ${layout}</title><style>${allCss}</style></head><body>${body}</body></html>`;
+	const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="artboard-size" content="${box}"><title>${escHtml(target)}: ${layout}</title><style>${allCss}</style></head><body>${body}</body></html>`;
 	return { rendered, html };
-}
-
-/** Extract page content and styles from an existing full artboard for `--shell-only` re-rendering. */
-export function extractPageContent(fullHtml: string): string {
-	const styles = [...fullHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
-	const bodyMatch = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(fullHtml);
-	let body = bodyMatch ? bodyMatch[1] : fullHtml;
-	const mainMatch = /<main\b[\s\S]*?<\/main>/i.exec(body);
-	if (mainMatch) {
-		body = mainMatch[0];
-	} else {
-		body = body
-			.replace(/<aside\b[\s\S]*?<\/aside>/gi, '')
-			.replace(
-				/<(?:header|div)\b[^>]*class="[^"]*\btopbar\b[^"]*"[^>]*>[\s\S]*?<\/(?:header|div)>/gi,
-				''
-			)
-			.replace(/<nav\b[^>]*class="[^"]*\btabbar\b[^"]*"[^>]*>[\s\S]*?<\/nav>/gi, '');
-	}
-	return `${styles.map((s) => `<style>${s}</style>`).join('\n')}\n${body.trim()}`;
 }

@@ -11,15 +11,21 @@ export const stripHxTags = (markup: string): string =>
 
 /** Extract the canonical `.sidebar-logo` SVG from `Sidebar.svelte`, falling back cleanly. */
 export function extractSidebarLogo(svelte: string): string {
-	const match = /<hx-svg\s+class="sidebar-logo"[\s\S]*?<\/hx-svg>/i.exec(svelte);
-	return match
-		? stripHxTags(match[0]).replace(/\s+/g, ' ').trim()
-		: '<svg class="sidebar-logo" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="4" /></svg>';
+	const matches = [
+		...svelte.matchAll(/<hx-svg\b[^>]*class="sidebar-logo"[\s\S]*?<\/hx-svg\s*>/gi)
+	].map((m) => stripHxTags(m[0]).replace(/\s+/g, ' ').trim());
+	const canonical =
+		matches.find((svg) => /viewBox="0 0 14 14"/i.test(svg) && /<rect\b/i.test(svg)) ??
+		matches.find((svg) => /<rect\b/i.test(svg) && !/<circle\b/i.test(svg));
+	return (
+		canonical ??
+		'<svg class="sidebar-logo" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="4" /></svg>'
+	);
 }
 
 /** Extract the 8 nav icons (`0..6` + `else`) from `Sidebar.DefaultIcon.svelte`. */
 export function extractSidebarIcons(svelte: string): string[] {
-	const svgs = [...svelte.matchAll(/<hx-svg\b[\s\S]*?<\/hx-svg>/gi)].map((m) =>
+	const svgs = [...svelte.matchAll(/<hx-svg\b[\s\S]*?<\/hx-svg\s*>/gi)].map((m) =>
 		stripHxTags(m[0]).replace(/\s+/g, ' ').trim()
 	);
 	return svgs.length === 8 ? svgs : defaultSidebarIcons;
@@ -173,7 +179,7 @@ export const defaultSidebarCss = `
 [data-harness-component='sidebar'] .sidebar-item-current{background:var(--hx-color-selected)}
 [data-harness-component='sidebar'] .sidebar-count{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-left:auto;padding:0 6px;border-radius:999px;font-size:11px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
 [data-harness-component='sidebar'] .sidebar-count-error{background:var(--hx-color-error-fill);color:var(--hx-color-on-error)}
-[data-harness-component='sidebar'] .sidebar-count-primary{background:var(--hx-color-primary-fill);color:#0d1a26}
+[data-harness-component='sidebar'] .sidebar-count-primary{background:var(--hx-color-primary-fill);color:var(--hx-color-text)}
 [data-harness-component='sidebar'] .sidebar-icon{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 [data-harness-component='sidebar'] .sidebar-knob{fill:var(--hx-color-surface);stroke:none}
 [data-harness-component='sidebar'] .sidebar-logo{flex:none;width:14px;height:14px;fill:var(--hx-color-primary-fill)}
@@ -190,5 +196,5 @@ export const defaultPhoneTabCss = `
 .phone-tab-bar-label{font-size:11px;line-height:14px;white-space:nowrap}
 .phone-tab-bar-count{position:absolute;top:-8px;right:-9px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;font-size:10px;font-weight:700;line-height:1;white-space:nowrap}
 .phone-tab-bar-count-error{background:var(--hx-color-error);color:var(--hx-color-primary-contrast)}
-.phone-tab-bar-count-primary{background:var(--hx-color-primary-fill);color:#0d1a26}
+.phone-tab-bar-count-primary{background:var(--hx-color-primary-fill);color:var(--hx-color-text)}
 `.trim();

@@ -54,10 +54,10 @@ const isRowList = (
 function allowsDetailRows(board: BoardSnapshot, desktop?: BoardSnapshot): boolean {
 	if (board.artboard === 'Desktop' || !desktop) return false;
 	const hasRows = desktop.lists.some((l) => isRowList(l, desktop.width, false, false));
-	if (hasRows) return false;
-	const hasDetail = desktop.lists.some((l) => l.columns === 1 && l.itemCount >= 3);
 	const hasGrid = desktop.lists.some((l) => l.columns >= 2);
-	return desktop.cards.length >= 2 || (hasDetail && !hasGrid);
+	if (hasRows || hasGrid) return false;
+	const hasDetail = desktop.lists.some((l) => l.columns === 1 && l.itemCount >= 2);
+	return desktop.cards.length >= 2 || hasDetail;
 }
 
 function rowListGridProblems(board: BoardSnapshot, desktop?: BoardSnapshot): DesignProblem[] {

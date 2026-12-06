@@ -6,6 +6,11 @@ import {
 	mockDesignTracker
 } from '../../../src/commands/development-tooling/build-command/designDrawMock';
 import { drawPageDesign } from '../../../src/commands/development-tooling/build-command/designPageDraw';
+import {
+	composeSharedShellArtboard,
+	extractPageContent,
+	loadSharedShell
+} from '../../../src/commands/development-tooling/build-command/designSharedShell';
 import { withTempDir } from '../../support/temporary';
 import { pageFixtureDraw } from './designPageDrawFixture';
 
@@ -66,7 +71,7 @@ test(
 		withTempDir('design-vault-settings-tH8Mcr-', async (root) => {
 			const { receipt } = await pageFixtureDraw(root, {
 				page: 'VaultSettingsPage',
-				subdir: 'vault-settings-page-tH8Mcr',
+				subdir: 'vault-settings-page-th8mcr',
 				withReferences: false
 			});
 			expect(receipt.status).toBe('blocked');
@@ -84,7 +89,7 @@ test(
 		withTempDir('design-hub-settings-pPd9fN-', async (root) => {
 			const { receipt } = await pageFixtureDraw(root, {
 				page: 'HubSettingsPage',
-				subdir: 'hub-settings-page-pPd9fN',
+				subdir: 'hub-settings-page-ppd9fn',
 				withReferences: false
 			});
 			expect(receipt.status).toBe('blocked');
@@ -184,3 +189,29 @@ test(
 		}),
 	90_000
 );
+
+test('loadSharedShell extracts canonical 14x14 rect logo and 8 default icons from repo Svelte files', async () => {
+	const shell = await loadSharedShell(repoRoot);
+	expect(shell.brand).toBe('Harness Hub');
+	expect(shell.logoSvg).toContain('viewBox="0 0 14 14"');
+	expect(shell.logoSvg).toContain('<rect');
+	expect(shell.logoSvg).not.toContain('<circle');
+	expect(shell.navItems.length).toBeGreaterThanOrEqual(7);
+	expect(new Set(shell.navItems.map((n) => n.iconSvg)).size).toBeGreaterThanOrEqual(7);
+	expect(shell.phoneTabs.map((t) => t.label)).toEqual([
+		'Home',
+		'Tasks',
+		'Reminders',
+		'Agents',
+		'More'
+	]);
+	const wrapped = composeSharedShellArtboard(
+		shell,
+		'VaultSettingsPage',
+		{ layout: 'desktop', size: { width: 1440, height: 900 } },
+		'<header class="top"><h1>Vault</h1></header><main><p>Body</p></main>'
+	).html;
+	const extracted = extractPageContent(wrapped);
+	expect(extracted).toContain('<h1>Vault</h1>');
+	expect(extracted).not.toContain('HARNESS_SHELL_TOKENS_START');
+});

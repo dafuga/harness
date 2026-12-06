@@ -139,7 +139,7 @@ export async function referencePrompt(
 			'Measured on the picture of this layout, its largest flat colours by share of its area: ' +
 				fills.join('; ') +
 				'. Give each surface exactly the colour it has there; where a project token has another value, the picture wins.',
-		...(await artboardRules(root, layout, box))
+		...(await artboardRules(root, layout, box, ask.written))
 	]
 		.filter(Boolean)
 		.join('\n\n');

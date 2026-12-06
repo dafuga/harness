@@ -93,14 +93,18 @@ function findSidebarNav(page: Page) {
 			);
 			return clean(c.textContent ?? '').toLowerCase();
 		};
-		const signal = (el: Element) => ({
-			label: labelOf(el),
-			cls: typeof el.className === 'string' ? el.className : '',
-			cur:
-				el.getAttribute('aria-current') === 'page' ||
-				el.getAttribute('aria-selected') === 'true' ||
-				Boolean(el.querySelector('[aria-current="page"],[aria-selected="true"]'))
-		});
+		const isCur = (n: Element | null) =>
+			n?.getAttribute('aria-current') === 'page' || n?.getAttribute('aria-selected') === 'true';
+		const signal = (el: Element) => {
+			const li = el.closest('li');
+			return {
+				label: labelOf(el),
+				cls: `${typeof el.className === 'string' ? el.className : ''} ${typeof li?.className === 'string' ? li.className : ''}`,
+				cur: Boolean(
+					isCur(el) || isCur(li) || el.querySelector('[aria-current="page"],[aria-selected="true"]')
+				)
+			};
+		};
 		const raw = [...doc.body.querySelectorAll('aside,nav')].filter((el) => {
 			const r = el.getBoundingClientRect();
 			return (
@@ -111,17 +115,11 @@ function findSidebarNav(page: Page) {
 			);
 		});
 		const roots = raw.filter((el) => !raw.some((o) => o !== el && o.contains(el)));
+		const navSel = 'a,button,.nav,.n,.ni,[class*="sidebar-item"],[class*="nav-item"],li';
+		const childSel = 'a,button,li,[class*="nav-item"],[class*="sidebar-item"],.n,.ni';
 		const nav = roots
 			.flatMap((s) =>
-				[
-					...s.querySelectorAll(
-						'a,button,.nav,.n,.ni,[class*="sidebar-item"],[class*="nav-item"],li'
-					)
-				]
-					.filter(
-						(el) => !el.querySelector('a,button,li,[class*="nav-item"],[class*="sidebar-item"]')
-					)
-					.map(signal)
+				[...s.querySelectorAll(navSel)].filter((el) => !el.querySelector(childSel)).map(signal)
 			)
 			.filter((x) => Boolean(x.label));
 		const topNavItems = [

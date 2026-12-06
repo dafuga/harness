@@ -76,7 +76,13 @@ describe('cross-size design parity checks and rework brief', () => {
 
 describe('tablet row-list product rule parity', () => {
 	test('allows tablet single-column detail rows when desktop passes with a single-column detail card, while still flagging collapsed multi-column grids', () => {
-		const rowList = { itemCount: 5, columns: 1, avgWidth: 488, avgHeight: 48, hasActionButtons: false };
+		const rowList = {
+			itemCount: 5,
+			columns: 1,
+			avgWidth: 488,
+			avgHeight: 48,
+			hasActionButtons: false
+		};
 		const desktopDetail = {
 			...board('Desktop', ['Google sign-in', 'Number match', 'Face ID']),
 			lists: [rowList]
@@ -94,6 +100,26 @@ describe('tablet row-list product rule parity', () => {
 		expect(
 			productRuleProblems([desktopGrid, tabletDetail], false).some((p) =>
 				/full-width single-column rows/i.test(p.problem)
+			)
+		).toBe(true);
+	});
+
+	test('flags collapsed phone row lists even when desktop has multiple cards if one card has a multi-column grid', () => {
+		const desktopMulti = {
+			...board('Desktop', ['Posts', 'Summary']),
+			cards: [
+				{ title: 'Summary', rows: ['Updated'] },
+				{ title: 'Posts', rows: ['Post A', 'Post B', 'Post C'] }
+			],
+			lists: [{ itemCount: 3, columns: 3, avgWidth: 220, avgHeight: 180, hasActionButtons: false }]
+		};
+		const phoneRows = {
+			...board('Phone', ['Posts', 'Summary']),
+			lists: [{ itemCount: 2, columns: 1, avgWidth: 320, avgHeight: 72, hasActionButtons: false }]
+		};
+		expect(
+			productRuleProblems([desktopMulti, phoneRows], false).some(
+				(p) => p.artboard === 'Phone' && /full-width single-column rows/i.test(p.problem)
 			)
 		).toBe(true);
 	});

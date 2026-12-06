@@ -20,6 +20,7 @@ import {
 	renderSharedShell
 } from './designSharedShell';
 import type { Drawn, DrawTools, LayoutAsk } from './designFromReferences.types';
+import type { ReferenceLayout } from './designReferenceArtboards.types';
 
 /** A folder that keeps the run's evidence, and an empty one the model calls work in. */
 export async function runFolders(root: string, name: string) {
@@ -31,7 +32,15 @@ export async function runFolders(root: string, name: string) {
 	};
 }
 
-function layoutStepPrompt(prompt: string, layout: string, ask: LayoutAsk, shellMarkup?: string) {
+function layoutStepPrompt(
+	prompt: string,
+	layout: ReferenceLayout,
+	ask: LayoutAsk,
+	size: ReturnType<typeof layoutSize>
+) {
+	const shellMarkup = ask.sharedShell
+		? renderSharedShell(ask.sharedShell, ask.target, layout, size).markup
+		: undefined;
 	const shellNote = shellMarkup
 		? `\n\nShared layout component from the registry (DO NOT draw your own sidebar, logo, nav links, or phone bottom tab bar; the command wraps your output inside this exact shell):\n${shellMarkup}\n\nDraw ONLY the page content and its <style> block to sit inside <div class="hub-shell-content"><!-- PAGE_CONTENT --></div> (return {"title","html"} without <!doctype>, <html>, <aside>, or .tabbar).`
 		: '';
@@ -40,6 +49,27 @@ function layoutStepPrompt(prompt: string, layout: string, ask: LayoutAsk, shellM
 		return `${prompt}${shellNote}\n\nExisting ${layout} artboard to rework:\n${ask.existingHtml}`;
 	return `${prompt}${shellNote}`;
 }
+
+const sharedShellWritten =
+	'The shared Hub wrapper injects the light (:root) and dark (:root[data-theme="dark"]) project design tokens and complete HTML shell; use var(--hx-*) tokens for every colour so light and dark render cleanly, and return ONLY {"title","html"} for inside <div class="hub-shell-content"><!-- PAGE_CONTENT --></div> without <!doctype>, <html>, <aside>, or .tabbar.';
+
+const shellComposer =
+	(
+		ask: LayoutAsk,
+		size: LayoutAsk['pictures'] extends never ? never : ReturnType<typeof layoutSize>
+	) =>
+	<T extends { title: string; html: string }>(made: T): T =>
+		ask.sharedShell && !isFullArtboardHtml(made.html)
+			? {
+					...made,
+					html: composeSharedShellArtboard(
+						ask.sharedShell,
+						ask.target,
+						{ layout: ask.layout, size },
+						made.html
+					).html
+				}
+			: made;
 
 /**
  * Draw one layout from its own pictures, or from the request when there are none, then check it as
@@ -54,27 +84,23 @@ export async function drawLayout(ask: LayoutAsk, tools: DrawTools) {
 	const own = ask.compare ? layoutReference(pictures, layout) : undefined;
 	const fills = own && (await pictureFills(browser, own.bytes, size));
 	const reference = own && fills && { bytes: own.bytes, fills };
-	const asked = { layout, size, brief, fills: fills && largestFills(fills) };
+	const asked = {
+		layout,
+		size,
+		brief,
+		fills: fills && largestFills(fills),
+		written: ask.sharedShell ? sharedShellWritten : undefined
+	};
 	const prompt = await referencePrompt(root, target, shown, asked);
-	const renderedShell = ask.sharedShell
-		? renderSharedShell(ask.sharedShell, target, layout, size)
-		: undefined;
 	const images = await shrunkPictures(browser, shown, { run, prefix: 'reference-' + layout });
 	const compare = reference
 		? (_: unknown, picture: Buffer) => referenceFailure(browser, picture, size, reference)
 		: undefined;
-	const compose = <T extends { title: string; html: string }>(made: T): T =>
-		ask.sharedShell && !isFullArtboardHtml(made.html)
-			? {
-					...made,
-					html: composeSharedShellArtboard(ask.sharedShell, target, { layout, size }, made.html)
-						.html
-				}
-			: made;
+	const compose = shellComposer(ask, size);
 	const step = {
 		stage: layout,
 		...(ask.model ? { model: ask.model } : {}),
-		prompt: layoutStepPrompt(prompt, layout, ask, renderedShell?.markup),
+		prompt: layoutStepPrompt(prompt, layout, ask, size),
 		images
 	};
 	const artboard = await drawArtboard(session, step, async (made) => {
@@ -98,14 +124,16 @@ export function saveArtboards(
 	const service = new DesignCanvasService(canvasRoot);
 	if (!service.names().includes(canvas)) service.create(canvas, name + ': drawn for review');
 	const existing = service.manifest(canvas).artboards.map((a) => a.file);
-	return referenceLayouts.map((key) => {
-		const board = boardName(key);
-		const artboard = drawn[key]!;
-		const change = { title: artboard.title, html: artboard.html, size: artboard.size };
-		const file = existing.includes(board + '.html')
-			? service.update(canvas, board, change)
-			: service.add(canvas, board, change);
-		const size = artboard.size.width + 'x' + artboard.size.height;
-		return { name: board, title: artboard.title, size, path: relative(root, file) };
-	});
+	return referenceLayouts
+		.filter((key) => Boolean(drawn[key]))
+		.map((key) => {
+			const board = boardName(key);
+			const artboard = drawn[key]!;
+			const change = { title: artboard.title, html: artboard.html, size: artboard.size };
+			const file = existing.includes(board + '.html')
+				? service.update(canvas, board, change)
+				: service.add(canvas, board, change);
+			const size = artboard.size.width + 'x' + artboard.size.height;
+			return { name: board, title: artboard.title, size, path: relative(root, file) };
+		});
 }

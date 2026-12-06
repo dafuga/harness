@@ -154,7 +154,7 @@ function phoneBrandProblems(phone: BoardSnapshot, shell: HubShellContract): Desi
 				`Phone uses a non-shared logo (${phone.brandLogo}) instead of the shared ${shell.brand} logo.`
 			)
 		);
-	if (phone.brand && /^(?:hub|harness\s+vault)$/i.test(norm(phone.brand)))
+	if (phone.brand && /^(?:hub|harness\s+(?!hub\b).+)$/i.test(norm(phone.brand)))
 		problems.push(
 			issue('Phone', `Phone uses wrong app brand "${phone.brand}" instead of "${shell.brand}".`)
 		);

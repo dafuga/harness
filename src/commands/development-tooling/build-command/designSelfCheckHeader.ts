@@ -153,9 +153,16 @@ export async function findBrandMeta(page: Page): Promise<{
 	const raw = await page.evaluate((): RawBrandLogo | null => {
 		const doc = globalThis.document;
 		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
-		const el =
-			doc.body.querySelector('aside .brand,aside .sidebar-brand,aside .bh-brand') ??
-			doc.body.querySelector('header .brand,.brand,.sidebar-brand');
+		const candidates = [
+			...doc.body.querySelectorAll(
+				'aside .brand,aside .sidebar-brand,aside .bh-brand,header .brand,.brand,.sidebar-brand'
+			)
+		];
+		const isVisible = (n: Element) => {
+			const r = n.getBoundingClientRect();
+			return r.width > 0 && r.height > 0;
+		};
+		const el = candidates.find(isVisible) ?? candidates[0];
 		if (!el) return null;
 		const brand = clean(el.textContent ?? '') || undefined;
 		const svg = el.querySelector('svg');
