@@ -3828,7 +3828,7 @@
         "image": "layout-0.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts",
         "task": "build-cpgf7gm5rq-sidebar",
         "uses": [],
         "reused": false,
@@ -3854,11 +3854,26 @@
             "minutes": 2.988220534716667
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "PrivateBrowserViewerPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e12 [style] expected: background rgb(228,232,237), as the design draws the band (e12) behind \"Tasks\" and \"3\"; seen: background rgb(236,237,238) (captured on dcnuc3, handed over from Mac)",
+        "module": "hub.component.shared-primitives-sidebar",
+        "registered": "cc86fade1af176e833191277114eabac05d96b3f",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/sidebar.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.private-browsers-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.vault-request-review-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.vault-requests-page.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Icon button",
