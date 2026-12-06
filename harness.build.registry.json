@@ -257,6 +257,21 @@
 			"at": "2026-12-05T15:34:55.959Z"
 		},
 		{
+			"component": "IconButton",
+			"target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/IconButton.svelte",
+				"packages/hub/test/components/shared-primitives/icon-button.test.ts"
+			],
+			"owner": "PrivateBrowserViewerPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0",
+			"receipt": "34223190896254a8620509a6ffef9337641fb4b02e873afb1c9c37c9ef40c22d",
+			"at": "2026-12-06T20:34:26.395Z",
+			"crop": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666"
+		},
+		{
 			"component": "IconOnlyCloseButton",
 			"target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
 			"files": [
