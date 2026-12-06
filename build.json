@@ -3814,7 +3814,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.32753712000000007,
   "inventoryMinutes": 0.06958748738333334,
   "taskBuild": {
     "plan": "output/build-plans/VaultRequestReviewDialog/run-d3et16",
@@ -4327,6 +4327,16 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.08892396128334415
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "costUsd": 0.32753712000000007,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 31.04844657846666
           }
         ],
         "module": "hub.component.planning-collaboration-vault-request-review-dialog-session-key-fingerprint-section",
