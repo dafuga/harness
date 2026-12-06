@@ -4446,7 +4446,14 @@
         ],
         "module": "hub.component.planning-collaboration-vault-settings-vault-settings-title",
         "registered": "bd97b30164f0409087e742fc797819bb807a43cf",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
+        }
       },
       {
         "name": "Trusted computer count",
