@@ -7,11 +7,13 @@ import {
 	sharedRolePatterns,
 	structuralPrimitivePatterns
 } from './plannedReuseLexicon';
-import type { PlannedModuleCandidate, PlannedSharedCandidate } from './plannedReuseMatch.types';
+import type {
+	NamedReview,
+	PlannedModuleCandidate,
+	PlannedSharedCandidate
+} from './plannedReuseMatch.types';
 import type { SharedPart } from './settleSharedParts.types';
 import type { PlanSections } from './splitPlanParts.types';
-
-type NamedReview = { pictures: { name: string }[]; visual: { name: string }[] };
 
 const normalizeTextName = (name: string) => name.replace(/[^a-z0-9]/gi, '').toLowerCase();
 

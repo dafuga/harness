@@ -23,3 +23,6 @@ export interface OtherPlannedCatalog {
 	shared: PlannedSharedCandidate[];
 	modules: PlannedModuleCandidate[];
 }
+
+/** Review arrays whose entries carry part names that must stay in sync on rename. */
+export type NamedReview = { pictures: { name: string }[]; visual: { name: string }[] };

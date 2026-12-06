@@ -1,9 +1,10 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runHarness } from './cli';
-import type { VaultRunSpec } from './build-plan-vault-dialogs-data';
+import type { VaultRunSpec } from './build-plan-vault-dialogs.types';
 
-export { vaultAddLoginRunData, vaultImportRunData } from './build-plan-vault-dialogs-data';
+export { vaultAddLoginRunData } from './build-plan-vault-dialogs-data';
+export { vaultImportRunData } from './build-plan-vault-import-data';
 
 const repoRoot = process.cwd();
 

@@ -5,28 +5,8 @@ import {
 	vaultAddLoginRunData,
 	vaultImportRunData
 } from '../../support/build-plan-vault-dialogs-fixture';
+import type { PlanOutput } from '../../support/build-plan-vault-dialogs.types';
 import { withTempRepo } from '../../support/temporary';
-
-interface PlanOutput {
-	name: string;
-	main: { name: string }[];
-	shared: {
-		name: string;
-		description: string;
-		usedBy: string[];
-		decision: string;
-		designMatch: string | null;
-		plannedBy?: string;
-	}[];
-	data: {
-		name: string;
-		description: string;
-		usedBy: string[];
-		repoPath?: string;
-		status: string;
-		plannedBy?: string;
-	}[];
-}
 
 function expectImportReusesAddLogin(plan: PlanOutput) {
 	expect(plan.shared.find((p) => p.name === 'Detail card')).toBeUndefined();

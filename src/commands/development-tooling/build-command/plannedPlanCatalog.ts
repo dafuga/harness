@@ -3,42 +3,12 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import type { OtherPlannedCatalog, PlannedSharedCandidate } from './plannedReuseMatch.types';
-
-interface StoredSharedPart {
-	name: string;
-	description?: string;
-	usedBy?: string[];
-	decision?: string;
-	designMatch?: string | null;
-	library?: string;
-	plannedBy?: string;
-}
-
-interface StoredModulePart {
-	name: string;
-	description?: string;
-	repoPath?: string;
-	status?: string;
-	plannedBy?: string;
-}
-
-interface StoredPlanRun {
-	result?: {
-		name?: string;
-		designRevision?: string;
-		imageFolder?: string;
-		shared?: StoredSharedPart[];
-		data?: StoredModulePart[];
-	};
-	check?: { passed?: boolean };
-}
-
-interface StoredMark {
-	part?: string;
-	mark?: string;
-	component?: string;
-	owner?: string;
-}
+import type {
+	StoredMark,
+	StoredModulePart,
+	StoredPlanRun,
+	StoredSharedPart
+} from './plannedPlanCatalog.types';
 
 const normalizeTextName = (name: string) => name.replace(/[^a-z0-9]/gi, '').toLowerCase();
 const nonEmpty = (value?: string | null) => (value?.trim() ? value.trim() : undefined);

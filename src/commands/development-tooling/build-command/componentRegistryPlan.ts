@@ -4,29 +4,9 @@ import { join, posix } from 'node:path';
 import { z } from 'zod';
 import { findCropRow, findRow } from './componentRegistry';
 import type { PlanMark, PlanMarks, RegistryPort, RegistryRow } from './componentRegistry.types';
+import type { MarkablePart, MarkablePlan, MarkContext } from './componentRegistryPlan.types';
 
-/** What marking reads of a plan part: a published plan's part and a fresh plan's row both fit. */
-export interface MarkablePart {
-	name: string;
-	kind?: string;
-	id?: string;
-	layoutRole?: string;
-	source?: string | null;
-	decision?: string;
-	designMatch?: string | null;
-	plannedBy?: string;
-	backdrop?: boolean;
-	variant?: string | null;
-	crop?: string;
-}
-
-/** A plan as marking reads it: its page, its sections, its shared parts and its layout rows. */
-export interface MarkablePlan {
-	name: string;
-	main: MarkablePart[];
-	shared: MarkablePart[];
-	layout?: MarkablePart[];
-}
+export type { MarkablePart, MarkablePlan, MarkContext } from './componentRegistryPlan.types';
 
 const words = (name: string) => name.match(/[A-Za-z0-9]+/g) ?? [];
 const pascal = (name: string) =>
@@ -95,13 +75,6 @@ function markShared(part: MarkablePart, rows: RegistryRow[], at: MarkContext): P
 		...(row.commit ? { commit: row.commit } : {})
 	};
 	return { ...listed, mark: 'reuse-existing', ...pin };
-}
-
-/** The page a plan is for, its package, and which files its checkout holds already. */
-export interface MarkContext {
-	page: string;
-	package: string;
-	exists?: (path: string) => boolean;
 }
 
 /**
