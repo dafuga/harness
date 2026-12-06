@@ -4379,7 +4379,16 @@
           "Personal reminders section"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-8ds532mwbe-hub-reminders-page for hub.page.projects-sessions-reminders at 7789a022b588aaa26bf444cb92371c29566b6448; the plan's \"used by\" names this part for PageTitleHeading, but the design draws none here: not required",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.11092258215000038
+          }
+        ],
         "module": "hub.page.projects-sessions-reminders",
         "registered": "7789a022b588aaa26bf444cb92371c29566b6448"
       }
