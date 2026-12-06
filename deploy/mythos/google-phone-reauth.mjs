@@ -17,7 +17,11 @@ const CONSENT_RE = /\/signin\/oauth\/(?:id|consent)/u;
 const INTERSTITIAL_RE = /\/(?:signin\/speedbump\/|interstitials\/)/u;
 
 function isTargetHost(url, targetHost) {
-	return url.hostname === targetHost && !url.pathname.startsWith('/login');
+	return (
+		url.hostname === targetHost &&
+		!url.pathname.startsWith('/login') &&
+		!url.pathname.startsWith('/oauth2')
+	);
 }
 
 function notifyPhoneTap(item, pathname) {
