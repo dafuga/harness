@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "HubSettingsPage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Settings: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Settings: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Settings: phone"
+		}
+	]
+}
