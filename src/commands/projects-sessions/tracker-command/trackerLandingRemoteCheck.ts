@@ -175,9 +175,9 @@ export function extractCommandStdout(error: unknown): string {
 
 export function isCheckTimeoutError(error: unknown, signal: AbortSignal): boolean {
 	if (signal.aborted || !error || typeof error !== 'object') return false;
-	return (
-		('killed' in error && error.killed === true) || ('code' in error && error.code === 'ETIMEDOUT')
-	);
+	const code = 'code' in error ? error.code : undefined;
+	if (code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') return false;
+	return code === 'ETIMEDOUT' || ('killed' in error && error.killed === true);
 }
 
 export async function runCheckWithResume<

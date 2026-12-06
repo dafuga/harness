@@ -4,7 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { trackerLandingGit } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingGit';
-import { remoteCheckInvocation } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingRemoteCheck';
+import {
+	isCheckTimeoutError,
+	remoteCheckInvocation,
+	runCheckWithResume
+} from '../../../src/commands/projects-sessions/tracker-command/trackerLandingRemoteCheck';
 
 function git(cwd: string, ...args: string[]) {
 	return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
@@ -72,7 +76,7 @@ test('trackerLandingGit resumes local check after timeout instead of failing', a
 			'#!/bin/sh',
 			`count=$([ -f '${fx.log}' ] && wc -l < '${fx.log}' | tr -d ' ' || echo 0)`,
 			`echo "attempt-$((count + 1))" >> '${fx.log}'`,
-			'if [ "$count" -eq 0 ]; then sleep 0.6; exit 1; fi',
+			'if [ "$count" -eq 0 ]; then sleep 2; exit 1; fi',
 			`printf '%s\\n' '${fx.passed}'`
 		].join('\n')
 	);
@@ -80,7 +84,7 @@ test('trackerLandingGit resumes local check after timeout instead of failing', a
 	process.env.PATH = `${fx.bin}:${previousPath}`;
 	try {
 		const landing = trackerLandingGit(fx.repo, new AbortController().signal, {
-			checkTimeoutMs: 150
+			checkTimeoutMs: 300
 		});
 		await expect(landing.check('p1ephp', fx.head, fx.base)).resolves.toMatchObject({
 			mode: 'focused',
@@ -124,7 +128,7 @@ test('trackerLandingGit resumes remote check after timeout and enables SSH keepa
 			'#!/bin/sh',
 			`count=$([ -f '${fx.log}' ] && wc -l < '${fx.log}' | tr -d ' ' || echo 0)`,
 			`echo "ssh-$((count + 1))" >> '${fx.log}'`,
-			'if [ "$count" -eq 0 ]; then sleep 0.6; exit 1; fi',
+			'if [ "$count" -eq 0 ]; then sleep 2; exit 1; fi',
 			`printf '%s\\n' '${fx.passed}'`
 		].join('\n')
 	);
@@ -142,7 +146,7 @@ test('trackerLandingGit resumes remote check after timeout and enables SSH keepa
 		expect(remote.args).toContain('ServerAliveInterval=30');
 		expect(remote.args).toContain('ServerAliveCountMax=20');
 		const landing = trackerLandingGit(fx.repo, new AbortController().signal, {
-			checkTimeoutMs: 150
+			checkTimeoutMs: 300
 		});
 		await expect(landing.check('p1ephp', fx.head, fx.base)).resolves.toMatchObject({
 			mode: 'focused',
@@ -154,4 +158,23 @@ test('trackerLandingGit resumes remote check after timeout and enables SSH keepa
 		if (previousRunId !== undefined) process.env.TRACKER_RUN_ID = previousRunId;
 		rmSync(fx.folder, { recursive: true, force: true });
 	}
+});
+
+test('isCheckTimeoutError rejects maxBuffer/abort and runCheckWithResume bounds retries', async () => {
+	const active = new AbortController();
+	const aborted = new AbortController();
+	aborted.abort();
+	expect(isCheckTimeoutError({ killed: true }, active.signal)).toBe(true);
+	expect(isCheckTimeoutError({ code: 'ETIMEDOUT' }, active.signal)).toBe(true);
+	expect(
+		isCheckTimeoutError({ killed: true, code: 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER' }, active.signal)
+	).toBe(false);
+	expect(isCheckTimeoutError({ killed: true }, aborted.signal)).toBe(false);
+	let calls = 0;
+	const exhausted = await runCheckWithResume(async () => {
+		calls++;
+		return { ok: false, stdout: '', timedOut: true };
+	}, 2);
+	expect(exhausted.ok).toBe(false);
+	expect(calls).toBe(2);
 });
