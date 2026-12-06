@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
 import type { ContractRow } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { withPhone } from '../../../src/commands/development-tooling/build-command/designPhone';
+import { withLayoutParts } from '../../../src/commands/development-tooling/build-command/buildLayoutPlan';
+import { partFacts } from '../../../src/commands/development-tooling/build-command/buildPartFacts';
+import { remindersPhoneDesign, remindersPlanFiles } from './hubRemindersFixture';
 import { realPlanFiles } from './partTesterFixture';
 import { realPhoneSight } from './realPhoneSight';
 
@@ -149,5 +152,51 @@ describe('what the phone artboard leaves out of a section, and what the page kee
 		expect(page.shares!.map((share) => share.part)).not.toContain('Agents that can add');
 		// A component is never judged at the phone size: its section lays it out there.
 		expect(shared.parts.find((row) => row.part === 'Tracking card')!.phone).toBeUndefined();
+	});
+});
+
+describe('HubRemindersPage run-HrIDzp: PageHeader phone facts and PhoneTabBar button controls', () => {
+	test('withPhone gives Page header its phone rows, icon buttons, count badges and phone icons', () => {
+		const { plan, check, elements } = remindersPlanFiles();
+		const read = withLayoutParts(plan);
+		const base = buildPartRows({ ...read, visual: check.visual, elements });
+		const layouts = read.shared.filter((p) => p.kind === 'layout' && !p.backdrop);
+		const sections = read.main.filter((p) => p.name !== read.name);
+		const phoned = withPhone(base, [read.name], remindersPhoneDesign, [...sections, ...layouts]);
+		const header = phoned.parts.find((p) => p.part === 'Page header')!;
+		expect(header.phone?.rows.map((r) => `${r.kind}:${r.value}`)).toEqual(
+			expect.arrayContaining([
+				'text:Reminders',
+				'text:1',
+				'text:3',
+				'text:2',
+				'control:1 laptop overloaded',
+				'control:3 need you',
+				'control:2 reminders due',
+				'control:1 login needed'
+			])
+		);
+		expect(header.phone?.icons).toHaveLength(4);
+		expect(partFacts('layout', header).join('\n')).toContain('button "1 laptop overloaded"');
+	});
+
+	test('buildPartRows reads button accessible names from nested spans for PhoneTabBar', () => {
+		const box = { x: 0, y: 770, width: 75, height: 74 };
+		const tree = [
+			{ id: 'e1', parent: '-', tag: 'nav', role: '', label: 'Main', text: '', rect: box },
+			{ id: 'e2', parent: 'e1', tag: 'button', role: '', label: '', text: '', rect: box },
+			{ id: 'e3', parent: 'e2', tag: 'span', role: '', label: '', text: '3', rect: box },
+			{ id: 'e4', parent: 'e2', tag: 'span', role: '', label: '', text: 'Tasks', rect: box }
+		];
+		const bar = { name: 'Phone tab bar', description: 'tabs', usedBy: ['HubRemindersPage'] };
+		const built = buildPartRows({
+			main: [],
+			shared: [bar],
+			data: [],
+			visual: [{ name: 'Phone tab bar', elementIds: ['e1'] }],
+			elements: tree
+		});
+		const ctrls = built.parts[0].rows.filter((r) => r.kind === 'control');
+		expect(ctrls.map((r) => `${r.role} ${r.value}`)).toEqual(['button 3 Tasks']);
 	});
 });
