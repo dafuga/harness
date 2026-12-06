@@ -163,10 +163,10 @@ async function drawInitialSections(
 	ctx: SplitDrawContext
 ) {
 	const { outline, existingResults } = resolved;
-	const toRedraw = new Set(
-		existingResults && ask.fix ? matchFailingSectionIds(existingResults, ask.fix) : outline.sections.map((s) => s.id)
-	);
 	const feedback = ask.fix ? extractEmbeddedHtml(ask.fix).text : undefined;
+	const toRedraw = new Set(
+		existingResults && feedback ? matchFailingSectionIds(existingResults, feedback) : outline.sections.map((s) => s.id)
+	);
 	const results: SectionDrawResult[] = [];
 	for (const [index, section] of outline.sections.entries()) {
 		const kept = existingResults?.find((r) => r.id === section.id);
