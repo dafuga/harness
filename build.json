@@ -476,10 +476,12 @@
           "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
           "owner": "HubDesignsPage",
           "branch": "build/integration-4dec",
-          "commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa",
-          "state": "differs"
+          "commit": "85d9fe9ae0541143b3dca80e2a7424689cdd76cc",
+          "state": "reuse",
+          "published": true
         },
-        "checkpoint": "3967871a860c5f0784a259b5756cc634bda4338d"
+        "checkpoint": "3967871a860c5f0784a259b5756cc634bda4338d",
+        "landed": "0e03503c9fc29ecd2a9abff8176663387289065a"
       },
       {
         "name": "StatusChip",
