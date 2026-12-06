@@ -1,0 +1,117 @@
+// @harness-uid u_kw7hf3onif
+import { access, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { z } from 'zod';
+import { proposeDesignPlan } from './designPlanProposal';
+import { renderPartsSheet } from './planReviewSheet';
+import type { SheetPart } from './planReviewSheet.types';
+import type { Session } from './designPlanProposal.types';
+
+const findingSchema = z.strictObject({
+	category: z.enum(['duplicate-crop', 'part-type', 'design-rule']),
+	parts: z.array(z.string()),
+	reason: z.string().min(4)
+});
+
+const sheetReviewSchema = z.strictObject({
+	passed: z.boolean(),
+	findings: z.array(findingSchema)
+});
+
+export type PartsSheetReview = z.infer<typeof sheetReviewSchema>;
+
+const sheetReviewPrompt = [
+	'You are auditing a build plan parts sheet PNG before it goes to human review. Inspect EVERY tile on the sheet together with the part metadata below.',
+	'Check all three defect classes and report ANY hit in findings (set passed: false if findings is non-empty):',
+	'(a) duplicate-crop: any pair of parts (page part vs shared, or same group) picturing the same element or overlapping/contained crops (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows, Capacity status == Card frame, Project card == CardFrame, or Login card == Detail card).',
+	'(b) part-type: any part whose type, name, or design library match does not match the UI element shown (for example a segmented toggle planned as TextButton or split into StatusFilterChip + a new tab part, or a neutral pill variant planned as a new DayChip instead of StatusBadge).',
+	'(c) design-rule: any design-patterns violation visible in the copy or layout (rule 5: past-due items must read "Due now", never "overdue Nh" such as "overdue 20m"; rule 7: NEW collection/entry lists must use compact multi-column tiles rather than full-width stacked rows unless matching an approved row pattern).'
+].join('\n');
+
+interface PlanForSheet {
+	main: { name: string; description: string; image: string }[];
+	shared: { name: string; description: string; decision: string; designMatch: string | null; image: string }[];
+	layout?: { name: string; description: string; decision: string; image: string }[];
+}
+
+async function buildSheetParts(run: string, plan: PlanForSheet) {
+	const entries: { name: string; file: string; group: SheetPart['group']; action: SheetPart['action']; match?: string }[] = [
+		...plan.main.slice(1).map((m) => ({ name: m.name, file: m.image, group: 'page part' as const, action: 'NEW' as const })),
+		...plan.shared.map((s) => ({
+			name: s.name,
+			file: s.image,
+			group: 'shared' as const,
+			action: (s.decision === 'new' ? 'NEW' : s.decision) as SheetPart['action'],
+			...(s.designMatch ? { match: s.designMatch } : {})
+		})),
+		...(plan.layout ?? []).map((l) => ({
+			name: l.name,
+			file: l.image,
+			group: 'layout' as const,
+			action: (l.decision === 'new' ? 'NEW' : l.decision) as SheetPart['action']
+		}))
+	];
+	const parts: SheetPart[] = [];
+	const summary: { name: string; group: SheetPart['group']; action: SheetPart['action']; match: string | null }[] = [];
+	for (const entry of entries) {
+		const crop = await readFile(join(run, entry.file)).catch(() => undefined);
+		if (!crop) continue;
+		parts.push({ name: entry.name, group: entry.group, action: entry.action, crop });
+		summary.push({ name: entry.name, group: entry.group, action: entry.action, match: entry.match ?? null });
+	}
+	return { parts, summary };
+}
+
+async function hasRecordedSheetReply(repliesDir: string | undefined): Promise<boolean> {
+	if (!repliesDir) return true;
+	return access(join(repliesDir, 'step-parts-sheet-review-1.json')).then(
+		() => true,
+		() => false
+	);
+}
+
+/** Runs the final Haiku vision audit over the rendered parts sheet PNG and writes parts-sheet-review.json. */
+export async function runPartsSheetReview(
+	run: string,
+	pageName: string,
+	session: Session,
+	plan: PlanForSheet
+): Promise<PartsSheetReview | undefined> {
+	const { parts, summary } = await buildSheetParts(run, plan);
+	const sheet = renderPartsSheet(pageName, parts);
+	if (!sheet) return undefined;
+	await writeFile(join(run, 'parts-sheet.png'), sheet);
+	if (!(await hasRecordedSheetReply(session.input.replies))) return undefined;
+	const verdict = await proposeDesignPlan(
+		session,
+		{
+			stage: 'parts-sheet-review',
+			rung: 0,
+			schema: sheetReviewSchema,
+			images: [sheet],
+			prompt: [sheetReviewPrompt, 'Parts: ' + JSON.stringify(summary)].join('\n')
+		},
+		() => {}
+	);
+	await writeFile(join(run, 'parts-sheet-review.json'), JSON.stringify(verdict, null, 2) + '\n');
+	return verdict;
+}
+
+/** Reads parts-sheet-review.json (if present) and returns a self-check fault on any reported finding. */
+export async function partsSheetReviewFault(run: string): Promise<string | undefined> {
+	const text = await readFile(join(run, 'parts-sheet-review.json'), 'utf8').catch(() => undefined);
+	if (!text) return undefined;
+	let raw: unknown;
+	try {
+		raw = JSON.parse(text);
+	} catch {
+		return 'Invalid parts-sheet-review.json receipt.';
+	}
+	const parsed = sheetReviewSchema.safeParse(raw);
+	if (!parsed.success) return 'Invalid parts-sheet-review.json receipt.';
+	if (parsed.data.passed && !parsed.data.findings.length) return undefined;
+	const first = parsed.data.findings[0];
+	if (!first) return 'Parts-sheet vision review failed without findings.';
+	const names = first.parts.length ? ` (${first.parts.join(', ')})` : '';
+	return `Parts-sheet vision review failed [${first.category}]${names}: ${first.reason}`;
+}

@@ -9,6 +9,8 @@ import { partPictureFault } from './partPictureFault';
 import { duplicatePictureFault } from './duplicatePartPicture';
 import { layoutPlanFault } from './layoutPlanFault';
 import { modulePlanFault } from './modulePlanFault';
+import { partsSheetReviewFault } from './partsSheetReview';
+import { planDesignRulesFault } from './planDesignRulesFault';
 import { planForbiddenTermsFault } from './planForbiddenTerms';
 import { sharedPlanFault } from './sharedPlanFault';
 import type { CheckInput, Visual } from './checkDesignPlan.types';
@@ -109,10 +111,15 @@ async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 		const fault = many ?? partPictureFault(elements, part, board);
 		if (fault) throw new ExpectedCliError(fault);
 	}
-	const duplicate = duplicatePictureFault(plan, elements, visual);
-	if (duplicate) throw new ExpectedCliError(duplicate);
-	const sharedFault = sharedPlanFault(plan, elements, visual);
-	if (sharedFault) throw new ExpectedCliError(sharedFault);
+	await checkFinalPlanFaults(run, plan, elements, visual);
+}
+async function checkFinalPlanFaults(run: string, plan: CheckInput, elements: Elements, visual: Visual[]) {
+	const finalFault =
+		duplicatePictureFault(plan, elements, visual) ??
+		sharedPlanFault(plan, elements, visual) ??
+		planDesignRulesFault(elements) ??
+		(await partsSheetReviewFault(run));
+	if (finalFault) throw new ExpectedCliError(finalFault);
 }
 async function verifyPictures(run: string, plan: CheckInput, rows: string[]) {
 	const primary = plan.pictures[0];

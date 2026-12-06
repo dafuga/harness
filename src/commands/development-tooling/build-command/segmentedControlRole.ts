@@ -7,15 +7,16 @@ import type { SharedPart } from './settleSharedParts.types';
 import type { PlanSections, Review } from './splitPlanParts.types';
 import { dropReviewPictures } from './syncPlanPictures';
 
-const buttonRef = /^(?:action|text|primaryaction|continue)button$/i;
-const buttonName = /^(?:text\s*button|action\s*button)$/i;
+const mistypedRef = /^(?:action|text|primaryaction|continue)button$|^status(?:filter)?chip$/i;
+const mistypedName = /^(?:text\s*button|action\s*button|status\s*(?:filter\s*)?chip)$/i;
 const segmentedEntry = /^segmented(?:control|choice)$/i;
 
+function isSegmentedOption(el: RenderedItem): boolean {
+	return controlKind(el) === 'button' || controlKind(el) === 'tab' || el.role === 'tab' || el.role === 'radio';
+}
+
 function visibleText(elements: Elements, el: RenderedItem): string {
-	return heldElements(elements, [el.id])
-		.map((item) => item.text.trim())
-		.filter(Boolean)
-		.join(' ');
+	return heldElements(elements, [el.id]).map((item) => item.text.trim()).filter(Boolean).join(' ');
 }
 
 function directButtons(el: RenderedItem, elements: Elements): RenderedItem[] {
@@ -56,7 +57,7 @@ export function isSegmentedControlTrack(el: RenderedItem, elements: Elements): b
 	if (controlKind(el) || el.opaque || el.rect.height > 48) return false;
 	const kids = directButtons(el, elements);
 	if (kids.length < 2 || kids.length > 5) return false;
-	const allTextBtns = kids.every((k) => controlKind(k) === 'button' && Boolean(visibleText(elements, k)));
+	const allTextBtns = kids.every((k) => isSegmentedOption(k) && Boolean(visibleText(elements, k)));
 	return allTextBtns && isHorizontalRow(kids) && fitsTightly(el, kids) && hasTrackStyle(el, kids);
 }
 
@@ -119,7 +120,7 @@ function applySegmentedRole(
 	track: RenderedItem,
 	ctx: { elements: Elements; stages: PlanSections; review: Review; libHit?: SharedLibraryEntry }
 ) {
-	const isMisTyped = buttonRef.test(part.library) || buttonName.test(part.name);
+	const isMisTyped = mistypedRef.test(part.library) || mistypedName.test(part.name);
 	if (!isMisTyped && part.library) return;
 	const nextName = ctx.libHit ? ctx.libHit.name : 'SegmentedControl';
 	renameSharedPart(ctx.stages, ctx.review, part.name, nextName);
@@ -144,7 +145,7 @@ function findDuplicateOptionParts(
 	for (const part of components) {
 		const ids = vis.get(part.name) ?? [];
 		const el = ids.length === 1 ? byId.get(ids[0]) : undefined;
-		if (el && controlKind(el) === 'button' && coveredTracks.has(el.parent)) dropped.add(part.name);
+		if (el && isSegmentedOption(el) && coveredTracks.has(el.parent)) dropped.add(part.name);
 	}
 	return dropped;
 }
@@ -187,7 +188,7 @@ function splitOptionFault(
 	for (const part of plan.shared) {
 		const ids = vis.get(part.image) ?? [];
 		const el = ids.length === 1 ? byId.get(ids[0]) : undefined;
-		const owner = el && controlKind(el) === 'button' ? tracks.get(el.parent) : undefined;
+		const owner = el && isSegmentedOption(el) ? tracks.get(el.parent) : undefined;
 		if (owner) {
 			return `Shared component "${part.name ?? part.image}" duplicates an option button inside segmented control "${owner}": keep the segmented control as one component.`;
 		}
@@ -206,8 +207,8 @@ export function segmentedControlFault(
 		const track = findSegmentedControlTrack(elements, vis.get(part.image) ?? []);
 		if (!track) continue;
 		const name = part.name ?? part.image;
-		if (buttonRef.test(part.designMatch ?? '') || buttonName.test(name)) {
-			return `Shared component "${name}" is a segmented control mis-typed as "${part.designMatch ?? name}": plan it once as a segmented control, not TextButton.`;
+		if (mistypedRef.test(part.designMatch ?? '') || mistypedName.test(name)) {
+			return `Shared component "${name}" is a segmented control mis-typed as "${part.designMatch ?? name}": plan it once as a segmented control, not a single button or chip.`;
 		}
 		tracks.set(track.id, name);
 	}

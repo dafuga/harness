@@ -69,5 +69,9 @@ describe('ej7yym HubWorkDialog (run-y3ZkV2): dedupe Work list, segmented control
 			assertDayChipMergedIntoStatusBadge(result.shared);
 			const check = JSON.parse(await readFile(join(root, result.imageFolder, 'check.json'), 'utf8'));
 			expect(check.passed).toBe(true);
+			const sheetReview = JSON.parse(
+				await readFile(join(root, result.imageFolder, 'parts-sheet-review.json'), 'utf8')
+			);
+			expect(sheetReview.passed).toBe(true);
 		}), 90000);
 });

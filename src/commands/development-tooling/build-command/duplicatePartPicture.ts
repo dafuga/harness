@@ -5,7 +5,9 @@ import type { DuplicateFault, PicturedPart } from './duplicatePartPicture.types'
 import { likeSiblings } from './repeatedInstance';
 
 /** Structural wrapper primitives that legitimately share the exact outer box of a concrete part they wrap. */
-const wrapperName = /\b(frame|shell|surface|wrapper)\b/i;
+const wrapperName = /\b(card|frame|panel|box|shell|surface|container|wrapper)\b/i;
+const isWrapperName = (name: string) =>
+	wrapperName.test(name.replace(/([a-z])([A-Z])/g, '$1 $2'));
 
 function kindOf(file: string): 'main' | 'shared' | undefined {
 	if (file.startsWith('main-')) return 'main';
@@ -14,7 +16,16 @@ function kindOf(file: string): 'main' | 'shared' | undefined {
 }
 const boxKey = (p: PicturedPart) => [p.x, p.y, p.width, p.height].join(',');
 const wraps = (wrapper: PicturedPart, concrete: PicturedPart) =>
-	wrapperName.test(wrapper.name) && Boolean(wrapper.usedBy?.includes(concrete.name));
+	isWrapperName(wrapper.name) && Boolean(wrapper.usedBy?.includes(concrete.name));
+
+function boxInside(inner: PicturedPart, outer: PicturedPart): boolean {
+	return (
+		inner.x >= outer.x &&
+		inner.y >= outer.y &&
+		inner.x + inner.width <= outer.x + outer.width &&
+		inner.y + inner.height <= outer.y + outer.height
+	);
+}
 
 function isStrictAncestor(elements: Elements, ancestorId: string, childId: string): boolean {
 	if (ancestorId === childId) return false;
@@ -85,15 +96,36 @@ function pairFault(
 		reason: b.name + ' has the same picture as ' + a.name + why
 	};
 }
-/**
- * Finds same-kind parts (two main sections, or two shared components) that cut the exact same box
- * and pixels, excluding a structural frame wrapper used by a concrete card or a single-item
- * container wrapping its sole child. Returns at most one fault per part.
- */
-export function duplicatePictureFaults(
-	parts: PicturedPart[],
+function crossKindFault(
+	mainPart: PicturedPart,
+	sharedPart: PicturedPart,
 	elements?: Elements
-): DuplicateFault[] {
+): DuplicateFault | undefined {
+	if (singleItemPair(elements, mainPart, sharedPart) || singleItemPair(elements, sharedPart, mainPart))
+		return undefined;
+	if (boxKey(mainPart) === boxKey(sharedPart)) {
+		if (mainPart.sha256 && sharedPart.sha256 && mainPart.sha256 !== sharedPart.sha256) return undefined;
+		return {
+			part: mainPart.name,
+			duplicateOf: sharedPart.name,
+			reason: `${mainPart.name} has the same picture as shared component ${sharedPart.name}: a part is either page-specific or shared, never both.`
+		};
+	}
+	if (!isWrapperName(sharedPart.name) && boxInside(mainPart, sharedPart)) {
+		return {
+			part: mainPart.name,
+			duplicateOf: sharedPart.name,
+			reason: `${mainPart.name} duplicates shared component ${sharedPart.name} (contained inside its crop): drop the overlapping page part.`
+		};
+	}
+	return undefined;
+}
+
+function addSameKindFaults(
+	parts: PicturedPart[],
+	elements: Elements | undefined,
+	faults: Map<string, DuplicateFault>
+) {
 	const groups = new Map<string, { kind: 'main' | 'shared'; items: PicturedPart[] }>();
 	for (const p of parts) {
 		const kind = kindOf(p.file);
@@ -103,13 +135,35 @@ export function duplicatePictureFaults(
 		entry.items.push(p);
 		groups.set(key, entry);
 	}
-	const faults = new Map<string, DuplicateFault>();
 	for (const { kind, items } of groups.values()) {
 		for (let i = 0; i < items.length; i++) {
 			for (let j = i + 1; j < items.length; j++) {
 				const fault = pairFault(items[i], items[j], kind, elements);
 				if (fault && !faults.has(fault.part)) faults.set(fault.part, fault);
 			}
+		}
+	}
+}
+
+/**
+ * Finds duplicate or overlapping part crops across same-kind pairs and cross-kind main/shared pairs,
+ * excluding a structural frame wrapper strictly enclosing a smaller main section or a single-item
+ * container wrapping its sole child. Returns at most one fault per part.
+ */
+export function duplicatePictureFaults(
+	parts: PicturedPart[],
+	elements?: Elements,
+	options?: { crossKind?: boolean }
+): DuplicateFault[] {
+	const faults = new Map<string, DuplicateFault>();
+	addSameKindFaults(parts, elements, faults);
+	if (options?.crossKind === false) return [...faults.values()];
+	const mains = parts.filter((p) => kindOf(p.file) === 'main');
+	const shareds = parts.filter((p) => kindOf(p.file) === 'shared');
+	for (const m of mains) {
+		for (const s of shareds) {
+			const fault = crossKindFault(m, s, elements);
+			if (fault && !faults.has(fault.part)) faults.set(fault.part, fault);
 		}
 	}
 	return [...faults.values()];
