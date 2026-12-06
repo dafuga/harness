@@ -43,10 +43,7 @@ export class TrackerNodeService {
 			owner.runtime = new TrackerNativeRuntimeService(owner.database, options);
 			owner.supervisor = new TrackerSupervisorService(owner.runtime, {
 				ticks: trackerSealedTicks(owner.database, config.node, enrolledScopes),
-				onError: (name, error) =>
-					console.error(
-						`tracker: ${new Date().toISOString()} ${name} tick failed: ${trackerFailureCause(error)}`
-					)
+				onError: logTickFailure
 			});
 			owner.workers = owner.supervisor.run(owner.lifetime);
 			return {
@@ -62,6 +59,12 @@ export class TrackerNodeService {
 			throw error;
 		}
 	}
+}
+
+function logTickFailure(name: string, error: unknown): void {
+	console.error(
+		`tracker: ${new Date().toISOString()} ${name} tick failed: ${trackerFailureCause(error)}`
+	);
 }
 
 async function bindTrackerNode(
