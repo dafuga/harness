@@ -1,0 +1,60 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage PrivateBrowsersPage outline: h1 \"Private browsers\"; section \"Running browsers\" (3 article items); p \"3 running · hidden on their Macs\"\nRegion 1/3 (Private browsers):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x760\ne51|e1|main||||1224x760\ne52|e51|h1|||Private browsers|1152x32\ne53|e51|section||Running browsers||1152x248\ne54|e53|article||||1152x72\ne55|e54|div||||272x24\ne56|e55|svg||||16x16\ne59|e55|div|||openai.com - Sign in|136x24\ne60|e54|div||||184x24\ne61|e60|svg||||16x16\ne64|e60|div|||daniel-primary-mbp|136x24\ne65|e54|div||||200x40\ne66|e65|div|||Task|200x16\ne67|e65|div|||Rotate OpenAI key|200x24\ne68|e54|div||||112x24\ne69|e68|span|||live|56x24\nt48|e69|text|||live|56x24\ne70|e69|span||||8x8\ne71|e54|div||||88x40\ne72|e71|div|||Started|88x16\ne73|e71|div|||23:41|88x24\ne74|e54|button|||Open viewer|128x32\nt54|e74|text|||Open viewer|128x32\ne75|e74|svg||||16x16\nAlternate layouts summary: Private browsers: phone: h1:Private browsers, a:openai.com, button:Open viewer, a:github.com/settings/tokens, a:staging.buildflexity.com/admin",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0077143,
+    "minutes": 2.60469374375,
+    "queuedMinutes": 1.4607311236166667,
+    "usage": {
+      "input_tokens": 2138,
+      "output_tokens": 15001,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "privateBrowsersApi",
+        "description": "API client that fetches the private browser sessions currently running, with each session's source site, host Mac, task, status and start time.",
+        "usedBy": [
+          "runningBrowsersStore"
+        ]
+      },
+      {
+        "name": "runningBrowsersStore",
+        "description": "Store that loads and holds the running private browser sessions for the page and provides the running count shown in the page summary line.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ]
+      },
+      {
+        "name": "sessionDisplayMapper",
+        "description": "Helper that converts each raw session record into display values: source site address and title, host Mac name, task text, status, and start time in local time.",
+        "usedBy": [
+          "runningBrowsersStore"
+        ]
+      },
+      {
+        "name": "openSessionViewerAction",
+        "description": "Action that opens the live viewer for the running session the user chooses from the list.",
+        "usedBy": [
+          "Running browsers section"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

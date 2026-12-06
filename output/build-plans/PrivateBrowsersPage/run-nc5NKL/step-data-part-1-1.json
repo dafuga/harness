@@ -1,0 +1,31 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage PrivateBrowsersPage outline: h1 \"Private browsers\"; section \"Running browsers\" (3 article items); p \"3 running · hidden on their Macs\"\nAlready proposed modules (omit duplicates): [\"privateBrowsersApi\",\"runningBrowsersStore\",\"sessionDisplayMapper\",\"openSessionViewerAction\"]\nRegion 2/3 (article):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x760\ne51|e1|main||||1224x760\ne53|e51|section||Running browsers||1152x248\ne78|e53|article||||1152x72\ne79|e78|div||||272x24\ne80|e79|svg||||16x16\ne83|e79|div||||184x24\ne84|e83|a|||github.com/settings/tokens|184x24\ne85|e78|div||||184x24\ne86|e85|svg||||16x16\ne89|e85|div|||harbor-mbp-2|96x24\ne90|e78|div||||200x40\ne91|e90|div|||Session for|200x16\ne92|e90|div|||Harness UI Work|200x24\ne93|e78|div||||112x24\ne94|e93|span|||idle 6 min|96x24\nt69|e94|text|||idle 6 min|96x24\ne95|e94|span||||8x8\ne96|e78|div||||88x40\ne97|e96|div|||Started|88x16\ne98|e96|div|||23:12|88x24\ne99|e78|button|||Open viewer|128x32\nt75|e99|text|||Open viewer|128x32\ne100|e99|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.003232,
+    "minutes": 1.3852563854166666,
+    "queuedMinutes": 0.8898155381833334,
+    "usage": {
+      "input_tokens": 2130,
+      "output_tokens": 6038,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": []
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"SessionCard\",\"description\":\"Full-width card row for one running browser session, showing the site and device, the task, a live status badge, the start time, and an Open viewer button.\",\"contains\":[\"svg\",\"div: openai.com - Sign in\",\"div: daniel-primary-mbp\",\"div: Task\",\"div: Rotate OpenAI key\",\"span: live\",\"div: Started\",\"div: 23:41\",\"button: Open viewer\"],\"holdsWhole\":[\"article\"]},{\"name\":\"LabelValuePair\",\"description\":\"Small label stacked above its value, used for the Task and Started details inside a session card.\",\"contains\":[\"div: Task\",\"div: Rotate OpenAI key\"],\"holdsWhole\":[\"div\"],\"enlarged\":3},{\"name\":\"StatusBadge\",\"description\":\"Compact status indicator with a small dot and the text 'live' for a running session.\",\"contains\":[\"span: live\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"LabeledIconButton\",\"description\":\"Labeled action button 'Open viewer' with a trailing icon.\",\"contains\":[\"button: Open viewer\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"DetailRow\",\"description\":\"Repeated row with a small leading icon and one line of text, used for the session's settings link and the host machine name.\",\"contains\":[\"svg\",\"div: openai.com - Sign in\"],\"holdsWhole\":[\"div\"],\"enlarged\":2}]",
+    "images": [
+      "334cc31dbee95aef3dcbcaf8996f142e544e20318e8deb3ead28777710a99f0b",
+      "88aab42b392c3c583dec29791ca8ff84c730750cc0c760594b03dc7d145d9a53",
+      "0b4a3d86e966f514e8675bcf02eae9e001fa26b6d671d95fdf47935ccb2f3510",
+      "e052f97c27d81d2fde6185984361fa8b028efda1ea7e230034c043993624f8d1",
+      "dc75514013da9cd5bca83f86c9828655913f515178b3b15978ec33d91a2d76ee"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-3",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0072033999999999996,
+    "minutes": 3.702169785416662,
+    "queuedMinutes": 2.681232559016665,
+    "usage": {
+      "input_tokens": 3034,
+      "output_tokens": 13800,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "SessionCard",
+        "problem": "none",
+        "reason": "The full card is visible with its rounded border, including the site, device, Task, live badge, Started time and Open viewer button. Nothing from outside the card appears."
+      },
+      {
+        "name": "LabelValuePair",
+        "problem": "none",
+        "reason": "The Task label sits above its value 'Rotate OpenAI key', and both are whole. Only empty background lies beyond them, and no other part is shown."
+      },
+      {
+        "name": "StatusBadge",
+        "problem": "none",
+        "reason": "The whole pill is shown, with rounded top and bottom edges, the dot and the text 'live'. Nothing sits beside it."
+      },
+      {
+        "name": "LabeledIconButton",
+        "problem": "none",
+        "reason": "The entire button outline is shown with the eye icon and the 'Open viewer' label. The icon is drawn before the label, a layout detail that is not a fault."
+      },
+      {
+        "name": "DetailRow",
+        "problem": "none",
+        "reason": "The globe icon and the line 'openai.com - Sign in' are both whole. The crop holds nothing else."
+      }
+    ]
+  },
+  "validation": "passed"
+}
