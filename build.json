@@ -4276,8 +4276,22 @@
           "branch": "build/integration-4dec",
           "commit": "684d9ccc868f5a1ec6f1849905ffeb30abb8402a"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRow.svelte: e63 [style] expected: text colour rgb(86,96,106), text size 10px, line-height 14px (1.4), as the design draws \"Due now Atlas · Weekly\"; seen: text colour rgb(13,26,38), text size 16px, line-height normal",
+            "cause": "differs",
+            "minutes": 2.5602565201333336
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "ReminderList",
