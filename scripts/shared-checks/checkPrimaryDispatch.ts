@@ -147,6 +147,7 @@ export function primaryShardBootstrap({ commit, tree }: CandidateTree): string {
 		`git -C "$repo" worktree add -q --detach "$scratch/checkout" '${commit}' || exit 75`,
 		'cd "$scratch/checkout" || exit 75',
 		'[ -f scripts/shared-checks/checkPrimaryShard.ts ] || exit 75',
+		'[ -d "$repo/node_modules" ] && [ ! -e node_modules ] && ln -s "$repo/node_modules" node_modules',
 		`bun scripts/shared-checks/checkPrimaryShard.ts '${commit}' '${tree}'`
 	].join('\n');
 }
