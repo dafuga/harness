@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { StyleBorder } from './partStyle.types';
 import type { DesignBox } from '../buildPartRows.types';
 
 /** Red, green and blue, each 0 to 255. */
@@ -143,6 +144,8 @@ export interface DesignProof {
 	picture: PartPicture;
 	/** The room the crop shows around the part: left, top, right, bottom, in pixels. */
 	room: [number, number, number, number];
+	/** The border the part's own style draws, as the plan read it from the artboard. */
+	border?: StyleBorder;
 	/** The colour the crop shows around the part: the built part is pictured on it too. */
 	backdrop?: Rgb;
 	/** Where the plan cut the crop from its artboard, when its run folder records it. */
