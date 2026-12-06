@@ -179,13 +179,21 @@ function rejectedQuotaEvent(event: TaskPublicEvent): boolean {
 	if (event.type === 'assistant' && event.error === 'rate_limit') return true;
 	return typeof event.error === 'object' && event.error?.type === 'rate_limit_error';
 }
+const claudeAuthCodes = new Set(['authentication_failed', 'authentication_error', 'no_credential']);
+function claudeAuthCode(event?: TaskPublicEvent): string | undefined {
+	const raw = event?.error;
+	const candidates = [event?.api_error, typeof raw === 'string' ? raw : (raw?.code ?? raw?.type)];
+	return candidates.find((code): code is string => Boolean(code && claudeAuthCodes.has(code)));
+}
 function claudeAuthFailure(events: TaskPublicEvent[], result?: TaskPublicEvent): string | null {
-	const auth = events.find(
-		(event) => event.error === 'authentication_failed' || event.api_error === 'no_credential'
-	);
-	const code = result?.api_error ?? auth?.api_error;
-	if (!auth && code !== 'no_credential') return null;
-	return `Claude authentication failed (${code ?? 'authentication_failed'}): ${result?.result ?? 'inspect CLI credentials'}.`;
+	const auth = events.find((event) => claudeAuthCode(event) !== undefined);
+	const code = claudeAuthCode(result) ?? claudeAuthCode(auth);
+	if (!code) return null;
+	const detail =
+		result?.result ??
+		(typeof auth?.error === 'object' ? auth.error?.message : undefined) ??
+		'inspect CLI credentials';
+	return `Claude authentication failed (${code}): ${detail}.`;
 }
 function completedClaudeTask(
 	events: TaskPublicEvent[],

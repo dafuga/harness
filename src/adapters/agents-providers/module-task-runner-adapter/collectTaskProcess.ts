@@ -60,6 +60,19 @@ function captureOutput(child: TaskChild) {
 	return { text: () => stdout + decoder.end(), overflow: () => overflow };
 }
 
+function isClaudeAuthFatal(event: TaskPublicEvent): boolean {
+	if (event.api_error === 'no_credential' || event.api_error === 'authentication_failed')
+		return true;
+	if (event.error === 'authentication_failed' || event.error === 'no_credential') return true;
+	return (
+		typeof event.error === 'object' &&
+		event.error !== null &&
+		(event.error.type === 'authentication_failed' ||
+			event.error.type === 'authentication_error' ||
+			event.error.code === 'no_credential')
+	);
+}
+
 /**
  * The exit code a final Claude worker result stands for; undefined for every other line.
  * Codex and Gemini end by themselves after their last event, and a supervised orchestrator may
@@ -67,10 +80,16 @@ function captureOutput(child: TaskChild) {
  */
 function finalResultCode(input: TaskRunInput, line: string): number | undefined {
 	if (input.provider !== 'claude' || input.supervision) return undefined;
-	if (!line.includes('"type":"result"')) return undefined;
+	if (
+		!line.includes('"type":"result"') &&
+		!line.includes('authentication_failed') &&
+		!line.includes('no_credential')
+	)
+		return undefined;
 	try {
 		const event = JSON.parse(line) as TaskPublicEvent;
-		return event.type === 'result' ? Number(event.is_error === true) : undefined;
+		if (event.type === 'result') return Number(event.is_error === true);
+		return isClaudeAuthFatal(event) ? 1 : undefined;
 	} catch {
 		return undefined;
 	}
