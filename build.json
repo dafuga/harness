@@ -3942,8 +3942,22 @@
           "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabelValuePair.svelte: e17 [example] expected: text \"Source\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e18 [example] expected: text \"Grok Bot\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e16 [style] expected: background rgb(250,252,254), border-bottom 1px solid rgb(207,214,224), as the design draws this part (e16); seen: no background, no border | shared-3.png [picture] expected: background rgb(250,252,254) (white) behind the content, as the design crop draws it; seen: background rgb(242,239,227) (light yellow) | shared-3.png [picture] expected: rgb(250,252,254) (white) over 95% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-3.png [picture] expected: no large area of rgb(242,239,227) (light yellow): the design crop has it over 0% of the part; seen: over 96% of the built part | shared-3.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on the bottom, as the design crop draws it; seen: no border line | shared-3.png [picture] expected: the content (text and icons) 436x11 px at 17,15 from its top left corner, as in the design crop; seen: 124x34 px at 1,4 from its top left corner | shared-3.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 65% without one, mostly within 436x11 px at 17,15 of the part: another shape, size, weight, colour or place",
+            "cause": "differs",
+            "minutes": 2.5986629654999995
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Detail card",
