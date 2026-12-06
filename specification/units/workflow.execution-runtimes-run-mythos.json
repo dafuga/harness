@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.execution-runtimes-run-mythos",
+	"uid": "u_twfh3ionfx",
+	"kind": "workflow",
+	"title": "runMythos",
+	"responsibility": "Orchestrate harness mythos setup, status, isolated Claude Code execution, secret storage, rotation and LaunchAgent scheduling.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/workflows/execution-runtimes/runMythos.ts",
+			"src/workflows/execution-runtimes/runMythos.types.ts"
+		],
+		"symbols": [
+			"runMythos",
+			"MythosAction",
+			"MythosRunInput"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runMythos.input",
+				"type": "MythosRunInput",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "runMythos",
+				"type": "Promise<number>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runMythos",
+				"inputs": [
+					{
+						"name": "runMythos.input",
+						"type": "MythosRunInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runMythos",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.execution-runtimes-mythos-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-mythos-secret-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-mythos-key-rotation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.execution-runtimes-run-mythos-mythos-provisioner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.execution-runtimes-run-mythos-mythos-schedule",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/execution-runtimes/runMythos.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/execution-runtimes/runMythos.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

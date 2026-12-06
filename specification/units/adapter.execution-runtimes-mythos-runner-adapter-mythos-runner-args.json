@@ -1,0 +1,226 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.execution-runtimes-mythos-runner-adapter-mythos-runner-args",
+	"uid": "u_qey26sjaaj",
+	"kind": "adapter",
+	"title": "mythosRunnerArgs",
+	"responsibility": "Build isolated Colima, Gluetun VPN, hardened runner container arguments, and mode-0600 USTAR secret tar archives.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerArgs.ts"
+		],
+		"symbols": [
+			"MYTHOS_COLIMA_PROFILE",
+			"MYTHOS_VPN_CONTAINER",
+			"MYTHOS_RUNNER_CONTAINER",
+			"MYTHOS_VPN_IMAGE",
+			"MYTHOS_RUNNER_IMAGE",
+			"MYTHOS_PROXY_PORT",
+			"MYTHOS_LABEL",
+			"mythosColimaStartArgs",
+			"mythosColimaEndpoint",
+			"mythosVpnCreateArgs",
+			"mythosRunnerRunArgs",
+			"buildNordVpnSecretsTar"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "mythosColimaStartArgs.diskImage",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "mythosColimaEndpoint.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "mythosVpnCreateArgs.creds",
+				"type": "MythosNordVpnCredentials",
+				"required": true
+			},
+			{
+				"name": "mythosVpnCreateArgs.proxyPort",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "buildNordVpnSecretsTar.creds",
+				"type": "MythosNordVpnCredentials",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "MYTHOS_COLIMA_PROFILE",
+				"type": "unknown"
+			},
+			{
+				"name": "MYTHOS_VPN_CONTAINER",
+				"type": "unknown"
+			},
+			{
+				"name": "MYTHOS_RUNNER_CONTAINER",
+				"type": "unknown"
+			},
+			{
+				"name": "MYTHOS_VPN_IMAGE",
+				"type": "unknown"
+			},
+			{
+				"name": "MYTHOS_RUNNER_IMAGE",
+				"type": "unknown"
+			},
+			{
+				"name": "MYTHOS_PROXY_PORT",
+				"type": "unknown"
+			},
+			{
+				"name": "MYTHOS_LABEL",
+				"type": "unknown"
+			},
+			{
+				"name": "mythosColimaStartArgs",
+				"type": "string[]"
+			},
+			{
+				"name": "mythosColimaEndpoint",
+				"type": "{ socket: string; config: string }"
+			},
+			{
+				"name": "mythosVpnCreateArgs",
+				"type": "string[]"
+			},
+			{
+				"name": "mythosRunnerRunArgs",
+				"type": "string[]"
+			},
+			{
+				"name": "buildNordVpnSecretsTar",
+				"type": "Buffer"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "mythosColimaStartArgs",
+				"inputs": [
+					{
+						"name": "mythosColimaStartArgs.diskImage",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "mythosColimaStartArgs",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "mythosColimaEndpoint",
+				"inputs": [
+					{
+						"name": "mythosColimaEndpoint.home",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mythosColimaEndpoint",
+						"type": "{ socket: string; config: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mythosVpnCreateArgs",
+				"inputs": [
+					{
+						"name": "mythosVpnCreateArgs.creds",
+						"type": "MythosNordVpnCredentials",
+						"required": true
+					},
+					{
+						"name": "mythosVpnCreateArgs.proxyPort",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "mythosVpnCreateArgs",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "mythosRunnerRunArgs",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "mythosRunnerRunArgs",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "buildNordVpnSecretsTar",
+				"inputs": [
+					{
+						"name": "buildNordVpnSecretsTar.creds",
+						"type": "MythosNordVpnCredentials",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildNordVpnSecretsTar",
+						"type": "Buffer"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.execution-runtimes-mythos-secret-store",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerArgs.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerArgs.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

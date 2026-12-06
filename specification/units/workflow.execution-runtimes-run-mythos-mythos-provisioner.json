@@ -1,0 +1,178 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.execution-runtimes-run-mythos-mythos-provisioner",
+	"uid": "u_dtlhqsnx7r",
+	"kind": "workflow",
+	"title": "mythosProvisioner",
+	"responsibility": "Locate deploy/mythos assets and run script-only Anthropic Console key creation and revocation over the Canada VPN proxy.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/workflows/execution-runtimes/run-mythos/mythosProvisioner.ts",
+			"src/workflows/execution-runtimes/run-mythos/mythosProvisioner.types.ts"
+		],
+		"symbols": [
+			"mythosDeployDir",
+			"provisionConsoleKey",
+			"revokeOldKey",
+			"ProvisionerConfig"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "mythosDeployDir.from",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "provisionConsoleKey.config",
+				"type": "ProvisionerConfig",
+				"required": true
+			},
+			{
+				"name": "provisionConsoleKey.keyName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "revokeOldKey.config",
+				"type": "ProvisionerConfig",
+				"required": true
+			},
+			{
+				"name": "revokeOldKey.keyId",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "mythosDeployDir",
+				"type": "string"
+			},
+			{
+				"name": "provisionConsoleKey",
+				"type": "Promise<MythosProvisionedKey>"
+			},
+			{
+				"name": "revokeOldKey",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "mythosDeployDir",
+				"inputs": [
+					{
+						"name": "mythosDeployDir.from",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "mythosDeployDir",
+						"type": "string"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "provisionConsoleKey",
+				"inputs": [
+					{
+						"name": "provisionConsoleKey.config",
+						"type": "ProvisionerConfig",
+						"required": true
+					},
+					{
+						"name": "provisionConsoleKey.keyName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "provisionConsoleKey",
+						"type": "Promise<MythosProvisionedKey>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "revokeOldKey",
+				"inputs": [
+					{
+						"name": "revokeOldKey.config",
+						"type": "ProvisionerConfig",
+						"required": true
+					},
+					{
+						"name": "revokeOldKey.keyId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "revokeOldKey",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-mythos-key-rotation",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/execution-runtimes/run-mythos/mythosProvisioner.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/execution-runtimes/run-mythos/mythosProvisioner.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

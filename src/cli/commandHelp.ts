@@ -207,6 +207,7 @@ export const commandHelp = [
 		'Run a private browser in a local container.',
 		'container-browser [options] <action> [value]'
 	),
+	plainHelp('mythos', 'Run Claude Code Mythos inside an isolated Canada VPN container.'),
 	plainHelp('x-digest', 'Send a read-only X digest.', 'x-digest [options] [action]'),
 	plainHelp(
 		'response-check',

@@ -1,0 +1,47 @@
+{
+	"name": "y4pkm9-mythos-runner",
+	"goal": "Deliver secret-safe 7-day Mythos API key creation, weekly auto-rotation with readback and old-key revocation, isolated Colima/Gluetun Canada VPN runner without altering host network, and harness mythos CLI running Claude Code claude-mythos-5-2.",
+	"createdAt": "2026-12-06T10:58:57.011Z",
+	"updatedAt": "2026-12-06T11:15:58.418Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-06T10:59:04.447Z",
+			"evidence": "Scoped 5 requirements for y4pkm9: (1) 7-day key into secret store via broker/vault; (2) weekly auto-rotation + readback + old key revocation; (3) isolated Colima/Gluetun CA VPN runner keeping host network PT; (4) harness mythos running Claude Code claude-mythos-5-2; (5) live OK + cost proof."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-06T11:03:23.276Z",
+			"evidence": "Implemented MythosSecretStoreAdapter + mythos-keychain.swift, MythosRunnerAdapter + deploy/mythos Docker/Gluetun CA runner, MythosKeyRotationService, runMythos workflow + LaunchAgent schedule, and MythosCommand."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-06T11:15:58.418Z",
+			"evidence": "All 4 Mythos test suites (11 tests), eslint, tsc --noEmit, harness audit, and readable-unit-contracts passed."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
