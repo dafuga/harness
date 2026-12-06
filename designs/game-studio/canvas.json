@@ -93,6 +93,14 @@
 		{
 			"file": "BuildRunningPhone.html",
 			"title": "Build running in mock mode (iPhone)"
+		},
+		{
+			"file": "GameSettings.html",
+			"title": "Game settings: name, camera, difficulty, controls, sound and saving"
+		},
+		{
+			"file": "GameSettingsPhone.html",
+			"title": "Game settings on iPhone"
 		}
 	]
 }
