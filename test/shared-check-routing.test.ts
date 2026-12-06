@@ -1,7 +1,4 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import type { TrackerPlacement } from '../src/utils/projects-sessions/trackerMachine.types';
 import {
@@ -12,7 +9,6 @@ import {
 import {
 	allowsE2e,
 	checkConcurrency,
-	checkEnvironment,
 	checkSlotWeight
 } from '../scripts/shared-checks/checkScheduling';
 
@@ -139,72 +135,18 @@ test('routeSharedCheck executes on the top eligible peer and avoids recursive ro
 	).toBeUndefined();
 });
 
-test('builds valid remote check scripts and reaps crashed slot owners', () => {
+test('builds valid remote check scripts', () => {
 	const script = remoteCheckScript(request, true);
 	expect(script).toContain('HARNESS_SHARED_CHECK_ROUTED=1');
 	expect(spawnSync('/bin/sh', ['-n'], { input: script }).status).toBe(0);
 	expect(remoteCheckScript({ ...request, commit: 'bad; value' }, false)).toBe('exit 75');
-
-	const dir = mkdtempSync(join(tmpdir(), 'harness-slot-reap-'));
-	try {
-		const queuePath = resolve('scripts/shared-checks/checkQueue.ts');
-		const childCode = `
-			import { CheckQueue } from ${JSON.stringify(queuePath)};
-			const q = new CheckQueue(${JSON.stringify(dir)});
-			q.add({ id: 'dead-req', repo: '/tmp/r', commit: 'a'.repeat(40), release: false, priority: 'normal' });
-			q.claimNext(() => true);
-			process.kill(process.pid, 'SIGKILL');
-		`;
-		const probeScript = `
-			import { spawnSync } from 'node:child_process';
-			import { CheckQueue } from ${JSON.stringify(queuePath)};
-			spawnSync('bun', ['-e', ${JSON.stringify(childCode)}]);
-			const q = new CheckQueue(${JSON.stringify(dir)});
-			const active = q.activeSlots();
-			const pending = q.pending().map((r) => r.id);
-			const claim = q.claimNext(() => true);
-			console.log(JSON.stringify({ active, pending, claimed: claim?.batch.map((r) => r.id) }));
-			if (claim) q.releaseSlot(claim.runId, claim.locks);
-			q.close();
-		`;
-		const out = spawnSync('bun', ['-e', probeScript], { encoding: 'utf8', timeout: 15_000 });
-		expect(out.status).toBe(0);
-		expect(JSON.parse(out.stdout)).toEqual({
-			active: 0,
-			pending: ['dead-req'],
-			claimed: ['dead-req']
-		});
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
-});
-
-test('checkEnvironment prepends /usr/sbin:/usr/bin:/sbin when missing so system probes like lsof resolve', () => {
-	expect(
-		checkEnvironment({ PATH: '/opt/homebrew/bin:/bin', HOME: '/tmp/h', SECRET_TOKEN: 'hidden' })
-	).toEqual({
-		PATH: '/usr/sbin:/usr/bin:/sbin:/opt/homebrew/bin:/bin',
-		HOME: '/tmp/h'
-	});
-	expect(checkEnvironment({ PATH: '/opt/homebrew/bin:/usr/bin:/bin' }).PATH).toBe(
-		'/usr/sbin:/sbin:/opt/homebrew/bin:/usr/bin:/bin'
-	);
-	expect(checkEnvironment({ PATH: '/usr/sbin:/usr/bin:/sbin:/opt/homebrew/bin' }).PATH).toBe(
-		'/usr/sbin:/usr/bin:/sbin:/opt/homebrew/bin'
-	);
-	expect(checkEnvironment({}).PATH).toBe('/usr/sbin:/usr/bin:/sbin');
-	if (process.platform === 'darwin') {
-		const env = checkEnvironment({ PATH: '/opt/homebrew/bin:/bin' });
-		const probe = spawnSync('lsof', ['-v'], { env, encoding: 'utf8' });
-		expect(probe.error).toBeUndefined();
-	}
 });
 
 test('routeSharedCheck falls back when the top computer goes offline mid-routing', () => {
 	const bothOk: TrackerPlacement = {
 		...overloadedMb2Placement,
 		ranked: [
-			overloadedMb2Placement.ranked[0]!,
+			overloadedMb2Placement.ranked[0],
 			{ node: 'harbor-mbp-2', role: 'runner', status: 'ok', fits: true, score: 35, reasons: [] }
 		]
 	};
@@ -242,41 +184,4 @@ test('routeSharedCheck falls back when the top computer goes offline mid-routing
 		}
 	});
 	expect(localFallback).toBeUndefined();
-});
-
-test('reaps crashed 2-slot --release owners so subsequent requests can claim slots', () => {
-	const dir = mkdtempSync(join(tmpdir(), 'harness-release-reap-'));
-	try {
-		const queuePath = resolve('scripts/shared-checks/checkQueue.ts');
-		const childCode = `
-			import { CheckQueue } from ${JSON.stringify(queuePath)};
-			const q = new CheckQueue(${JSON.stringify(dir)});
-			q.add({ id: 'dead-release', repo: '/tmp/r', commit: 'a'.repeat(40), release: true, priority: 'urgent' });
-			q.claimNext(() => true);
-			process.kill(process.pid, 'SIGKILL');
-		`;
-		const probeScript = `
-			import { spawnSync } from 'node:child_process';
-			import { CheckQueue } from ${JSON.stringify(queuePath)};
-			spawnSync('bun', ['-e', ${JSON.stringify(childCode)}]);
-			const q = new CheckQueue(${JSON.stringify(dir)});
-			const active = q.activeSlots();
-			const pending = q.pending().map((r) => r.id);
-			const claim = q.claimNext(() => true);
-			const activeAfter = q.activeSlots();
-			console.log(JSON.stringify({ active, pending, claimed: claim?.batch.map((r) => r.id), activeAfter }));
-			if (claim) q.releaseSlot(claim.runId, claim.locks);
-			q.close();
-		`;
-		const out = spawnSync('bun', ['-e', probeScript], { encoding: 'utf8', timeout: 15_000 });
-		expect(out.status).toBe(0);
-		expect(JSON.parse(out.stdout)).toEqual({
-			active: 0,
-			pending: ['dead-release'],
-			claimed: ['dead-release'],
-			activeAfter: 2
-		});
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
 });

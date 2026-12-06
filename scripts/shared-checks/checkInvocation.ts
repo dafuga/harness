@@ -7,7 +7,12 @@ import type { ResourceContext } from '../../src/core/execution-runtimes/resource
 import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
 import type { CheckSnapshot } from './checkExecution.types';
 import { runUnitAcrossHosts } from './checkPrimaryDispatch';
-import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
+import {
+	backgroundArguments,
+	checkEnvironment,
+	checkTypeConfig,
+	ensureWorkerPath
+} from './checkScheduling';
 import {
 	isRootUnitCheck,
 	isVitestBatchCheck,
@@ -66,6 +71,8 @@ export async function invokeCheck(
 		? ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config]
 		: unitWorkerArguments(check, workers);
 	const env = checkEnvironment(context.env);
+	// runIsolated settles descendants via processProbes (lsof), which reads process.env.PATH.
+	process.env.PATH = ensureWorkerPath(process.env.PATH);
 	if (isRootUnitCheck(check) || check.id === 'test:e2e')
 		env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
 	try {

@@ -123,3 +123,51 @@ export function cancelRequest(
 	db.query('UPDATE requests SET result = ? WHERE id = ?').run(JSON.stringify(result), id);
 	return result;
 }
+
+let reportTail = Promise.resolve();
+
+export async function withReportLock(home: string, action: () => Promise<void>): Promise<void> {
+	// Serialize in-process callers and retry SQLite asynchronously so await action() never stalls.
+	const run = reportTail.then(() => acquireReportLock(home, action));
+	reportTail = run.catch(() => {});
+	await run;
+}
+
+async function acquireReportLock(home: string, action: () => Promise<void>): Promise<void> {
+	const latch = new Database(join(home, 'report.sqlite'));
+	try {
+		latch.exec('PRAGMA busy_timeout=0');
+		const deadline = Date.now() + 5000;
+		while (!tryBeginImmediate(latch)) {
+			if (Date.now() >= deadline) throw new ExpectedCliError('Timed out waiting for report lock.');
+			await Bun.sleep(25);
+		}
+		try {
+			await action();
+			latch.exec('COMMIT');
+		} catch (error) {
+			rollbackQuietly(latch);
+			throw error;
+		}
+	} finally {
+		latch.close();
+	}
+}
+
+function tryBeginImmediate(latch: Database): boolean {
+	try {
+		latch.exec('BEGIN IMMEDIATE');
+		return true;
+	} catch (error) {
+		if (error instanceof Error && 'code' in error && error.code === 'SQLITE_BUSY') return false;
+		throw error;
+	}
+}
+
+function rollbackQuietly(latch: Database): void {
+	try {
+		latch.exec('ROLLBACK');
+	} catch {
+		// Ignore rollback failure when closing the handle.
+	}
+}

@@ -30,11 +30,14 @@ export function checkConcurrency(
 	return Number.isInteger(parsed) && parsed > 0 ? parsed : defaultCheckConcurrency;
 }
 
-export function checkSlotWeight(release: boolean, capacity = defaultCheckConcurrency): number {
+export function checkSlotWeight(
+	release: boolean,
+	capacity: number = defaultCheckConcurrency
+): number {
 	return release ? Math.min(capacity, 2) : 1;
 }
 
-export function localTrackerNode(home = homedir()): string | undefined {
+export function localTrackerNode(home: string = homedir()): string | undefined {
 	try {
 		const tracker = JSON.parse(
 			readFileSync(join(home, '.config', 'harness', 'tracker.json'), 'utf8')
@@ -67,10 +70,20 @@ export function backgroundArguments(args: string[]): string[] {
 	return ['-n', String(Math.max(0, 10 - getPriority())), ...priority, ...args];
 }
 
+const requiredWorkerPath = ['/usr/sbin', '/usr/bin', '/sbin'];
+
+export function ensureWorkerPath(pathValue: string | undefined): string {
+	const current = (pathValue ?? '').split(':').filter(Boolean);
+	const missing = requiredWorkerPath.filter((dir) => !current.includes(dir));
+	return [...missing, ...current].join(':');
+}
+
 export function checkEnvironment(env: Record<string, string | undefined>) {
 	const allowed =
 		/^(?:PATH|HOME|TMPDIR|TMP|TEMP|USER|SHELL|TERM|LANG|TZ|CI|DISPLAY|XAUTHORITY|DEVELOPER_DIR|RUSTUP_TOOLCHAIN|CARGO_HOME|RUSTUP_HOME|BUN_INSTALL_CACHE_DIR|PLAYWRIGHT_BROWSERS_PATH|LC_\w+|HARNESS_RESOURCE_\w+|HARNESS_RESOURCES_HOME|HARNESS_DEBT_RATCHET_BASE)$/;
-	return Object.fromEntries(Object.entries(env).filter(([name]) => allowed.test(name)));
+	const filtered = Object.fromEntries(Object.entries(env).filter(([name]) => allowed.test(name)));
+	filtered.PATH = ensureWorkerPath(filtered.PATH);
+	return filtered;
 }
 
 export function checkTypeConfig(root: string, cwd: string, files: string[]): string {
