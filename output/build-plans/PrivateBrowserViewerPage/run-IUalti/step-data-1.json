@@ -1,0 +1,79 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/shared-primitives/PageHeader.examples/PrivateTakeoverDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/PrivateTakeoverDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubBrowserViewerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/Sidebar.examples/HubBrowserViewerDialog.ts: Renders shared Hub navigation links, the active location, and optional count badges beside page content.\n- packages/hub/src/components/shared-primitives/Sidebar.examples/PrivateBrowserViewerPage.ts: Renders shared Hub navigation links, the active location, and optional count badges beside page content.\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubSettingsHomePage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubBrowserViewerDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsPage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubNotificationSettingsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlansDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/Sidebar.examples/PrivateBrowsersPage.ts: Renders shared Hub navigation links, the active location, and optional count badges beside page content.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/accounts-access/browserAuth.ts: Expose the browser-facing authentication endpoints through the supplied API client.\n- packages/hub/src/utils/verification-evidence/composeHubAuth.ts: Wire configured session, sign-in, email proof, native handoff and optional GitHub services.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNotificationSettingsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlansDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlansPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubScheduledPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubTaskDetailPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/PageHeader.examples/DeployDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/FilterDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/GameSettingsPage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubComputerDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubConfirmAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubInviteDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubNewProjectDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlanDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlansPage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubViewSpecDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubWorkDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/ModelPickerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/PhoneConnectionDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/TrackerInboxDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\nApproved primary design for PrivateBrowserViewerPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x800\ne2|e1|aside||||224x800\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|56x24\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x800\ne52|e51|div||||1176x56\ne53|e52|div||||112x32\ne54|e53|button||Back||32x32\ne55|e54|svg||||16x16\ne57|e53|button||Forward||32x32\ne58|e57|svg||||16x16\ne60|e53|button||Reload||32x32\ne61|e60|svg||||16x16\ne64|e52|div||Address||768x32\ne65|e64|svg||||16x16\ne68|e64|a|||https://auth.openai.com/log-in|768x32\ne69|e52|button||Type||32x32\ne70|e69|svg||||16x16\ne73|e52|button|||Take over|96x32\ne74|e52|button|||End session|104x32\ne75|e51|div||||1176x664\ne76|e75|div||Opaque embedded content||1176x664\ne81|e51|p|||Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key|1176x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Tasks: phone private browser viewer\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x744\\ne2|e1|section||Action row||368x176\\ne3|e2|div||||344x48\\ne4|e3|button||Back||48x48\\ne5|e4|svg||||24x24\\ne8|e3|button||Forward||48x48\\ne9|e8|svg||||24x24\\ne12|e3|button||Reload||48x48\\ne13|e12|svg||||24x24\\ne17|e3|button||Type||48x48\\ne18|e17|svg||||24x24\\ne21|e2|div|textbox|Address||344x48\\ne22|e21|a|||https://auth.openai.com/log-in|344x48\\ne23|e2|div||||344x48\\ne24|e23|button|||Take over|184x48\\ne25|e23|button|||End session|160x48\\ne26|e1|section||Remote page||368x488\\ne32|e1|p|||Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key|368x32\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0097864,
+    "minutes": 2.2935672104166667,
+    "usage": {
+      "input_tokens": 6594,
+      "output_tokens": 18254,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Private browser session store / API",
+        "description": "Loads the private browser session this viewer shows, including the host computer, the current address, who is driving it (agent or the signed-in person), and the linked task, and keeps it up to date as those change.",
+        "usedBy": [
+          "Browser toolbar",
+          "Remote page viewer",
+          "Session status line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Remote page content feed",
+        "description": "Supplies the live content of the remote page to the viewer area and refreshes it as the remote page changes.",
+        "usedBy": [
+          "Remote page viewer"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Browser navigation and typing commands",
+        "description": "Sends back, forward, reload, and type-into-page commands to the remote browser session.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Take-over and end-session actions",
+        "description": "Mutation actions that move control of the session to the signed-in person and end the private browser session.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Session display helper",
+        "description": "Pure formatting helper that produces the address text shown in the toolbar and the status sentence from the session's computer, driver, and task.",
+        "usedBy": [
+          "Browser toolbar",
+          "Session status line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

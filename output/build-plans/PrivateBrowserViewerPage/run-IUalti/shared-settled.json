@@ -1,0 +1,32 @@
+{
+  "components": [
+    {
+      "name": "Icon button",
+      "description": "Icon-only toolbar button, 32px square, showing a 16px icon with no visible text. Used for Back, Forward, Reload and Type in the browser toolbar.",
+      "usedBy": [
+        "Browser toolbar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Address field",
+      "description": "32px-tall address field, accessibly labelled Address, showing the URL https://auth.openai.com/log-in as a link and containing a 16px icon.",
+      "usedBy": [
+        "Browser toolbar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Action button",
+      "description": "Text-labelled button, 32px tall, showing only its visible text with no icon. Used for Take over and End session in the browser toolbar.",
+      "usedBy": [
+        "Browser toolbar"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
