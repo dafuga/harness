@@ -3841,7 +3841,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.4599745000000001,
   "inventoryMinutes": 0.08015265695,
   "taskBuild": {
     "plan": "output/build-plans/VaultAddLoginDialog/run-ISWh5R",
@@ -4056,6 +4056,16 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.16788030236666673
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Required module completion check failed. See the completion record.",
+            "costUsd": 0.4599745000000001,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 20.38075312145
           }
         ],
         "action": "edit",
@@ -4071,8 +4081,26 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/label-value-pair.vault-add-login-dialog.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/label-value-pair.vault-add-login-dialog.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
-        }
+        },
+        "checkpoint": "6a3eaf02581dc6da896f58a4a46880b17f1e5dd4"
       },
       {
         "name": "Login card",
