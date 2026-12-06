@@ -65,6 +65,11 @@ export class TrackerRunReadRepository {
 		).map((run) => ({ ...run, node: this.node }));
 	}
 
+	/** Recorded struggle escalations from local meta for quota analytics. */
+	localQuotaEscalations(): readonly unknown[] {
+		return readLocalQuotaEscalations(this.database);
+	}
+
 	pendingEvents(): number | undefined {
 		if (!this.hasTable('launch_events')) return undefined;
 		const row = this.database
@@ -125,4 +130,18 @@ export class TrackerRunReadRepository {
 
 function compareQueue(left: TrackerListedRun, right: TrackerListedRun): number {
 	return (left.queued_at ?? 0) - (right.queued_at ?? 0) || left.id - right.id;
+}
+
+function readLocalQuotaEscalations(database: SqliteDatabase): readonly unknown[] {
+	if (!database.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'meta'").get())
+		return [];
+	const row = database.prepare("SELECT v FROM meta WHERE k = 'tracker_quota_escalations'").get() as
+		| { v: string }
+		| undefined;
+	try {
+		const parsed = JSON.parse(row?.v ?? '[]') as unknown;
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
 }

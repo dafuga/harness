@@ -105,7 +105,19 @@ export const nativeTrackerCommandOptions = new Map<
 	['unignore', { note: text }],
 	['answer', { done: flag, option: text, confirmed: flag, 'keep-blocked': flag }],
 	['resolve', { done: flag }],
-	['done', { note: text, failed: flag, occurrence: text, 'next-step': text, force: flag }],
+	[
+		'done',
+		{
+			note: text,
+			failed: flag,
+			occurrence: text,
+			'next-step': text,
+			force: flag,
+			verdict: text,
+			reason: text
+		}
+	],
+	['escalate', { verdict: text, reason: text }],
 	['launch', { ...launchOptions, force: flag }],
 	['unlaunch', { never: flag }],
 	['show', { 'notes-page': text }],
@@ -174,6 +186,7 @@ export const nativeTrackerIdVerbs = new Set([
 	'answer',
 	'resolve',
 	'done',
+	'escalate',
 	'unflag'
 ]);
 

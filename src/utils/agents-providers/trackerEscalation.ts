@@ -117,3 +117,37 @@ export function trackerEscalation(
 	const rung = eligible.find((candidate) => !struck(candidate, evidence)) ?? eligible.at(-1)!;
 	return { rung, why: `hard escalation after Opus struggled: ${rung.id} ${rung.effort}` };
 }
+
+const hydrogenNextSpec: Record<string, string> = {
+	low: 'gemini-4-hydrogen:medium',
+	medium: 'gemini-4-hydrogen:high'
+};
+
+/** One rung up the Gemini struggle ladder; Neon high is never automatic and requires Daniel. */
+export function geminiStruggleNext(
+	run: { model?: string | null; effort?: string | null },
+	ladder: TrackerModelRung[]
+): { rung: TrackerModelRung | null; needsDaniel: boolean; reason: string } {
+	const model = run.model ?? 'gemini-4-hydrogen';
+	const effort = (run.effort ?? 'medium').toLowerCase();
+	if (model === 'gemini-4-hydrogen') {
+		const nextSpec = hydrogenNextSpec[effort] ?? 'gemini-4-neon:medium';
+		return {
+			rung: parseUnpinned(nextSpec, ladder),
+			needsDaniel: false,
+			reason: `escalate to ${nextSpec}`
+		};
+	}
+	if (model === 'gemini-4-neon' && effort === 'low') {
+		return {
+			rung: parseUnpinned('gemini-4-neon:medium', ladder),
+			needsDaniel: false,
+			reason: 'escalate to gemini-4-neon:medium'
+		};
+	}
+	return {
+		rung: null,
+		needsDaniel: true,
+		reason: 'At gemini-4-neon:medium ceiling; Neon high is never automatic and needs Daniel.'
+	};
+}

@@ -27,6 +27,12 @@ function eligibleItem(row: WatchdogItem, itemId: string | undefined, managed: bo
 	);
 }
 
+const cliDisplayNames: Record<StartupDialog['cli'], string> = {
+	codex: 'Codex',
+	gemini: 'Antigravity',
+	claude: 'Claude Code'
+};
+
 function alertDecision(
 	pane: WatchdogPane,
 	row: WatchdogItem,
@@ -35,7 +41,7 @@ function alertDecision(
 ): StartupDecision {
 	const { cli, kind } = prompt;
 	const { host, prior } = context;
-	const provider = cli === 'codex' ? 'Codex' : 'Claude Code';
+	const provider = cliDisplayNames[cli];
 	const reason = `${provider} is waiting at its ${kind} prompt in ${pane.name}. Chief of Staff, please inspect the pane and resolve the prompt.`;
 	const identity = `${pane.key}:${cli}:${kind}`;
 	const question = `${host}: ${reason}`;

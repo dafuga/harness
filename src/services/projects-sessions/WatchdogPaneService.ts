@@ -1,4 +1,5 @@
 // @harness-uid u_dakcgp2ade
+import type { TrackerProvider } from '../../utils/agents-providers/parseTrackerModelSpec.types';
 import type {
 	StartupDialog,
 	WatchdogCli,
@@ -8,6 +9,7 @@ import type {
 	WatchdogRun
 } from './WatchdogPaneService.types';
 import { codexStartupMenus } from './watchdog-pane-service/codexStartupMenus';
+import { folderTrustDialog } from './watchdog-pane-service/folderTrustDialog';
 import { geminiPaneComposer } from './watchdog-pane-service/geminiPaneComposer';
 
 const escape = '\u001b';
@@ -64,27 +66,6 @@ const alertMenus = [
 		patterns: [/^\s*Settings Error\b/im, /(?:Continue without|Exit to fix)/i]
 	}
 ] as const;
-
-function folderTrustDialog(screen: string, mayConfirm: boolean): StartupDialog | null {
-	if (
-		/^\s*Folder access\s*$/m.test(screen) &&
-		/^\s*Trust this folder\?/m.test(screen) &&
-		/enter continue\s*·\s*esc back$/i.test(screen)
-	) {
-		const selected =
-			/^\s*›\s+1\. Trust and continue\s*\n\s*2\. Back to Agent Command Center\s*$/mu.test(screen);
-		return { cli: 'codex', kind: 'folder trust', confirmable: mayConfirm && selected };
-	}
-	if (
-		/^\s*Accessing workspace:\s*$/m.test(screen) &&
-		/^\s*Quick safety check:/m.test(screen) &&
-		/Enter to confirm\s*·\s*Esc to cancel$/i.test(screen)
-	) {
-		const selected = /^\s*❯\s+No, exit\s*\n\s*Yes, I trust this folder\s*$/mu.test(screen);
-		return { cli: 'claude', kind: 'folder trust', confirmable: mayConfirm && selected };
-	}
-	return null;
-}
 
 function composerProvider(lines: readonly string[], y: number): WatchdogCli | null {
 	const input = lines[y] ?? '';
@@ -179,7 +160,7 @@ export class WatchdogPaneService {
 		pane: WatchdogPane,
 		notes: readonly WatchdogNote[],
 		host: string,
-		cli: WatchdogCli | null
+		cli: TrackerProvider | null
 	): boolean {
 		if (!this.isManual(pane)) return false;
 		const local = notes.filter((note) => note.node === host);
