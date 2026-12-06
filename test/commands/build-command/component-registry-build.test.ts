@@ -47,17 +47,29 @@ describe('a build follows its plan: PageHeader and StatusChip marked reuse-exist
 });
 
 describe('a reused part that is not this page’s drawing', () => {
-	test('a component that exists but is not this page’s drawing is neither rebuilt, edited nor copied', async () => {
+	test('a component that exists and differs is extended additively, and a compat refusal keeps it differs without a second copy', async () => {
 		const differs = { passed: false, detail: 'e4 [fill] expected: #1f2937; seen: #0f766e' };
-		const built = await registryBuild({
+		const extended = await registryBuild({
 			rows: existing(),
 			judged: (part) => (part.component === 'StatusChip' ? differs : { passed: true, detail: '' })
 		});
-		expect(built.modelCalls('StatusChip')).toEqual([]);
-		expect(built.part('StatusChip').registry).toMatchObject({ state: 'differs' });
-		expect(built.part('StatusChip').stages.at(-1)).toMatchObject({ cause: 'differs' });
-		expect(built.part('StatusChip').action).toBeUndefined();
-		expect(built.result.status).toBe('build-blocked');
+		expect(extended.part('StatusChip')).toMatchObject({
+			action: 'edit',
+			extended: me,
+			target: `${layoutFiles}/StatusChip.svelte`
+		});
+		expect(extended.result.status).toBe('built');
+
+		const blocked = await registryBuild({
+			rows: existing(),
+			judged: (part) => (part.component === 'StatusChip' ? differs : { passed: true, detail: '' }),
+			outcome: (module) =>
+				module === 'hub.StatusChip' ? { status: 'failed', checkPassed: false, turns: 1 } : {},
+			change: async () => ({ cause: 'compat', detail: 'lost prop', ran: [] })
+		});
+		expect(blocked.part('StatusChip').registry).toMatchObject({ state: 'differs' });
+		expect(blocked.part('StatusChip').stages.at(-1)).toMatchObject({ cause: 'compat' });
+		expect(blocked.result.status).toBe('build-blocked');
 	});
 
 	test('a layout part that differs is still extended for this page by one additive edit of its own file', async () => {
@@ -102,21 +114,23 @@ describe('a part marked reuse-planned', () => {
 		expect(built.part('StatusChip').registry).toMatchObject({ state: 'reuse', commit: 'feed01' });
 	});
 
-	test('that arrives looking unlike this page’s drawing fails with the reason, never a second copy', async () => {
+	test('that arrives looking unlike this page’s drawing fails with the reason when it cannot extend, never a second copy', async () => {
 		const differs = { passed: false, detail: 'e2 [fill] expected: #1f2937; seen: #0f766e' };
 		const built = await registryBuild({
 			rows: rows(),
-			judged: (part) => (part.component === 'StatusChip' ? differs : { passed: true, detail: '' })
+			judged: (part) => (part.component === 'StatusChip' ? differs : { passed: true, detail: '' }),
+			outcome: (module) =>
+				module === 'hub.StatusChip' ? { status: 'failed', checkPassed: false, turns: 1 } : {},
+			change: async () => ({ cause: 'compat', detail: 'cannot extend safely', ran: [] })
 		});
 		const chip = built.list.rows.find((row) => row.component === 'StatusChip')!;
 		Object.assign(chip, { status: 'EXISTING', commit: 'feed01', from: 'file' });
 		expect((await built.again()).status).toBe('build-blocked');
-		expect(built.modelCalls('StatusChip')).toEqual([]);
 		expect(built.part('StatusChip').registry).toMatchObject({ state: 'differs' });
-		expect(built.part('StatusChip').stages.at(-1)).toMatchObject({
+		expect(built.part('StatusChip').stages[0]).toMatchObject({
 			...{ result: 'fail', cause: 'differs' }
 		});
-		expect(built.part('StatusChip').stages.at(-1)?.detail).toContain('expected: #1f2937');
+		expect(built.part('StatusChip').stages[0]?.detail).toContain('expected: #1f2937');
 	});
 });
 

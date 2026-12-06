@@ -110,6 +110,7 @@ function buildRegistryPorts(
 	given: {
 		fake: ReturnType<typeof fakePorts>;
 		judged?: (part: BuildPart) => ExistingVerdict;
+		change?: TaskBuildPorts['change'];
 		handoff?: TaskBuildPorts['handoff'];
 	}
 ) {
@@ -125,6 +126,7 @@ function buildRegistryPorts(
 			judgedFiles.push(part.target);
 			return given.judged?.(part) ?? seen;
 		},
+		...(given.change ? { change: given.change } : {}),
 		...(given.handoff ? { handoff: given.handoff } : {}),
 		registry: list.as(page)
 	};
@@ -145,6 +147,7 @@ export async function registryBuild(given: {
 	/** False plans the page and leaves its build to `again`. */
 	start?: boolean;
 	judged?: (part: BuildPart) => ExistingVerdict;
+	change?: TaskBuildPorts['change'];
 	/** The failure hand-off of this build, in place of the fake one. */
 	handoff?: TaskBuildPorts['handoff'];
 	outcome?: (module: string) => Partial<WorkerOutcome>;
@@ -159,6 +162,7 @@ export async function registryBuild(given: {
 	const { ports, judgedFiles } = buildRegistryPorts(plan, page, list, {
 		fake,
 		judged: given.judged,
+		change: given.change,
 		handoff: given.handoff
 	});
 	const receipt = receiptFixture(plan);
