@@ -1,0 +1,136 @@
+{
+	"schemaVersion": 1,
+	"revision": "6013bcf1fe92e7fbd547422cc608d30849ae33e5",
+	"bugClass": {
+		"id": "unweighted-computer-check-routing",
+		"title": "Shared checks overload a hardcoded computer instead of routing by capacity",
+		"cause": "Shared checks are dispatched without a weighted per-computer concurrency cap or queue-based priority, and eligibility or routing may pin work to a named computer instead of selecting an eligible computer by current load.",
+		"criteria": "Classify a site when shared checks can exceed a per-computer concurrency limit because no weighted capacity accounting or queueing is applied, or when check eligibility/routing hardcodes a specific computer rather than choosing among eligible computers by load. Either mechanism may qualify independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "allowsE2e",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "concurrencyLimit",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "maxConcurrent",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "weight",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "priority",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "leastLoaded",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "load",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "workerId",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "computerId",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "sort",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "filter",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"checks",
+			"concurrency",
+			"priority",
+			"weight",
+			"eligible",
+			"computer",
+			"queue",
+			"load",
+			"allowsE2e"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}

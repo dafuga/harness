@@ -1,6 +1,7 @@
 // @harness-uid u_sbz3zzk4fx
 import type { SharedCheckCache } from './checkCache';
 import type { CheckQueue } from './checkQueue';
+import type { CheckRouter } from './checkRouting';
 
 export type CheckPriority = 'urgent' | 'normal' | 'low';
 
@@ -70,6 +71,7 @@ export interface CheckWorkerDependencies {
 	note: (item: string, text: string) => Promise<void>;
 	recordReceipt?: (request: CheckRequest, result: CheckResult) => Promise<void>;
 	signal: AbortSignal;
+	coalesceMs?: number;
 }
 
 export interface CheckBatch {
@@ -90,6 +92,8 @@ export interface CheckCliDependencies {
 	home: string;
 	note: CheckWorkerDependencies['note'];
 	recordReceipt?: CheckWorkerDependencies['recordReceipt'];
+	concurrency?: number;
+	router?: CheckRouter;
 }
 
 export interface CandidateRun {
