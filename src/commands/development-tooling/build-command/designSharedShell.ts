@@ -136,7 +136,9 @@ html,body{width:${size.width}px;max-width:100%;height:${size.height}px;margin:0;
 [data-harness-component='sidebar'].sidebar{height:100%;min-height:${size.height}px}
 [data-harness-component='sidebar'] .sidebar-slot:empty{display:none}
 [data-harness-component='phone-tab-bar']{--phone-tab-bar-icon-size:20px}
-[data-harness-component='sidebar'] .sidebar-count-primary,.phone-tab-bar-count-primary{color:var(--hx-color-text)}`.trim();
+[data-harness-component='sidebar'] .sidebar-count-primary,.phone-tab-bar-count-primary{color:var(--hx-color-text)}
+[data-harness-component='sidebar'] .sidebar-brand::before,[data-harness-component='sidebar'] .sidebar-brand::after{content:none !important;display:none !important}
+[data-harness-component='sidebar'] .sidebar-logo{display:block !important;width:14px !important;height:14px !important;fill:var(--hx-color-primary-fill) !important}`.trim();
 
 	if (layout === 'phone') {
 		const tabs = shell.phoneTabs.map((t) => renderTabItem(t, norm(t.label) === activeTab)).join('');

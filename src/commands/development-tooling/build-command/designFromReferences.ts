@@ -16,6 +16,7 @@ import {
 } from './designReferenceArtboards';
 import {
 	composeSharedShellArtboard,
+	extractPageContent,
 	isFullArtboardHtml,
 	renderSharedShell
 } from './designSharedShell';
@@ -41,8 +42,12 @@ function layoutStepPrompt(
 	const shellMarkup = ask.sharedShell
 		? renderSharedShell(ask.sharedShell, ask.target, layout, size).markup
 		: undefined;
+	const phoneLogoNote =
+		layout === 'phone' && ask.sharedShell
+			? ` Never draw custom V/X/H/diamond SVG or CSS logos in Phone <header>; if a header brand is shown, use only ${ask.sharedShell.logoSvg} beside "${ask.sharedShell.brand}".`
+			: '';
 	const shellNote = shellMarkup
-		? `\n\nShared layout component from the registry (DO NOT draw your own sidebar, logo, nav links, or phone bottom tab bar; the command wraps your output inside this exact shell):\n${shellMarkup}\n\nDraw ONLY the page content and its <style> block to sit inside <div class="hub-shell-content"><!-- PAGE_CONTENT --></div> (return {"title","html"} without <!doctype>, <html>, <aside>, or .tabbar).`
+		? `\n\nShared layout component from the registry (DO NOT draw your own sidebar, logo, nav links, or phone bottom tab bar, and never style [data-harness-component='sidebar'] or .sidebar-brand pseudo-elements; the command wraps your output inside this exact shell):\n${shellMarkup}\n\nDraw ONLY the page content and its <style> block to sit inside <div class="hub-shell-content"><!-- PAGE_CONTENT --></div> (return {"title","html"} without <!doctype>, <html>, <aside>, or .tabbar).${phoneLogoNote}`
 		: '';
 	if (ask.fix) return `${prompt}${shellNote}\n\n${ask.fix}`;
 	if (ask.existingHtml)
@@ -56,20 +61,24 @@ const sharedShellWritten =
 const shellComposer =
 	(
 		ask: LayoutAsk,
-		size: LayoutAsk['pictures'] extends never ? never : ReturnType<typeof layoutSize>
+		size: LayoutAsk['pictures'] extends never ? never : ReturnType<typeof layoutSize>,
+		alwaysWrap: boolean
 	) =>
-	<T extends { title: string; html: string }>(made: T): T =>
-		ask.sharedShell && !isFullArtboardHtml(made.html)
-			? {
-					...made,
-					html: composeSharedShellArtboard(
-						ask.sharedShell,
-						ask.target,
-						{ layout: ask.layout, size },
-						made.html
-					).html
-				}
-			: made;
+	<T extends { title: string; html: string }>(made: T): T => {
+		if (!ask.sharedShell) return made;
+		const full = isFullArtboardHtml(made.html);
+		if (full && !alwaysWrap) return made;
+		const inner = full ? extractPageContent(made.html) : made.html;
+		return {
+			...made,
+			html: composeSharedShellArtboard(
+				ask.sharedShell,
+				ask.target,
+				{ layout: ask.layout, size },
+				inner
+			).html
+		};
+	};
 
 /**
  * Draw one layout from its own pictures, or from the request when there are none, then check it as
@@ -96,7 +105,7 @@ export async function drawLayout(ask: LayoutAsk, tools: DrawTools) {
 	const compare = reference
 		? (_: unknown, picture: Buffer) => referenceFailure(browser, picture, size, reference)
 		: undefined;
-	const compose = shellComposer(ask, size);
+	const compose = shellComposer(ask, size, !tools.session.call);
 	const step = {
 		stage: layout,
 		...(ask.model ? { model: ask.model } : {}),

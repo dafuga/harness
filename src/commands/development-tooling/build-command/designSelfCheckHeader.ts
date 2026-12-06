@@ -135,6 +135,7 @@ export function findCodeInputs(page: Page): Promise<string[]> {
 }
 
 function classifyBrandLogo(raw: RawBrandLogo): BrandLogoStatus {
+	if (raw.hasPseudoGlyph) return 'custom';
 	if (raw.hasSvg) {
 		if (raw.hasMarkAttr) return 'shared';
 		if (raw.hasCustomShapes) return 'custom';
@@ -153,17 +154,18 @@ export async function findBrandMeta(page: Page): Promise<{
 	const raw = await page.evaluate((): RawBrandLogo | null => {
 		const doc = globalThis.document;
 		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
-		const candidates = [
-			...doc.body.querySelectorAll(
-				'aside .brand,aside .sidebar-brand,aside .bh-brand,header .brand,.brand,.sidebar-brand'
-			)
-		];
-		const isVisible = (n: Element) => {
-			const r = n.getBoundingClientRect();
-			return r.width > 0 && r.height > 0;
-		};
-		const el = candidates.find(isVisible) ?? candidates[0];
+		const sel = 'aside [class*="brand"],header [class*="brand"],.brand,.sidebar-brand,.bh-brand';
+		const candidates = [...doc.body.querySelectorAll(sel)];
+		const el =
+			candidates.find((n) => {
+				const r = n.getBoundingClientRect();
+				return r.width > 0 && r.height > 0;
+			}) ?? candidates[0];
 		if (!el) return null;
+		const hasPseudoGlyph = ['::before', '::after'].some((p) => {
+			const c = globalThis.getComputedStyle(el, p).content;
+			return !['', 'none', 'normal', '""', "''"].includes(c);
+		});
 		const brand = clean(el.textContent ?? '') || undefined;
 		const svg = el.querySelector('svg');
 		const rects = svg ? [...svg.querySelectorAll('rect')] : [];
@@ -191,7 +193,8 @@ export async function findBrandMeta(page: Page): Promise<{
 			rectCount: rects.length,
 			firstRectWidth: rects[0]?.getBoundingClientRect().width ?? 0,
 			hasImg: Boolean(el.querySelector('img')),
-			hasCssMark
+			hasCssMark,
+			hasPseudoGlyph
 		};
 	});
 	if (!raw) return {};
