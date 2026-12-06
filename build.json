@@ -4110,7 +4110,16 @@
           "owner": "VaultAddLoginDialog",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-bx3hb4gw4q-action-button for hub.component.shared-primitives-action-button at f97d7e376c1ffca2a7b411539c12cab44d34645e",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.2281424364833336
+          }
+        ],
         "module": "hub.component.shared-primitives-action-button",
         "registered": "f97d7e376c1ffca2a7b411539c12cab44d34645e",
         "scaffold": "atomic"
