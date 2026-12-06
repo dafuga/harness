@@ -194,7 +194,7 @@ describe('rows the build fixed without look facts', () => {
 	test('an older plan judges no look, and a look that was not read fails a faithful part', async () => {
 		fixRealRows(workspace.root);
 		const older = await judged('agents', 'older-filled', { filledAdd: true });
-		expect(older).toMatchObject({ ...passed, notes: [] });
+		expect(older).toMatchObject({ ...passed, notes: [expect.stringContaining('Interaction:')] });
 		// Build #1 (plan run-Gg8bGp): "look not judged" was a note and 12 of 14 parts passed.
 		const why =
 			'e4 is at 945,22 164x26 in the plan and at 12,18 195x24 in the approved artboard as it renders now';
@@ -202,7 +202,7 @@ describe('rows the build fixed without look facts', () => {
 		const whole = await judged('toggle', 'unread-green');
 		const row = `packages/hub/src/components/${parts.toggle.part[1]}`;
 		const none = `${unread} any element of this part: ${why}`;
-		expect(whole).toMatchObject({ exit: 1, notes: [] });
+		expect(whole).toMatchObject({ exit: 1, notes: [expect.stringContaining('Interaction:')] });
 		expect(whole.failures).toEqual([{ ...look, row, expected, seen: none }]);
 		const real = realLookRows() as { parts: { part: string }[] };
 		const gap = { unread: { ids: ['e216'], crop: true, why } };
@@ -213,7 +213,7 @@ describe('rows the build fixed without look facts', () => {
 		const kept = await judged('toggle', 'partly-green');
 		write(realLookRows());
 		const some = `${unread} 1 of this part's design elements (e216): ${why}; its own crop is one of them, so the icons, colours, boxes and struck texts of the crop were not read`;
-		expect(kept).toMatchObject({ exit: 1, notes: [] });
+		expect(kept).toMatchObject({ exit: 1, notes: [expect.stringContaining('Interaction:')] });
 		expect(kept.failures).toEqual([{ ...look, row: 'e216', expected, seen: some }]);
 	}, 180_000);
 });

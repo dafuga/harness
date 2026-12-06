@@ -1,7 +1,8 @@
 // @harness-uid u_kw7hf3onif
-import { chromium, type Page } from '@playwright/test';
+import { chromium, type Browser, type Page } from '@playwright/test';
 import type { DesignBox } from '../buildPartRows.types';
 import { captureLaunch, type TextMode } from './captureText';
+import { interactIn } from './partInteractRun';
 import type { LayoutCopy, LayoutMark } from './partLayout.types';
 import type { BoardShot, ProofShot } from './partPicture.types';
 import { screenFacts } from './partPhoneGround';
@@ -96,6 +97,20 @@ function launchChromium(libs?: string, text: TextMode = 'gray') {
 	return chromium.launch({ env, ...captureLaunch(text) });
 }
 
+/** A region of a static design page, scripts off, as the plan pictures its artboard. */
+async function boardPicture(browser: Browser, { html, viewport, clip, shot }: BoardShot) {
+	const still = { viewport, javaScriptEnabled: false, serviceWorkers: 'block' as const };
+	const context = await browser.newContext(still);
+	try {
+		await context.route('**/*', (route) => route.abort());
+		const page = await context.newPage();
+		await page.setContent(html, { waitUntil: 'load' });
+		await page.screenshot({ path: shot, clip, animations: 'disabled' });
+	} finally {
+		await context.close();
+	}
+}
+
 /** Real Chromium with the in-page functions: each look is a fresh page of static markup. */
 export async function openPartPage(
 	script: string,
@@ -138,18 +153,8 @@ export async function openPartPage(
 				await context.close();
 			}
 		},
-		async board({ html, viewport, clip, shot }: BoardShot) {
-			const still = { viewport, javaScriptEnabled: false, serviceWorkers: 'block' as const };
-			const context = await browser.newContext(still);
-			try {
-				await context.route('**/*', (route) => route.abort());
-				const page = await context.newPage();
-				await page.setContent(html, { waitUntil: 'load' });
-				await page.screenshot({ path: shot, clip, animations: 'disabled' });
-			} finally {
-				await context.close();
-			}
-		},
+		board: (input: BoardShot) => boardPicture(browser, input),
+		interact: (input) => interactIn(browser, input),
 		close: () => browser.close()
 	};
 }

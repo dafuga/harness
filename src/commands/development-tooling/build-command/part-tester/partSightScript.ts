@@ -14,9 +14,8 @@ export const partSightGlobal = 'partTester';
  * The source of the in-page functions: beside this module, or, when this module is bundled into
  * `dist/index.js`, in the tester's folder of the checkout that bundle was built in.
  */
-function controlsEntry(): string {
+function controlsEntry(file: string): string {
 	const here = dirname(fileURLToPath(import.meta.url));
-	const file = 'partControls.ts';
 	const found = [join(here, file), join(here, '..', partTesterFolder, file)].find(existsSync);
 	if (found) return found;
 	throw new ExpectedCliError(
@@ -24,9 +23,15 @@ function controlsEntry(): string {
 	);
 }
 
-/** Bundle the in-page functions into one plain script that defines `partTester` in a page. */
-export async function partSightScript(): Promise<string> {
-	const entry = controlsEntry();
+/**
+ * Bundle the in-page functions into one plain script that defines `partTester` in a page; the
+ * interaction render's own functions, from their own file, define a global of their own.
+ */
+export async function partSightScript(
+	file = 'partControls.ts',
+	name = partSightGlobal
+): Promise<string> {
+	const entry = controlsEntry(file);
 	// Loaded at runtime so bundling `src/cli/index.ts` does not pull Vite and its optional peers in.
 	const { build } = await loadBuildTool<{ build: typeof viteBuild }>('vite');
 	const built = await build({
@@ -35,7 +40,7 @@ export async function partSightScript(): Promise<string> {
 		build: {
 			write: false,
 			minify: false,
-			lib: { entry, formats: ['iife'], name: partSightGlobal }
+			lib: { entry, formats: ['iife'], name }
 		}
 	});
 	const [bundle] = Array.isArray(built) ? built : [built];

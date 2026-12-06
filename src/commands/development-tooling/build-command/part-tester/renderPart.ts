@@ -2,8 +2,14 @@
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { svelte as sveltePlugin } from '@sveltejs/vite-plugin-svelte';
-import type { EnvironmentModuleNode, createServer as viteServer, ViteDevServer } from 'vite';
+import type {
+	EnvironmentModuleNode,
+	build as viteBuild,
+	createServer as viteServer,
+	ViteDevServer
+} from 'vite';
 import { loadBuildTool } from './loadBuildTool';
+import { clientBundles } from './partInteractClient';
 import type { PartProps, PartRenderer, RenderedPart, TesterProject } from './partTester.types';
 
 /** The package's own import aliases: `$lib`, and whatever its svelte.config.js declares. */
@@ -50,11 +56,14 @@ async function sheetsOf(server: ViteDevServer, url: string): Promise<string> {
 }
 
 /** Vite and its Svelte plugin, loaded when a renderer is opened and never bundled into the CLI. */
-async function rendererTools() {
-	const { createServer } = await loadBuildTool<{ createServer: typeof viteServer }>('vite');
+async function rendererTools(root: string) {
+	const { createServer, build } = await loadBuildTool<{
+		createServer: typeof viteServer;
+		build: typeof viteBuild;
+	}>('vite');
 	const plugin = '@sveltejs/vite-plugin-svelte';
 	const { svelte } = await loadBuildTool<{ svelte: typeof sveltePlugin }>(plugin);
-	return { createServer, svelte };
+	return { createServer, build, svelte, alias: await aliases(root) };
 }
 
 /**
@@ -66,7 +75,7 @@ export async function openPartRenderer(
 	project: TesterProject
 ): Promise<PartRenderer> {
 	const root = join(repo, project.root);
-	const { createServer, svelte } = await rendererTools();
+	const { createServer, build, svelte, alias } = await rendererTools(root);
 	const server = await createServer({
 		configFile: false,
 		root,
@@ -74,7 +83,7 @@ export async function openPartRenderer(
 		appType: 'custom',
 		cacheDir: join(repo, '.cache/harness/part-tester/vite'),
 		plugins: [svelte({ compilerOptions: { css: 'injected' } })],
-		resolve: { alias: await aliases(root) },
+		resolve: { alias },
 		server: { middlewareMode: true, hmr: false, watch: null, ws: false },
 		optimizeDeps: { noDiscovery: true, include: [] }
 	});
@@ -106,6 +115,8 @@ export async function openPartRenderer(
 				html
 			};
 		},
+		/** The part bundled for the browser, to mount it and take clicks; built once for each part. */
+		client: clientBundles({ build, svelte }, { repo, root, alias }),
 		/** The project's global stylesheets as one text, imports resolved. */
 		styles: () =>
 			(styles ??= Promise.all(

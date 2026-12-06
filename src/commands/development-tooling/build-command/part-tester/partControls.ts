@@ -81,7 +81,7 @@ export function seenControls(root: Element): SeenControl[] {
 const wantedRole = (row: WantedRow) => (row.role === 'link' ? 'button' : (row.role ?? ''));
 
 /** The controls that meet a wanted row: its role, a name that carries its name, and reachable. */
-const metBy = (controls: SeenControl[], row: WantedRow) =>
+export const metBy = (controls: SeenControl[], row: WantedRow) =>
 	controls.filter(
 		(control) =>
 			valuePattern(row.value).test(control.name) &&
