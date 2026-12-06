@@ -891,6 +891,7 @@
 			"sharedTip",
 			"mergeControlVariants",
 			"attachControlSizeVariants",
+			"unmappedControlNeeds",
 			"VariantScan",
 			"undefinedProperties",
 			"undefinedFailure",
@@ -5246,6 +5247,26 @@
 				"type": "{ pageName: string; layouts?: PlannedLayout[] }",
 				"required": true,
 				"description": "Target page name and planned shared layout components."
+			},
+			{
+				"name": "unmappedControlNeeds.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "unmappedControlNeeds.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "unmappedControlNeeds.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "unmappedControlNeeds.at",
+				"type": "{ pageName: string; layouts?: PlannedLayout[] }",
+				"required": true
 			},
 			{
 				"name": "undefinedProperties.html",
@@ -19172,6 +19193,39 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "unmappedControlNeeds",
+				"inputs": [
+					{
+						"name": "unmappedControlNeeds.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "unmappedControlNeeds.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "unmappedControlNeeds.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "unmappedControlNeeds.at",
+						"type": "{ pageName: string; layouts?: PlannedLayout[] }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unmappedControlNeeds",
+						"type": "{ parent: string; need: ChildNeed }[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "undefinedProperties",

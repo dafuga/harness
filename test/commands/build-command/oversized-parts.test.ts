@@ -77,7 +77,9 @@ describe('oversized parts', () => {
 			plannedAlike(elements, { kind: 'row', instances: ['r2'] }, [piece('Row', ['r1'])])
 		).toBeUndefined();
 	});
+});
 
+describe('tile vs row naming', () => {
 	test('names boxy side-by-side tiles as cards instead of rows', () => {
 		const tile = (id: string, x: number) => [
 			{ ...item(id, 'grid', 'li', [x, 10, 171, 162]), painted: true },

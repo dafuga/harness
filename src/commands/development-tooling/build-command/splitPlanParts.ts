@@ -1,7 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { attachControlSizeVariants, mergeControlVariants } from './controlVariants';
+import {
+	attachControlSizeVariants,
+	mergeControlVariants,
+	unmappedControlNeeds
+} from './controlVariants';
 import { elementBoxes } from './designCropCandidates';
 import { cropCuts } from './designCropFacts';
 import { hasVisibleDetail } from './designCropSheet';
@@ -61,6 +65,11 @@ async function splitOversizedParts(context: Context, stages: PlanSections, revie
 	const size = (part: Piece) => heldElements(context.elements, part.ids).length;
 	// The smallest first: a larger part around it then finds its children already planned.
 	for (const part of [...planned].sort((a, b) => size(a) - size(b))) await splitPart(split, part);
+	const missing = unmappedControlNeeds(context.elements, stages, review, {
+		pageName: context.session.input.name,
+		layouts: context.layouts
+	});
+	for (const { parent, need } of missing) await cutChild(split, parent, need);
 	const file = join(context.session.run, 'split-parts.json');
 	await writeFile(file, JSON.stringify(split.receipts, null, 2) + '\n');
 }
@@ -106,11 +115,11 @@ function freeName(pictures: Review['pictures'], wanted: string) {
 	return name;
 }
 function describe(context: Context, parent: string, kind: string, id: string) {
-	if (kind === 'row')
+	if (kind === 'row' || kind === 'card')
 		return (
-			'One row of the repeated group in ' +
+			`One ${kind} of the repeated group in ` +
 			parent +
-			', which keeps the frame and composes the rows.'
+			`, which keeps the frame and composes the ${kind}s.`
 		);
 	const element = context.elements.find((e) => e.id === id)!;
 	const words = element.text || element.label;
