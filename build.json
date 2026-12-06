@@ -3814,7 +3814,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.29472698999999997,
   "inventoryMinutes": 0.10371180243333333,
   "taskBuild": {
     "plan": "output/build-plans/HubMembersPage/run-avFRyY",
@@ -4111,6 +4111,15 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.08323654848333292
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed c96ed2bdf1a313bb5da6465b603b03febaca7ca7",
+            "costUsd": 0.29472698999999997,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 25.6528735359
           }
         ],
         "action": "edit",
@@ -4126,8 +4135,26 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/status-chip.hub-members-page.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-chip.hub-reminders-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-chip.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-chip.hub-members-page.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
-        }
+        },
+        "checkpoint": "c96ed2bdf1a313bb5da6465b603b03febaca7ca7"
       },
       {
         "name": "Status badge",
