@@ -75,6 +75,6 @@ async function writeBrief({ task }: HandoffRequest, dir: string) {
 async function writeDiff({ root, part }: HandoffRequest, dir: string) {
 	if (!part.registered || !part.checkpoint) return;
 	const range = [part.registered, part.checkpoint, '--', part.target, part.test];
-	const diff = await new GitAdapter(root).run(['diff', ...range]);
-	await writeFile(join(dir, 'worker.diff'), diff);
+	const diff = await new GitAdapter(root).run(['diff', ...range]).catch(() => undefined);
+	if (diff !== undefined) await writeFile(join(dir, 'worker.diff'), diff);
 }

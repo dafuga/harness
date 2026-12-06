@@ -1,5 +1,8 @@
 // @harness-uid u_kw7hf3onif
+import type { ContractRow, PartRows } from './buildPartRows.types';
+import type { JudgedBuildRows } from './buildPartUses.types';
 import type { BuildPart, TaskBuild } from './buildTask.types';
+import type { TaskRun } from './buildTaskRun.types';
 
 /**
  * Pure: whether the build takes a part from the shared component list as it is: the plan marked
@@ -8,8 +11,21 @@ import type { BuildPart, TaskBuild } from './buildTask.types';
 export const reusedAsIs = (part: BuildPart) =>
 	Boolean(part.existing) && part.registry?.state === 'reuse';
 
+/** Pure: an existing shared part currently extended for this page from the shared list. */
+export const extendedReused = (part: BuildPart) =>
+	Boolean(part.extended && part.registry?.state === 'reuse');
+
+/** Pure: whether a component source renders a `children` snippet slot. */
+export const isFrameSlotSource = (source?: string) =>
+	Boolean(source && /\bchildren\b[\s\S]*Snippet|\{@render\s+children/.test(source));
+
 /** A part this build makes: its check holds it to every row the build fixed for it. */
 const judgedInFull = (part: BuildPart) => !part.reused && !part.existing;
+
+const holds = (part: PartRows, row: ContractRow) =>
+	part.rows.some(
+		(held) => held.id === row.id && held.kind === row.kind && held.value === row.value
+	);
 
 /**
  * Pure: the plan names of the parts that compose a part, directly or through other parts, and
@@ -31,9 +47,40 @@ export function composersOf(build: Pick<TaskBuild, 'parts'>, part: BuildPart): s
 }
 
 /**
- * Pure: what the check of a component reused as it is adds: `--reused` with the parts above it
- * that are judged in full, as a JSON list. The tester then judges it on its own rows and leaves
- * the content rows those parts hold to them. Nothing for any other part.
+ * Pure: for an extended shared `children`-slot frame whose content rows are all held by its
+ * composers, strip parent-owned content rows from its brief/contract while keeping its style.
+ */
+export async function frameOwnRows<Row extends PartRows>(
+	run: Pick<TaskRun, 'build' | 'ports'>,
+	part: BuildPart,
+	fixed: JudgedBuildRows,
+	rows: Row
+): Promise<Row> {
+	if (!extendedReused(part) || rows.slots?.length || !rows.rows.length) return rows;
+	const source = await run.ports.source(part.target);
+	if (!isFrameSlotSource(source)) return rows;
+	const above = composersOf(run.build, part).flatMap(
+		(name) => fixed.parts.find((entry) => entry.part === name) ?? []
+	);
+	if (!above.length || rows.rows.some((row) => !above.some((holder) => holds(holder, row))))
+		return rows;
+	const drawn = { struck: undefined, paints: undefined, surfaces: undefined, icons: undefined };
+	return {
+		...rows,
+		...drawn,
+		bands: undefined,
+		marks: undefined,
+		phone: undefined,
+		rows: [],
+		own: true
+	};
+}
+
+/**
+ * Pure: what the check of a component reused (or extended) from the shared list adds: `--reused`
+ * with the parts above it that are judged in full, as a JSON list.
  */
 export const reusedArgv = (build: Pick<TaskBuild, 'parts'>, part: BuildPart) =>
-	reusedAsIs(part) ? ['--reused', JSON.stringify(composersOf(build, part))] : [];
+	reusedAsIs(part) || extendedReused(part)
+		? ['--reused', JSON.stringify(composersOf(build, part))]
+		: [];

@@ -24,7 +24,11 @@ const listed = (part: BuildPart) =>
 	!(part.kind === 'layout' && part.decision === 'adapt');
 
 const claimOf = (run: ListedRun, part: BuildPart) => ({
-	...{ component: part.component, target: part.target, files: [part.target, part.test] },
+	...{
+		component: part.component,
+		target: part.target,
+		files: [...new Set([part.target, ...(part.tests?.existing ?? []), part.test])]
+	},
 	...(run.build.judge ? { receipt: run.build.judge.hash } : {})
 });
 
@@ -143,11 +147,14 @@ export async function followPlan(run: ListedRun, scope: BuildPart[]) {
 	await noteFollowed(run, marked);
 }
 
-/** As a wave lands: flip every component of it this build made to EXISTING, pinned to `commit`. */
+/** As a wave lands: flip every component this build made or extended to EXISTING, pinned to `commit`. */
 export async function flipPassed(run: ListedRun, targets: string[], commit: string) {
 	const port = run.ports.registry;
 	const mine = (part: BuildPart) =>
-		part.registry?.state === 'build' && !part.registry.published && targets.includes(part.target);
+		(part.registry?.state === 'build' ||
+			Boolean(part.extended && part.registry?.state === 'reuse')) &&
+		!part.registry?.published &&
+		targets.includes(part.target);
 	for (const part of port ? run.build.parts.filter(mine) : []) {
 		try {
 			const shared = await port!.passed({ ...claimOf(run, part), commit });
@@ -171,6 +178,11 @@ function failedHere(part: BuildPart) {
 	return notTried.has(last.cause ?? '') ? undefined : last;
 }
 
+const variantFail = (part: BuildPart, cause: string | undefined) =>
+	cause === 'differs' ||
+	cause === 'compat' ||
+	(part.kind === 'component' && part.stages.some((row) => row.cause === 'differs'));
+
 /**
  * At the end of a run: a reused component that is not this page's drawing is marked so, and the
  * list is told of every component this build was to make and could not.
@@ -182,7 +194,7 @@ export async function settleFollowed(run: ListedRun, scope: BuildPart[]) {
 		const mark = part.registry;
 		const last = failedHere(part);
 		if (!mark || !last) continue;
-		if (mark.state === 'reuse' && last.cause === 'differs') mark.state = 'differs';
+		if (mark.state === 'reuse' && variantFail(part, last.cause)) mark.state = 'differs';
 		if (mark.state !== 'build') continue;
 		const evidence = part.handoff?.evidence ? { evidence: part.handoff.evidence } : {};
 		await port.failed({ ...claimOf(run, part), ...evidence }).catch(() => undefined);

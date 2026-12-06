@@ -40,12 +40,11 @@ function extend(part: BuildPart, page: string, unit: RegisteredTarget, tests: st
 }
 
 /**
- * Whether a part the tester just judged is to be extended: one that differs. A shared component
- * the plan took from the project's list is used as it is or not at all: it stays failed with
- * what the tester measured, and only a layout part is extended for a page.
+ * Whether a part the tester just judged is to be extended: one that differs, unless it is a
+ * backdrop layout taken as it is behind the page.
  */
 const extendable = (part: BuildPart) =>
-	part.stages.at(-1)?.cause === 'differs' && !(part.registry && part.kind !== 'layout');
+	part.stages.at(-1)?.cause === 'differs' && !part.registry?.backdrop;
 
 /**
  * Register a differing shared part (layout or leaf component) and turn it into an additive edit
