@@ -4282,7 +4282,16 @@
           "ReminderList"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-c1f4cmmyxc-hub-reminders-work-reminders-section for hub.component.planning-collaboration-hub-reminders-work-reminders-section at 935ee0356f181ce7fe73713551eb793b2465542b",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.08241973683333394
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-reminders-work-reminders-section",
         "registered": "935ee0356f181ce7fe73713551eb793b2465542b"
       },
