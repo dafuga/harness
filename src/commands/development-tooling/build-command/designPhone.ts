@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { fillArtboardPlaceholders } from './artboardPlaceholders';
 import { boxInside } from './buildLayoutSlot';
 import type {
 	BuildRows,
@@ -41,7 +42,7 @@ export async function readPhoneDesign(root: string, name: string): Promise<Phone
 	try {
 		const design = await readPageDesign(root, name);
 		for (const board of design.artboards.slice(1)) {
-			const html = await design.tree.read(board.path);
+			const html = fillArtboardPlaceholders(await design.tree.read(board.path));
 			const view = phoneSize(html);
 			if (!view) continue;
 			const script = await partSightScript();

@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fillArtboardPlaceholders } from './artboardPlaceholders';
 import type { LayoutBoard } from './buildLayoutBoard.types';
 import type { LayoutView } from './buildLayout.types';
 import { onBoard } from './buildLayoutSlot';
@@ -21,7 +22,7 @@ async function readBoard(root: string, name: string, part: PlanPart): Promise<La
 		if (!board) throw new Error(`the approved design has no artboard ${index}`);
 		if (part.artboard && part.artboard !== board.path)
 			throw new Error(`artboard ${index} of the approved design is ${board.path}`);
-		const html = await design.tree.read(board.path);
+		const html = fillArtboardPlaceholders(await design.tree.read(board.path));
 		return await inspectPlanBoard(root, html, async (page) => {
 			await page.setViewportSize(viewport);
 			const elements = await renderedCropBoxes(page);
