@@ -4060,6 +4060,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageTitleHeading.svelte: e38 [example] expected: text \"Reminders\" visible to a person; seen: not in the page (DOM text: \"Harness · Designs\") | PageTitleHeading [example] expected: text \"Harness · Designs\" rendered without horizontal truncation within 93px; seen: text truncated/overflows at 153px (60px past 93px) | e38 [style] expected: width ~93px, as the design draws PageTitleHeading; seen: 184px (overflows design box by 91px) | shared-0.png [picture] expected: the part 93x27 px, the size the design crop draws it (each side within 2px or 4%); seen: 93x24 px",
             "cause": "differs",
             "minutes": 2.551427753100001
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-h1hjvd6vg6-page-title-heading for hub.component.shared-primitives-page-title-heading at 4edec38b8f5b01c12b4002762af95d9e353f75cb",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.08152361274999954
           }
         ],
         "action": "edit",
