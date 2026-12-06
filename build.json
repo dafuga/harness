@@ -3840,7 +3840,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.08015265695,
   "taskBuild": {
@@ -3972,7 +3972,10 @@
           "owner": "VaultAddLoginDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-login-card",
+        "registered": "f97d7e376c1ffca2a7b411539c12cab44d34645e",
+        "scaffold": "atomic"
       },
       {
         "name": "Action button",
@@ -3993,7 +3996,10 @@
           "owner": "VaultAddLoginDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-action-button",
+        "registered": "f97d7e376c1ffca2a7b411539c12cab44d34645e",
+        "scaffold": "atomic"
       },
       {
         "name": "Header",
@@ -4008,7 +4014,10 @@
           "Icon button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-add-login-dialog-header",
+        "registered": "f97d7e376c1ffca2a7b411539c12cab44d34645e",
+        "scaffold": "atomic"
       },
       {
         "name": "Login details",
@@ -4023,7 +4032,10 @@
           "Login card"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-add-login-dialog-login-details",
+        "registered": "f97d7e376c1ffca2a7b411539c12cab44d34645e",
+        "scaffold": "atomic"
       },
       {
         "name": "Action buttons",
@@ -4038,7 +4050,10 @@
           "Action button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-add-login-dialog-action-buttons",
+        "registered": "f97d7e376c1ffca2a7b411539c12cab44d34645e",
+        "scaffold": "atomic"
       },
       {
         "name": "VaultAddLoginDialog",
@@ -4056,8 +4071,13 @@
           "Action buttons"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.accounts-access-vault-add-login-dialog",
+        "registered": "f97d7e376c1ffca2a7b411539c12cab44d34645e"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
