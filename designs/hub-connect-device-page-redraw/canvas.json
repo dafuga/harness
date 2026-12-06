@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "HubConnectDevicePage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Connect device: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Connect a Harness device: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "HubConnectDevicePage: phone"
+		}
+	]
+}
