@@ -8,6 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { URL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { loadPlaywright } from './chrome-pac.mjs';
+import { completePhoneTapReauth } from './google-phone-reauth.mjs';
 
 const KEYCHAIN_BIN = join(homedir(), '.harness', 'mythos', 'bin', 'mythos-keychain');
 const STATUS_DIR = join(homedir(), '.harness', 'mythos');
@@ -125,6 +126,34 @@ async function main() {
 	try {
 		await page.goto(DASHBOARD_URL, { waitUntil: 'domcontentloaded', timeout: 20_000 });
 		await page.waitForTimeout(2000);
+		if (!new URL(page.url()).pathname.startsWith('/dashboard')) {
+			const googleLink = page
+				.locator('a, button')
+				.filter({ hasText: /sign in with google/iu })
+				.first();
+			if (await googleLink.isVisible({ timeout: 10_000 }).catch(() => false)) {
+				await googleLink.click({ timeout: 10_000 });
+				await page
+					.waitForURL(
+						(u) => {
+							const parsed = new URL(u);
+							return (
+								parsed.hostname === 'accounts.google.com' ||
+								parsed.pathname.startsWith('/dashboard')
+							);
+						},
+						{ timeout: 15_000 }
+					)
+					.catch(() => undefined);
+			}
+			await completePhoneTapReauth(page, {
+				keysUrl: DASHBOARD_URL,
+				email: 'danielfugere28@gmail.com'
+			});
+			await page.waitForURL((u) => new URL(u).pathname.startsWith('/dashboard'), {
+				timeout: 20_000
+			});
+		}
 		if (!new URL(page.url()).pathname.startsWith('/dashboard')) {
 			throw new Error('Chrome 9333 is not signed into my.nordaccount.com.');
 		}
