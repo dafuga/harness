@@ -135,7 +135,8 @@ export async function judgeThemes(asked: ThemesAsked, ports: ThemePorts): Promis
 }
 
 /** Pure: every size's verdict in one line for the worker and the receipt. */
-export function sizesLine({ sizes }: Pick<PartReport, 'sizes'>): string[] {
+export function sizesLine(report: Pick<PartReport, 'sizes'>): string[] {
+	const { sizes } = report;
 	if (!sizes) return [];
 	const said = ({ size, verdict, failures }: SizeVerdict) =>
 		`${size} ${verdict}${failures ? ` (${failures})` : ''}`;

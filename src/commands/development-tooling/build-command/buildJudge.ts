@@ -111,7 +111,13 @@ export async function fixBuildJudge(
 	await mkdir(out, { recursive: true });
 	const libs = env.LD_LIBRARY_PATH;
 	await testerStarts(root, env, libs);
-	return { rows, hash: await partTesterHash(root, rows), out, ...(libs ? { libs } : {}), ...themes.said };
+	return {
+		rows,
+		hash: await partTesterHash(root, rows),
+		out,
+		...(libs ? { libs } : {}),
+		...themes.said
+	};
 }
 
 /** Primary-artboard sections and shared non-backdrop layouts that share the phone artboard. */

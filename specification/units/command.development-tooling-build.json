@@ -1104,6 +1104,8 @@
 			"phoneShows",
 			"sectionShare",
 			"pageShares",
+			"headerShare",
+			"readPhoneHeaderBox",
 			"inspectPlanBoard",
 			"showArtboard",
 			"saveRenderedArtboard",
@@ -4600,13 +4602,8 @@
 				"required": true
 			},
 			{
-				"name": "sizedThemes.light",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "sizedThemes.dark",
-				"type": "unknown",
+				"name": "sizedThemes.themes",
+				"type": "Awaited<ReturnType<typeof gatedThemes>>",
 				"required": true
 			},
 			{
@@ -6394,7 +6391,7 @@
 			},
 			{
 				"name": "phoneRows.mark",
-				"type": "unknown",
+				"type": "string",
 				"required": false
 			},
 			{
@@ -6411,7 +6408,7 @@
 			},
 			{
 				"name": "phoneFacts.mark",
-				"type": "unknown",
+				"type": "string",
 				"required": false
 			},
 			{
@@ -6420,13 +6417,8 @@
 				"required": true
 			},
 			{
-				"name": "withNarrow.pages",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "withNarrow.sections",
-				"type": "unknown",
+				"name": "withNarrow.scope",
+				"type": "PageSections",
 				"required": true
 			},
 			{
@@ -6553,6 +6545,31 @@
 				"type": "string[][]",
 				"required": true,
 				"description": "Owning sections of each phone row, in the same order."
+			},
+			{
+				"name": "headerShare.part",
+				"type": "PartRows",
+				"required": true
+			},
+			{
+				"name": "headerShare.rows",
+				"type": "ContractRow[]",
+				"required": true
+			},
+			{
+				"name": "headerShare.icons",
+				"type": "PartIcon[]",
+				"required": true
+			},
+			{
+				"name": "headerShare.box",
+				"type": "DesignBox",
+				"required": true
+			},
+			{
+				"name": "readPhoneHeaderBox.page",
+				"type": "{ evaluate<T>(fn: () => T): Promise<T> }",
+				"required": true
 			},
 			{
 				"name": "inspectPlanBoard.root",
@@ -11206,8 +11223,8 @@
 				"required": true
 			},
 			{
-				"name": "sizesLine.sizes",
-				"type": "unknown",
+				"name": "sizesLine.report",
+				"type": "Pick<PartReport, 'sizes'>",
 				"required": true
 			},
 			{
@@ -18914,13 +18931,8 @@
 						"required": true
 					},
 					{
-						"name": "sizedThemes.light",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "sizedThemes.dark",
-						"type": "unknown",
+						"name": "sizedThemes.themes",
+						"type": "Awaited<ReturnType<typeof gatedThemes>>",
 						"required": true
 					}
 				],
@@ -22802,7 +22814,7 @@
 					},
 					{
 						"name": "phoneRows.mark",
-						"type": "unknown",
+						"type": "string",
 						"required": false
 					}
 				],
@@ -22833,14 +22845,14 @@
 					},
 					{
 						"name": "phoneFacts.mark",
-						"type": "unknown",
+						"type": "string",
 						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "phoneFacts",
-						"type": "unknown",
+						"type": "PhoneFacts",
 						"description": "The page's phone facts: size, phone rows and the desktop rows no phone row holds."
 					}
 				],
@@ -22856,13 +22868,8 @@
 						"required": true
 					},
 					{
-						"name": "withNarrow.pages",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "withNarrow.sections",
-						"type": "unknown",
+						"name": "withNarrow.scope",
+						"type": "PageSections",
 						"required": true
 					},
 					{
@@ -23097,6 +23104,57 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "headerShare",
+				"inputs": [
+					{
+						"name": "headerShare.part",
+						"type": "PartRows",
+						"required": true
+					},
+					{
+						"name": "headerShare.rows",
+						"type": "ContractRow[]",
+						"required": true
+					},
+					{
+						"name": "headerShare.icons",
+						"type": "PartIcon[]",
+						"required": true
+					},
+					{
+						"name": "headerShare.box",
+						"type": "DesignBox",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "headerShare",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readPhoneHeaderBox",
+				"inputs": [
+					{
+						"name": "readPhoneHeaderBox.page",
+						"type": "{ evaluate<T>(fn: () => T): Promise<T> }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPhoneHeaderBox",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "inspectPlanBoard",
@@ -33659,8 +33717,8 @@
 				"name": "sizesLine",
 				"inputs": [
 					{
-						"name": "sizesLine.sizes",
-						"type": "unknown",
+						"name": "sizesLine.report",
+						"type": "Pick<PartReport, 'sizes'>",
 						"required": true
 					}
 				],

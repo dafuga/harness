@@ -140,8 +140,11 @@ export async function readDesignLooks(
 	source?: string | (ShownDesign & { designRevision?: string })
 ): Promise<DesignLooks> {
 	try {
-		const { folder, theme = 'light', designRevision } =
-			typeof source === 'string' ? { folder: source } : (source ?? {});
+		const {
+			folder,
+			theme = 'light',
+			designRevision
+		} = typeof source === 'string' ? { folder: source } : (source ?? {});
 		const saved = await savedPlanRender(root, folder);
 		const approved = await approvedArtboard(root, name);
 		sameDesign(saved, approved, designRevision);

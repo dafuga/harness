@@ -119,8 +119,9 @@ export async function gatedThemes(input: ThemeInput, selected?: string[]) {
 /** The rows a build fixes, with every size of both themes, and the other artboards they name. */
 export async function sizedThemes(
 	input: ThemeInput,
-	{ light, dark }: Awaited<ReturnType<typeof gatedThemes>>
+	themes: Awaited<ReturnType<typeof gatedThemes>>
 ) {
+	const { light, dark } = themes;
 	const lit = await withScreens(light.rows, input, 'light');
 	if (typeof dark === 'string') return { rows: withDarkRows(lit, dark), boards: light.boards };
 	const night = await withScreens(dark.rows, input, 'dark');

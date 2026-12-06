@@ -12,7 +12,14 @@ import type { PlanPart } from './buildTask.types';
 import type { PhoneDesign, PageSections } from './designPhone.types';
 import { drawsDark, inTheme, sizeName, type NarrowSize, type ThemeName } from './designSizes';
 import { declaredSize } from './designViewport';
-import { pageShares, phoneOwners, phoneShows, sectionShare } from './designPhoneShares';
+import {
+	headerShare,
+	pageShares,
+	phoneOwners,
+	phoneShows,
+	readPhoneHeaderBox,
+	sectionShare
+} from './designPhoneShares';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { readPageDesign } from './pageDesignManifest';
 import type { DesignSeen, DesignSight } from './part-tester/designSight.types';
@@ -98,7 +105,7 @@ export const readPhoneDesign = (root: string, name: string) =>
  * drawn inside it, so one element is never judged as two; that label is a row apart from the
  * same words drawn loose, such as a title that names the button below it.
  */
-export function phoneRows(sight: DesignSight, mark = marks.phone): ContractRow[] {
+export function phoneRows(sight: DesignSight, mark: string = marks.phone): ContractRow[] {
 	const rows: ContractRow[] = [];
 	const held = new Map<string, ContractRow>();
 	const inside = (text: DesignBox, { edges: [left, top, right, bottom] }: DesignSeen) =>
@@ -131,58 +138,29 @@ export function phoneRows(sight: DesignSight, mark = marks.phone): ContractRow[]
 	return rows;
 }
 
-const phoneIcons = (sight: DesignSight, mark = marks.phone): PartIcon[] =>
+const phoneIcons = (sight: DesignSight, mark: string = marks.phone): PartIcon[] =>
 	(sight.icons ?? []).flatMap(({ edges, points, mark: drawn, by }, index) =>
 		points ? [{ id: `${mark}i${index + 1}`, box: boxOf(edges), points, mark: drawn, by }] : []
 	);
-
-function readPhoneHeaderBox(page: { evaluate<T>(fn: () => T): Promise<T> }) {
-	return page.evaluate(() => {
-		const doc = globalThis.document;
-		const dialogs = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],.psheet';
-		const open = [...doc.body.querySelectorAll(dialogs)].filter((el) => el.checkVisibility()).at(-1);
-		const scope = open ?? doc.body;
-		const origin = open ? open.getBoundingClientRect().top : 0;
-		const hit = [...scope.querySelectorAll('header,[class*="page-head"]')].find((el) => {
-			if (!el.checkVisibility({ checkOpacity: true })) return false;
-			if (el.closest('nav,aside') || (!open && el.closest(dialogs))) return false;
-			const b = el.getBoundingClientRect();
-			return b.height >= 32 && b.height <= 140 && b.width >= 200 && b.top - origin <= 48;
-		});
-		if (!hit) return undefined;
-		const b = hit.getBoundingClientRect();
-		return { x: Math.round(b.x), y: Math.round(b.y), width: Math.round(b.width), height: Math.round(b.height) };
-	});
-}
-
-function headerShare(part: PartRows, sight: DesignSight, icons: PartIcon[], box: DesignBox) {
-	const inBox = (entry: DesignSeen) => boxInside(boxOf(entry.edges), box);
-	const rows = phoneRows({
-		...sight,
-		texts: sight.texts.filter(inBox),
-		controls: sight.controls.filter(inBox)
-	});
-	const kept = new Set(part.rows.filter((row) => phoneShows(rows, row)).map((row) => row.id));
-	const absent = [...new Set(part.rows.map((row) => row.id))].filter((id) => !kept.has(id));
-	const own = icons.filter((icon) => boxInside(icon.box, box));
-	return { rows, absent, ...(own.length ? { icons: own } : {}) };
-}
 
 /** Pure: one page's phone facts; a desktop element is absent when the phone rows do not hold its words. */
 export function phoneFacts(
 	part: PartRows,
 	phone: Exclude<PhoneDesign, { reason: string }>,
-	mark = marks.phone
-) {
+	mark: string = marks.phone
+): PhoneFacts {
 	const rows = phoneRows(phone.sight, mark);
 	const kept = new Set(part.rows.filter((row) => phoneShows(rows, row)).map((row) => row.id));
 	const absent = [...new Set(part.rows.map((row) => row.id))].filter((id) => !kept.has(id));
 	const icons = phoneIcons(phone.sight, mark);
-	const drawn = icons.length ? { icons } : {};
-	const painted = phone.ground ? { ground: phone.ground } : {};
-	const { width, height } = phone;
-	const facts: PhoneFacts = { width, height, rows, absent, ...drawn, ...painted };
-	return facts;
+	return {
+		width: phone.width,
+		height: phone.height,
+		rows,
+		absent,
+		...(icons.length ? { icons } : {}),
+		...(phone.ground ? { ground: phone.ground } : {})
+	};
 }
 
 /**
@@ -191,11 +169,12 @@ export function phoneFacts(
  */
 export function withNarrow<Rows extends BuildRows>(
 	rows: Rows,
-	{ pages, sections: parts }: PageSections,
+	scope: PageSections,
 	design: PhoneDesign,
 	size: NarrowSize = 'phone'
 ): Rows {
 	if ('reason' in design) return { ...rows, ...keyed(size, design.reason) };
+	const { pages, sections: parts } = scope;
 	const { width, height } = design;
 	const drawn = phoneRows(design.sight, marks[size]);
 	const icons = phoneIcons(design.sight, marks[size]);
@@ -215,11 +194,16 @@ export function withNarrow<Rows extends BuildRows>(
 		// A phone layout part whose row gave no size is judged at the phone artboard's.
 		if (size === 'phone' && part.phoneOnly && !part.view)
 			return { ...part, view: { width, height } };
-		if (size === 'phone' && headerNames.has(part.part) && design.headerBox)
-			return {
-				...part,
-				phone: { width, height, ...headerShare(part, design.sight, icons, design.headerBox) }
-			};
+		if (size === 'phone' && headerNames.has(part.part) && design.headerBox) {
+			const box = design.headerBox;
+			const inBox = (entry: DesignSeen) => boxInside(boxOf(entry.edges), box);
+			const hRows = phoneRows({
+				...design.sight,
+				texts: design.sight.texts.filter(inBox),
+				controls: design.sight.controls.filter(inBox)
+			});
+			return { ...part, phone: { width, height, ...headerShare(part, hRows, icons, box) } };
+		}
 		if (!named.has(part.part)) return part;
 		const share = { width, height, ...sectionShare(part, drawn, owners) };
 		return { ...part, ...keyed(size, share) };
