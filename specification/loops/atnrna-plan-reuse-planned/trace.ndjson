@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-06T17:03:59.680Z","name":"atnrna-plan-reuse-planned","goal":"Match new shared parts and non-visual modules against other pending/approved plans by role and structure (reuse-planned) using one canonical name","template":"bug-fix","templateLineage":["bug-fix"]}
