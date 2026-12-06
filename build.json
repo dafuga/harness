@@ -4245,6 +4245,13 @@
           "added": [
             "packages/hub/test/components/shared-primitives/text-input.vault-request-review-dialog.test.ts"
           ]
+        },
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
         }
       },
       {
