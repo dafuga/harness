@@ -114,7 +114,7 @@ function rowListGridProblems(board: BoardSnapshot, desktop?: BoardSnapshot): Des
 	if (
 		board.artboard === 'Tablet' &&
 		desktop &&
-		desktop.cards.length >= 2 &&
+		(desktop.cards.length >= 2 || desktop.lists.some((l) => l.columns === 1 && l.itemCount >= 3)) &&
 		!desktop.lists.some((l) => isFullWidthRowList(l, desktop.width))
 	)
 		return [];
