@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-view overview -->
+<!-- @harness-uid u_ggh5elbpyn -->
 <script lang="ts">
 	import type {
 		HomeChatReceipt,
