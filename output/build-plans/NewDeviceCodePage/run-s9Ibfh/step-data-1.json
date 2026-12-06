@@ -1,0 +1,111 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/NewDeviceAccessDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubNewProjectDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewProjectDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewReminderDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubTaskDetailPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated private R2 binding.\n- packages/hub/src/services/verification-evidence/email-proof-service/authSecrets.ts: Derive separate lookup and encryption keys and generate opaque or human-entered codes.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browser-bridge/browserEvidenceReads.ts: Use the project permission guard for evidence and verified artifact requests.\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubSettingsHomePage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubBrowserViewerDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubComputerDetailDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubInviteDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNotificationSettingsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlanDetailDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\nApproved primary design for NewDeviceCodePage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|main||||1440x904\ne3|e2|section||||720x504\ne4|e3|h1|||Enter this code on your iPhone or Mac|448x32\ne5|e3|p|||Personal account|112x24\ne6|e3|div||||640x120\ne7|e6|data|||482 913|608x80\ne8|e3|div|status|||464x24\ne9|e8|span||||312x24\ne10|e9|span||||16x16\ne11|e10|svg||||16x16\ne13|e9|span|||Waiting for approval from a trusted device…|280x24\ne14|e8|span|||Code expires in 4:32|144x24\ne15|e3|button|||Get a new code|144x40\ne16|e3|p|||Open Harness on a device you already use; it will ask you to type this code.|488x24\ne17|e3|div||||640x40\ne18|e17|span|||This device|72x16\ne19|e17|span|||harbor-mbp-2 (MacBook Pro, macOS)|240x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"NewDeviceCodePage: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x760\\ne2|e1|header||||352x96\\ne3|e2|h1|||Enter this code on your iPhone or Mac|352x72\\ne4|e2|p|||Personal account|352x24\\ne5|e1|section||||352x120\\ne6|e5|data|||482 913|320x64\\ne7|e1|div|status|||352x48\\ne8|e7|div||||352x24\\ne9|e8|svg||||16x16\\ne12|e8|span|||Waiting for approval from a trusted device…|296x24\\ne13|e7|p|||Code expires in 4:32|352x24\\ne14|e1|button|||Get a new code|352x48\\ne15|e1|p|||Open Harness on a device you already use; it will ask you to type this code.|352x40\\ne16|e1|section||||352x72\\ne17|e16|p|||This device|320x16\\ne18|e16|p|||harbor-mbp-2 (MacBook Pro, macOS)|320x24\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0142134,
+    "minutes": 1.9094518201333333,
+    "usage": {
+      "input_tokens": 5749,
+      "output_tokens": 27277,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Pairing session store / API",
+        "description": "Client store for the current pairing session: holds the code, its expiry, the requesting device and the personal account scope, and wraps the create and status calls.",
+        "usedBy": [
+          "Pairing section (e3)",
+          "Account scope line (e5)",
+          "Pairing code value (e7)",
+          "This device row (e17)"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Approval status polling source",
+        "description": "Polls the pairing session while no trusted device has approved it, and reports approval or expiry back to the page.",
+        "usedBy": [
+          "Waiting status row (e8)",
+          "Waiting status text (e13)"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Regenerate pairing code action",
+        "description": "Mutation that discards the current code, requests a fresh pairing session, and restarts the countdown and status polling.",
+        "usedBy": [
+          "Get a new code button (e15)"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Code expiry countdown controller",
+        "description": "Timer state that counts down from the code's expiry time, reports the remaining time, and marks the session expired when it reaches zero.",
+        "usedBy": [
+          "Code expiry text (e14)",
+          "Waiting status row (e8)"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Pairing code formatting helper",
+        "description": "Pure helper that groups the six-digit code into two halves of three digits and formats remaining time as minutes and seconds.",
+        "usedBy": [
+          "Pairing code value (e7)",
+          "Code expiry text (e14)"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Pairing session endpoints",
+        "description": "Server endpoints that issue a pairing session for the signed-in personal account with its code and expiry, and report whether a trusted device has approved it.",
+        "usedBy": [
+          "Pairing session store / API",
+          "Approval status polling source",
+          "Regenerate pairing code action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Pairing code generator",
+        "description": "Generates the human-typed pairing code and derives its lookup key on the server.",
+        "usedBy": [
+          "Pairing session endpoints"
+        ],
+        "repoPath": "packages/hub/src/services/verification-evidence/email-proof-service/authSecrets.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Pairing handoff store",
+        "description": "Conditional database operations that hold the one-time pairing handoff record for each pairing session.",
+        "usedBy": [
+          "Pairing session endpoints"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts",
+        "status": "exists"
+      }
+    ]
+  },
+  "validation": "passed"
+}

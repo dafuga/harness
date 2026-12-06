@@ -1,0 +1,176 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "NewDeviceCodePage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole card is visible, with the heading, account line, code, status row, button, helper text and device footer all inside it and nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ebe906a6ddabbfa55e3e3e05b88626fea554565e7d41b3ed3b1777a373af2ec3",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Heading and account line",
+      "image": "main-0.png",
+      "elementIds": [
+        "e4",
+        "e5"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole h1 'Enter this code on your iPhone or Mac' with 'Personal account' directly beneath it; no code, status or button is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2289e8bfbba614f4e3b40093ef7faba1680ef2e08cd515f66faad39abc0819ef",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Pairing code",
+      "image": "main-1.png",
+      "elementIds": [
+        "e7"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The complete code '482 913' is visible inside its grey block with no digit cut at any edge; the crop holds only block fill around it, with nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "96328863dc77fd85cc288a596f3727f84705e4c40c0940d026b11f9e47484d74",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Approval status and expiry",
+      "image": "main-2.png",
+      "elementIds": [
+        "e8"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The spinner icon, 'Waiting for approval from a trusted device…' and 'Code expires in 4:32' are all whole, and no button or helper text is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "17a07a19d84956132a065b49d67927c8694d1c7c7065dab169a3e51da6c6ffcb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Get a new code button",
+      "image": "main-3.png",
+      "elementIds": [
+        "e15"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full rounded border and the label 'Get a new code' are visible on all sides at 3x, with no other content in the crop.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2ad7e24f6dd6863a364c365584c8762e4ba70df4d5ca2642b6d241dc22299174",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Instructions",
+      "image": "main-4.png",
+      "elementIds": [
+        "e16"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full sentence from 'Open' to 'this code.' is visible with nothing beside it, so the paragraph is whole.",
+      "model": "claude-haiku-5-5",
+      "sha256": "60a5b966d1701e79b412587af6d72b72c672f863bd38849045b6e4c7ee4e5498",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "This device row",
+      "image": "main-5.png",
+      "elementIds": [
+        "e17"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The 'This device' label and the 'harbor-mbp-2 (MacBook Pro, macOS)' device name are both shown in full. The description names only this one row, so the sibling counted under likeLeftOut does not make it clipped.",
+      "model": "claude-haiku-5-5",
+      "sha256": "690d507bb2ee1b5138e9968b7ee7ed4530be7a80545be0f04c2c87287924081d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e6"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole filled box with rounded corners around 482 913 is shown, with only a small margin and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "98ab10b1b8d9cd3ed20aa2e8e2b9768e9721431c60eec0584936ebc7cb9f898f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Pairing code card",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e6"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole card is shown with 482 913 as its only content, and its rounded edges are intact on all sides.",
+      "model": "claude-haiku-5-5",
+      "sha256": "98ab10b1b8d9cd3ed20aa2e8e2b9768e9721431c60eec0584936ebc7cb9f898f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Action button",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e15"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The bordered button with the full label 'Get a new code' is shown, and all four edges are visible. The 3x enlargement is a valid view of the whole button.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2ad7e24f6dd6863a364c365584c8762e4ba70df4d5ca2642b6d241dc22299174",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label and value pair",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e18",
+        "e19"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the label 'This device' and the value 'harbor-mbp-2 (MacBook Pro, macOS)' in full, with the closing parenthesis and the descenders intact at the right edge. Nothing beyond the two spans appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7fcc8081531d1372de72abd9501ab944ddd7b1dc4c8f2969e257b989e710c448",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 11,
+  "layout": 0,
+  "main": 7,
+  "shared": 4,
+  "behaviors": 8,
+  "chargedAttempts": 7
+}
