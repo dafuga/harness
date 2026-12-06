@@ -4050,6 +4050,16 @@
             "result": "fail",
             "cause": "code",
             "minutes": 0.25438546418333424
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker idle: no result",
+            "costUsd": 0,
+            "turns": 0,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 1.055213652000002
           }
         ],
         "action": "edit",
