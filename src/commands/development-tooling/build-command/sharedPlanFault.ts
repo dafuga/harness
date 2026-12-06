@@ -3,6 +3,7 @@ import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 import { mainSharedOverlapFault } from './mainSharedHygiene';
 import { chatBubbleAsCardFault } from './messageBubbleRole';
+import { duplicateStateVariantFault } from './rowStateVariants';
 import { segmentedControlFault } from './segmentedControlRole';
 import { matchSharedLibrary } from './sharedLibraryCatalog';
 import { buttonGroupKey, isPlainTextFragment, opaqueDescendantIds } from './sharedPartFilters';
@@ -136,16 +137,22 @@ export function sharedPlanFault(
 	visual: Visual[]
 ): string | undefined {
 	const vis = visualByImage(visual);
-	return (
-		plainTextSharedFault(plan, elements, vis) ??
-		opaqueEmbeddedFault(plan, elements, visual, vis) ??
-		unmergedControlFault(plan, elements, vis) ??
-		closeButtonMergedFault(plan, elements, vis) ??
-		chatBubbleAsCardFault(plan, elements, vis) ??
-		segmentedControlFault(plan, elements, vis) ??
-		duplicateStatusBadgeFault(plan, elements, vis) ??
-		singleUseLibraryWrapperFault(plan, elements, vis) ??
-		mainSharedOverlapFault(plan, elements, vis) ??
-		missingLibraryMatchFault(plan, elements, vis)
-	);
+	const checks: (() => string | undefined)[] = [
+		() => plainTextSharedFault(plan, elements, vis),
+		() => opaqueEmbeddedFault(plan, elements, visual, vis),
+		() => unmergedControlFault(plan, elements, vis),
+		() => closeButtonMergedFault(plan, elements, vis),
+		() => chatBubbleAsCardFault(plan, elements, vis),
+		() => segmentedControlFault(plan, elements, vis),
+		() => duplicateStatusBadgeFault(plan, elements, vis),
+		() => duplicateStateVariantFault(plan, elements, vis),
+		() => singleUseLibraryWrapperFault(plan, elements, vis),
+		() => mainSharedOverlapFault(plan, elements, vis),
+		() => missingLibraryMatchFault(plan, elements, vis)
+	];
+	for (const check of checks) {
+		const hit = check();
+		if (hit) return hit;
+	}
+	return undefined;
 }

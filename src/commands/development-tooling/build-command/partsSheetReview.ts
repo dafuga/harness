@@ -23,7 +23,7 @@ export type PartsSheetReview = z.infer<typeof sheetReviewSchema>;
 const sheetReviewPrompt = [
 	'You are auditing a build plan parts sheet PNG before it goes to human review. Inspect EVERY tile on the sheet together with the part metadata below.',
 	'Check all three defect classes and report ANY hit in findings (set passed: false if findings is non-empty):',
-	'(a) duplicate-crop: any pair of parts (page part vs shared, or same group) picturing the same element or overlapping/contained crops (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows, Capacity status == Card frame, Project card == CardFrame, or Login card == Detail card).',
+	'(a) duplicate-crop: any pair of parts (page part vs shared, or same group) picturing the same element, overlapping/contained crops, or the same row/card in two visual states such as selected/hover/disabled/needs-you (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows, Capacity status == Card frame, Project card == CardFrame, Login card == Detail card, or SessionCard selected row vs Agent roster button normal row).',
 	'(b) part-type: any part whose type, name, or design library match does not match the UI element shown (for example a segmented toggle planned as TextButton or split into StatusFilterChip + a new tab part, or a neutral pill variant planned as a new DayChip instead of StatusBadge).',
 	'(c) design-rule: any design-patterns violation visible in the copy or layout (rule 5: past-due items must read "Due now", never "overdue Nh" such as "overdue 20m"; rule 7: NEW collection/entry lists must use compact multi-column tiles rather than full-width stacked rows unless matching an approved row pattern).'
 ].join('\n');

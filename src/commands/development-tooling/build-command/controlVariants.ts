@@ -6,6 +6,7 @@ import type { PlannedLayout } from './layoutParts.types';
 import { controlKind, heldElements } from './oversizedParts';
 import type { ChildNeed } from './oversizedParts.types';
 import { sameSize, treeReader } from './repeatedInstance';
+import { sameRowStateVariant } from './rowStateVariants';
 import { segmentedControlOptionIds } from './segmentedControlRole';
 import type { SharedPart, SizeVariant } from './settleSharedParts.types';
 import { buttonGroupKey, canonicalizeMergedButton, opaqueDescendantIds } from './sharedPartFilters';
@@ -40,23 +41,16 @@ function addSizeVariant(part: SharedPart, primary: RenderedItem, el: RenderedIte
 	if (sameSize(primary, el)) return;
 	const variants = (part.sizeVariants ??= []);
 	const existing = variants.find((v) => sameSize(sizeBox(v), el));
-	if (existing) {
-		existing.usedBy = unique([...existing.usedBy, ...usedBy]);
-		return;
-	}
+	if (existing) { existing.usedBy = unique([...existing.usedBy, ...usedBy]); return; }
 	const { width, height } = el.rect;
 	variants.push({ size: `${width}x${height}`, width, height, elementId: el.id, usedBy: unique(usedBy) });
 }
-
 function addStyleVariant(part: SharedPart, primary: RenderedItem, el: RenderedItem, usedBy: string[]) {
 	const next = styleOf(el);
 	if (styleOf(primary) === next) return;
 	const variants = (part.styleVariants ??= []);
 	const existing = variants.find((v) => v.style === next);
-	if (existing) {
-		existing.usedBy = unique([...existing.usedBy, ...usedBy]);
-		return;
-	}
+	if (existing) { existing.usedBy = unique([...existing.usedBy, ...usedBy]); return; }
 	const label = (el.text || el.label).trim();
 	variants.push({ style: next, ...(label ? { label } : {}), elementId: el.id, usedBy: unique(usedBy) });
 }
@@ -90,7 +84,9 @@ export function mergeControlVariants(elements: Elements, stages: PlanSections, r
 		const shape = partControlShape(part, el, shapeOf);
 		const isBtn = shape === 'button:icon' || shape === 'button:action' || shape === 'button:close';
 		const match = kept.find(
-			(k) => k.shape === shape && (isBtn || !sameSize(k.el, el) || styleOf(k.el) !== styleOf(el))
+			(k) =>
+				(k.shape === shape && (isBtn || !sameSize(k.el, el) || styleOf(k.el) !== styleOf(el))) ||
+				sameRowStateVariant(k.el, el)
 		);
 		if (!match) {
 			kept.push({ part, el, shape });
@@ -124,7 +120,8 @@ function heldByPart(elements: Elements, stages: PlanSections, review: Review) {
 function recordVariantsFor(part: SharedPart, primary: RenderedItem, scan: VariantScan, skip: Set<string>) {
 	const shape = partControlShape(part, primary, scan.tree);
 	for (const el of scan.pageElements) {
-		if (el.id === primary.id || skip.has(el.id) || scan.tree(el) !== shape) continue;
+		if (el.id === primary.id || skip.has(el.id)) continue;
+		if (scan.tree(el) !== shape && !sameRowStateVariant(primary, el)) continue;
 		const owner = scan.owners.find((o) => o.name !== part.name && o.held.has(el.id))?.name ?? scan.pageName;
 		noteMappedControl(part, el);
 		if (!part.usedBy.includes(owner)) part.usedBy.push(owner);
@@ -196,9 +193,10 @@ export function unmappedControlNeeds(
 	const visual = new Map(review.visual.map((v) => [v.name, v.elementIds ?? []]));
 	const shapeOf = shapeReader(pageElements);
 	const covered = new Set<string>();
+	const coveredEls: RenderedItem[] = [];
 	for (const part of stages.shared.components) {
 		const el = controlOf(byId, visual, part.name);
-		if (el) covered.add(shapeOf(el));
+		if (el) { covered.add(shapeOf(el)); coveredEls.push(el); }
 	}
 	const segOptions = segmentedControlOptionIds(pageElements);
 	const grouped = new Map<string, ChildNeed>();
@@ -206,7 +204,7 @@ export function unmappedControlNeeds(
 		const kind = controlKind(el);
 		if (!kind || segOptions.has(el.id) || insideAnotherControl(byId, el)) continue;
 		const shape = shapeOf(el);
-		if (covered.has(shape)) continue;
+		if (covered.has(shape) || coveredEls.some((c) => sameRowStateVariant(c, el))) continue;
 		const entry = grouped.get(shape) ?? { kind, instances: [] };
 		entry.instances.push(el.id);
 		grouped.set(shape, entry);
