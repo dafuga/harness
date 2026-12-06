@@ -4412,7 +4412,14 @@
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
         "registered": "84825cbf70e9bf9c28d709404a751ba7a9201f44",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
+        }
       },
       {
         "name": "Work reminders section",
