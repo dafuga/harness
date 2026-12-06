@@ -9,8 +9,8 @@ import { eyeTier } from '../../../src/commands/development-tooling/build-command
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import { withTempDir } from '../../support/temporary';
 import { pictured, tierOne } from './partEyeFixture';
-import { built, card, cardSlots, containerPair, containerReport } from './partEyeSlotFixture';
-import { designed, looking, pixel, shellPicture } from './partEyeSlotFixture';
+import { built, card, cardRoom, cardSlots, containerPair } from './partEyeSlotFixture';
+import { containerReport, designed, looking, pixel, shellPicture } from './partEyeSlotFixture';
 import { shellPictured, shellReport, slot } from './partEyeSlotFixture';
 import { tones } from './partPictureDraw';
 
@@ -194,10 +194,8 @@ describe('a slot that cannot be covered fails closed', () => {
 
 describe('a container part with plan slots under the eye review', () => {
 	test('a single plan slot with room is covered alike, and outside diffs stay REAL', async () => {
-		const [origin, size] = [{ x: 10, y: 12 }, [card.width + 20, card.height + 24]];
-		const box = { ...origin, width: card.width, height: card.height };
-		const pair = containerPair([cardSlots[1]], { origin, size });
-		const { report, outcome, calls } = await looked(pair, containerReport(), box);
+		const pair = containerPair([cardSlots[1]], cardRoom);
+		const { report, outcome, calls } = await looked(pair, containerReport(), cardRoom.box);
 		expect([outcome, report.eyeReview?.slot]).toEqual(['too-strict', 'body']);
 		expect(eyeReviewLine(report.eyeReview!)).toContain('high, body slot covered)');
 		const [{ design, built: shown }] = calls;
@@ -228,8 +226,12 @@ describe('a container part with plan slots under the eye review', () => {
 	test('container plan slots that cannot be covered fail closed', () =>
 		withTempDir('part-eye-container-closed-', async (folder) => {
 			const whole = [{ part: 'All', prop: 'children', box: card, frame: true as const }];
-			for (const more of [{ advisory: undefined }, { slots: whole }]) {
-				const report = await shellPictured(folder, containerReport(more), containerPair());
+			const cases: [Partial<PartReport>, Buffer[], typeof cardRoom.box | undefined][] = [
+				[{ advisory: undefined }, containerPair(), undefined],
+				[{ slots: whole }, containerPair(whole, cardRoom), cardRoom.box]
+			];
+			for (const [more, pair, cropBox] of cases) {
+				const report = await shellPictured(folder, containerReport(more), pair, cropBox);
 				const reviewer = () =>
 					eyeReviewerFrom({}, { HARNESS_BUILD_MOCK_EYE: 'too-strict' }, folder);
 				expect(await eyeTier(report, { reviewer })).toBe('not-run');

@@ -31,6 +31,11 @@ export const slot: DesignBox = { x: 60, y: 0, width: 140, height: 80 };
  * placeholders. Both pictures may carry room around the part.
  */
 export const card: DesignBox = { x: 20, y: 30, width: 160, height: 100 };
+export const cardRoom = {
+	origin: { x: 10, y: 12 },
+	size: [card.width + 20, card.height + 24],
+	box: { x: 10, y: 12, width: card.width, height: card.height }
+};
 export const cardSlots: PartSlot[] = [
 	{ part: 'Card toolbar', prop: 'toolbar', box: { x: 30, y: 40, width: 140, height: 24 } },
 	{ part: 'Card body', prop: 'body', box: { x: 30, y: 74, width: 140, height: 46 } }

@@ -27,17 +27,31 @@ function inPicture(box: DesignBox, origin: DesignBox, picture: Picture): DesignB
 	return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
-/** True when the covered boxes leave no pixel of the picture outside them to judge. */
-function leavesNothing(picture: Picture, boxes: DesignBox[]): boolean {
-	const area = picture.width * picture.height;
-	if (boxes.reduce((sum, box) => sum + box.width * box.height, 0) < area) return false;
-	if (boxes.length === 1) return true;
+/** True when the covered boxes leave no pixel of the judged region outside them. */
+function leavesNothing(bounds: DesignBox, boxes: DesignBox[]): boolean {
+	const area = bounds.width * bounds.height;
+	if (area <= 0) return true;
+	const clipped = boxes
+		.map((box) =>
+			inPicture(box, bounds, { width: bounds.width, height: bounds.height, data: emptyData })
+		)
+		.filter((box): box is DesignBox => Boolean(box));
+	if (clipped.reduce((sum, box) => sum + box.width * box.height, 0) < area) return false;
+	if (clipped.length === 1) return true;
 	const hit = new Uint8Array(area);
-	for (const box of boxes)
+	for (const box of clipped)
 		for (let y = box.y; y < box.y + box.height; y++)
-			hit.fill(1, y * picture.width + box.x, y * picture.width + box.x + box.width);
+			hit.fill(1, y * bounds.width + box.x, y * bounds.width + box.x + box.width);
 	return hit.every((value) => value === 1);
 }
+
+const emptyData = new Uint8Array(0);
+const wholePicture = (picture: Picture): DesignBox => ({
+	x: 0,
+	y: 0,
+	width: picture.width,
+	height: picture.height
+});
 
 /** Where a container's own box starts in both pictures, or throws when the crop does not fit it. */
 function partOrigin(
@@ -123,9 +137,19 @@ function fromPlanSlots(
 	pictures: [Picture, Picture],
 	why: (reason: string) => Error
 ) {
-	if (!report.slots?.length) return emptyPlaces;
+	if (!report.slots?.length) return { ...emptyPlaces, origin: at.origin };
 	const origin = at.origin ?? partOrigin(at.box, report.picture?.box, pictures[0], why);
-	return planSlotPlaces(report.slots, at.box, origin, pictures);
+	return { ...planSlotPlaces(report.slots, at.box, origin, pictures), origin };
+}
+
+function judgedRegion(
+	picture: Picture,
+	box: DesignBox,
+	origin: { x: number; y: number } | undefined,
+	hasShell: boolean
+): DesignBox {
+	if (hasShell || !origin) return wholePicture(picture);
+	return inPicture({ ...box, x: origin.x, y: origin.y }, zero, picture) ?? wholePicture(picture);
 }
 
 /**
@@ -157,7 +181,9 @@ export function slotPlaces(
 		built: [...fromShell.built, ...fromPlan.built],
 		names: [...fromShell.names, ...fromPlan.names]
 	};
-	if (leavesNothing(design, placed.design) || leavesNothing(built, placed.built))
+	const designBounds = judgedRegion(design, advisory.design, fromPlan.origin, Boolean(shell));
+	const builtBounds = judgedRegion(built, advisory.design, fromPlan.origin, Boolean(shell));
+	if (leavesNothing(designBounds, placed.design) || leavesNothing(builtBounds, placed.built))
 		throw why('it leaves nothing of a picture to judge');
 	return placed;
 }
