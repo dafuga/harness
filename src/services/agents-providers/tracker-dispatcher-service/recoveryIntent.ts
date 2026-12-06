@@ -67,9 +67,13 @@ function queueRecovery(
 		/^(no approved Tracker repository or platform|no supported Tracker provider)/.test(hold)
 	)
 		return skip('held', hold);
+	const previous =
+		request.escalatedFromRunId != null
+			? snapshot.runs.find(({ node, id }) => node === target && id === request.escalatedFromRunId)
+			: undefined;
 	const run = queueRun(
 		snapshot,
-		{ item: { ...item, launch: intent }, token: intent.token, pick },
+		{ item: { ...item, launch: intent }, token: intent.token, pick, previous },
 		policy,
 		now
 	);

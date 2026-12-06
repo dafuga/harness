@@ -1,6 +1,7 @@
 // @harness-uid u_2lgq7gikub
 import type {
 	FleetQuotaUsageEntry,
+	QuotaEscalationEvent,
 	QuotaUsageWindow
 } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsage.types';
 
@@ -13,4 +14,5 @@ export interface HomeQuotaUsage {
 	}[];
 	hour: QuotaUsageWindow;
 	day: QuotaUsageWindow;
+	escalations?: QuotaEscalationEvent[];
 }

@@ -24,6 +24,10 @@ export function homeQuotaUsage(
 	const reports = [...newest.values()];
 	const recent = reports.filter(({ usage }) => now - usage.at <= freshness);
 	const nodes = new Set([...expectedNodes, ...newest.keys()]);
+	const escalations = recent
+		.flatMap(({ usage }) => usage.escalations ?? [])
+		.sort((a, b) => b.at - a.at)
+		.slice(0, 50);
 	return {
 		reports,
 		coverage: [...nodes].map((node) => {
@@ -33,7 +37,8 @@ export function homeQuotaUsage(
 			return { node, state: now - usage.at > freshness ? 'stale' : 'recent', sources };
 		}),
 		hour: mergeWindow(recent.map(({ usage }) => usage.hour)),
-		day: mergeWindow(recent.map(({ usage }) => usage.day))
+		day: mergeWindow(recent.map(({ usage }) => usage.day)),
+		...(escalations.length > 0 && { escalations })
 	};
 }
 

@@ -1,5 +1,6 @@
 // @harness-uid u_2ccsfmnigz
 import type {
+	QuotaEscalationEvent,
 	QuotaTokens,
 	QuotaUsageEvent,
 	QuotaUsageTotal,
@@ -31,16 +32,32 @@ const modelFamilies = [
 ] as const;
 
 /** Summarize recorded activity with rolling timestamp cutoffs and API-list-price weights. */
-export function trackerQuotaUsage(events: readonly QuotaUsageEvent[], at: number) {
+export function trackerQuotaUsage(
+	events: readonly QuotaUsageEvent[],
+	at: number,
+	escalations: readonly QuotaEscalationEvent[] = []
+) {
 	const unique = new Map<string, QuotaUsageEvent>();
 	for (const event of events) {
 		const previous = unique.get(event.id);
 		if (event.at <= at && (!previous || event.at >= previous.at)) unique.set(event.id, event);
 	}
+	const recent = recentEscalations(escalations, at);
 	return {
 		hour: quotaWindow(unique.values(), at - hour),
-		day: quotaWindow(unique.values(), at - 24 * hour)
+		day: quotaWindow(unique.values(), at - 24 * hour),
+		...(recent.length > 0 && { escalations: recent })
 	};
+}
+
+function recentEscalations(escalations: readonly QuotaEscalationEvent[], at: number) {
+	const cutoff = at - 24 * hour;
+	const unique = new Map<string, QuotaEscalationEvent>();
+	for (const entry of escalations) {
+		if (entry.at <= cutoff || entry.at > at) continue;
+		unique.set(`${entry.itemId}:${entry.at}:${entry.runId ?? ''}`, entry);
+	}
+	return [...unique.values()].sort((a, b) => b.at - a.at).slice(0, 100);
 }
 
 function quotaWindow(events: Iterable<QuotaUsageEvent>, cutoff: number): QuotaUsageWindow {
