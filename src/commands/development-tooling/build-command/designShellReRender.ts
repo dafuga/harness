@@ -28,19 +28,19 @@ import type { SharedHubShell } from './designSharedShell.types';
 import { readReviewedArtboards } from './reviewFeedback';
 
 const reviewRow = z.object({ id: z.string(), title: z.string() });
-const similarRows = z.object({ open: z.array(reviewRow), ignored: z.array(reviewRow) });
+const listRows = z.array(reviewRow);
+const similarRows = z.object({ open: listRows, ignored: listRows });
+const designLinks = z.object({ links: z.array(z.object({ url: z.string() })) });
 const reviewItem = z.object({
 	id: z.string(),
 	project: z.string().nullish(),
 	attachments: z.array(z.object({ kind: z.string(), url: z.string().optional() })).optional(),
 	planning: z.object({ artifacts: z.record(z.string(), z.unknown()).optional() }).nullish()
 });
-const designLinks = z.object({ links: z.array(z.object({ url: z.string() })) });
 
 const parseJson = (raw: string | undefined): unknown => {
-	if (!raw) return undefined;
 	try {
-		return JSON.parse(raw);
+		return raw ? JSON.parse(raw) : undefined;
 	} catch {
 		return undefined;
 	}
@@ -54,39 +54,30 @@ const itemDesignUrls = (item: z.output<typeof reviewItem>): string[] => {
 
 function pinnedFromItem(raw: unknown) {
 	const parsed = reviewItem.safeParse(raw);
-	if (!parsed.success) return undefined;
-	const { id, project } = parsed.data;
-	if (project && project !== 'harness') return undefined;
+	if (!parsed.success || (parsed.data.project && parsed.data.project !== 'harness'))
+		return undefined;
 	for (const url of itemDesignUrls(parsed.data)) {
 		const source = pinnedDesignSource(url);
-		if (source) return { item: id, canvas: source.name, previousCommit: source.commit };
+		if (source) return { item: parsed.data.id, canvas: source.name, previousCommit: source.commit };
 	}
 	return undefined;
 }
 
-const listRows = z.array(reviewRow);
-
 async function listMatchingReviews(call: DesignTrackerCall, title: string) {
-	const [fromCheck, openList, doneList] = await Promise.all([
+	const [fromCheck, openRaw, doneRaw] = await Promise.all([
 		call(['check', title, '--json'], trackerCheckAnswers).catch(() => undefined),
 		call(['list', '--json']).catch(() => undefined),
 		call(['list', '--status', 'done', '--json']).catch(() => undefined)
 	]);
 	const checked = similarRows.safeParse(parseJson(fromCheck));
-	const fromOpen = checked.success ? [...checked.data.open, ...checked.data.ignored] : [];
-	const parsedOpen = listRows.safeParse(parseJson(openList));
-	const parsedDone = listRows.safeParse(parseJson(doneList));
-	const combined = [
-		...fromOpen,
-		...(parsedOpen.success ? parsedOpen.data : []),
-		...(parsedDone.success ? parsedDone.data : [])
+	const fromList = (raw: string | undefined) => listRows.safeParse(parseJson(raw)).data ?? [];
+	const all = [
+		...(checked.success ? [...checked.data.open, ...checked.data.ignored] : []),
+		...fromList(openRaw),
+		...fromList(doneRaw)
 	];
 	const seen = new Set<string>();
-	return combined.filter((r) => {
-		if (r.title !== title || seen.has(r.id)) return false;
-		seen.add(r.id);
-		return true;
-	});
+	return all.filter((r) => r.title === title && !seen.has(r.id) && Boolean(seen.add(r.id)));
 }
 
 /** Find the pinned design review canvas and commit for `name` (or `itemId`), even when approved. */
