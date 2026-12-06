@@ -3852,6 +3852,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e11 [style] expected: no background fill, as the design draws \"Home\"; seen: background rgb(236,237,238) | e50 [style] expected: background rgb(236,237,238), as the design draws \"Settings\"; seen: no background (captured on dcnuc3, handed over from Mac)",
             "cause": "differs",
             "minutes": 3.1337742743
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-wmyeh91y1s-sidebar for hub.component.shared-primitives-sidebar at 3d0d32964ed02f57ef62a0bddf890f8ac3546e9d",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.05254179859999955
           }
         ],
         "action": "edit",
