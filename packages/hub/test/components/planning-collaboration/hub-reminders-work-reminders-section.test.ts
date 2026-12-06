@@ -27,6 +27,13 @@ test('HubRemindersWorkRemindersSection shows its design', () => {
 	);
 });
 
+test('HubRemindersWorkRemindersSection names each row control after its prop', () => {
+	const { body } = render(HubRemindersWorkRemindersSection, { props: example });
+	const count = (label: string) => body.split(`aria-label="${label}"`).length - 1;
+	expect(count('Mark done')).toBe(example.rows.length);
+	expect(count('Snooze')).toBe(example.rows.length);
+});
+
 test('HubRemindersWorkRemindersSection takes its text from props', () => {
 	const { body } = render(HubRemindersWorkRemindersSection, {
 		props: {

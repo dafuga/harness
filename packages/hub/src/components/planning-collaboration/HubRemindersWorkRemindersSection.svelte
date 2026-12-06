@@ -125,6 +125,11 @@
 		border-top: 0;
 	}
 
+	/* The design gives each row no background of its own: the card surface shows behind it. */
+	.work-reminders :global(.reminder-row) {
+		background: transparent;
+	}
+
 	.work-reminders-more {
 		display: none;
 	}
@@ -182,6 +187,13 @@
 
 		.work-reminders:not(.expanded) :global(.reminder-list-item:nth-child(n + 5)) {
 			display: none;
+		}
+
+		/* The phone artboard draws its row controls as 44px circles, not the desktop's 30px. */
+		.work-reminders :global(.reminder-row-action-button-tile),
+		.work-reminders :global(.reminder-row-snooze-tile) {
+			width: 44px;
+			height: 44px;
 		}
 
 		.work-reminders-more {
