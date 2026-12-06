@@ -1,0 +1,67 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; each list, including a settings list of label and control rows, and separately its repeated item (call a wide horizontal strip a row, and a boxy tile or card a card — never call a tile a row; do not mint single-use list or row wrappers inside a card when a label-value pair already covers its rows); a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button kind, named by kind (one \"Action button\" covering primary, secondary and plain variants, and one \"Icon button\" covering all icon-only toolbar buttons — never list Back/Forward/Reload/Keyboard or Take over/End session as separate components). Leave out layout wrappers, rows inside a card, plain text fragments/headings/labels/status lines (text styles are tokens, not components), embedded/remote page content inside a browser viewport (opaque), and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library and existing shared primitives. Use reuse or adapt with the exact library name when matched; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for VaultBackupDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne57|-|section|dialog|||520x472\ne65|e57|div||||520x328\ne66|e65|div||||472x72\ne67|e66|span|||Recovery device|472x24\ne68|e66|button||||472x48\ne69|e68|svg||||16x16\ne72|e68|span|||Studio Mac|472x48\ne73|e68|svg||||16x16\ne75|e65|dl||||472x128\ne76|e75|div||||440x40\ne77|e76|dt|||Device ID|440x16\ne78|e76|dd|||HX-7K2Q-4M9P-0D15|440x24\ne79|e75|div||||440x40\ne80|e79|dt|||Backup public-key fingerprint|440x16\ne81|e79|dd|||9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18|440x24\ne82|e65|p||||472x40\ne83|e82|svg||||16x16\ne86|e82|span|||Encrypted to this device's key before it is saved. Last export: not recorded.|448x40\ne87|e57|footer||||520x72\ne88|e87|button|||Cancel|88x48\ne89|e87|button|||Export backup|144x48\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"VaultBackupDialog: tablet\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne57|-|section|dialog|||520x472\\ne58|e57|header||||520x72\\ne59|e58|div||||416x48\\ne60|e59|h2|||Export vault backup|416x24\\ne61|e59|p|||Atlas vault, encrypted to the recovery device you choose.|416x24\\ne62|e58|button||Close||48x48\\ne63|e62|svg||||16x16\\ne65|e57|div||||520x328\\ne66|e65|div||||472x72\\ne67|e66|span|||Recovery device|472x24\\ne68|e66|button||||472x48\\ne69|e68|svg||||16x16\\ne72|e68|span|||Studio Mac|472x48\\ne73|e68|svg||||16x16\\ne75|e65|dl||||472x128\\ne76|e75|div||||440x40\\ne77|e76|dt|||Device ID|440x16\\ne78|e76|dd|||HX-7K2Q-4M9P-0D15|440x24\\ne79|e75|div||||440x40\\ne80|e79|dt|||Backup public-key fingerprint|440x16\\ne81|e79|dd|||9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18|440x24\\ne82|e65|p||||472x40\\ne83|e82|svg||||16x16\\ne86|e82|span|||Encrypted to this device's key before it is saved. Last export: not recorded.|448x40\\ne87|e57|footer||||520x72\\ne88|e87|button|||Cancel|88x48\\ne89|e87|button|||Export backup|144x48\"},{\"name\":\"VaultBackupDialog: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne15|-|section|dialog|||392x464\\ne16|e15|header||||392x88\\ne17|e16|div||||304x72\\ne18|e17|h2|||Export vault backup|304x24\\ne19|e17|p|||Atlas vault, encrypted to the recovery device you choose.|304x40\\ne20|e16|button||Close||48x48\\ne21|e20|svg||||16x16\\ne23|e15|div||||392x312\\ne24|e23|div||||352x72\\ne25|e24|span|||Recovery device|352x24\\ne26|e24|button||||352x48\\ne27|e26|svg||||16x16\\ne30|e26|span|||Studio Mac|352x48\\ne31|e26|svg||||16x16\\ne33|e23|dl||||352x128\\ne34|e33|div||||320x40\\ne35|e34|dt|||Device ID|320x16\\ne36|e34|dd|||HX-7K2Q-4M9P-0D15|320x24\\ne37|e33|div||||320x40\\ne38|e37|dt|||Backup public-key fingerprint|320x16\\ne39|e37|dd|||9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18|320x24\\ne40|e23|p||||352x40\\ne41|e40|svg||||16x16\\ne44|e40|span|||Encrypted to this device's key before it is saved. Last export: not recorded.|328x40\\ne45|e15|footer||||392x64\\ne46|e45|button|||Cancel|168x48\\ne47|e45|button|||Export backup|168x48\"}]\nPage sections [\"VaultBackupDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Phone tab bar\",\"Recovery device picker\",\"Recovery device details\",\"Last export note\",\"Footer actions\"]\nDesign library []\nExisting shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0179386,
+    "minutes": 4.546632101399999,
+    "usage": {
+      "input_tokens": 4296,
+      "output_tokens": 35018,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Select field button",
+        "description": "Button showing the currently chosen recovery device name, Studio Mac, with two small icons. Used to pick the recovery device.",
+        "usedBy": [
+          "Recovery device picker"
+        ],
+        "decision": "reuse",
+        "library": "SelectFieldButton"
+      },
+      {
+        "name": "Device details list",
+        "description": "List of details for the chosen recovery device, holding two entries: Device ID and Backup public-key fingerprint.",
+        "usedBy": [
+          "Recovery device details"
+        ],
+        "decision": "reuse",
+        "library": "DetailsList"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Repeated entry pairing a label, such as Device ID or Backup public-key fingerprint, with its value text, such as the device ID or the spaced hex fingerprint.",
+        "usedBy": [
+          "Device details list"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      },
+      {
+        "name": "Action button",
+        "description": "Text-labeled dialog action button covering primary, secondary and plain variants. Shown as Cancel and Export backup.",
+        "usedBy": [
+          "Footer actions"
+        ],
+        "decision": "adapt",
+        "library": "TextButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}

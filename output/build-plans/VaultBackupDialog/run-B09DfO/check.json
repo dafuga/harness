@@ -1,0 +1,181 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "VaultBackupDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full-page screenshot shows the sidebar, header, dimmed background and the whole export dialog with heading, fields, note and both buttons. Nothing is cut off, and the page is the named part.",
+      "model": "claude-haiku-5-5",
+      "sha256": "45a0c031c328537b7337176b68d98650bdc554f956d658dd01a87a7ddc07b5e0",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "1ad57370bdf656a15e76a4f5cbc0e7c325fffed6634d93b49c9cd77dde706c81"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e57"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e57.",
+      "sha256": "1abfaa753e16eaf76761f61b6bd7d1f7230710267e8c21316cd3847c15d5ed61"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e58.",
+      "sha256": "7ee174c081888e979fc6bb9d45a90eb20fe3be26502b099718a4a522993a94b9"
+    },
+    {
+      "name": "Phone tab bar",
+      "image": "layout-3.png",
+      "elementIds": [
+        "e48"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e48.",
+      "sha256": "d89116bdc6917c6bf862e74dd449a8f729a8ef9ecac92ab653443925a3e1df32"
+    },
+    {
+      "name": "Recovery device picker",
+      "image": "main-0.png",
+      "elementIds": [
+        "e66"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 'Recovery device' label above the full-width bordered button, with the laptop icon, 'Studio Mac' and the chevron. The label belongs to the labelled control, and no edge cuts the button.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e5d018b55c38978aed0ff094a3283747ccb6df8104af38a1afe68ab66e1b40ce",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Recovery device details",
+      "image": "main-1.png",
+      "elementIds": [
+        "e75"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The tinted box holds both term-value pairs, 'Device ID' with HX-7K2Q-4M9P-0D15 and 'Backup public-key fingerprint' with the 9f3a fingerprint. Both are fully inside the box, and no other content appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4036611ab416558c57743bb3b3116c9ef919f26256de664151bfb33aac2c0d37",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Last export note",
+      "image": "main-2.png",
+      "elementIds": [
+        "e82"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the lock icon and the full note text, 'Encrypted to this device's key before it is saved. Last export: not recorded.', wrapped onto two lines. Nothing else appears beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0af2c4b172fd6ccb4790aeeca2db83601b6ee1e9894e058cf503cc7eb763b132",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Footer actions",
+      "image": "main-3.png",
+      "elementIds": [
+        "e87"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the Cancel and Export backup buttons with their borders complete, plus the footer's bottom corners. No other content appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3f271553c2e4cfd11b07612d37c999241681f83f4ab1be4ef435ece5bc4d0dfa",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Select field button",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e68"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole button is shown: laptop icon, Studio Mac label and chevron, with its border intact on all sides and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1df215fc5a2dc4ccee8ee7130aa967145c5c489ae1b71e0998f098ddaa7b675f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Device details list",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e75"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Card shows both entries, Device ID and Backup public-key fingerprint, each with its value, and its edges are intact with nothing beyond the list.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4036611ab416558c57743bb3b3116c9ef919f26256de664151bfb33aac2c0d37",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label value pair",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e76"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete label and value pair, Device ID with HX-7K2Q-4M9P-0D15, with no other entry beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "aecc18cc6c66425faed4d6ed52a0576b58c6aab237080572060bb160b8aac95c",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 12,
+  "layout": 4,
+  "main": 5,
+  "shared": 3,
+  "behaviors": 6,
+  "chargedAttempts": 6
+}
