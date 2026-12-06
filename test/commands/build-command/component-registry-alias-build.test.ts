@@ -1,6 +1,18 @@
 import { describe, expect, test } from 'vitest';
+import { markSharedParts } from '../../../src/commands/development-tooling/build-command/componentRegistryPlan';
+import {
+	reconcileMatchingCrops,
+	withCropClaims
+} from '../../../src/commands/development-tooling/build-command/componentRegistryRelease';
 import { layoutFiles } from './buildLayoutFixture';
-import { fakeRegistry, me, registryBuild, registryRow } from './componentRegistryFixture';
+import {
+	fakeRegistry,
+	hub,
+	me,
+	registryBuild,
+	registryPlanFixture,
+	registryRow
+} from './componentRegistryFixture';
 
 /** The component another batch built and tested for the part this page's plan calls Pill. */
 const button = () => registryRow('FilterOptionButton', me, { aliases: ['Pill'] });
@@ -81,5 +93,38 @@ describe('a build begun before the component was listed under an alias', () => {
 			registry: { state: 'reuse', component: 'FilterOptionButton', commit: 'c0de18' }
 		});
 		expect(list.rows.filter((row) => row.component === 'Pill')).toEqual([]);
+	});
+});
+
+describe('auto-aliasing matching crops in mock build mode ($0 model spend)', () => {
+	test('a second plan with matching crop auto-aliases onto the first component and builds with 0 turns', async () => {
+		const crop = 'a'.repeat(64);
+		const existing = registryRow('FilterOptionButton', 'HubTasksPage', { crop });
+		const list = fakeRegistry([existing]);
+		const base = registryPlanFixture(me);
+		const plan = {
+			...base,
+			folder: '.',
+			shared: base.shared.map((part) => (part.name === 'Pill' ? { ...part, crop } : part))
+		};
+		const crops = await reconcileMatchingCrops('.', list.as(me), plan, { page: me, package: hub });
+		const marks = await markSharedParts(withCropClaims(list.as(me), crops), plan, {
+			page: me,
+			package: hub
+		});
+		expect(marks.marks.find((m) => m.part === 'Pill')).toMatchObject({
+			mark: 'reuse-existing',
+			component: 'FilterOptionButton',
+			target: buttonFile
+		});
+		expect(existing.aliases).toEqual(['Pill']);
+		expect(existing.note).toContain('Pill');
+		expect(existing.note).toContain(me);
+
+		const built = await registryBuild({ list, start: false });
+		expect(built.part('FilterOptionButton').registry).toMatchObject({ mark: 'reuse-existing' });
+		expect((await built.again()).status).toBe('built');
+		expect(turnsFor(built)).toEqual([]);
+		expect([...built.modelCalls('Pill'), ...built.modelCalls('FilterOptionButton')]).toEqual([]);
 	});
 });

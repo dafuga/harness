@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-06T00:21:50.639Z","name":"alias-duplicate-crops","goal":"Strengthen the alias lookup matrix and automatically alias duplicate shared-part names when their crops match, leaving a registry note.","template":"bug-fix","templateLineage":["bug-fix"]}
