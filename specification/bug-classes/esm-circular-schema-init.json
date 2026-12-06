@@ -1,0 +1,101 @@
+{
+	"schemaVersion": 1,
+	"revision": "452a3bef40787804a70dc18b5e10333505eda1d8",
+	"bugClass": {
+		"id": "esm-circular-schema-init",
+		"title": "Top-level schema initialization fails in ESM cycles",
+		"cause": "A module evaluates a schema at top level using a value imported through an ESM circular dependency. If another module in the cycle is evaluated first, the imported binding is still uninitialized or undefined, and schema construction or a chained modifier throws.",
+		"criteria": "Match when a Zod schema is constructed or modified during module evaluation from an imported binding, and that binding is reached through an ESM circular import path; the failure occurs when evaluation order leaves the binding unavailable. Admit either schema construction/modification as the failing top-level operation or an execution module imported before the schema module as the trigger.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "extend",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "optional",
+				"weight": 4
+			},
+			{
+				"kind": "construct",
+				"value": "z.object",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "from 'zod'",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "from \"zod\"",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "import type",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "import {",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "export * from",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "await import(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "import.meta",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["zod", "schema", "extend", "optional", "esm", "circular", "import"],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/",
+				"weight": 2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/loops/",
+				"weight": -2
+			}
+		]
+	}
+}

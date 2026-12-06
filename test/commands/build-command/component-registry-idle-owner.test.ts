@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { isOwnerPageLive } from '../../../src/commands/development-tooling/build-command/componentRegistryLive';
 import {
 	markSharedParts,
@@ -144,5 +144,22 @@ describe('idle-owner takeover edge cases', () => {
 		expect(by('Sidebar').registry).toMatchObject({ state: 'wait', owner: 'HubHomePage' });
 		expect(by('PageHeader').registry).toMatchObject({ state: 'build', owner: me, published: true });
 		expect(by('PageHeader').refusal).toBeUndefined();
+	});
+});
+
+describe('live receipt schema import order', () => {
+	test('loads liveReceipt cleanly after componentRegistryRun, buildTracker, or buildFailureHandoff', async () => {
+		const loaders = [
+			() => import('../../../src/commands/development-tooling/build-command/componentRegistryRun'),
+			() => import('../../../src/commands/development-tooling/build-command/buildTracker'),
+			() => import('../../../src/commands/development-tooling/build-command/buildFailureHandoff')
+		];
+		for (const loadFirst of loaders) {
+			vi.resetModules();
+			await loadFirst();
+			const { buildBranch } =
+				await import('../../../src/commands/development-tooling/build-command/liveReceipt');
+			expect(buildBranch('5ahf9w')).toBe('build/5ahf9w');
+		}
 	});
 });

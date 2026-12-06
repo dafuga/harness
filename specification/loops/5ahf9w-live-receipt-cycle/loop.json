@@ -1,0 +1,70 @@
+{
+	"name": "5ahf9w-live-receipt-cycle",
+	"goal": "Fix circular import TypeError at liveReceipt.ts:54 when loading componentRegistryRun before liveReceipt",
+	"createdAt": "2026-12-06T02:08:36.136Z",
+	"updatedAt": "2026-12-06T02:20:53.947Z",
+	"agentModel": "gemini-4-hydrogen/high",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-06T02:08:59.949Z",
+			"evidence": "PR #1041 (ed76474763 / 983cc952a7) added buildTracker import to buildFailureHandoff, completing cycle componentRegistryRun -> buildTaskStages -> buildFailureAct -> buildFailureHandoff -> buildTracker -> liveReceipt -> componentRegistryRun. Merged with PR #1044 (bc304fc560), component-registry-idle-owner.test.ts fails with TypeError at liveReceipt.ts:54 (listedTaskBuild.optional())."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-06T02:09:39.211Z",
+			"evidence": "component-registry-build.test.ts imported buildLayoutFixture before componentRegistryFixture, initializing buildTaskStages -> liveReceipt -> componentRegistryRun first and masking the cycle. Strengthen component-registry-idle-owner.test.ts with vi.resetModules() load-order assertions importing componentRegistryRun, buildTracker, and buildFailureHandoff before liveReceipt."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-06T02:12:27.628Z",
+			"evidence": "Red regression recorded at 821f15bdd8: bun x vitest run test/commands/build-command/component-registry-idle-owner.test.ts failed at src/commands/development-tooling/build-command/liveReceipt.ts:54 with TypeError: Cannot read properties of undefined (reading 'optional')."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-06T02:13:04.451Z",
+			"evidence": "Moved listedPart and listedTaskBuild from componentRegistryRun.ts to buildTaskSchema.ts and updated liveReceipt.ts to import listedTaskBuild from buildTaskSchema at commit 452a3bef40, eliminating the 6-module import cycle."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-06T02:17:39.112Z",
+			"evidence": "Green regression passed at 452a3bef40 paired with red 821f15bdd8: all 9 tests in test/commands/build-command/component-registry-idle-owner.test.ts pass."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-06T02:20:11.379Z",
+			"evidence": "siblings-6531fcd0-c3c4-4432-a67e-ba51364f3bd3.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-06T02:20:53.947Z",
+			"evidence": "At 452a3bef40: component-registry-idle-owner.test.ts (9/9), 13 registry/live-parts Vitest suites (96/96), 4 additional build-command Vitest suites (14/14), tsc --noEmit (0), eslint (0), prettier --check (0), harness audit (0 on PR files), check:doc-links, check:verification-forwards, 0 build-command import cycles, and 0 contract gaps on command.development-tooling-build."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
