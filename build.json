@@ -3824,7 +3824,8 @@
           "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
           "owner": "bgpgkd",
           "branch": "build/integration-4dec",
-          "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+          "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3849,7 +3850,8 @@
           "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
           "owner": "bgpgkd",
           "branch": "build/integration-4dec",
-          "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+          "commit": "e3c543c8a25957e744b0f86d64839595eeb411db",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3874,7 +3876,8 @@
           "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
           "owner": "bgpgkd",
           "branch": "build/integration-4dec",
-          "commit": "c718a229af6eb659bcae35087878f5a3a560d500"
+          "commit": "c718a229af6eb659bcae35087878f5a3a560d500",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -4010,7 +4013,8 @@
           "mark": "new-shared",
           "component": "ReminderRow",
           "target": "packages/hub/src/components/shared-primitives/ReminderRow.svelte",
-          "owner": "HubRemindersPage"
+          "owner": "HubRemindersPage",
+          "state": "build"
         },
         "stages": []
       },
@@ -4032,7 +4036,8 @@
           "mark": "new-shared",
           "component": "ReminderList",
           "target": "packages/hub/src/components/shared-primitives/ReminderList.svelte",
-          "owner": "HubRemindersPage"
+          "owner": "HubRemindersPage",
+          "state": "build"
         },
         "stages": []
       },
