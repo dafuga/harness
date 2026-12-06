@@ -3813,7 +3813,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.06958748738333334,
   "taskBuild": {
@@ -4039,7 +4039,10 @@
           "Details list"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-request-details-section",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic"
       },
       {
         "name": "Time left indicator",
@@ -4054,7 +4057,10 @@
           "Label and value pair"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-time-left-indicator",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic"
       },
       {
         "name": "Session key fingerprint section",
@@ -4067,7 +4073,10 @@
         "task": "build-0zk96dmeef-vault-request-review-dialog-session-key-fingerprint-section",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-session-key-fingerprint-section",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic"
       },
       {
         "name": "Command details disclosure",
@@ -4083,7 +4092,10 @@
           "Action button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-command-details-disclosure",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic"
       },
       {
         "name": "Verification code section",
@@ -4098,7 +4110,10 @@
           "Text input"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-verification-code-section",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic"
       },
       {
         "name": "Approve with Touch ID button",
@@ -4113,7 +4128,10 @@
           "Action button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-approve-with-touch-idbutton",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic"
       },
       {
         "name": "Deny button",
@@ -4128,7 +4146,10 @@
           "Action button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-request-review-dialog-deny-button",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic"
       },
       {
         "name": "VaultRequestReviewDialog",
@@ -4151,8 +4172,14 @@
           "Deny button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.accounts-access-vault-request-review-dialog",
+        "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
