@@ -2,7 +2,7 @@
 	"name": "rnygt0-duplicate-crop-single-item",
 	"goal": "Fix plan duplicate-crop false failures on VaultRequestsPage clickable-button lists, PrivateBrowsersPage separate-box section crops, and true single-item list/section containers",
 	"createdAt": "2026-12-06T17:28:40.050Z",
-	"updatedAt": "2026-12-06T17:29:58.869Z",
+	"updatedAt": "2026-12-06T17:30:32.761Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -20,7 +20,9 @@
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T17:30:32.761Z",
+			"evidence": "Existing shared-part-instance.test.ts only covered div-row lists and separate-section controls; no unit test covered clickable button lists, distinct-sha256 separate crops, or single-item list/section containers."
 		},
 		{
 			"id": "red",

@@ -26,6 +26,24 @@ function spreadFill(elements: Elements, pick: PartPick): number | undefined {
 	);
 	return outer.reduce((sum, r) => sum + area(r), 0) / area(rectUnion(rects));
 }
+/** Container/list names whose joined sibling pick must keep all items rather than collapsing to one control. */
+const listContainerName = /\b(list|group|stack|rows|items|menu|section|checklist)\b/i;
+
+function joinedSiblingList(elements: Elements, pick: PartPick): boolean {
+	if (pick.separate || pick.ids.length < 2) return false;
+	const items = pick.ids
+		.map((id) => elements.find((e) => e.id === id))
+		.filter((e): e is Elements[number] => Boolean(e));
+	if (items.length !== pick.ids.length) return false;
+	const parent = items[0].parent;
+	if (!parent || parent === '-' || items.some((e) => e.parent !== parent)) return false;
+	if (pick.name && listContainerName.test(pick.name)) return true;
+	const stacked = items.every(
+		(e, i) => i === 0 || e.rect.y >= items[i - 1].rect.y + items[i - 1].rect.height - 2
+	);
+	const composite = items.every((e) => elements.filter((c) => c.parent === e.id).length >= 2);
+	return stacked && composite;
+}
 function sameControlPick(elements: Elements, ids: string[]) {
 	if (ids.length < 2) return false;
 	const first = elements.find((e) => e.id === ids[0]);
@@ -41,7 +59,8 @@ function sameControlPick(elements: Elements, ids: string[]) {
 export function oneInstance(elements: Elements, pick: PartPick): string[] {
 	const fill = pick.separate ? spreadFill(elements, pick) : undefined;
 	const ids = fill !== undefined && fill < leastFilled ? pick.ids.slice(0, 1) : pick.ids;
-	const single = ids.length === 1 || sameControlPick(elements, ids);
+	const single =
+		ids.length === 1 || (!joinedSiblingList(elements, pick) && sameControlPick(elements, ids));
 	return single ? [clearInstance(elements, ids[0])] : ids;
 }
 const dialogRoles = new Set(['dialog', 'alertdialog']);
