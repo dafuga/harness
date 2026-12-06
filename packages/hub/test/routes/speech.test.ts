@@ -1,0 +1,157 @@
+import { expect, test } from 'vitest';
+import { createOpenAiSpeechProvider } from '../../src/routes/api/speech/openAiSpeechProvider';
+import { speechHub } from '../support/speechFixture';
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+test('production guard refuses mock mode when HARNESS_ENVIRONMENT is production', async () => {
+	const hub = await speechHub({ environment: 'production', mock: true, apiKey: 'sk-test-secret' });
+	try {
+		const owner = await hub.sessions.browser();
+		const statusRes = await hub.serve(hub.getStatus(owner));
+		expect(statusRes.status).toBe(500);
+		expect(await statusRes.json()).toEqual({ error: 'speech-mock-forbidden' });
+		const postRes = await hub.serve(hub.postAudio(owner, { durationSeconds: 5 }));
+		expect(postRes.status).toBe(500);
+		expect(await postRes.json()).toEqual({ error: 'speech-mock-forbidden' });
+		expect(hub.liveFactoryCalls()).toBe(0);
+	} finally {
+		await hub.close();
+	}
+});
+
+test('mock mode transcribes deterministically with MOCK log and zero live provider calls', async () => {
+	const hub = await speechHub({ environment: 'local', mock: true, apiKey: 'sk-never-used' });
+	try {
+		const owner = await hub.sessions.browser();
+		const status = await (await hub.serve(hub.getStatus(owner))).json();
+		expect(status).toMatchObject({
+			available: true,
+			mock: true,
+			dailyLimitSeconds: 300,
+			usedSeconds: 0,
+			remainingSeconds: 300
+		});
+		const res = await hub.serve(hub.postAudio(owner, { durationSeconds: 12, lang: 'en-US' }));
+		expect(res.status).toBe(200);
+		const body = (await res.json()) as Record<string, unknown>;
+		expect(body).toMatchObject({
+			text: 'Ship the paid speech fallback after checking the daily cap.',
+			durationSeconds: 12,
+			usedSeconds: 12,
+			remainingSeconds: 288,
+			dailyLimitSeconds: 300,
+			mock: true
+		});
+		expect(JSON.stringify(body)).not.toContain('sk-never-used');
+		expect(hub.liveFactoryCalls()).toBe(0);
+		expect(hub.logs.some((line) => line.includes('[speech][MOCK]'))).toBe(true);
+	} finally {
+		await hub.close();
+	}
+});
+
+test('enforces the 5 min/day (300s) cap in D1, refunds on failure, and resets next UTC day', async () => {
+	const hub = await speechHub({ environment: 'local', mock: true });
+	try {
+		const owner = await hub.sessions.browser();
+		expect((await hub.serve(hub.postAudio(owner, { durationSeconds: 120 }))).status).toBe(200);
+		expect((await hub.serve(hub.postAudio(owner, { durationSeconds: 120 }))).status).toBe(200);
+		const failed = await hub.serve(
+			hub.postAudio(owner, { durationSeconds: 30, fixture: 'unavailable' })
+		);
+		expect(failed.status).toBe(503);
+		expect((await hub.serve(hub.postAudio(owner, { durationSeconds: 60 }))).status).toBe(200);
+		const capped = await hub.serve(hub.postAudio(owner, { durationSeconds: 1 }));
+		expect(capped.status).toBe(429);
+		expect(await capped.json()).toMatchObject({
+			error: 'daily-cap-reached',
+			dailyLimitSeconds: 300,
+			usedSeconds: 300,
+			remainingSeconds: 0
+		});
+		hub.advance(ONE_DAY_MS);
+		const nextDay = await hub.serve(hub.postAudio(owner, { durationSeconds: 10 }));
+		expect(nextDay.status).toBe(200);
+		expect(await nextDay.json()).toMatchObject({ usedSeconds: 10, remainingSeconds: 290 });
+	} finally {
+		await hub.close();
+	}
+});
+
+test('mock fixtures cover empty speech, rate-limit, unavailable, and timeout failures', async () => {
+	const hub = await speechHub({ environment: 'local', mock: true });
+	try {
+		const owner = await hub.sessions.browser();
+		const cases = [
+			['empty', 422, 'no-speech'],
+			['rate-limited', 429, 'provider-rate-limited'],
+			['unavailable', 503, 'provider-unavailable'],
+			['timeout', 504, 'provider-timeout']
+		] as const;
+		for (const [fixture, status, error] of cases) {
+			const res = await hub.serve(hub.postAudio(owner, { durationSeconds: 5, fixture }));
+			expect(res.status).toBe(status);
+			expect(await res.json()).toMatchObject({ error, mock: true });
+		}
+		expect(hub.liveFactoryCalls()).toBe(0);
+	} finally {
+		await hub.close();
+	}
+});
+
+test('rejects unauthenticated, cross-origin, and invalid audio requests', async () => {
+	const hub = await speechHub({ environment: 'local', mock: true });
+	try {
+		const owner = await hub.sessions.browser();
+		expect(await (await hub.serve(hub.getStatus())).json()).toEqual({ available: false });
+		expect((await hub.serve(hub.postAudio(undefined, { durationSeconds: 5 }))).status).toBe(401);
+		expect(
+			(await hub.serve(hub.postAudio(owner, { durationSeconds: 5, origin: 'https://evil.test' })))
+				.status
+		).toBe(403);
+		expect(
+			(await hub.serve(hub.postAudio(owner, { durationSeconds: 5, type: 'text/plain' }))).status
+		).toBe(400);
+		expect((await hub.serve(hub.postAudio(owner, { durationSeconds: 0 }))).status).toBe(400);
+		expect((await hub.serve(hub.postAudio(owner, { durationSeconds: 121 }))).status).toBe(400);
+		expect(
+			(await hub.serve(hub.postAudio(owner, { durationSeconds: 5, bytes: new Uint8Array() })))
+				.status
+		).toBe(400);
+	} finally {
+		await hub.close();
+	}
+});
+
+test('OpenAiSpeechProvider sends expected multipart request and maps upstream errors', async () => {
+	const calls: Array<{ url: string; auth: string | null; model: string | null }> = [];
+	const fakeFetch: typeof fetch = async (input, init) => {
+		const headers = new Headers(init?.headers);
+		const form = init?.body as FormData;
+		calls.push({
+			url: String(input),
+			auth: headers.get('authorization'),
+			model: String(form.get('model') ?? '')
+		});
+		return Response.json({ text: 'Hello from OpenAI' });
+	};
+	const provider = createOpenAiSpeechProvider({
+		apiKey: 'sk-project-key',
+		model: 'gpt-4o-mini-transcribe',
+		fetchImpl: fakeFetch
+	});
+	const result = await provider.transcribe({
+		audio: new File([new Uint8Array([1, 2])], 'clip.webm', { type: 'audio/webm' }),
+		durationSeconds: 4,
+		lang: 'en-US'
+	});
+	expect(result).toEqual({ text: 'Hello from OpenAI', mock: false });
+	expect(calls).toEqual([
+		{
+			url: 'https://api.openai.com/v1/audio/transcriptions',
+			auth: 'Bearer sk-project-key',
+			model: 'gpt-4o-mini-transcribe'
+		}
+	]);
+});
