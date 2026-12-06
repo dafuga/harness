@@ -1,0 +1,95 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubAgentsDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Agent roster\",\"Agent conversation\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nAlready listed shared components (reuse exact name to add usedBy, or skip): [\"SectionHeading\",\"SessionCard\",\"StatusChip\"]\nRegion 3/3 (section):\nid|parent|tag|role|accessible label|visible text|rough size\ne191|-|section|dialog|||1120x832\ne199|e191|div||||1120x768\ne245|e199|section||||760x768\ne246|e245|header||||760x72\ne247|e246|div||||136x40\ne248|e247|h3|||Chief of Staff|136x24\ne249|e247|p|||primary Mac · Opus 5.5|136x16\ne250|e246|span|||Needs you|72x24\ne251|e245|div||||760x560\ne252|e251|div||||400x64\ne253|e252|p|||Morning brief is out. One thing needs you before 09:00.|400x48\ne254|e252|time|||22:04|40x16\ne255|e251|div||||512x104\ne256|e255|p|||Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.|512x88\ne257|e255|time|||22:26|40x16\ne258|e251|div||||352x64\ne259|e258|p|||What changed since the last production deploy?|352x48\ne260|e258|time|||22:27|40x16\ne261|e251|div||||512x88\ne262|e261|p|||Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings.|512x64\ne263|e261|time|||22:28|40x16\ne264|e245|div||||760x48\ne265|e264|button|||Approve Sat 09:00|152x40\ne266|e264|button|||Not yet|80x40\ne267|e245|div||||760x80\ne268|e267|div||||712x48\ne269|e268|div|listbox|||96x32\ne270|e269|span|option||Chief of Staff|96x32\ne271|e268|input||Message Chief of Staff...||544x40\ne272|e268|button||Send||40x40\ne273|e272|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-2",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.014298199999999999,
+    "minutes": 3.305155916933335,
+    "queuedMinutes": 1.3882384291166672,
+    "usage": {
+      "input_tokens": 2992,
+      "output_tokens": 27998,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "StatusChip",
+        "description": "Compact status label reading 'Needs you' beside the agent name in the conversation header, signaling that the agent is waiting on the user.",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "reuse",
+        "library": "StatusChip"
+      },
+      {
+        "name": "MessageBubble",
+        "description": "Repeated thread message item holding a text body and a timestamp; one instance per message in the conversation.",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "ConfirmAnswerButton",
+        "description": "Primary answer button that approves the agent's proposed time window, labeled with that window ('Approve Sat 09:00').",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "reuse",
+        "library": "ConfirmAnswerButton"
+      },
+      {
+        "name": "DenyButton",
+        "description": "Secondary answer button that declines the proposal for now, labeled 'Not yet'.",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "adapt",
+        "library": "DenyButton"
+      },
+      {
+        "name": "SelectFieldButton",
+        "description": "Compact recipient picker at the start of the message composer showing the current agent name ('Chief of Staff').",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "adapt",
+        "library": "SelectFieldButton"
+      },
+      {
+        "name": "TextInput",
+        "description": "Single-line message field in the composer with the placeholder 'Message Chief of Staff...'.",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "reuse",
+        "library": "TextInput"
+      },
+      {
+        "name": "IconButton",
+        "description": "Icon-only send button at the end of the composer that submits the typed message.",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "reuse",
+        "library": "IconButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}

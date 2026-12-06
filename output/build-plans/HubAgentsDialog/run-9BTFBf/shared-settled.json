@@ -1,0 +1,83 @@
+{
+  "components": [
+    {
+      "name": "SectionHeading",
+      "description": "Uppercase group heading with an item count, such as NEEDS YOU 1 or WORKING 3, that titles each status group in the agent roster.",
+      "usedBy": [
+        "Agent roster"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    },
+    {
+      "name": "SessionCard",
+      "description": "Button-style agent card in the roster with the agent name, a status chip, a summary line, and a meta line for host, model, and elapsed time.",
+      "usedBy": [
+        "Agent roster"
+      ],
+      "decision": "reuse",
+      "library": "SessionCard"
+    },
+    {
+      "name": "StatusChip",
+      "description": "Pill-shaped 24px status label, such as Needs you or Working, shown beside the agent name inside each session card.",
+      "usedBy": [
+        "SessionCard",
+        "Agent conversation"
+      ],
+      "decision": "reuse",
+      "library": "StatusChip"
+    },
+    {
+      "name": "MessageBubble",
+      "description": "Repeated thread message item holding a text body and a timestamp; one instance per message in the conversation.",
+      "usedBy": [
+        "Agent conversation"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "ActionButton",
+      "description": "Primary answer button that approves the agent's proposed time window, labeled with that window ('Approve Sat 09:00'). Secondary answer button that declines the proposal for now, labeled 'Not yet'.",
+      "usedBy": [
+        "Agent conversation"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "SelectFieldButton",
+      "description": "Compact recipient picker at the start of the message composer showing the current agent name ('Chief of Staff').",
+      "usedBy": [
+        "Agent conversation"
+      ],
+      "decision": "adapt",
+      "library": "SelectFieldButton"
+    },
+    {
+      "name": "TextInput",
+      "description": "Single-line message field in the composer with the placeholder 'Message Chief of Staff...'.",
+      "usedBy": [
+        "Agent conversation"
+      ],
+      "decision": "reuse",
+      "library": "TextInput"
+    },
+    {
+      "name": "IconButton",
+      "description": "Icon-only send button at the end of the composer that submits the typed message.",
+      "usedBy": [
+        "Agent conversation"
+      ],
+      "decision": "reuse",
+      "library": "IconButton"
+    }
+  ],
+  "notes": [
+    "ConfirmAnswerButton: normalized label-named button to ActionButton",
+    "DenyButton: normalized label-named button to ActionButton",
+    "ActionButton: merged a repeated row",
+    "ActionButton: users set to Agent conversation"
+  ]
+}

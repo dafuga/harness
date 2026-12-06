@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Agent roster\",\"description\":\"Left agent roster column inside the dialog body, about 360px wide and the full body height. It lists hub agents in two attention groups: a 'NEEDS YOU 1' group with Chief of Staff, and a 'WORKING 3' group with Grok Bot, Harness builder, and Tracker keeper. Each agent entry is a button row showing the agent name, a status label ('Needs you' or 'Working'), a one-line summary (an 'Asks:' prompt for the needs-you agent, task descriptions for the working agents), and a meta line with machine, model, and elapsed time.\",\"contains\":[\"h3: NEEDS YOU 1\",\"span: Chief of Staff\",\"span: Needs you\",\"span: Asks: approve the Nudge production window, S...\",\"span: primary Mac · Opus 5.5 · 4m\",\"h3: WORKING 3\",\"span: Grok Bot\",\"span: Working\",\"span: Running Nudge real-call tests on staging\",\"span: the box · Sol 6.2 · 12m\",\"span: Harness builder\",\"span: Hub home redesign mockups\",\"span: M82 · Opus 5.5 · 38m\",\"span: Tracker keeper\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Agent conversation\",\"description\":\"Conversation panel for the selected agent, shown here as Chief of Staff. The top bar shows the agent name, its device and model line ('primary Mac · Opus 5.5'), and a 'Needs you' status badge. Beneath it, the message thread lists four timestamped messages (22:04 to 22:28) covering the morning brief, staging test results with a request to approve the Sat 09:00 production window, a question about changes since the last production deploy, and a reply listing two commits. The decision buttons and message composer that follow the thread are handled as separate controls and are not part of this section.\",\"contains\":[\"h3: Chief of Staff\",\"p: primary Mac · Opus 5.5\",\"span: Needs you\",\"p: Morning brief is out. One thing needs you before\",\"time: 22:04\",\"p: Grok Bot finished the staging call tests: 6 of 6\",\"time: 22:26\",\"p: What changed since the last production deploy?\",\"time: 22:27\",\"p: Two commits: carrier-busy retry and a copy fix. \",\"time: 22:28\"],\"holdsWhole\":[\"header\",\"div\"],\"section\":true,\"likeLeftOut\":2}]",
+    "images": [
+      "30f3876db60723cbaa74caebc081a41c60dd04008030f1646570ad09dfdc2975",
+      "8c6378ce3f54f20a365777a021fb0598a7cbde3e492038b12ebcc191602e5b92"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0120743,
+    "minutes": 2.8506208370999975,
+    "queuedMinutes": 1.2716833595000014,
+    "usage": {
+      "input_tokens": 3823,
+      "output_tokens": 23384,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Agent roster",
+        "problem": "none",
+        "reason": "Shows the full-height roster column: the NEEDS YOU group (Chief of Staff) and the WORKING group (Grok Bot, Harness builder, Tracker keeper), each with status, summary and meta lines. The IDLE and OFFLINE groups sit inside the same column, so they are part of it, and nothing from beside it appears. The description's 'two groups' is a count mismatch, which is not a fault."
+      },
+      {
+        "name": "Agent conversation",
+        "problem": "none",
+        "reason": "Shows the header (Chief of Staff, primary Mac · Opus 5.5, Needs you badge) and all four messages timestamped 22:04 to 22:28. The composer and decision buttons are absent, as the description allows, since they are separate controls."
+      }
+    ]
+  },
+  "validation": "passed"
+}

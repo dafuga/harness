@@ -1,0 +1,60 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Hub agent roster store\",\"description\":\"Holds the agents reported by the hub, each with its current status, activity or pending request, host computer, model, and the timestamp used for its elapsed time. Applies incoming updates and exposes loading and error state to the dialog.\",\"usedBy\":[\"HubAgentsDialog\",\"Agent list\"]},{\"name\":\"Hub agents API client\",\"description\":\"Loads the current agent roster from the hub and forwards later status and activity changes to the roster store. Reports failed loads and lost connections back to the store.\",\"usedBy\":[\"Hub agent roster store\"]},{\"name\":\"Agent attention grouping\",\"description\":\"Assigns each agent to one of four attention groups (needs-you, working, idle, offline), keeps the groups in that fixed order, orders agents within each group, and supplies the agent count shown in each group heading.\",\"usedBy\":[\"Agent list\"]}]\nExisting repo modules:\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsPage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubComputerDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/ModelPickerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/components/shared-primitives/DialogFrame.dimensions.ts: Provides DialogFrame's fixed box sizes per variant, its header variant lookup, which heade\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/components/shared-primitives/PageHeader.examples/DeployDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0053464,
+    "minutes": 1.5032747309833328,
+    "queuedMinutes": 0.795134906966667,
+    "usage": {
+      "input_tokens": 2599,
+      "output_tokens": 10173,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Hub agent roster store",
+        "description": "Holds the agents reported by the hub, each with its current status, activity or pending request, host computer, model, and the timestamp used for its elapsed time. Applies incoming updates and exposes loading and error state to the dialog.",
+        "usedBy": [
+          "HubAgentsDialog",
+          "Agent list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Hub agents API client",
+        "description": "Loads the current agent roster from the hub and forwards later status and activity changes to the roster store. Reports failed loads and lost connections back to the store.",
+        "usedBy": [
+          "Hub agent roster store"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Agent attention grouping",
+        "description": "Assigns each agent to one of four attention groups (needs-you, working, idle, offline), keeps the groups in that fixed order, orders agents within each group, and supplies the agent count shown in each group heading.",
+        "usedBy": [
+          "Agent list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

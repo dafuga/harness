@@ -1,0 +1,1597 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubAgentsDialog",
+    "designRevision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+    "approvalItem": "mvkjq5sp3c",
+    "imageFolder": "output/build-plans/HubAgentsDialog/run-9BTFBf",
+    "pictures": [
+      {
+        "name": "HubAgentsDialog",
+        "file": "artboard-0.png",
+        "sha256": "49fc47888b14d4dd139394b8dec318ff6bb71324d8d3a8ff6124f35fc19dccc1",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "baeef8622ed01000fcd5fc3bfa64ca69aad583a5231f483b1ebe2e133751f3d2",
+        "width": 1120,
+        "height": 832,
+        "x": 160,
+        "y": 64
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "c7ba53e46e687303238bf0949b4251a57d9f1a961e012a7f1b75fd35eb13d5c4",
+        "width": 1118,
+        "height": 65,
+        "x": 161,
+        "y": 65
+      },
+      {
+        "name": "Agent roster",
+        "file": "main-0.png",
+        "sha256": "d32713fe3a3363bae66ef2e937749ba098e8ee5e761a6f7a23fc8ede292d372f",
+        "width": 360,
+        "height": 765,
+        "x": 161,
+        "y": 130
+      },
+      {
+        "name": "Agent conversation",
+        "file": "main-1.png",
+        "sha256": "2ebd7f50b450c4d1074a67fad749d52336375572308fc81e161680fcc84a536f",
+        "width": 758,
+        "height": 632,
+        "x": 521,
+        "y": 130
+      },
+      {
+        "name": "SessionCard",
+        "file": "shared-1.png",
+        "sha256": "263862062d51b51f8593bdc7dbd0de3fa2de5188958c7747492066c9f574589b",
+        "width": 347,
+        "height": 89,
+        "x": 167,
+        "y": 170
+      },
+      {
+        "name": "StatusChip",
+        "file": "shared-2.png",
+        "sha256": "47558eadba8bed2b2c32b3a985da1fb42da4797c7df1195b1568b435faf11da3",
+        "width": 83,
+        "height": 29,
+        "x": 419,
+        "y": 178
+      },
+      {
+        "name": "MessageBubble",
+        "file": "shared-3.png",
+        "sha256": "96951242299ef4a4f687000b94c92679fd277d67bb1f2faedb976b13b5ef1eb2",
+        "width": 407,
+        "height": 73,
+        "x": 541,
+        "y": 219
+      },
+      {
+        "name": "ActionButton",
+        "file": "shared-4.png",
+        "sha256": "ec22caab335251edca1beaa16b777409436d0dd4e36aeabcd2135a2d452725ce",
+        "width": 161,
+        "height": 44,
+        "x": 541,
+        "y": 758
+      },
+      {
+        "name": "SelectFieldButton",
+        "file": "shared-5.png",
+        "sha256": "4135f0be26276243725830d44aef2431f64336e93bcd3e7fc3dcf5cce1b9e54a",
+        "width": 107,
+        "height": 36,
+        "x": 548,
+        "y": 834
+      },
+      {
+        "name": "TextInput",
+        "file": "shared-6.png",
+        "sha256": "0ddefa9586302c6ef0863df5d2d0cc09e8384e6cc40225ec535eff1d6dcbb64b",
+        "width": 550,
+        "height": 44,
+        "x": 656,
+        "y": 830
+      },
+      {
+        "name": "IconButton",
+        "file": "shared-7.png",
+        "sha256": "6e6d6cfb0ac2ccd1e8f6525292eb5e079a2bdcde5d7ec106c264d624fb6392ab",
+        "width": 44,
+        "height": 44,
+        "x": 1208,
+        "y": 830
+      },
+      {
+        "name": "HubAgentsDialog button",
+        "file": "shared-8.png",
+        "sha256": "b894ce04bd10f6b7dd0ecb8c0e82a46a01066ad0d6b2ef821e143039675be57a",
+        "width": 40,
+        "height": 40,
+        "x": 1223,
+        "y": 77
+      },
+      {
+        "name": "Agent roster button",
+        "file": "shared-9.png",
+        "sha256": "730a3d2481f264a479652e24ec8b45f0891d28fb622d3b6bc609c439517b7bdc",
+        "width": 347,
+        "height": 90,
+        "x": 167,
+        "y": 293
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0075051,
+          "minutes": 1.4596457709,
+          "queuedMinutes": 0.3602635848833334,
+          "usage": {
+            "input_tokens": 2391,
+            "output_tokens": 14532,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0035673,
+          "minutes": 1.7436923973000003,
+          "queuedMinutes": 1.2278491684166664,
+          "usage": {
+            "input_tokens": 2053,
+            "output_tokens": 6724,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0083429,
+          "minutes": 2.9268904873666663,
+          "queuedMinutes": 1.6913539286333334,
+          "usage": {
+            "input_tokens": 2324,
+            "output_tokens": 16221,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0053464,
+          "minutes": 1.5032747309833328,
+          "queuedMinutes": 0.795134906966667,
+          "usage": {
+            "input_tokens": 2599,
+            "output_tokens": 10173,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.00214,
+          "minutes": 0.6746305296333333,
+          "queuedMinutes": 0.42692419399999976,
+          "usage": {
+            "input_tokens": 2560,
+            "output_tokens": 3768,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0026747,
+          "minutes": 0.7781602749833343,
+          "queuedMinutes": 0.4216417754833334,
+          "usage": {
+            "input_tokens": 2582,
+            "output_tokens": 4833,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0061617,
+          "minutes": 2.8811124603999994,
+          "queuedMinutes": 2.0291930882666667,
+          "usage": {
+            "input_tokens": 2402,
+            "output_tokens": 11843,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0025644,
+          "minutes": 1.5209692982166676,
+          "queuedMinutes": 1.1586319666166653,
+          "usage": {
+            "input_tokens": 2169,
+            "output_tokens": 4695,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0057635,
+          "minutes": 2.1738718822333323,
+          "queuedMinutes": 1.3818572704999998,
+          "usage": {
+            "input_tokens": 2440,
+            "output_tokens": 11039,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.005442,
+          "minutes": 2.203741288066667,
+          "queuedMinutes": 1.4812302711333323,
+          "usage": {
+            "input_tokens": 2920,
+            "output_tokens": 10300,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0080164,
+          "minutes": 1.67936478573333,
+          "queuedMinutes": 0.6149782022333316,
+          "usage": {
+            "input_tokens": 2719,
+            "output_tokens": 15489,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.014298199999999999,
+          "minutes": 3.305155916933335,
+          "queuedMinutes": 1.3882384291166672,
+          "usage": {
+            "input_tokens": 2992,
+            "output_tokens": 27998,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0047508,
+          "minutes": 1.378119898450002,
+          "queuedMinutes": 0.7626256657500013,
+          "usage": {
+            "input_tokens": 3753,
+            "output_tokens": 8751,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0018734,
+          "minutes": 0.6823438730166682,
+          "queuedMinutes": 0.42565021561666705,
+          "usage": {
+            "input_tokens": 3524,
+            "output_tokens": 3042,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.002914,
+          "minutes": 2.0682187481499974,
+          "queuedMinutes": 1.6632171643333316,
+          "usage": {
+            "input_tokens": 3530,
+            "output_tokens": 5122,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0012716000000000001,
+          "minutes": 1.3924579785333364,
+          "queuedMinutes": 1.2229630366166666,
+          "usage": {
+            "input_tokens": 3416,
+            "output_tokens": 1860,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-8",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0024883,
+          "minutes": 1.6259439104833369,
+          "queuedMinutes": 1.2712165789999998,
+          "usage": {
+            "input_tokens": 2523,
+            "output_tokens": 4472,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0120743,
+          "minutes": 2.8506208370999975,
+          "queuedMinutes": 1.2716833595000014,
+          "usage": {
+            "input_tokens": 3823,
+            "output_tokens": 23384,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0081437,
+          "minutes": 2.8961767733999992,
+          "queuedMinutes": 1.7070619973333319,
+          "usage": {
+            "input_tokens": 3167,
+            "output_tokens": 15654,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.012464600000000001,
+          "minutes": 3.0927141193499983,
+          "queuedMinutes": 1.2867587938666654,
+          "usage": {
+            "input_tokens": 3016,
+            "output_tokens": 24326,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 38.83710596123334,
+      "costUsd": 0.1178033,
+      "artboard": "designs/hub-agents-dialog/Desktop.html",
+      "artboardBlob": "18fed69cec4aedad07f4841347c88a926bc37a02"
+    },
+    "main": [
+      {
+        "name": "HubAgentsDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Agent roster",
+        "description": "Left agent roster column inside the dialog body, about 360px wide and the full body height. It lists hub agents in two attention groups: a 'NEEDS YOU 1' group with Chief of Staff, and a 'WORKING 3' group with Grok Bot, Harness builder, and Tracker keeper. Each agent entry is a button row showing the agent name, a status label ('Needs you' or 'Working'), a one-line summary (an 'Asks:' prompt for the needs-you agent, task descriptions for the working agents), and a meta line with machine, model, and elapsed time.",
+        "usedBy": [
+          "HubAgentsDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Agent conversation",
+        "description": "Conversation panel for the selected agent, shown here as Chief of Staff. The top bar shows the agent name, its device and model line ('primary Mac · Opus 5.5'), and a 'Needs you' status badge. Beneath it, the message thread lists four timestamped messages (22:04 to 22:28) covering the morning brief, staging test results with a request to approve the Sat 09:00 production window, a question about changes since the last production deploy, and a reply listing two commits. The decision buttons and message composer that follow the thread are handled as separate controls and are not part of this section.",
+        "usedBy": [
+          "HubAgentsDialog"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "SessionCard",
+        "description": "Button-style agent card in the roster with the agent name, a status chip, a summary line, and a meta line for host, model, and elapsed time.",
+        "usedBy": [
+          "Agent roster"
+        ],
+        "decision": "reuse",
+        "designMatch": "SessionCard",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "StatusChip",
+        "description": "Pill-shaped 24px status label, such as Needs you or Working, shown beside the agent name inside each session card.",
+        "usedBy": [
+          "SessionCard",
+          "Agent conversation"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusChip",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "MessageBubble",
+        "description": "Repeated thread message item holding a text body and a timestamp; one instance per message in the conversation.",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png",
+        "styleVariants": [
+          {
+            "style": "bg:rgb(241, 233, 207);fg:rgb(13, 26, 38);border:rgb(214, 196, 138)",
+            "label": "incoming",
+            "elementId": "e255",
+            "usedBy": [
+              "Agent conversation"
+            ]
+          },
+          {
+            "style": "bg:color(srgb 0.458824 0.321569 0 / 0.12);fg:rgb(13, 26, 38);border:rgb(226, 194, 98)",
+            "label": "outgoing",
+            "elementId": "e258",
+            "usedBy": [
+              "Agent conversation"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ActionButton",
+        "description": "Primary answer button that approves the agent's proposed time window, labeled with that window ('Approve Sat 09:00'). Secondary answer button that declines the proposal for now, labeled 'Not yet'.",
+        "usedBy": [
+          "Agent conversation",
+          "HubAgentsDialog",
+          "Agent roster"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-4.png",
+        "sizeVariants": [
+          {
+            "size": "80x36",
+            "width": 80,
+            "height": 36,
+            "elementId": "e266",
+            "usedBy": [
+              "HubAgentsDialog"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "bg:rgb(242, 238, 223);fg:rgb(13, 26, 38);border:rgb(207, 214, 224)",
+            "label": "Not yet",
+            "elementId": "e266",
+            "usedBy": [
+              "HubAgentsDialog"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "SelectFieldButton",
+        "description": "Compact recipient picker at the start of the message composer showing the current agent name ('Chief of Staff').",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "adapt",
+        "designMatch": "SelectFieldButton",
+        "image": "shared-5.png"
+      },
+      {
+        "name": "TextInput",
+        "description": "Single-line message field in the composer with the placeholder 'Message Chief of Staff...'.",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextInput",
+        "image": "shared-6.png"
+      },
+      {
+        "name": "IconButton",
+        "description": "Icon-only send button at the end of the composer that submits the typed message.",
+        "usedBy": [
+          "Agent conversation"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconButton",
+        "image": "shared-7.png"
+      },
+      {
+        "name": "HubAgentsDialog button",
+        "description": "The button inside HubAgentsDialog, reading \"Close\".",
+        "usedBy": [
+          "HubAgentsDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Agent roster button",
+        "description": "The button inside Agent roster.",
+        "usedBy": [
+          "Agent roster",
+          "Agent roster row"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-9.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Hub agent roster store",
+        "description": "Holds the agents reported by the hub, each with its current status, activity or pending request, host computer, model, and the timestamp used for its elapsed time. Applies incoming updates and exposes loading and error state to the dialog.",
+        "usedBy": [
+          "HubAgentsDialog",
+          "Agent list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Hub agents API client",
+        "description": "Loads the current agent roster from the hub and forwards later status and activity changes to the roster store. Reports failed loads and lost connections back to the store.",
+        "usedBy": [
+          "Hub agent roster store"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Agent attention grouping",
+        "description": "Assigns each agent to one of four attention groups (needs-you, working, idle, offline), keeps the groups in that fixed order, orders agents within each group, and supplies the agent count shown in each group heading.",
+        "usedBy": [
+          "Agent list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Agent selection store",
+        "description": "Tracks which agent is currently selected in the dialog and provides the action that changes the selection, so choosing an agent entry can drive the chat area for that agent.",
+        "usedBy": [
+          "HubAgentsDialog",
+          "Agent list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Due time formatter",
+        "description": "Converts an agent's elapsed-time timestamp into a compact minutes-or-hours label relative to the current time, for display on each agent entry.",
+        "usedBy": [
+          "Agent list"
+        ],
+        "repoPath": "PLANNED:HubWorkDialog",
+        "status": "reuse-planned",
+        "plannedBy": "HubWorkDialog"
+      },
+      {
+        "name": "Agent conversation store",
+        "description": "Holds the ordered message history for each hub agent and supplies the thread of the currently selected agent, covering both agent-written and user-written messages with their timestamps. Adds messages the user sends and messages that arrive for the selected agent while the dialog is open.",
+        "usedBy": [
+          "Message timeline",
+          "Message composer"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Agent message composer controller",
+        "description": "Keeps the unsent draft text for the selected agent, allows sending only when the draft has non-whitespace content, and addresses every message to the currently selected agent. Submits the message through the hub agents API client, clears the draft once it is accepted, and hands the sent message to the agent conversation store.",
+        "usedBy": [
+          "Message composer"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Agent decision controller",
+        "description": "Tracks the open decision request an agent has raised in its conversation, such as a production approval, and whether the user still has to answer it. Submits the user's choice of approval or deferral through the hub agents API client and records the answer so the request is no longer awaiting the user.",
+        "usedBy": [
+          "Decision actions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Message clock time formatter",
+        "description": "Formats message timestamps as absolute local 24-hour clock times (for example 22:04) and provides the matching machine-readable timestamp value. Separate from elapsed-duration formatting.",
+        "usedBy": [
+          "Message timeline"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubAgentsDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-agents-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubAgentsDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 160,
+          "y": 64,
+          "width": 1120,
+          "height": 832
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-agents-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 160,
+          "y": 130,
+          "width": 1120,
+          "height": 766
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubAgentsDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e192",
+        "rect": {
+          "x": 161,
+          "y": 65,
+          "width": 1118,
+          "height": 65
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-agents-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubAgentsDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full frame is visible: sidebar nav, Home header chips, the open Agents dialog with its list and chat panes and Approve/Not yet controls, and the right-hand cards. Nothing is cut off at the edges, and the surrounding content is the primary page itself.",
+        "model": "claude-haiku-5-5",
+        "sha256": "49fc47888b14d4dd139394b8dec318ff6bb71324d8d3a8ff6124f35fc19dccc1",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e191.",
+        "sha256": "baeef8622ed01000fcd5fc3bfa64ca69aad583a5231f483b1ebe2e133751f3d2"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e192"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e192.",
+        "sha256": "c7ba53e46e687303238bf0949b4251a57d9f1a961e012a7f1b75fd35eb13d5c4"
+      },
+      {
+        "name": "Agent roster",
+        "image": "main-0.png",
+        "elementIds": [
+          "e200"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full-height roster column: the NEEDS YOU group (Chief of Staff) and the WORKING group (Grok Bot, Harness builder, Tracker keeper), each with status, summary and meta lines. The IDLE and OFFLINE groups sit inside the same column, so they are part of it, and nothing from beside it appears. The description's 'two groups' is a count mismatch, which is not a fault.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d32713fe3a3363bae66ef2e937749ba098e8ee5e761a6f7a23fc8ede292d372f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent conversation",
+        "image": "main-1.png",
+        "elementIds": [
+          "e246",
+          "e251"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the header (Chief of Staff, primary Mac · Opus 5.5, Needs you badge) and all four messages timestamped 22:04 to 22:28. The composer and decision buttons are absent, as the description allows, since they are separate controls.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2ebd7f50b450c4d1074a67fad749d52336375572308fc81e161680fcc84a536f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "SessionCard",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e203"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Whole card is visible: name 'Chief of Staff', the 'Needs you' chip, the summary with the design's own ellipsis, and the meta line, with the left accent border and corners intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "263862062d51b51f8593bdc7dbd0de3fa2de5188958c7747492066c9f574589b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "StatusChip",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e206"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole 'Needs you' pill is shown with both rounded ends and top and bottom edges; only a small margin of card background surrounds it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "47558eadba8bed2b2c32b3a985da1fb42da4797c7df1195b1568b435faf11da3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "MessageBubble",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e252"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "One whole message item: the bubble with its body text 'Morning brief is out. One thing needs you before 09:00.' and the 22:04 timestamp, with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "96951242299ef4a4f687000b94c92679fd277d67bb1f2faedb976b13b5ef1eb2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "ActionButton",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e265"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole primary button 'Approve Sat 09:00' is shown with all rounded corners visible; one intact instance suffices and nothing else is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ec22caab335251edca1beaa16b777409436d0dd4e36aeabcd2135a2d452725ce",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "SelectFieldButton",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e269"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full pill with both rounded ends and the complete 'Chief of Staff' label is visible, with only a small margin. Nothing extra is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4135f0be26276243725830d44aef2431f64336e93bcd3e7fc3dcf5cce1b9e54a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "TextInput",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e271"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full placeholder 'Message Chief of Staff...' is visible inside the crop, and nothing else from the composer appears beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0ddefa9586302c6ef0863df5d2d0cc09e8384e6cc40225ec535eff1d6dcbb64b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "IconButton",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e272"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The complete rounded square button with its white right-arrow icon is visible, with edges inside the margin. No neighbouring element is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6e6d6cfb0ac2ccd1e8f6525292eb5e079a2bdcde5d7ec106c264d624fb6392ab",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "HubAgentsDialog button",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e196"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split HubAgentsDialog; whole and not blank.",
+        "model": "code",
+        "sha256": "b894ce04bd10f6b7dd0ecb8c0e82a46a01066ad0d6b2ef821e143039675be57a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent roster button",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e211"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split Agent roster; whole and not blank.",
+        "model": "code",
+        "sha256": "730a3d2481f264a479652e24ec8b45f0891d28fb622d3b6bc609c439517b7bdc",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 15,
+    "layout": 3,
+    "main": 3,
+    "shared": 9,
+    "behaviors": 9,
+    "chargedAttempts": 20
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubAgentsDialog.json",
+    "artboards": [
+      {
+        "name": "Agents dialog: desktop",
+        "path": "designs/hub-agents-dialog/Desktop.html",
+        "blob": "18fed69cec4aedad07f4841347c88a926bc37a02"
+      },
+      {
+        "name": "Agents dialog: phone",
+        "path": "designs/hub-agents-dialog/Phone.html",
+        "blob": "e7fea842cc4692ebf2a67b2608ce700084e555ca"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Hub agent roster store",
+          "description": "Holds the agents reported by the hub, each with its current status, activity or pending request, host computer, model, and the timestamp used for its elapsed time. Applies incoming updates and exposes loading and error state to the dialog.",
+          "usedBy": [
+            "HubAgentsDialog",
+            "Agent list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Hub agents API client",
+          "description": "Loads the current agent roster from the hub and forwards later status and activity changes to the roster store. Reports failed loads and lost connections back to the store.",
+          "usedBy": [
+            "Hub agent roster store"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Agent attention grouping",
+          "description": "Assigns each agent to one of four attention groups (needs-you, working, idle, offline), keeps the groups in that fixed order, orders agents within each group, and supplies the agent count shown in each group heading.",
+          "usedBy": [
+            "Agent list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Agent selection store",
+          "description": "Tracks which agent is currently selected in the dialog and provides the action that changes the selection, so choosing an agent entry can drive the chat area for that agent.",
+          "usedBy": [
+            "HubAgentsDialog",
+            "Agent list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Elapsed time formatter",
+          "description": "Converts an agent's elapsed-time timestamp into a compact minutes-or-hours label relative to the current time, for display on each agent entry.",
+          "usedBy": [
+            "Agent list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Agent conversation store",
+          "description": "Holds the ordered message history for each hub agent and supplies the thread of the currently selected agent, covering both agent-written and user-written messages with their timestamps. Adds messages the user sends and messages that arrive for the selected agent while the dialog is open.",
+          "usedBy": [
+            "Message timeline",
+            "Message composer"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Agent message composer controller",
+          "description": "Keeps the unsent draft text for the selected agent, allows sending only when the draft has non-whitespace content, and addresses every message to the currently selected agent. Submits the message through the hub agents API client, clears the draft once it is accepted, and hands the sent message to the agent conversation store.",
+          "usedBy": [
+            "Message composer"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Agent decision controller",
+          "description": "Tracks the open decision request an agent has raised in its conversation, such as a production approval, and whether the user still has to answer it. Submits the user's choice of approval or deferral through the hub agents API client and records the answer so the request is no longer awaiting the user.",
+          "usedBy": [
+            "Decision actions"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Message clock time formatter",
+          "description": "Formats message timestamps as absolute local 24-hour clock times (for example 22:04) and provides the matching machine-readable timestamp value. Separate from elapsed-duration formatting.",
+          "usedBy": [
+            "Message timeline"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Agent roster",
+          "description": "Left agent roster column inside the dialog body, about 360px wide and the full body height. It lists hub agents in two attention groups: a 'NEEDS YOU 1' group with Chief of Staff, and a 'WORKING 3' group with Grok Bot, Harness builder, and Tracker keeper. Each agent entry is a button row showing the agent name, a status label ('Needs you' or 'Working'), a one-line summary (an 'Asks:' prompt for the needs-you agent, task descriptions for the working agents), and a meta line with machine, model, and elapsed time."
+        },
+        {
+          "name": "Agent conversation",
+          "description": "Conversation panel for the selected agent, shown here as Chief of Staff. The top bar shows the agent name, its device and model line ('primary Mac · Opus 5.5'), and a 'Needs you' status badge. Beneath it, the message thread lists four timestamped messages (22:04 to 22:28) covering the morning brief, staging test results with a request to approve the Sat 09:00 production window, a question about changes since the last production deploy, and a reply listing two commits. The decision buttons and message composer that follow the thread are handled as separate controls and are not part of this section."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "SessionCard",
+          "description": "Button-style agent card in the roster with the agent name, a status chip, a summary line, and a meta line for host, model, and elapsed time.",
+          "usedBy": [
+            "Agent roster"
+          ],
+          "decision": "reuse",
+          "library": "SessionCard"
+        },
+        {
+          "name": "StatusChip",
+          "description": "Pill-shaped 24px status label, such as Needs you or Working, shown beside the agent name inside each session card.",
+          "usedBy": [
+            "SessionCard",
+            "Agent conversation"
+          ],
+          "decision": "reuse",
+          "library": "StatusChip"
+        },
+        {
+          "name": "MessageBubble",
+          "description": "Repeated thread message item holding a text body and a timestamp; one instance per message in the conversation.",
+          "usedBy": [
+            "Agent conversation"
+          ],
+          "decision": "new",
+          "library": "",
+          "styleVariants": [
+            {
+              "style": "bg:rgb(241, 233, 207);fg:rgb(13, 26, 38);border:rgb(214, 196, 138)",
+              "label": "incoming",
+              "elementId": "e255",
+              "usedBy": [
+                "Agent conversation"
+              ]
+            },
+            {
+              "style": "bg:color(srgb 0.458824 0.321569 0 / 0.12);fg:rgb(13, 26, 38);border:rgb(226, 194, 98)",
+              "label": "outgoing",
+              "elementId": "e258",
+              "usedBy": [
+                "Agent conversation"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ActionButton",
+          "description": "Primary answer button that approves the agent's proposed time window, labeled with that window ('Approve Sat 09:00'). Secondary answer button that declines the proposal for now, labeled 'Not yet'.",
+          "usedBy": [
+            "Agent conversation",
+            "HubAgentsDialog",
+            "Agent roster"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "sizeVariants": [
+            {
+              "size": "80x36",
+              "width": 80,
+              "height": 36,
+              "elementId": "e266",
+              "usedBy": [
+                "HubAgentsDialog"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "bg:rgb(242, 238, 223);fg:rgb(13, 26, 38);border:rgb(207, 214, 224)",
+              "label": "Not yet",
+              "elementId": "e266",
+              "usedBy": [
+                "HubAgentsDialog"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "SelectFieldButton",
+          "description": "Compact recipient picker at the start of the message composer showing the current agent name ('Chief of Staff').",
+          "usedBy": [
+            "Agent conversation"
+          ],
+          "decision": "adapt",
+          "library": "SelectFieldButton"
+        },
+        {
+          "name": "TextInput",
+          "description": "Single-line message field in the composer with the placeholder 'Message Chief of Staff...'.",
+          "usedBy": [
+            "Agent conversation"
+          ],
+          "decision": "reuse",
+          "library": "TextInput"
+        },
+        {
+          "name": "IconButton",
+          "description": "Icon-only send button at the end of the composer that submits the typed message.",
+          "usedBy": [
+            "Agent conversation"
+          ],
+          "decision": "reuse",
+          "library": "IconButton"
+        },
+        {
+          "name": "HubAgentsDialog button",
+          "description": "The button inside HubAgentsDialog, reading \"Close\".",
+          "usedBy": [
+            "HubAgentsDialog"
+          ],
+          "decision": "reuse",
+          "library": "IconOnlyCloseButton"
+        },
+        {
+          "name": "Agent roster button",
+          "description": "The button inside Agent roster.",
+          "usedBy": [
+            "Agent roster",
+            "Agent roster row"
+          ],
+          "decision": "reuse",
+          "library": "TextButton"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubAgentsDialog",
+      "file": "artboard-0.png",
+      "sha256": "49fc47888b14d4dd139394b8dec318ff6bb71324d8d3a8ff6124f35fc19dccc1",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "baeef8622ed01000fcd5fc3bfa64ca69aad583a5231f483b1ebe2e133751f3d2",
+      "width": 1120,
+      "height": 832,
+      "x": 160,
+      "y": 64
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "c7ba53e46e687303238bf0949b4251a57d9f1a961e012a7f1b75fd35eb13d5c4",
+      "width": 1118,
+      "height": 65,
+      "x": 161,
+      "y": 65
+    },
+    {
+      "name": "Agent roster",
+      "file": "main-0.png",
+      "sha256": "d32713fe3a3363bae66ef2e937749ba098e8ee5e761a6f7a23fc8ede292d372f",
+      "width": 360,
+      "height": 765,
+      "x": 161,
+      "y": 130
+    },
+    {
+      "name": "Agent conversation",
+      "file": "main-1.png",
+      "sha256": "2ebd7f50b450c4d1074a67fad749d52336375572308fc81e161680fcc84a536f",
+      "width": 758,
+      "height": 632,
+      "x": 521,
+      "y": 130
+    },
+    {
+      "name": "SessionCard",
+      "file": "shared-1.png",
+      "sha256": "263862062d51b51f8593bdc7dbd0de3fa2de5188958c7747492066c9f574589b",
+      "width": 347,
+      "height": 89,
+      "x": 167,
+      "y": 170
+    },
+    {
+      "name": "StatusChip",
+      "file": "shared-2.png",
+      "sha256": "47558eadba8bed2b2c32b3a985da1fb42da4797c7df1195b1568b435faf11da3",
+      "width": 83,
+      "height": 29,
+      "x": 419,
+      "y": 178
+    },
+    {
+      "name": "MessageBubble",
+      "file": "shared-3.png",
+      "sha256": "96951242299ef4a4f687000b94c92679fd277d67bb1f2faedb976b13b5ef1eb2",
+      "width": 407,
+      "height": 73,
+      "x": 541,
+      "y": 219
+    },
+    {
+      "name": "ActionButton",
+      "file": "shared-4.png",
+      "sha256": "ec22caab335251edca1beaa16b777409436d0dd4e36aeabcd2135a2d452725ce",
+      "width": 161,
+      "height": 44,
+      "x": 541,
+      "y": 758
+    },
+    {
+      "name": "SelectFieldButton",
+      "file": "shared-5.png",
+      "sha256": "4135f0be26276243725830d44aef2431f64336e93bcd3e7fc3dcf5cce1b9e54a",
+      "width": 107,
+      "height": 36,
+      "x": 548,
+      "y": 834
+    },
+    {
+      "name": "TextInput",
+      "file": "shared-6.png",
+      "sha256": "0ddefa9586302c6ef0863df5d2d0cc09e8384e6cc40225ec535eff1d6dcbb64b",
+      "width": 550,
+      "height": 44,
+      "x": 656,
+      "y": 830
+    },
+    {
+      "name": "IconButton",
+      "file": "shared-7.png",
+      "sha256": "6e6d6cfb0ac2ccd1e8f6525292eb5e079a2bdcde5d7ec106c264d624fb6392ab",
+      "width": 44,
+      "height": 44,
+      "x": 1208,
+      "y": 830
+    },
+    {
+      "name": "HubAgentsDialog button",
+      "file": "shared-8.png",
+      "sha256": "b894ce04bd10f6b7dd0ecb8c0e82a46a01066ad0d6b2ef821e143039675be57a",
+      "width": 40,
+      "height": 40,
+      "x": 1223,
+      "y": 77
+    },
+    {
+      "name": "Agent roster button",
+      "file": "shared-9.png",
+      "sha256": "730a3d2481f264a479652e24ec8b45f0891d28fb622d3b6bc609c439517b7bdc",
+      "width": 347,
+      "height": 90,
+      "x": 167,
+      "y": 293
+    }
+  ]
+}

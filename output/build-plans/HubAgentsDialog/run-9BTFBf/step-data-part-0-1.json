@@ -1,0 +1,69 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubAgentsDialog outline: div (4 div items); section (4 header items)\nRegion 1/3 (div):\nid|parent|tag|role|accessible label|visible text|rough size\ne191|-|section|dialog|||1120x832\ne199|e191|div||||1120x768\ne200|e199|div||||360x768\ne201|e200|div||||336x120\ne202|e201|h3|||NEEDS YOU 1|336x32\ne203|e201|button||||336x88\ne204|e203|span||||312x24\ne205|e204|span|||Chief of Staff|88x16\ne206|e204|span|||Needs you|72x24\ne207|e203|span|||Asks: approve the Nudge production window, S...|312x16\ne208|e203|span|||primary Mac · Opus 5.5 · 4m|312x16\ne209|e200|div||||336x296\ne210|e209|h3|||WORKING 3|336x32\ne211|e209|button||||336x88\ne212|e211|span||||312x24\ne213|e212|span|||Grok Bot|56x16\ne214|e212|span|||Working|64x24\ne215|e211|span|||Running Nudge real-call tests on staging|312x16\ne216|e211|span|||the box · Sol 6.2 · 12m|312x16\ne217|e209|button||||336x88\ne218|e217|span||||312x24\ne219|e218|span|||Harness builder|112x16\ne220|e218|span|||Working|64x24\ne221|e217|span|||Hub home redesign mockups|312x16\ne222|e217|span|||M82 · Opus 5.5 · 38m|312x16\ne223|e209|button||||336x88\ne224|e223|span||||312x24\ne225|e224|span|||Tracker keeper|104x16\ne226|e224|span|||Working|64x24\ne227|e223|span|||Replaying spoke queues after the hub restart|312x24\ne228|e223|span|||the box · Terra 6.1 · 1h|312x16\nAlternate layouts summary: Agents dialog: phone: h1:Agents, p:3 working · 6 agents on 3 computers, button:Close, section:Agent list, h2:NEEDS YOU 1, h2:WORKING 3, h2:IDLE 1, h2:OFFLINE 1, section:Chat with Chief of Staff, h2:Chief of Staff, p:primary Mac · Opus 5.5, p:Morning brief is out. One thing need",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0075051,
+    "minutes": 1.4596457709,
+    "queuedMinutes": 0.3602635848833334,
+    "usage": {
+      "input_tokens": 2391,
+      "output_tokens": 14532,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Hub agent roster store",
+        "description": "Holds the agents reported by the hub, each with its current status, activity or pending request, host computer, model, and the timestamp used for its elapsed time. Applies incoming updates and exposes loading and error state to the dialog.",
+        "usedBy": [
+          "HubAgentsDialog",
+          "Agent list"
+        ]
+      },
+      {
+        "name": "Hub agents API client",
+        "description": "Loads the current agent roster from the hub and forwards later status and activity changes to the roster store. Reports failed loads and lost connections back to the store.",
+        "usedBy": [
+          "Hub agent roster store"
+        ]
+      },
+      {
+        "name": "Agent attention grouping",
+        "description": "Assigns each agent to one of four attention groups (needs-you, working, idle, offline), keeps the groups in that fixed order, orders agents within each group, and supplies the agent count shown in each group heading.",
+        "usedBy": [
+          "Agent list"
+        ]
+      },
+      {
+        "name": "Agent selection store",
+        "description": "Tracks which agent is currently selected in the dialog and provides the action that changes the selection, so choosing an agent entry can drive the chat area for that agent.",
+        "usedBy": [
+          "HubAgentsDialog",
+          "Agent list"
+        ]
+      },
+      {
+        "name": "Elapsed time formatter",
+        "description": "Converts an agent's elapsed-time timestamp into a compact minutes-or-hours label relative to the current time, for display on each agent entry.",
+        "usedBy": [
+          "Agent list"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

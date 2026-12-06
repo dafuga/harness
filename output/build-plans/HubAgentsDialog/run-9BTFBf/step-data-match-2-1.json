@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Agent message composer controller\",\"description\":\"Keeps the unsent draft text for the selected agent, allows sending only when the draft has non-whitespace content, and addresses every message to the currently selected agent. Submits the message through the hub agents API client, clears the draft once it is accepted, and hands the sent message to the agent conversation store.\",\"usedBy\":[\"Message composer\"]},{\"name\":\"Agent decision controller\",\"description\":\"Tracks the open decision request an agent has raised in its conversation, such as a production approval, and whether the user still has to answer it. Submits the user's choice of approval or deferral through the hub agents API client and records the answer so the request is no longer awaiting the user.\",\"usedBy\":[\"Decision actions\"]},{\"name\":\"Message clock time formatter\",\"description\":\"Formats message timestamps as absolute local 24-hour clock times (for example 22:04) and provides the matching machine-readable timestamp value. Separate from elapsed-duration formatting.\",\"usedBy\":[\"Message timeline\"]}]\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog sn\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot \n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding pu\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an autho\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/components/shared-primitives/DialogFrame.dimensions.ts: Provides DialogFrame's fixed box sizes per variant, its header variant lookup, which heade",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-2",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0026747,
+    "minutes": 0.7781602749833343,
+    "queuedMinutes": 0.4216417754833334,
+    "usage": {
+      "input_tokens": 2582,
+      "output_tokens": 4833,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Agent message composer controller",
+        "description": "Keeps the unsent draft text for the selected agent, allows sending only when the draft has non-whitespace content, and addresses every message to the currently selected agent. Submits the message through the hub agents API client, clears the draft once it is accepted, and hands the sent message to the agent conversation store.",
+        "usedBy": [
+          "Message composer"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Agent decision controller",
+        "description": "Tracks the open decision request an agent has raised in its conversation, such as a production approval, and whether the user still has to answer it. Submits the user's choice of approval or deferral through the hub agents API client and records the answer so the request is no longer awaiting the user.",
+        "usedBy": [
+          "Decision actions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Message clock time formatter",
+        "description": "Formats message timestamps as absolute local 24-hour clock times (for example 22:04) and provides the matching machine-readable timestamp value. Separate from elapsed-duration formatting.",
+        "usedBy": [
+          "Message timeline"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}
