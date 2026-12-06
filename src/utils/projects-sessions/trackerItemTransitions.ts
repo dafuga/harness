@@ -57,6 +57,7 @@ export const trackerItemTransitions: Record<
 	unflag: () => ({ fields: { needs_daniel: 0 } }),
 	resolve: trackerResolveItem,
 	done: finishItem,
+	escalate: escalateItem,
 	ignore: ignoreItem,
 	unignore: unignoreItem
 };
@@ -116,6 +117,17 @@ function flagItem(
 	};
 }
 
+function finishVerdictNote(body: TrackerItemInput): string | undefined {
+	const verdict = String(trackerItemValueOr(body.verdict, '')).trim().toLowerCase();
+	if (verdict === 'fail') {
+		return `independent checker verdict: FAIL (${trackerItemValueOr(body.reason ?? body.note, 'failed review')})`;
+	}
+	if (verdict === 'escalate') {
+		return `checker escalate: ${trackerItemValueOr(body.reason ?? body.note, 'worker floundering')}`;
+	}
+	return undefined;
+}
+
 function finishItem(
 	item: TrackerItemSnapshot,
 	body: TrackerItemInput,
@@ -128,7 +140,21 @@ function finishItem(
 	if (body.failed) throw trackerItemError('--failed is only for recurring items');
 	guardOpenDecision(item, body);
 	const decision = body.next_step === undefined ? {} : trackerNextStepFields(body.next_step);
-	return { fields: { status: 'done', ...decision }, appendNote: body.note };
+	const note = [finishVerdictNote(body), body.note ? String(body.note) : undefined]
+		.filter(Boolean)
+		.join('\n');
+	return { fields: { status: 'done', ...decision }, ...(note ? { appendNote: note } : {}) };
+}
+
+function escalateItem(_: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
+	const reason = String(trackerItemValueOr(body.reason ?? body.text, '')).trim();
+	if (!reason) throw trackerItemError('escalate reason required');
+	const verdict = String(trackerItemValueOr(body.verdict, '')).trim().toLowerCase();
+	const appendNote =
+		verdict === 'fail'
+			? `independent checker verdict: FAIL (${reason})`
+			: `checker escalate: ${reason}`;
+	return { fields: {}, appendNote };
 }
 
 /** A finished item must not bury a question Daniel has not answered; pings and an explicit next step for Daniel do not count. */

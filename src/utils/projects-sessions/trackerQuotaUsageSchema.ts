@@ -25,11 +25,23 @@ const window = z.object({
 	consumers: total.extend({ session, itemId: session.optional() }).array().max(250)
 });
 
+const escalation = z.object({
+	at: z.int().nonnegative(),
+	itemId: session,
+	runId: z.int().positive().optional(),
+	fromModel: z.string().min(1).max(80),
+	toModel: z.string().min(1).max(80),
+	signal: z.string().min(1).max(64),
+	reason: z.string().min(1).max(240),
+	outcome: z.enum(['relaunched', 'needs_daniel'])
+});
+
 export const trackerQuotaUsageSchema = z.object({
 	at: z.int().nonnegative(),
 	sources: z.enum(['claude', 'codex', 'gemini']).array().max(3),
 	hour: window,
-	day: window
+	day: window,
+	escalations: escalation.array().max(100).optional()
 });
 
 export const trackerFleetQuotaUsage = z

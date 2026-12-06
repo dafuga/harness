@@ -50,6 +50,7 @@ export type TrackerItemAction =
 	| 'unflag'
 	| 'resolve'
 	| 'done'
+	| 'escalate'
 	| 'ignore'
 	| 'unignore';
 

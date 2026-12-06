@@ -15,7 +15,7 @@ export type StartupPromptKind =
 	| 'agent command center';
 
 export interface StartupDialog {
-	cli: WatchdogCli;
+	cli: TrackerProvider;
 	kind: StartupPromptKind;
 	confirmable: boolean;
 }
