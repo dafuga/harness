@@ -1,0 +1,97 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-reminders-page",
+	"uid": "u_ggh5elbpyn",
+	"kind": "component",
+	"title": "HubRemindersPage",
+	"responsibility": "Owns the HubRemindersPage Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.projects-sessions-hub-home-reminders",
+			"reports.component.shared-primitives-atoms-html-main",
+			"reports.component.shared-primitives-atoms-html-p"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte"
+		],
+		"symbols": ["HubRemindersPage"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubRemindersPage.reminders",
+				"type": "HomeReminder[] | null",
+				"required": true
+			},
+			{
+				"name": "HubRemindersPage.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "HubRemindersPage.send",
+				"type": "SendHomeChat",
+				"required": true
+			},
+			{
+				"name": "HubRemindersPage.receipt",
+				"type": "(id: string) => Promise<HomeChatReceipt>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubRemindersPage",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.projects-sessions-hub-home-reminders",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-main",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
