@@ -27,7 +27,7 @@ export const pageProps = (page: string, source: string | undefined) =>
 		: '';
 
 const variantRule =
-	"Variant: what this page draws differently from the pages before it comes from props, never from a changed default. Its content (title, subtitle, actions, items) goes through the props the part has; add an optional prop where it has none. Its own size, padding, border, corners or fills are one new value of an optional `variant` prop (add the prop when the part has none), which this page's example sets; without that value the part draws exactly what it draws today. A width, height, border or radius the file fixes for an earlier page stays that page's: this page gets its own under the new value, as its contract rows and crop give them.";
+	"Variant: what this page draws differently from the pages before it comes from props, never from a changed default. Its content (title, subtitle, actions, items) goes through the props the part has; add an optional prop where it has none. Its own size, padding, border, corners or fills are one new value of an optional prop named for its axis (`tone`, `variant`, `density`, `size`, defaulting to `variant`) and its value for its meaning, never a page name or pixel value (add the prop when the part has none), which this page's example sets; without that value the part draws exactly what it draws today. A width, height, border or radius the file fixes for an earlier page stays that page's: this page gets its own under the new value, as its contract rows and crop give them.";
 
 /** Pure: where a page's example and variant go once the shared file would pass its line limit. */
 function companionRule({ target, extended }: BuildPart) {
@@ -43,7 +43,7 @@ const propsRule =
 
 /** Pure: how a part is extended for one more page: by addition, with every earlier page kept. */
 export function extendRules(part: BuildPart): string[] {
-	const frozen = part.tests?.existing ?? [];
+	const frozen = [...(part.tests?.existing ?? []), ...(part.tests?.users ?? [])];
 	return [
 		...(part.reason
 			? [

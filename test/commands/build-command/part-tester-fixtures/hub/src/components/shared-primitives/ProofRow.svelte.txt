@@ -1,0 +1,36 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+
+	let {
+		children,
+		padded = false,
+		inline = false
+	}: {
+		children?: Snippet;
+		/** A frame that draws room of its own around what it is passed: inside the same box. */
+		padded?: boolean;
+		/** A shrink-wrapped frame with horizontal padding: must still size to the design width. */
+		inline?: boolean;
+	} = $props();
+</script>
+
+<!-- A frame: its crop is the whole of the part built on it, which it shows as `children`. -->
+<div class="proof-row" class:proof-padded={padded} class:proof-inline={inline}>
+	{@render children?.()}
+</div>
+
+<style>
+	.proof-row {
+		display: flex;
+	}
+
+	.proof-padded {
+		padding: 4px 0;
+		border-top: 1px solid #c8d0dc;
+	}
+
+	.proof-inline {
+		display: inline-flex;
+		padding: 4px 6px;
+	}
+</style>

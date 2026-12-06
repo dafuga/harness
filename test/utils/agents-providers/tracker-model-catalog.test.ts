@@ -76,3 +76,21 @@ test('resolves explicit Fable aliases and canonical pins without a project', () 
 			expect(ladder.map(({ id }) => id)).not.toContain('fable');
 		}
 	));
+
+test('resolves antigravity-claude-sonnet-5-5 to gemini provider at high effort by default', () => {
+	const ladder = ladderFrom();
+	expect(parseTrackerModelSpec('antigravity-claude-sonnet-5-5', ladder)).toEqual({
+		id: 'antigravity-claude-sonnet-5-5',
+		cli: 'gemini',
+		model: 'antigravity-claude-sonnet-5-5',
+		effort: 'high',
+		price: null,
+		pinned: true
+	});
+	expect(parseTrackerModelSpec('antigravity-claude-sonnet-5-5:medium', ladder)).toMatchObject({
+		id: 'antigravity-claude-sonnet-5-5',
+		cli: 'gemini',
+		effort: 'medium',
+		pinned: true
+	});
+});

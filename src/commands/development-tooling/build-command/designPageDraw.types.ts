@@ -9,10 +9,20 @@ export interface PageDrawOptions {
 	goal?: string;
 	from?: string;
 	budgetUsd?: string;
+	model?: string;
 	/** Pictures the design is drawn from. */
 	reference?: string[];
 	/** Draw an approved page again; its approved artboards are the references. */
 	redraw?: boolean;
+	/** Review comments fed back into design rework. */
+	feedback?: string;
+}
+
+export interface DesignRework {
+	item?: string;
+	canvas?: string;
+	previousCommit?: string;
+	feedback: string;
 }
 
 /** What a drawing reaches outside itself: the model, the tracker and where the canvas goes. */
@@ -34,6 +44,7 @@ export interface PageRun {
 	options: PageDrawOptions;
 	adapters: DrawAdapters;
 	session: DrawSession;
+	rework?: DesignRework;
 }
 
 export interface DrawnPage extends DrawRounds {
@@ -65,7 +76,7 @@ export interface PageDesignReceipt {
 	fixRounds: number;
 	reason?: string;
 	review?: { item: string; question: string; design: string; artifact: unknown };
-	failure?: { item: string; title: string };
+	failure?: { item: string; title: string; question?: string };
 	/** In mock mode, every tracker command that would have run. */
 	tracker?: string[][];
 }

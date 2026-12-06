@@ -162,7 +162,7 @@ export function withLooks<Rows extends BuildRows>(
 			paints: rooted ? paints(own, looks) : [],
 			surfaces: partSurfaces(within, boxes),
 			bands: partBands(within, boxes),
-			marks: rooted ? partMarks(within, boxes) : []
+			marks: rooted ? partMarks(own, boxes) : []
 		};
 		return Object.fromEntries(Object.entries(found).filter(([, list]) => list.length));
 	};

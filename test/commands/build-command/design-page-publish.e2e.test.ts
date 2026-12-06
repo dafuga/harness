@@ -66,7 +66,7 @@ test(
 				expect(receipt).toMatchObject({ status: 'blocked', costUsd: 2.4, budgetUsd: 2 });
 				expect(receipt.reason).toMatch(/budget exhausted/);
 				expect(spent.asked).toHaveLength(2);
-				expect(commands(spent.tracker.calls, 'flag')).toEqual([]);
+				expect(commands(spent.tracker.calls, 'flag')).toHaveLength(1);
 				expect(commands(spent.tracker.calls, 'add')).toHaveLength(1);
 			})
 		),

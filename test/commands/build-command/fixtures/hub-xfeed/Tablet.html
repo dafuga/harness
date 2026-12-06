@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="artboard-size" content="834x1194" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Hub X feed: tablet</title>
+		<style>
+			:root {
+				--hx-color-primary: #755200;
+				--hx-color-secondary: #b2b8bf;
+				--hx-color-tertiary: #1b5a99;
+				--hx-color-success: #0c6645;
+				--hx-color-warning: #8f4300;
+				--hx-color-error: #ad434b;
+				--hx-color-info: #1b5a99;
+				--hx-color-background: #f2efe3;
+				--hx-color-surface: #f2f5fa;
+				--hx-color-text: #0d1a26;
+				--hx-color-border: #d2d6dc;
+				--hx-color-border-strong: #b2b8bf;
+				--hx-color-text-supporting: #3b4650;
+				--hx-color-text-muted: #56606a;
+				--hx-color-surface-raised: #e4e8ed;
+				--hx-color-surface-card: #fafcfe;
+				--hx-color-surface-card-line: #cfd6e0;
+				--hx-color-control: #ffffff;
+				--hx-color-option: #f6f5ef;
+				--hx-color-primary-soft: #f3c33b38;
+				--hx-color-primary-line: #6e612f73;
+				--hx-color-primary-contrast: #ffffff;
+				--hx-color-on-accent: #ffffff;
+				--hx-color-chip-rec: #ecdfb4;
+				--hx-color-chip-rec-text: #5e4500;
+				--hx-color-success-soft: #34d3992e;
+				--hx-color-success-line: #22806566;
+				--hx-color-chip-run: #d4eee2;
+				--hx-color-chip-run-text: #0c6645;
+				--hx-color-error-soft: #f2545b1f;
+				--hx-color-error-line: #ad434b66;
+				--hx-color-error-ink: #a1181f;
+				--hx-color-info-soft: #73b7ff29;
+				--hx-color-info-line: #4875a466;
+				--hx-color-hover: #0d1a260d;
+				--hx-color-selected: #0d1a2614;
+				--hx-color-shadow: #0d1a2629;
+				--hx-font-family-body:
+					Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+				--hx-type-size-2xs: 0.6875rem;
+				--hx-type-size-xs: 0.75rem;
+				--hx-type-size-compact: 0.8125rem;
+				--hx-type-size-sm: 0.875rem;
+				--hx-type-size-md: 0.9375rem;
+				--hx-type-size-lg: 1.125rem;
+				--hx-type-size-2xl: 1.5rem;
+				--hx-style-weight-medium: 500;
+				--hx-style-weight-semibold: 600;
+				--hx-style-leading-normal: 1.5;
+				--hx-style-leading-tight: 1.2;
+				--hx-space-2: 2px;
+				--hx-space-4: 4px;
+				--hx-space-6: 6px;
+				--hx-space-8: 8px;
+				--hx-space-10: 10px;
+				--hx-space-12: 12px;
+				--hx-space-14: 14px;
+				--hx-space-16: 16px;
+				--hx-space-20: 20px;
+				--hx-space-24: 24px;
+				--hx-space-28: 28px;
+				--hx-space-32: 32px;
+				--hx-border-thin: 1px;
+				--hx-border-thick: 2px;
+				--hx-radius-compact: 6px;
+				--hx-radius: 10px;
+				--hx-radius-pill: 999px;
+				--hx-radius-round: 50%;
+				--hx-radius-control: var(--hx-radius-compact);
+				--hx-radius-panel: var(--hx-radius);
+				--hx-shadow-selected: inset var(--hx-border-thick) 0 0 var(--hx-color-primary);
+			}
+
+			:root[data-theme='dark'] {
+				color-scheme: dark;
+				--hx-color-primary: #f3c33b;
+				--hx-color-secondary: #2c4259;
+				--hx-color-tertiary: #73b7ff;
+				--hx-color-success: #34d399;
+				--hx-color-warning: #f3ad41;
+				--hx-color-error: #f2545b;
+				--hx-color-info: #73b7ff;
+				--hx-color-background: #0d1a26;
+				--hx-color-surface: #101f2d;
+				--hx-color-text: #f2f5fa;
+				--hx-color-border: #1f3144;
+				--hx-color-border-strong: #2c4259;
+				--hx-color-text-supporting: #cbd5e1;
+				--hx-color-text-muted: #8fa1b8;
+				--hx-color-surface-raised: #14273a;
+				--hx-color-surface-card: var(--hx-color-surface-raised);
+				--hx-color-surface-card-line: var(--hx-color-border-strong);
+				--hx-color-control: var(--hx-color-surface-raised);
+				--hx-color-option: var(--hx-color-surface-raised);
+				--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+				--hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 45%, transparent);
+				--hx-color-primary-contrast: var(--hx-color-background);
+				--hx-color-on-accent: var(--hx-color-background);
+				--hx-color-chip-rec: var(--hx-color-primary-soft);
+				--hx-color-chip-rec-text: var(--hx-color-primary);
+				--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+				--hx-color-success-line: color-mix(in srgb, var(--hx-color-success) 40%, transparent);
+				--hx-color-chip-run: var(--hx-color-success-soft);
+				--hx-color-chip-run-text: var(--hx-color-success);
+				--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
+				--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
+				--hx-color-error-ink: var(--hx-color-error);
+				--hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);
+				--hx-color-info-line: color-mix(in srgb, var(--hx-color-info) 40%, transparent);
+				--hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
+				--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+				--hx-color-shadow: color-mix(in srgb, var(--hx-color-background) 90%, transparent);
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			html,
+			body {
+				margin: 0;
+				background: var(--hx-color-background);
+				color: var(--hx-color-text);
+				font-family: var(--hx-font-family-body);
+				font-size: var(--hx-type-size-sm);
+				line-height: var(--hx-style-leading-normal);
+			}
+
+			body {
+				width: 100%;
+				max-width: 834px;
+				min-width: 0;
+				overflow-x: hidden;
+			}
+
+			.hub-frame {
+				min-height: 1194px;
+				width: 100%;
+				max-width: 834px;
+				display: flex;
+				flex-direction: column;
+				background: var(--hx-color-background);
+			}
+
+			.topbar {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: var(--hx-space-12) var(--hx-space-20);
+				padding: var(--hx-space-12) var(--hx-space-24);
+				border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+				background: var(--hx-color-surface);
+			}
+
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: var(--hx-space-10);
+				font-size: var(--hx-type-size-md);
+				font-weight: var(--hx-style-weight-semibold);
+			}
+
+			.brandmark {
+				width: 26px;
+				height: 26px;
+				flex: none;
+			}
+			.brandmark-hex {
+				fill: var(--hx-color-primary);
+			}
+			.brandmark-x {
+				fill: none;
+				stroke: var(--hx-color-on-accent);
+				stroke-width: 2.2;
+				stroke-linecap: round;
+			}
+
+			.crumb {
+				color: var(--hx-color-text-muted);
+				font-size: var(--hx-type-size-compact);
+				white-space: nowrap;
+			}
+
+			.search {
+				margin-left: auto;
+				display: flex;
+				align-items: center;
+				gap: var(--hx-space-8);
+				width: 270px;
+				max-width: 100%;
+				min-height: 44px;
+				padding: 0 var(--hx-space-12);
+				border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+				border-radius: var(--hx-radius-control);
+				background: var(--hx-color-control);
+				color: var(--hx-color-text-muted);
+			}
+
+			.search svg {
+				width: 18px;
+				height: 18px;
+				flex: none;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+			}
+
+			.search input {
+				flex: 1;
+				min-width: 0;
+				border: 0;
+				outline: 0;
+				background: none;
+				color: var(--hx-color-text);
+				font: inherit;
+				font-size: var(--hx-type-size-compact);
+			}
+
+			.search input::placeholder {
+				color: var(--hx-color-text-muted);
+			}
+
+			.me {
+				width: 32px;
+				height: 32px;
+				display: grid;
+				place-items: center;
+				flex: none;
+				border-radius: var(--hx-radius-round);
+				background: var(--hx-color-primary-soft);
+				border: var(--hx-border-thin) solid var(--hx-color-primary-line);
+				font-size: var(--hx-type-size-2xs);
+				font-weight: var(--hx-style-weight-semibold);
+			}
+
+			/* Two columns: frame nav + main piece; quiet status sits under the main piece */
+			.shell {
+				flex: 1;
+				display: grid;
+				grid-template-columns: 168px minmax(0, 1fr);
+				gap: var(--hx-space-24);
+				align-items: start;
+				padding: var(--hx-space-24);
+			}
+
+			.sidenav {
+				display: flex;
+				flex-direction: column;
+				gap: var(--hx-space-4);
+				min-width: 0;
+			}
+
+			.nav-item {
+				display: flex;
+				align-items: center;
+				gap: var(--hx-space-12);
+				min-height: 44px;
+				padding: 0 var(--hx-space-12);
+				border-radius: var(--hx-radius-control);
+				color: var(--hx-color-text-supporting);
+				text-decoration: none;
+				font-size: var(--hx-type-size-sm);
+			}
+
+			.nav-item[aria-current='page'] {
+				background: var(--hx-color-selected);
+				color: var(--hx-color-text);
+				box-shadow: var(--hx-shadow-selected);
+				font-weight: var(--hx-style-weight-semibold);
+			}
+
+			.nav-item svg {
+				width: 18px;
+				height: 18px;
+				flex: none;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+
+			.nav-settings {
+				margin-top: var(--hx-space-24);
+			}
+
+			.content {
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+				gap: var(--hx-space-16);
+			}
+
+			.content-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: var(--hx-space-12);
+			}
+
+			.page-title {
+				margin: 0;
+				font-size: var(--hx-type-size-2xl);
+				font-weight: var(--hx-style-weight-semibold);
+				line-height: var(--hx-style-leading-tight);
+			}
+
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: var(--hx-space-8);
+			}
+
+			.btn {
+				display: inline-flex;
+				align-items: center;
+				gap: var(--hx-space-8);
+				min-height: 44px;
+				padding: 0 var(--hx-space-14);
+				border-radius: var(--hx-radius-control);
+				border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+				background: var(--hx-color-control);
+				color: var(--hx-color-text);
+				font: inherit;
+				font-size: var(--hx-type-size-sm);
+				font-weight: var(--hx-style-weight-medium);
+				cursor: pointer;
+			}
+
+			.btn svg {
+				width: 16px;
+				height: 16px;
+				flex: none;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+
+			.btn-primary {
+				background: var(--hx-color-primary);
+				border-color: var(--hx-color-primary);
+				color: var(--hx-color-on-accent);
+			}
+
+			.feed-card {
+				margin: 0;
+				min-width: 0;
+				overflow: hidden;
+				background: var(--hx-color-surface-card);
+				border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+				border-radius: var(--hx-radius-panel);
+			}
+
+			.card-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: var(--hx-space-8) var(--hx-space-12);
+				padding: var(--hx-space-8) var(--hx-space-20);
+				border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+			}
+
+			.card-title {
+				margin: 0;
+				font-size: var(--hx-type-size-lg);
+				font-weight: var(--hx-style-weight-semibold);
+			}
+
+			.muted {
+				color: var(--hx-color-text-muted);
+				font-size: var(--hx-type-size-compact);
+			}
+
+			.quiet-link {
+				margin-left: auto;
+				min-height: 44px;
+				padding: 0 var(--hx-space-4);
+				display: inline-flex;
+				align-items: center;
+				background: none;
+				border: 0;
+				color: var(--hx-color-text-supporting);
+				font: inherit;
+				font-size: var(--hx-type-size-compact);
+				text-decoration: underline;
+				cursor: pointer;
+			}
+
+			.scope {
+				display: flex;
+				flex-wrap: wrap;
+				gap: var(--hx-space-8);
+				padding: var(--hx-space-12) var(--hx-space-20);
+				border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+			}
+
+			.chip-opt {
+				display: inline-flex;
+				align-items: center;
+				gap: var(--hx-space-8);
+				min-height: 44px;
+				padding: 0 var(--hx-space-14);
+				border-radius: var(--hx-radius-pill);
+				border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+				background: var(--hx-color-option);
+				color: var(--hx-color-text-supporting);
+				font: inherit;
+				font-size: var(--hx-type-size-compact);
+				cursor: pointer;
+			}
+
+			.chip-opt[aria-pressed='true'] {
+				background: var(--hx-color-primary-soft);
+				border-color: var(--hx-color-primary-line);
+				color: var(--hx-color-text);
+			}
+
+			.badge {
+				display: inline-flex;
+				align-items: center;
+				padding: var(--hx-space-2) var(--hx-space-6);
+				border-radius: var(--hx-radius-pill);
+				background: var(--hx-color-chip-rec);
+				color: var(--hx-color-chip-rec-text);
+				font-size: var(--hx-type-size-2xs);
+				font-weight: var(--hx-style-weight-semibold);
+				white-space: nowrap;
+			}
+
+			.posts {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+
+			.post {
+				display: grid;
+				grid-template-columns: 40px minmax(0, 1fr);
+				gap: var(--hx-space-12);
+				padding: var(--hx-space-16) var(--hx-space-20);
+				border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+			}
+
+			.avatar {
+				width: 40px;
+				height: 40px;
+				display: grid;
+				place-items: center;
+				border-radius: var(--hx-radius-round);
+				background: var(--hx-color-primary-soft);
+				border: var(--hx-border-thin) solid var(--hx-color-primary-line);
+				font-size: var(--hx-type-size-xs);
+				font-weight: var(--hx-style-weight-semibold);
+			}
+
+			.avatar.alt {
+				background: var(--hx-color-info-soft);
+				border-color: var(--hx-color-info-line);
+			}
+
+			.post-head {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: var(--hx-space-4) var(--hx-space-12);
+			}
+
+			.who {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: baseline;
+				gap: var(--hx-space-6);
+				min-width: 0;
+			}
+
+			.name {
+				font-weight: var(--hx-style-weight-semibold);
+			}
+
+			.handle {
+				color: var(--hx-color-text-muted);
+				font-size: var(--hx-type-size-compact);
+				overflow-wrap: anywhere;
+			}
+
+			.meta {
+				color: var(--hx-color-text-muted);
+				font-size: var(--hx-type-size-compact);
+				white-space: nowrap;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.post-text {
+				margin: var(--hx-space-6) 0 0;
+				overflow-wrap: anywhere;
+			}
+
+			.post-foot {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: var(--hx-space-6) var(--hx-space-12);
+				margin-top: var(--hx-space-8);
+			}
+
+			.empty-line {
+				margin: 0;
+				padding: var(--hx-space-16) var(--hx-space-20);
+				color: var(--hx-color-text-muted);
+				font-size: var(--hx-type-size-compact);
+			}
+
+			/* Quiet status under the main piece, in the content column */
+			.rail {
+				grid-column: 2;
+				min-width: 0;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: var(--hx-space-8) var(--hx-space-16);
+			}
+
+			.rail-row {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: var(--hx-space-8);
+				margin: 0;
+			}
+
+			.rail .muted {
+				margin: 0;
+			}
+
+			.chip-status {
+				display: inline-flex;
+				align-items: center;
+				gap: var(--hx-space-6);
+				min-height: 28px;
+				padding: var(--hx-space-4) var(--hx-space-10);
+				border-radius: var(--hx-radius-pill);
+				font-size: var(--hx-type-size-xs);
+				font-weight: var(--hx-style-weight-medium);
+			}
+
+			.chip-status svg {
+				width: 14px;
+				height: 14px;
+				flex: none;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2.2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+
+			.chip-ok {
+				background: var(--hx-color-chip-run);
+				color: var(--hx-color-chip-run-text);
+			}
+
+			.chip-err {
+				background: var(--hx-color-error-soft);
+				color: var(--hx-color-error-ink);
+				box-shadow: inset 0 0 0 var(--hx-border-thin) var(--hx-color-error-line);
+			}
+
+			.link-btn {
+				min-height: 44px;
+				padding: 0 var(--hx-space-8);
+				background: none;
+				border: 0;
+				color: var(--hx-color-text);
+				font: inherit;
+				font-size: var(--hx-type-size-compact);
+				text-decoration: underline;
+				cursor: pointer;
+			}
+		</style>
+	</head>
+	<body>
+		<!-- @harness-view overview -->
+		<div class="hub-frame">
+			<header class="topbar">
+				<div class="brand">
+					<svg class="brandmark" viewBox="0 0 24 24" aria-hidden="true">
+						<path class="brandmark-hex" d="M12 2 21 7v10l-9 5-9-5V7z" />
+						<path class="brandmark-x" d="M8.5 8.5l7 7m0-7-7 7" />
+					</svg>
+					<span>Hub</span>
+				</div>
+				<span class="crumb">Feeds / X feed</span>
+				<div class="search" role="search">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="11" cy="11" r="7" />
+						<path d="m20 20-3.5-3.5" />
+					</svg>
+					<input
+						type="search"
+						placeholder="Search curated posts"
+						aria-label="Search curated posts"
+					/>
+				</div>
+				<span class="me" aria-label="Signed in as Daniel">DF</span>
+			</header>
+
+			<div class="shell">
+				<nav class="sidenav" aria-label="Hub">
+					<a class="nav-item" href="#home">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+						</svg>
+						Home
+					</a>
+					<a class="nav-item" href="#x-feed" aria-current="page">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z" /></svg>
+						X feed
+					</a>
+					<a class="nav-item" href="#projects">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z" /></svg>
+						Projects
+					</a>
+					<a class="nav-item" href="#reports">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" /></svg>
+						Reports
+					</a>
+					<a class="nav-item" href="#agents">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="12" cy="12" r="8" />
+							<path d="M12 8v8M8 12h8" />
+						</svg>
+						Agents
+					</a>
+					<a class="nav-item nav-settings" href="#settings">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<circle cx="12" cy="12" r="3" />
+							<path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" />
+						</svg>
+						Settings
+					</a>
+				</nav>
+
+				<main class="content">
+					<div class="content-head">
+						<h1 class="page-title">X feed</h1>
+						<div class="actions" role="group" aria-label="Feed actions">
+							<button class="btn btn-primary" type="button">
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M21 12a9 9 0 1 1-2.64-6.36" />
+									<path d="M21 4v5h-5" />
+								</svg>
+								Refresh
+							</button>
+							<button class="btn" type="button">Choose sources</button>
+							<button class="btn" type="button">Mute words</button>
+						</div>
+					</div>
+
+					<section class="feed-card" aria-labelledby="curated-title">
+						<header class="card-head">
+							<h2 class="card-title" id="curated-title">Curated posts</h2>
+							<span class="muted">4 of 42 today</span>
+							<button class="quiet-link" type="button">Sources</button>
+						</header>
+
+						<div class="scope" role="group" aria-label="Feed scope">
+							<button class="chip-opt" type="button" aria-pressed="true">
+								Curated
+								<span class="badge">Recommended</span>
+							</button>
+							<button class="chip-opt" type="button" aria-pressed="false">Latest</button>
+							<button class="chip-opt" type="button" aria-pressed="false">Following</button>
+						</div>
+
+						<ul class="posts">
+							<li class="post">
+								<span class="avatar" aria-hidden="true">TO</span>
+								<div>
+									<div class="post-head">
+										<span class="who">
+											<span class="name">Tessa Ore</span>
+											<span class="handle">@tessaops</span>
+										</span>
+										<time class="meta">12m ago</time>
+									</div>
+									<p class="post-text">
+										Run timeline now links every agent step to the diff it produced. Reviewers jump
+										from a failed check to the exact file in one click.
+									</p>
+									<div class="post-foot">
+										<span class="meta">12 replies · 48 reposts</span>
+										<span class="muted">You follow @harnessdev</span>
+									</div>
+								</div>
+							</li>
+							<li class="post">
+								<span class="avatar alt" aria-hidden="true">DM</span>
+								<div>
+									<div class="post-head">
+										<span class="who">
+											<span class="name">Dev Mistry</span>
+											<span class="handle">@devmistry</span>
+										</span>
+										<time class="meta">48m ago</time>
+									</div>
+									<p class="post-text">
+										Reports v2 export keeps table headers on every page. Offline sources now show
+										not recorded instead of zero.
+									</p>
+									<div class="post-foot">
+										<span class="meta">7 replies · 19 reposts</span>
+									</div>
+								</div>
+							</li>
+							<li class="post">
+								<span class="avatar" aria-hidden="true">JR</span>
+								<div>
+									<div class="post-head">
+										<span class="who">
+											<span class="name">Jonah Reyes</span>
+											<span class="handle">@jreyes</span>
+										</span>
+										<time class="meta">2h ago</time>
+									</div>
+									<p class="post-text">
+										A curated feed should say why each post is here. Rows now carry one reason line,
+										not an opaque score.
+									</p>
+									<div class="post-foot">
+										<span class="meta">Reply count not recorded · 31 reposts</span>
+									</div>
+								</div>
+							</li>
+							<li class="post">
+								<span class="avatar alt" aria-hidden="true">AL</span>
+								<div>
+									<div class="post-head">
+										<span class="who">
+											<span class="name">Ada Lindqvist</span>
+											<span class="handle">@adalind</span>
+										</span>
+										<time class="meta">3h ago</time>
+									</div>
+									<p class="post-text">
+										Mute works per topic, so a teammate's release notes still arrive when you mute
+										deploy chatter.
+									</p>
+									<div class="post-foot">
+										<span class="meta">3 replies · 11 reposts</span>
+									</div>
+								</div>
+							</li>
+						</ul>
+
+						<p class="empty-line">
+							No more curated posts from the last 24 hours. Older posts load when you scroll.
+						</p>
+					</section>
+				</main>
+
+				<aside class="rail" aria-label="Feed status">
+					<p class="rail-row">
+						<span class="chip-status chip-ok">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 9-9" /></svg>
+							Synced 2 min ago
+						</span>
+						<span class="muted">Next refresh in 5 min</span>
+					</p>
+					<p class="rail-row">
+						<span class="chip-status chip-err">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<circle cx="12" cy="12" r="9" />
+								<path d="M12 7v6M12 16.5v.5" />
+							</svg>
+							1 source failed to load
+						</span>
+						<button class="link-btn" type="button">Details</button>
+					</p>
+					<p class="muted">Reply counts not recorded for 1 source</p>
+					<p class="muted">Following 12 accounts · 3 muted words</p>
+				</aside>
+			</div>
+		</div>
+	</body>
+</html>

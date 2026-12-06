@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"revision": "712c5951fd22a0b83814da06e52cf4d223017497",
+	"bugClass": {
+		"id": "empty-slots-in-preview",
+		"title": "Preview renders omit planned slot content",
+		"cause": "A render path supplies slot markers only to a separate slot-render pass, while example, swap, or pictured renders instantiate the component without the content the plan assigns to its slots. The component therefore renders empty or collapsed slot regions, so its measured or judged crop differs from the designed dimensions.",
+		"criteria": "Classify when a site has multiple render paths for a slotted component and at least one preview/example/swap path renders it without the planned slot children or props, while another slot-specific path provides them. Each omitted-content render path independently qualifies. Look for Svelte component invocation with absent children/snippets or framework-equivalent empty slot content, alongside a separate render path that supplies slot content.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "<svelte:component",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "{@render",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "<slot",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "let:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "children={",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "slot=",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "render",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "mount",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "SvelteComponent",
+				"weight": 3
+			},
+			{
+				"kind": "construct",
+				"value": "Component",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"slot",
+			"children",
+			"snippet",
+			"render",
+			"preview",
+			"example",
+			"swap",
+			"crop"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/src/",
+				"weight": 3
+			},
+			{
+				"contains": "specification/designs/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -3
+			}
+		]
+	}
+}

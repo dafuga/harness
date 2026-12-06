@@ -2,6 +2,7 @@
 import type { z } from 'zod';
 
 export type DesignCall = {
+	cli?: 'claude' | 'codex' | 'gemini';
 	model: string;
 	effort: string;
 	budget: number;

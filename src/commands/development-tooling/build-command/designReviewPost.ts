@@ -25,6 +25,14 @@ const choices = [
 	'--recommend',
 	'1'
 ];
+const budgetChoices = [
+	'--option',
+	'Raise cap and continue=Allow more spend to finish drawing this page',
+	'--option',
+	'Stop here=Leave the page design stopped at the spend cap',
+	'--recommend',
+	'2'
+];
 
 const showItem = async (call: DesignTrackerCall, id: string) =>
 	item.parse(JSON.parse(await call(['show', id, '--json'])));
@@ -84,7 +92,7 @@ export async function postDesignReview(call: DesignTrackerCall, ask: ReviewAsk) 
 	const { repository, commit } = ask.source;
 	const design = `${repository}/tree/${commit}/designs/${ask.canvas.name}`;
 	await call(['note', id, ask.note]);
-	await call(['flag', id, question, ...choices, '--design', design]);
+	await call(['flag', id, question, ...choices, '--force', '--design', design]);
 	return { item: id, question, design, artifact };
 }
 
@@ -94,4 +102,19 @@ export async function openFailureItem(call: DesignTrackerCall, name: string, not
 	const found = await findOrAdd(call, title, note);
 	if (!found.added) await call(['note', found.id, note]);
 	return { item: found.id, title };
+}
+
+/** A drawing that hit the per-page spend cap stops and raises one Chief of Staff question. */
+export async function postBudgetStop(
+	call: DesignTrackerCall,
+	ask: { name: string; item?: string; budgetUsd: number; costUsd: number; note: string }
+) {
+	const title = 'Design spend cap reached: ' + ask.name;
+	const resolved = ask.item
+		? { id: ask.item, added: false }
+		: await findOrAdd(call, title, ask.note);
+	if (!resolved.added) await call(['note', resolved.id, ask.note]);
+	const question = `Design for ${ask.name} reached the $${ask.budgetUsd} per-page spend cap ($${ask.costUsd.toFixed(2)} spent). Continue?`;
+	await call(['flag', resolved.id, question, ...budgetChoices]);
+	return { item: resolved.id, title, question };
 }

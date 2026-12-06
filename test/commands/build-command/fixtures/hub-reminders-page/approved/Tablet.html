@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="artboard-size" content="834x1194" />
+		<title>Reminders tablet</title>
+		<style>
+			:root {
+				--hx-color-primary: #f3c33b;
+				--hx-color-background: #0d1a26;
+				--hx-color-surface: #101f2d;
+				--hx-color-text: #f2f5fa;
+				--hx-color-border: #1f3144;
+				--hx-color-border-strong: #2c4259;
+				--hx-color-text-muted: #8fa1b8;
+				--hx-color-text-supporting: #cbd5e1;
+				--hx-color-warning: #f3ad41;
+				--hx-color-warning-fill: #f3ad41;
+				--hx-color-warning-soft: color-mix(in srgb, #f3ad41 14%, transparent);
+				--hx-color-warning-line: color-mix(in srgb, #f3ad41 40%, transparent);
+				--hx-color-error: #f2545b;
+				--hx-color-error-fill: #f2545b;
+				--hx-color-error-soft: color-mix(in srgb, #f2545b 14%, transparent);
+				--hx-color-error-line: color-mix(in srgb, #f2545b 40%, transparent);
+				--hx-color-info: #73b7ff;
+				--hx-color-info-soft: color-mix(in srgb, #73b7ff 14%, transparent);
+				--hx-color-info-line: color-mix(in srgb, #73b7ff 40%, transparent);
+				--hx-color-on-accent: #0d1a26;
+				--hx-color-surface-raised: #14273a;
+				--hx-color-chip-grey: #1f3144;
+				--hx-color-selected: color-mix(in srgb, #f2f5fa 8%, transparent);
+			}
+			:root[data-theme='light'] {
+				--hx-color-primary: #755200;
+				--hx-color-background: #f2efe3;
+				--hx-color-surface: #f2f5fa;
+				--hx-color-text: #0d1a26;
+				--hx-color-border: #d2d6dc;
+				--hx-color-border-strong: #b2b8bf;
+				--hx-color-text-muted: #56606a;
+				--hx-color-text-supporting: #3b4650;
+				--hx-color-warning: #8f4300;
+				--hx-color-warning-fill: #f3ad41;
+				--hx-color-warning-soft: #f3ad4124;
+				--hx-color-warning-line: #f3ad4166;
+				--hx-color-error: #ad434b;
+				--hx-color-error-fill: #d9373f;
+				--hx-color-error-soft: #f2545b1f;
+				--hx-color-error-line: #ad434b66;
+				--hx-color-info: #1b5a99;
+				--hx-color-info-soft: #73b7ff29;
+				--hx-color-info-line: #4875a466;
+				--hx-color-on-accent: #ffffff;
+				--hx-color-surface-raised: #e4e8ed;
+				--hx-color-chip-grey: #e3e6eb;
+				--hx-color-selected: #0d1a2614;
+			}
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+			html,
+			body {
+				width: 834px;
+				height: 1194px;
+				overflow: hidden;
+				background: var(--hx-color-background);
+				color: var(--hx-color-text);
+				font-family:
+					Inter,
+					ui-sans-serif,
+					system-ui,
+					-apple-system,
+					'Segoe UI',
+					sans-serif;
+				font-size: 14px;
+			}
+			.app {
+				display: flex;
+				width: 834px;
+				height: 1194px;
+			}
+			nav {
+				width: 184px;
+				flex: none;
+				height: 100%;
+				background: var(--hx-color-surface);
+				border-right: 1px solid var(--hx-color-border);
+				display: flex;
+				flex-direction: column;
+				padding: 16px 10px;
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				font-weight: 600;
+				padding: 6px 8px 18px;
+			}
+			.brand i {
+				width: 14px;
+				height: 14px;
+				border-radius: 4px;
+				background: var(--hx-color-primary);
+				display: block;
+			}
+			.nav {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				min-height: 44px;
+				padding: 0 10px;
+				border-radius: 8px;
+				color: var(--hx-color-text-supporting);
+				font-size: 13px;
+			}
+			.nav svg {
+				width: 16px;
+				height: 16px;
+				flex: none;
+			}
+			.nav.on {
+				background: var(--hx-color-selected);
+				color: var(--hx-color-text);
+				font-weight: 600;
+			}
+			.nav b {
+				margin-left: auto;
+				min-width: 20px;
+				height: 20px;
+				border-radius: 999px;
+				font-size: 11px;
+				display: grid;
+				place-items: center;
+				color: var(--hx-color-on-accent);
+				background: var(--hx-color-error-fill);
+			}
+			.nav b.w {
+				background: var(--hx-color-warning-fill);
+			}
+			.spacer {
+				flex: 1;
+			}
+			main {
+				flex: 1;
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+			}
+			header {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 8px 12px;
+				padding: 12px 16px;
+				min-height: 60px;
+				border-bottom: 1px solid var(--hx-color-border);
+			}
+			h1 {
+				font-size: 18px;
+				font-weight: 600;
+				margin-right: auto;
+			}
+			.chips {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+			}
+			.chip {
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
+				min-height: 28px;
+				padding: 0 10px;
+				border-radius: 999px;
+				font-size: 11px;
+				border: 1px solid;
+				white-space: nowrap;
+			}
+			.chip svg {
+				width: 12px;
+				height: 12px;
+				flex: none;
+			}
+			.c1 {
+				background: var(--hx-color-warning-soft);
+				border-color: var(--hx-color-warning-line);
+			}
+			.c2 {
+				background: var(--hx-color-error-soft);
+				border-color: var(--hx-color-error-line);
+			}
+			.c3 {
+				background: var(--hx-color-warning-soft);
+				border-color: var(--hx-color-warning-line);
+			}
+			.c4 {
+				background: var(--hx-color-info-soft);
+				border-color: var(--hx-color-info-line);
+			}
+			.dot {
+				width: 6px;
+				height: 6px;
+				border-radius: 50%;
+				background: var(--hx-color-error-fill);
+			}
+			.body {
+				padding: 16px;
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+			}
+			.top {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+			}
+			.top p {
+				color: var(--hx-color-text-muted);
+				font-size: 12px;
+			}
+			.btn {
+				min-height: 44px;
+				padding: 0 16px;
+				border-radius: 8px;
+				border: 1px solid var(--hx-color-border-strong);
+				background: var(--hx-color-surface-raised);
+				color: var(--hx-color-text);
+				font: 600 13px inherit;
+				font-family: inherit;
+				display: inline-flex;
+				align-items: center;
+			}
+			.cols {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 12px;
+				align-items: start;
+			}
+			.card {
+				background: var(--hx-color-surface);
+				border: 1px solid var(--hx-color-border-strong);
+				border-radius: 10px;
+				overflow: hidden;
+			}
+			.card h2 {
+				font-size: 13px;
+				font-weight: 600;
+				padding: 12px 14px;
+				border-bottom: 1px solid var(--hx-color-border);
+			}
+			.card h2 span {
+				color: var(--hx-color-text-muted);
+				font-weight: 400;
+				margin-left: 6px;
+				font-size: 12px;
+			}
+			.row {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				padding: 10px 12px 10px 14px;
+				border-top: 1px solid var(--hx-color-border);
+				min-height: 60px;
+			}
+			.row:first-of-type {
+				border-top: 0;
+			}
+			.t {
+				flex: 1;
+				min-width: 0;
+			}
+			.t strong {
+				display: block;
+				font-size: 13px;
+				font-weight: 600;
+				margin-bottom: 4px;
+				overflow-wrap: anywhere;
+			}
+			.m {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 6px;
+				font-size: 11px;
+				color: var(--hx-color-text-muted);
+			}
+			.tag {
+				padding: 2px 7px;
+				border-radius: 4px;
+				font-size: 11px;
+				background: var(--hx-color-chip-grey);
+				color: var(--hx-color-text-supporting);
+			}
+			.tag.d {
+				background: var(--hx-color-warning-soft);
+				color: var(--hx-color-warning);
+			}
+			.tag.i {
+				background: var(--hx-color-info-soft);
+				color: var(--hx-color-info);
+			}
+			.ic {
+				width: 44px;
+				height: 44px;
+				flex: none;
+				border-radius: 50%;
+				border: 1px solid var(--hx-color-border-strong);
+				background: transparent;
+				color: var(--hx-color-text-supporting);
+				display: grid;
+				place-items: center;
+			}
+			.ic svg {
+				width: 16px;
+				height: 16px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="app">
+			<nav aria-label="Main">
+				<div class="brand"><i></i>Harness Hub</div>
+				<div class="nav">
+					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+						<path d="M2 7l6-5 6 5v7H2z" /></svg
+					>Home
+				</div>
+				<div class="nav">
+					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+						<rect x="2" y="3" width="12" height="10" rx="1" />
+						<path d="M6 3v10M10 3v10" /></svg
+					>Tasks<b>3</b>
+				</div>
+				<div class="nav on">
+					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+						<path d="M4 11V7a4 4 0 018 0v4l1 1H3zM6.5 14h3" /></svg
+					>Reminders<b class="w">2</b>
+				</div>
+				<div class="nav">
+					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+						<rect x="3" y="5" width="10" height="8" rx="2" />
+						<path d="M8 2v3" /></svg
+					>Agents
+				</div>
+				<div class="nav">
+					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+						<path d="M2 4h5l1 1.5h6V13H2z" /></svg
+					>Projects
+				</div>
+				<div class="nav">
+					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+						<rect x="2" y="3" width="12" height="11" rx="1" />
+						<path d="M2 7h12M5 1v3M11 1v3" /></svg
+					>Scheduled
+				</div>
+				<div class="nav">
+					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+						<path d="M4 2h6l3 3v9H4zM6 9h5M6 11.5h5" /></svg
+					>Plans
+				</div>
+				<div class="spacer"></div>
+				<div class="nav">
+					<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+						<path d="M2 5h8M13 5h1M2 11h1M6 11h8" />
+						<circle cx="11.5" cy="5" r="1.5" />
+						<circle cx="4.5" cy="11" r="1.5" /></svg
+					>Settings
+				</div>
+			</nav>
+			<main>
+				<header>
+					<h1>Reminders</h1>
+					<div class="chips">
+						<span class="chip c1"
+							><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+								<rect x="2" y="3" width="12" height="8" rx="1" />
+								<path d="M6 14h4" /></svg
+							>Laptop overloaded</span
+						>
+						<span class="chip c2"><span class="dot"></span>3 need you</span>
+						<span class="chip c3"
+							><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+								<path d="M4 11V7a4 4 0 018 0v4l1 1H3z" /></svg
+							>2 reminders due</span
+						>
+						<span class="chip c4"
+							><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+								<path d="M9 3h4v10H9M2 8h8M7 5l3 3-3 3" /></svg
+							>1 login needed</span
+						>
+					</div>
+				</header>
+				<div class="body">
+					<!-- @harness-view overview -->
+					<div class="top">
+						<p>11 in the next 14 days · 2 due now</p>
+						<span class="btn" role="button">New reminder</span>
+					</div>
+					<div class="cols">
+						<section class="card">
+							<h2>Work<span>7 · 2 due now</span></h2>
+							<div class="row">
+								<div class="t">
+									<strong>Run the weekly approvals</strong>
+									<div class="m"><span class="tag d">Due now</span>Atlas · Weekly</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+							<div class="row">
+								<div class="t">
+									<strong>Check the Birch payment balance</strong>
+									<div class="m"><span class="tag d">Due now</span>Birch · Daily</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+							<div class="row">
+								<div class="t">
+									<strong>Renew the Cedar test build</strong>
+									<div class="m"><span class="tag i">Today 18:00</span>Cedar</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+							<div class="row">
+								<div class="t">
+									<strong>Review the Delta store listing</strong>
+									<div class="m"><span class="tag i">Tomorrow 09:00</span>Delta</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+							<div class="row">
+								<div class="t">
+									<strong>Send the Atlas invoice</strong>
+									<div class="m"><span class="tag">Wed 2 Dec</span>Atlas · Monthly</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+							<div class="row">
+								<div class="t">
+									<strong>Rotate the Birch signing key</strong>
+									<div class="m"><span class="tag">Fri 4 Dec</span>Birch · Due Mon 7 Dec</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+							<div class="row">
+								<div class="t">
+									<strong>Plan the Cedar January release</strong>
+									<div class="m"><span class="tag">Mon 7 Dec</span>Cedar</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+						</section>
+						<section class="card">
+							<h2>Personal<span>4</span></h2>
+							<div class="row">
+								<div class="t">
+									<strong>Call the garage about the service</strong>
+									<div class="m"><span class="tag i">Today 17:30</span>Car</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+							<div class="row">
+								<div class="t">
+									<strong>Pay the home insurance</strong>
+									<div class="m"><span class="tag i">Tomorrow</span>Due Thu 3 Dec</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+							<div class="row">
+								<div class="t">
+									<strong>Book the dentist</strong>
+									<div class="m"><span class="tag">Wed 2 Dec</span>Health</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+							<div class="row">
+								<div class="t">
+									<strong>Order a birthday present</strong>
+									<div class="m"><span class="tag">Mon 7 Dec</span>Family</div>
+								</div>
+								<span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<path d="M3 8.5l3.5 3.5L13 4.5" /></svg></span
+								><span class="ic"
+									><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+										<circle cx="8" cy="8" r="6" />
+										<path d="M8 5v3l2 1.5" /></svg
+								></span>
+							</div>
+						</section>
+					</div>
+				</div>
+			</main>
+		</div>
+	</body>
+</html>

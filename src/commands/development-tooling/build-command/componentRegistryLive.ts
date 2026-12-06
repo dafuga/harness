@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import type { Command } from 'commander';
+import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { shortCommit } from '../../../../packages/reports/src/helpers/strings/shortCommit';
 import { ExpectedCliError } from '../../../core/errors';
@@ -29,6 +30,40 @@ function projectList(root: string, page: string) {
 	return config && { config, port: gitRegistry(root, config, page) };
 }
 
+async function runTracker(root: string, args: string[]) {
+	const opts = { cwd: root, timeoutMs: 15_000, maxBuffer: 1024 * 1024 };
+	const result = await new BoundedCommandAdapter().run('tracker', args, opts);
+	return { code: result.code, stdout: result.stdout.toString('utf8') };
+}
+
+const activeRuns = new Set(['queued', 'running', 'verifying', 'observed']);
+
+function hasLiveRun(runs: { code: number; stdout: string }, allowEmpty: boolean) {
+	if (runs.code !== 0) return true;
+	const list = JSON.parse(runs.stdout) as Array<{ state?: string }>;
+	return (allowEmpty && !list.length) || list.some((r) => activeRuns.has(r.state ?? ''));
+}
+
+/** Whether `owner` has a live build run in the tracker; returns true on read errors. */
+export async function isOwnerPageLive(
+	root: string,
+	owner: string,
+	exec: (args: string[]) => Promise<{ code: number; stdout: string }> = (a) => runTracker(root, a)
+): Promise<boolean> {
+	try {
+		const title = `Build page: ${owner}`;
+		const checked = await exec(['check', title, '--json']);
+		if (![0, 4, 5].includes(checked.code)) return true;
+		const open = (JSON.parse(checked.stdout) as { open?: Array<Record<string, string>> }).open;
+		const item = open?.find((row) => row.title === title);
+		if (!item?.id || !['open', 'in_progress'].includes(item.status ?? '')) return false;
+		const runs = await exec(['runs', '--item', item.id, '--json']);
+		return hasLiveRun(runs, item.status === 'in_progress');
+	} catch {
+		return true;
+	}
+}
+
 /**
  * The list as a build of `page` reaches it. Bringing an existing component fetches its pin and
  * lands its files on the build branch, as a passed wave is landed. A rehearsal with a mock
@@ -45,7 +80,7 @@ export function buildRegistry(root: string, page: string): RegistryPort | undefi
 		// The index serves later plans: failing it never undoes what was brought.
 		await indexBuiltUnits(root, row.files).catch(() => undefined);
 	};
-	return { ...list.port, fetch };
+	return { ...list.port, fetch, ownerLive: (owner) => isOwnerPageLive(root, owner) };
 }
 
 /** The package of a page: of the route `--target` names, of its registered unit, or the project's. */

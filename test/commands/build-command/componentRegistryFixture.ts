@@ -58,7 +58,11 @@ export function registryPlanFixture(name = me): PublishedPlan {
  * The list in memory, shared by every plan and build of a test: `rows` is what it holds, `lost`
  * the components another page's plan wins in the same moment. `as` gives one page's port to it.
  */
-export function fakeRegistry(rows: RegistryRow[], lost: string[] = []) {
+export function fakeRegistry(
+	rows: RegistryRow[],
+	lost: string[] = [],
+	ownerLive?: (owner: string) => boolean
+) {
 	const calls: string[] = [];
 	const put = (owner: string, claim: RegistryClaim, more: Partial<RegistryRow>) => {
 		const row = { ...registryRow(claim.component, owner, { target: claim.target }), ...more };
@@ -90,13 +94,42 @@ export function fakeRegistry(rows: RegistryRow[], lost: string[] = []) {
 			const held = rows.findIndex((row) => row.target === seen.target && row.from === 'ref');
 			if (held >= 0) rows.splice(held, 1);
 			return held >= 0;
-		}
+		},
+		...(ownerLive ? { ownerLive: async (page) => ownerLive(page) } : {})
 	});
 	return { as, calls, rows };
 }
 
 const seen: ExistingVerdict = { passed: true, detail: '3 rows seen' };
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+
+function buildRegistryPorts(
+	plan: PublishedPlan,
+	page: string,
+	list: ReturnType<typeof fakeRegistry>,
+	given: {
+		fake: ReturnType<typeof fakePorts>;
+		judged?: (part: BuildPart) => ExistingVerdict;
+		handoff?: TaskBuildPorts['handoff'];
+	}
+) {
+	const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tested' };
+	const names = ['Page header', ...[...plan.main, ...plan.shared].map((part) => part.name)];
+	const rows = JSON.stringify({ parts: names.map((part) => ({ part, rows: [] })), page: [] });
+	const judgedFiles: string[] = [];
+	const ports = {
+		...given.fake.ports,
+		judge: async () => fixed,
+		source: async (path: string) => (path === fixed.rows ? rows : given.fake.ports.source(path)),
+		judgeExisting: async (_: unknown, part: BuildPart) => {
+			judgedFiles.push(part.target);
+			return given.judged?.(part) ?? seen;
+		},
+		...(given.handoff ? { handoff: given.handoff } : {}),
+		registry: list.as(page)
+	};
+	return { judgedFiles, ports };
+}
 
 /**
  * One page planned and built on fake effects: its plan is marked against the list (which writes
@@ -115,28 +148,19 @@ export async function registryBuild(given: {
 	/** The failure hand-off of this build, in place of the fake one. */
 	handoff?: TaskBuildPorts['handoff'];
 	outcome?: (module: string) => Partial<WorkerOutcome>;
+	ownerLive?: (owner: string) => boolean;
 }) {
 	const page = given.page ?? me;
 	const fake = fakePorts(given.outcome ?? {});
-	const list = given.list ?? fakeRegistry(given.rows ?? [], given.lost);
+	const list = given.list ?? fakeRegistry(given.rows ?? [], given.lost, given.ownerLive);
 	const saved = registryPlanFixture(page);
 	const marks = await markSharedParts(list.as(page), saved, { page, package: hub });
 	const plan = given.unmarked ? saved : withPlanMarks(saved, marks);
-	const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tested' };
-	const names = ['Page header', ...[...plan.main, ...plan.shared].map((part) => part.name)];
-	const rows = JSON.stringify({ parts: names.map((part) => ({ part, rows: [] })), page: [] });
-	const judgedFiles: string[] = [];
-	const ports = {
-		...fake.ports,
-		judge: async () => fixed,
-		source: async (path: string) => (path === fixed.rows ? rows : fake.ports.source(path)),
-		judgeExisting: async (_: unknown, part: BuildPart) => {
-			judgedFiles.push(part.target);
-			return given.judged?.(part) ?? seen;
-		},
-		...(given.handoff ? { handoff: given.handoff } : {}),
-		registry: list.as(page)
-	};
+	const { ports, judgedFiles } = buildRegistryPorts(plan, page, list, {
+		fake,
+		judged: given.judged,
+		handoff: given.handoff
+	});
 	const receipt = receiptFixture(plan);
 	const again = () => runListedBuild(receipt, plan, ports, async () => undefined);
 	const result = given.start === false ? receipt : await again();

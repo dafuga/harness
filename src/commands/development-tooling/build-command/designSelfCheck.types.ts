@@ -8,9 +8,11 @@ export interface SelfCheckAsk {
 	session: DrawSession;
 	browser: Browser;
 	service: DesignCanvasService;
+	root?: string;
 	canvas: string;
 	target: string;
 	round: number;
+	hasReferences?: boolean;
 }
 
 /** One render of one artboard in one theme. */
@@ -22,6 +24,8 @@ export interface Rendered {
 	sha256: string;
 	width: number;
 	height: number;
+	bgLuma?: number;
+	imgLuma?: number;
 }
 
 export interface DesignProblem {

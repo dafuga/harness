@@ -1,0 +1,132 @@
+{
+	"schemaVersion": 1,
+	"revision": "6d7306f606bf1488f05ca85a02ab1ff011de09af",
+	"bugClass": {
+		"id": "pixel-shape-style-mismatch",
+		"title": "Pixel-inferred shape contradicts recorded style",
+		"cause": "Shape inference classifies pixel geometry from paired opposite edges without checking whether those edges reach the bounding-box ends, then reports a shape requirement without reconciling the measurement against the component’s recorded style.",
+		"criteria": "Apply when a visual checker infers a rounded or closed border from pixel evidence without validating edge extent, or when it flags measured geometry as required despite conflicting style metadata. Either failure mode qualifies independently. Look for image or canvas pixel sampling, edge or contour pairing, bounding-box comparisons, and style or design-token checks in the same rendering or analysis path.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "getImageData",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "borderRadius",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "border-top",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "border-bottom",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "strokeRect",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:component",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getImageData",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getComputedStyle",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "strokeRect",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "match",
+				"weight": 2
+			},
+			{
+				"kind": "construct",
+				"value": "ImageData",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"pixel",
+			"border",
+			"radius",
+			"edge",
+			"contour",
+			"bounds",
+			"style",
+			"color",
+			"fill",
+			"stroke"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -2
+			}
+		]
+	}
+}

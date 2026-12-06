@@ -37,7 +37,7 @@ describe('the guard of the look facts', () => {
 		const plan = await planLookArtboard(workspace.root);
 		const tree = join(workspace.root, realPlanFolder, 'elements.json');
 		const elements = JSON.parse(readFileSync(tree, 'utf8')) as { rect: { x: number } }[];
-		elements[1].rect.x += 1;
+		elements[1].rect.x += 2;
 		writeFileSync(tree, JSON.stringify(elements));
 		// The refusal names the parts, the first moved element with both boxes, and the cure.
 		const refusal = new RegExp(
@@ -90,6 +90,39 @@ describe('the guard of the look facts', () => {
 			fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs })
 		).rejects.toThrow(
 			`The plan was made from another version of the design: its saved render is of artboard abababab, the approved one is ${blob.slice(0, 8)}. No part can be judged against the design, so no part work was started. Re-plan the page (harness plan page HubListDetailPage) and build again.`
+		);
+	}, 120_000);
+});
+
+describe('plan staleness against design commit and 1px render drift', () => {
+	afterEach(() => workspace?.remove());
+
+	test('a 1px artboard render drift keeps the plan current, while a new approved design commit makes it stale', async () => {
+		workspace = await partTesterWorkspace();
+		const plan = await planLookArtboard(workspace.root);
+		const tree = join(workspace.root, realPlanFolder, 'elements.json');
+		const elements = JSON.parse(readFileSync(tree, 'utf8')) as { rect: { height: number } }[];
+		elements[0].rect.height -= 1;
+		writeFileSync(tree, JSON.stringify(elements));
+		const real = { ...env(), LD_LIBRARY_PATH: libs };
+		const judge = await fixBuildJudge(workspace.root, plan, real);
+		expect(judge?.rows).toBe(rows);
+		const fixed = fixedRows();
+		expect(fixed.look).toBeUndefined();
+		expect(fixed.moved).toBeUndefined();
+		expect(JSON.stringify(fixed)).not.toContain('"unread"');
+		// A new approved design commit in designs/pages makes the plan stale even when the desktop blob matches.
+		execFileSync('git', ['commit', '--allow-empty', '-q', '-m', 'feat: approve revised design'], {
+			cwd: workspace.root
+		});
+		const nextRevision = String(
+			execFileSync('git', ['rev-parse', 'HEAD'], { cwd: workspace.root })
+		).trim();
+		const manifest = join(workspace.root, 'designs/pages/HubListDetailPage.json');
+		const approved = JSON.parse(readFileSync(manifest, 'utf8')) as { revision: string };
+		writeFileSync(manifest, JSON.stringify({ ...approved, revision: nextRevision }));
+		await expect(fixBuildJudge(workspace.root, plan, real)).rejects.toThrow(
+			/The design's look could not be read for any part of HubListDetailPage: The plan was made from another version of the design.*Re-plan the page/
 		);
 	}, 120_000);
 });

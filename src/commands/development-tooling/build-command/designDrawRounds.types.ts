@@ -26,4 +26,5 @@ export interface RoundsState {
 /** What the rounds drew and checked; `reason` says why the design did not pass. */
 export interface DrawRounds extends RoundsState {
 	reason?: string;
+	budgetExceeded?: boolean;
 }

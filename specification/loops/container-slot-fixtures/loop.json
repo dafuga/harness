@@ -1,0 +1,69 @@
+{
+	"name": "container-slot-fixtures",
+	"goal": "Container parts are judged with their slots filled at the design size",
+	"createdAt": "2026-12-05T10:31:53.030Z",
+	"updatedAt": "2026-12-05T12:43:08.377Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:34:45.021Z",
+			"evidence": "Run 6y3r76: LabeledFormRow pictured 422x9 vs crop 422x62, FormFieldList short; judgePart example/swap renders pass no slot content, so containers are pictured with empty slots. Repro: part-tester-picture.e2e ProofTab/ProofRow."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:35:15.471Z",
+			"evidence": "part-tester-picture.e2e judged only leaf parts (badge, page); no container or frame fixture with plan slots, so the picture proof never saw a part whose size depends on what it is passed. Extended the same e2e and partPictureFixture with ProofTab (slot) and ProofRow (frame)."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:37:02.510Z",
+			"evidence": "loop record red at 1170c897b5: 'the part 52x38 px ... seen: 52x16 px'"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:39:59.935Z",
+			"evidence": "712c5951fd: partSlotFill.ts fills slots in example/swap renders; partPicture masks slot boxes"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:40:52.050Z",
+			"evidence": "loop record green passed at 712c5951fd, same command and test"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:43:08.377Z",
+			"evidence": "siblings-724c8b96-f594-4691-bacb-b2348bb4edad.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

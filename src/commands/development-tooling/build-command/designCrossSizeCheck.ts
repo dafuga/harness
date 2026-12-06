@@ -1,0 +1,162 @@
+// @harness-uid u_kw7hf3onif
+import type { DesignProblem } from './designSelfCheck.types';
+import type { BoardSnapshot, CardSnapshot } from './designSelfCheckDefects.types';
+
+const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+const normHeading = (s: string) =>
+	norm(s)
+		.replace(/\b(?:desktop|tablet|phone)\b/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
+/** Build a single self-check problem entry. */
+const issue = (artboard: string, problem: string): DesignProblem => ({ artboard, problem });
+
+/** Defect (1): designer/explanatory notes drawn inside the page frame. */
+export function noteProblems(snapshots: BoardSnapshot[]): DesignProblem[] {
+	return snapshots.flatMap((s) =>
+		s.notes.map((n) =>
+			issue(
+				s.artboard,
+				`Designer or explanatory note drawn inside the page frame ("${n}"): remove notes from the rendered HTML.`
+			)
+		)
+	);
+}
+
+/** Defect (2): desktop/tablet sidebar shorter than the artboard height. */
+export function sidebarProblems(snapshots: BoardSnapshot[]): DesignProblem[] {
+	return snapshots.flatMap((s) =>
+		s.sidebar && s.sidebar.bottom < s.height - 2
+			? [
+					issue(
+						s.artboard,
+						`The sidebar ends at ${s.sidebar.bottom}px, short of the ${s.height}px artboard: make the layout shell and sidebar fill 100% of the artboard height.`
+					)
+				]
+			: []
+	);
+}
+
+/** Defect (3): lists whose header declares more items than shown with no "Show N more" control. */
+export function phoneListProblems(snapshots: BoardSnapshot[]): DesignProblem[] {
+	return snapshots.flatMap((s) =>
+		s.cards.flatMap((card) => {
+			if (!card.declaredTotal || !card.rows.length || card.rows.length >= card.declaredTotal)
+				return [];
+			const missing = card.declaredTotal - card.rows.length;
+			if (card.moreCount === missing) return [];
+			return [
+				issue(
+					s.artboard,
+					`List "${card.title}" shows ${card.rows.length} of ${card.declaredTotal} items without a "Show ${missing} more" control: show all items or add "Show ${missing} more".`
+				)
+			];
+		})
+	);
+}
+
+/** Compare heading, action buttons, sections and item content across Desktop, Tablet and Phone. */
+export function crossSizeContentProblems(snapshots: BoardSnapshot[]): DesignProblem[] {
+	const desktop = snapshots.find((s) => s.artboard === 'Desktop');
+	if (!desktop) return [];
+	const baseHead = desktop.heading ? normHeading(desktop.heading) : '';
+	const baseActions = desktop.actions.map(norm);
+	return snapshots
+		.filter((s) => s !== desktop)
+		.flatMap((board) => [
+			...(baseHead && normHeading(board.heading ?? '') !== baseHead
+				? [
+						issue(
+							board.artboard,
+							`${board.artboard} heading "${board.heading ?? ''}" does not match desktop "${desktop.heading}".`
+						)
+					]
+				: []),
+			...actionParityProblems(baseActions, board),
+			...cardParityProblems(desktop.cards, board)
+		]);
+}
+
+function actionParityProblems(baseActions: string[], board: BoardSnapshot): DesignProblem[] {
+	const wantActions = new Set(baseActions);
+	const gotActions = new Set(board.actions.map(norm));
+	return [
+		...baseActions
+			.filter((a) => !gotActions.has(a))
+			.map((a) =>
+				issue(board.artboard, `${board.artboard} is missing action "${a}" shown on desktop.`)
+			),
+		...[...gotActions]
+			.filter((a) => !wantActions.has(a))
+			.map((a) =>
+				issue(board.artboard, `${board.artboard} adds action "${a}" not shown on desktop.`)
+			)
+	];
+}
+
+function cardParityProblems(baseCards: CardSnapshot[], board: BoardSnapshot): DesignProblem[] {
+	const problems: DesignProblem[] = [];
+	const baseTitles = new Set(baseCards.map((c) => norm(c.title)));
+	const byTitle = new Map(board.cards.map((c) => [norm(c.title), c]));
+	for (const base of baseCards) {
+		const got = byTitle.get(norm(base.title));
+		if (!got)
+			problems.push(
+				issue(
+					board.artboard,
+					`${board.artboard} is missing list section "${base.title}" shown on desktop.`
+				)
+			);
+		else problems.push(...rowParityProblems(base, got, board.artboard));
+	}
+	for (const got of board.cards)
+		if (!baseTitles.has(norm(got.title)))
+			problems.push(
+				issue(
+					board.artboard,
+					`${board.artboard} adds list section "${got.title}" not shown on desktop.`
+				)
+			);
+	return problems;
+}
+
+function rowParityProblems(
+	base: CardSnapshot,
+	got: CardSnapshot,
+	artboard: string
+): DesignProblem[] {
+	const baseRows = base.rows.map(norm);
+	const gotRows = got.rows.map(norm);
+	const mismatchIdx = gotRows.findIndex((row, i) => i < baseRows.length && row !== baseRows[i]);
+	if (mismatchIdx !== -1)
+		return [
+			issue(
+				artboard,
+				`${artboard} list "${base.title}" item "${gotRows[mismatchIdx]}" differs from desktop "${baseRows[mismatchIdx]}".`
+			)
+		];
+	if (
+		gotRows.length > baseRows.length ||
+		(artboard !== 'Phone' && gotRows.length !== baseRows.length)
+	)
+		return [
+			issue(
+				artboard,
+				`${artboard} list "${base.title}" shows ${gotRows.length} items instead of desktop's ${baseRows.length}.`
+			)
+		];
+	if (
+		artboard === 'Phone' &&
+		gotRows.length < baseRows.length &&
+		got.moreCount !== baseRows.length - gotRows.length
+	) {
+		const missing = baseRows.length - gotRows.length;
+		return [
+			issue(
+				'Phone',
+				`Phone list "${base.title}" hides ${missing} of desktop's ${baseRows.length} items without a "Show ${missing} more" control.`
+			)
+		];
+	}
+	return [];
+}

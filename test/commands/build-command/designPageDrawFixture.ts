@@ -1,12 +1,24 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
+import {
+	mockDesignPublisher,
+	mockDesignTracker
+} from '../../../src/commands/development-tooling/build-command/designDrawMock';
+import { drawPageDesign } from '../../../src/commands/development-tooling/build-command/designPageDraw';
 import { resolveTrackerBuildDesignDecision } from '../../../src/commands/development-tooling/build-design-input/resolveTrackerBuildDesignDecision';
 import { runHarness } from '../../support/cli';
 import { paidCliSpies } from '../../support/paidCliSpies';
 import type { TemporaryRepo } from '../../support/temporary.types';
-import type { DrawRun, TrackerCalls } from './designPageDrawFixture.types';
+import type {
+	DrawRun,
+	FixtureDrawSpec,
+	FixtureVariant,
+	LayoutMutator,
+	TrackerCalls
+} from './designPageDrawFixture.types';
 
 /** `harness design page <name> --mock --json` with every paid model CLI replaced by a spy. */
 export async function mockDraw(root: string, args: string[], scenario = 'success') {
@@ -90,4 +102,84 @@ export async function pushableRepo({ root, git }: TemporaryRepo, bare: string) {
 	git('push', '-q', 'origin', 'main');
 	return (...args: string[]) =>
 		execFileSync('git', ['--git-dir', bare, ...args], { encoding: 'utf8' }).trim();
+}
+
+function pngChunk(type: string, data: Buffer) {
+	const head = Buffer.alloc(8);
+	head.writeUInt32BE(data.length, 0);
+	head.write(type, 4, 4, 'ascii');
+	const crc = Buffer.alloc(4);
+	crc.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])), 0);
+	return Buffer.concat([head, data, crc]);
+}
+
+function blankPng(width: number, height: number) {
+	const ihdr = Buffer.alloc(13);
+	ihdr.writeUInt32BE(width, 0);
+	ihdr.writeUInt32BE(height, 4);
+	ihdr[8] = 8; // 8-bit grayscale
+	const raw = Buffer.alloc((width + 1) * height);
+	const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+	return Buffer.concat([
+		sig,
+		pngChunk('IHDR', ihdr),
+		pngChunk('IDAT', deflateSync(raw)),
+		pngChunk('IEND', Buffer.alloc(0))
+	]);
+}
+
+const baseFixturesDir = join(process.cwd(), 'test/commands/build-command/fixtures');
+
+/** Mock-mode draw of a committed fixture set (with optional reference pictures or HTML mutator). */
+export async function pageFixtureDraw(root: string, spec: FixtureDrawSpec) {
+	const dir = join(baseFixturesDir, spec.subdir);
+	const htmls = {
+		desktop: await readFile(join(dir, 'Desktop.html'), 'utf8'),
+		tablet: await readFile(join(dir, 'Tablet.html'), 'utf8'),
+		phone: await readFile(join(dir, 'Phone.html'), 'utf8')
+	};
+	const refs = [
+		['ref-desktop.png', 1440, 960],
+		['ref-tablet.png', 834, 1194],
+		['ref-phone.png', 390, 844]
+	] as const;
+	if (spec.withReferences) {
+		for (const [name, w, h] of refs) await writeFile(join(root, name), blankPng(w, h));
+	}
+	const asked: { stage: string; prompt: string }[] = [];
+	const tracker = mockDesignTracker();
+	const options = spec.withReferences
+		? { redraw: true, reference: refs.map(([name]) => name) }
+		: {};
+	const receipt = await drawPageDesign(root, spec.page, options, {
+		call: tracker.call,
+		publisher: mockDesignPublisher,
+		compareReferences: false,
+		mock: 'MOCK: fixture renders; no model called, USD 0.',
+		model: async (_cwd, { prompt }) => {
+			if (prompt.startsWith('Check the rendered artboards')) {
+				asked.push({ stage: 'review', prompt });
+				return { costUsd: 0, data: { findings: [] } };
+			}
+			const layout = /Draw the (\w+) layout/.exec(prompt)![1] as 'desktop' | 'tablet' | 'phone';
+			asked.push({ stage: layout, prompt });
+			const html = spec.mutate ? spec.mutate(layout, htmls[layout]) : htmls[layout];
+			return { costUsd: 0, data: { title: spec.page + ': ' + layout, html } };
+		}
+	});
+	return { receipt, asked, tracker: tracker.calls };
+}
+
+/** Mock-mode draw of HubRemindersPage using committed rejected or approved renders as fixtures. */
+export function remindersFixtureDraw(
+	root: string,
+	variant: FixtureVariant,
+	mutate?: LayoutMutator
+) {
+	return pageFixtureDraw(root, {
+		page: 'HubRemindersPage',
+		subdir: join('hub-reminders-page', variant),
+		withReferences: true,
+		mutate
+	});
 }

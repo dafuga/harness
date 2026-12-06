@@ -34,8 +34,10 @@ const phoneWidth = 600,
 /** How a layout is arranged when no picture shows it. */
 const arranged: Record<ReferenceLayout, string> = {
 	desktop: 'use the width for what stands beside the main piece.',
-	tablet: 'at most two columns, touch targets of at least 44px.',
-	phone: 'one column, a bottom tab bar, touch targets of at least 44px.'
+	tablet:
+		'at most two columns, touch targets of at least 44px; keep any sidebar at 100% height and put status chips in the top header bar like desktop.',
+	phone:
+		'one column, a bottom tab bar, touch targets of at least 44px; use compact icon badges with counts in the top header bar for status items and never hide list items without a "Show N more" control.'
 };
 const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const maxPictures = 8,
@@ -154,17 +156,23 @@ export async function artboardRules(
 	written?: string
 ): Promise<string[]> {
 	const tokens = written ? '' : await projectTokens(root);
+	const height = box.split('x')[1] ?? box;
 	return [
+		'Draw only real user-facing UI inside the page frame: never draw designer notes, explanatory notes, callouts or interaction/scrolling annotations as visible page text, even if a reference shows one.',
+		'Make the outer layout shell and any desktop or tablet sidebar fill 100% of the artboard height (' +
+			height +
+			'px), never a shorter fixed height.',
+		'Keep status/attention chips in the top header bar beside the page title on desktop and tablet (never at the bottom), and represent them as compact icon badges with counts in the phone top header bar. Keep every section, item and action consistent across all three sizes, and never hide phone list items without a visible "Show N more" control matching the omitted count.',
 		'Draw every icon as an inline SVG shape, never as an empty box. Leave at least 6px between a chip or badge and the text beside it. Lay rows out in normal flow or flex, never at fixed top offsets or heights, so no text is drawn over another or cut off.',
 		'The artboard is one complete HTML document with <meta name="artboard-size" content="' +
 			box +
 			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',
 		'Forbidden: script, link, frame, iframe, object, embed, form, meta refresh, on* handler attributes and any external URL. Keep it under 200 KB.',
 		written ??
-			'Define colour tokens on :root, override them under :root[data-theme="dark"], and use var(--token) for every colour.',
+			'Define the LIGHT colour tokens on :root (color-scheme: light), override DARK colour tokens under :root[data-theme="dark"] (color-scheme: dark), and use var(--token) for every colour so light renders light and dark renders dark.',
 		...(tokens
 			? [
-					'Project design tokens; reuse these names and values (dark is the default theme):\n' +
+					'Project design tokens; reuse these names and keep light on :root and dark under :root[data-theme="dark"]:\n' +
 						tokens
 				]
 			: []),

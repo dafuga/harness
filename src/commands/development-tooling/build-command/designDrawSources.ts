@@ -7,9 +7,18 @@ import { ExpectedCliError } from '../../../core/errors';
 import { uiDesignGuide } from '../../../guides/development-tooling/uiDesign';
 import { artboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
 import { readReferences } from './designReferenceArtboards';
+import { designProductRules } from './designProductRules';
 import { withArtboardPage } from './designReferenceRender';
 import { readPageDesign } from './pageDesignManifest';
+import { readReviewedArtboards } from './reviewFeedback';
+import type { ReferenceLayout } from './designReferenceArtboards.types';
 import type { DrawSources, SourceAsk } from './designDrawSources.types';
+
+const layoutFromFile = (file: string): ReferenceLayout | undefined => {
+	const name = file.replace(/\.html$/i, '').toLowerCase();
+	if (name === 'desktop' || name === 'tablet' || name === 'phone') return name;
+	return undefined;
+};
 
 /** The saved approved design of a page; undefined when none was ever saved. */
 export async function savedPageDesign(root: string, name: string) {
@@ -21,21 +30,49 @@ export async function savedPageDesign(root: string, name: string) {
 	}
 }
 
-/** The approved artboards of a page being drawn again, rendered into the run as pictures. */
-async function approvedPictures(root: string, name: string, browser: Browser, run: string) {
-	const design = await savedPageDesign(root, name);
+async function renderBoards(
+	boards: { html: string }[],
+	browser: Browser,
+	run: string,
+	prefix: string
+) {
 	const paths: string[] = [];
-	for (const [i, board] of (design?.artboards ?? []).entries()) {
-		const html = await design!.tree.read(board.path);
-		const size = artboardSize(html);
-		if (!size) throw new ExpectedCliError(board.path + ' declares no artboard size.');
-		const path = join(run, 'approved-' + i + '.png');
-		await withArtboardPage(browser, { html, size }, async (page) =>
+	for (const [i, board] of boards.entries()) {
+		const size = artboardSize(board.html);
+		if (!size) continue;
+		const path = join(run, `${prefix}-${i}.png`);
+		await withArtboardPage(browser, { html: board.html, size }, async (page) =>
 			writeFile(path, await page.screenshot())
 		);
 		paths.push(path);
 	}
 	return paths;
+}
+
+/** The approved artboards of a page being drawn again, rendered into the run as pictures. */
+async function approvedPictures(root: string, name: string, browser: Browser, run: string) {
+	const design = await savedPageDesign(root, name);
+	const boards = await Promise.all(
+		(design?.artboards ?? []).map(async (b) => ({ html: await design!.tree.read(b.path) }))
+	);
+	return renderBoards(boards, browser, run, 'approved');
+}
+
+async function reworkSources(ask: SourceAsk, browser: Browser, run: string) {
+	const canvas = ask.rework?.canvas;
+	if (!canvas) return { paths: [] as string[], reworkHtml: undefined };
+	const boards = await readReviewedArtboards(ask.root, {
+		name: ask.name,
+		canvas,
+		commit: ask.rework?.previousCommit
+	});
+	const reworkHtml: Partial<Record<ReferenceLayout, string>> = {};
+	for (const board of boards) {
+		const layout = layoutFromFile(board.file);
+		if (layout) reworkHtml[layout] = board.html;
+	}
+	const paths = await renderBoards(boards, browser, run, 'reviewed');
+	return { paths, reworkHtml: Object.keys(reworkHtml).length ? reworkHtml : undefined };
 }
 
 const shown = z.object({ title: z.string() });
@@ -46,22 +83,47 @@ async function asked({ name, options, call }: SourceAsk) {
 	return shown.parse(JSON.parse(await call(['show', options.from, '--json']))).title;
 }
 
+async function sourcePictures(
+	ask: SourceAsk,
+	browser: Browser,
+	run: string
+): Promise<{ paths: string[]; reworkHtml?: Partial<Record<ReferenceLayout, string>> }> {
+	const given = ask.options.reference ?? [];
+	if (given.length) return { paths: given };
+	if (ask.rework?.canvas) return reworkSources(ask, browser, run);
+	if (ask.options.redraw)
+		return { paths: await approvedPictures(ask.root, ask.name, browser, run) };
+	return { paths: [] as string[] };
+}
+
 /**
- * What a page is drawn from: the request with the project's design rules, and the reference
- * pictures given with --reference, or the approved artboards when an approved page is redrawn.
+ * What a page is drawn from: the request with the project's design rules, any review feedback
+ * from Daniel unchanged, and the reference pictures (or reviewed artboards on a rework).
  */
 export async function drawSources(
 	ask: SourceAsk,
 	browser: Browser,
 	run: string
 ): Promise<DrawSources> {
-	const { root, name, options } = ask;
-	const given = options.reference ?? [];
-	const paths =
-		given.length || !options.redraw ? given : await approvedPictures(root, name, browser, run);
+	const { root, options, rework } = ask;
+	const { paths, reworkHtml } = await sourcePictures(ask, browser, run);
+	const feedback = rework?.feedback ?? options.feedback;
 	const brief = [
 		'The request: ' + (await asked(ask)),
-		'Follow the project design rules:\n- ' + uiDesignGuide.rules.join('\n- ')
+		...(feedback
+			? [
+					'Review comments from Daniel (rework the existing design to address every note, keeping the rest intact):\n' +
+						feedback
+				]
+			: []),
+		'Follow the project design rules:\n- ' + uiDesignGuide.rules.join('\n- '),
+		'Follow the Harness product and layout rules:\n- ' +
+			(await designProductRules(root)).join('\n- ')
 	].join('\n\n');
-	return { brief, pictures: await readReferences(root, paths) };
+	return {
+		brief,
+		pictures: await readReferences(root, paths),
+		...(reworkHtml ? { reworkHtml } : {}),
+		...(feedback ? { hasRework: true } : {})
+	};
 }
