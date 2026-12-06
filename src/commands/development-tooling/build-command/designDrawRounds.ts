@@ -24,9 +24,10 @@ function correction(drawn: Drawn, layout: keyof Drawn, problems: DesignProblem[]
 	].join('\n\n');
 }
 
-/** With no reference pictures, the later layouts take their look from the drawn desktop. */
-function layoutBrief({ sources, drawn }: RoundsState, layout: keyof Drawn) {
-	if (sources.pictures.length || layout === 'desktop' || !drawn.desktop) return sources.brief;
+/** With no non-rework reference pictures, later layouts take their content and tokens from desktop. */
+export function layoutBrief({ sources, drawn }: RoundsState, layout: keyof Drawn) {
+	if ((sources.pictures.length && !sources.hasRework) || layout === 'desktop' || !drawn.desktop)
+		return sources.brief;
 	const same =
 		layout === 'tablet'
 			? 'Keep the content, colour tokens, type, full-height sidebar and top-bar status chips of this desktop artboard (never move chips to the bottom or draw designer/explanatory notes):'
