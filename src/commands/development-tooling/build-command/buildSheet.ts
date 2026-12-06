@@ -2,6 +2,7 @@
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { sheetHtml, sheetVerdict, sheetWidth } from './buildSheetHtml';
+import { pageBands } from './buildSheetPage';
 import { partStem } from './buildTaskInput';
 import { activeParts } from './buildTaskSelect';
 import { inspectPlanBoard } from './designPlanArtboard';
@@ -75,8 +76,15 @@ async function band(source: SheetSource, part: SheetPartName): Promise<SheetBand
 }
 
 /** Every part's crop, verdict and built picture, read from the plan run and tester folders. */
-export function readSheetBands(source: SheetSource): Promise<SheetBand[]> {
-	return Promise.all(source.parts.map((part) => band(source, part)));
+export async function readSheetBands(source: SheetSource): Promise<SheetBand[]> {
+	const groups = await Promise.all(
+		source.parts.map(async (part) =>
+			part.kind === 'page'
+				? ((await pageBands(source, part, sheetPicture)) ?? [await band(source, part)])
+				: [await band(source, part)]
+		)
+	);
+	return groups.flat();
 }
 
 /**

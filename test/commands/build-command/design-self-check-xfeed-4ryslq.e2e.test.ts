@@ -98,9 +98,11 @@ test('app map owns HubXFeedPage under Agents and product rules ban empty tile ga
 	expect(rules).toMatch(/content-height|size.*to.*content/i);
 	expect(rules).toMatch(/internal|debug/i);
 	expect(rules).toMatch(/run time not measured/i);
+	expect(rules).not.toMatch(/never include[^.\n]*"not measured"/i);
+	expect(rules).toMatch(/muted\s+"not measured"\s+or\s+"not recorded"/i);
 });
 
-test('jargon check rejects internal telemetry phrases without false-positiving valid copy', () => {
+test('jargon check rejects internal telemetry phrases while allowing muted Not measured/Not recorded field values', () => {
 	const board = (bodyText: string): BoardSnapshot => ({
 		artboard: 'Desktop',
 		width: 1440,
@@ -120,14 +122,27 @@ test('jargon check rejects internal telemetry phrases without false-positiving v
 		lists: [],
 		bodyText
 	});
-	expect(productRuleProblems([board('Last backup not recorded')], false, 'HubXFeedPage')).toEqual(
-		[]
-	);
-	expect(
-		productRuleProblems([board('Run time not measured')], false, 'HubXFeedPage').some((p) =>
-			/jargon|run time not measured/i.test(p.problem)
-		)
-	).toBe(true);
+	for (const ok of [
+		'Last backup not recorded',
+		'Frame rate Not measured',
+		'Last ping Not recorded',
+		'Free space Not measured'
+	]) {
+		expect(productRuleProblems([board(ok)], false, 'GamePreviewPage')).toEqual([]);
+	}
+	for (const bad of [
+		'Synced 2 min ago from Studio Mac · Run time not measured',
+		'Run time not measured',
+		'Render time not measured',
+		'Debug output',
+		'TODO: replace copy'
+	]) {
+		expect(
+			productRuleProblems([board(bad)], false, 'HubXFeedPage').some((p) =>
+				/jargon|run time not measured|timing|placeholder/i.test(p.problem)
+			)
+		).toBe(true);
+	}
 });
 
 test(

@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { SheetBand, SheetPicture, SheetVerdict } from './buildSheet.types';
+import type { RowFailure } from './part-tester/partTester.types';
 
 /** The sheet's width and the width of each of its two picture columns, in CSS pixels. */
 export const sheetWidth = 1920;
@@ -46,6 +47,10 @@ function failureLines(failures: unknown[], unjudged: string[]): string[] {
 		.map(({ line }) => line);
 }
 
+/** Typed failure-line formatter for structured tester failures and unjudged-look notes. */
+export const rowFailureLines = (failures: RowFailure[], unjudged: string[]): string[] =>
+	failureLines(failures, unjudged);
+
 /**
  * Pure: what the sheet shows of a tester verdict file. Fields it does not know are ignored and
  * missing ones tolerated: the tester may say more, or less, than when this was written.
@@ -78,16 +83,20 @@ const area = (band: SheetBand) =>
 /** A kind the sheet does not know is read last. */
 const rank = (band: SheetBand) => (kinds.indexOf(band.kind) + 1 || kinds.length + 1) - 1;
 
+const byArea = (one: SheetBand, other: SheetBand) =>
+	one.kind === 'page' && other.kind === 'page' ? 0 : area(one) - area(other);
+
 /**
  * Pure: bottom-up reading order. Components, then sections, then the page; inside each the
- * smallest design crop first, and a part without a crop after those that have one.
+ * smallest design crop first (except page viewport/theme bands, which keep their reading order),
+ * and a part without a crop after those that have one.
  */
 export function orderBands(bands: SheetBand[]): SheetBand[] {
 	return bands
 		.map((band, at) => ({ band, at }))
 		.sort(
 			(one, other) =>
-				rank(one.band) - rank(other.band) || area(one.band) - area(other.band) || one.at - other.at
+				rank(one.band) - rank(other.band) || byArea(one.band, other.band) || one.at - other.at
 		)
 		.map(({ band }) => band);
 }

@@ -19,6 +19,7 @@ import type { BuildReuse, ReuseCandidate } from './buildReuse.types';
 import type { ListedPart, ListPort, MarkedPart } from './componentRegistry.types';
 import type { SizeVariant, StyleVariant } from './settleSharedParts.types';
 import type { SheetedBuild, SheetPort } from './buildSheet.types';
+import type { PageJudgment } from './liveReceipt.types';
 export type { BuildCause, BuildPartKind } from './buildPartKind.types';
 export type { WorkerOutcome } from './buildRetry.types';
 export interface PlanPart extends PlanChange, PlanLayout, MarkedPart {
@@ -87,16 +88,12 @@ export interface BuildPart extends PartChange, PartLayout, HandedPart, ListedPar
 	task: string;
 	/** Plan names of the already-built parts this one composes. */
 	uses: string[];
-	/** The file existed before the build, so no task writes it. */
 	reused: boolean;
 	module?: string;
 	registered?: string;
-	/** The scaffold the build wrote into the part's files before its task; absent for a file that existed. */
 	scaffold?: PartScaffoldShape;
 	checkpoint?: string;
-	/** The build-branch commit that carries this part's passed code, so its parents compose it. */
 	landed?: string;
-	/** Phase 3 ladder provenance recorded on the part in build.json. */
 	way?: BuildWay;
 	step?: BuildLadderStep;
 	computer?: string;
@@ -134,19 +131,12 @@ export interface TaskBuild extends SheetedBuild, Dropped, EyeChoice {
 	feature: string;
 	worker: string;
 	featureAdded?: boolean;
-	/** The commit the build started on: a change check compares existing tests and props with it. */
 	base?: string;
-	/** Folder outside every task folder where the change check leaves its reports. */
 	changeOut?: string;
-	/** Part tasks that may run at once inside one wave; 12 unless set. */
 	concurrency?: number;
-	/** Spend set aside for each code attempt before it is dispatched; USD 0.25 unless set. */
 	reserveUsd?: number;
-	/** Absent when the plan has no design tree: then a part's own test is its only check. */
 	judge?: BuildJudge;
-	/** The registered components a part may import, listed once before the first wave. */
 	reuse?: BuildReuse;
-	/** Plan names selected with `--parts`; absent when building every part of the plan. */
 	selected?: string[];
 	parts: BuildPart[];
 }
@@ -213,6 +203,8 @@ export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort, List
 	forget(judge: BuildJudge, part: BuildPart): Promise<void>;
 	/** The shared tester's latest verdict on a part, in one line; undefined when it left none. */
 	verdict(judge: BuildJudge, part: BuildPart): Promise<string | undefined>;
+	/** Whole-page viewport/theme judgment summary from the tester report; undefined when absent. */
+	pageJudgment?(judge: BuildJudge, part: BuildPart): Promise<PageJudgment | undefined>;
 	/** The change check's latest report on an edited part; undefined when it left none. */
 	change?(build: TaskBuild, part: BuildPart): Promise<ChangeVerdict | undefined>;
 	/** Commit the passed parts' files on the build branch; returns that commit. */

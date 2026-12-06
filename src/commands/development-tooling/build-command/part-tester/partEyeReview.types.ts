@@ -12,8 +12,10 @@ export interface EyePair {
 	design: Buffer;
 	built: Buffer;
 	rows: RowFailure[];
-	/** A layout's slot, covered alike in both pictures: its name, which the reviewer is told. */
+	/** A single slot covered alike in both pictures: its name, which the reviewer is told. */
 	slot?: string;
+	/** Multiple slots covered alike in both pictures: their names, which the reviewer is told. */
+	slots?: string[];
 }
 
 /** A reviewer's answer on one part, once it was read and found sound. */
@@ -51,8 +53,10 @@ export interface EyeBy extends EyeModel {
 	mock?: boolean;
 	/** The answer was kept from an earlier review of the same pictures, rows and model. */
 	cached?: boolean;
-	/** The slot that was covered in both pictures before they were shown, when the part has one. */
+	/** The single slot covered in both pictures before they were shown, when the part has one. */
 	slot?: string;
+	/** The slots covered in both pictures before they were shown, when the part has several. */
+	slots?: string[];
 	/** The key of the answer on the phone pair, when rows at the phone size were judged on it. */
 	phone?: string;
 	costUsd?: number;

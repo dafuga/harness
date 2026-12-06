@@ -94,6 +94,8 @@ export interface PictureMeasure {
 	/** The design crop and the built picture that were compared. */
 	crop: string;
 	built: string;
+	/** Where the part's own box lies in the design crop (and at the same offset in built). */
+	box?: DesignBox;
 	design: PictureFacts;
 	seen: PictureFacts;
 	/** Of the pixels that draw something, the share without a like pixel nearby in the other. */

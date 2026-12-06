@@ -31,7 +31,7 @@ const emptyBoard = (artboard: string, overrides: Partial<BoardSnapshot> = {}): B
 });
 
 test(
-	'self-check fails HubBrowserViewerDialog ab5c828379d9 for not-recorded jargon, empty tile bands, and narrow phone tiles',
+	'self-check fails HubBrowserViewerDialog ab5c828379d9 for empty tile bands and narrow phone tiles without flagging muted not recorded',
 	() =>
 		withTempDir('design-browser-viewer-fail-', async (root) => {
 			const { receipt } = await pageFixtureDraw(root, {
@@ -46,7 +46,7 @@ test(
 					problems.some(
 						(p) => p.artboard === board && /not recorded|internal.*jargon/i.test(p.problem)
 					)
-				).toBe(true);
+				).toBe(false);
 				expect(
 					problems.some(
 						(p) => p.artboard === board && /empty vertical gap|tile.*gap/i.test(p.problem)
@@ -61,7 +61,7 @@ test(
 );
 
 test(
-	'self-check passes HubBrowserViewerDialog once not-recorded jargon, fixed tile heights, and narrow phone tiles are fixed',
+	'self-check passes HubBrowserViewerDialog once fixed tile heights and narrow phone tiles are fixed even with muted not recorded',
 	() =>
 		withTempDir('design-browser-viewer-pass-', async (root) => {
 			const { receipt } = await pageFixtureDraw(root, {
@@ -73,7 +73,6 @@ test(
 						.replace(/aspect-ratio:\s*1\s*\/\s*1;?/g, '')
 						.replace(/repeat\(2,\s*minmax\(0,\s*120px\)\)/g, 'repeat(2,minmax(0,1fr))')
 						.replace(/justify-content:\s*center;?/g, '')
-						.replace(/>not recorded</gi, '>Today<')
 			});
 			expect(receipt.status).toBe('review');
 			expect(receipt.checks[0]?.problems).toEqual([]);
@@ -82,33 +81,7 @@ test(
 );
 
 test(
-	'self-check fails HubConfirmAnswerDialog zzctkh for Last answer Not recorded even after removing not measured',
-	() =>
-		withTempDir('design-confirm-answer-fail-', async (root) => {
-			const { receipt } = await pageFixtureDraw(root, {
-				page: 'HubConfirmAnswerDialog',
-				subdir: 'hub-confirm-answer-dialog-zzctkh',
-				withReferences: false,
-				mutate: (_layout, html) =>
-					html
-						.replace(/Free space not measured/gi, '42 GB free')
-						.replace(/>Not measured</gi, '>42 GB free<')
-			});
-			expect(receipt.status).toBe('blocked');
-			const problems = receipt.checks[0]?.problems ?? [];
-			for (const board of ['Desktop', 'Tablet', 'Phone']) {
-				expect(
-					problems.some(
-						(p) => p.artboard === board && /not recorded|internal.*jargon/i.test(p.problem)
-					)
-				).toBe(true);
-			}
-		}),
-	90_000
-);
-
-test(
-	'self-check passes HubConfirmAnswerDialog once jargon values are replaced and tiles size to content',
+	'self-check passes HubConfirmAnswerDialog zzctkh with muted Not measured and Not recorded once tiles size to content',
 	() =>
 		withTempDir('design-confirm-answer-pass-', async (root) => {
 			const { receipt } = await pageFixtureDraw(root, {
@@ -120,9 +93,6 @@ test(
 						.replace(/min-height:\s*160px;?/g, '')
 						.replace(/height:\s*160px;?/g, '')
 						.replace(/aspect-ratio:\s*1\s*\/\s*1;?/g, '')
-						.replace(/Free space not measured/gi, '42 GB free')
-						.replace(/>Not measured</gi, '>42 GB free<')
-						.replace(/>Not recorded</gi, '>None yet<')
 			});
 			expect(receipt.status).toBe('review');
 			expect(receipt.checks[0]?.problems).toEqual([]);
@@ -130,26 +100,31 @@ test(
 	90_000
 );
 
-test('not-recorded jargon check catches value cells while preserving approved copy and Explorer pages', () => {
-	for (const bad of [
+test('jargon check allows plain muted Not measured and Not recorded field values while still rejecting internal/debug jargon', () => {
+	for (const ok of [
 		'Last reviewed not recorded',
 		'Last answer Not recorded',
 		'Owner: Not recorded',
-		'Attachments not recorded'
-	]) {
-		expect(
-			productRuleProblems([emptyBoard('Desktop', { bodyText: bad })], false, 'HubBrowserViewerDialog')
-				.some((p) => /not recorded|jargon/i.test(p.problem))
-		).toBe(true);
-	}
-	for (const ok of [
+		'Attachments not recorded',
+		'Free space Not measured',
 		'Last backup not recorded',
 		'Trusted via your Google account · Last backup not recorded',
 		'Last backup: not recorded'
 	]) {
 		expect(
-			productRuleProblems([emptyBoard('Desktop', { bodyText: ok })], false, 'VaultSettingsPage')
+			productRuleProblems([emptyBoard('Desktop', { bodyText: ok })], false, 'HubBrowserViewerDialog')
 		).toEqual([]);
+	}
+	for (const bad of [
+		'Synced 2 min ago · Run time not measured',
+		'Load time not measured',
+		'Debug info',
+		'TODO: wire real metric'
+	]) {
+		expect(
+			productRuleProblems([emptyBoard('Desktop', { bodyText: bad })], false, 'HubBrowserViewerDialog')
+				.some((p) => /internal\/debug jargon/i.test(p.problem))
+		).toBe(true);
 	}
 	expect(
 		productRuleProblems(

@@ -35,11 +35,21 @@ const rowRules = [
 ];
 
 /**
- * What is added for a layout with a slot. The slot's inside is a stand-in in both pictures, the
- * plan's in one and the tester's in the other, so both are shown with it covered.
+ * What is added for a part with one or more covered slots. Each slot's inside is a stand-in or
+ * child part that is not the part's own, so both pictures are shown with it covered.
  */
-const slotRule = (slot: string) =>
-	`In both pictures the same area is covered by one plain grey rectangle. It covers the ${slot.replace(/-/g, ' ')} slot: the place a page fills with its own content, which is no part of this part and held only a stand-in in each picture. The rectangle is not judged: neither it, nor its exact edges, nor anything under it is ever a reason for "real". Judge only what lies outside it.`;
+function slotRule(slots: string[]): string {
+	const clean = slots.map((name) => name.replace(/-/g, ' '));
+	if (clean.length === 1)
+		return `In both pictures the same area is covered by one plain grey rectangle. It covers the ${clean[0]} slot: the place a page fills with its own content, which is no part of this part and held only a stand-in in each picture. The rectangle is not judged: neither it, nor its exact edges, nor anything under it is ever a reason for "real". Judge only what lies outside it.`;
+	const joined = `${clean.slice(0, -1).join(', ')} and ${clean.at(-1)}`;
+	return `In both pictures the same areas are covered by plain grey rectangles. They cover the ${joined} slots: the places a page fills with its own content, which are no part of this part and held only stand-ins in each picture. The rectangles are not judged: neither they, nor their exact edges, nor anything under them is ever a reason for "real". Judge only what lies outside them.`;
+}
+
+function slotNames(slot?: string | string[]): string[] {
+	if (Array.isArray(slot)) return slot;
+	return slot ? [slot] : [];
+}
 
 /** Pure: failed tier-1 rows as numbered lines: check, screen size, row, expected and seen. */
 export const eyeRowLines = (rows: RowFailure[]): string[] =>
@@ -53,18 +63,19 @@ export const eyeRowLines = (rows: RowFailure[]): string[] =>
  * look, with no tier-1 row. Given rows, they follow numbered, as claims to check. Given a slot,
  * it says that the covered area is one and is not judged; without one it says nothing of it.
  */
-export function eyePrompt(rows?: RowFailure[], slot?: string): string {
-	const told = slot ? [...rules, slotRule(slot)] : rules;
+export function eyePrompt(rows?: RowFailure[], slot?: string | string[]): string {
+	const names = slotNames(slot);
+	const told = names.length ? [...rules, slotRule(names)] : rules;
 	const asked = rows ? [...rowRules, 'Failed rows:', ...eyeRowLines(rows)] : [blindRule];
 	return [...told, ...asked].join('\n');
 }
 
 /**
  * Pure: the instruction for one picture pair, as the model is given it and as the kept answer
- * is keyed by it: with the rows only for a reviewer that reads them, and the pair's slot.
+ * is keyed by it: with the rows only for a reviewer that reads them, and any covered slots.
  */
-export const eyePairPrompt = (pair: Pick<EyePair, 'rows' | 'slot'>, rows?: boolean) =>
-	eyePrompt(rows ? pair.rows : undefined, pair.slot);
+export const eyePairPrompt = (pair: Pick<EyePair, 'rows' | 'slot' | 'slots'>, rows?: boolean) =>
+	eyePrompt(rows ? pair.rows : undefined, pair.slots?.length ? pair.slots : pair.slot);
 
 const longest = 400;
 

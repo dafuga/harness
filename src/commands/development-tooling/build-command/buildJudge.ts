@@ -23,6 +23,7 @@ import { partReportSummary } from './part-tester/partReport';
 import { partTesterEntry, partTesterFolder, partTesterHash } from './part-tester/partTesterHash';
 import type { PartReport } from './part-tester/partTester.types';
 import type { BuildJudge, BuildPart, PublishedPlan } from './buildTask.types';
+import type { PageJudgment } from './liveReceipt.types';
 
 const run = promisify(execFile);
 const box = z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() });
@@ -161,4 +162,21 @@ export const forgetVerdict = (judge: BuildJudge, part: BuildPart) =>
 export async function judgeVerdict(judge: BuildJudge, part: BuildPart) {
 	const text = await readFile(reportFile(judge, part), 'utf8').catch(() => undefined);
 	return text === undefined ? undefined : partReportSummary(JSON.parse(text) as PartReport);
+}
+
+/** Pure: whole-page viewport/theme judgment summary extracted from a part tester report. */
+export function pageJudgmentFromReport(report: PartReport): PageJudgment | undefined {
+	if (!report.sizes?.length) return undefined;
+	const passed = report.sizes.filter((one) => one.verdict === 'pass').length;
+	const failed = report.sizes.filter((one) => one.verdict === 'fail').length;
+	return {
+		...{ part: report.part, verdict: report.verdict, sizes: report.sizes },
+		...{ judged: passed + failed, passed, failed }
+	};
+}
+
+/** The assembled page's per-viewport/theme judgment summary, from the report the tester left. */
+export async function judgePageSizes(judge: BuildJudge, part: BuildPart) {
+	const text = await readFile(reportFile(judge, part), 'utf8').catch(() => undefined);
+	return text === undefined ? undefined : pageJudgmentFromReport(JSON.parse(text) as PartReport);
 }

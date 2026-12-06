@@ -12,6 +12,11 @@ export const eyeVerdictWord = ({ verdict, mock }: Pick<EyeReview, 'verdict' | 'm
  * Pure: who decided: the model and its effort, a covered slot, phone pictures and a kept answer
  * said so, or the fake.
  */
+function coveredWords(slot?: string, slots?: string[]): string {
+	if (slots?.length) return `, ${slots.join(', ')} slots covered`;
+	return slot ? `, ${slot} slot covered` : '';
+}
+
 export const eyeByWords = ({
 	model,
 	effort,
@@ -19,11 +24,12 @@ export const eyeByWords = ({
 	cached,
 	rows,
 	slot,
+	slots,
 	phone
 }: Omit<EyeBy, 'key'>) =>
 	mock
 		? 'fake reviewer, no model called'
-		: `${model} ${effort}${rows ? ', shown the rows' : ''}${slot ? `, ${slot} slot covered` : ''}${phone ? ', phone pictures' : ''}${cached ? ', kept answer' : ''}`;
+		: `${model} ${effort}${rows ? ', shown the rows' : ''}${coveredWords(slot, slots)}${phone ? ', phone pictures' : ''}${cached ? ', kept answer' : ''}`;
 
 /** Pure: the one line of an eye review: verdict, who decided and the reason to act on. */
 export const eyeReviewLine = (review: EyeReview) =>
