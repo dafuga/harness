@@ -1,10 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { ExpectedCliError } from '../../../core/errors';
+import type { HubNavSelection } from './designHubAppMap.types';
 
-export interface HubNavSelection {
-	sidebar: string;
-	phoneTab: string;
-}
+export type { HubNavSelection };
 
 const settings: HubNavSelection = { sidebar: 'settings', phoneTab: 'more' };
 const home: HubNavSelection = { sidebar: 'home', phoneTab: 'home' };

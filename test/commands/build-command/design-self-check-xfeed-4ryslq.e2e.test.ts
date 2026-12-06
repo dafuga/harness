@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { designProductRules } from '../../../src/commands/development-tooling/build-command/designProductRules';
+import type { BoardSnapshot } from '../../../src/commands/development-tooling/build-command/designSelfCheckDefects.types';
+import { productRuleProblems } from '../../../src/commands/development-tooling/build-command/designShellAndRuleChecks';
 import {
 	composeSharedShellArtboard,
 	expectedShellSelection,
@@ -96,6 +98,36 @@ test('app map owns HubXFeedPage under Agents and product rules ban empty tile ga
 	expect(rules).toMatch(/content-height|size.*to.*content/i);
 	expect(rules).toMatch(/internal|debug/i);
 	expect(rules).toMatch(/run time not measured/i);
+});
+
+test('jargon check rejects internal telemetry phrases without false-positiving valid copy', () => {
+	const board = (bodyText: string): BoardSnapshot => ({
+		artboard: 'Desktop',
+		width: 1440,
+		height: 900,
+		notes: [],
+		cards: [],
+		actions: [],
+		statusChips: [],
+		topIconBadges: [],
+		navItems: [],
+		activeNavItems: [],
+		topNavItems: [],
+		tabItems: [],
+		activeTabItems: [],
+		searchBoxes: [],
+		statusBlocks: [],
+		lists: [],
+		bodyText
+	});
+	expect(productRuleProblems([board('Last backup not recorded')], false, 'HubXFeedPage')).toEqual(
+		[]
+	);
+	expect(
+		productRuleProblems([board('Run time not measured')], false, 'HubXFeedPage').some((p) =>
+			/jargon|run time not measured/i.test(p.problem)
+		)
+	).toBe(true);
 });
 
 test(
