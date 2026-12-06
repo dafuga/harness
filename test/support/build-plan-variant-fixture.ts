@@ -16,72 +16,73 @@ const controlsScreen =
 
 export type VariantReplyMode = 'two-shared-buttons' | 'one-shared-button' | 'split-sections';
 
+const sections = [
+	{ name: 'Hero form', description: 'Primary entry region.' },
+	{ name: 'Row actions', description: 'Secondary compact actions.' }
+];
+const sharedByMode = {
+	'two-shared-buttons': [
+		{
+			name: 'Text input',
+			description: 'Entry field.',
+			usedBy: ['Hero form', 'Row actions'],
+			decision: 'new',
+			library: ''
+		},
+		{
+			name: 'Primary button',
+			description: 'Action button.',
+			usedBy: ['Hero form'],
+			decision: 'new',
+			library: ''
+		},
+		{
+			name: 'Compact button',
+			description: 'Smaller action button.',
+			usedBy: ['Row actions'],
+			decision: 'new',
+			library: ''
+		}
+	],
+	'one-shared-button': [
+		{
+			name: 'Text input',
+			description: 'Entry field.',
+			usedBy: ['Hero form', 'Row actions'],
+			decision: 'new',
+			library: ''
+		},
+		{
+			name: 'Action button',
+			description: 'Action button.',
+			usedBy: ['Hero form', 'Row actions'],
+			decision: 'new',
+			library: ''
+		}
+	],
+	'split-sections': []
+};
+const elementByMode = {
+	'two-shared-buttons': [
+		{ name: 'Hero form', ids: ['e2'] },
+		{ name: 'Row actions', ids: ['e5'] },
+		{ name: 'Text input', ids: ['e3'] },
+		{ name: 'Primary button', ids: ['e4'] },
+		{ name: 'Compact button', ids: ['e7'] }
+	],
+	'one-shared-button': [
+		{ name: 'Hero form', ids: ['e2'] },
+		{ name: 'Row actions', ids: ['e5'] },
+		{ name: 'Text input', ids: ['e3'] },
+		{ name: 'Action button', ids: ['e4'] }
+	],
+	'split-sections': [
+		{ name: 'Hero form', ids: ['e2'] },
+		{ name: 'Row actions', ids: ['e5'] }
+	]
+};
+
 function repliesFor(mode: VariantReplyMode) {
-	const sections = [
-		{ name: 'Hero form', description: 'Primary entry region.' },
-		{ name: 'Row actions', description: 'Secondary compact actions.' }
-	];
-	const sharedByMode = {
-		'two-shared-buttons': [
-			{
-				name: 'Text input',
-				description: 'Entry field.',
-				usedBy: ['Hero form', 'Row actions'],
-				decision: 'new',
-				library: ''
-			},
-			{
-				name: 'Primary button',
-				description: 'Action button.',
-				usedBy: ['Hero form'],
-				decision: 'new',
-				library: ''
-			},
-			{
-				name: 'Compact button',
-				description: 'Smaller action button.',
-				usedBy: ['Row actions'],
-				decision: 'new',
-				library: ''
-			}
-		],
-		'one-shared-button': [
-			{
-				name: 'Text input',
-				description: 'Entry field.',
-				usedBy: ['Hero form', 'Row actions'],
-				decision: 'new',
-				library: ''
-			},
-			{
-				name: 'Action button',
-				description: 'Action button.',
-				usedBy: ['Hero form', 'Row actions'],
-				decision: 'new',
-				library: ''
-			}
-		],
-		'split-sections': []
-	};
-	const elementByMode = {
-		'two-shared-buttons': [
-			{ name: 'Hero form', ids: ['e2'] },
-			{ name: 'Row actions', ids: ['e5'] },
-			{ name: 'Text input', ids: ['e3'] },
-			{ name: 'Primary button', ids: ['e4'] },
-			{ name: 'Compact button', ids: ['e7'] }
-		],
-		'one-shared-button': [
-			{ name: 'Hero form', ids: ['e2'] },
-			{ name: 'Row actions', ids: ['e5'] },
-			{ name: 'Text input', ids: ['e3'] },
-			{ name: 'Action button', ids: ['e4'] }
-		],
-		'split-sections': [
-			{ name: 'Hero form', ids: ['e2'] },
-			{ name: 'Row actions', ids: ['e5'] }
-		]
-	};
 	const shared = sharedByMode[mode];
 	const allParts = ['ExamplePage', ...sections.map((s) => s.name), ...shared.map((s) => s.name)];
 	const visionSteps: Record<string, unknown> = {};

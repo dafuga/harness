@@ -64,7 +64,11 @@ async function record(folder: string, ids: Record<'list' | 'entry', string>) {
 		await writeFile(join(folder, 'step-' + stage + '-1.json'), JSON.stringify(step));
 	}
 }
-export async function approvedScreen(root: string, git: (...args: string[]) => string, screen: string) {
+export async function approvedScreen(
+	root: string,
+	git: (...args: string[]) => string,
+	screen: string
+) {
 	const dir = join(root, 'designs/example');
 	await mkdir(dir, { recursive: true });
 	await writeFile(join(root, artboard), screen);

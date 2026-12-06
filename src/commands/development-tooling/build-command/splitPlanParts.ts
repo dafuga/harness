@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { attachControlSizeVariants, mergeControlVariants } from './controlVariants';
 import { elementBoxes } from './designCropCandidates';
 import { cropCuts } from './designCropFacts';
 import { hasVisibleDetail } from './designCropSheet';
@@ -14,7 +15,7 @@ import type { Context } from './reviewDesignCrops.types';
 import type { ChildNeed } from './oversizedParts.types';
 import type { Piece, PlanSections, Review, SplitReceipt, Splitting } from './splitPlanParts.types';
 
-/** Cuts and checks a picture for every planned part, then splits those too big for one build. */
+/** Cuts and checks a picture for every planned part, then merges control size variants and splits oversized parts. */
 export async function reviewPlanParts(context: Context, stages: PlanSections) {
 	const name = context.session.input.name;
 	const { sections } = stages.main;
@@ -24,7 +25,16 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 		...sections.map((x, i) => ({ ...x, file: 'main-' + i + '.png' })),
 		...components.map((x, i) => ({ ...x, file: 'shared-' + i + '.png' }))
 	]);
+	const removeFiles = async (files: string[]) => {
+		for (const file of files) await rm(join(context.session.run, file), { force: true });
+	};
+	await removeFiles(mergeControlVariants(context.elements, stages, review));
 	await splitOversizedParts(context, stages, review);
+	await removeFiles(mergeControlVariants(context.elements, stages, review));
+	attachControlSizeVariants(context.elements, stages, review, {
+		pageName: name,
+		layouts: context.layouts
+	});
 	return review;
 }
 /**
@@ -121,11 +131,17 @@ async function sound(split: Splitting, picture: DesignPicture, id: string) {
 		!partPictureFinding(elements, part, board)
 	);
 }
+function freeFile(pictures: Review['pictures']) {
+	const taken = new Set(pictures.map((p) => p.file));
+	let n = 0;
+	while (taken.has('shared-' + n + '.png')) n++;
+	return 'shared-' + n + '.png';
+}
 /** Plans one child under its parent, pictured by the first of its instances that cuts clean. */
 async function cutChild(split: Splitting, parent: string, need: ChildNeed) {
 	const { page, elements, board, session } = split.context;
 	const name = freeName(split.review.pictures, parent + ' ' + need.kind);
-	const file = 'shared-' + split.components.length + '.png';
+	const file = freeFile(split.review.pictures);
 	for (const id of need.instances) {
 		const boxes = paddedCropBoxes(elements, elementBoxes(elements, [id]), board);
 		const picture = await replaceCrop(page, board, { name, file, boxes }, session.run);

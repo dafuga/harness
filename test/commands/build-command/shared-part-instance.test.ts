@@ -3,10 +3,12 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { elementBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
 import { paddedCropBoxes } from '../../../src/commands/development-tooling/build-command/paddedCropBoxes';
+import { planReviewTable } from '../../../src/commands/development-tooling/build-command/planReviewTable';
 import { oneInstance } from '../../../src/commands/development-tooling/build-command/sharedPartCrop';
 import type { Elements } from '../../../src/commands/development-tooling/build-command/designCropCandidates.types';
 import { withTempRepo } from '../../support/temporary';
 import { mockSizeVariantPlan } from '../../support/build-plan-variant-fixture';
+import { marks, planResult } from './planApprovalFixture';
 import { framedList, listBoard, spacedCards } from './sharedRowFixture';
 
 /** The picture box of one picked element, with its free space, as the plan cuts it. */
@@ -81,8 +83,34 @@ type PlannedShared = {
 	usedBy: string[];
 	image: string;
 	decision: string;
-	sizeVariants?: { size: string; width: number; height: number; elementId: string; usedBy: string[] }[];
+	sizeVariants?: {
+		size: string;
+		width: number;
+		height: number;
+		elementId: string;
+		usedBy: string[];
+	}[];
 };
+
+async function expectTwoSizeButtonPlan(
+	root: string,
+	run: { stdout: string; stderr: string },
+	expectedShared: string[]
+) {
+	expect(run.stderr).toContain('MOCK');
+	const result = JSON.parse(run.stdout);
+	expect(result.generation.costUsd).toBe(0);
+	const shared: PlannedShared[] = result.shared;
+	expect(shared.map((p) => p.name)).toEqual(expectedShared);
+	expect(shared[1].usedBy).toEqual(['Hero form', 'Row actions']);
+	expect(shared[1].sizeVariants).toEqual([
+		{ size: '80x28', width: 80, height: 28, elementId: 'e7', usedBy: ['Row actions'] }
+	]);
+	const file = (name: string) => join(root, result.imageFolder, name);
+	const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
+	expect(check).toMatchObject({ passed: true, shared: 2, pictures: 5 });
+	return file;
+}
 
 describe('one control drawn at several sizes becomes one shared part with a size variant', () => {
 	test(
@@ -90,18 +118,7 @@ describe('one control drawn at several sizes becomes one shared part with a size
 		() =>
 			withTempRepo(async ({ root, git }) => {
 				const run = await mockSizeVariantPlan(root, git, 'two-shared-buttons');
-				expect(run.stderr).toContain('MOCK');
-				const result = JSON.parse(run.stdout);
-				expect(result.generation.costUsd).toBe(0);
-				const shared: PlannedShared[] = result.shared;
-				expect(shared.map((p) => p.name)).toEqual(['Text input', 'Primary button']);
-				expect(shared[1].usedBy).toEqual(['Hero form', 'Row actions']);
-				expect(shared[1].sizeVariants).toEqual([
-					{ size: '80x28', width: 80, height: 28, elementId: 'e7', usedBy: ['Row actions'] }
-				]);
-				const file = (name: string) => join(root, result.imageFolder, name);
-				const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
-				expect(check).toMatchObject({ passed: true, shared: 2, pictures: 5 });
+				const file = await expectTwoSizeButtonPlan(root, run, ['Text input', 'Primary button']);
 				const planMd = await readFile(file('plan.md'), 'utf8');
 				expect(planMd).toContain('Primary button');
 				expect(planMd).toContain('80x28');
@@ -115,17 +132,7 @@ describe('one control drawn at several sizes becomes one shared part with a size
 		() =>
 			withTempRepo(async ({ root, git }) => {
 				const run = await mockSizeVariantPlan(root, git, 'one-shared-button');
-				expect(run.stderr).toContain('MOCK');
-				const result = JSON.parse(run.stdout);
-				expect(result.generation.costUsd).toBe(0);
-				const shared: PlannedShared[] = result.shared;
-				expect(shared.map((p) => p.name)).toEqual(['Text input', 'Action button']);
-				expect(shared[1].usedBy).toEqual(['Hero form', 'Row actions']);
-				expect(shared[1].sizeVariants).toEqual([
-					{ size: '80x28', width: 80, height: 28, elementId: 'e7', usedBy: ['Row actions'] }
-				]);
-				const check = JSON.parse(await readFile(join(root, result.imageFolder, 'check.json'), 'utf8'));
-				expect(check).toMatchObject({ passed: true, shared: 2, pictures: 5 });
+				await expectTwoSizeButtonPlan(root, run, ['Text input', 'Action button']);
 			}),
 		90000
 	);
@@ -135,18 +142,28 @@ describe('one control drawn at several sizes becomes one shared part with a size
 		() =>
 			withTempRepo(async ({ root, git }) => {
 				const run = await mockSizeVariantPlan(root, git, 'split-sections');
-				expect(run.stderr).toContain('MOCK');
-				const result = JSON.parse(run.stdout);
-				expect(result.generation.costUsd).toBe(0);
-				const shared: PlannedShared[] = result.shared;
-				expect(shared.map((p) => p.name)).toEqual(['Hero form input', 'Hero form button']);
-				expect(shared[1].usedBy).toEqual(['Hero form', 'Row actions']);
-				expect(shared[1].sizeVariants).toEqual([
-					{ size: '80x28', width: 80, height: 28, elementId: 'e7', usedBy: ['Row actions'] }
-				]);
-				const check = JSON.parse(await readFile(join(root, result.imageFolder, 'check.json'), 'utf8'));
-				expect(check).toMatchObject({ passed: true, shared: 2, pictures: 5 });
+				await expectTwoSizeButtonPlan(root, run, ['Hero form input', 'Hero form button']);
 			}),
 		90000
 	);
+
+	test('shows size variants in the plan review table while keeping the part named once', () => {
+		const base = planResult('HubListsPage');
+		const table = planReviewTable(
+			{
+				...base,
+				shared: [
+					{
+						...base.shared[0],
+						sizeVariants: [
+							{ size: '80x28', width: 80, height: 28, elementId: 'e7', usedBy: ['Header'] }
+						]
+					}
+				]
+			},
+			marks('HubListsPage')
+		);
+		expect(table.markdown).toContain('Reuse Pill (existing) (size variant: 80x28)');
+		expect(table.markdown.match(/\| Pill \|/g)?.length).toBe(1);
+	});
 });

@@ -4,11 +4,13 @@ import type { stageSession } from './designPlanProposal';
 import type { DesignPicture } from './designPlanPictures';
 import type { CropRect, Elements } from './designCropCandidates.types';
 import type { CropProblem } from './designCropFacts.types';
+import type { PlannedLayout } from './layoutParts.types';
 
 export type Context = {
 	page: Page;
 	board: DesignPicture;
 	elements: Elements;
+	layouts?: PlannedLayout[];
 	session: ReturnType<typeof stageSession>;
 	/** Every part of the review, for checks that weigh one pick against the others. */
 	parts?: Row[];

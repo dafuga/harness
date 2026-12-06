@@ -148,6 +148,8 @@
 			"src/commands/development-tooling/build-command/componentRegistryRun.ts",
 			"src/commands/development-tooling/build-command/componentRegistryTable.ts",
 			"src/commands/development-tooling/build-command/componentRegistryTip.ts",
+			"src/commands/development-tooling/build-command/controlVariants.ts",
+			"src/commands/development-tooling/build-command/controlVariants.types.ts",
 			"src/commands/development-tooling/build-command/designArtboardTokens.ts",
 			"src/commands/development-tooling/build-command/designArtboardTokens.types.ts",
 			"src/commands/development-tooling/build-command/designCanvasPublish.ts",
@@ -873,6 +875,9 @@
 			"marksTable",
 			"registryIdentity",
 			"sharedTip",
+			"mergeControlVariants",
+			"attachControlSizeVariants",
+			"VariantScan",
 			"undefinedProperties",
 			"undefinedFailure",
 			"isRootRule",
@@ -1007,6 +1012,7 @@
 			"Receipt",
 			"Session",
 			"Step",
+			"elementsOutsideLayouts",
 			"runDesignStages",
 			"BoardDesign",
 			"Session",
@@ -1726,7 +1732,10 @@
 			"planReviewThumbnail",
 			"previewBuild",
 			"publishedBuildPlan",
+			"treeReader",
+			"sameSize",
 			"likeSiblings",
+			"sameTree",
 			"drawnAlike",
 			"clearInstance",
 			"reviewDesignCrops",
@@ -1750,6 +1759,7 @@
 			"selectElements",
 			"Pick",
 			"settleSharedParts",
+			"SizeVariant",
 			"SharedPart",
 			"leastFilled",
 			"mostOfBoard",
@@ -5131,6 +5141,48 @@
 				"description": "Branch to read; the shared branch by default."
 			},
 			{
+				"name": "mergeControlVariants.elements",
+				"type": "Elements",
+				"required": true,
+				"description": "Primary artboard rendered element inventory."
+			},
+			{
+				"name": "mergeControlVariants.stages",
+				"type": "PlanSections",
+				"required": true,
+				"description": "Planned main sections and shared components."
+			},
+			{
+				"name": "mergeControlVariants.review",
+				"type": "Review",
+				"required": true,
+				"description": "Reviewed crop pictures and visual element picks."
+			},
+			{
+				"name": "attachControlSizeVariants.elements",
+				"type": "Elements",
+				"required": true,
+				"description": "Primary artboard rendered element inventory."
+			},
+			{
+				"name": "attachControlSizeVariants.stages",
+				"type": "PlanSections",
+				"required": true,
+				"description": "Planned main sections and shared components."
+			},
+			{
+				"name": "attachControlSizeVariants.review",
+				"type": "Review",
+				"required": true,
+				"description": "Reviewed crop pictures and visual element picks."
+			},
+			{
+				"name": "attachControlSizeVariants.at",
+				"type": "{ pageName: string; layouts?: PlannedLayout[] }",
+				"required": true,
+				"description": "Target page name and planned shared layout components."
+			},
+			{
 				"name": "undefinedProperties.html",
 				"type": "string",
 				"required": true
@@ -6008,6 +6060,18 @@
 				"type": "(result: z.output<T>, last: boolean) => void",
 				"required": true,
 				"description": "Validate the parsed result before allowing the next step."
+			},
+			{
+				"name": "elementsOutsideLayouts.elements",
+				"type": "Elements",
+				"required": true,
+				"description": "Primary artboard rendered element inventory."
+			},
+			{
+				"name": "elementsOutsideLayouts.layouts",
+				"type": "PlannedLayout[]",
+				"required": true,
+				"description": "Planned shared layout components."
 			},
 			{
 				"name": "runDesignStages.input",
@@ -11012,6 +11076,24 @@
 				"description": "Set includeStale to return a plan whose designRevision differs from the approved design."
 			},
 			{
+				"name": "treeReader.elements",
+				"type": "Elements",
+				"required": true,
+				"description": "Rendered element inventory."
+			},
+			{
+				"name": "sameSize.a",
+				"type": "Pick<RenderedItem, 'rect'>",
+				"required": true,
+				"description": "First element rectangle."
+			},
+			{
+				"name": "sameSize.b",
+				"type": "Pick<RenderedItem, 'rect'>",
+				"required": true,
+				"description": "Second element rectangle."
+			},
+			{
 				"name": "likeSiblings.elements",
 				"type": "Elements",
 				"required": true
@@ -11020,6 +11102,24 @@
 				"name": "likeSiblings.id",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "sameTree.elements",
+				"type": "Elements",
+				"required": true,
+				"description": "Rendered element inventory."
+			},
+			{
+				"name": "sameTree.one",
+				"type": "string",
+				"required": true,
+				"description": "First element ID."
+			},
+			{
+				"name": "sameTree.other",
+				"type": "string",
+				"required": true,
+				"description": "Second element ID."
 			},
 			{
 				"name": "drawnAlike.elements",
@@ -18675,6 +18775,76 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "mergeControlVariants",
+				"inputs": [
+					{
+						"name": "mergeControlVariants.elements",
+						"type": "Elements",
+						"required": true,
+						"description": "Primary artboard rendered element inventory."
+					},
+					{
+						"name": "mergeControlVariants.stages",
+						"type": "PlanSections",
+						"required": true,
+						"description": "Planned main sections and shared components."
+					},
+					{
+						"name": "mergeControlVariants.review",
+						"type": "Review",
+						"required": true,
+						"description": "Reviewed crop pictures and visual element picks."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeControlVariants",
+						"type": "string[]",
+						"description": "Crop file names removed after merging size-variant twins."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "attachControlSizeVariants",
+				"inputs": [
+					{
+						"name": "attachControlSizeVariants.elements",
+						"type": "Elements",
+						"required": true,
+						"description": "Primary artboard rendered element inventory."
+					},
+					{
+						"name": "attachControlSizeVariants.stages",
+						"type": "PlanSections",
+						"required": true,
+						"description": "Planned main sections and shared components."
+					},
+					{
+						"name": "attachControlSizeVariants.review",
+						"type": "Review",
+						"required": true,
+						"description": "Reviewed crop pictures and visual element picks."
+					},
+					{
+						"name": "attachControlSizeVariants.at",
+						"type": "{ pageName: string; layouts?: PlannedLayout[] }",
+						"required": true,
+						"description": "Target page name and planned shared layout components."
+					}
+				],
+				"outputs": [
+					{
+						"name": "attachControlSizeVariants",
+						"type": "void",
+						"description": "Mutates shared components in place to record size variants and owning sections."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "undefinedProperties",
 				"inputs": [
 					{
@@ -20618,6 +20788,32 @@
 						"description": "Invalid design input or unavailable verified output."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "elementsOutsideLayouts",
+				"inputs": [
+					{
+						"name": "elementsOutsideLayouts.elements",
+						"type": "Elements",
+						"required": true,
+						"description": "Primary artboard rendered element inventory."
+					},
+					{
+						"name": "elementsOutsideLayouts.layouts",
+						"type": "PlannedLayout[]",
+						"required": true,
+						"description": "Planned shared layout components."
+					}
+				],
+				"outputs": [
+					{
+						"name": "elementsOutsideLayouts",
+						"type": "Elements",
+						"description": "Elements excluding non-content shared layout shells."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -31824,6 +32020,52 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "treeReader",
+				"inputs": [
+					{
+						"name": "treeReader.elements",
+						"type": "Elements",
+						"required": true,
+						"description": "Rendered element inventory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "treeReader",
+						"type": "(e: RenderedItem) => string",
+						"description": "Function serializing an element's tag, role, painted state and child structure."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sameSize",
+				"inputs": [
+					{
+						"name": "sameSize.a",
+						"type": "Pick<RenderedItem, 'rect'>",
+						"required": true,
+						"description": "First element rectangle."
+					},
+					{
+						"name": "sameSize.b",
+						"type": "Pick<RenderedItem, 'rect'>",
+						"required": true,
+						"description": "Second element rectangle."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sameSize",
+						"type": "boolean",
+						"description": "True when width and height match within pixel rounding."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "likeSiblings",
 				"inputs": [
 					{
@@ -31845,6 +32087,38 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "sameTree",
+				"inputs": [
+					{
+						"name": "sameTree.elements",
+						"type": "Elements",
+						"required": true,
+						"description": "Rendered element inventory."
+					},
+					{
+						"name": "sameTree.one",
+						"type": "string",
+						"required": true,
+						"description": "First element ID."
+					},
+					{
+						"name": "sameTree.other",
+						"type": "string",
+						"required": true,
+						"description": "Second element ID."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sameTree",
+						"type": "boolean",
+						"description": "True when both elements exist and hold the same element tree."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "drawnAlike",

@@ -5,7 +5,7 @@ const sizeRounding = 2;
 /** An element this near an edge of a painted box around it lies on that box's border and under its corners. */
 const frameReach = 2;
 /** Tells an element by the tree it holds: tags, roles and fills in order, and no word of its content. */
-function treeReader(elements: Elements) {
+export function treeReader(elements: Elements) {
 	const inside = new Map<string, RenderedItem[]>();
 	for (const e of elements) inside.set(e.parent, [...(inside.get(e.parent) ?? []), e]);
 	const tree = (e: RenderedItem): string =>
@@ -13,7 +13,8 @@ function treeReader(elements: Elements) {
 		')';
 	return tree;
 }
-function sameSize(a: RenderedItem, b: RenderedItem) {
+/** Whether two rendered elements have the same dimensions within rounding. */
+export function sameSize(a: Pick<RenderedItem, 'rect'>, b: Pick<RenderedItem, 'rect'>) {
 	const near = (x: number, y: number) => Math.abs(x - y) <= sizeRounding;
 	return near(a.rect.width, b.rect.width) && near(a.rect.height, b.rect.height);
 }
@@ -31,12 +32,17 @@ export function likeSiblings(elements: Elements, id: string): RenderedItem[] {
 		(e) => e.id !== id && e.parent === one.parent && sameSize(e, one) && tree(e) === shape
 	);
 }
-/** Whether two elements are one drawing wherever they lie: as large, give or take rounding, and one tree. */
-export function drawnAlike(elements: Elements, one: string, other: string): boolean {
+/** Whether two elements hold the same tree of tags, roles and fills, regardless of size. */
+export function sameTree(elements: Elements, one: string, other: string): boolean {
 	const [a, b] = [one, other].map((id) => elements.find((e) => e.id === id));
 	if (!a || !b) return false;
 	const tree = treeReader(elements);
-	return sameSize(a, b) && tree(a) === tree(b);
+	return tree(a) === tree(b);
+}
+/** Whether two elements are one drawing wherever they lie: as large, give or take rounding, and one tree. */
+export function drawnAlike(elements: Elements, one: string, other: string): boolean {
+	const [a, b] = [one, other].map((id) => elements.find((e) => e.id === id));
+	return Boolean(a && b && sameSize(a, b) && sameTree(elements, one, other));
 }
 /** How many sides of an element lie on the edge of a painted box around it. */
 function framedSides(elements: Elements, one: RenderedItem): number {

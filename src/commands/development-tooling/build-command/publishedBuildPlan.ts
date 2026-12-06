@@ -11,6 +11,13 @@ import { readDesignViewport } from './designViewport';
 const users = z.array(
 	z.object({ unit: z.string(), source: z.string().optional(), tests: z.array(z.string()) })
 );
+const sizeVariant = z.object({
+	size: z.string(),
+	width: z.number(),
+	height: z.number(),
+	elementId: z.string(),
+	usedBy: z.array(z.string())
+});
 const part = z.object({
 	name: z.string().min(1),
 	description: z.string(),
@@ -18,6 +25,7 @@ const part = z.object({
 	image: z.string().nullable().optional(),
 	decision: z.string().optional(),
 	status: z.string().optional(),
+	sizeVariants: z.array(sizeVariant).optional(),
 	// A change plan's rows name the existing unit they keep, adapt or replace.
 	unit: z.string().optional(),
 	source: z.string().optional(),
