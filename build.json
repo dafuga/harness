@@ -3810,7 +3810,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.7104906,
   "inventoryMinutes": 0.055057074983333336,
   "taskBuild": {
@@ -4741,6 +4741,9 @@
           "props": "{ label, variant = 'outlined', onclick }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-HubRemindersPage/.cache/harness/part-tester/HubRemindersPage/run-HrIDzp/sheet.png"
     }
   }
 }
