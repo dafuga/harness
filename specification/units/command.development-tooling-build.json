@@ -404,8 +404,13 @@
 			"src/commands/development-tooling/build-command/selectDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
+			"src/commands/development-tooling/build-command/sharedLibraryCatalog.ts",
+			"src/commands/development-tooling/build-command/sharedLibraryCatalog.types.ts",
+			"src/commands/development-tooling/build-command/sharedLibraryRoles.ts",
 			"src/commands/development-tooling/build-command/sharedPartCrop.ts",
 			"src/commands/development-tooling/build-command/sharedPartCrop.types.ts",
+			"src/commands/development-tooling/build-command/sharedPartFilters.ts",
+			"src/commands/development-tooling/build-command/sharedPlanFault.ts",
 			"src/commands/development-tooling/build-command/splitPlanParts.ts",
 			"src/commands/development-tooling/build-command/splitPlanParts.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
@@ -1842,6 +1847,13 @@
 			"SizeVariant",
 			"StyleVariant",
 			"SharedPart",
+			"inferEntryRoles",
+			"discoverSharedLibrary",
+			"matchSharedLibrary",
+			"SharedPrimitiveRole",
+			"SharedLibraryEntry",
+			"SharedLibraryMatch",
+			"inferElementRole",
 			"leastFilled",
 			"mostOfBoard",
 			"oneInstance",
@@ -1850,6 +1862,15 @@
 			"PartPick",
 			"Size",
 			"PartCrop",
+			"buttonGroupKey",
+			"opaqueDescendantIds",
+			"collapseOpaqueElements",
+			"isPlainTextFragment",
+			"dropOpaqueEmbeddedParts",
+			"canonicalizeMergedButton",
+			"dropPlainTextSharedParts",
+			"applySharedLibraryMatches",
+			"sharedPlanFault",
 			"reviewPlanParts",
 			"PlanSections",
 			"Review",
@@ -11702,6 +11723,63 @@
 				"description": "Names of existing library components."
 			},
 			{
+				"name": "inferEntryRoles.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inferEntryRoles.aliases",
+				"type": "string[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "discoverSharedLibrary.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverSharedLibrary.designLibraryNames",
+				"type": "string[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "matchSharedLibrary.part",
+				"type": "{ name: string; library?: string }",
+				"required": true
+			},
+			{
+				"name": "matchSharedLibrary.el",
+				"type": "RenderedItem | undefined",
+				"required": true
+			},
+			{
+				"name": "matchSharedLibrary.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "matchSharedLibrary.catalog",
+				"type": "SharedLibraryEntry[]",
+				"required": true
+			},
+			{
+				"name": "inferElementRole.partName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inferElementRole.el",
+				"type": "RenderedItem",
+				"required": true
+			},
+			{
+				"name": "inferElementRole.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
 				"name": "oneInstance.elements",
 				"type": "Elements",
 				"required": true
@@ -11739,6 +11817,138 @@
 			{
 				"name": "sharedPickFault.board",
 				"type": "Size",
+				"required": true
+			},
+			{
+				"name": "buttonGroupKey.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "buttonGroupKey.el",
+				"type": "RenderedItem",
+				"required": true
+			},
+			{
+				"name": "opaqueDescendantIds.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "opaqueDescendantIds.sections",
+				"type": "{ name?: string; description?: string }[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "opaqueDescendantIds.visual",
+				"type": "Pick<Visual, 'name' | 'elementIds'>[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "collapseOpaqueElements.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "isPlainTextFragment.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "isPlainTextFragment.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "dropOpaqueEmbeddedParts.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "dropOpaqueEmbeddedParts.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "dropOpaqueEmbeddedParts.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "dropOpaqueEmbeddedParts.pageName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "canonicalizeMergedButton.match",
+				"type": "{ part: { name: string }; el: RenderedItem; shape: string }",
+				"required": true
+			},
+			{
+				"name": "canonicalizeMergedButton.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "canonicalizeMergedButton.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "dropPlainTextSharedParts.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "dropPlainTextSharedParts.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "dropPlainTextSharedParts.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "dropPlainTextSharedParts.pageName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "applySharedLibraryMatches.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "applySharedLibraryMatches.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "applySharedLibraryMatches.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "applySharedLibraryMatches.catalog",
+				"type": "SharedLibraryEntry[]",
+				"required": true
+			},
+			{
+				"name": "sharedPlanFault.plan",
+				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "sharedPlanFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "sharedPlanFault.visual",
+				"type": "Visual[]",
 				"required": true
 			},
 			{
@@ -33718,6 +33928,115 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "inferEntryRoles",
+				"inputs": [
+					{
+						"name": "inferEntryRoles.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "inferEntryRoles.aliases",
+						"type": "string[]",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "inferEntryRoles",
+						"type": "SharedPrimitiveRole[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "discoverSharedLibrary",
+				"inputs": [
+					{
+						"name": "discoverSharedLibrary.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverSharedLibrary.designLibraryNames",
+						"type": "string[]",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverSharedLibrary",
+						"type": "Promise<SharedLibraryEntry[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchSharedLibrary",
+				"inputs": [
+					{
+						"name": "matchSharedLibrary.part",
+						"type": "{ name: string; library?: string }",
+						"required": true
+					},
+					{
+						"name": "matchSharedLibrary.el",
+						"type": "RenderedItem | undefined",
+						"required": true
+					},
+					{
+						"name": "matchSharedLibrary.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "matchSharedLibrary.catalog",
+						"type": "SharedLibraryEntry[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchSharedLibrary",
+						"type": "SharedLibraryMatch | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inferElementRole",
+				"inputs": [
+					{
+						"name": "inferElementRole.partName",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "inferElementRole.el",
+						"type": "RenderedItem",
+						"required": true
+					},
+					{
+						"name": "inferElementRole.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "inferElementRole",
+						"type": "SharedPrimitiveRole | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "oneInstance",
 				"inputs": [
 					{
@@ -33791,6 +34110,255 @@
 					{
 						"name": "sharedPickFault",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buttonGroupKey",
+				"inputs": [
+					{
+						"name": "buttonGroupKey.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "buttonGroupKey.el",
+						"type": "RenderedItem",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buttonGroupKey",
+						"type": "'button:icon' | 'button:action' | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "opaqueDescendantIds",
+				"inputs": [
+					{
+						"name": "opaqueDescendantIds.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "opaqueDescendantIds.sections",
+						"type": "{ name?: string; description?: string }[]",
+						"required": false,
+						"default": []
+					},
+					{
+						"name": "opaqueDescendantIds.visual",
+						"type": "Pick<Visual, 'name' | 'elementIds'>[]",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "opaqueDescendantIds",
+						"type": "Set<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "collapseOpaqueElements",
+				"inputs": [
+					{
+						"name": "collapseOpaqueElements.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "collapseOpaqueElements",
+						"type": "Elements"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isPlainTextFragment",
+				"inputs": [
+					{
+						"name": "isPlainTextFragment.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "isPlainTextFragment.ids",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isPlainTextFragment",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dropOpaqueEmbeddedParts",
+				"inputs": [
+					{
+						"name": "dropOpaqueEmbeddedParts.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "dropOpaqueEmbeddedParts.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "dropOpaqueEmbeddedParts.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "dropOpaqueEmbeddedParts.pageName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dropOpaqueEmbeddedParts",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "canonicalizeMergedButton",
+				"inputs": [
+					{
+						"name": "canonicalizeMergedButton.match",
+						"type": "{ part: { name: string }; el: RenderedItem; shape: string }",
+						"required": true
+					},
+					{
+						"name": "canonicalizeMergedButton.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "canonicalizeMergedButton.review",
+						"type": "Review",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "canonicalizeMergedButton",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dropPlainTextSharedParts",
+				"inputs": [
+					{
+						"name": "dropPlainTextSharedParts.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "dropPlainTextSharedParts.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "dropPlainTextSharedParts.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "dropPlainTextSharedParts.pageName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dropPlainTextSharedParts",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "applySharedLibraryMatches",
+				"inputs": [
+					{
+						"name": "applySharedLibraryMatches.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "applySharedLibraryMatches.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "applySharedLibraryMatches.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "applySharedLibraryMatches.catalog",
+						"type": "SharedLibraryEntry[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "applySharedLibraryMatches",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sharedPlanFault",
+				"inputs": [
+					{
+						"name": "sharedPlanFault.plan",
+						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "sharedPlanFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "sharedPlanFault.visual",
+						"type": "Visual[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedPlanFault",
+						"type": "string | undefined"
 					}
 				],
 				"errors": [],

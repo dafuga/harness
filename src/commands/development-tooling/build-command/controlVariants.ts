@@ -7,10 +7,21 @@ import { controlKind, heldElements } from './oversizedParts';
 import type { ChildNeed } from './oversizedParts.types';
 import { sameSize, treeReader } from './repeatedInstance';
 import type { SharedPart, SizeVariant } from './settleSharedParts.types';
+import { buttonGroupKey, canonicalizeMergedButton, opaqueDescendantIds } from './sharedPartFilters';
 import type { PlanSections, Review } from './splitPlanParts.types';
 
 const unique = (items: string[]) => [...new Set(items)];
 const sizeBox = ({ width, height }: SizeVariant) => ({ rect: { x: 0, y: 0, width, height } });
+function styleOf(el: RenderedItem) {
+	if (el.style) return el.style;
+	return el.painted ? 'painted' : 'plain';
+}
+const isButtonGroup = (shape: string) => shape === 'button:icon' || shape === 'button:action';
+
+function shapeReader(elements: Elements) {
+	const raw = treeReader(elements);
+	return (el: RenderedItem) => buttonGroupKey(elements, el) ?? raw(el);
+}
 
 function noteMappedControl(part: SharedPart, el: RenderedItem) {
 	const label = (el.text || el.label).trim();
@@ -19,12 +30,7 @@ function noteMappedControl(part: SharedPart, el: RenderedItem) {
 	part.description = `${part.description}${sep}Also covers "${label}".`;
 }
 
-function addSizeVariant(
-	part: SharedPart,
-	primary: RenderedItem,
-	el: RenderedItem,
-	usedBy: string[]
-) {
+function addSizeVariant(part: SharedPart, primary: RenderedItem, el: RenderedItem, usedBy: string[]) {
 	if (sameSize(primary, el)) return;
 	const variants = (part.sizeVariants ??= []);
 	const existing = variants.find((v) => sameSize(sizeBox(v), el));
@@ -33,35 +39,20 @@ function addSizeVariant(
 		return;
 	}
 	const { width, height } = el.rect;
-	variants.push({
-		size: `${width}x${height}`,
-		width,
-		height,
-		elementId: el.id,
-		usedBy: unique(usedBy)
-	});
+	variants.push({ size: `${width}x${height}`, width, height, elementId: el.id, usedBy: unique(usedBy) });
 }
 
-function addStyleVariant(
-	part: SharedPart,
-	primary: RenderedItem,
-	el: RenderedItem,
-	usedBy: string[]
-) {
-	if (!primary.style || !el.style || primary.style === el.style) return;
+function addStyleVariant(part: SharedPart, primary: RenderedItem, el: RenderedItem, usedBy: string[]) {
+	const next = styleOf(el);
+	if (styleOf(primary) === next) return;
 	const variants = (part.styleVariants ??= []);
-	const existing = variants.find((v) => v.style === el.style);
+	const existing = variants.find((v) => v.style === next);
 	if (existing) {
 		existing.usedBy = unique([...existing.usedBy, ...usedBy]);
 		return;
 	}
 	const label = (el.text || el.label).trim();
-	variants.push({
-		style: el.style,
-		...(label ? { label } : {}),
-		elementId: el.id,
-		usedBy: unique(usedBy)
-	});
+	variants.push({ style: next, ...(label ? { label } : {}), elementId: el.id, usedBy: unique(usedBy) });
 }
 
 function controlOf(byId: Map<string, RenderedItem>, visual: Map<string, string[]>, name: string) {
@@ -81,12 +72,11 @@ function dropMerged(stages: PlanSections, review: Review, dropped: Set<string>):
 }
 
 /**
- * Pure: merges proposed shared controls that hold the same element tree at different sizes into
- * one shared part, named once, keeping any library match and recording the other size(s) as
- * variants. Returns the picture file names of the merged twins to remove from disk.
+ * Pure: merges proposed shared controls that share a control group (icon buttons, action buttons,
+ * or same element tree at different sizes/styles) into one shared part with variants.
  */
 export function mergeControlVariants(elements: Elements, stages: PlanSections, review: Review) {
-	const tree = treeReader(elements);
+	const shapeOf = shapeReader(elements);
 	const byId = new Map(elements.map((e) => [e.id, e]));
 	const visual = new Map(review.visual.map((v) => [v.name, v.elementIds ?? []]));
 	const kept: { part: SharedPart; el: RenderedItem; shape: string }[] = [];
@@ -94,8 +84,12 @@ export function mergeControlVariants(elements: Elements, stages: PlanSections, r
 	for (const part of stages.shared.components) {
 		const el = controlOf(byId, visual, part.name);
 		if (!el) continue;
-		const shape = tree(el);
-		const match = kept.find((k) => k.shape === shape && (!sameSize(k.el, el) || (k.el.style && el.style && k.el.style !== el.style)));
+		const shape = shapeOf(el);
+		const match = kept.find(
+			(k) =>
+				k.shape === shape &&
+				(isButtonGroup(shape) || !sameSize(k.el, el) || styleOf(k.el) !== styleOf(el))
+		);
 		if (!match) {
 			kept.push({ part, el, shape });
 			continue;
@@ -108,6 +102,7 @@ export function mergeControlVariants(elements: Elements, stages: PlanSections, r
 		addSizeVariant(match.part, match.el, el, part.usedBy);
 		addStyleVariant(match.part, match.el, el, part.usedBy);
 		noteMappedControl(match.part, el);
+		canonicalizeMergedButton(match, stages, review);
 		dropped.add(part.name);
 	}
 	return dropMerged(stages, review, dropped);
@@ -137,9 +132,14 @@ function recordVariantsFor(part: SharedPart, primary: RenderedItem, scan: Varian
 	}
 }
 
+function activePageElements(elements: Elements, stages: PlanSections, review: Review, layouts?: PlannedLayout[]) {
+	const opaque = opaqueDescendantIds(elements, stages.main.sections, review.visual);
+	return elementsOutsideLayouts(elements, layouts ?? []).filter((e) => !opaque.has(e.id));
+}
+
 /**
- * Pure: records size variants on each single-element shared control when the design draws the
- * same element tree at other sizes outside shared layout components, adding any new owning section.
+ * Pure: records size and style variants on each single-element shared control across active page
+ * elements outside shared layouts and opaque embedded viewports.
  */
 export function attachControlSizeVariants(
 	elements: Elements,
@@ -147,12 +147,12 @@ export function attachControlSizeVariants(
 	review: Review,
 	at: { pageName: string; layouts?: PlannedLayout[] }
 ) {
-	const pageElements = elementsOutsideLayouts(elements, at.layouts ?? []);
+	const pageElements = activePageElements(elements, stages, review, at.layouts);
 	const byId = new Map(pageElements.map((e) => [e.id, e]));
 	const visual = new Map(review.visual.map((v) => [v.name, v.elementIds ?? []]));
 	const scan: VariantScan = {
 		pageElements,
-		tree: treeReader(pageElements),
+		tree: shapeReader(pageElements),
 		owners: heldByPart(pageElements, stages, review),
 		pageName: at.pageName
 	};
@@ -169,8 +169,8 @@ function insideAnotherControl(byId: Map<string, RenderedItem>, el: RenderedItem)
 }
 
 /**
- * Pure: finds visible controls outside shared layouts whose element tree is not yet covered by
- * any planned shared control, grouped by tree so each control shape is cut once.
+ * Pure: finds visible controls outside shared layouts and opaque containers not yet covered by any
+ * planned shared control, grouped by control signature so each kind is cut once.
  */
 export function unmappedControlNeeds(
 	elements: Elements,
@@ -178,20 +178,20 @@ export function unmappedControlNeeds(
 	review: Review,
 	at: { pageName: string; layouts?: PlannedLayout[] }
 ): { parent: string; need: ChildNeed }[] {
-	const pageElements = elementsOutsideLayouts(elements, at.layouts ?? []);
+	const pageElements = activePageElements(elements, stages, review, at.layouts);
 	const byId = new Map(pageElements.map((e) => [e.id, e]));
 	const visual = new Map(review.visual.map((v) => [v.name, v.elementIds ?? []]));
-	const tree = treeReader(pageElements);
+	const shapeOf = shapeReader(pageElements);
 	const covered = new Set<string>();
 	for (const part of stages.shared.components) {
 		const el = controlOf(byId, visual, part.name);
-		if (el) covered.add(tree(el));
+		if (el) covered.add(shapeOf(el));
 	}
 	const grouped = new Map<string, ChildNeed>();
 	for (const el of pageElements) {
 		const kind = controlKind(el);
 		if (!kind || insideAnotherControl(byId, el)) continue;
-		const shape = tree(el);
+		const shape = shapeOf(el);
 		if (covered.has(shape)) continue;
 		const entry = grouped.get(shape) ?? { kind, instances: [] };
 		entry.instances.push(el.id);

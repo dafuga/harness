@@ -2,6 +2,7 @@
 import type { DesignPicture } from './designPlanPictures';
 import type { CropRect } from './designCropCandidates.types';
 import type { ExistingLayout, LayoutRole, LayoutSlot, ViewportSize } from './layoutParts.types';
+import type { SharedLibraryEntry } from './sharedLibraryCatalog.types';
 
 export type LayoutCheckRow = {
 	id: string;
@@ -22,8 +23,9 @@ export type CheckInput = {
 	pictures: Omit<DesignPicture, 'bytes'>[];
 	layout?: LayoutCheckRow[];
 	existingLayouts?: ExistingLayout[];
+	sharedLibrary?: SharedLibraryEntry[];
 	hasRepoModules?: boolean;
-	main: { name?: string; image: string }[];
+	main: { name?: string; description?: string; image: string }[];
 	shared: {
 		name?: string;
 		image: string;

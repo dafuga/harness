@@ -184,7 +184,7 @@ describe('repeated instances of a shared part inside other parts', () => {
 				expect(statusPill?.usedBy).toEqual(['Computer card', 'Vault header']);
 				const file = (name: string) => join(root, result.imageFolder, name);
 				const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
-				expect(check).toMatchObject({ passed: true, main: 3, shared: 4, pictures: 7 });
+				expect(check).toMatchObject({ passed: true, main: 3, shared: 3, pictures: 6 });
 				const planMd = await readFile(file('plan.md'), 'utf8');
 				expect(planMd).not.toContain('Connection status badge');
 				await expect(access(file('main-2.png'))).rejects.toThrow();

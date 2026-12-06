@@ -15,6 +15,7 @@ import {
 import { elementText } from './designCropCandidates';
 import type { Elements } from './designCropCandidates.types';
 import { settleSharedParts } from './settleSharedParts';
+import { collapseOpaqueElements } from './sharedPartFilters';
 import type { SharedPart } from './settleSharedParts.types';
 import { redrawnLayoutNameFault } from './layoutPlanFault';
 import type { LayoutRole, PlannedLayout } from './layoutParts.types';
@@ -68,7 +69,7 @@ const checkNotRedrawn = (names: string[], layouts: PlannedLayout[]) => {
 	}
 };
 const sharedPrompt =
-	'Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated item (call a wide horizontal strip a row, and a boxy tile or card a card — never call a tile a row; do not mint single-use list or row wrappers inside a card when a label-value pair already covers its rows); a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button style, named by kind/style (such as "Action button" covering primary and secondary variants and every visible button label, or "Icon button" — never name a standard button after one label like "Cancel button" or "Backup button"). Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.';
+	'Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; each list, including a settings list of label and control rows, and separately its repeated item (call a wide horizontal strip a row, and a boxy tile or card a card — never call a tile a row; do not mint single-use list or row wrappers inside a card when a label-value pair already covers its rows); a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button kind, named by kind (one "Action button" covering primary, secondary and plain variants, and one "Icon button" covering all icon-only toolbar buttons — never list Back/Forward/Reload/Keyboard or Take over/End session as separate components). Leave out layout wrappers, rows inside a card, plain text fragments/headings/labels/status lines (text styles are tokens, not components), embedded/remote page content inside a browser viewport (opaque), and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library and existing shared primitives. Use reuse or adapt with the exact library name when matched; otherwise new and an empty library. For usedBy use exact names of sections or component rows.';
 const dialogSurfaceClause =
 	'a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; ';
 function buildSharedPrompt(layouts: PlannedLayout[]) {
@@ -86,12 +87,12 @@ function distinct(names: string[]) {
 function boardInventory(name: string, boards: BoardDesign[], primaryElements?: Elements) {
 	const alternates = boards
 		.slice(1)
-		.map((b) => ({ name: b.picture.name, elements: elementText(b.elements) }));
+		.map((b) => ({ name: b.picture.name, elements: elementText(collapseOpaqueElements(b.elements)) }));
 	return (
 		'Approved primary design for ' +
 		name +
 		'\n' +
-		elementText(primaryElements ?? boards[0].elements) +
+		elementText(collapseOpaqueElements(primaryElements ?? boards[0].elements)) +
 		'\nAlternate approved designs (include only parts visible on the primary): ' +
 		JSON.stringify(alternates)
 	);
@@ -157,7 +158,7 @@ export async function runDesignStages(
 	const owners = [name, ...layouts.map((l) => l.name), ...main.sections.map((x) => x.name)];
 	const shared = await sharedComponents(
 		session,
-		{ inventory: sectionInventory, owners, layouts, guidance, feedback: input.feedback },
+		{ inventory: sectionInventory, owners, layouts, guidance, feedback: input.feedback, sharedLibrary: boards[0].sharedLibrary },
 		library
 	);
 	return { data, main, shared, steps: session.attempts, crops: [] as DesignPicture[] };
@@ -171,26 +172,23 @@ async function sharedComponents(
 		layouts: PlannedLayout[];
 		guidance: string;
 		feedback?: string;
+		sharedLibrary?: BoardDesign['sharedLibrary'];
 	},
 	library: BoardDesign[]
 ) {
 	const lib = library.map((b) => ({ name: b.picture.name, inventory: elementText(b.elements) }));
-	const settle = (parts: SharedPart[]) =>
-		settleSharedParts(
-			parts,
-			ctx.owners,
-			lib.map((l) => l.name)
-		);
+	const known = [...new Set([...lib.map((l) => l.name), ...(ctx.sharedLibrary ?? []).map((e) => e.name)])];
+	const settle = (parts: SharedPart[]) => settleSharedParts(parts, ctx.owners, known);
 	let required: string[] = [];
 	const prompt = withReviewFeedback(
 		[
 			buildSharedPrompt(ctx.layouts),
 			ctx.guidance,
 			ctx.inventory,
-			'Page sections ' + JSON.stringify(ctx.owners)
-		]
-			.concat('Design library ' + JSON.stringify(lib))
-			.join('\n'),
+			'Page sections ' + JSON.stringify(ctx.owners),
+			'Design library ' + JSON.stringify(lib),
+			...(ctx.sharedLibrary?.length ? ['Existing shared primitives ' + JSON.stringify(ctx.sharedLibrary.map((e) => e.name))] : [])
+		].join('\n'),
 		ctx.feedback
 	);
 	const proposed = await proposeDesignPlan(

@@ -49,6 +49,14 @@ function ancestors(held: Map<string, RenderedItem>, e: RenderedItem) {
 	for (let at = held.get(e.parent); at; at = held.get(at.parent)) up.push(at);
 	return up;
 }
+const inOpaque = (e: RenderedItem, up: RenderedItem[]) =>
+	Boolean(e.opaque) || up.some((a) => Boolean(a.opaque));
+const skipGroupCandidate = (e: RenderedItem, up: RenderedItem[], taken: Set<string>) =>
+	taken.has(e.id) ||
+	up.some((a) => taken.has(a.id)) ||
+	Boolean(controlKind(e)) ||
+	!up.some((a) => a.painted) ||
+	inOpaque(e, up);
 /** Groups of like composite elements the part holds together with a painted frame around them. */
 function framedGroups(elements: Elements, held: Elements) {
 	const byId = new Map(held.map((e) => [e.id, e]));
@@ -56,8 +64,7 @@ function framedGroups(elements: Elements, held: Elements) {
 	const groups: string[][] = [];
 	for (const e of held) {
 		const up = ancestors(byId, e);
-		if (taken.has(e.id) || up.some((a) => taken.has(a.id))) continue;
-		if (controlKind(e) || !up.some((a) => a.painted)) continue;
+		if (skipGroupCandidate(e, up, taken)) continue;
 		if (held.filter((inner) => ancestors(byId, inner).includes(e)).length < 2) continue;
 		const like = likeSiblings(elements, e.id).filter((other) => byId.has(other.id));
 		if (!like.length) continue;
@@ -77,7 +84,7 @@ function looseControls(held: Elements, grouped: Set<string>) {
 	for (const e of held) {
 		const kind = controlKind(e);
 		const up = ancestors(byId, e);
-		if (!kind || grouped.has(e.id) || up.some((a) => grouped.has(a.id) || controlKind(a))) continue;
+		if (!kind || grouped.has(e.id) || inOpaque(e, up) || up.some((a) => grouped.has(a.id) || Boolean(controlKind(a)))) continue;
 		kinds.set(kind, [...(kinds.get(kind) ?? []), e.id]);
 	}
 	return kinds;

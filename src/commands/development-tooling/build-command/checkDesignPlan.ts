@@ -8,6 +8,7 @@ import { partPictureFault } from './partPictureFault';
 import { duplicatePictureFault } from './duplicatePartPicture';
 import { layoutPlanFault } from './layoutPlanFault';
 import { modulePlanFault } from './modulePlanFault';
+import { sharedPlanFault } from './sharedPlanFault';
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 function stepOrder(plan: CheckInput) {
@@ -95,6 +96,8 @@ async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 	}
 	const duplicate = duplicatePictureFault(plan);
 	if (duplicate) throw new ExpectedCliError(duplicate);
+	const sharedFault = sharedPlanFault(plan, elements, visual);
+	if (sharedFault) throw new ExpectedCliError(sharedFault);
 }
 async function verifyPictures(run: string, plan: CheckInput, rows: string[]) {
 	const primary = plan.pictures[0];

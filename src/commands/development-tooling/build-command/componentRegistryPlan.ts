@@ -12,6 +12,7 @@ export interface MarkablePart {
 	id?: string;
 	layoutRole?: string;
 	source?: string | null;
+	decision?: string;
 	designMatch?: string | null;
 	backdrop?: boolean;
 	variant?: string | null;
@@ -42,7 +43,11 @@ const sharedFolder = (pkg: string) =>
 
 /** Pure: where a shared part's file stands in a package: the plan's `source`, or under its name. */
 export function sharedTarget(pkg: string, part: MarkablePart): string {
-	const match = part.kind === 'layout' ? part.designMatch?.split('/').at(-1) : undefined;
+	const raw =
+		part.kind === 'layout' || (part.designMatch && part.decision !== 'adapt')
+			? part.designMatch?.split('/').at(-1)?.replace(/\.svelte$/i, '')
+			: undefined;
+	const match = raw ? pascal(raw) : undefined;
 	return part.source ?? posix.join(sharedFolder(pkg), `${match ?? sharedName(part)}.svelte`);
 }
 

@@ -2,11 +2,12 @@
 import type { Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../core/errors';
 import type { CropRect, Edges, Elements, Measured } from './designCropCandidates.types';
+const opaqueSelector =
+	'iframe,webview,embed,object,canvas,video,[data-opaque],[data-remote],[data-embedded],.remote,.remote-page,.embedded-page,.browser-viewport,.webview';
 /** Runs inside the page: raw boxes of every element and of each run of text lying directly inside it. */
-function measureRendered() {
+function measureRendered(opaqueSel: string) {
 	const doc = globalThis.document;
 	const bodyIndex = new Map(Array.from(doc.body.querySelectorAll('*')).map((el, i) => [el, i]));
-	// A dialog open over the page is the screen's subject: what it covers cannot be cut clean and is left out.
 	const dialogs = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"]';
 	const open = Array.from(doc.body.querySelectorAll(dialogs)).filter((el) => el.checkVisibility());
 	const root = open.at(-1) ?? doc.body;
@@ -18,7 +19,6 @@ function measureRendered() {
 		range.selectNodeContents(node);
 		return { text: node.textContent ?? '', box: box(range.getBoundingClientRect()) };
 	};
-	// Only a zero alpha is clear: rgb(0, 128, 0) also ends in a zero.
 	const clear = (colour: string) => /^transparent$|^rgba\(.*,\s*0\)$|\/\s*0\)$/.test(colour);
 	const paintStyle = (el: Element) => {
 		const s = globalThis.getComputedStyle(el);
@@ -27,16 +27,16 @@ function measureRendered() {
 		const bg = clear(s.backgroundColor) ? 'none' : s.backgroundColor;
 		return `bg:${bg};fg:${s.color};border:${edged ? s.borderTopColor : 'none'}`;
 	};
-	// Inline contents show where letters hang outside a tight line box; a box that clips them, or holds blocks, has none.
 	const flows = (el: Element) =>
 		globalThis.getComputedStyle(el).overflowY === 'visible' &&
 		Array.from(el.children).every((c) => globalThis.getComputedStyle(c).display === 'inline');
-	// A name is the first attribute that gives one, as an assistive tool reads it: never two joined.
 	const attribute = (el: Element, key: string) => (el.getAttribute(key) ?? '').slice(0, 160);
 	const named = (el: Element) =>
 		['aria-label', 'title', 'placeholder', 'alt'].map((k) => attribute(el, k)).find(Boolean) ?? '';
 	const measure = (el: Element) => {
-		const style = paintStyle(el);
+		const style = paintStyle(el),
+			cs = globalThis.getComputedStyle(el),
+			rect = box(el.getBoundingClientRect());
 		return {
 			docIndex: bodyIndex.get(el) ?? -1,
 			shown: !el.parentElement?.closest('svg') && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
@@ -48,12 +48,13 @@ function measureRendered() {
 			mixed: el.children.length > 0,
 			painted: Boolean(style),
 			style,
+			opaque: el.matches(opaqueSel),
 			wordless: !(el.textContent ?? '').trim(),
 			plain: !el.querySelector('svg,img,input,select,textarea,canvas,video'),
-			clips: globalThis.getComputedStyle(el).overflowY !== 'visible',
-			position: globalThis.getComputedStyle(el).position,
-			box: box(el.getBoundingClientRect()),
-			ink: (el.textContent ?? '').trim() && flows(el) ? run(el).box : box(el.getBoundingClientRect()),
+			clips: cs.overflowY !== 'visible',
+			position: cs.position,
+			box: rect,
+			ink: (el.textContent ?? '').trim() && flows(el) ? run(el).box : rect,
 			loose: Array.from(el.childNodes).filter((n) => n.nodeType === 3).map(run)
 		};
 	};
@@ -147,8 +148,11 @@ function cutFrom(items: Measured, index: number): number {
 	const label = up >= 0 && !items[at].wordless && pill(items, up);
 	return framed(items, label ? up : at);
 }
+const opaqueLabelPattern = /\b(?:remote|embedded)\s+(?:page|content|browser|view|viewport|screen|frame)\b/i;
+const isOpaqueFlag = (opaque: boolean | undefined, label: string) =>
+	opaque || opaqueLabelPattern.test(label) ? { opaque: true as const } : {};
 export async function renderedCropBoxes(page: Page) {
-	const { width, height, items } = await page.evaluate(measureRendered);
+	const { width, height, items } = await page.evaluate(measureRendered, opaqueSelector);
 	holdLetters(items);
 	const short = showVisible(items, { left: 0, top: 0, right: width, bottom: height });
 	const rows: Elements = [];
@@ -169,7 +173,7 @@ export async function renderedCropBoxes(page: Page) {
 		const text = clean(loose.map((l) => l.text).join(' '));
 		const held = clean(item.placeholder);
 		const named = { tag, role, label, ...(held ? { placeholder: held } : {}) };
-		const row = { id, parent: ids.get(up) ?? '-', ...named, text, painted: cut.painted, style: cut.style };
+		const row = { id, parent: ids.get(up) ?? '-', ...named, text, painted: cut.painted, style: cut.style, ...isOpaqueFlag(item.opaque, label) };
 		add({ ...row, trimmed: short.has(cut.box) }, rect);
 		// Text sharing its element with child elements can be selected without them.
 		const runs = loose

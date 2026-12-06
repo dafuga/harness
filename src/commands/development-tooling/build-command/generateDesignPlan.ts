@@ -28,6 +28,8 @@ import { capture } from './designPlanCapture';
 import { preparePageLayouts } from './layoutCrops';
 import { formatLayouts } from './layoutCatalog';
 import { settlePlannedModules } from './moduleCatalog';
+import { discoverSharedLibrary } from './sharedLibraryCatalog';
+import type { SharedLibraryEntry } from './sharedLibraryCatalog.types';
 import type { ExistingLayout, PlannedLayout } from './layoutParts.types';
 import type { RepoModuleCatalog } from './moduleCatalog.types';
 
@@ -47,11 +49,13 @@ async function planOnPage(
 		design,
 		boards
 	);
-	const stages = await runDesignStages(input, run, boards, library);
+	const sharedLibrary = await discoverSharedLibrary(root, design.library.map((l) => l.name));
+	const stageBoards = [{ ...primary, sharedLibrary }, ...boards.slice(1)];
+	const stages = await runDesignStages(input, run, stageBoards, library);
 	await saveRenderedArtboard(run, design.artboards[0], primary);
 	const session = { input, run, attempts: stages.steps };
 	const review = await reviewPlanParts(
-		{ page, session, board: primary.picture, elements: primary.elements, layouts: primary.layouts },
+		{ page, session, board: primary.picture, elements: primary.elements, layouts: primary.layouts, sharedLibrary },
 		stages
 	);
 	const drawn = {
@@ -73,6 +77,7 @@ async function planOnPage(
 			change,
 			layouts: primary.layouts,
 			existingLayouts,
+			sharedLibrary,
 			repoModules,
 			replies,
 			feedback: input.feedback
@@ -113,6 +118,7 @@ async function savePlan(
 		change?: ChangePlan;
 		layouts: PlannedLayout[];
 		existingLayouts: ExistingLayout[];
+		sharedLibrary?: SharedLibraryEntry[];
 		repoModules: RepoModuleCatalog;
 		replies?: string;
 		feedback?: string;
@@ -132,7 +138,7 @@ async function savePlan(
 	const hasRepoModules = repoModules.allPaths.size > 0;
 	const checked = await checkDesignPlan(
 		run,
-		{ ...result, existingLayouts, hasRepoModules },
+		{ ...result, existingLayouts, sharedLibrary: ctx.sharedLibrary, hasRepoModules },
 		tableText,
 		review.visual
 	);
