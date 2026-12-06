@@ -2,17 +2,44 @@
 	let {
 		label,
 		checked,
-		brown = false
+		brown = false,
+		wrong = ''
 	}: {
 		label: string;
 		checked: boolean;
 		/** The wrong build the tester must refuse: the primary colour where the design paints green. */
 		brown?: boolean;
+		/**
+		 * Wrong builds of its behaviour: `stuck` never toggles, `noRing` draws no focus ring,
+		 * `jumps` moves when hovered, `deadInDark` ignores the pointer in the dark theme alone,
+		 * `leaky` is disabled by look only, and `off` is disabled as it should be.
+		 */
+		wrong?: string;
 	} = $props();
+	const flags = $derived(wrong.split(' '));
+	const blocked = $derived(flags.includes('off') && !flags.includes('leaky'));
+	let on = $state(checked);
+	const press = () => {
+		if (!flags.includes('stuck')) on = !on;
+	};
 </script>
 
-<button type="button" class="toggle" role="switch" aria-checked={checked} aria-label={label}>
-	<span class="toggle-track" class:toggle-brown={brown}><span class="toggle-knob"></span></span>
+<button
+	type="button"
+	class="toggle"
+	class:no-ring={flags.includes('noRing')}
+	class:jumps={flags.includes('jumps')}
+	class:dead={flags.includes('deadInDark')}
+	role="switch"
+	aria-checked={on}
+	aria-label={label}
+	disabled={blocked}
+	aria-disabled={flags.includes('off')}
+	onclick={press}
+>
+	<span class="toggle-track" class:toggle-brown={brown} class:toggle-off={!on}
+		><span class="toggle-knob"></span></span
+	>
 </button>
 
 <style>
@@ -21,6 +48,23 @@
 		padding: 0;
 		border: 0;
 		background: none;
+	}
+
+	.toggle:focus-visible {
+		outline: 2px solid var(--hx-color-primary);
+		outline-offset: 2px;
+	}
+
+	.no-ring:focus-visible {
+		outline: none;
+	}
+
+	.jumps:hover {
+		margin-top: 6px;
+	}
+
+	:global([data-theme='dark']) .dead {
+		pointer-events: none;
 	}
 
 	.toggle-track {
@@ -33,6 +77,10 @@
 
 	.toggle-brown {
 		background: var(--hx-color-primary);
+	}
+
+	.toggle-off {
+		background: var(--hx-color-surface);
 	}
 
 	.toggle-knob {
