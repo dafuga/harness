@@ -651,13 +651,15 @@
 			"target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-				"packages/hub/test/components/shared-primitives/status-badge.test.ts"
+				"packages/hub/test/components/shared-primitives/status-badge.test.ts",
+				"packages/hub/test/components/shared-primitives/status-badge.private-browsers-page.test.ts"
 			],
-			"owner": "xsfsb8",
+			"owner": "PrivateBrowsersPage",
 			"status": "EXISTING",
-			"branch": "share/xsfsb8-status-badge-metadata",
-			"commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
-			"at": "2026-12-04T16:15:00.000Z",
+			"branch": "build/integration-4dec",
+			"commit": "5ef51a26afd8a1a397107b5e7d20c7dabfadaccb",
+			"receipt": "8bf154887e802d6a7befa6d866458a2b231de40e1900c9f66be49e8d12db843c",
+			"at": "2026-12-06T23:00:58.520Z",
 			"note": "REGISTRY v1; idle variant unverified"
 		},
 		{
