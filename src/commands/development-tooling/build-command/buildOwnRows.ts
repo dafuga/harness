@@ -13,11 +13,13 @@ export const reusedAsIs = (part: BuildPart) =>
 
 /** Pure: an existing shared part currently extended for this page from the shared list. */
 export const extendedReused = (part: BuildPart) =>
-	Boolean(part.extended && part.registry?.state === 'reuse');
+	Boolean(
+		part.extended && (part.registry?.state === 'reuse' || part.registry?.state === 'differs')
+	);
 
 /** Pure: whether a component source renders a `children` snippet slot. */
 export const isFrameSlotSource = (source?: string) =>
-	Boolean(source && /\bchildren\b[\s\S]*Snippet|\{@render\s+children/.test(source));
+	Boolean(source && /\{@render\s+children\b|\bchildren\??\s*:[^;\n}]*\bSnippet\b/.test(source));
 
 /** A part this build makes: its check holds it to every row the build fixed for it. */
 const judgedInFull = (part: BuildPart) => !part.reused && !part.existing;

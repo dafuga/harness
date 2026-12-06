@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { posix } from 'node:path';
+import { extendedReused } from './buildOwnRows';
 import { findRow } from './componentRegistry';
 import type { RegistryPort, RegistryRow } from './componentRegistry.types';
 import type { BuildPart } from './buildTask.types';
@@ -23,14 +25,23 @@ const listed = (part: BuildPart) =>
 	!decided.has(part.action ?? '') &&
 	!(part.kind === 'layout' && part.decision === 'adapt');
 
-const claimOf = (run: ListedRun, part: BuildPart) => ({
-	...{
+const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+
+const ownTest = (part: BuildPart, file: string) => {
+	const prefix = `${posix.dirname(part.test)}/${kebab(part.component)}.`;
+	const base = part.extended ? part.test.replace(`.${kebab(part.extended)}.`, '.') : part.test;
+	return file === base || file.startsWith(prefix);
+};
+
+const claimOf = (run: ListedRun, part: BuildPart) => {
+	const own = (part.tests?.existing ?? []).filter((file) => ownTest(part, file));
+	return {
 		component: part.component,
 		target: part.target,
-		files: [...new Set([part.target, ...(part.tests?.existing ?? []), part.test])]
-	},
-	...(run.build.judge ? { receipt: run.build.judge.hash } : {})
-});
+		files: [...new Set([part.target, ...own, part.test])],
+		...(run.build.judge ? { receipt: run.build.judge.hash } : {})
+	};
+};
 
 const said = (error: unknown) =>
 	(error instanceof Error ? error.message : String(error)).split('\n')[0].slice(0, 300);
@@ -151,15 +162,15 @@ export async function followPlan(run: ListedRun, scope: BuildPart[]) {
 export async function flipPassed(run: ListedRun, targets: string[], commit: string) {
 	const port = run.ports.registry;
 	const mine = (part: BuildPart) =>
-		(part.registry?.state === 'build' ||
-			Boolean(part.extended && part.registry?.state === 'reuse')) &&
+		(part.registry?.state === 'build' || extendedReused(part)) &&
 		!part.registry?.published &&
 		targets.includes(part.target);
 	for (const part of port ? run.build.parts.filter(mine) : []) {
 		try {
 			const shared = await port!.passed({ ...claimOf(run, part), commit });
 			const pin = { branch: shared.branch, commit: shared.commit, published: shared.published };
-			part.registry = { ...part.registry!, ...pin, reason: undefined };
+			const state = part.extended ? ('reuse' as const) : part.registry!.state;
+			part.registry = { ...part.registry!, state, ...pin, reason: undefined };
 		} catch (error) {
 			part.registry!.reason = `not listed as existing yet: ${said(error)}`;
 			const text = `[build:${run.receipt.item}] ${part.component} is ${part.registry!.reason}`;
