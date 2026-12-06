@@ -3872,9 +3872,11 @@
           "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
           "owner": "bgpgkd",
           "branch": "build/integration-4dec",
-          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Icon button",
@@ -3892,9 +3894,13 @@
           "mark": "reuse-planned",
           "component": "IconButton",
           "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-          "owner": "PrivateBrowserViewerPage"
+          "owner": "PrivateBrowserViewerPage",
+          "state": "reuse",
+          "branch": "build/integration-4dec",
+          "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Card frame",
@@ -3912,11 +3918,13 @@
           "mark": "reuse-existing",
           "component": "CardFrame",
           "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
-          "owner": "vsg883",
-          "branch": "share/vsg883-card-frame-label-value",
-          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+          "owner": "PrivateBrowsersPage",
+          "branch": "build/integration-4dec",
+          "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Label and value pair",
@@ -3934,11 +3942,13 @@
           "mark": "reuse-existing",
           "component": "LabelValuePair",
           "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-          "owner": "vsg883",
-          "branch": "share/vsg883-card-frame-label-value",
-          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+          "owner": "VaultSettingsPage",
+          "branch": "build/integration-4dec",
+          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Login card",
@@ -3959,7 +3969,8 @@
           "mark": "new-shared",
           "component": "LoginCard",
           "target": "packages/hub/src/components/shared-primitives/LoginCard.svelte",
-          "owner": "VaultAddLoginDialog"
+          "owner": "VaultAddLoginDialog",
+          "state": "build"
         },
         "stages": []
       },
@@ -3979,7 +3990,8 @@
           "mark": "reuse-planned",
           "component": "ActionButton",
           "target": "packages/hub/src/components/shared-primitives/ActionButton.svelte",
-          "owner": "VaultSettingsPage"
+          "owner": "VaultAddLoginDialog",
+          "state": "build"
         },
         "stages": []
       },
