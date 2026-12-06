@@ -1079,6 +1079,7 @@
 			"findHeaderMeta",
 			"findStatusChips",
 			"findTopIconBadges",
+			"findCodeInputs",
 			"measureRenderLuma",
 			"findShellMeta",
 			"findContentParityExtras",
@@ -6217,6 +6218,11 @@
 			},
 			{
 				"name": "findTopIconBadges.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findCodeInputs.page",
 				"type": "Page",
 				"required": true
 			},
@@ -20979,6 +20985,24 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "findCodeInputs",
+				"inputs": [
+					{
+						"name": "findCodeInputs.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findCodeInputs",
+						"type": "Promise<string[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "measureRenderLuma",
 				"inputs": [
 					{
@@ -20997,7 +21021,7 @@
 				"outputs": [
 					{
 						"name": "measureRenderLuma",
-						"type": "Promise<{ bgLuma: number; imgLuma: number }>",
+						"type": "Promise<{ bgLuma: number; imgLuma: number; darkOnly?: boolean }>",
 						"description": "Computed background luminance and average PNG pixel luminance on a 0-255 scale."
 					}
 				],
@@ -21023,7 +21047,7 @@
 				"outputs": [
 					{
 						"name": "findShellMeta",
-						"type": "Promise<{ brand?: string; navItems: string[]; topNavItems: string[]; tabItems: string[] }>",
+						"type": "Promise<{ brand?: string; navItems: string[]; topNavItems: string[]; tabItems: string[]; isOverlay?: boolean; }>",
 						"description": "Extracted brand label, sidebar items, header top-nav items, and bottom tab items."
 					}
 				],

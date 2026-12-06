@@ -62,6 +62,8 @@ export interface BoardSnapshot {
 	statusBlocks: StatusBlockSnapshot[];
 	lists: ListGeometrySnapshot[];
 	bodyText: string;
+	isOverlay?: boolean;
+	codeInputs?: string[];
 }
 
 export type DefectCheck = (snapshots: BoardSnapshot[]) => DesignProblem[];
