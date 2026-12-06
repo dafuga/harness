@@ -2,6 +2,7 @@
 import type { Elements, RenderedItem } from './designCropCandidates.types';
 import { isChatMessageBubble } from './messageBubbleRole';
 import { controlKind, heldElements } from './oversizedParts';
+import { isSegmentedControlTrack } from './segmentedControlRole';
 import type { SharedPrimitiveRole } from './sharedLibraryCatalog.types';
 
 const simpleControlRoles: Partial<Record<string, SharedPrimitiveRole>> = {
@@ -41,7 +42,8 @@ function isLabelValueContainer(el: RenderedItem, elements: Elements): boolean {
 function isStatusPill(partName: string, el: RenderedItem, text: string): boolean {
 	if (!el.painted || el.rect.height > 36 || el.rect.width > 220 || !text || text.length > 40)
 		return false;
-	return /\b(badge|chip|pill|status|tag)\b/i.test(partName);
+	const spaced = partName.replace(/([a-z])([A-Z])/g, '$1 $2');
+	return /\b(badge|chip|pill|status|tag)\b/i.test(spaced);
 }
 
 function isCardFrame(partName: string, el: RenderedItem, elements: Elements): boolean {
@@ -65,11 +67,14 @@ function inferContainerRole(
 	el: RenderedItem,
 	elements: Elements
 ): SharedPrimitiveRole | undefined {
+	if (isSegmentedControlTrack(el, elements)) return 'segmented-control';
 	if (isAddressOrField(partName, el, heldElements(elements, [el.id]))) return 'text-input';
 	if (isLabelValueContainer(el, elements))
 		return el.painted || /\brow\b/i.test(partName) ? 'detail-row' : 'label-value-pair';
 	if (isStatusPill(partName, el, visibleTextOf(elements, el)))
-		return /\bchip\b/i.test(partName) ? 'status-chip' : 'status-badge';
+		return /\bfilter\b/i.test(partName) || (/\bchip\b/i.test(partName.replace(/([a-z])([A-Z])/g, '$1 $2')) && el.rect.height >= 26)
+			? 'status-chip'
+			: 'status-badge';
 	return inferBlockRole(partName, el, elements);
 }
 

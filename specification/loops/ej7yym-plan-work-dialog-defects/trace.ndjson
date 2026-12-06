@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-06T21:01:45.331Z","name":"ej7yym-plan-work-dialog-defects","goal":"Fix HubWorkDialog plan duplicates, segmented control typing/splitting, DayChip->StatusBadge variant merging, and design copy check for overdue duration (ej7yym)","template":"bug-fix","templateLineage":["bug-fix"]}
