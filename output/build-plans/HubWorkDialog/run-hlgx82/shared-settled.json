@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "name": "WorkItemRow",
+      "description": "Repeated work item row with a title, a project · owner · status meta line, and a trailing due badge. Five rows appear in this region.",
+      "usedBy": [
+        "Work item list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "StatusBadge",
+      "description": "Trailing due-time badge on each work item row, showing states such as 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', and 'tomorrow 07:00'.",
+      "usedBy": [
+        "WorkItemRow"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "StatusFilterChip",
+      "description": "'Show done' toggle chip in the work list toolbar that shows or hides completed work items.",
+      "usedBy": [
+        "Work list toolbar"
+      ],
+      "decision": "reuse",
+      "library": "StatusFilterChip"
+    },
+    {
+      "name": "TextButton",
+      "description": "Text-only sort option buttons 'Soonest first' and 'By project' in the work list toolbar, forming a two-option sort selector.",
+      "usedBy": [
+        "Work list toolbar"
+      ],
+      "decision": "adapt",
+      "library": "TextButton"
+    }
+  ],
+  "notes": [
+    "WorkItemRow: library set to none, decision new"
+  ]
+}
