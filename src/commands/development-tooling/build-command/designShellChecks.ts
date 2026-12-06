@@ -70,17 +70,27 @@ function navItemListProblems(board: BoardSnapshot, shell: HubShellContract): Des
 	return [];
 }
 
-function activeSelectionProblem(
-	artboard: string,
-	kind: 'sidebar nav item' | 'bottom tab',
-	activeItems: string[],
-	expected?: string
-): DesignProblem[] {
+function activeSelectionProblem(spec: {
+	artboard: string;
+	kind: 'sidebar nav item' | 'bottom tab';
+	activeItems: string[];
+	expected?: string;
+	requireMapped?: boolean;
+}): DesignProblem[] {
+	const { artboard, kind, activeItems, expected, requireMapped } = spec;
 	if (activeItems.length !== 1) {
 		return [
 			issue(
 				artboard,
 				`${artboard} ${kind === 'sidebar nav item' ? 'sidebar' : 'bottom tab bar'} must highlight exactly 1 active ${kind === 'sidebar nav item' ? 'nav item' : 'tab'} (found ${activeItems.length}).`
+			)
+		];
+	}
+	if (!expected && requireMapped) {
+		return [
+			issue(
+				artboard,
+				`${artboard} active ${kind} "${activeItems[0]}" has no Hub app-map entry; map the page under its parent section instead of defaulting to Home.`
 			)
 		];
 	}
@@ -129,12 +139,13 @@ function boardShellProblems(
 		);
 	problems.push(
 		...navItemListProblems(board, shell),
-		...activeSelectionProblem(
-			board.artboard,
-			'sidebar nav item',
-			board.activeNavItems,
-			expectedShellSelection(target).sidebar
-		)
+		...activeSelectionProblem({
+			artboard: board.artboard,
+			kind: 'sidebar nav item',
+			activeItems: board.activeNavItems,
+			expected: expectedShellSelection(target).sidebar,
+			requireMapped: usesHubShell(target)
+		})
 	);
 	return problems;
 }
@@ -196,6 +207,12 @@ function phoneTabProblems(
 	return [
 		...phoneBrandProblems(phone, shell),
 		...phoneTabOrderProblems(phone, shell),
-		...activeSelectionProblem('Phone', 'bottom tab', phone.activeTabItems, expectedTab)
+		...activeSelectionProblem({
+			artboard: 'Phone',
+			kind: 'bottom tab',
+			activeItems: phone.activeTabItems,
+			expected: expectedTab,
+			requireMapped: usesHubShell(target)
+		})
 	];
 }

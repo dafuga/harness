@@ -57,12 +57,21 @@ export interface RawBrandLogo {
 	hasPseudoGlyph?: boolean;
 }
 
+export interface TopHeaderBox {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
 export interface BoardSnapshot {
 	artboard: string;
 	width: number;
 	height: number;
 	notes: string[];
 	sidebar?: SidebarBox;
+	topHeader?: TopHeaderBox;
+	hasSharedShell?: boolean;
 	cards: CardSnapshot[];
 	heading?: string;
 	actions: string[];

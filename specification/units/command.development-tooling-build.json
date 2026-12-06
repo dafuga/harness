@@ -174,6 +174,7 @@
 			"src/commands/development-tooling/build-command/designFromReferences.types.ts",
 			"src/commands/development-tooling/build-command/designHostDrift.ts",
 			"src/commands/development-tooling/build-command/designHostDrift.types.ts",
+			"src/commands/development-tooling/build-command/designHubAppMap.ts",
 			"src/commands/development-tooling/build-command/designLook.ts",
 			"src/commands/development-tooling/build-command/designLook.types.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
@@ -226,6 +227,8 @@
 			"src/commands/development-tooling/build-command/designShellAndRuleChecks.ts",
 			"src/commands/development-tooling/build-command/designShellChecks.ts",
 			"src/commands/development-tooling/build-command/designShellPinnedReview.ts",
+			"src/commands/development-tooling/build-command/designShellPixelCheck.ts",
+			"src/commands/development-tooling/build-command/designShellPixelCompare.ts",
 			"src/commands/development-tooling/build-command/designShellReRender.ts",
 			"src/commands/development-tooling/build-command/designViewport.ts",
 			"src/commands/development-tooling/build-command/drawnDesignApproval.ts",
@@ -967,6 +970,10 @@
 			"RenderHosts",
 			"HostTextDrift",
 			"HostDriftRead",
+			"HubNavSelection",
+			"hubAppPageNav",
+			"expectedShellSelection",
+			"requireShellSelection",
 			"artboardDrift",
 			"pageLooks",
 			"readDesignLooks",
@@ -1131,6 +1138,7 @@
 			"ListGeometrySnapshot",
 			"BrandLogoStatus",
 			"RawBrandLogo",
+			"TopHeaderBox",
 			"BoardSnapshot",
 			"DefectCheck",
 			"findHeaderMeta",
@@ -1140,10 +1148,11 @@
 			"findBrandMeta",
 			"measureRenderLuma",
 			"findShellMeta",
+			"expectedShellSelection",
+			"requireShellSelection",
 			"extractPageContent",
 			"isNonShellTarget",
 			"usesHubShell",
-			"expectedShellSelection",
 			"loadSharedShell",
 			"renderSharedShell",
 			"isFullArtboardHtml",
@@ -1169,6 +1178,10 @@
 			"productRuleProblems",
 			"shellConsistencyProblems",
 			"findPinnedDesignReview",
+			"findTopHeaderBox",
+			"shellPixelProblems",
+			"RegionMetrics",
+			"compareShellRegions",
 			"findPinnedDesignReview",
 			"reRenderSharedShell",
 			"declaredSize",
@@ -5646,6 +5659,16 @@
 				"required": true
 			},
 			{
+				"name": "expectedShellSelection.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "requireShellSelection.target",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "artboardDrift.plan",
 				"type": "DesignElement[]",
 				"required": true,
@@ -6740,11 +6763,6 @@
 				"required": true
 			},
 			{
-				"name": "expectedShellSelection.target",
-				"type": "string",
-				"required": true
-			},
-			{
 				"name": "loadSharedShell.root",
 				"type": "string",
 				"required": true
@@ -6888,6 +6906,46 @@
 				"name": "findPinnedDesignReview.itemId",
 				"type": "string",
 				"required": false
+			},
+			{
+				"name": "findTopHeaderBox.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "shellPixelProblems.ask",
+				"type": "Pick<SelfCheckAsk, 'browser' | 'root' | 'target' | 'hasReferences'>",
+				"required": true
+			},
+			{
+				"name": "shellPixelProblems.made",
+				"type": "Rendered[]",
+				"required": true
+			},
+			{
+				"name": "shellPixelProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
+				"name": "compareShellRegions.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "compareShellRegions.drawnPng",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "compareShellRegions.canonicalPng",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "compareShellRegions.boxes",
+				"type": "{ size: ArtboardSize; shellBox: TopHeaderBox; headerBox: TopHeaderBox }",
+				"required": true
 			},
 			{
 				"name": "reRenderSharedShell.run",
@@ -20137,6 +20195,47 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "expectedShellSelection",
+				"inputs": [
+					{
+						"name": "expectedShellSelection.target",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "expectedShellSelection",
+						"type": "Partial<HubNavSelection>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "requireShellSelection",
+				"inputs": [
+					{
+						"name": "requireShellSelection.target",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "requireShellSelection",
+						"type": "HubNavSelection"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "artboardDrift",
 				"inputs": [
 					{
@@ -22594,24 +22693,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "expectedShellSelection",
-				"inputs": [
-					{
-						"name": "expectedShellSelection.target",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "expectedShellSelection",
-						"type": "{ sidebar?: string; phoneTab?: string }"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "loadSharedShell",
 				"inputs": [
 					{
@@ -22966,6 +23047,85 @@
 					{
 						"name": "findPinnedDesignReview",
 						"type": "Promise<{ item: string; canvas: string; previousCommit: string } | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "findTopHeaderBox",
+				"inputs": [
+					{
+						"name": "findTopHeaderBox.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findTopHeaderBox",
+						"type": "Promise<{ topHeader?: TopHeaderBox; hasSharedShell?: boolean }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "shellPixelProblems",
+				"inputs": [
+					{
+						"name": "shellPixelProblems.ask",
+						"type": "Pick<SelfCheckAsk, 'browser' | 'root' | 'target' | 'hasReferences'>",
+						"required": true
+					},
+					{
+						"name": "shellPixelProblems.made",
+						"type": "Rendered[]",
+						"required": true
+					},
+					{
+						"name": "shellPixelProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shellPixelProblems",
+						"type": "Promise<DesignProblem[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "compareShellRegions",
+				"inputs": [
+					{
+						"name": "compareShellRegions.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "compareShellRegions.drawnPng",
+						"type": "Buffer",
+						"required": true
+					},
+					{
+						"name": "compareShellRegions.canonicalPng",
+						"type": "Buffer",
+						"required": true
+					},
+					{
+						"name": "compareShellRegions.boxes",
+						"type": "{ size: ArtboardSize; shellBox: TopHeaderBox; headerBox: TopHeaderBox }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "compareShellRegions",
+						"type": "Promise<RegionMetrics>"
 					}
 				],
 				"errors": [],

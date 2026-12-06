@@ -39,15 +39,15 @@ function layoutStepPrompt(
 	ask: LayoutAsk,
 	size: ReturnType<typeof layoutSize>
 ) {
-	const shellMarkup = ask.sharedShell
-		? renderSharedShell(ask.sharedShell, ask.target, layout, size).markup
+	const renderedShell = ask.sharedShell
+		? renderSharedShell(ask.sharedShell, ask.target, layout, size)
 		: undefined;
 	const phoneLogoNote =
 		layout === 'phone' && ask.sharedShell
 			? ` Never draw custom V/X/H/diamond SVG or CSS logos in Phone <header>; if a header brand is shown, use only ${ask.sharedShell.logoSvg} beside "${ask.sharedShell.brand}".`
 			: '';
-	const shellNote = shellMarkup
-		? `\n\nShared layout component from the registry (DO NOT draw your own sidebar, logo, nav links, or phone bottom tab bar, and never style [data-harness-component='sidebar'] or .sidebar-brand pseudo-elements; the command wraps your output inside this exact shell):\n${shellMarkup}\n\nDraw ONLY the page content and its <style> block to sit inside <div class="hub-shell-content"><!-- PAGE_CONTENT --></div> (return {"title","html"} without <!doctype>, <html>, <aside>, or .tabbar).${phoneLogoNote}`
+	const shellNote = renderedShell
+		? `\n\nShared layout component from the registry (DO NOT draw your own sidebar, logo, nav links, or phone bottom tab bar, and never style [data-harness-component='sidebar'] or .sidebar-brand pseudo-elements; the command wraps your output inside this exact shell with active nav "${layout === 'phone' ? renderedShell.activeTab : renderedShell.activeNav}"):\n${renderedShell.markup}\n\nKeep the top header bar on the SAME page canvas background (var(--hx-color-background) — cream in light mode, deep navy in dark mode — with a 1px solid var(--hx-color-border) bottom border; NEVER paint the top header bar with var(--hx-color-surface) or a contrasting light-blue band). Draw ONLY the page content and its <style> block to sit inside <div class="hub-shell-content"><!-- PAGE_CONTENT --></div> (return {"title","html"} without <!doctype>, <html>, <meta name="artboard-size">, <aside>, or .tabbar).${phoneLogoNote}`
 		: '';
 	if (ask.fix) return `${prompt}${shellNote}\n\n${ask.fix}`;
 	if (ask.existingHtml)
