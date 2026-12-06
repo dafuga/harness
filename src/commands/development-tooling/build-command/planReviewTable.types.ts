@@ -1,9 +1,12 @@
+import type { SizeVariant } from './settleSharedParts.types';
+
 // @harness-uid u_kw7hf3onif
 /** A plan part as its review table reads it: its name, its crop and the parts that use it. */
 export interface ReviewPart {
 	name: string;
 	image?: string | null;
 	usedBy: string[];
+	sizeVariants?: SizeVariant[];
 }
 
 /** A plan as its review table reads it: the page's sections, shared parts and layout parts. */

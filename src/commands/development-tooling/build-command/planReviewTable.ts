@@ -30,12 +30,18 @@ function reuse(mark: PlanMark | undefined) {
 	return `Reuse ${mark.component ?? ''} (${by})`.replace(/\s+/g, ' ');
 }
 
+const sizeLabel = (variants?: ReviewPart['sizeVariants']) =>
+	variants?.length
+		? ` (size variant${variants.length > 1 ? 's' : ''}: ${variants.map((v) => v.size).join(', ')})`
+		: '';
+
 /** Pure: a crop's file name, which also keys its picture in the review document. */
 const crop = (part: ReviewPart) => (part.image ? part.image.split('/').at(-1)! : undefined);
 
 function colourRolesSection(colourRoles?: PlanColourRoles) {
 	if (!colourRoles) return [];
-	if ('error' in colourRoles) return ['', '## New colour roles', '', `Not read: ${cell(colourRoles.error)}`];
+	if ('error' in colourRoles)
+		return ['', '## New colour roles', '', `Not read: ${cell(colourRoles.error)}`];
 	if (!colourRoles.roles.length) return ['', '## New colour roles', '', 'None.'];
 	const row = (role: PlanColourRole) => {
 		const near = role.nearest ? `${cell(role.nearest.token)} (${hex(role.nearest.colour)})` : '—';
@@ -77,7 +83,7 @@ export function planReviewTable(
 		const image = crop(part);
 		const picture = image ? `![${cell(part.name)}](${image})` : 'No crop';
 		const users = part.usedBy.length ? part.usedBy.map(cell).join(', ') : '—';
-		return `| ${cell(part.name)} | ${picture} | ${reuse(mark)} | ${users} |`;
+		return `| ${cell(part.name)} | ${picture} | ${reuse(mark) + sizeLabel(part.sizeVariants)} | ${users} |`;
 	});
 	const markdown = [
 		`# Plan for ${plan.name}`,

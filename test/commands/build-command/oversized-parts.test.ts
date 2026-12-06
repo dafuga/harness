@@ -59,4 +59,22 @@ describe('oversized parts', () => {
 		expect(coveredInside(elements, need, parent, elsewhere)).toBe(false);
 		expect(plannedAlike(elements, need, elsewhere)?.name).toBe('Far row');
 	});
+
+	test('plannedAlike reuses a control of the same tree at another size, but rows require the same size', () => {
+		const elements: Elements = [
+			{ ...item('big', '-', 'button', [0, 0, 140, 40]), painted: true },
+			{ ...item('small', '-', 'button', [0, 60, 80, 28]), painted: true },
+			...row('r1', '-', 120),
+			item('r2', '-', 'li', [10, 160, 120, 20]),
+			item('r2a', 'r2', 'span', [10, 160, 60, 20]),
+			item('r2b', 'r2', 'b', [80, 160, 20, 20])
+		];
+		expect(
+			plannedAlike(elements, { kind: 'button', instances: ['small'] }, [piece('Btn', ['big'])])
+				?.name
+		).toBe('Btn');
+		expect(
+			plannedAlike(elements, { kind: 'row', instances: ['r2'] }, [piece('Row', ['r1'])])
+		).toBeUndefined();
+	});
 });

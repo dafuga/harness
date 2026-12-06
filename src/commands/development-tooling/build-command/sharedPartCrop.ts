@@ -1,7 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { rectUnion } from './designCropCandidates';
 import { cropInside } from './designCropFacts';
-import { clearInstance } from './repeatedInstance';
+import { controlKind } from './oversizedParts';
+import { clearInstance, sameTree } from './repeatedInstance';
 import type { Elements } from './designCropCandidates.types';
 import type { PartCrop, PartPick, Size } from './sharedPartCrop.types';
 /** Picked elements that lie apart must cover at least this share of the picture cut around them. */
@@ -25,6 +26,13 @@ function spreadFill(elements: Elements, pick: PartPick): number | undefined {
 	);
 	return outer.reduce((sum, r) => sum + area(r), 0) / area(rectUnion(rects));
 }
+function sameControlPick(elements: Elements, ids: string[]) {
+	if (ids.length < 2) return false;
+	const first = elements.find((e) => e.id === ids[0]);
+	return Boolean(
+		first && controlKind(first) && ids.slice(1).every((id) => sameTree(elements, ids[0], id))
+	);
+}
 /**
  * The elements a shared part is cut from. Separate pieces that leave most of their picture blank
  * are several instances of the part, not the pieces of one: the first picked element is kept alone.
@@ -33,7 +41,8 @@ function spreadFill(elements: Elements, pick: PartPick): number | undefined {
 export function oneInstance(elements: Elements, pick: PartPick): string[] {
 	const fill = pick.separate ? spreadFill(elements, pick) : undefined;
 	const ids = fill !== undefined && fill < leastFilled ? pick.ids.slice(0, 1) : pick.ids;
-	return ids.length === 1 ? [clearInstance(elements, ids[0])] : ids;
+	const single = ids.length === 1 || sameControlPick(elements, ids);
+	return single ? [clearInstance(elements, ids[0])] : ids;
 }
 const dialogRoles = new Set(['dialog', 'alertdialog']);
 /** True when a pick selects one modal dialog element, which may legitimately span over half the artboard. */

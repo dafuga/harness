@@ -36,7 +36,7 @@ function dataPrompt(guidance: string, inventory: string, catalog: RepoModuleCata
 	return [moduleStepPrompt, guidance, 'Existing repo modules:\n' + list, inventory].join('\n');
 }
 const contentHoldingLayouts = new Set<LayoutRole>(['dialog-frame', 'app-shell']);
-function elementsOutsideLayouts(elements: Elements, layouts: PlannedLayout[]) {
+export function elementsOutsideLayouts(elements: Elements, layouts: PlannedLayout[]) {
 	const excluded = new Set(
 		layouts
 			.filter((l) => l.artboardIndex === 0 && !contentHoldingLayouts.has(l.layoutRole))

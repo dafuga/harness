@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { elementBoxes } from './designCropCandidates';
 import { cropInside } from './designCropFacts';
-import { clearInstance, drawnAlike, likeSiblings } from './repeatedInstance';
+import { clearInstance, drawnAlike, likeSiblings, sameTree } from './repeatedInstance';
 import type { Elements, RenderedItem } from './designCropCandidates.types';
 import type { ChildNeed, Oversize, PlannedPiece } from './oversizedParts.types';
 
@@ -104,12 +104,16 @@ function preferClear(elements: Elements, group: string[]) {
 	const clear = clearInstance(elements, group[0]);
 	return [clear, ...group.filter((id) => id !== clear)];
 }
-/** The planned part that already pictures a needed child, drawn alike, wherever the design draws it. */
+/** The planned part that already pictures a needed child: drawn alike, or a control of the same tree at another size. */
 export function plannedAlike(elements: Elements, need: ChildNeed, planned: PlannedPiece[]) {
-	return planned.find(
-		(part) =>
-			part.ids.length === 1 && need.instances.some((id) => drawnAlike(elements, id, part.ids[0]))
-	);
+	return planned.find((part) => {
+		if (part.ids.length !== 1) return false;
+		const el = elements.find((e) => e.id === part.ids[0]);
+		const control = need.kind !== 'row' && Boolean(el && controlKind(el));
+		return need.instances.some((id) =>
+			control ? sameTree(elements, id, part.ids[0]) : drawnAlike(elements, id, part.ids[0])
+		);
+	});
 }
 /** Whether a part planned inside this one already holds the child it needs, so it composes it today. */
 export function coveredInside(

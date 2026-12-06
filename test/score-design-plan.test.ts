@@ -129,3 +129,57 @@ it.each(cases)('replays the %s %s report through the CLI', (run, page, expected)
 it('requires the scorer input paths', async () => {
 	await expect(scoreDesignPlan([])).rejects.toThrow('--reference');
 });
+
+it('reads a plan run whose shared control carries sizeVariants', () => {
+	const parsed = readDesignRun({
+		result: {
+			basis: 'approved design',
+			name: 'ExamplePage',
+			main: [
+				{ name: 'ExamplePage', description: 'Whole page', usedBy: [], image: 'artboard-0.png' },
+				{
+					name: 'Hero form',
+					description: 'Hero section',
+					usedBy: ['ExamplePage'],
+					image: 'main-0.png'
+				}
+			],
+			shared: [
+				{
+					name: 'Action button',
+					description: 'Action button',
+					usedBy: ['Hero form'],
+					image: 'shared-0.png',
+					designMatch: null,
+					sizeVariants: [
+						{ size: '80x28', width: 80, height: 28, elementId: 'e7', usedBy: ['Hero form'] }
+					]
+				}
+			],
+			data: [],
+			pictures: [
+				{ file: 'artboard-0.png', x: 0, y: 0, width: 600, height: 400 },
+				{ file: 'main-0.png', x: 16, y: 16, width: 320, height: 60 },
+				{ file: 'shared-0.png', x: 190, y: 20, width: 140, height: 40 }
+			],
+			generation: {
+				artboard: board.path,
+				artboardBlob: board.blob,
+				steps: [
+					{
+						stage: 'shared',
+						attempt: 1,
+						model: 'claude-haiku-5-5',
+						effort: 'medium',
+						costUsd: 0,
+						minutes: 0.1
+					}
+				]
+			}
+		},
+		inputs: { library: [] }
+	});
+	expect(parsed.page.parts.filter((p) => p.scope === 'shared').map((p) => p.name)).toEqual([
+		'Action button'
+	]);
+});
