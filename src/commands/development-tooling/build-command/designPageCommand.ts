@@ -52,7 +52,10 @@ async function drawMock(name: string, options: BuildOptions) {
  * the page is drawn unattended. A run that did not pass prints its receipt and fails.
  */
 export async function designPage(name: string, options: BuildOptions) {
-	const kept = options.redraw || options.feedback ? undefined : await approved(name, options);
+	const kept =
+		options.redraw || options.feedback || options.shellOnly
+			? undefined
+			: await approved(name, options);
 	if (kept) return kept;
 	const receipt = await (options.mock ? drawMock : drawLive)(name, options);
 	const whole = [options.json, options.verbose, receipt.status === 'blocked'].some(Boolean);

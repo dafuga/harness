@@ -104,10 +104,10 @@ function hubDeviceApprovalBoard(layout: 'desktop' | 'tablet' | 'phone', bodyCont
 	const sidebar =
 		layout === 'phone'
 			? ''
-			: `<aside class="sidebar"><div class="brand">Harness Hub</div><nav><a href="#">Home</a><a href="#">Tasks</a><a href="#">Reminders</a><a href="#">Agents</a><a href="#">Projects</a><a href="#">Scheduled</a><a href="#">Plans</a><a href="#">Settings</a></nav></aside>`;
+			: `<aside class="sidebar"><div class="brand"><svg class="sidebar-logo" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="4"/></svg>Harness Hub</div><nav><a href="#">Home</a><a href="#">Tasks</a><a href="#">Reminders</a><a href="#" aria-current="page">Agents</a><a href="#">Projects</a><a href="#">Scheduled</a><a href="#">Plans</a><a href="#">Settings</a></nav></aside>`;
 	const tabbar =
 		layout === 'phone'
-			? `<nav class="tabbar"><a href="#">Home</a><a href="#">Tasks</a><a href="#">Reminders</a><a href="#">Agents</a><a href="#">More</a></nav>`
+			? `<nav class="tabbar"><a href="#">Home</a><a href="#">Tasks</a><a href="#">Reminders</a><a href="#" aria-current="page">Agents</a><a href="#">More</a></nav>`
 			: '';
 	return `<!doctype html><html><head><meta charset="utf-8"><meta name="artboard-size" content="${sizes[layout]}"><style>
 :root{color-scheme:light;--bg:#f2efe3;--sf:#f2f5fa;--tx:#0d1a26;--bd:#d2d6dc;--pri:#755200}

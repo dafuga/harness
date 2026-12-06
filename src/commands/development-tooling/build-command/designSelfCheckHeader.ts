@@ -1,6 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
-import type { IconBadgeSnapshot, StatusChipSnapshot } from './designSelfCheckDefects.types';
+import type {
+	BrandLogoStatus,
+	IconBadgeSnapshot,
+	RawBrandLogo,
+	StatusChipSnapshot
+} from './designSelfCheckDefects.types';
 
 /** Page heading and non-icon action buttons outside list cards and navigation. */
 export function findHeaderMeta(page: Page): Promise<{ heading?: string; actions: string[] }> {
@@ -127,4 +132,61 @@ export function findCodeInputs(page: Page): Promise<string[]> {
 			})
 			.filter(Boolean);
 	});
+}
+
+function classifyBrandLogo(raw: RawBrandLogo): BrandLogoStatus {
+	if (raw.hasSvg) {
+		if (raw.hasMarkAttr) return 'shared';
+		if (raw.hasCustomShapes) return 'custom';
+		if (raw.rectCount === 1) return raw.firstRectWidth >= 6 ? 'shared' : 'empty';
+		return raw.rectCount > 1 ? 'custom' : 'empty';
+	}
+	if (raw.hasImg) return 'custom';
+	return raw.hasCssMark ? 'shared' : 'missing';
+}
+
+/** Brand name and whether its logo matches the shared Harness Hub mark. */
+export async function findBrandMeta(page: Page): Promise<{
+	brand?: string;
+	brandLogo?: BrandLogoStatus;
+}> {
+	const raw = await page.evaluate((): RawBrandLogo | null => {
+		const doc = globalThis.document;
+		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+		const el =
+			doc.body.querySelector('aside .brand,aside .sidebar-brand,aside .bh-brand') ??
+			doc.body.querySelector('header .brand,.brand,.sidebar-brand');
+		if (!el) return null;
+		const brand = clean(el.textContent ?? '') || undefined;
+		const svg = el.querySelector('svg');
+		const rects = svg ? [...svg.querySelectorAll('rect')] : [];
+		const cssMarks = [
+			...el.querySelectorAll('i,span,[class*="logo"],[class*="mark"],[class*="dot"],[class*="sq"]')
+		];
+		const hasCssMark = cssMarks.some((n) => {
+			const r = n.getBoundingClientRect();
+			const bg = globalThis.getComputedStyle(n).backgroundColor;
+			return (
+				!n.textContent?.trim() &&
+				r.width >= 6 &&
+				r.height >= 6 &&
+				bg !== 'transparent' &&
+				bg !== 'rgba(0, 0, 0, 0)'
+			);
+		});
+		return {
+			brand,
+			hasSvg: Boolean(svg),
+			hasMarkAttr: svg?.getAttribute('data-brand-mark') === 'modular-h',
+			hasCustomShapes: Boolean(
+				svg?.querySelector('path,polygon,polyline,text,line,circle,ellipse')
+			),
+			rectCount: rects.length,
+			firstRectWidth: rects[0]?.getBoundingClientRect().width ?? 0,
+			hasImg: Boolean(el.querySelector('img')),
+			hasCssMark
+		};
+	});
+	if (!raw) return {};
+	return { brand: raw.brand, brandLogo: classifyBrandLogo(raw) };
 }

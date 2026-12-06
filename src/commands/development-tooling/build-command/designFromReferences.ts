@@ -14,6 +14,11 @@ import {
 	referenceLayouts,
 	referencePrompt
 } from './designReferenceArtboards';
+import {
+	composeSharedShellArtboard,
+	isFullArtboardHtml,
+	renderSharedShell
+} from './designSharedShell';
 import type { Drawn, DrawTools, LayoutAsk } from './designFromReferences.types';
 
 /** A folder that keeps the run's evidence, and an empty one the model calls work in. */
@@ -26,11 +31,14 @@ export async function runFolders(root: string, name: string) {
 	};
 }
 
-function layoutStepPrompt(prompt: string, layout: string, ask: LayoutAsk) {
-	if (ask.fix) return `${prompt}\n\n${ask.fix}`;
+function layoutStepPrompt(prompt: string, layout: string, ask: LayoutAsk, shellMarkup?: string) {
+	const shellNote = shellMarkup
+		? `\n\nShared layout component from the registry (DO NOT draw your own sidebar, logo, nav links, or phone bottom tab bar; the command wraps your output inside this exact shell):\n${shellMarkup}\n\nDraw ONLY the page content and its <style> block to sit inside <div class="hub-shell-content"><!-- PAGE_CONTENT --></div> (return {"title","html"} without <!doctype>, <html>, <aside>, or .tabbar).`
+		: '';
+	if (ask.fix) return `${prompt}${shellNote}\n\n${ask.fix}`;
 	if (ask.existingHtml)
-		return `${prompt}\n\nExisting ${layout} artboard to rework:\n${ask.existingHtml}`;
-	return prompt;
+		return `${prompt}${shellNote}\n\nExisting ${layout} artboard to rework:\n${ask.existingHtml}`;
+	return `${prompt}${shellNote}`;
 }
 
 /**
@@ -48,22 +56,34 @@ export async function drawLayout(ask: LayoutAsk, tools: DrawTools) {
 	const reference = own && fills && { bytes: own.bytes, fills };
 	const asked = { layout, size, brief, fills: fills && largestFills(fills) };
 	const prompt = await referencePrompt(root, target, shown, asked);
+	const renderedShell = ask.sharedShell
+		? renderSharedShell(ask.sharedShell, target, layout, size)
+		: undefined;
 	const images = await shrunkPictures(browser, shown, { run, prefix: 'reference-' + layout });
 	const compare = reference
 		? (_: unknown, picture: Buffer) => referenceFailure(browser, picture, size, reference)
 		: undefined;
+	const compose = <T extends { title: string; html: string }>(made: T): T =>
+		ask.sharedShell && !isFullArtboardHtml(made.html)
+			? {
+					...made,
+					html: composeSharedShellArtboard(ask.sharedShell, target, { layout, size }, made.html)
+						.html
+				}
+			: made;
 	const step = {
 		stage: layout,
 		...(ask.model ? { model: ask.model } : {}),
-		prompt: layoutStepPrompt(prompt, layout, ask),
+		prompt: layoutStepPrompt(prompt, layout, ask, renderedShell?.markup),
 		images
 	};
 	const artboard = await drawArtboard(session, step, async (made) => {
-		checkArtboard(layout, size)(made);
+		const full = compose(made);
+		checkArtboard(layout, size)(full);
 		const file = 'step-' + (session.attempts.length + 1) + '-' + layout + '.png';
-		await renderedCheck(browser, made, { size, run, file, compare });
+		await renderedCheck(browser, full, { size, run, file, compare });
 	});
-	return { ...artboard, size };
+	return { ...compose(artboard), size };
 }
 
 /** The canvas names its boards Desktop, Tablet and Phone. */

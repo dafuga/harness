@@ -37,6 +37,8 @@ export interface BuildOptions {
 	parts?: string;
 	/** Mark the newest published plan against the shared-component list without planning again. */
 	sharedOnly?: boolean;
+	/** Re-render only the shared layout shell around existing page artboards without redrawing content. */
+	shellOnly?: boolean;
 	/** Recorded plan run folder whose model replies a mock plan replays. */
 	replies?: string;
 	eyeModel?: string;

@@ -1,5 +1,4 @@
 // @harness-uid u_kw7hf3onif
-import type { HubShellContract } from './designProductRules.types';
 import type { DesignProblem } from './designSelfCheck.types';
 import type { BoardSnapshot } from './designSelfCheckDefects.types';
 
@@ -10,72 +9,6 @@ const issue = (artboard: string, problem: string, theme?: string): DesignProblem
 });
 
 const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
-
-const isHubAppPage = (target: string, snapshots: BoardSnapshot[]) =>
-	!/(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(target) &&
-	!/\bGame/i.test(target) &&
-	!(snapshots.length > 0 && snapshots.every((s) => s.isOverlay)) &&
-	(/\b(?:Hub|Vault|Tracker|Private|Lists|Reminders|Tasks|Plans|Scheduled|ConnectDevice|Xfeed)\b/i.test(
-		target
-	) ||
-		snapshots.some((s) => Boolean(s.sidebar) || s.navItems.length > 0 || s.tabItems.length > 0));
-
-/** Compare Desktop/Tablet sidebar and Phone bottom tab bar against the shared Harness Hub shell. */
-export function shellConsistencyProblems(
-	snapshots: BoardSnapshot[],
-	target: string,
-	shell: HubShellContract
-): DesignProblem[] {
-	if (!isHubAppPage(target, snapshots)) return [];
-	const wideProblems = snapshots
-		.filter((s) => s.artboard === 'Desktop' || s.artboard === 'Tablet')
-		.flatMap((board) => boardShellProblems(board, shell));
-	const phone = snapshots.find((s) => s.artboard === 'Phone');
-	const phoneProblems = phone ? phoneTabProblems(phone, shell) : [];
-	return [...wideProblems, ...phoneProblems];
-}
-
-function boardShellProblems(board: BoardSnapshot, shell: HubShellContract): DesignProblem[] {
-	const missing = shell.sidebarItems.map(norm).filter((item) => !board.navItems.includes(item));
-	if (
-		!board.sidebar ||
-		(board.topNavItems.length > 0 && (missing.length > 0 || board.navItems.length < 4))
-	)
-		return [
-			issue(
-				board.artboard,
-				`${board.artboard} does not use the shared ${shell.brand} left sidebar layout.`
-			)
-		];
-	const problems: DesignProblem[] = [];
-	if (board.brand && !norm(board.brand).includes(norm(shell.brand)))
-		problems.push(
-			issue(
-				board.artboard,
-				`${board.artboard} uses wrong app brand "${board.brand}" instead of "${shell.brand}".`
-			)
-		);
-	if (missing.length)
-		problems.push(
-			issue(
-				board.artboard,
-				`${board.artboard} sidebar drifts from the shared ${shell.brand} shell (missing: ${missing.join(', ')}).`
-			)
-		);
-	return problems;
-}
-
-function phoneTabProblems(phone: BoardSnapshot, shell: HubShellContract): DesignProblem[] {
-	const missingTabs = shell.phoneTabs.map(norm).filter((tab) => !phone.tabItems.includes(tab));
-	return phone.tabItems.length < 4 || missingTabs.length
-		? [
-				issue(
-					'Phone',
-					`Phone bottom tab bar drifts from the shared ${shell.brand} tabs (${shell.phoneTabs.join(', ')}).`
-				)
-			]
-		: [];
-}
 
 /** Catch full-width row lists instead of rule 7 square tiles, search/status drift, locked contradiction, and product rule violations. */
 export function productRuleProblems(
@@ -101,24 +34,41 @@ export function productRuleProblems(
 	return [...singleBoard, ...parity];
 }
 
-const isFullWidthRowList = (l: BoardSnapshot['lists'][number], artboardWidth: number) =>
-	l.itemCount >= 3 &&
+const isRowList = (
+	l: BoardSnapshot['lists'][number],
+	artboardWidth: number,
+	isPhone: boolean,
+	desktopHasGrid: boolean
+) =>
 	l.columns === 1 &&
-	l.avgWidth >= Math.max(480, Math.round(artboardWidth * 0.48)) &&
+	!l.hasActionButtons &&
 	l.avgHeight > 0 &&
-	l.avgWidth / l.avgHeight >= 3.2 &&
-	!l.hasActionButtons;
+	(isPhone
+		? l.itemCount >= 2 &&
+			l.avgWidth >= Math.round(artboardWidth * 0.52) &&
+			(desktopHasGrid || l.avgWidth / l.avgHeight >= 2.0)
+		: l.itemCount >= 3 &&
+			l.avgWidth >= Math.max(480, Math.round(artboardWidth * 0.48)) &&
+			l.avgWidth / l.avgHeight >= 2.2);
 
 function rowListGridProblems(board: BoardSnapshot, desktop?: BoardSnapshot): DesignProblem[] {
-	if (board.artboard !== 'Desktop' && board.artboard !== 'Tablet') return [];
+	const desktopHasGrid = Boolean(desktop?.lists.some((l) => l.columns >= 2));
+	const desktopHasRows = Boolean(
+		desktop?.lists.some((l) => isRowList(l, desktop.width, false, false))
+	);
+	const desktopHasDetailRows = Boolean(
+		desktop?.lists.some((l) => l.columns === 1 && l.itemCount >= 3)
+	);
 	if (
-		board.artboard === 'Tablet' &&
+		board.artboard !== 'Desktop' &&
 		desktop &&
-		(desktop.cards.length >= 2 || desktop.lists.some((l) => l.columns === 1 && l.itemCount >= 3)) &&
-		!desktop.lists.some((l) => isFullWidthRowList(l, desktop.width))
+		(desktop.cards.length >= 2 || (desktopHasDetailRows && !desktopHasGrid)) &&
+		!desktopHasRows
 	)
 		return [];
-	const rowList = board.lists.find((l) => isFullWidthRowList(l, board.width));
+	const rowList = board.lists.find((l) =>
+		isRowList(l, board.width, board.artboard === 'Phone', desktopHasGrid)
+	);
 	return rowList
 		? [
 				issue(

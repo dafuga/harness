@@ -1,10 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
-import type {
-	ListGeometrySnapshot,
-	SearchBoxSnapshot,
-	StatusBlockSnapshot
-} from './designSelfCheckDefects.types';
+import { findBrandMeta } from './designSelfCheckHeader';
 
 /** Measure painted background, PNG average luminance (0-255), and whether the page is dark-only. */
 export async function measureRenderLuma(
@@ -61,65 +57,73 @@ export async function measureRenderLuma(
 	}, pngBytes.toString('base64'));
 }
 
-/** Brand name, sidebar navigation, header top-nav, phone bottom tabs, and overlay detection. */
-export async function findShellMeta(
-	page: Page,
-	height: number
-): Promise<{
-	brand?: string;
-	navItems: string[];
-	topNavItems: string[];
-	tabItems: string[];
-	isOverlay?: boolean;
-}> {
-	const [wide, mobile] = await Promise.all([
-		findSidebarAndTopNav(page),
+const activeClsRe =
+	/(?:^|\s)(?:active|current|selected|is-active|is-current|bh-is-active|sidebar-item-current|phone-tab-bar-tab-current|on|a)(?:\s|$)/i;
+
+const isActiveSignal = (item: { cur: boolean; cls: string }) =>
+	item.cur || activeClsRe.test(item.cls);
+
+/** Brand name, shared-logo check, sidebar navigation, active item, phone tabs, and overlay detection. */
+export async function findShellMeta(page: Page, height: number) {
+	const [brandMeta, wide, mobile] = await Promise.all([
+		findBrandMeta(page),
+		findSidebarNav(page),
 		findBottomTabs(page, height)
 	]);
-	const isOverlay = wide.isOverlay && wide.navItems.length === 0 && mobile.tabItems.length === 0;
+	const isOverlay = wide.isOverlay && wide.nav.length === 0 && mobile.tabs.length === 0;
 	return {
-		...(wide.brand ? { brand: wide.brand } : {}),
-		navItems: wide.navItems,
+		...brandMeta,
+		navItems: wide.nav.map((x) => x.label),
+		activeNavItems: wide.nav.filter(isActiveSignal).map((x) => x.label),
 		topNavItems: wide.topNavItems,
-		tabItems: mobile.tabItems,
+		tabItems: mobile.tabs.map((x) => x.label),
+		activeTabItems: mobile.tabs.filter(isActiveSignal).map((x) => x.label),
 		...(isOverlay ? { isOverlay: true } : {})
 	};
 }
 
-function findSidebarAndTopNav(page: Page) {
+function findSidebarNav(page: Page) {
 	return page.evaluate(() => {
 		const doc = globalThis.document;
 		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
 		const labelOf = (el: Element) => {
-			const clone = el.cloneNode(true) as Element;
-			for (const b of clone.querySelectorAll('b,.count,.badge,[class*="badge"],[class*="count"]'))
-				b.remove();
-			return clean(clone.textContent ?? '').toLowerCase();
+			const c = el.cloneNode(true) as Element;
+			c.querySelectorAll('b,.count,.badge,[class*="badge"],[class*="count"]').forEach((n) =>
+				n.remove()
+			);
+			return clean(c.textContent ?? '').toLowerCase();
 		};
-		const sideBrand = doc.body.querySelector('aside .brand,aside .sidebar-brand');
-		const brandEl = sideBrand ?? doc.body.querySelector('header .brand,.brand');
-		const brand = brandEl ? clean(brandEl.textContent ?? '') : undefined;
-		const overlaySel =
-			'[role="dialog"],[aria-modal="true"],.dialog,.modal,.sheet,[class*="sheet"],.drawer';
-		const sideRoots = [...doc.body.querySelectorAll('aside,nav')].filter((el) => {
-			if (el.closest('header,.card,' + overlaySel)) return false;
-			const r = el.getBoundingClientRect();
-			return r.left <= 48 && r.width <= 360 && r.height >= 200;
+		const signal = (el: Element) => ({
+			label: labelOf(el),
+			cls: typeof el.className === 'string' ? el.className : '',
+			cur:
+				el.getAttribute('aria-current') === 'page' ||
+				el.getAttribute('aria-selected') === 'true' ||
+				Boolean(el.querySelector('[aria-current="page"],[aria-selected="true"]'))
 		});
-		const navSel = 'a,button,.nav,.n,.ni,[class*="sidebar-item"],[class*="nav-item"],li';
-		const navItems = [
-			...new Set(
-				sideRoots
-					.flatMap((s) =>
-						[...s.querySelectorAll(navSel)]
-							.filter(
-								(el) => !el.querySelector('a,button,li,[class*="nav-item"],[class*="sidebar-item"]')
-							)
-							.map(labelOf)
+		const raw = [...doc.body.querySelectorAll('aside,nav')].filter((el) => {
+			const r = el.getBoundingClientRect();
+			return (
+				!el.closest('header,.card,[role="dialog"],[aria-modal="true"],.sheet') &&
+				r.left <= 48 &&
+				r.width <= 360 &&
+				r.height >= 200
+			);
+		});
+		const roots = raw.filter((el) => !raw.some((o) => o !== el && o.contains(el)));
+		const nav = roots
+			.flatMap((s) =>
+				[
+					...s.querySelectorAll(
+						'a,button,.nav,.n,.ni,[class*="sidebar-item"],[class*="nav-item"],li'
 					)
-					.filter(Boolean)
+				]
+					.filter(
+						(el) => !el.querySelector('a,button,li,[class*="nav-item"],[class*="sidebar-item"]')
+					)
+					.map(signal)
 			)
-		];
+			.filter((x) => Boolean(x.label));
 		const topNavItems = [
 			...new Set(
 				[...doc.body.querySelectorAll('header nav a,header nav button')]
@@ -129,8 +133,8 @@ function findSidebarAndTopNav(page: Page) {
 		];
 		const isOverlay =
 			Boolean(doc.body.querySelector('[role="dialog"],[aria-modal="true"],.sheet,.bottom-sheet')) &&
-			sideRoots.length === 0;
-		return { ...(brand ? { brand } : {}), navItems, topNavItems, isOverlay };
+			roots.length === 0;
+		return { nav, topNavItems, isOverlay };
 	});
 }
 
@@ -139,80 +143,35 @@ function findBottomTabs(page: Page, height: number) {
 		const doc = globalThis.document;
 		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
 		const labelOf = (el: Element) => {
-			const clone = el.cloneNode(true) as Element;
-			for (const b of clone.querySelectorAll('b,.count,.badge,[class*="badge"],[class*="count"]'))
-				b.remove();
-			return clean(clone.textContent ?? '').toLowerCase();
-		};
-		const overlaySel =
-			'[role="dialog"],[aria-modal="true"],.dialog,.modal,.sheet,[class*="sheet"],.drawer';
-		const bottomBars = [...doc.body.querySelectorAll('.tabbar,.tabs,nav')].filter((el) => {
-			if (el.closest('aside,header,.card,' + overlaySel)) return false;
-			const r = el.getBoundingClientRect();
-			return r.bottom >= artHeight - 110 && r.top >= artHeight - 160 && r.height <= 140;
-		});
-		const tabItems = [
-			...new Set(
-				bottomBars
-					.flatMap((b) => {
-						const links = [...b.querySelectorAll('a,button,.tab,[role="tab"]')];
-						return (links.length ? links : [...b.children]).map(labelOf);
-					})
-					.filter(Boolean)
-			)
-		];
-		return { tabItems };
-	}, height);
-}
-
-/** Search boxes, non-header status blocks, list layout geometry, and visible text. */
-export function findContentParityExtras(page: Page): Promise<{
-	searchBoxes: SearchBoxSnapshot[];
-	statusBlocks: StatusBlockSnapshot[];
-	lists: ListGeometrySnapshot[];
-	bodyText: string;
-}> {
-	return page.evaluate(() => {
-		const doc = globalThis.document;
-		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
-		const rawSearch = [...doc.body.querySelectorAll('[role="search"],input[type="search"]')];
-		const searchBoxes = rawSearch
-			.filter((el) => !rawSearch.some((o) => o !== el && el.contains(o)))
-			.map((el) => ({
-				inCard: Boolean(el.closest('.card,section.card,[class*="feed-card"]')),
-				top: Math.round(el.getBoundingClientRect().top)
-			}));
-		const rawStatus = [
-			...doc.body.querySelectorAll('.status,.rail,[role="status"],aside[aria-label*="status" i]')
-		].filter((el) => !el.closest('header,nav,.tabbar,.tabs,.card,.chips'));
-		const statusBlocks = rawStatus
-			.filter((el) => !rawStatus.some((o) => o !== el && o.contains(o)))
-			.map((el) => ({
-				text: clean(el.textContent ?? ''),
-				top: Math.round(el.getBoundingClientRect().top),
-				bottom: Math.round(el.getBoundingClientRect().bottom)
-			}));
-		const containers = [...doc.body.querySelectorAll('ul,ol,.rows,.card')].filter(
-			(el) => !el.closest('nav,header,aside')
-		);
-		const lists: ListGeometrySnapshot[] = [];
-		for (const box of containers) {
-			const items = [...box.children].filter((c) => c.matches('li,.row,.r'));
-			const rects = items
-				.map((it) => it.getBoundingClientRect())
-				.filter((r) => r.width > 0 && r.height > 0);
-			if (items.length < 3 || rects.length < 3) continue;
-			const columns = new Set(rects.map((r) => Math.round(r.left / 40))).size;
-			const avgWidth = Math.round(rects.reduce((s, r) => s + r.width, 0) / rects.length);
-			const avgHeight = Math.round(rects.reduce((s, r) => s + r.height, 0) / rects.length);
-			const hasActionButtons = items.some(
-				(it) =>
-					it.querySelectorAll(
-						'button:not(.row),.round-btn,.ib,.ic,.ac > *,.row-actions > *,[role="button"],a.btn'
-					).length >= 1
+			const c = el.cloneNode(true) as Element;
+			c.querySelectorAll('b,.count,.badge,[class*="badge"],[class*="count"]').forEach((n) =>
+				n.remove()
 			);
-			lists.push({ itemCount: rects.length, columns, avgWidth, avgHeight, hasActionButtons });
-		}
-		return { searchBoxes, statusBlocks, lists, bodyText: clean(doc.body.innerText ?? '') };
-	});
+			return clean(c.textContent ?? '').toLowerCase();
+		};
+		const raw = [...doc.body.querySelectorAll('.tabbar,.tabs,nav')].filter((el) => {
+			const r = el.getBoundingClientRect();
+			return (
+				!el.closest('aside,header,.card,[role="dialog"],[aria-modal="true"],.sheet') &&
+				r.bottom >= artHeight - 110 &&
+				r.top >= artHeight - 160 &&
+				r.height <= 140
+			);
+		});
+		const bars = raw.filter((el) => !raw.some((o) => o !== el && o.contains(el)));
+		const tabs = bars
+			.flatMap((b) => {
+				const links = [...b.querySelectorAll('a,button,.tab,.phone-tab-bar-tab,[role="tab"]')];
+				return (links.length ? links : [...b.children]).map((el) => ({
+					label: labelOf(el),
+					cls: typeof el.className === 'string' ? el.className : '',
+					cur:
+						el.getAttribute('aria-current') === 'page' ||
+						el.getAttribute('aria-selected') === 'true' ||
+						Boolean(el.querySelector('[aria-current="page"],[aria-selected="true"]'))
+				}));
+			})
+			.filter((x) => Boolean(x.label));
+		return { tabs };
+	}, height);
 }

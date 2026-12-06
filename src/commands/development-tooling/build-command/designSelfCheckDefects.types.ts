@@ -43,6 +43,19 @@ export interface ListGeometrySnapshot {
 	hasActionButtons: boolean;
 }
 
+export type BrandLogoStatus = 'shared' | 'custom' | 'empty' | 'missing';
+
+export interface RawBrandLogo {
+	brand?: string;
+	hasSvg: boolean;
+	hasMarkAttr: boolean;
+	hasCustomShapes: boolean;
+	rectCount: number;
+	firstRectWidth: number;
+	hasImg: boolean;
+	hasCssMark: boolean;
+}
+
 export interface BoardSnapshot {
 	artboard: string;
 	width: number;
@@ -55,9 +68,12 @@ export interface BoardSnapshot {
 	statusChips: StatusChipSnapshot[];
 	topIconBadges: IconBadgeSnapshot[];
 	brand?: string;
+	brandLogo?: BrandLogoStatus;
 	navItems: string[];
+	activeNavItems: string[];
 	topNavItems: string[];
 	tabItems: string[];
+	activeTabItems: string[];
 	searchBoxes: SearchBoxSnapshot[];
 	statusBlocks: StatusBlockSnapshot[];
 	lists: ListGeometrySnapshot[];

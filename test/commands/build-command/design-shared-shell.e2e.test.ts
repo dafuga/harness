@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest';
-import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
 import {
 	mockDesignPublisher,
 	mockDesignTracker
@@ -10,6 +10,55 @@ import { withTempDir } from '../../support/temporary';
 import { pageFixtureDraw } from './designPageDrawFixture';
 
 const repoRoot = process.cwd();
+
+function reorderApprovedNav(layout: string, html: string) {
+	if (layout !== 'desktop') return html;
+	const home =
+		'<div class="n">\n\t\t\t\t\t<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z" /></svg>Home\n\t\t\t\t</div>';
+	const plans =
+		'<div class="n">\n\t\t\t\t\t<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /></svg>Plans\n\t\t\t\t</div>';
+	return html.replace(home, '__SWAP__').replace(plans, home).replace('__SWAP__', plans);
+}
+
+function shiftApprovedActive(layout: string, html: string) {
+	if (layout === 'desktop')
+		return html
+			.replace('<div class="n a">', '<div class="n">')
+			.replace('<div class="n">', '<div class="n a">');
+	if (layout === 'phone')
+		return html
+			.replace('aria-current="page"', '')
+			.replace(
+				'<button class="tab" type="button">',
+				'<button class="tab" type="button" aria-current="page">'
+			);
+	return html;
+}
+
+function vaultContentOnlyHtml(layout: string) {
+	const cols = layout === 'phone' ? 2 : 3;
+	const badge =
+		layout === 'phone'
+			? '<button class="vs-ib" type="button" aria-label="2 computers trusted"><svg width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>2</span></button>'
+			: '<span class="chip">2 computers trusted</span>';
+	return `<style>
+.vs-page{padding:24px;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;align-items:center;gap:12px}
+.vs-ib{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:0;background:transparent;color:var(--hx-color-text)}
+.vs-tiles{display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:12px}
+.vs-tile{aspect-ratio:1/1;padding:14px;border-radius:10px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface-card);display:flex;flex-direction:column;justify-content:space-between}
+.vs-btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-primary-fill);color:var(--hx-color-primary-contrast);font:inherit;font-weight:600}
+</style>
+<div class="vs-page">
+	<header class="top"><h1>Vault settings</h1>${badge}</header>
+	<div class="actions"><button class="vs-btn" type="button">Backup</button></div>
+	<div class="vs-tiles">
+		<div class="vs-tile"><strong>Studio Mac</strong><span>Connected</span></div>
+		<div class="vs-tile"><strong>Atlas Book</strong><span>Idle</span></div>
+	</div>
+	<p class="status">Trusted via your Google account</p>
+</div>`;
+}
 
 test(
 	'self-check fails VaultSettingsPage run-tH8Mcr fixture for drawing a V logo instead of the shared Hub logo',
@@ -40,16 +89,14 @@ test(
 			});
 			expect(receipt.status).toBe('blocked');
 			const problems = receipt.checks[0]?.problems ?? [];
+			expect(problems.some((p) => p.artboard === 'Desktop' && /brand/i.test(p.problem))).toBe(true);
+			expect(problems.some((p) => p.artboard === 'Desktop' && /logo/i.test(p.problem))).toBe(true);
 			expect(
-				problems.some((p) => p.artboard === 'Desktop' && /brand/i.test(p.problem))
+				problems.some((p) => p.artboard === 'Desktop' && /sidebar|nav|home/i.test(p.problem))
 			).toBe(true);
-			expect(
-				problems.some((p) => p.artboard === 'Desktop' && /logo/i.test(p.problem))
-			).toBe(true);
-			expect(
-				problems.some((p) => p.artboard === 'Desktop' && /sidebar|nav|home|tasks/i.test(p.problem))
-			).toBe(true);
-			expect(problems.some((p) => p.artboard === 'Tablet' && /sidebar/i.test(p.problem))).toBe(true);
+			expect(problems.some((p) => p.artboard === 'Tablet' && /sidebar/i.test(p.problem))).toBe(
+				true
+			);
 			expect(problems.some((p) => p.artboard === 'Phone' && /tab bar/i.test(p.problem))).toBe(true);
 			expect(problems.some((p) => p.artboard === 'Phone' && /logo/i.test(p.problem))).toBe(true);
 			expect(problems.some((p) => p.artboard === 'Phone' && /active/i.test(p.problem))).toBe(true);
@@ -58,26 +105,19 @@ test(
 );
 
 test(
-	'self-check fails shared shell drift in nav order, extra nav items, and wrong or missing active item',
+	'self-check fails shared shell drift in nav order and wrong active item',
 	() =>
 		withTempDir('design-shell-order-active-', async (root) => {
-			const approvedDir = join(repoRoot, 'test/commands/build-command/fixtures/hub-reminders-page/approved');
-			const desktopHtml = readFileSync(join(approvedDir, 'Desktop.html'), 'utf8');
-
+			const approvedDir = join(
+				repoRoot,
+				'test/commands/build-command/fixtures/hub-reminders-page/approved'
+			);
+			expect(readFileSync(join(approvedDir, 'Desktop.html'), 'utf8')).toContain('Harness Hub');
 			const wrongOrder = await pageFixtureDraw(root, {
 				page: 'HubRemindersPage',
 				subdir: 'hub-reminders-page/approved',
 				withReferences: true,
-				mutate: (layout, html) => {
-					if (layout !== 'desktop') return html;
-					return html.replace(
-						/<div class="n">\s*<svg[\s\S]*?<\/svg>\s*Home\s*<\/div>\s*<div class="n">/,
-						'<div class="n"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg>Settings</div><div class="n"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg>Home</div><div class="n">'
-					).replace(
-						/<div class="n">\s*<svg[\s\S]*?<\/svg>\s*Settings\s*<\/div>/,
-						''
-					);
-				}
+				mutate: reorderApprovedNav
 			});
 			expect(wrongOrder.receipt.status).toBe('blocked');
 			expect(
@@ -85,24 +125,11 @@ test(
 					(p) => p.artboard === 'Desktop' && /order/i.test(p.problem)
 				)
 			).toBe(true);
-
 			const wrongActive = await pageFixtureDraw(root, {
 				page: 'HubRemindersPage',
 				subdir: 'hub-reminders-page/approved',
 				withReferences: true,
-				mutate: (layout, html) => {
-					if (layout === 'desktop') {
-						return html
-							.replace('<div class="n a">', '<div class="n">')
-							.replace('<div class="n">', '<div class="n a">');
-					}
-					if (layout === 'phone') {
-						return html
-							.replace('aria-current="page"', '')
-							.replace('<button class="tab" type="button">', '<button class="tab" type="button" aria-current="page">');
-					}
-					return html;
-				}
+				mutate: shiftApprovedActive
 			});
 			expect(wrongActive.receipt.status).toBe('blocked');
 			expect(
@@ -115,8 +142,6 @@ test(
 					(p) => p.artboard === 'Phone' && /active/i.test(p.problem)
 				)
 			).toBe(true);
-
-			expect(desktopHtml).toContain('Harness Hub');
 		}),
 	90_000
 );
@@ -126,13 +151,12 @@ test(
 	() =>
 		withTempDir('design-shell-compose-', async (root) => {
 			const prompts: { stage: string; prompt: string }[] = [];
-			const tracker = mockDesignTracker();
 			const receipt = await drawPageDesign(
 				root,
 				'VaultSettingsPage',
 				{ goal: 'Vault settings inside shared Hub layout' },
 				{
-					call: tracker.call,
+					call: mockDesignTracker().call,
 					publisher: mockDesignPublisher,
 					compareReferences: false,
 					model: async (_cwd, { prompt }) => {
@@ -144,24 +168,7 @@ test(
 						prompts.push({ stage: layout, prompt });
 						return {
 							costUsd: 0,
-							data: {
-								title: `Vault settings: ${layout}`,
-								html: `<style>
-.vs-page{padding:24px;display:flex;flex-direction:column;gap:20px}
-.vs-tiles{display:grid;grid-template-columns:repeat(${layout === 'phone' ? 2 : 3},minmax(0,1fr));gap:12px}
-.vs-tile{aspect-ratio:1/1;padding:14px;border-radius:10px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface-card);display:flex;flex-direction:column;justify-content:space-between}
-.vs-btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-primary-fill);color:var(--hx-color-primary-contrast);font:inherit;font-weight:600}
-</style>
-<div class="vs-page">
-	<header class="top"><h1>Vault settings</h1><span class="chip">2 computers trusted</span></header>
-	<div class="actions"><button class="vs-btn" type="button">Backup</button></div>
-	<div class="vs-tiles">
-		<div class="vs-tile"><strong>Studio Mac</strong><span>Connected</span></div>
-		<div class="vs-tile"><strong>Atlas Book</strong><span>Idle</span></div>
-	</div>
-	<p class="status">Trusted via your Google account</p>
-</div>`
-							}
+							data: { title: `Vault settings: ${layout}`, html: vaultContentOnlyHtml(layout) }
 						};
 					}
 				}
@@ -171,8 +178,9 @@ test(
 			const desktopPrompt = prompts.find((p) => p.stage === 'desktop')!.prompt;
 			expect(desktopPrompt).toContain('data-harness-component="sidebar"');
 			expect(desktopPrompt).toMatch(/only.*page content/i);
-			const phonePrompt = prompts.find((p) => p.stage === 'phone')!.prompt;
-			expect(phonePrompt).toContain('data-harness-component="phone-tab-bar"');
+			expect(prompts.find((p) => p.stage === 'phone')!.prompt).toContain(
+				'data-harness-component="phone-tab-bar"'
+			);
 		}),
 	90_000
 );

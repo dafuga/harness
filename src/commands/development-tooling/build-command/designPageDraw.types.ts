@@ -14,6 +14,8 @@ export interface PageDrawOptions {
 	reference?: string[];
 	/** Draw an approved page again; its approved artboards are the references. */
 	redraw?: boolean;
+	/** Re-render only the shared layout shell around existing page artboards without redrawing content. */
+	shellOnly?: boolean;
 	/** Review comments fed back into design rework. */
 	feedback?: string;
 }
