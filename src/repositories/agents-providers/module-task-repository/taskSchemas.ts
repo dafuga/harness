@@ -45,6 +45,13 @@ const taskDefinition = z.strictObject({
 		)
 		.max(64)
 		.optional(),
+	designImages: z
+		.array(path)
+		.max(8)
+		.optional()
+		.describe(
+			'Committed pictures, as paths in the task working folder, that go to the worker with its prompt as pictures, not as paths to read.'
+		),
 	instructions: text,
 	check: taskCheckSchema.optional(),
 	wantedContract: wantedContractSchema,

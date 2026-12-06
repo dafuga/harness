@@ -30,7 +30,7 @@ async function ran(input: Partial<TaskRunInput>) {
 		...{ provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' },
 		...{ cwd: '.', prompt: 'Build the Pill.', signal: new AbortController().signal },
 		...input
-	} as TaskRunInput);
+	});
 	return seen[0];
 }
 
@@ -64,6 +64,15 @@ describe('the pictures a Claude task is given', () => {
 		const [text, ...pictures] = JSON.parse(prompt).message.content;
 		expect(pictures).toHaveLength(1);
 		expect(text.text).toContain(JSON.stringify(gone));
+	});
+
+	test('when none can be attached the prompt is plain text that names every path, as before', async () => {
+		const gone = join(folder, 'gone.png');
+		const { command, prompt } = await ran({ images: [gone] });
+		expect(command).not.toContain('--input-format');
+		expect(prompt).toContain('Read these extracted frame images before editing:');
+		expect(prompt).toContain(JSON.stringify(gone));
+		expect(prompt.startsWith('{')).toBe(false);
 	});
 
 	test('a task with no pictures is sent as before: plain text, no input format', async () => {

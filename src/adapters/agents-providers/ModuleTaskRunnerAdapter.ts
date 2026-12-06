@@ -12,6 +12,7 @@ import { managedTaskSessions } from './module-task-runner-adapter/managedTaskSes
 import { completeOrchestration } from '../../services/agents-providers/completion-hooks/orchestratorCompletion';
 import { completionTurn } from '../../services/agents-providers/completion-hooks/completionRun';
 import type { CompletionTurnInput } from '../../services/agents-providers/completion-hooks/completionRun.types';
+import { claudeImageInput, claudeInputFlags } from './module-task-runner-adapter/claudeTaskImages';
 import { codexTaskCommand } from './module-task-runner-adapter/codexTaskCommand';
 import {
 	completeGeminiTask,
@@ -34,15 +35,18 @@ export class ModuleTaskRunnerAdapter implements TaskRunner {
 		const completion = input[completionTurn];
 		return managedTaskSessions(
 			input,
-			(current) =>
-				this.execute(
-					completionCommand(this.command(current), current.provider, completion === true),
-					taskImageInput(current),
+			async (current) => {
+				// The pictures are read first: only those that go in the prompt change the command.
+				const sent = await claudeImageInput(current);
+				return this.execute(
+					completionCommand(this.command(sent), sent.provider, completion === true),
+					sent,
 					(queued) => {
 						queued.onAdmitted?.();
 						return queued;
 					}
-				),
+				);
+			},
 			(events, code, current) => {
 				if (current.provider === 'claude') return this.claude(events, code, current);
 				if (current.provider === 'gemini') return completeGeminiTask(events, code, current);
@@ -90,16 +94,6 @@ export class ModuleTaskRunnerAdapter implements TaskRunner {
 		};
 	}
 }
-function taskImageInput(input: TaskRunInput): TaskRunInput {
-	if (input.provider !== 'claude' || !input.images?.length) return input;
-	return {
-		...input,
-		prompt:
-			input.prompt +
-			'\n\nRead these extracted frame images before editing:\n' +
-			input.images.map((path) => JSON.stringify(path)).join('\n')
-	};
-}
 function completionCommand(
 	command: string[],
 	provider: TaskSelection['provider'],
@@ -115,6 +109,7 @@ function claudeTaskCommand(selection: CodexTaskSelection): string[] {
 		'claude',
 		'-p',
 		'--verbose',
+		...claudeInputFlags(selection.images),
 		'--output-format',
 		'stream-json',
 		'--include-partial-messages',

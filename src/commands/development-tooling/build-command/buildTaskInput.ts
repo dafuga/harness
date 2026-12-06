@@ -100,6 +100,10 @@ export function taskCheck(build: TaskBuild, part: BuildPart, judge?: BuildJudge)
 		return { argv: changeCheckArgv(build, part, judged), timeoutMs: 600000 };
 	return { argv: judged ?? checkArgv(part.test), timeoutMs: 300000 };
 }
+/** Pure: the crop of a part's design, committed in the plan folder, as its coder is given it. */
+const designImages = (plan: PublishedPlan, part: BuildPart) =>
+	part.image ? { designImages: [`${plan.folder}/${part.image}`] } : {};
+
 /** Pure: the module task that asks the code worker to build one planned part from its contract. */
 export function buildTaskInput(
 	plan: PublishedPlan,
@@ -118,6 +122,8 @@ export function buildTaskInput(
 		module,
 		moduleGoal: `Render the ${part.name} of the approved ${plan.name} design.`,
 		verificationFiles: [part.test],
+		// The crop the brief names is also given to the coder as a picture with its prompt.
+		...designImages(plan, part),
 		instructions: buildTaskBrief(plan, build, asked, { landed, rows: judged?.rows }),
 		check: taskCheck(build, asked, judged?.judge),
 		wantedContract: {
