@@ -4324,7 +4324,7 @@
         "image": "shared-1.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-chip.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/status-chip.hub-reminders-page.test.ts",
         "task": "build-cn480b4p1z-status-chip",
         "uses": [],
         "reused": false,
@@ -4350,9 +4350,20 @@
             "minutes": 0.06171615783333546
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubRemindersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusChip.svelte: e40 [style] expected: background rgb(253,243,228), border 1px solid rgb(178,184,191), padding 0px 12px 0px 12px, text colour rgb(13,26,38), font-weight 400, line-height 15.4px (1.4), as the design draws this part (e40); seen: background rgb(232,243,255), no border, padding 0px 9px 0px 9px, text colour rgb(27,90,153), font-weight 600, line-height 22px (1.83) | Reused as it is from the shared component list, so judged on its own rows only: the style of e40 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (HubRemindersPage): 1 content row (e40 text \"Laptop overloaded\"), the size that follows from it (146x36 in the design) and the picture against shared-1.png.",
+        "module": "hub.component.shared-primitives-status-chip",
+        "registered": "ba2e2a92a52983139f28607dd1fe5b8dc84f613a",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/status-chip.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/status-chip.hub-reminders-page.test.ts"
+          ]
+        }
       },
       {
         "name": "NewReminderButton",
