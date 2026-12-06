@@ -1,0 +1,1148 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "VaultBackupDialog",
+    "designRevision": "6adb1974a6aa2d8b6f939110a514d1d3d0e46729",
+    "approvalItem": "38c8yjrkvv",
+    "imageFolder": "output/build-plans/VaultBackupDialog/run-z73E8t",
+    "pictures": [
+      {
+        "name": "VaultBackupDialog",
+        "file": "artboard-0.png",
+        "sha256": "45a0c031c328537b7337176b68d98650bdc554f956d658dd01a87a7ddc07b5e0",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "1ad57370bdf656a15e76a4f5cbc0e7c325fffed6634d93b49c9cd77dde706c81",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "1abfaa753e16eaf76761f61b6bd7d1f7230710267e8c21316cd3847c15d5ed61",
+        "width": 520,
+        "height": 471,
+        "x": 460,
+        "y": 96
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "7ee174c081888e979fc6bb9d45a90eb20fe3be26502b099718a4a522993a94b9",
+        "width": 520,
+        "height": 79,
+        "x": 460,
+        "y": 96
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-3.png",
+        "sha256": "d89116bdc6917c6bf862e74dd449a8f729a8ef9ecac92ab653443925a3e1df32",
+        "width": 390,
+        "height": 60,
+        "x": 0,
+        "y": 784
+      },
+      {
+        "name": "Encryption and export status",
+        "file": "main-2.png",
+        "sha256": "0af2c4b172fd6ccb4790aeeca2db83601b6ee1e9894e058cf503cc7eb763b132",
+        "width": 480,
+        "height": 48,
+        "x": 480,
+        "y": 431
+      },
+      {
+        "name": "Select field button",
+        "file": "shared-0.png",
+        "sha256": "1df215fc5a2dc4ccee8ee7130aa967145c5c489ae1b71e0998f098ddaa7b675f",
+        "width": 480,
+        "height": 53,
+        "x": 480,
+        "y": 218
+      },
+      {
+        "name": "Labeled form row",
+        "file": "shared-1.png",
+        "sha256": "e5d018b55c38978aed0ff094a3283747ccb6df8104af38a1afe68ab66e1b40ce",
+        "width": 480,
+        "height": 80,
+        "x": 480,
+        "y": 191
+      },
+      {
+        "name": "Details list",
+        "file": "shared-2.png",
+        "sha256": "4036611ab416558c57743bb3b3116c9ef919f26256de664151bfb33aac2c0d37",
+        "width": 480,
+        "height": 138,
+        "x": 480,
+        "y": 282
+      },
+      {
+        "name": "Label-value pair",
+        "file": "shared-3.png",
+        "sha256": "aecc18cc6c66425faed4d6ed52a0576b58c6aab237080572060bb160b8aac95c",
+        "width": 448,
+        "height": 50,
+        "x": 496,
+        "y": 298
+      },
+      {
+        "name": "Text button",
+        "file": "shared-4.png",
+        "sha256": "3b1dad8b0f385690d5eba5c359722f6b1d23044720f157348f1c878d04960165",
+        "width": 98,
+        "height": 53,
+        "x": 713,
+        "y": 494
+      },
+      {
+        "name": "VaultBackupDialog button",
+        "file": "shared-5.png",
+        "sha256": "5eb5383d8e197c562865b51d4750873d3b8d2ab182b7e75ec887953472fcfa67",
+        "width": 52,
+        "height": 52,
+        "x": 908,
+        "y": 116
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0078547,
+          "minutes": 2.3372909347166666,
+          "queuedMinutes": 1.2237840145833332,
+          "usage": {
+            "input_tokens": 2202,
+            "output_tokens": 15269,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0024518,
+          "minutes": 1.1494469069333335,
+          "queuedMinutes": 0.8568224673666667,
+          "usage": {
+            "input_tokens": 2493,
+            "output_tokens": 4405,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.001435,
+          "minutes": 0.8136210465333332,
+          "queuedMinutes": 0.6386329479166666,
+          "usage": {
+            "input_tokens": 2440,
+            "output_tokens": 2382,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0059038,
+          "minutes": 2.8228055451499996,
+          "queuedMinutes": 1.9955647493000002,
+          "usage": {
+            "input_tokens": 2203,
+            "output_tokens": 11367,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0090221,
+          "minutes": 2.2727997597166656,
+          "queuedMinutes": 1.0352246812500001,
+          "usage": {
+            "input_tokens": 2771,
+            "output_tokens": 17490,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0020857000000000002,
+          "minutes": 1.503002002783333,
+          "queuedMinutes": 1.2240940382,
+          "usage": {
+            "input_tokens": 2492,
+            "output_tokens": 3673,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0012204,
+          "minutes": 0.6622405326333343,
+          "queuedMinutes": 0.47187847361666696,
+          "usage": {
+            "input_tokens": 2424,
+            "output_tokens": 1956,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0011594,
+          "minutes": 1.432639664583333,
+          "queuedMinutes": 1.2734171312500004,
+          "usage": {
+            "input_tokens": 2389,
+            "output_tokens": 1841,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0015355,
+          "minutes": 1.2278482340166674,
+          "queuedMinutes": 1.0353581604166655,
+          "usage": {
+            "input_tokens": 3005,
+            "output_tokens": 2470,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-6",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0028480000000000003,
+          "minutes": 1.6306725625000003,
+          "queuedMinutes": 1.2355245381999993,
+          "usage": {
+            "input_tokens": 2815,
+            "output_tokens": 5133,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0023936,
+          "minutes": 1.7327499659666656,
+          "queuedMinutes": 1.435819031949999,
+          "usage": {
+            "input_tokens": 2866,
+            "output_tokens": 4214,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 17.585117155533332,
+      "costUsd": 0.037910000000000006,
+      "artboard": "designs/vault-backup-dialog-redraw/Desktop.html",
+      "artboardBlob": "e3800332ab106281c1a42ca258e9c16ec2648e63"
+    },
+    "main": [
+      {
+        "name": "VaultBackupDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Encryption and export status",
+        "description": "Note with an icon stating that the backup is encrypted to this device's key before it is saved, and that the last export is not recorded.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Select field button",
+        "description": "Combobox field showing the selected recovery device (Studio Mac) with a leading icon and a trailing chevron.",
+        "usedBy": [
+          "Labeled form row"
+        ],
+        "decision": "reuse",
+        "designMatch": "SelectFieldButton",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Labeled form row",
+        "description": "Field group with the 'Recovery device' label stacked above the select control.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabeledFormRow",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Details list",
+        "description": "Definition list grouping the backup detail rows for Device ID and backup public-key fingerprint.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "DetailsList",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Label-value pair",
+        "description": "Label stacked above its value, repeated for Device ID and backup public-key fingerprint.",
+        "usedBy": [
+          "Details list"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabelValuePair",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Text button",
+        "description": "Text-style button for the Cancel action in the dialog footer. Also covers \"Export backup\".",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-4.png",
+        "sizeVariants": [
+          {
+            "size": "140x45",
+            "width": 140,
+            "height": 45,
+            "elementId": "e89",
+            "usedBy": [
+              "VaultBackupDialog"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "bg:rgb(110, 97, 47);fg:rgb(255, 255, 255);border:rgb(110, 97, 47)",
+            "label": "Export backup",
+            "elementId": "e89",
+            "usedBy": [
+              "VaultBackupDialog"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "VaultBackupDialog button",
+        "description": "The button inside VaultBackupDialog, reading \"Close\".",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Vault backup export controller",
+        "description": "Dialog logic for exporting a vault backup. Holds the selected recovery device and whether an export is running, loads the time of the last export, starts the export to the selected device when it is confirmed, saves the resulting encrypted backup, and dismisses the dialog without exporting when it is cancelled or closed.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Vault backup API client",
+        "description": "Remote requests that create an encrypted vault backup addressed to a chosen recovery device and read the record of the most recent export, which is absent when no export has been made.",
+        "usedBy": [
+          "Vault backup export controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Recovery device store",
+        "description": "Source of the recovery devices that can receive a vault backup, each with a display name, a device ID, and a backup public-key fingerprint.",
+        "usedBy": [
+          "Vault backup export controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Backup detail formatter",
+        "description": "Helper that turns device IDs, backup public-key fingerprints, and the last export time into the display text used in the dialog, including the fallback text when no export has been recorded. Fingerprints are shown in grouped four-character blocks.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Active vault store",
+        "description": "Source of the name of the currently open vault, used in the dialog's introductory text.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 248,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/vault-backup-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 248,
+          "y": 0,
+          "width": 1192,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e57",
+        "rect": {
+          "x": 460,
+          "y": 96,
+          "width": 520,
+          "height": 471
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/vault-backup-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 460,
+          "y": 171,
+          "width": 520,
+          "height": 396
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e58",
+        "rect": {
+          "x": 460,
+          "y": 96,
+          "width": 520,
+          "height": 75
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/vault-backup-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e48",
+        "rect": {
+          "x": 0,
+          "y": 784,
+          "width": 390,
+          "height": 60
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/vault-backup-dialog-redraw/Phone.html",
+        "artboardIndex": 2,
+        "slot": null,
+        "backdrop": true,
+        "image": "layout-3.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "VaultBackupDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole page is shown: sidebar navigation, the Vault header with its Unlocked chip and Back up vault button, and the Export vault backup dialog. Nothing is cut off at the edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "45a0c031c328537b7337176b68d98650bdc554f956d658dd01a87a7ddc07b5e0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "1ad57370bdf656a15e76a4f5cbc0e7c325fffed6634d93b49c9cd77dde706c81"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e57"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e57.",
+        "sha256": "1abfaa753e16eaf76761f61b6bd7d1f7230710267e8c21316cd3847c15d5ed61"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e58.",
+        "sha256": "7ee174c081888e979fc6bb9d45a90eb20fe3be26502b099718a4a522993a94b9"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-3.png",
+        "elementIds": [
+          "e48"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e48.",
+        "sha256": "d89116bdc6917c6bf862e74dd449a8f729a8ef9ecac92ab653443925a3e1df32"
+      },
+      {
+        "name": "Encryption and export status",
+        "image": "main-2.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the lock icon and the full two-line note, including the 'Last export: not recorded' wording.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0af2c4b172fd6ccb4790aeeca2db83601b6ee1e9894e058cf503cc7eb763b132",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Select field button",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e68"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole button with leading laptop icon, Studio Mac text and trailing chevron, with no label included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1df215fc5a2dc4ccee8ee7130aa967145c5c489ae1b71e0998f098ddaa7b675f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Labeled form row",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Recovery device' label stacked above the select control with icon, Studio Mac text and chevron.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e5d018b55c38978aed0ff094a3283747ccb6df8104af38a1afe68ab66e1b40ce",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Details list",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows both label-value rows, Device ID and backup public-key fingerprint, inside the card. The dl is whole and nothing beside it is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4036611ab416558c57743bb3b3116c9ef919f26256de664151bfb33aac2c0d37",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label-value pair",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one intact instance: the Device ID label above its value HX-7K2Q-4M9P-0D15. No other content is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "aecc18cc6c66425faed4d6ed52a0576b58c6aab237080572060bb160b8aac95c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e88"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full Cancel button is visible, with all four rounded corners and its border drawn as in the design. Nothing beside it is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3b1dad8b0f385690d5eba5c359722f6b1d23044720f157348f1c878d04960165",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "VaultBackupDialog button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e62"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split VaultBackupDialog; whole and not blank.",
+        "model": "code",
+        "sha256": "5eb5383d8e197c562865b51d4750873d3b8d2ab182b7e75ec887953472fcfa67",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 12,
+    "layout": 4,
+    "main": 2,
+    "shared": 6,
+    "behaviors": 5,
+    "chargedAttempts": 11
+  },
+  "inputs": {
+    "manifest": "designs/pages/VaultBackupDialog.json",
+    "artboards": [
+      {
+        "name": "VaultBackupDialog: desktop",
+        "path": "designs/vault-backup-dialog-redraw/Desktop.html",
+        "blob": "e3800332ab106281c1a42ca258e9c16ec2648e63"
+      },
+      {
+        "name": "VaultBackupDialog: tablet",
+        "path": "designs/vault-backup-dialog-redraw/Tablet.html",
+        "blob": "0c79394b944323a4c054fa9d557a7b121de1d3a6"
+      },
+      {
+        "name": "VaultBackupDialog: phone",
+        "path": "designs/vault-backup-dialog-redraw/Phone.html",
+        "blob": "e64a86a159a77befddf9528cdee1052510177208"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Vault backup export controller",
+          "description": "Dialog logic for exporting a vault backup. Holds the selected recovery device and whether an export is running, loads the time of the last export, starts the export to the selected device when it is confirmed, saves the resulting encrypted backup, and dismisses the dialog without exporting when it is cancelled or closed.",
+          "usedBy": [
+            "VaultBackupDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Vault backup API client",
+          "description": "Remote requests that create an encrypted vault backup addressed to a chosen recovery device and read the record of the most recent export, which is absent when no export has been made.",
+          "usedBy": [
+            "Vault backup export controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Recovery device store",
+          "description": "Source of the recovery devices that can receive a vault backup, each with a display name, a device ID, and a backup public-key fingerprint.",
+          "usedBy": [
+            "Vault backup export controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Backup detail formatter",
+          "description": "Helper that turns device IDs, backup public-key fingerprints, and the last export time into the display text used in the dialog, including the fallback text when no export has been recorded. Fingerprints are shown in grouped four-character blocks.",
+          "usedBy": [
+            "VaultBackupDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Active vault store",
+          "description": "Source of the name of the currently open vault, used in the dialog's introductory text.",
+          "usedBy": [
+            "VaultBackupDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Encryption and export status",
+          "description": "Note with an icon stating that the backup is encrypted to this device's key before it is saved, and that the last export is not recorded."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Select field button",
+          "description": "Combobox field showing the selected recovery device (Studio Mac) with a leading icon and a trailing chevron.",
+          "usedBy": [
+            "Labeled form row"
+          ],
+          "decision": "reuse",
+          "library": "SelectFieldButton"
+        },
+        {
+          "name": "Labeled form row",
+          "description": "Field group with the 'Recovery device' label stacked above the select control.",
+          "usedBy": [
+            "VaultBackupDialog"
+          ],
+          "decision": "reuse",
+          "library": "LabeledFormRow"
+        },
+        {
+          "name": "Details list",
+          "description": "Definition list grouping the backup detail rows for Device ID and backup public-key fingerprint.",
+          "usedBy": [
+            "VaultBackupDialog"
+          ],
+          "decision": "reuse",
+          "library": "DetailsList"
+        },
+        {
+          "name": "Label-value pair",
+          "description": "Label stacked above its value, repeated for Device ID and backup public-key fingerprint.",
+          "usedBy": [
+            "Details list"
+          ],
+          "decision": "reuse",
+          "library": "LabelValuePair"
+        },
+        {
+          "name": "Text button",
+          "description": "Text-style button for the Cancel action in the dialog footer. Also covers \"Export backup\".",
+          "usedBy": [
+            "VaultBackupDialog"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "sizeVariants": [
+            {
+              "size": "140x45",
+              "width": 140,
+              "height": 45,
+              "elementId": "e89",
+              "usedBy": [
+                "VaultBackupDialog"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "bg:rgb(110, 97, 47);fg:rgb(255, 255, 255);border:rgb(110, 97, 47)",
+              "label": "Export backup",
+              "elementId": "e89",
+              "usedBy": [
+                "VaultBackupDialog"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "VaultBackupDialog button",
+          "description": "The button inside VaultBackupDialog, reading \"Close\".",
+          "usedBy": [
+            "VaultBackupDialog"
+          ],
+          "decision": "reuse",
+          "library": "IconOnlyCloseButton"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "VaultBackupDialog",
+      "file": "artboard-0.png",
+      "sha256": "45a0c031c328537b7337176b68d98650bdc554f956d658dd01a87a7ddc07b5e0",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "1ad57370bdf656a15e76a4f5cbc0e7c325fffed6634d93b49c9cd77dde706c81",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "1abfaa753e16eaf76761f61b6bd7d1f7230710267e8c21316cd3847c15d5ed61",
+      "width": 520,
+      "height": 471,
+      "x": 460,
+      "y": 96
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "7ee174c081888e979fc6bb9d45a90eb20fe3be26502b099718a4a522993a94b9",
+      "width": 520,
+      "height": 79,
+      "x": 460,
+      "y": 96
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-3.png",
+      "sha256": "d89116bdc6917c6bf862e74dd449a8f729a8ef9ecac92ab653443925a3e1df32",
+      "width": 390,
+      "height": 60,
+      "x": 0,
+      "y": 784
+    },
+    {
+      "name": "Encryption and export status",
+      "file": "main-2.png",
+      "sha256": "0af2c4b172fd6ccb4790aeeca2db83601b6ee1e9894e058cf503cc7eb763b132",
+      "width": 480,
+      "height": 48,
+      "x": 480,
+      "y": 431
+    },
+    {
+      "name": "Select field button",
+      "file": "shared-0.png",
+      "sha256": "1df215fc5a2dc4ccee8ee7130aa967145c5c489ae1b71e0998f098ddaa7b675f",
+      "width": 480,
+      "height": 53,
+      "x": 480,
+      "y": 218
+    },
+    {
+      "name": "Labeled form row",
+      "file": "shared-1.png",
+      "sha256": "e5d018b55c38978aed0ff094a3283747ccb6df8104af38a1afe68ab66e1b40ce",
+      "width": 480,
+      "height": 80,
+      "x": 480,
+      "y": 191
+    },
+    {
+      "name": "Details list",
+      "file": "shared-2.png",
+      "sha256": "4036611ab416558c57743bb3b3116c9ef919f26256de664151bfb33aac2c0d37",
+      "width": 480,
+      "height": 138,
+      "x": 480,
+      "y": 282
+    },
+    {
+      "name": "Label-value pair",
+      "file": "shared-3.png",
+      "sha256": "aecc18cc6c66425faed4d6ed52a0576b58c6aab237080572060bb160b8aac95c",
+      "width": 448,
+      "height": 50,
+      "x": 496,
+      "y": 298
+    },
+    {
+      "name": "Text button",
+      "file": "shared-4.png",
+      "sha256": "3b1dad8b0f385690d5eba5c359722f6b1d23044720f157348f1c878d04960165",
+      "width": 98,
+      "height": 53,
+      "x": 713,
+      "y": 494
+    },
+    {
+      "name": "VaultBackupDialog button",
+      "file": "shared-5.png",
+      "sha256": "5eb5383d8e197c562865b51d4750873d3b8d2ab182b7e75ec887953472fcfa67",
+      "width": 52,
+      "height": 52,
+      "x": 908,
+      "y": 116
+    }
+  ]
+}

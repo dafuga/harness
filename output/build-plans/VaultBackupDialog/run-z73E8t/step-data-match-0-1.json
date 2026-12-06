@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Vault backup export controller\",\"description\":\"Dialog logic for exporting a vault backup. Holds the selected recovery device and whether an export is running, loads the time of the last export, starts the export to the selected device when it is confirmed, saves the resulting encrypted backup, and dismisses the dialog without exporting when it is cancelled or closed.\",\"usedBy\":[\"VaultBackupDialog\"]},{\"name\":\"Vault backup API client\",\"description\":\"Remote requests that create an encrypted vault backup addressed to a chosen recovery device and read the record of the most recent export, which is absent when no export has been made.\",\"usedBy\":[\"Vault backup export controller\"]},{\"name\":\"Recovery device store\",\"description\":\"Source of the recovery devices that can receive a vault backup, each with a display name, a device ID, and a backup public-key fingerprint.\",\"usedBy\":[\"Vault backup export controller\"]}]\nExisting repo modules:\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSize.ts: Summarize the sizes recorded in the source tree without reading file content.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized conte\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encr\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconne\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/shared-primitives/DialogFrame.dimensions.ts: Provides DialogFrame's fixed box sizes per variant, its header variant lookup, which heade\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/NewDeviceAccessDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0024518,
+    "minutes": 1.1494469069333335,
+    "queuedMinutes": 0.8568224673666667,
+    "usage": {
+      "input_tokens": 2493,
+      "output_tokens": 4405,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Vault backup export controller",
+        "description": "Dialog logic for exporting a vault backup. Holds the selected recovery device and whether an export is running, loads the time of the last export, starts the export to the selected device when it is confirmed, saves the resulting encrypted backup, and dismisses the dialog without exporting when it is cancelled or closed.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Vault backup API client",
+        "description": "Remote requests that create an encrypted vault backup addressed to a chosen recovery device and read the record of the most recent export, which is absent when no export has been made.",
+        "usedBy": [
+          "Vault backup export controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Recovery device store",
+        "description": "Source of the recovery devices that can receive a vault backup, each with a display name, a device ID, and a backup public-key fingerprint.",
+        "usedBy": [
+          "Vault backup export controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

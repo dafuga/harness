@@ -1,0 +1,67 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage VaultBackupDialog outline: div (3 div items); footer (2 button items)\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne57|-|section|dialog|||520x472\ne65|e57|div||||520x328\ne66|e65|div||||472x72\ne67|e66|span|||Recovery device|472x24\ne68|e66|button|combobox|||472x48\ne69|e68|svg||||16x16\ne72|e68|span|||Studio Mac|472x48\ne73|e68|svg||||16x16\ne75|e65|dl||||472x128\ne76|e75|div||||440x40\ne77|e76|dt|||Device ID|440x16\ne78|e76|dd|||HX-7K2Q-4M9P-0D15|440x24\ne79|e75|div||||440x40\ne80|e79|dt|||Backup public-key fingerprint|440x16\ne81|e79|dd|||9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18|440x24\ne82|e65|p||||472x40\ne83|e82|svg||||16x16\ne86|e82|span|||Encrypted to this device's key before it is saved. Last export: not recorded.|448x40\ne87|e57|footer||||520x72\ne88|e87|button|||Cancel|88x48\ne89|e87|button|||Export backup|144x48\nAlternate layouts summary: VaultBackupDialog: tablet: h2:Export vault backup, p:Atlas vault, encrypted to the recove, button:Close, button:Cancel, button:Export backup | VaultBackupDialog: phone: h2:Export vault backup, p:Atlas vault, encrypted to the recove, button:Close, button:Cancel, button:Export backup",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0078547,
+    "minutes": 2.3372909347166666,
+    "queuedMinutes": 1.2237840145833332,
+    "usage": {
+      "input_tokens": 2202,
+      "output_tokens": 15269,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Vault backup export controller",
+        "description": "Dialog logic for exporting a vault backup. Holds the selected recovery device and whether an export is running, loads the time of the last export, starts the export to the selected device when it is confirmed, saves the resulting encrypted backup, and dismisses the dialog without exporting when it is cancelled or closed.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ]
+      },
+      {
+        "name": "Vault backup API client",
+        "description": "Remote requests that create an encrypted vault backup addressed to a chosen recovery device and read the record of the most recent export, which is absent when no export has been made.",
+        "usedBy": [
+          "Vault backup export controller"
+        ]
+      },
+      {
+        "name": "Recovery device store",
+        "description": "Source of the recovery devices that can receive a vault backup, each with a display name, a device ID, and a backup public-key fingerprint.",
+        "usedBy": [
+          "Vault backup export controller"
+        ]
+      },
+      {
+        "name": "Backup detail formatter",
+        "description": "Helper that turns device IDs, backup public-key fingerprints, and the last export time into the display text used in the dialog, including the fallback text when no export has been recorded. Fingerprints are shown in grouped four-character blocks.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ]
+      },
+      {
+        "name": "Active vault store",
+        "description": "Source of the name of the currently open vault, used in the dialog's introductory text.",
+        "usedBy": [
+          "VaultBackupDialog"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
