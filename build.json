@@ -4578,7 +4578,8 @@
         "module": "hub.component.planning-collaboration-hub-reminders-work-reminders-section",
         "registered": "01ddb722a3ec49718d122803ed7c2a751197ee6a",
         "scaffold": "atomic",
-        "checkpoint": "25e7984c5d1526d12fbcd29f188768f4d5339ace"
+        "checkpoint": "25e7984c5d1526d12fbcd29f188768f4d5339ace",
+        "landed": "330ac641c4377ca4499c3abf1b3da5c519c182be"
       },
       {
         "name": "Personal reminders section",
@@ -4625,7 +4626,8 @@
         "module": "hub.component.planning-collaboration-hub-reminders-personal-reminders-section",
         "registered": "01ddb722a3ec49718d122803ed7c2a751197ee6a",
         "scaffold": "atomic",
-        "checkpoint": "02580ad5f3736f62da4ae0302792c3128c383bb6"
+        "checkpoint": "02580ad5f3736f62da4ae0302792c3128c383bb6",
+        "landed": "330ac641c4377ca4499c3abf1b3da5c519c182be"
       },
       {
         "name": "HubRemindersPage",
