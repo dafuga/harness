@@ -3908,10 +3908,23 @@
           "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
           "state": "reuse"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout) matches its design: 5 rows seen",
+            "minutes": 0.10452834933333312
+          }
+        ],
         "existing": {
           "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Phone tab bar",
