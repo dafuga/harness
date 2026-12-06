@@ -88,7 +88,7 @@ function sectionPrompt(
 		: '';
 	const layoutRule =
 		ask.layout === 'phone'
-			? 'Phone rules: max width 390px, no horizontal overflow, >=44px touch targets, compact icon badges in header, 2-column square tiles for new lists.'
+			? 'Phone rules: max width 390px, no horizontal overflow, >=44px touch targets, compact icon badges in header, 2-column content-height compact tiles for new lists.'
 			: `Keep width <= ${ctx.size.width}px with normal flow/flex, >=6px gap between chips and text, no overlapping text or fixed heights.`;
 	return clampDesignPrompt([
 		`Draw ONLY section "${section.title}" (id: ${section.id}, kind: ${section.kind}) for ${ask.layout} ${box} of ${ask.target} inside .${outline.pageClass}.`,

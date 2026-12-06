@@ -38,7 +38,11 @@ function isBehindOverlay(node: Element, under: Element): boolean {
 function coveredTextsInPage(): [string, string][] {
 	const doc = globalThis.document;
 	const clear = new Set(['rgba(0, 0, 0, 0)', 'transparent']);
-	const words = (node: Node) => (node.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+	const words = (node: Node) =>
+		(node.textContent ?? '')
+			.replace(/(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g, ' ')
+			.trim()
+			.slice(0, 40);
 	const lines = (text: Node) => {
 		const r = doc.createRange();
 		r.selectNodeContents(text);
@@ -84,7 +88,11 @@ function spilledTextsInPage(): [string, number][] {
 		const edged = parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none';
 		return el === doc.body || !clear.has(s.backgroundColor) || edged;
 	};
-	const words = (node: Node) => (node.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+	const words = (node: Node) =>
+		(node.textContent ?? '')
+			.replace(/(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g, ' ')
+			.trim()
+			.slice(0, 40);
 	const spill = (text: Node) => {
 		let box: Element | null = text.parentElement!.closest('*');
 		while (box && !boxed(box)) box = box.parentElement;

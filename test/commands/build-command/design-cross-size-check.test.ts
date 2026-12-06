@@ -54,7 +54,9 @@ describe('cross-size design parity checks and rework brief', () => {
 			'Phone is missing action "copy code" shown on desktop.'
 		]);
 	});
+});
 
+describe('overlay action parity checks', () => {
 	test('does not fail Phone full-screen overlay sheets for missing Desktop background-scrim page buttons', () => {
 		const desktopWithScrim = {
 			...board('Desktop', ['Step 1']),
@@ -78,6 +80,9 @@ describe('cross-size design parity checks and rework brief', () => {
 		const nonOverlayPhone = { ...board('Phone', ['Step 1']), actions: [] };
 		expect(crossSizeContentProblems([desktopWithScrim, nonOverlayPhone]).length).toBeGreaterThan(0);
 	});
+});
+
+describe('rework brief desktop html sharing', () => {
 
 	test('includes desktop html in tablet and phone briefs during rework even with reviewed pictures', () => {
 		const state = {
@@ -139,7 +144,9 @@ describe('tablet row-list product rule parity', () => {
 		expect(gridProblems.some((p) => /content-height compact tiles/i.test(p.problem))).toBe(true);
 		expect(gridProblems.some((p) => /square tiles/i.test(p.problem))).toBe(false);
 	});
+});
 
+describe('phone tile wording in referencePrompt', () => {
 	test('phone referencePrompt asks for content-height compact tiles instead of square tiles', async () => {
 		const prompt = await referencePrompt(process.cwd(), 'HubProjectsPage', [], {
 			layout: 'phone',
@@ -149,6 +156,9 @@ describe('tablet row-list product rule parity', () => {
 		expect(prompt).toContain('content-height compact tiles');
 		expect(prompt).not.toMatch(/square tiles/i);
 	});
+});
+
+describe('phone collapsed row-list parity', () => {
 
 	test('flags collapsed phone row lists even when desktop has multiple cards if one card has a multi-column grid', () => {
 		const desktopMulti = {
