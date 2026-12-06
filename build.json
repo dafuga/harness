@@ -4206,8 +4206,21 @@
           "branch": "build/integration-4dec",
           "commit": "b3a11073687c6f0154b9b384fcbeb91cff36d1c1"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/ReminderList.svelte matches its design: 0 rows seen | Reused as it is from the shared component list: the plan records no style of this part's own, so nothing of its own was judged here. | Left to the part that composes it and is judged in full with this page's content (Work reminders section, HubRemindersPage): 6 content rows (e62 text \"Run the weekly approvals\", e63 text \"Due now Atlas · Weekly\", e64 text \"Due now\", e152 text \"Plan the Cedar January release\", e153 text \"Mon 7 Dec Cedar\", e154 text \"Mon 7 Dec\"), the size that follows from them (578x399 in the design) and the picture against shared-4.png.",
+            "minutes": 0.05427963396666649
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Reminders toolbar",
