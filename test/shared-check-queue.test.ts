@@ -146,3 +146,47 @@ test('a running --release blocks 2 normals until completion, then both normals r
 		rmSync(inputs.folder, { recursive: true, force: true });
 	}
 }, 40_000);
+
+test('in-flight slot requests are isolated from legacy requests-table workers', () => {
+	const inputs = fixture();
+	const legacyCheckScript = `
+		import { Database } from 'bun:sqlite';
+		import { join } from 'node:path';
+		import { CheckQueue } from ${JSON.stringify(resolve('scripts/shared-checks/checkQueue.ts'))};
+		import { workCheckQueue } from ${JSON.stringify(resolve('scripts/shared-checks/checkWorker.ts'))};
+		const [home, repo, commit] = process.argv.slice(1);
+		const queue = new CheckQueue(home);
+		const abort = new AbortController();
+		let releaseRun;
+		const run = () => new Promise((resolveRun) => {
+			releaseRun = () => resolveRun({ status: 'passed', checks: [], elapsedMs: 1, tree: commit });
+		});
+		try {
+			queue.add({ id: 'slot-req-1', repo, commit, item: 'g4bb8d', release: false, exact: true, priority: 'normal' });
+			const worker = workCheckQueue(queue, { run, note: async () => {}, signal: abort.signal, coalesceMs: 0 });
+			const deadline = Date.now() + 5000;
+			while (!releaseRun && Date.now() < deadline) await Bun.sleep(20);
+			const legacyDb = new Database(join(home, 'queue.sqlite'));
+			legacyDb.exec('CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, priority INTEGER NOT NULL, request TEXT NOT NULL, result TEXT, notified INTEGER NOT NULL DEFAULT 0)');
+			const visibleToLegacy = legacyDb.query('SELECT id FROM requests WHERE result IS NULL').all();
+			legacyDb.close();
+			releaseRun();
+			await worker;
+			console.log(JSON.stringify(visibleToLegacy));
+		} finally {
+			abort.abort();
+			releaseRun?.();
+			queue.close();
+		}
+	`;
+	try {
+		const out = execFileSync(
+			'bun',
+			['-e', legacyCheckScript, join(inputs.home, 'checks'), inputs.repo, inputs.first],
+			{ encoding: 'utf8', timeout: 30_000 }
+		);
+		expect(JSON.parse(out)).toEqual([]);
+	} finally {
+		rmSync(inputs.folder, { recursive: true, force: true });
+	}
+}, 40_000);
