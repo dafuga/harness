@@ -35,11 +35,19 @@ const navTargets: [RegExp, { sidebar: string; phoneTab: string }][] = [
 	[/Home/i, { sidebar: 'home', phoneTab: 'home' }]
 ];
 
+/** Whether a target explicitly names a standalone overlay, game, or non-Hub-shell screen. */
+export function isNonShellTarget(target: string): boolean {
+	const clean = target.replace(/^the page\s+/i, '').trim();
+	return (
+		/(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(clean) ||
+		/(?:^|[^a-z])Game|^HubGame/i.test(clean)
+	);
+}
+
 /** Whether a page target belongs to the shared Harness Hub application shell. */
 export function usesHubShell(target: string): boolean {
+	if (isNonShellTarget(target)) return false;
 	const clean = target.replace(/^the page\s+/i, '').trim();
-	if (/(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(clean)) return false;
-	if (/(?:^|[^a-z])Game|^HubGame/i.test(clean)) return false;
 	return /^(?:Hub|Vault|Tracker|Private|Lists|Reminders|Tasks|Plans|Scheduled|ConnectDevice|Xfeed)/i.test(
 		clean
 	);

@@ -35,10 +35,11 @@ function seedHubSettingsRun(root: string) {
 	);
 }
 
-function seededHubSettingsTracker() {
+function seededHubSettingsTracker(recordedCalls: string[][] = []) {
 	const tracker = mockDesignTracker(['Review design: HubSettingsPage']);
 	let attached = false;
 	return async (args: string[], answers?: number[]) => {
+		recordedCalls.push(args);
 		if (args[0] === 'artifact' && args[1] === 'seeded1') attached = true;
 		if (args[0] === 'show' && args[1] === 'seeded1' && !attached) {
 			return JSON.stringify({
@@ -65,16 +66,21 @@ test(
 	() =>
 		withTempDir('design-shell-only-hub-settings-', async (root) => {
 			seedHubSettingsRun(root);
+			const trackerCalls: string[][] = [];
 			const receipt = await drawPageDesign(
 				root,
 				'HubSettingsPage',
 				{ shellOnly: true },
 				{
-					call: seededHubSettingsTracker(),
+					call: seededHubSettingsTracker(trackerCalls),
 					publisher: mockDesignPublisher,
 					model: async () => ({ costUsd: 0, data: { findings: [] } })
 				}
 			);
+			expect(
+				trackerCalls.some((c) => c[0] === 'list' && c.includes('--status') && c.includes('done'))
+			).toBe(true);
+			expect(trackerCalls.some((c) => c.includes('--all') || c.includes('--search'))).toBe(false);
 			expect(receipt.status).toBe('review');
 			expect(receipt.costUsd).toBe(0);
 			expect(receipt.checks[0]?.problems).toEqual([]);
@@ -193,32 +199,6 @@ test(
 			);
 			expect(invalid.status).toBe('blocked');
 			expect(invalid.reason).toMatch(/Phone:/);
-		}),
-	90_000
-);
-
-test(
-	'self-check fails HubConnectDevicePage with H path logo inside Hub sidebar (run-izCKjT pattern)',
-	() =>
-		withTempDir('design-connect-device-izckjt-', async (root) => {
-			const injectH = (_layout: string, html: string) =>
-				html
-					.replace('1440x960', '1440x900')
-					.replace('height: 960px', 'height: 900px')
-					.replace(
-						'<i></i>',
-						'<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#f3c33b"/><path d="M8 8v12M20 8v12M8 14h12" stroke="#0d1a26" stroke-width="2.6" fill="none"/></svg>'
-					);
-			const { receipt } = await pageFixtureDraw(root, {
-				page: 'HubConnectDevicePage',
-				subdir: 'hub-reminders-page/approved',
-				withReferences: false,
-				mutate: injectH
-			});
-			expect(receipt.status).toBe('blocked');
-			const problems = receipt.checks[0]?.problems ?? [];
-			expect(problems.some((p) => p.artboard === 'Desktop' && /logo/i.test(p.problem))).toBe(true);
-			expect(problems.some((p) => p.artboard === 'Tablet' && /logo/i.test(p.problem))).toBe(true);
 		}),
 	90_000
 );

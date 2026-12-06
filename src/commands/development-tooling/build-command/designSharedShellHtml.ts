@@ -89,18 +89,23 @@ export function extractPageContent(fullHtml: string): string {
 			/<nav\b[^>]*(?:data-harness-component=["']phone-tab-bar["']|class="[^"]*\b(?:tabbar|tabs|phone-tab-bar-bar)\b[^"]*")[^>]*>/gi,
 			'nav'
 		);
-		body = stripBalancedTag(
-			body,
-			/<header\b[^>]*class="[^"]*\btopbar\b[^"]*"[^>]*>/gi,
-			'header',
-			(block) => /<h1\b/i.test(block)
-		);
-		body = stripBalancedTag(
-			body,
-			/<div\b[^>]*class="[^"]*\btopbar\b[^"]*"[^>]*>/gi,
-			'div',
-			(block) => /<h1\b/i.test(block)
-		);
+		for (const tag of ['header', 'div'] as const) {
+			body = stripBalancedTag(
+				body,
+				new RegExp(`<${tag}\\b[^>]*class="[^"]*\\btopbar\\b[^"]*"[^>]*>`, 'gi'),
+				tag,
+				(block) => /<h1\b/i.test(block)
+			);
+		}
+		if (/<(?:header|div)\b[^>]*class="[^"]*\btopbar\b[^"]*"[^>]*>/i.test(body)) {
+			for (const tag of ['div', 'span'] as const) {
+				body = stripBalancedTag(
+					body,
+					new RegExp(`<${tag}\\b[^>]*class="[^"]*\\b(?:brand|sidebar-brand)\\b[^"]*"[^>]*>`, 'gi'),
+					tag
+				);
+			}
+		}
 	}
 	const styleTags = styles.map((s) => `<style>${s}</style>`).join('\n');
 	return styleTags ? `${styleTags}\n${body.trim()}` : body.trim();

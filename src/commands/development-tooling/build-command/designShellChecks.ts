@@ -2,7 +2,7 @@
 import type { HubShellContract } from './designProductRules.types';
 import type { DesignProblem } from './designSelfCheck.types';
 import type { BoardSnapshot } from './designSelfCheckDefects.types';
-import { expectedShellSelection, usesHubShell } from './designSharedShell';
+import { expectedShellSelection, isNonShellTarget, usesHubShell } from './designSharedShell';
 
 const issue = (artboard: string, problem: string, theme?: string): DesignProblem => ({
 	artboard,
@@ -13,8 +13,7 @@ const issue = (artboard: string, problem: string, theme?: string): DesignProblem
 const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
 const isHubAppPage = (target: string, snapshots: BoardSnapshot[]) =>
-	!/(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(target) &&
-	!/\bGame/i.test(target) &&
+	!isNonShellTarget(target) &&
 	!(snapshots.length > 0 && snapshots.every((s) => s.isOverlay)) &&
 	(usesHubShell(target) ||
 		snapshots.some((s) => Boolean(s.sidebar) || s.navItems.length > 0 || s.tabItems.length > 0));

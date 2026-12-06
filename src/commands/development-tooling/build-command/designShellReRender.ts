@@ -67,16 +67,26 @@ function pinnedFromItem(raw: unknown) {
 const listRows = z.array(reviewRow);
 
 async function listMatchingReviews(call: DesignTrackerCall, title: string) {
-	const fromCheck = similarRows.safeParse(
-		parseJson(await call(['check', title, '--json'], trackerCheckAnswers).catch(() => undefined))
-	);
-	const open = fromCheck.success ? fromCheck.data.open : [];
-	const allRaw = parseJson(
-		await call(['list', '--all', '--search', title, '--json']).catch(() => undefined)
-	);
-	const extra = listRows.safeParse(allRaw).success ? listRows.parse(allRaw) : [];
-	const seen = new Set(open.map((r) => r.id));
-	return [...open, ...extra.filter((r) => !seen.has(r.id))].filter((r) => r.title === title);
+	const [fromCheck, openList, doneList] = await Promise.all([
+		call(['check', title, '--json'], trackerCheckAnswers).catch(() => undefined),
+		call(['list', '--json']).catch(() => undefined),
+		call(['list', '--status', 'done', '--json']).catch(() => undefined)
+	]);
+	const checked = similarRows.safeParse(parseJson(fromCheck));
+	const fromOpen = checked.success ? [...checked.data.open, ...checked.data.ignored] : [];
+	const parsedOpen = listRows.safeParse(parseJson(openList));
+	const parsedDone = listRows.safeParse(parseJson(doneList));
+	const combined = [
+		...fromOpen,
+		...(parsedOpen.success ? parsedOpen.data : []),
+		...(parsedDone.success ? parsedDone.data : [])
+	];
+	const seen = new Set<string>();
+	return combined.filter((r) => {
+		if (r.title !== title || seen.has(r.id)) return false;
+		seen.add(r.id);
+		return true;
+	});
 }
 
 /** Find the pinned design review canvas and commit for `name` (or `itemId`), even when approved. */
