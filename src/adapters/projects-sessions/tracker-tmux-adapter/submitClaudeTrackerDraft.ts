@@ -27,6 +27,7 @@ export async function submitClaudeTrackerDraft(
 		submit: (draft: TrackerTmuxPane) => Promise<boolean>;
 		working: (pane: TrackerTmuxPane['pane']) => boolean;
 		confirmed?: (pane: TrackerTmuxPane['pane']) => boolean;
+		allowCollapsed?: boolean;
 		gemini?: boolean;
 	},
 	signal: AbortSignal
@@ -40,7 +41,7 @@ export async function submitClaudeTrackerDraft(
 		if (!current) return false;
 		const composer = claudeDraft(current.pane, message, {
 			gemini: effects.gemini === true,
-			allowCollapsed: !effects.confirmed
+			allowCollapsed: effects.allowCollapsed ?? !effects.confirmed
 		});
 		if (
 			enters &&

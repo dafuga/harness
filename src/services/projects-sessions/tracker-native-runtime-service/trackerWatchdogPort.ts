@@ -86,16 +86,21 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		},
 		async send(alerts, signal, queue) {
 			const now = Date.now();
-			if (cosSendWindowStart(now) === null) return false;
-			if (now < nextCosTick && !alerts.some(skipsCosTick)) return false;
+			if (!cosSendDue(now, nextCosTick, alerts)) return false;
 			const panes = await tmux.scan(signal, /^cos$/);
-			if (panes.length !== 1) return false;
-			const message = cosMessage(alerts);
-			const sent = await tmux.nudge({ pane: panes[0], cli: 'claude', message }, signal);
+			if (panes.length !== 1 || queue?.stillCurrent?.() === false) return false;
+			const sent = await tmux.nudge(
+				{ pane: panes[0], cli: 'claude', message: cosMessage(alerts) },
+				signal
+			);
 			if (sent) nextCosTick = now + (queue?.backlog ? backlogInterval : cosInterval);
 			return sent;
 		}
 	};
+}
+
+function cosSendDue(now: number, nextCosTick: number, alerts: readonly TrackerWatchdogAlert[]) {
+	return cosSendWindowStart(now) !== null && (now >= nextCosTick || alerts.some(skipsCosTick));
 }
 
 /** Decisions and outages cannot wait behind the routine cadence. */

@@ -9,13 +9,9 @@ import { submitClaudeTrackerDraft } from './submitClaudeTrackerDraft';
 import { codexComposer, codexWorking, paneControls } from './trackerCodexPaneComposer';
 import { trackerMessageVisible } from './trackerPaneMessage';
 import { trackerPaneFormat, trackerTmuxKeys } from './trackerTmuxPane';
+import type { CodexDraftObservation, DraftEffects } from './verifyTrackerTmuxSubmission.types';
 
 const claudeWorking = /^\s*[^\w\s]+\s*[^\n]*(?:esc to interrupt|ctrl\+c to interrupt)\b/imu;
-
-type DraftEffects = {
-	capture: () => Promise<TrackerTmuxPane | undefined>;
-	submit: (draft: TrackerTmuxPane) => Promise<boolean>;
-};
 
 async function submitCodexTrackerDraft(
 	input: TrackerTmuxNudge,
@@ -45,14 +41,6 @@ async function submitCodexTrackerDraft(
 		state = await observe(true);
 	}
 	return state === 'delivered' ? 'delivered' : 'unsubmitted';
-}
-
-interface CodexDraftObservation {
-	expected: string;
-	marker: string;
-	canConfirm: boolean;
-	sent: boolean;
-	strictReceipt?: boolean;
 }
 
 async function observeCodexDraft(
@@ -145,7 +133,14 @@ export async function sendTrackerTmuxNudge(
 		: undefined;
 	return (await submitClaudeTrackerDraft(
 		input.message,
-		{ capture, submit, working, confirmed, gemini: input.cli === 'gemini' },
+		{
+			capture,
+			submit,
+			working,
+			confirmed,
+			allowCollapsed: !input.resumeDraft,
+			gemini: input.cli === 'gemini'
+		},
 		signal
 	))
 		? 'delivered'

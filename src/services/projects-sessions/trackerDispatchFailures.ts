@@ -86,6 +86,8 @@ function untilDispatchAbort<T>(signal: AbortSignal, work: (signal: AbortSignal) 
 		signal.throwIfAborted();
 		return work(signal);
 	})();
+	// Ignore a post-timeout rejection once abort has already settled the race.
+	pending.catch(() => undefined);
 	return Promise.race([pending, aborted]).finally(() =>
 		signal.removeEventListener('abort', cancel)
 	);

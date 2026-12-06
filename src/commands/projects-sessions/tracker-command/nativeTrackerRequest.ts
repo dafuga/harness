@@ -3,12 +3,8 @@ import { nativeTrackerDraftRequest } from './nativeTrackerDraftRequest';
 import { parseArgs } from 'node:util';
 import { nativeTrackerTimedItemRequest } from './nativeTrackerTimedItemRequest';
 import { nativeTrackerPlanningRequest } from './nativeTrackerPlanningRequest';
-import type { NativeTrackerAskValues, NativeTrackerRequest } from './nativeTrackerCli.types';
-import {
-	nativeTrackerAnswerBody,
-	nativeTrackerBlockBody,
-	nativeTrackerFlagBody
-} from './nativeTrackerAskOptions';
+import type { NativeTrackerRequest } from './nativeTrackerCli.types';
+import { nativeTrackerActionBody } from './nativeTrackerAskOptions';
 
 import {
 	nativeTrackerCommandOptions,
@@ -172,49 +168,17 @@ function itemAction(
 			if (rest.length) throw new TypeError('usage: tracker chase <id> [--note text]');
 			return { method: 'POST', path: id + '/chase', body: { note: values.note } };
 		default:
-			return { method: 'POST', path: `${id}/${command}`, body: actionBody(command, rest, values) };
+			return {
+				method: 'POST',
+				path: `${id}/${command}`,
+				body: nativeTrackerActionBody(command, rest, values)
+			};
 	}
 }
 
 function unlaunchAction(path: string, rest: string[], never: boolean): NativeTrackerRequest {
 	if (rest.length) throw new TypeError('usage: tracker unlaunch <id> [--never]');
 	return { method: 'POST', path: path + (never ? '/unlaunch-never' : '/unlaunch') };
-}
-
-function textActionBody(command: string, text: string, peer: unknown) {
-	if (command === 'alert') return { text, peer };
-	return { text };
-}
-
-const textVerbs = new Set(['note', 'progress', 'alert']);
-
-function actionBody(command: string, words: string[], values: Record<string, unknown>) {
-	const text = words.join(' ');
-	if (textVerbs.has(command)) return textActionBody(command, text, values.peer);
-	switch (command) {
-		case 'reject':
-			return { reason: text };
-		case 'flag':
-		case 'release':
-			return nativeTrackerFlagBody(text, values as NativeTrackerAskValues);
-		case 'block':
-			return nativeTrackerBlockBody(text, values as NativeTrackerAskValues);
-		case 'answer':
-		case 'resolve':
-			return nativeTrackerAnswerBody(text, values as NativeTrackerAskValues);
-		case 'done':
-			return {
-				note: values.note,
-				failed: values.failed,
-				occurrence: values.occurrence,
-				next_step: values['next-step'],
-				force: values.force
-			};
-		case 'unblock':
-			return { note: values.note };
-		default:
-			return undefined;
-	}
 }
 
 function requiredText(words: string[], command: string): string {

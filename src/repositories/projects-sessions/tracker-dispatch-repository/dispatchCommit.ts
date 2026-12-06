@@ -7,6 +7,7 @@ import type {
 	TrackerDispatchSnapshot,
 	TrackerRunReceipt
 } from '../../../services/agents-providers/TrackerDispatcherService.types';
+import { declinedHostLaunch } from '../../../services/agents-providers/tracker-dispatcher-service/runGiveUp';
 import { finishRun } from '../../../services/agents-providers/tracker-dispatcher-service/runReceipt';
 import type {
 	TrackerDispatchCommitRequest,
@@ -168,7 +169,8 @@ function commitDeclinedTransfer(
 	{ node, id, token, target, reason, retry, now }: Parameters<typeof rerouteDeclinedLaunch>[2]
 ) {
 	const { item, runs } = read(id);
-	if (!transferableDeclinedItem(item, token)) return { result: false };
+	if (!transferableDeclinedItem(item, token) || alreadyDeclinedHost(runs, target))
+		return { result: false };
 	const queued = retry && runs.find((entry) => entry.id === retry.id && entry.state === 'queued');
 	if (queued)
 		persistDispatchRun(store, finishRun(queued, { outcome: 'rejected', reason, now }), node);
@@ -186,6 +188,15 @@ function commitDeclinedTransfer(
 			}
 		}
 	};
+}
+
+function alreadyDeclinedHost(runs: TrackerDispatchSnapshot['runs'], target: string) {
+	return runs.some(
+		(entry) =>
+			entry.node === target &&
+			entry.outcome === 'rejected' &&
+			declinedHostLaunch(entry.failure_reason)
+	);
 }
 
 function transferableDeclinedItem(item: TrackerDispatchSnapshot['item'], token: string) {

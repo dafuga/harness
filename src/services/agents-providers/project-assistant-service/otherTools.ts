@@ -78,22 +78,7 @@ export function writeTools(
 				return { text: `Created issue #${made.number}`, sources: [source] };
 			}
 		),
-		define(
-			'create_tracker_item',
-			'Create a Tracker item for this project. On a duplicate refusal, show the matches. Supply why_different only when the writer gives a reason to create separate work.',
-			{
-				fields: { title: 'string', notes: 'string', parent: 'string', why_different: 'string' },
-				required: ['title'],
-				write: true
-			},
-			async (input) => {
-				const made = await tracker.add(String(input.title ?? ''), String(input.notes ?? ''), {
-					parent: typeof input.parent === 'string' ? input.parent : undefined,
-					whyDifferent: typeof input.why_different === 'string' ? input.why_different : undefined
-				});
-				return { text: `Created tracker item ${made.id}`, sources: [] };
-			}
-		),
+		createTrackerItemTool(tracker),
 		define(
 			'launch_tracker_item',
 			'Start a session on an existing tracker item of this project when a writer asks.',
@@ -104,4 +89,23 @@ export function writeTools(
 			}
 		)
 	];
+}
+
+function createTrackerItemTool(tracker: TrackerCliAdapter): AssistantToolDefinition {
+	return define(
+		'create_tracker_item',
+		'Create a Tracker item for this project. On a duplicate refusal, show the matches. Supply why_different only when the writer gives a reason to create separate work.',
+		{
+			fields: { title: 'string', notes: 'string', parent: 'string', why_different: 'string' },
+			required: ['title'],
+			write: true
+		},
+		async (input) => {
+			const made = await tracker.add(String(input.title ?? ''), String(input.notes ?? ''), {
+				parent: typeof input.parent === 'string' ? input.parent : undefined,
+				whyDifferent: typeof input.why_different === 'string' ? input.why_different : undefined
+			});
+			return { text: `Created tracker item ${made.id}`, sources: [] };
+		}
+	);
 }
