@@ -27,6 +27,11 @@
 				"required": true
 			},
 			{
+				"name": "recordingFleetStore.onRecorded",
+				"type": "() => void",
+				"required": false
+			},
+			{
 				"name": "hubTelemetryTick.fleet",
 				"type": "TrackerHubMachineStore",
 				"required": true
@@ -82,6 +87,11 @@
 						"name": "recordingFleetStore.machines",
 						"type": "TrackerMachineService",
 						"required": true
+					},
+					{
+						"name": "recordingFleetStore.onRecorded",
+						"type": "() => void",
+						"required": false
 					}
 				],
 				"outputs": [

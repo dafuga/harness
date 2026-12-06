@@ -8,10 +8,23 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { WatchdogStartupService } from '../WatchdogStartupService';
 import type { WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
-import { trackerContextLimit } from './trackerHandoffTarget';
+import { trackerContextLimits } from './trackerHandoffTarget';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
+import { trackerCallbackSkipKind } from './trackerCosInbox';
+import type { TrackerNotificationOptions } from '../TrackerNotificationService.types';
 
 export const urgentQueueAlertKind = 'urgent-launch-queue-stuck';
+
+export function reportTrackerCallbackSkip(
+	store: TrackerPersistenceService
+): NonNullable<TrackerNotificationOptions['onCallbackSkipped']> {
+	return ({ itemId, key, reason }, at) =>
+		recordWatchdogAlert(
+			store,
+			{ itemId, kind: trackerCallbackSkipKind, reason, identity: key },
+			at
+		);
+}
 
 export function recordStartupAlerts(
 	store: TrackerPersistenceService,
@@ -102,8 +115,9 @@ export function contextAlert(
 	now: number,
 	detail: string
 ) {
-	const { pane, id } = target;
-	const reason = `Session ${pane.name} exceeded ${trackerContextLimit.toLocaleString('en-US')} active context tokens. ${detail}`;
+	const { pane, id, contextLimit } = target;
+	const { soft } = trackerContextLimits(contextLimit);
+	const reason = `Session ${pane.name} reached the ${soft.toLocaleString('en-US')} active context token limit. ${detail}`;
 	recordWatchdogAlert(
 		store,
 		{ itemId: id, session: pane.name, kind: 'context', reason, identity: pane.key },

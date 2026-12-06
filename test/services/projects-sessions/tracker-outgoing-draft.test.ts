@@ -94,3 +94,23 @@ test('keeps a draft unavailable for sending when the account is unsupported or d
 	await expect(service.send(displayedNext, owner)).rejects.toThrow('draft changed');
 	expect(send).toHaveBeenCalledTimes(1);
 });
+
+test('lets an agent show and withdraw its own draft by id prefix while keeping isolation', () => {
+	const { service, notes } = fixture();
+	const created = service.create(submitted, creator);
+	const prefix = submitted.id.slice(0, 8);
+	expect(service.show(prefix, creator)).toEqual(created);
+	expect(() => service.show(prefix, { ...creator, by: 'other-host' })).toThrow('draft not found');
+	expect(() => service.show('short', creator)).toThrow('invalid draft id');
+	const sibling = { ...submitted, id: `${prefix}-0000-4000-8000-000000000001` };
+	service.create(sibling, creator);
+	expect(() => service.show(prefix, creator)).toThrow('ambiguous draft id');
+	expect(() => service.withdraw(submitted.id, { ...creator, by: 'other-host' })).toThrow(
+		'draft not found'
+	);
+	const discarded = service.withdraw(submitted.id, creator);
+	expect(discarded).toMatchObject({ id: submitted.id, status: 'discarded', updatedBy: creator.by });
+	expect(() => service.withdraw(submitted.id, creator)).toThrow('draft changed');
+	expect(notes()).toContain(`Outgoing draft ${submitted.id} discarded (revision 1)`);
+	expect(notes().join('\n')).not.toContain('Original body');
+});

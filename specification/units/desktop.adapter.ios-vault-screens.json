@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-vault-screens",
+	"uid": "u_37vjlcq227",
+	"kind": "adapter",
+	"title": "BackupViews",
+	"responsibility": "Owns the BackupViews integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/ios/App/App/Vault/Screens/BackupViews.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/BrokerSettingsView.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/CredentialVaultMoveView.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/EnrollmentView.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/EntriesView.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/ImportReviewView.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/InboxItem.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/PairingQRScanner.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/PairingView+Actions.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/PairingView.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/ProtectedBrowserSection.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/ProtectedField.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/RecoveryBackupViews.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/RequestReviewView+Actions.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/RequestReviewView.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/RequestsView+Inbox.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/RequestsView.swift",
+			"packages/desktop/ios/App/App/Vault/Screens/VaultAddReviewView.swift"
+		],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/Vault/Screens/BackupViews.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/Vault/Screens/BackupViews.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

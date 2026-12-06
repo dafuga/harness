@@ -1,4 +1,10 @@
 // @harness-uid u_bl6xl2h4a3
+export type TrackerNucPermit = (
+	itemId: string,
+	autoToken: string,
+	signal: AbortSignal
+) => Promise<boolean>;
+
 export interface TrackerOccupiedRun {
 	id: number;
 	itemId: string;

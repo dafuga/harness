@@ -1,15 +1,13 @@
 // @harness-uid u_fyf7e7kyi5
 import { realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { isAbsolute } from 'node:path';
 import {
 	controlledTrackerExecutable,
 	runTrackerHostCommand
 } from '../tracker-host-process-adapter/trackerHostCommand';
 import { trackerEgressArguments } from '../../../utils/projects-sessions/trackerEgressPolicy';
-import type {
-	ClaudeStartupFailure,
-	TrackerHostStartRequest
-} from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
+import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import type {
 	TrackerManagedCommand,
 	TrackerManagedProfiles,
@@ -19,6 +17,17 @@ import { claudeSessionArguments } from './trackerClaudeSessionArguments';
 import { trackerManagedToken } from './trackerManagedLaunchReceipt';
 import { trackerClaudeSessionId } from '../../../utils/projects-sessions/trackerClaudeSessionId';
 import { trackerGeminiCommand } from './trackerManagedGeminiCommand';
+
+// Leave room for a tool batch before Tracker's 150k watchdog requests a handoff.
+const codexContextArguments = [
+	'-c',
+	'tool_output_token_limit=2000',
+	'-c',
+	'model_auto_compact_token_limit=110000',
+	// Managed runs start from their item brief and can look up prior context as needed.
+	'--disable',
+	'memories'
+];
 
 export function validateManagedProfiles(profiles: TrackerManagedProfiles): TrackerManagedProfiles {
 	const { native, docker } = profiles;
@@ -58,28 +67,32 @@ export async function trackerManagedProviderCommand(
 	const command =
 		input.backend === 'docker'
 			? dockerTrackerCommand(profiles.docker, input, briefPath)
-			: nativeTrackerCommand(profiles.native, input, briefPath, host);
+			: await nativeTrackerCommand(profiles.native, input, briefPath, host);
 	if (!command) return undefined;
-	return { ...command, username: await trackerAccountName() };
+	return { ...command, username: command.username ?? (await trackerAccountName()) };
 }
 
-function nativeTrackerCommand(
+async function nativeTrackerCommand(
 	native: TrackerManagedProfiles['native'],
 	input: TrackerHostStartRequest,
 	briefPath: string,
 	host: typeof process.platform
-): TrackerManagedCommand | undefined {
+): Promise<TrackerManagedCommand | undefined> {
 	const { platform, itemId, selection, sessionName } = input;
 	if (host !== (platform === 'macos' ? 'darwin' : 'linux') || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
 	if (selection.provider === 'gemini') return trackerGeminiCommand(native, input, prompt);
-	const claudeSession = trackerClaudeSessionId(trackerManagedToken(input.node, input.key));
-	return nativeTrackerProviderCommand(native, selection, {
-		prompt,
-		itemId,
-		claudeSession,
-		sessionName
-	});
+	return nativeTrackerProviderCommand(
+		native,
+		selection,
+		{
+			prompt,
+			itemId,
+			claudeSession: trackerClaudeSessionId(trackerManagedToken(input.node, input.key)),
+			sessionName
+		},
+		host
+	);
 }
 
 function dockerTrackerCommand(
@@ -109,16 +122,18 @@ function dockerTrackerCommand(
 	};
 }
 
-function nativeTrackerProviderCommand(
+async function nativeTrackerProviderCommand(
 	profile: NonNullable<TrackerManagedProfiles['native']>,
 	{ provider, model, intelligence }: TrackerHostStartRequest['selection'],
-	launch: TrackerNativeLaunch
-): TrackerManagedCommand {
+	launch: TrackerNativeLaunch,
+	host: typeof process.platform
+): Promise<TrackerManagedCommand> {
 	const { prompt, itemId } = launch;
 	const egress = profile.egress?.items.includes(itemId) ? profile.egress.policy : undefined;
-	if (provider === 'claude')
+	if (provider === 'claude') {
+		const account = host === 'linux' ? await trackerLinuxAccount() : { home: homedir() };
 		return {
-			home: homedir(),
+			...account,
 			argv: [
 				profile.claude,
 				...claudeSessionArguments(model, launch, egress),
@@ -128,6 +143,7 @@ function nativeTrackerProviderCommand(
 				prompt
 			]
 		};
+	}
 	return {
 		home: profile.profile,
 		argv: [
@@ -138,9 +154,24 @@ function nativeTrackerProviderCommand(
 			'-m',
 			model,
 			...(intelligence ? ['-c', `model_reasoning_effort=${JSON.stringify(intelligence)}`] : []),
-			prompt
+			...codexContextArguments,
+			`${prompt} Read the brief in small sections so the tool result does not cut it off.`
 		]
 	};
+}
+
+/** Use the current Unix account even if sudo preserved a different user's HOME. */
+async function trackerLinuxAccount() {
+	const uid = String(process.getuid?.());
+	const { code, stdout } = await runTrackerHostCommand(
+		'/usr/bin/getent',
+		['passwd', uid],
+		AbortSignal.timeout(5000)
+	);
+	const [username, , , , , home] = stdout.trim().split(':');
+	if (code !== 0 || !username || !home || !isAbsolute(home))
+		throw new Error('Tracker could not read the Linux launch account home');
+	return { username, home };
 }
 
 /** Bun reads os.userInfo() from $USER, so ask the system without blocking the Tracker service. */
@@ -165,23 +196,4 @@ export function trackerManagedProviderEnvironment(
 	};
 }
 
-export async function trackerClaudeAuthProblem(
-	trackerBin: string,
-	command: TrackerManagedCommand,
-	signal: AbortSignal
-): Promise<ClaudeStartupFailure | undefined> {
-	try {
-		const { code, stdout } = await runTrackerHostCommand(
-			command.argv[0],
-			['auth', 'status'],
-			AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
-			{ environment: trackerManagedProviderEnvironment(trackerBin, command) }
-		);
-		const status = JSON.parse(stdout);
-		if (code === 0 && status?.loggedIn === true) return undefined;
-		if (code === 1 && status?.loggedIn === false) return 'claude-sign-in';
-	} catch {
-		signal.throwIfAborted();
-	}
-	return 'claude-auth-unverified';
-}
+export { trackerClaudeAuthProblem } from './trackerClaudeAuth';

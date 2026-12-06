@@ -22,7 +22,12 @@ test('an exhausted provider holds new starts until clear-quota', () =>
 			await host.tick();
 			host.screen('⏺ The test prints "You\'ve hit your usage limit" when it fails.\n');
 			await host.tick();
-			expect((await host.api('GET', '/autolaunch')).body.quota_holds.claude).toBeNull();
+			expect((await host.api('GET', '/autolaunch')).body.quota_holds).toEqual({
+				codex: null,
+				claude: null,
+				gemini: null,
+				'antigravity-claude-gpt': null
+			});
 
 			host.screen(exhausted);
 			host.queue('second0002');
@@ -49,7 +54,12 @@ test('an exhausted provider holds new starts until clear-quota', () =>
 			// The first run still shows the same notice; it must not restore the cleared hold.
 			await host.tick();
 			expect(host.runs()).toHaveLength(2);
-			expect((await host.api('GET', '/autolaunch')).body.quota_holds.claude).toBeNull();
+			expect((await host.api('GET', '/autolaunch')).body.quota_holds).toEqual({
+				codex: null,
+				claude: null,
+				gemini: null,
+				'antigravity-claude-gpt': null
+			});
 			// A different run showing the notice is new evidence.
 			await host.tick();
 			expect((await host.api('GET', '/autolaunch')).body.quota_holds.claude).toEqual(
@@ -170,3 +180,23 @@ test('autolaunch pause and resume belong to the hub', () => {
 		database.close();
 	}
 });
+
+test('autolaunch status exposes and clears a Gemini quota hold', () =>
+	withTempDir('hnt-gemini-quota-', async (root) => {
+		const host = quotaHost(root);
+		try {
+			const heldAt = '2026-12-01T21:00:00.000Z';
+			host.runtime.store.writeMeta({ autolaunch_quota_gemini: heldAt });
+			expect((await host.api('GET', '/autolaunch')).body.quota_holds).toEqual({
+				codex: null,
+				claude: null,
+				gemini: heldAt,
+				'antigravity-claude-gpt': null
+			});
+			const cleared = await host.api('POST', '/autolaunch/clear-quota', { provider: 'gemini' });
+			expect(cleared.body).toEqual({ provider: 'gemini', cleared: true, waiting_on: null });
+			expect((await host.api('GET', '/autolaunch')).body.quota_holds.gemini).toBeNull();
+		} finally {
+			host.database.close();
+		}
+	}));

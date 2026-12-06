@@ -5,7 +5,12 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { launchWithoutRunKind } from './trackerWatchLaunchRequests';
 import { trackerCosInboxKinds } from './trackerCosInbox';
-import { isChiefReviewAlert, isCosQuestion, isOutageAlert } from './trackerCosAlertKinds';
+import {
+	isChiefReviewAlert,
+	isCosQuestion,
+	isOutageAlert,
+	isTimeCriticalAlert
+} from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
@@ -102,9 +107,13 @@ function sentIds(store: TrackerPersistenceService) {
 	return new Set<string>(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]'));
 }
 
+function isUrgentAlert(alert: TrackerWatchdogAlert): boolean {
+	return alert.kind === urgentQueueAlertKind || isTimeCriticalAlert(alert);
+}
+
 function alertRank(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
-	if (kind === urgentQueueAlertKind) return 0;
+	if (isUrgentAlert(alert)) return 0;
 	// A held ask reaches Daniel only through Chief of Staff, so only outages queue ahead of it.
 	if (kind === 'chief-review') return 2;
 	if (chiefReviewEmergency(kind, reason)) return 1;

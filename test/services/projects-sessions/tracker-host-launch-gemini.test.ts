@@ -6,15 +6,19 @@ import { trackerHostModelPolicy } from '../../../src/services/projects-sessions/
 import { configuredLaunchRuntime, fixtureNow } from '../../support/trackerLaunchConfigFixture';
 import { withTempDir } from '../../support/temporary';
 
+function nativeGeminiPaths(root: string) {
+	return {
+		agy: `${root}/agy`,
+		codex: `${root}/codex`,
+		claude: `${root}/claude`,
+		profile: root
+	};
+}
+
 test('Gemini admission requires a native Antigravity binding and protects BuildFlexity deploys', () =>
 	withTempDir('hnt-gemini-', (root) => {
 		const { database, runtime } = configuredLaunchRuntime(root);
-		const native = {
-			agy: `${root}/agy`,
-			codex: `${root}/codex`,
-			claude: `${root}/claude`,
-			profile: root
-		};
+		const native = nativeGeminiPaths(root);
 		const config = {
 			managed: { tmux: `${root}/tmux`, stateDirectory: root, trackerBinDirectory: root, native },
 			repositories: {}
@@ -57,12 +61,7 @@ function geminiModelFixture(root: string) {
 			tmux: `${root}/tmux`,
 			stateDirectory: root,
 			trackerBinDirectory: root,
-			native: {
-				agy: `${root}/agy`,
-				codex: `${root}/codex`,
-				claude: `${root}/claude`,
-				profile: root
-			}
+			native: nativeGeminiPaths(root)
 		},
 		repositories: {}
 	};

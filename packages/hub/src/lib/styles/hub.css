@@ -1,5 +1,33 @@
 /* @harness-uid u_absdz3xipm */
-/* Pages of the hosted app around the shared workspace: sign-in, projects, members, invitations. */
+/* The web workspace owns the viewport. Its scroll area ends above the launcher. */
+body:has(.hd-root) .home-page.hh-home.hub-workspace {
+	padding-block-end: 0;
+}
+.hub-workspace .hs-shell {
+	block-size: 100dvh;
+	min-block-size: 0;
+	grid-template-rows: minmax(0, 1fr);
+	padding-block-end: 0;
+}
+.hub-workspace .hs-main {
+	overflow-y: auto;
+	margin-block-end: var(--hh-dock-band, 0px);
+}
+.hub-workspace .hs-topbar :is(.hh-notify, .hh-live) {
+	margin: 0;
+	padding: 0;
+}
+body:has(.hub-workspace :is(dialog[open], .hp-reply-drawer, .hp-chat-overlay)) .hd-bar {
+	visibility: hidden;
+}
+@media (max-width: 719px) {
+	.hub-workspace .hs-main {
+		margin-block-end: calc(var(--hs-tabbar-height) + var(--hh-dock-band, 0px));
+	}
+	body:has(.hub-workspace .hs-more[open]) .hd-bar {
+		visibility: hidden;
+	}
+}
 .hub-page .topbar {
 	min-height: 84px;
 }

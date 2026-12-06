@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-tracker-cpu-budget",
+	"title": "function.projects-sessions-tracker-cpu-budget examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-tracker-cpu-budget"],
+	"builds": [],
+	"states": [
+		{
+			"id": "budgets-non-harbor-work-on-the-second-mac",
+			"title": "Budgets non-Harbor work on the second Mac",
+			"coverage": "required"
+		},
+		{
+			"id": "exempts-the-harbor-project-and-other-machines",
+			"title": "Exempts the Harbor project and other machines",
+			"coverage": "required"
+		},
+		{
+			"id": "sets-consistent-worker-limits-and-command-guidance",
+			"title": "Sets consistent worker limits and command guidance",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-tracker-cpu-budget.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"budgets-non-harbor-work-on-the-second-mac",
+				"exempts-the-harbor-project-and-other-machines",
+				"sets-consistent-worker-limits-and-command-guidance"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"budgets-non-harbor-work-on-the-second-mac",
+				"exempts-the-harbor-project-and-other-machines",
+				"sets-consistent-worker-limits-and-command-guidance"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"budgets-non-harbor-work-on-the-second-mac",
+				"exempts-the-harbor-project-and-other-machines",
+				"sets-consistent-worker-limits-and-command-guidance"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

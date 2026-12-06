@@ -7,6 +7,7 @@ import { watchdogEffectReceipt, watchdogScan } from './trackerHostWatchdogSchema
 import {
 	isChiefReviewAlert,
 	isCosQuestion,
+	isTimeCriticalAlert,
 	staleDispatchHeartbeatKind
 } from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
@@ -86,16 +87,28 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		},
 		async send(alerts, signal, queue) {
 			const now = Date.now();
-			if (cosSendWindowStart(now) === null) return false;
-			if (now < nextCosTick && !alerts.some(skipsCosTick)) return false;
+			const timeCritical = alerts.some(isTimeCriticalAlert);
+			if (!canSendCos(alerts, now, nextCosTick, timeCritical)) return false;
 			const panes = await tmux.scan(signal, /^cos$/);
 			if (panes.length !== 1) return false;
 			const message = cosMessage(alerts);
 			const sent = await tmux.nudge({ pane: panes[0], cli: 'claude', message }, signal);
-			if (sent) nextCosTick = now + (queue?.backlog ? backlogInterval : cosInterval);
+			if (sent && !timeCritical)
+				nextCosTick = now + (queue?.backlog ? backlogInterval : cosInterval);
 			return sent;
 		}
 	};
+}
+
+function canSendCos(
+	alerts: readonly TrackerWatchdogAlert[],
+	now: number,
+	nextCosTick: number,
+	timeCritical: boolean
+): boolean {
+	if (timeCritical) return true;
+	if (cosSendWindowStart(now) === null) return false;
+	return now >= nextCosTick || alerts.some(skipsCosTick);
 }
 
 /** Decisions and outages cannot wait behind the routine cadence. */
@@ -105,6 +118,7 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 		kind === urgentQueueAlertKind ||
 		kind === urgentWorkstreamAlertKind ||
 		kind === staleDispatchHeartbeatKind ||
+		isTimeCriticalAlert(alert) ||
 		chiefReviewEmergency(kind, reason) ||
 		isChiefReviewAlert(kind) ||
 		isCosQuestion(alert)

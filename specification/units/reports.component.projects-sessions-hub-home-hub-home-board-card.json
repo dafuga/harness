@@ -10,6 +10,7 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.explorer-ui-explorer-kit-command-block",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -59,7 +60,7 @@
 			{
 				"name": "HubHomeBoardCard",
 				"type": "markup",
-				"description": "List item showing the task title, status and related context."
+				"description": "List item with the task title, status and related context. An ask can include a copy button separate from the action that opens its detail."
 			}
 		],
 		"errors": [],
@@ -68,6 +69,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-command-block",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-a",
 			"via": "import",

@@ -1,0 +1,274 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-objects",
+	"uid": "u_oazfucuvz2",
+	"kind": "function",
+	"title": "syncObjects",
+	"responsibility": "Stores, reads and lists the newest sealed envelope of each object in a sealed sync scope for the signed-in account, keeping small envelopes in D1 and large ones in R2 and refusing any revision that is not newer than the stored one.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/sync/syncObjects.ts",
+			"packages/hub/src/routes/api/sync/syncObjects.types.ts"
+		],
+		"symbols": ["putObject", "getObject", "listObjects", "ObjectRow", "ObjectWrite", "Upsert"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "putObject.call",
+				"type": "SyncCall",
+				"required": true,
+				"description": "The authenticated sync call whose path names the scope and object id and whose body is the base64url envelope, at most 4 MiB decoded, with a header naming the same scope and object."
+			},
+			{
+				"name": "getObject.call",
+				"type": "SyncCall",
+				"required": true,
+				"description": "The authenticated sync call whose path names the scope and object id to read."
+			},
+			{
+				"name": "listObjects.call",
+				"type": "SyncCall",
+				"required": true,
+				"description": "The authenticated sync call whose path names the scope and whose optional `after` query parameter is the last change number seen (defaults to 0)."
+			}
+		],
+		"outputs": [
+			{
+				"name": "putObject",
+				"type": "Promise<Response>",
+				"description": "A private 201 JSON response with the stored revision and the scope's new change number; viewers of the scope are poked."
+			},
+			{
+				"name": "getObject",
+				"type": "Promise<Response>",
+				"description": "A private plain-text response with the object's newest envelope as base64url and its revision in the X-Sealed-Revision header."
+			},
+			{
+				"name": "listObjects",
+				"type": "Promise<Response>",
+				"description": "A private 200 JSON response with up to 200 objects changed after `after` (id, revision, size and change, never contents), the next change number and `more` when further changes remain."
+			}
+		],
+		"errors": [
+			{
+				"name": "invalid-input",
+				"type": "400 response",
+				"description": "Returned when the scope or object id is malformed, or the envelope header is unreadable, names another scope or object, or has a revision past 2^53."
+			},
+			{
+				"name": "too-large",
+				"type": "413 response",
+				"description": "Returned when the body or the decoded envelope exceeds 4 MiB."
+			},
+			{
+				"name": "stale-revision",
+				"type": "409 response",
+				"description": "Returned when the stored revision is equal or newer (with that revision) or a concurrent write won the race."
+			},
+			{
+				"name": "unavailable",
+				"type": "503 response",
+				"description": "Returned when an envelope over 32 KiB needs R2 and the Hub has no bucket."
+			},
+			{
+				"name": "storage error",
+				"type": "propagated",
+				"description": "A failure of the D1 queries or the R2 put or delete rejects the promise."
+			},
+			{
+				"name": "invalid-input",
+				"type": "400 response",
+				"description": "Returned when the scope or object id is malformed."
+			},
+			{
+				"name": "not-found",
+				"type": "404 response",
+				"description": "Returned when the object is not stored, or its large envelope is missing from R2 or the bucket is not configured."
+			},
+			{
+				"name": "storage error",
+				"type": "propagated",
+				"description": "A failure of the D1 query or the R2 read rejects the promise."
+			},
+			{
+				"name": "invalid-input",
+				"type": "400 response",
+				"description": "Returned when the scope id is malformed or `after` is not a non-negative integer."
+			},
+			{
+				"name": "database error",
+				"type": "propagated",
+				"description": "A failure of the D1 query rejects the promise."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "putObject",
+				"inputs": [
+					{
+						"name": "putObject.call",
+						"type": "SyncCall",
+						"required": true,
+						"description": "The authenticated sync call whose path names the scope and object id and whose body is the base64url envelope, at most 4 MiB decoded, with a header naming the same scope and object."
+					}
+				],
+				"outputs": [
+					{
+						"name": "putObject",
+						"type": "Promise<Response>",
+						"description": "A private 201 JSON response with the stored revision and the scope's new change number; viewers of the scope are poked."
+					}
+				],
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400 response",
+						"description": "Returned when the scope or object id is malformed, or the envelope header is unreadable, names another scope or object, or has a revision past 2^53."
+					},
+					{
+						"name": "too-large",
+						"type": "413 response",
+						"description": "Returned when the body or the decoded envelope exceeds 4 MiB."
+					},
+					{
+						"name": "stale-revision",
+						"type": "409 response",
+						"description": "Returned when the stored revision is equal or newer (with that revision) or a concurrent write won the race."
+					},
+					{
+						"name": "unavailable",
+						"type": "503 response",
+						"description": "Returned when an envelope over 32 KiB needs R2 and the Hub has no bucket."
+					},
+					{
+						"name": "storage error",
+						"type": "propagated",
+						"description": "A failure of the D1 queries or the R2 put or delete rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "getObject",
+				"inputs": [
+					{
+						"name": "getObject.call",
+						"type": "SyncCall",
+						"required": true,
+						"description": "The authenticated sync call whose path names the scope and object id to read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "getObject",
+						"type": "Promise<Response>",
+						"description": "A private plain-text response with the object's newest envelope as base64url and its revision in the X-Sealed-Revision header."
+					}
+				],
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400 response",
+						"description": "Returned when the scope or object id is malformed."
+					},
+					{
+						"name": "not-found",
+						"type": "404 response",
+						"description": "Returned when the object is not stored, or its large envelope is missing from R2 or the bucket is not configured."
+					},
+					{
+						"name": "storage error",
+						"type": "propagated",
+						"description": "A failure of the D1 query or the R2 read rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "listObjects",
+				"inputs": [
+					{
+						"name": "listObjects.call",
+						"type": "SyncCall",
+						"required": true,
+						"description": "The authenticated sync call whose path names the scope and whose optional `after` query parameter is the last change number seen (defaults to 0)."
+					}
+				],
+				"outputs": [
+					{
+						"name": "listObjects",
+						"type": "Promise<Response>",
+						"description": "A private 200 JSON response with up to 200 objects changed after `after` (id, revision, size and change, never contents), the next change number and `more` when further changes remain."
+					}
+				],
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400 response",
+						"description": "Returned when the scope id is malformed or `after` is not a non-negative integer."
+					},
+					{
+						"name": "database error",
+						"type": "propagated",
+						"description": "A failure of the D1 query rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-base64",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-envelope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncObjects.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncObjects.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

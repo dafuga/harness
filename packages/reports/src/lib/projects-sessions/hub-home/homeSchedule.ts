@@ -1,4 +1,5 @@
 // @harness-uid u_q7tlm7xp4x
+import { coordinatorRetiredReason } from '../../../../../../src/utils/agents-providers/trackerTaskType';
 import { describeTrackerScheduleHold } from '../../../../../../src/utils/projects-sessions/trackerScheduleHold';
 import {
 	trackerNonWorkAgent,
@@ -56,6 +57,7 @@ function canShowLaunchPause(item: TrackerItemRecord) {
 function neverLaunches(item: TrackerItemRecord): string | null {
 	if (item.kind === 'reminder') return 'A reminder; it does not launch';
 	if (item.kind && item.kind !== 'task') return 'A plan; only tasks launch';
+	if (item.taskType === 'coordinator') return coordinatorRetiredReason;
 	if (item.scheduleHold) return describeTrackerScheduleHold(item.scheduleHold);
 	if (item.scheduleOff) return 'Automatic launch is off';
 	if (item.recurring) return 'A repeating item that missed this run';

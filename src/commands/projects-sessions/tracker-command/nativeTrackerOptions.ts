@@ -12,6 +12,8 @@ const decisionOptions = {
 	question: text,
 	force: flag,
 	...askOptions,
+	command: text,
+	on: text,
 	spec: words,
 	doc: words,
 	design: words,
@@ -25,6 +27,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 			([key]) =>
 				!Object.hasOwn(nativeTrackerCommonOptions, key) &&
 				![
+					'context-limit',
 					'callback-url',
 					'callback-cmd',
 					'option',
@@ -43,6 +46,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 	);
 	return {
 		...fields,
+		context_limit: input['context-limit'],
 		callback_url: input['callback-url'],
 		callback_cmd: input['callback-cmd'],
 		needs_daniel: input['needs-daniel'],
@@ -84,29 +88,37 @@ export const nativeTrackerCommandOptions = new Map<
 	['add', { ...itemOptions, later: flag, reminder: flag, at: text }],
 	['plan', itemOptions],
 	['goal', itemOptions],
+	['rule', { from: text, skill: text, limit: text }],
 	[
 		'update',
-		{ ...itemOptions, note: text, 'remind-at': text, workstream: text, 'workstream-evidence': text }
+		{
+			...itemOptions,
+			note: text,
+			'remind-at': text,
+			workstream: text,
+			'workstream-evidence': text,
+			'context-limit': text
+		}
 	],
 	['note', {}],
-	['alert', { peer: flag }],
+	['alert', { peer: flag, urgent: flag }],
 	['progress', {}],
 	['flag', decisionOptions],
 	['release', decisionOptions],
-	['review', {}],
+	['review', { accept: flag }],
 	['chase', { note: text }],
 	['remind', { at: text, reminder: flag }],
 	['priority', {}],
 	['park', { until: text }],
 	['move-on', {}],
-	['block', { force: flag, 'needs-daniel': flag }],
+	['block', { force: flag, 'needs-daniel': flag, 'machine-wait': text }],
 	['unblock', { note: text }],
 	['ignore', { reason: text, until: text }],
 	['unignore', { note: text }],
 	['answer', { done: flag, option: text, confirmed: flag, 'keep-blocked': flag }],
 	['resolve', { done: flag }],
 	['done', { note: text, failed: flag, occurrence: text, 'next-step': text, force: flag }],
-	['launch', { ...launchOptions, force: flag }],
+	['launch', { ...launchOptions, force: flag, 'context-limit': text }],
 	['unlaunch', { never: flag }],
 	['show', { 'notes-page': text }],
 	['stage', {}],
@@ -135,6 +147,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['reply', {}],
 	['autolaunch', { until: text }],
 	['adapter', nativeTrackerAdapterOptions],
+	['agent', { url: text, cmd: text }],
 	['backup', { to: text }],
 	['job', { cmd: text, 'wake-on': text, timeout: text }],
 	['start', {}],
@@ -184,6 +197,8 @@ export function launchAction(
 ): NativeTrackerRequest {
 	if (target !== 'on' && target !== 'off')
 		return { method: 'POST', path: path + '/launch?outcome=run', body: itemFields(values) };
+	if (values['context-limit'] !== undefined)
+		throw new TypeError('--context-limit requires tracker launch <id> or tracker update <id>');
 	if (rest.length !== 1) throw new TypeError(`usage: tracker launch ${target} <id>`);
 	const verb = target === 'off' ? 'unlaunch' : 'schedule-on';
 	return { method: 'POST', path: `/items/${encodeURIComponent(rest[0])}/${verb}` };

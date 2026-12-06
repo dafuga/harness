@@ -37,12 +37,12 @@ def transfer(producer, writer, recipe=None, timeout=60):
         wipe(credential)
 
 
-def write_secret(writer, credential, timeout):
+def write_secret(writer, credential, timeout, env=None):
     if not credential or b'\0' in credential:
         raise ValueError()
     subprocess.run(
         writer, input=credential, stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL, timeout=timeout, check=True
+        stderr=subprocess.DEVNULL, timeout=timeout, check=True, env=env
     )
 
 

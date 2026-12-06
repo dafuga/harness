@@ -1,0 +1,192 @@
+{
+	"schemaVersion": 1,
+	"id": "service.execution-runtimes-private-browser-phone-binding",
+	"uid": "u_bernpjfupk",
+	"kind": "service",
+	"title": "PrivateBrowserPhoneBindingService",
+	"responsibility": "Trusts the assigned phone through the pinned Google account, with the sign-in nonce and a signature tied to its signing key; the first bind wins.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/execution-runtimes/PrivateBrowserPhoneBindingService.ts",
+			"src/services/execution-runtimes/PrivateBrowserPhoneBindingService.types.ts"
+		],
+		"symbols": [
+			"PrivateBrowserPhoneBindingService",
+			"PrivateBrowserPhoneBindingService.constructor",
+			"PrivateBrowserPhoneBindingService.bound",
+			"PrivateBrowserPhoneBindingService.nonce",
+			"PrivateBrowserPhoneBindingService.bind",
+			"PrivateBrowserPhoneBindingConfig",
+			"PrivateBrowserPhoneBindingRequest",
+			"PrivateBrowserPhoneBindingInput"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PrivateBrowserPhoneBindingService.constructor.config",
+				"type": "PrivateBrowserPhoneBindingConfig",
+				"required": true
+			},
+			{
+				"name": "PrivateBrowserPhoneBindingService.nonce.deviceId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PrivateBrowserPhoneBindingService.nonce.signingKey",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PrivateBrowserPhoneBindingService.bind.input",
+				"type": "PrivateBrowserPhoneBindingInput",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "PrivateBrowserPhoneBindingService.bound",
+				"type": "VaultDevice | undefined"
+			},
+			{
+				"name": "PrivateBrowserPhoneBindingService.nonce",
+				"type": "string"
+			},
+			{
+				"name": "PrivateBrowserPhoneBindingService.bind",
+				"type": "Promise<VaultDevice>"
+			}
+		],
+		"errors": [
+			{
+				"name": "VaultBrokerError",
+				"type": "thrown",
+				"description": "400 for an invalid request, 401 when the sign-in or key proof fails, 409 when another phone is bound."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "PrivateBrowserPhoneBindingService.bound",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneBindingService.bound",
+						"type": "VaultDevice | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "PrivateBrowserPhoneBindingService.nonce",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneBindingService.nonce.deviceId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PrivateBrowserPhoneBindingService.nonce.signingKey",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneBindingService.nonce",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "PrivateBrowserPhoneBindingService.bind",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneBindingService.bind.input",
+						"type": "PrivateBrowserPhoneBindingInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneBindingService.bind",
+						"type": "Promise<VaultDevice>"
+					}
+				],
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "400 for an invalid request, 401 when the sign-in or key proof fails, 409 when another phone is bound."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "PrivateBrowserPhoneBindingService.constructor",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneBindingService.constructor.config",
+						"type": "PrivateBrowserPhoneBindingConfig",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneBindingService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.accounts-access-vault-seal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.accounts-access-vault-device",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.accounts-access-vault-phone-binding",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "validator.accounts-access-vault-wire",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/execution-runtimes/PrivateBrowserPhoneBindingService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/execution-runtimes/PrivateBrowserPhoneBindingService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

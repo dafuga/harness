@@ -20,9 +20,9 @@
 			"reports.component.shared-primitives-atoms-html-label",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
-			"reports.component.shared-primitives-atoms-html-span",
 			"reports.component.shared-primitives-atoms-html-strong",
-			"reports.component.shared-primitives-atoms-html-textarea"
+			"reports.component.shared-primitives-atoms-html-textarea",
+			"reports.component.shared-primitives-dictation-field"
 		]
 	},
 	"owns": {
@@ -158,17 +158,17 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-span",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.shared-primitives-atoms-html-strong",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-textarea",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
 			"via": "import",
 			"origin": "derived"
 		}

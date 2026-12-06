@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.planning-collaboration-design-canvas-service-edit-artboard",
+	"title": "service.planning-collaboration-design-canvas-service-edit-artboard examples",
+	"kind": "headless",
+	"units": ["service.planning-collaboration-design-canvas-service-edit-artboard"],
+	"builds": [],
+	"states": [
+		{
+			"id": "retitles-and-places-one-artboard",
+			"title": "Retitles and places only the named artboard",
+			"coverage": "required"
+		},
+		{
+			"id": "null-position-returns-board-to-row",
+			"title": "A null position removes the hand placement",
+			"coverage": "required"
+		},
+		{
+			"id": "moves-board-to-new-order",
+			"title": "Moves the board to a new place in the order",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-out-of-range-order",
+			"title": "Rejects an order outside the board count",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.planning-collaboration-design-canvas-service-edit-artboard.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"retitles-and-places-one-artboard",
+				"null-position-returns-board-to-row",
+				"moves-board-to-new-order",
+				"rejects-out-of-range-order"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"retitles-and-places-one-artboard",
+				"null-position-returns-board-to-row",
+				"moves-board-to-new-order",
+				"rejects-out-of-range-order"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"retitles-and-places-one-artboard",
+				"null-position-returns-board-to-row",
+				"moves-board-to-new-order",
+				"rejects-out-of-range-order"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

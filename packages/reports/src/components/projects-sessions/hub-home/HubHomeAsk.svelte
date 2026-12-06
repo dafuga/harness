@@ -12,14 +12,14 @@
 	import type {
 		HomeChatInput,
 		HomeChatReceipt,
-		HomeChatStatus,
 		HomeOpenAsk
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { SendHomeChat } from './hubHomeView.types';
 	import HubHomeChoices from './HubHomeChoices.svelte';
+	import CommandBlock from '$reports/components/explorer-ui/explorer-kit/CommandBlock.svelte';
 	import ViewSpecButtons from '$reports/components/explorer-ui/explorer-kit/ViewSpecButtons.svelte';
 	import { hubSpecDocuments } from './hubSpecDocument';
-	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
+	import { askChatFeedback as feedback, askKey, homeCosChat } from './hubHomeChatContext.svelte';
 
 	let {
 		ask,
@@ -60,13 +60,6 @@
 		votes.clear();
 		closeReview?.();
 	}
-	const feedback: Record<HomeChatStatus | 'sending', string> = {
-		sending: 'Sending answer…',
-		queued: 'Answer queued',
-		sent: 'Answer sent',
-		refused: 'Answer not sent. Check the latest question and try again.',
-		unconfirmed: 'Tracker did not confirm the answer. Check Tracker before retrying.'
-	};
 	const chat = homeCosChat();
 	const version = $derived(askKey(ask));
 	const shared = $derived(chat?.answers.get(version));
@@ -146,6 +139,13 @@
 
 {#snippet choices(done?: () => void)}
 	{#key version}
+		{#if ask.ask_command}
+			<CommandBlock
+				label={ask.ask_host ? `Run on ${ask.ask_host}` : 'Command to run'}
+				command={ask.ask_command}
+				copyable
+			/>
+		{/if}
 		<HubHomeChoices
 			agent={ask}
 			{busy}

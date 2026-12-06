@@ -26,7 +26,7 @@ extension FixtureBroker {
         return try JSONDecoder().decode(BrokerClient.Pending.self, from: JSONSerialization.data(withJSONObject: body))
     }
 
-    func decide(_ decision: BrokerClient.Decision, sign: BrokerClient.Sign) async throws {
+    func decide(_ decision: BrokerClient.Decision, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws {
         guard let request, let encoded = try JSONSerialization.jsonObject(
             with: JSONEncoder().encode(decision)
         ) as? [String: Any], encoded["requestId"] as? String == request.id,

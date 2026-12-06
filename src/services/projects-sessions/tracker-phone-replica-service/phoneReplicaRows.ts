@@ -59,6 +59,7 @@ export function attentionRevision(item: PhoneItemSource): string {
 				item.resolved,
 				...(item.options ? [item.options] : []),
 				...(item.attachments ? [item.attachments] : []),
+				...(item.ask_command ? [[item.ask_command, item.ask_host ?? null]] : []),
 				// A reminder that moved makes an earlier Done or Snooze stale.
 				...(trackerReminderGroup(reminderSource(item)) && item.remind_at ? [item.remind_at] : [])
 			])
@@ -127,7 +128,11 @@ function phoneAskChoices(item: PhoneItemSource) {
 			effect: excerpt(effect, 400),
 			...(recommended && { recommended: true as const })
 		})),
-		...(item.confirm && { confirm: item.confirm })
+		...(item.confirm && { confirm: item.confirm }),
+		...(item.ask_command && {
+			ask_command: item.ask_command,
+			...(item.ask_host && { ask_host: item.ask_host })
+		})
 	};
 }
 

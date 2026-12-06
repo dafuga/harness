@@ -5,6 +5,7 @@ import {
 	trackerPlanningSchema,
 	trackerStageSchema
 } from '../../../../../../src/utils/projects-sessions/trackerPlanning';
+import { trackerInfoMessages } from '../hub-home/homeForYou';
 import { readHomeAskConfirm, readHomeAskOptions } from '../hub-home/homeAskOptions';
 import type { HomeAskInput } from '../hub-home/hubHome.types';
 import { z } from 'zod';
@@ -14,6 +15,7 @@ import {
 	TRACKER_GET_URLS,
 	ITEM_STATUSES,
 	MACHINE_STATUSES,
+	hostConcurrencySchema,
 	trackerMachineAgentsSchema,
 	trackerMachineRamSchema,
 	trackerUtilizationSchema
@@ -22,22 +24,16 @@ import { trackerRunDetail } from './projectOverviewRunDetail';
 import { getTrackerJson } from './trackerJsonRead';
 import { readTrackerPreference } from './readTrackerPreference';
 
-// Home reads the full item list and active runs. Leave time for the linked device to send it.
-const homeTrackerReadMs = 8000;
-
 /** Read and validate items, runs and machines. The native tracker exposes machines in /status. */
 export async function readTrackerSources(
 	fetcher: typeof fetch,
 	includeHomeFields = false
 ): Promise<Tracker.TrackerSources> {
-	const timeoutMs = includeHomeFields ? homeTrackerReadMs : undefined;
+	const timeoutMs = includeHomeFields ? 8000 : undefined;
+	const runsUrl = includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs;
 	const [items, runs, machines, providerPreference] = await Promise.all([
 		getTrackerJson(fetcher, TRACKER_GET_URLS.items, timeoutMs),
-		getTrackerJson(
-			fetcher,
-			includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs,
-			timeoutMs
-		),
+		getTrackerJson(fetcher, runsUrl, timeoutMs),
 		getTrackerJson(fetcher, TRACKER_GET_URLS.machines, timeoutMs),
 		includeHomeFields ? readTrackerPreference(fetcher) : undefined
 	]);
@@ -66,6 +62,8 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 		needs_daniel: optionalBoolean(row.needs_daniel, 'item needs_daniel'),
 		resolved: optionalBoolean(row.resolved, 'item resolved'),
 		question: optionalText(row.question, 'item question'),
+		answeredAt: optionalTime(row.answered_at, 'item answered_at'),
+		parkedUntil: optionalTime(row.parked_until, 'item parked_until'),
 		area_claim: optionalText(row.area_claim, 'item area_claim'),
 		notes_log: optionalNotes(row.notes_log),
 		...askFields(row),
@@ -77,10 +75,13 @@ function askFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRec
 	const options = readHomeAskOptions(row.options as HomeAskInput);
 	const confirm = readHomeAskConfirm(row.confirm as HomeAskInput);
 	const askedAt = optionalTime(row.asked_at, 'item asked_at');
+	const command = optionalText(row.ask_command, 'item ask_command');
+	const host = optionalText(row.ask_host, 'item ask_host');
 	return {
 		...(options.length && { options }),
 		...(options.length && confirm && { confirm }),
 		...(askedAt && { askedAt }),
+		...(options.length && command && { ask_command: command, ...(host && { ask_host: host }) }),
 		...trackerAttachmentFields(row.attachments as TrackerAttachmentListingSource)
 	};
 }
@@ -92,6 +93,7 @@ const scheduleHold = z.object({
 
 function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRecord> {
 	return {
+		unread_info: trackerInfoMessages.safeParse(row.unread_info).data,
 		project: typeof row.project === 'string' ? row.project : null,
 		kind: optionalText(row.kind, 'item kind'),
 		parent: optionalText(row.parent, 'item parent'),
@@ -109,7 +111,6 @@ function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRe
 		launchRequested: Boolean(row.auto),
 		launchToken: typeof row.auto === 'string' ? row.auto : null,
 		answer: typeof row.answer === 'string' ? row.answer : null,
-		answeredAt: optionalTime(row.answered_at, 'item answered_at'),
 		stage: trackerStageSchema.safeParse(row.stage).data ?? null,
 		planning: trackerPlanningSchema.safeParse(row.planning).data
 	};
@@ -132,8 +133,7 @@ function parseRun(value: unknown, includeHomeFields: boolean): Tracker.TrackerRu
 }
 
 const remoteRefs = z.array(z.object({ node: z.string().min(1).max(128), id: z.int().positive() }));
-const nonnegative = z.number().nonnegative();
-const diskRow = z.object({ mount: z.string(), free_gb: nonnegative });
+const diskRow = z.object({ mount: z.string(), free_gb: z.number().nonnegative() });
 
 function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.TrackerMachineRecord {
 	const row = asRecord(value, 'machine');
@@ -148,7 +148,8 @@ function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.Track
 		...(includeHomeFields && {
 			remoteRunRefs: remoteRefs.safeParse(row.remote_run_refs).data,
 			reasons: z.array(z.string()).safeParse(row.reasons).data?.slice(0, 12),
-			resources: machineResources(row)
+			resources: machineResources(row),
+			concurrency: hostConcurrencySchema.safeParse(row.concurrency).data
 		}),
 		...(agents && {
 			modelProcessCount: agents.claude + agents.codex,
@@ -162,7 +163,7 @@ function machineResources(row: Record<string, unknown>) {
 	const disks = z.array(diskRow).safeParse(row.disks).data;
 	const root = disks?.find(({ mount }) => mount === '/') ?? disks?.[0];
 	const cores = z.int().positive().safeParse(row.cores).data;
-	const load = z.array(nonnegative).safeParse(row.load).data;
+	const load = z.array(z.number().nonnegative()).safeParse(row.load).data;
 	return {
 		ramAvailableMB: memory?.available_mb,
 		ramTotalMB: memory?.total_mb,
@@ -185,9 +186,8 @@ function asList(value: unknown, name: string): unknown[] {
 	return value;
 }
 function asRecord(value: unknown, name: string): Record<string, unknown> {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+	if (typeof value !== 'object' || value === null || Array.isArray(value))
 		throw new Error(`malformed tracker ${name}`);
-	}
 	return value as Record<string, unknown>;
 }
 function requiredText(value: unknown, name: string): string {

@@ -5,6 +5,7 @@ import { expect, test } from 'vitest';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
+import { verifyUrgentWorkAlerts } from '../../support/trackerUrgentWorkFixture';
 import { verifyNeverAutoLaunch } from '../../support/trackerDueLaunchFixture';
 
 test('the primary hub delivers reminders through its CoS host binding without a webhook', () =>
@@ -21,15 +22,7 @@ async function proveHostReminders(root: string) {
 	const create = () => hostReminderRuntime(db, executable, () => now);
 	try {
 		const runtime = create();
-		runtime.store.appendLocal({
-			itemId: 'fixture123',
-			fields: {
-				title: 'Synthetic reminder',
-				kind: 'task',
-				status: 'open',
-				remind_at: new Date(wake).toISOString()
-			}
-		});
+		appendReminder(runtime, wake);
 		await verifyNeverAutoLaunch(runtime, 'fixture123', 'set');
 		await runtime.notifications?.tick();
 		expect(existsSync(receipts)).toBe(false);
@@ -61,9 +54,22 @@ async function proveHostReminders(root: string) {
 		await verifyFirstClassReminder(create(), receipts, (time) => {
 			now = time;
 		});
+		await verifyUrgentWorkAlerts(create(), receipts, (elapsed) => (now += elapsed));
 	} finally {
 		db.close();
 	}
+}
+
+function appendReminder(runtime: TrackerNativeRuntimeService, wake: number) {
+	runtime.store.appendLocal({
+		itemId: 'fixture123',
+		fields: {
+			title: 'Synthetic reminder',
+			kind: 'task',
+			status: 'open',
+			remind_at: new Date(wake).toISOString()
+		}
+	});
 }
 
 async function verifyAskFollowThrough(
@@ -123,6 +129,10 @@ const { appendFileSync, readFileSync } = require('node:fs');
 const { dirname, join } = require('node:path');
 const alerts = JSON.parse(readFileSync(0, 'utf8')).alerts;
 const operation = process.argv[2];
+if (operation === 'watchdog-scan') {
+	process.stdout.write('[]');
+	process.exit(0);
+}
 appendFileSync(join(dirname(process.argv[1]), 'receipts.ndjson'), JSON.stringify({ operation, alerts }) + '\\n');
 process.stdout.write(JSON.stringify({ sent: true }));
 `;

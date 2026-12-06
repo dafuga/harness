@@ -32,7 +32,8 @@
 			"reports.component.shared-primitives-atoms-html-summary",
 			"reports.component.shared-primitives-atoms-html-textarea",
 			"reports.component.shared-primitives-atoms-html-ul",
-			"reports.component.shared-primitives-atoms-html-video"
+			"reports.component.shared-primitives-atoms-html-video",
+			"reports.component.shared-primitives-dictation-field"
 		]
 	},
 	"owns": {
@@ -315,6 +316,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-video",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
 			"via": "import",
 			"origin": "derived"
 		},

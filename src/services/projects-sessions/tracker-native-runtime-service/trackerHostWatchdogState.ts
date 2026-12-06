@@ -15,8 +15,10 @@ import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLo
 import type { TrackerHandoffAttempt } from './trackerWatchdogContext.types';
 import { heldTrackerProviders } from './trackerProviderHolds';
 import { trackerWatchdogAlerts } from './trackerHostWatchdogSchema';
+import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
 import { staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import { trackerCallbackSkipKind, trackerCosInboxRetention } from './trackerCosInbox';
 
 export function watchdogItem(item: TrackerItem): WatchdogItem {
 	return {
@@ -27,6 +29,7 @@ export function watchdogItem(item: TrackerItem): WatchdogItem {
 		needsDaniel: isTrackerAwaitingAnswer(item),
 		resolved: !item.review_status && item.resolved,
 		question: item.question,
+		contextLimit: item.context_limit,
 		notes: item.notes_log.map(({ node, text, at }) => ({
 			node: node ?? '',
 			text,
@@ -45,13 +48,23 @@ export function localWatchdogRuns(store: TrackerPersistenceService): WatchdogRun
 		id, item_id AS itemId, cli, state, tmux, outcome, idle_nudges AS idleNudges,
 		watch_pane AS watchPane, started_at AS startedAt, resumed_at AS resumedAt,
 		idle_nudged_at AS idleNudgedAt, idle_escalated_at AS idleEscalatedAt
-		FROM runs WHERE state IN ('running','observed') AND cli IN ('codex','claude')`
+		FROM runs WHERE state IN ('running','observed') AND cli IN ('codex','claude','gemini')`
 		)
 		.all() as WatchdogRun[];
 }
 
 export function readWatchdogAlerts(store: TrackerPersistenceService) {
 	return trackerWatchdogAlerts.parse(JSON.parse(store.getMeta('watchdog_alerts') ?? '{}'));
+}
+
+export function trackerCallbackSkipAlerts(
+	store: TrackerPersistenceService,
+	now: number
+): TrackerWatchdogAlert[] {
+	const cutoff = now - trackerCosInboxRetention;
+	return Object.values(readWatchdogAlerts(store)).filter(
+		({ kind, at }) => kind === trackerCallbackSkipKind && at > cutoff
+	);
 }
 
 export function finishObservedRuns(

@@ -1,4 +1,5 @@
 // @harness-uid u_dpe5j4r3is
+import type { HomeInfoCard } from './homeForYou.types';
 import type {
 	OverviewItem,
 	OverviewMachine,
@@ -8,6 +9,7 @@ import type {
 	IncludedTrackerItem,
 	TrackerRunRecord
 } from '../project-overview/projectOverviewTracker.types';
+import type { HostConcurrency } from '../../../../../../src/core/execution-runtimes/hostConcurrency';
 import type { HomeBoard } from './homeBoard.types';
 import type { HomeAgent, HomePastDue, OwnerHomeSnapshot } from './hubHome.types';
 import type { TrackerStage } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
@@ -83,6 +85,7 @@ export interface HomeComputer extends OverviewMachine {
 	modelProcessCount?: number;
 	testRunnerCount?: number;
 	reasons?: string[];
+	concurrency?: HostConcurrency;
 	resources?: HomeComputerResources;
 	sessions?: HomeComputerSession[];
 }
@@ -98,6 +101,8 @@ export interface HomeLiveOverview {
 	runningAgentCount?: number;
 	/** Every task by column with a week of finished ones. Older Mac apps omit it. */
 	board?: HomeBoard;
+	/** Unread information from the encrypted Tracker Home response. */
+	forYou?: HomeInfoCard[];
 	/** Rows left out because a project had more than the list holds. */
 	omittedRows: number;
 }

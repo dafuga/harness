@@ -45,6 +45,11 @@
 		{
 			"path": "packages/relay/",
 			"reason": "This workspace runs its strict library audit through root check:relay."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/",
+			"rule": "harness-spec-structure",
+			"reason": "Design mockup images for the planned chat-choice-card feature landed in PR #762."
 		}
 	]
 }

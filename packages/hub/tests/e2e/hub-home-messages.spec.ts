@@ -7,6 +7,7 @@ import type {
 import { talk, widget } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import * as speech from '../../../../test/support/dictationMock';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /**
@@ -90,6 +91,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	test(`Home's chat box reaches Chief of Staff and shows delivery and the reply (${size})`, async ({
 		page
 	}) => {
+		await speech.mockDictation(page);
 		const { fixture, chief, chats } = await linkedHome(page, size);
 		await shot(page, `hub-cos-home-${size}`);
 		await expect(page.getByRole('textbox', { name: 'Message Chief of Staff' })).toHaveCount(0);
@@ -110,15 +112,20 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			expect(width - (bounds.x + bounds.width)).toBeLessThanOrEqual(24);
 			expect(height - (bounds.y + bounds.height)).toBeLessThanOrEqual(24);
 		}
-		await box.getByRole('textbox', { name: 'Message Chief of Staff' }).fill('Saved draft');
+		const draft = box.getByRole('textbox', { name: 'Message Chief of Staff' });
+		await draft.fill('Saved draft');
 		await page.keyboard.press('Escape');
 		await expect(box).toHaveCount(0);
 		await expect(opener).toBeFocused();
 		await opener.click();
-		await expect(box.getByRole('textbox', { name: 'Message Chief of Staff' })).toHaveValue(
-			'Saved draft'
-		);
-		await box.getByRole('textbox', { name: 'Message Chief of Staff' }).fill('Ship the hub release');
+		await expect(draft).toHaveValue('Saved draft');
+		await draft.selectText();
+		await speech.startMockDictation(box);
+		await speech.expectDictatedText(draft, 'Ship the hub', 'Ship the hub later');
+		await shot(page, `hub-cos-chat-dictating-${size}`);
+		await box.getByRole('button', { name: 'Stop dictation' }).click();
+		await draft.fill('Ship the hub release');
+		expect(chats).toHaveLength(0);
 		await box.getByRole('button', { name: 'Send' }).click();
 		await expect.poll(() => chats.length).toBe(1);
 		expect(chats[0]).toMatchObject({
@@ -131,7 +138,6 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		expect(chats[0]).not.toHaveProperty('runId');
 		const sent = box.getByRole('listitem').filter({ hasText: 'Ship the hub release' });
 		await expect(sent).toContainText('Stored in Tracker');
-
 		// Chief of Staff is reached through its Tracker channel; a busy channel says so.
 		const busy = 'Chief of Staff channel: Digest session is not idle';
 		chief.messages = [mine('Ship the hub release', 'stored', busy)];

@@ -111,7 +111,8 @@
 					<hx-span class="meta"
 						>{row.header.project} · {row.header.id} · {trackerStageLabels[
 							row.header.stage ?? 'idea'
-						]}</hx-span
+						]}{#if row.blocker}
+							· {row.blocker}{/if}</hx-span
 					>
 				{/if}
 			</hx-button>

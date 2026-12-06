@@ -1,0 +1,65 @@
+{
+	"name": "4p0q7c-codex-launch-budget",
+	"goal": "Keep managed Codex launch context below the watchdog threshold by reducing automatic preload, bounding tool results and compacting early, while keeping all Tracker notes readable in small pages.",
+	"createdAt": "2026-11-29T00:13:55.292Z",
+	"updatedAt": "2026-11-29T00:21:16.276Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:14:09.200Z",
+			"evidence": "r1367 produced 22,939 characters across one combined note page read and 24,219 across show/runs and brief. Live Codex r1407 first request had 28,334 input tokens; no managed Codex output or early compaction overrides. Preserve required instructions and full history while shrinking automatically loaded context."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:14:10.447Z",
+			"evidence": "Managed worker invocation checked model and access but no process context policy. CLI history case only checked 12k notes pages; brief case accepted up to 6.5k recent notes. Strengthen the existing fixture-backed tests with no provider calls."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:21:10.712Z",
+			"evidence": "Isolated fixture reproduced missing Codex limits, 12,447 characters in show and 5,115 in brief notes."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:21:13.443Z",
+			"evidence": "Managed Codex caps output and compacts before the watchdog; Tracker reads smaller note pages and briefs."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T00:21:16.276Z",
+			"evidence": "The same isolated regressions passed under a pinned environment."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

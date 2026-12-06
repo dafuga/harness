@@ -14,7 +14,6 @@ extension BrokerClient {
     }
 
     struct Acknowledgment: Decodable { let ok: Bool }
-    struct PrivateOfferReply: Decodable { let offer: PrivateBrowserOffer? }
     struct PrivateSubmitReply: Decodable {
         enum Status: String, Decodable { case completed, unavailable }
         let status: Status

@@ -6,8 +6,8 @@ unitIds:
   - reports.function.preview-owner
   - reports.initializer.initialize-preview
   - reports.service.preview-server
-owner: null
-reviewedAt: null
+owner: dafuga
+reviewedAt: 2026-10-19
 ---
 
 # One managed preview server

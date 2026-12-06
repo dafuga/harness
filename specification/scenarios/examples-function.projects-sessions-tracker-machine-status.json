@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-tracker-machine-status",
+	"title": "function.projects-sessions-tracker-machine-status examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-tracker-machine-status"],
+	"builds": [],
+	"states": [
+		{
+			"id": "reports-ok-for-a-fresh-healthy-sample",
+			"title": "Reports ok for a fresh healthy sample",
+			"coverage": "required"
+		},
+		{
+			"id": "reports-offline-without-a-sample-or-when-stale",
+			"title": "Reports offline without a sample or when stale",
+			"coverage": "required"
+		},
+		{
+			"id": "reports-overloaded-when-five-minute-load-exceeds-the-limit",
+			"title": "Reports overloaded when five-minute load exceeds the limit",
+			"coverage": "required"
+		},
+		{
+			"id": "reports-busy-for-a-disk-under-thirty-gb-free",
+			"title": "Reports busy for a disk under thirty GB free",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-tracker-machine-status.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"reports-ok-for-a-fresh-healthy-sample",
+				"reports-offline-without-a-sample-or-when-stale",
+				"reports-overloaded-when-five-minute-load-exceeds-the-limit",
+				"reports-busy-for-a-disk-under-thirty-gb-free"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"reports-ok-for-a-fresh-healthy-sample",
+				"reports-offline-without-a-sample-or-when-stale",
+				"reports-overloaded-when-five-minute-load-exceeds-the-limit",
+				"reports-busy-for-a-disk-under-thirty-gb-free"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"reports-ok-for-a-fresh-healthy-sample",
+				"reports-offline-without-a-sample-or-when-stale",
+				"reports-overloaded-when-five-minute-load-exceeds-the-limit",
+				"reports-busy-for-a-disk-under-thirty-gb-free"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

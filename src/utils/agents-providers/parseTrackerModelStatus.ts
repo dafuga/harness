@@ -26,8 +26,7 @@ export function parseTrackerModelStatus(text: string): TrackerTaskTable {
 	if (antigravityDefault.test(text)) table.defaultAntigravity = true;
 	else if (neonDefault.test(text)) table.defaultGemini = 'neon';
 	for (const [task, cell] of ruleRows(text)) {
-		if (/coordinator|orchestrator/i.test(task)) table.coordinator = named(cell);
-		else if (/^design\b/i.test(task)) table.design = named(cell);
+		if (/^design\b/i.test(task)) table.design = named(cell);
 		else if (/^deploys?\b/i.test(task)) {
 			table.deployBuildflexity = labelled(cell, 'BuildFlexity');
 			table.deploy = labelled(cell, 'Others');

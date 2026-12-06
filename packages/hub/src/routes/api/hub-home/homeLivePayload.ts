@@ -2,10 +2,12 @@
 import { z } from 'zod';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
 import {
+	hostConcurrencySchema,
 	trackerMemoryPressureSchema,
 	trackerUtilizationSchema
 } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
 import { trackerFleetQuotaUsage } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsageSchema';
+import { homeForYouPayload } from '$reports/lib/projects-sessions/hub-home/homeForYou';
 import { parseHomePayload } from './homePayload';
 
 const text = (max: number) =>
@@ -88,6 +90,7 @@ const board = z.object({
 const liveOverview = z.object({
 	// A board this Hub cannot read is dropped; the rows still draw one.
 	board: board.optional().catch(undefined),
+	forYou: homeForYouPayload.optional().catch(undefined),
 	readAt: time,
 	projects: z.array(project).max(200),
 	machines: z
@@ -114,7 +117,8 @@ const liveOverview = z.object({
 					.array(z.object({ key: text(300), title: text(500), origin: short.nullable() }))
 					.max(100)
 					.optional(),
-				utilization: trackerUtilizationSchema.optional()
+				utilization: trackerUtilizationSchema.optional(),
+				concurrency: hostConcurrencySchema.optional().catch(undefined)
 			})
 		)
 		.max(200),

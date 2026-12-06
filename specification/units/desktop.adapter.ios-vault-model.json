@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-vault-model",
+	"uid": "u_7i7q4pdkjn",
+	"kind": "adapter",
+	"title": "BrokerConfiguration",
+	"responsibility": "Owns the BrokerConfiguration integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/ios/App/App/Vault/Model/BrokerConfiguration.swift",
+			"packages/desktop/ios/App/App/Vault/Model/CredentialVaultLegacyStore.swift",
+			"packages/desktop/ios/App/App/Vault/Model/DeviceKeys.swift",
+			"packages/desktop/ios/App/App/Vault/Model/FixtureBroker+Approval.swift",
+			"packages/desktop/ios/App/App/Vault/Model/FixtureBroker+Deliveries.swift",
+			"packages/desktop/ios/App/App/Vault/Model/FixtureBroker+Requests.swift",
+			"packages/desktop/ios/App/App/Vault/Model/FixtureBroker.swift",
+			"packages/desktop/ios/App/App/Vault/Model/Keychain.swift",
+			"packages/desktop/ios/App/App/Vault/Model/MemoryVault.swift",
+			"packages/desktop/ios/App/App/Vault/Model/PairingFixture.swift",
+			"packages/desktop/ios/App/App/Vault/Model/PasswordImportFixture.swift",
+			"packages/desktop/ios/App/App/Vault/Model/RequestPolling.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultAddFixture.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Backup.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Connections.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+CredentialVaultMove.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Decisions.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Entries.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Fixture.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Import.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Messages.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Pairing.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+PairingSubmission.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+PhoneSignIn.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Queues.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+RecoveryBackup.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+VaultAdd.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+VaultAddReceipts.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultStore.swift"
+		],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/Vault/Model/BrokerConfiguration.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/Vault/Model/BrokerConfiguration.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,17 @@
+import type { KeyObject } from 'node:crypto';
+import type { CryptoKey } from 'jose';
+
+export interface Phone {
+	deviceId: string;
+	signingKey: string;
+	privateKey: KeyObject;
+}
+
+export interface Claims {
+	aud?: string;
+	iss?: string;
+	sub?: string;
+	nonce?: string;
+	age?: number;
+	signer?: CryptoKey;
+}

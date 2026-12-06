@@ -1,13 +1,7 @@
-import type { Page, TestInfo } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { expect } from '../../../../test/support/browserTest';
-import type { ScenarioManifest } from '../../../../src/core/unitTypes';
-import { buildStamp } from '../../../../src/utils/buildStamp';
-import { recordCapture } from '../../../../src/utils/reports-media/record-capture/recordCapture';
-import { pageWorkload } from '../../../desktop/tests/e2e/page-workload';
+import type { Page } from '@playwright/test';
 import { ada, hostedFixture, type HostedState } from './hosted-fixture';
 import type { OverviewControl, OverviewMode, Viewport } from './tracker-overview-fixture.types';
+export { capture } from './tracker-overview-capture';
 import type {
 	OverviewCard,
 	OverviewItem,
@@ -102,7 +96,21 @@ export function syntheticOverview(): OverviewSnapshot {
 			{ name: 'synthetic-computer', status: 'ok' },
 			{ name: 'synthetic-laptop', status: 'busy' }
 		],
-		liveSessions: 1
+		liveSessions: 1,
+		sessionRules: [
+			{
+				at,
+				incident: 'fixture123',
+				skill: 'computer-hygiene',
+				text: 'Close synthetic browser windows after checking the fixture.'
+			},
+			{
+				at,
+				incident: 'fixture456',
+				skill: 'computer-hygiene',
+				text: 'Use bounded log reads for long-running checks.'
+			}
+		]
 	};
 }
 
@@ -152,13 +160,6 @@ export async function overviewFixture(
 	return { state, overview };
 }
 
-const scenario = JSON.parse(
-	readFileSync(
-		join(import.meta.dirname, '../../../../specification/scenarios/project-overview-hub-page.json'),
-		'utf8'
-	)
-) as ScenarioManifest;
-
 export const viewports: Viewport[] = [
 	{ id: 'desktop', width: 1440, height: 900 },
 	{ id: 'tablet', width: 920, height: 800 },
@@ -184,36 +185,4 @@ export function refusal(
 export async function open(page: Page, viewport: Viewport, path = '/tracker-overview') {
 	await page.setViewportSize({ width: viewport.width, height: viewport.height });
 	await page.goto(path);
-}
-
-async function buildOf(page: Page): Promise<string> {
-	const stamp = await page.locator('meta[name="harness-build"]').getAttribute('content');
-	const buildId = buildStamp(stamp ?? undefined);
-	if (process.env.HARNESS_VERIFY === '1') {
-		expect(buildId, 'The compiled Hub page must carry its build identity').toBeTruthy();
-		expect(process.env.HARNESS_VERIFY_REVISION).toMatch(/^[a-f0-9]{40}$/);
-	}
-	return buildId ?? 'unstamped';
-}
-
-export async function capture(page: Page, testInfo: TestInfo, state: string, viewport: Viewport) {
-	await page.evaluate(() => document.fonts.ready);
-	const buildId = await buildOf(page);
-	const body = await page.screenshot({ animations: 'disabled', caret: 'hide' });
-	await testInfo.attach(`${state}-${viewport.id}.png`, { body, contentType: 'image/png' });
-	recordCapture(
-		{
-			evidence: 'hub-overview-screens',
-			kind: 'screenshot',
-			state,
-			viewport: viewport.id,
-			file: `hub-tracker-overview-${state}-${viewport.id}.png`,
-			mediaType: 'image/png',
-			provenance: 'actual-capture',
-			server: { buildId, revision: process.env.HARNESS_VERIFY_REVISION ?? '' },
-			note: 'Actual compiled Hub page over synthetic tracker records; no live tracker read.'
-		},
-		body
-	);
-	await pageWorkload(page, scenario, { state, name: viewport.id, viewport: viewport.id, buildId });
 }

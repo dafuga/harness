@@ -22,6 +22,11 @@
 				"required": true
 			},
 			{
+				"name": "projectRow.now",
+				"type": "number",
+				"required": false
+			},
+			{
 				"name": "visible.item",
 				"type": "TrackerItem",
 				"required": true
@@ -69,6 +74,11 @@
 						"name": "projectRow.item",
 						"type": "TrackerItem",
 						"required": true
+					},
+					{
+						"name": "projectRow.now",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -155,6 +165,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-sanitize-tracker-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-blocked-state",
 			"via": "import",
 			"origin": "derived"
 		},

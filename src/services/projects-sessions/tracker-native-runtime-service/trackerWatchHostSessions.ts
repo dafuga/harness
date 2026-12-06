@@ -79,7 +79,7 @@ async function scanHostSessions(
 	// After settling, so a run the launcher just finished is never reported as idle.
 	publishTrackerSlotAlerts(hosts.store, snapshot.panes, {
 		now: snapshot.now,
-		cap: options.slotCap ?? null
+		cap: typeof options.slotCap === 'function' ? options.slotCap() : (options.slotCap ?? null)
 	});
 	if (canLaunch && options.idleWork)
 		await queueIdleWork(hosts.store, { rows, snapshot, ...options.idleWork }, signal);

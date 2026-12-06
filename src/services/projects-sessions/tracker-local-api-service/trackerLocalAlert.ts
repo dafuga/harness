@@ -58,7 +58,7 @@ function trackerAlertItem(
 	if (!text) throw trackerItemError('alert text required');
 	const { store, items, now } = dependencies;
 	const itemId = knownItem(items, target);
-	const { kind, message } = alertMessage(text, body.refused);
+	const { kind, message } = alertMessage(text, body.refused, body.urgent);
 	const reason = itemId ? message : `to "${target.slice(0, 40)}" (no such item): ${message}`;
 	pruneOldAlerts(store, now);
 	recordWatchdogAlert(
@@ -77,8 +77,8 @@ function trackerAlertItem(
 	return { item_id: itemId ?? null, target, kind };
 }
 
-function alertMessage(text: string, refusal: unknown) {
-	if (!refusal) return { kind: 'alert', message: text };
+function alertMessage(text: string, refusal: unknown, urgent: unknown) {
+	if (!refusal) return { kind: urgent === true ? 'urgent-alert' : 'alert', message: text };
 	const because = String(refusal).slice(0, 300);
 	return { kind: 'flag-refused', message: `refused flag: ${text} (refused because: ${because})` };
 }
@@ -103,7 +103,8 @@ function pruneOldAlerts(store: TrackerPersistenceService, now: number): void {
 	const alerts = Object.entries(readWatchdogAlerts(store));
 	const kept = alerts.filter(
 		([, { kind, at }]) =>
-			(kind !== 'alert' && kind !== 'flag-refused') || now - at < trackerCosInboxRetention
+			(kind !== 'alert' && kind !== 'urgent-alert' && kind !== 'flag-refused') ||
+			now - at < trackerCosInboxRetention
 	);
 	if (kept.length !== alerts.length)
 		store.writeMeta({ watchdog_alerts: JSON.stringify(Object.fromEntries(kept)) });

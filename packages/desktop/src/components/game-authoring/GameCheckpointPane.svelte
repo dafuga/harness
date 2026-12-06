@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_ymw7zx5anc -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import { onDestroy } from 'svelte';
 	import Modal from '$shared/Modal.svelte';
 	import type {
@@ -69,28 +70,32 @@
 <hx-div class="checkpoint-modal">
 	<Modal open {title} variant="text" onClose={close}>
 		<hx-div class="fields" data-harness-component="game-checkpoint-pane">
-			<hx-label>
-				<hx-span>Describe your checkpoint</hx-span>
-				<hx-textarea
-					value={node.description}
-					{readonly}
-					disabled={readonly}
-					placeholder="What happens here, and what should the player see?"
-					oninput={(e) => update({ description: e.currentTarget.value })}
-					use:focusFirst={adding}
-				></hx-textarea>
-			</hx-label>
-			<hx-label class="name">
-				<hx-span>Title</hx-span>
-				<hx-textarea
-					aria-label="Checkpoint title"
-					rows="1"
-					value={node.title}
-					{readonly}
-					disabled={readonly}
-					oninput={(e) => update({ title: e.currentTarget.value })}
-				></hx-textarea>
-			</hx-label>
+			<DictationField
+				><hx-label>
+					<hx-span>Describe your checkpoint</hx-span>
+					<hx-textarea
+						value={node.description}
+						{readonly}
+						disabled={readonly}
+						placeholder="What happens here, and what should the player see?"
+						oninput={(e) => update({ description: e.currentTarget.value })}
+						use:focusFirst={adding}
+					></hx-textarea>
+				</hx-label></DictationField
+			>
+			<DictationField
+				><hx-label class="name">
+					<hx-span>Title</hx-span>
+					<hx-textarea
+						aria-label="Checkpoint title"
+						rows="1"
+						value={node.title}
+						{readonly}
+						disabled={readonly}
+						oninput={(e) => update({ title: e.currentTarget.value })}
+					></hx-textarea>
+				</hx-label></DictationField
+			>
 			<GameCheckpointImage
 				checkpoint={node}
 				view={context.view}

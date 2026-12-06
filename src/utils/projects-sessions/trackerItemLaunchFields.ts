@@ -1,4 +1,5 @@
 // @harness-uid u_4pgfvaopdt
+import { coordinatorRetiredReason, isCoordinatorTask } from '../agents-providers/trackerTaskType';
 import type { TrackerItemInput } from './normalizeTrackerItemFields.types';
 import type {
 	TrackerItemMutationContext,
@@ -63,7 +64,24 @@ export function trackerItemLaunchFields(
 	if ((fields.kind ?? current?.kind) === 'reminder')
 		return reminderInput(fields, current, context.now);
 	if (!requestsTrackerLaunch(fields.auto)) return fields;
+	if (isCoordinatorTask(launchSubject(fields, current)))
+		throw trackerItemError(coordinatorRetiredReason, 409);
 	if (!context.planLaunch)
 		throw new TypeError('Tracker launch planning requires a placement collaborator');
 	return context.planLaunch(fields, current);
+}
+
+function launchSubject(fields: TrackerItemInput, current?: TrackerItemSnapshot) {
+	const merged = { ...current, ...fields };
+	const text = (key: 'title' | 'notes' | 'task_type' | 'project' | 'agent') => {
+		const value = merged[key];
+		return typeof value === 'string' ? value : null;
+	};
+	return {
+		title: text('title'),
+		notes: text('notes'),
+		task_type: text('task_type'),
+		project: text('project'),
+		agent: text('agent')
+	};
 }

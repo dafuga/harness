@@ -57,7 +57,7 @@ test('protects active, recent, blocked, closed, mismatched or already escalated 
 	for (const state of states) expect(service.plan({ ...input, ...state }).actions).toEqual([]);
 });
 
-test('prioritizes orchestrators and hand launches, taking one eligible pane per item', () => {
+test('prioritizes hand launches without giving retired orchestrator titles special priority', () => {
 	const manual = pane({ name: 'auto-abc123', runnerSocket: false });
 	const orchestrator = item({ id: 'def123fghj', title: 'Orchestrate fixture work' });
 	const orchestratorPane = pane({ name: 'auto-def123-r1' });
@@ -74,9 +74,9 @@ test('prioritizes orchestrators and hand launches, taking one eligible pane per 
 		]
 	};
 	expect(service.plan(scan).actions.map(({ pane: name, runId }) => [name, runId])).toEqual([
-		[orchestratorPane.name, 10],
 		[manual.name, null],
-		[normalPane.name, 11]
+		[normalPane.name, 11],
+		[orchestratorPane.name, 10]
 	]);
 });
 

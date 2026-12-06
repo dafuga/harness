@@ -186,12 +186,15 @@ test('list JSON is accepted by the Project Overview loopback reader', async () =
 		updated_at: UPDATED,
 		due: '2026-06-30',
 		agent: 'fixture-agent',
+		area_claim: undefined,
 		sensitive: true,
 		deleted: false,
 		blocked_reason: 'Needs a plan',
 		needs_daniel: true,
 		resolved: false,
 		question: 'Approve?',
+		answeredAt: null,
+		parkedUntil: undefined,
 		notes_log: notes.map(({ at, text }) => ({ at, text }))
 	});
 });

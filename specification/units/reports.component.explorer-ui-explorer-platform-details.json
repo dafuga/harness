@@ -77,7 +77,7 @@
 			{
 				"name": "ExplorerPlatformDetails",
 				"type": "markup",
-				"description": "The platform page for route.entity: a Platforms breadcrumb, then either a Platform not found panel or the platform header with its name, status and summary line (which names a missing catalog or entry instead) and, when this revision declares an entry, its Runtime and Declared at details. An entry adds deployment configuration (with a none-declared message when it is empty) and the commands, release requirements and configuration sources that have items, with source paths linked to GitHub at the shown commit only for a GitHub repository and a full commit hash; without an entry, a catalog gap other than the plain unrecorded message appears as a notice."
+				"description": "The platform page for route.entity: a Platforms breadcrumb, then either a Platform not found panel or the platform header with its name, status and summary in a native p.ex-lead (a missing catalog displays “No platform catalog is indexed at this revision.”, while a missing entry displays its own message) and, when this revision declares an entry, its Runtime and Declared at details. An entry adds deployment configuration (with a none-declared message when it is empty) and the commands, release requirements and configuration sources that have items, with source paths linked to GitHub at the shown commit only for a GitHub repository and a full commit hash; without an entry, a catalog gap other than the plain unrecorded message appears as a notice."
 			}
 		],
 		"errors": [

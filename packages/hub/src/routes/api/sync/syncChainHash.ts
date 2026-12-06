@@ -1,3 +1,4 @@
+// @harness-uid u_b4552fgn2l
 function canonical(value: unknown): string {
 	if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
 	if (!value || typeof value !== 'object') return JSON.stringify(value) ?? 'null';

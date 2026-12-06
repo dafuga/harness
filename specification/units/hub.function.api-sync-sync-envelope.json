@@ -1,0 +1,83 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-envelope",
+	"uid": "u_jwwut3gun5",
+	"kind": "function",
+	"title": "syncEnvelope",
+	"responsibility": "Reads the clear header of a sealed record envelope (scope, epoch, object id and revision) without ever looking at the ciphertext.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/sync/syncEnvelope.ts",
+			"packages/hub/src/routes/api/sync/syncEnvelope.types.ts"
+		],
+		"symbols": ["recordHeader", "RecordHeader"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "recordHeader.envelope",
+				"type": "string",
+				"required": true,
+				"description": "The sealed record envelope as unpadded base64url text."
+			}
+		],
+		"outputs": [
+			{
+				"name": "recordHeader",
+				"type": "RecordHeader | null",
+				"description": "The header's scope, epoch, object id, revision (null past 2^53), byte size and decoded bytes, or null when the text is not canonical base64url, is shorter than header plus minimum ciphertext, or does not start with version byte 1."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "recordHeader",
+				"inputs": [
+					{
+						"name": "recordHeader.envelope",
+						"type": "string",
+						"required": true,
+						"description": "The sealed record envelope as unpadded base64url text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordHeader",
+						"type": "RecordHeader | null",
+						"description": "The header's scope, epoch, object id, revision (null past 2^53), byte size and decoded bytes, or null when the text is not canonical base64url, is shorter than header plus minimum ciphertext, or does not start with version byte 1."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-base64",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncEnvelope.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncEnvelope.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

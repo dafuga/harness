@@ -1,0 +1,64 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-native-runtime-service-compose-tracker-web-push",
+	"title": "service.projects-sessions-tracker-native-runtime-service-compose-tracker-web-push examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-native-runtime-service-compose-tracker-web-push"],
+	"builds": [],
+	"states": [
+		{
+			"id": "not-composed",
+			"title": "A spoke or a hub without webPush gets nothing",
+			"coverage": "required"
+		},
+		{
+			"id": "hub-options",
+			"title": "A hub builds the sender with its push options and clock",
+			"coverage": "required"
+		},
+		{
+			"id": "asks-port",
+			"title": "asks lists flagged items and filters them",
+			"coverage": "required"
+		},
+		{
+			"id": "safety-port",
+			"title": "The safety port reads and completes the Chief of Staff notice",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-native-runtime-service-compose-tracker-web-push.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["not-composed", "hub-options", "asks-port", "safety-port"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["not-composed", "hub-options", "asks-port", "safety-port"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["not-composed", "hub-options", "asks-port", "safety-port"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

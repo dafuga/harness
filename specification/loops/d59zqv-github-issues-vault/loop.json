@@ -1,0 +1,57 @@
+{
+	"name": "d59zqv-github-issues-vault",
+	"goal": "Prove the pinned GitHub Issues token scope, masked script-only capture and stdin-only delivery to BuildFlexity Secret Manager with a dummy canary and independent review before one live issuance.",
+	"createdAt": "2026-11-29T03:20:22.980Z",
+	"updatedAt": "2026-11-29T08:43:21.454Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T03:21:17.661Z",
+			"evidence": "Pinned dafuga/buildflexity Issues write and Metadata read, 90 days, dedicated BuildFlexity Secret Manager path. Offline canary uses disposable fixture, zero provider calls. Live needs one private GitHub and GCP path (~1 minute when signed in, no paid model requests) plus reauthentication when prompted. 03:20 Lisbon live read-only preflight reached reauthentication; form and issuance paused until 08:00."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-29T03:23:55.490Z",
+			"evidence": "27 Vault Python tests passed on daniel-primary-mbp, including dummy stdin transfer, suppression of writer output, redirects and wrong account, failed storage and fragmented/trailing input. Dummy browser issuance remains pending the live form contract."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		},
+		{
+			"id": "sink",
+			"title": "Implement and independently review the bounded stdin sink for the pinned destination",
+			"status": "complete",
+			"completedAt": "2026-11-29T03:25:13.261Z",
+			"evidence": "Independent review of private transfer found short read and verification order issues. Bounded EOF with a mutation-proven trailing-byte rejection and successful owner/repository API probe before any storage address both findings. The 27 Vault Python tests pass. No browser capture or issuance."
+		},
+		{
+			"id": "browser-canary",
+			"title": "Prove the masked GitHub browser capture and private stdin transfer with an isolated dummy credential",
+			"status": "complete",
+			"completedAt": "2026-11-29T08:43:21.454Z",
+			"evidence": "On isolated headless Chrome on harbor-mbp-2 the browser-to-Python-stdin canary passed. The early red run reproduced a missing mask when CDP Page was not enabled. The repaired canary saw a masked POST and first result script, mask restoration, exactly one delayed POST, and rejected owner, repo, repository count, expiry and permission drift. GitHub and Secret Manager were stubbed."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -16,7 +16,7 @@ export function spokeGrant(
 		const decision = await permit(itemId, token, signal).then(
 			(allowed) => (allowed ? ('granted' as const) : ('denied' as const)),
 			(error: unknown) =>
-				hubUnavailable(error) && mayStartAlone(itemId)
+				store.node !== 'dcnuc3' && hubUnavailable(error) && mayStartAlone(itemId)
 					? ('unreachable' as const)
 					: ('denied' as const)
 		);
@@ -39,14 +39,29 @@ export function spokeAutomaticPermit(
 		source: TrackerLaunchIntent['source']
 	) =>
 		permit(id, token, signal, 'automatic').catch(
-			(error: unknown) => source === 'due' && hubUnavailable(error) && localPermit()
+			(error: unknown) =>
+				store.node !== 'dcnuc3' && source === 'due' && hubUnavailable(error) && localPermit()
 		);
 }
 
-function hubPermit(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
+export function spokeNucPermit(
+	store: TrackerPersistenceService,
+	links: TrackerNativeRuntimeOptions['links']
+) {
+	if (store.node !== 'dcnuc3' || !links?.some((link) => link.link !== 'peer' && link.nodeScoped))
+		return undefined;
+	const permit = hubPermit(store, { links });
+	return (id: string, token: string, signal: AbortSignal) =>
+		permit!(id, token, signal, 'nuc').catch(() => false);
+}
+
+function hubPermit(
+	store: TrackerPersistenceService,
+	options: Pick<TrackerNativeRuntimeOptions, 'links'>
+) {
 	const hub = options.links?.find(({ link }) => (link ?? 'hub') === 'hub');
 	if (!hub) return undefined;
-	return async (id: string, token: string, signal: AbortSignal, scope?: 'automatic') => {
+	return async (id: string, token: string, signal: AbortSignal, scope?: 'automatic' | 'nuc') => {
 		const lifetime = AbortSignal.any([signal, AbortSignal.timeout(2000)]);
 		const client = new TrackerSpokeSyncService({
 			...hub,

@@ -126,6 +126,8 @@ export interface PersonalWorkspaceProps {
 	send: SendHomeChat;
 	receipt: (id: string) => Promise<HomeChatReceipt>;
 	initialPage?: HubPageId;
+	header?: Snippet;
+	status?: Snippet;
 	accountPanel?: Snippet;
 	onOpenVault?: () => void;
 	vaultPending?: number;

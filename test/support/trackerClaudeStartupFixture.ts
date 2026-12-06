@@ -27,7 +27,9 @@ export async function verifyClaudeRefusals(
 	for (const [mode, reason] of [
 		['signed-out', 'claude-sign-in'],
 		['onboarding', 'claude-onboarding'],
-		['unverified', 'claude-auth-unverified']
+		['unverified', 'claude-auth-unverified'],
+		['warmup-expired', 'claude-sign-in'],
+		['warmup-failed', 'claude-auth-unverified']
 	]) {
 		writeFileSync(state, mode);
 		const input = { ...claude, runId: 4, key: JSON.stringify([claude.itemId, mode, 1]) };

@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-host-supervisor",
+	"title": "service.projects-sessions-tracker-host-supervisor examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-host-supervisor"],
+	"builds": [],
+	"states": [
+		{
+			"id": "already-running",
+			"title": "A held lease returns already-running without side effects",
+			"coverage": "required"
+		},
+		{
+			"id": "runs-both-and-cleans-up",
+			"title": "Runs both loops with a pid file, then removes it and releases",
+			"coverage": "required"
+		},
+		{
+			"id": "waits-for-both",
+			"title": "Does not resolve until both loops finish",
+			"coverage": "required"
+		},
+		{
+			"id": "loop-failure-cleans-up",
+			"title": "A failing loop still removes the pid file and releases",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-host-supervisor.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"already-running",
+				"runs-both-and-cleans-up",
+				"waits-for-both",
+				"loop-failure-cleans-up"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"already-running",
+				"runs-both-and-cleans-up",
+				"waits-for-both",
+				"loop-failure-cleans-up"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"already-running",
+				"runs-both-and-cleans-up",
+				"waits-for-both",
+				"loop-failure-cleans-up"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

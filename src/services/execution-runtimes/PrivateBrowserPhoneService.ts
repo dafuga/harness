@@ -108,7 +108,7 @@ export class PrivateBrowserPhoneService {
 			Buffer.from(proof.payload, 'base64url'),
 			'challenge request'
 		);
-		if (path === privateBrowserPhonePaths.viewerGrant) this.viewerGranter(proof.deviceId);
+		if (path === privateBrowserPhonePaths.viewerGrant) viewerGranter(this.config, proof.deviceId);
 		return this.config.devices.issueSigned(proof, {
 			requestPath: privateBrowserPhonePaths.challenge,
 			responsePath: path,
@@ -116,23 +116,14 @@ export class PrivateBrowserPhoneService {
 		});
 	}
 
-	/** Grants the pending viewer only after a fresh signature from the assigned approver. */
+	/** Grants the pending viewer only after a fresh decision-key signature from the assigned approver. */
 	grantViewer(proof: VaultProof): boolean {
-		const { approve } = this.viewerGranter(proof.deviceId);
-		this.config.devices.authenticate(privateBrowserPhonePaths.viewerGrant, proof, 'required');
-		const { code } = this.wire.json(
-			viewerGrantRequest,
-			Buffer.from(proof.payload, 'base64url'),
-			'viewer grant'
-		);
+		const { approve } = viewerGranter(this.config, proof.deviceId);
+		const route = privateBrowserPhonePaths.viewerGrant;
+		this.config.devices.authenticateDecisionRoute(route, proof, 'required');
+		const payload = Buffer.from(proof.payload, 'base64url');
+		const { code } = this.wire.json(viewerGrantRequest, payload, 'viewer grant');
 		return approve(code);
-	}
-
-	private viewerGranter(deviceId: string) {
-		const grant = this.config.viewerGrant;
-		if (!grant) throw new VaultBrokerError(404, 'Viewer enrollment is unavailable.');
-		if (grant.deviceId !== deviceId) throw new VaultBrokerError(403, 'Viewer grant refused.');
-		return grant;
 	}
 
 	/** An enrolled device can discover only its own currently usable offer. */
@@ -151,11 +142,18 @@ export class PrivateBrowserPhoneService {
 		return copyOffer(offer);
 	}
 
+	/** What the offer route answers: the active offer with the executor's signature over it. */
+	signedOffer(proof: VaultProof) {
+		const offer = this.activeOffer(proof);
+		const signature = offer && this.config.signOffer(proof.deviceId, offer);
+		return { offer: offer ?? null, signature };
+	}
+
 	async submit(proof: VaultProof): Promise<boolean> {
 		const pending = this.pending;
 		if (pending?.deviceId !== proof.deviceId || this.now() >= pending.offer.expiresAt) return false;
 		try {
-			this.config.devices.authenticate(privateBrowserPhonePaths.submit, proof);
+			this.config.devices.authenticateDecisionRoute(privateBrowserPhonePaths.submit, proof);
 			const signed = this.wire.json(
 				submission,
 				Buffer.from(proof.payload, 'base64url'),
@@ -189,6 +187,12 @@ export class PrivateBrowserPhoneService {
 			plaintext.fill(0);
 		}
 	}
+}
+
+function viewerGranter({ viewerGrant }: PrivateBrowserPhoneConfig, deviceId: string) {
+	if (!viewerGrant) throw new VaultBrokerError(404, 'Viewer enrollment is unavailable.');
+	if (viewerGrant.deviceId !== deviceId) throw new VaultBrokerError(403, 'Viewer grant refused.');
+	return viewerGrant;
 }
 
 function matchesOffer(

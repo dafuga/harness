@@ -6,6 +6,7 @@ import {
 } from '../../workflows/verification-evidence/record-regression/recordRegression';
 import { evaluateLoop, renderLoopEvaluation } from './loopEvaluate';
 import { registerLoopLifecycleCommands } from './loopLifecycle';
+import { registerLoopSecurityCommands } from './loopSecurity';
 import { registerLoopSiblingCommands } from './loopSiblings';
 import { nextLoopStep, renderNextLoopStep } from './loopNext';
 import { renderLoopSearchResults, searchLoops } from './loopSearch';
@@ -23,6 +24,7 @@ export function registerLoopCommand(program: Command): void {
 		.description('Define and trace verifiable agent work loops.');
 	registerLoopLifecycleCommands(command);
 	registerLoopSiblingCommands(command);
+	registerLoopSecurityCommands(command);
 	registerRegressionCommand(command);
 	registerCreateCommand(command);
 
@@ -138,6 +140,10 @@ function registerRegressionCommand(command: Command): void {
 		)
 		.option('--commit <revision>', 'Committed source to test in a clean snapshot.', 'HEAD')
 		.option('--test <path...>', 'Tracked tests; red or capture phase only.')
+		.option(
+			'--fix-input <path...>',
+			'Exact tracked build or runner configuration paths the fix may change; red only.'
+		)
 		.option('--unit <id...>', 'Units covered by the run; red or capture phase only.')
 		.option('--command <command>', 'Exact test command; inherited unchanged by green.')
 		.option('--assertion <text>', 'Actual failed assertion that red output must contain.')

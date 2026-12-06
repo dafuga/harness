@@ -14,7 +14,11 @@ test('flag and answer carry multiple-choice options', () => {
 		'--recommend',
 		'2',
 		'--confirm',
-		'deploy'
+		'deploy',
+		'--command',
+		"  printf '%s\\n' 'release candidate'  ",
+		'--on',
+		'primary-mac'
 	]).request;
 	expect(flagged).toEqual({
 		method: 'POST',
@@ -26,12 +30,17 @@ test('flag and answer carry multiple-choice options', () => {
 				{ label: 'Deploy', effect: 'Ship to production' },
 				{ label: 'Hold', effect: 'Wait a day', recommended: true }
 			],
-			confirm: 'deploy'
+			confirm: 'deploy',
+			ask_command: "  printf '%s\\n' 'release candidate'  ",
+			ask_host: 'primary-mac'
 		}
 	});
 	expect(() => nativeTrackerArgs(['flag', 'abc123', 'Q?', '--option', 'Only'])).toThrow('2 to 4');
 	expect(() => nativeTrackerArgs(['flag', 'abc123', 'Q?', '--recommend', '1'])).toThrow(
 		'needs --option'
+	);
+	expect(() => nativeTrackerArgs(['flag', 'abc123', 'Q?', '--on', 'primary-mac'])).toThrow(
+		'--on requires --command'
 	);
 	expect(
 		nativeTrackerArgs(['answer', 'abc123', '--option', '2', '--confirmed', '--by', 'Daniel'])
@@ -69,6 +78,8 @@ test('release carries reviewed choices and review reads one item or the queue', 
 		'Second=Create a fixture',
 		'--recommend',
 		'1',
+		'--command',
+		'git status --short',
 		'--by',
 		'Chief of Staff'
 	]);
@@ -76,7 +87,10 @@ test('release carries reviewed choices and review reads one item or the queue', 
 	expect(release.request).toMatchObject({
 		method: 'POST',
 		path: '/items/abc123/release',
-		body: { options: [{ label: 'First', recommended: true }, { label: 'Second' }] }
+		body: {
+			options: [{ label: 'First', recommended: true }, { label: 'Second' }],
+			ask_command: 'git status --short'
+		}
 	});
 	expect(nativeTrackerArgs(['review']).request).toEqual({ method: 'GET', path: '/review' });
 	expect(nativeTrackerArgs(['review', 'abc123']).request.path).toBe('/review/abc123');

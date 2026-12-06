@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_bizwcg2fkv -->
 <script lang="ts">
+	import DictationField from '../../shared-primitives/DictationField.svelte';
 	import Select from '../../shared-primitives/Select.svelte';
 	import HarnessIcon from '$reports/components/explorer-ui/HarnessIcon.svelte';
 	import type {
@@ -89,13 +90,16 @@
 				</Select>
 			</hx-span>
 		{/if}
-		<hx-input
-			class="hh-composer-input"
-			placeholder={`Message ${active.name}…`}
-			aria-label={label}
-			maxlength={maxLength}
-			bind:value={draft}
-		/>
+		<DictationField disabled={pending}>
+			<hx-input
+				class="hh-composer-input"
+				placeholder={`Message ${active.name}…`}
+				aria-label={label}
+				maxlength={maxLength}
+				disabled={pending}
+				bind:value={draft}
+			/>
+		</DictationField>
 		<hx-button
 			class="hh-send"
 			type="submit"

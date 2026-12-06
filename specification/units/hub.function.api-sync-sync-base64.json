@@ -1,0 +1,105 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-base64",
+	"uid": "u_cbvnabmuoj",
+	"kind": "function",
+	"title": "syncBase64",
+	"responsibility": "Encodes bytes as unpadded base64url and decodes canonical base64url text back to bytes, the spelling every sealed sync id and envelope uses.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/syncBase64.ts"],
+		"symbols": ["toBase64Url", "fromBase64Url"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "toBase64Url.bytes",
+				"type": "Uint8Array",
+				"required": true,
+				"description": "The bytes to encode."
+			},
+			{
+				"name": "fromBase64Url.text",
+				"type": "string",
+				"required": true,
+				"description": "Base64url text without padding to decode."
+			}
+		],
+		"outputs": [
+			{
+				"name": "toBase64Url",
+				"type": "string",
+				"description": "The bytes as base64url with '+' and '/' replaced by '-' and '_' and no '=' padding."
+			},
+			{
+				"name": "fromBase64Url",
+				"type": "Uint8Array | null",
+				"description": "The decoded bytes, or null when the text has characters outside the base64url alphabet, an impossible length, or is not the canonical spelling of its bytes."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "toBase64Url",
+				"inputs": [
+					{
+						"name": "toBase64Url.bytes",
+						"type": "Uint8Array",
+						"required": true,
+						"description": "The bytes to encode."
+					}
+				],
+				"outputs": [
+					{
+						"name": "toBase64Url",
+						"type": "string",
+						"description": "The bytes as base64url with '+' and '/' replaced by '-' and '_' and no '=' padding."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "fromBase64Url",
+				"inputs": [
+					{
+						"name": "fromBase64Url.text",
+						"type": "string",
+						"required": true,
+						"description": "Base64url text without padding to decode."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fromBase64Url",
+						"type": "Uint8Array | null",
+						"description": "The decoded bytes, or null when the text has characters outside the base64url alphabet, an impossible length, or is not the canonical spelling of its bytes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncBase64.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncBase64.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

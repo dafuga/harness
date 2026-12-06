@@ -18,7 +18,7 @@
 				"name": "runAudit.path",
 				"type": "string",
 				"required": true,
-				"description": "Project directory to audit, resolved with node:path resolve() against the current working directory and used as the audit root, as the loop-state root when a loop is set, and as the root given to the clean-code analytics record. runAudit does not check that the directory exists.",
+				"description": "Existing project directory to audit. runAudit resolves it against the current working directory, checks its type with stat, and uses the resolved path for the audit, loop state, and clean-code analytics.",
 				"examples": ["/workspace/acme-shop", "./packages/billing-api"]
 			},
 			{
@@ -82,12 +82,12 @@
 			{
 				"name": "ExpectedCliError",
 				"type": "thrown",
-				"description": "Thrown by parseAuditProfile through fail when options.profile (or 'auto' when omitted) is not app, auto, dapp or lib; the message names the unsupported value and lists auto, app, dapp and lib."
+				"description": "Thrown when the resolved target exists and is not a directory, with a diagnostic naming the supplied path. Also thrown by parseAuditProfile when options.profile (or 'auto' when omitted) is not app, auto, dapp or lib; the message names the unsupported value and lists auto, app, dapp and lib."
 			},
 			{
 				"name": "Audit, report recording, or loop state failure",
 				"type": "thrown",
-				"description": "Propagated, not created here: runAudit has no try/catch, so an error thrown or rejected by auditProject, recordCleanCode or readLoop (called by resolvedContext when a loop is set) reaches the caller unchanged."
+				"description": "Errors from stat, auditProject, recordCleanCode or readLoop (called by resolvedContext when a loop is set) reach the caller unchanged."
 			}
 		],
 		"errorStatus": "declared",
@@ -99,7 +99,7 @@
 						"name": "runAudit.path",
 						"type": "string",
 						"required": true,
-						"description": "Project directory to audit, resolved with node:path resolve() against the current working directory and used as the audit root, as the loop-state root when a loop is set, and as the root given to the clean-code analytics record. runAudit does not check that the directory exists.",
+						"description": "Existing project directory to audit. runAudit resolves it against the current working directory, checks its type with stat, and uses the resolved path for the audit, loop state, and clean-code analytics.",
 						"examples": ["/workspace/acme-shop", "./packages/billing-api"]
 					},
 					{
@@ -163,12 +163,12 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "Thrown by parseAuditProfile through fail when options.profile (or 'auto' when omitted) is not app, auto, dapp or lib; the message names the unsupported value and lists auto, app, dapp and lib."
+						"description": "Thrown when the resolved target exists and is not a directory, with a diagnostic naming the supplied path. Also thrown by parseAuditProfile when options.profile (or 'auto' when omitted) is not app, auto, dapp or lib; the message names the unsupported value and lists auto, app, dapp and lib."
 					},
 					{
 						"name": "Audit, report recording, or loop state failure",
 						"type": "thrown",
-						"description": "Propagated, not created here: runAudit has no try/catch, so an error thrown or rejected by auditProject, recordCleanCode or readLoop (called by resolvedContext when a loop is set) reaches the caller unchanged."
+						"description": "Errors from stat, auditProject, recordCleanCode or readLoop (called by resolvedContext when a loop is set) reach the caller unchanged."
 					}
 				],
 				"errorStatus": "declared"
@@ -199,6 +199,11 @@
 		},
 		{
 			"unit": "function.analytics-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
 			"via": "import",
 			"origin": "derived"
 		},

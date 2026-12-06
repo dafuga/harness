@@ -1,6 +1,8 @@
 // @harness-uid u_657a3wmun2
 import type { TrackerWireValue } from './TrackerHubSyncService.types';
 
+export type TrackerSpokePermitScope = 'due' | 'automatic' | 'nuc';
+
 export interface TrackerSpokeOperation {
 	op_id: string;
 	item_id: string;

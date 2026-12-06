@@ -1,0 +1,110 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-agent-chat-agent-chat-routes",
+	"uid": "u_x67ong4prk",
+	"kind": "function",
+	"title": "agentChatRoutes",
+	"responsibility": "Routes authenticated sealed agent-chat sync requests to thread, message, and outbox handlers.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/agent-chat/agentChatRoutes.ts"],
+		"symbols": ["serveAgentChat"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "serveAgentChat.call",
+				"type": "SyncCall",
+				"required": true,
+				"description": "Authenticated sync request context whose path parts select thread listing, outbox, or a chat thread."
+			}
+		],
+		"outputs": [
+			{
+				"name": "serveAgentChat",
+				"type": "Promise<Response>",
+				"description": "HTTP response from the matched thread, message, or outbox handler, or a 400/403/404 sync problem response."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "serveAgentChat",
+				"inputs": [
+					{
+						"name": "serveAgentChat.call",
+						"type": "SyncCall",
+						"required": true,
+						"description": "Authenticated sync request context whose path parts select thread listing, outbox, or a chat thread."
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveAgentChat",
+						"type": "Promise<Response>",
+						"description": "HTTP response from the matched thread, message, or outbox handler, or a 400/403/404 sync problem response."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-call-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-messages",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-threads",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatRoutes.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/agent-chat/agentChatRoutes.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

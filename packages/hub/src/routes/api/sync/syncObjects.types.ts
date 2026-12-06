@@ -1,3 +1,4 @@
+// @harness-uid u_oazfucuvz2
 import type { RecordHeader } from './syncEnvelope.types';
 
 export interface ObjectRow {

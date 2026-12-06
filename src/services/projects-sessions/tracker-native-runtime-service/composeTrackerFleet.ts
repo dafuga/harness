@@ -33,7 +33,13 @@ export function composeTrackerFleet(
 ) {
 	const { machines, scheduler, now } = runtime;
 	const received = options.syncResponder?.machines;
-	const fleet = received && recordingFleetStore(received, machines);
+	let changed = new AbortController();
+	const fleet =
+		received &&
+		recordingFleetStore(received, machines, () => {
+			changed.abort();
+			changed = new AbortController();
+		});
 	const telemetry = composeTrackerTelemetry(machines.store, runs, options, {
 		machines,
 		fleet,
@@ -44,6 +50,7 @@ export function composeTrackerFleet(
 	const view: TrackerFleetView = { machines, now, samples: () => telemetry.samples?.() ?? [] };
 	return {
 		samples: telemetry.samples,
+		changed: fleet && (() => changed.signal),
 		tick: supervisedTelemetry(telemetry.tick, view, options),
 		syncOptions: fleet
 			? { ...options, syncResponder: { ...options.syncResponder!, machines: fleet } }
@@ -98,7 +105,7 @@ export function chooseTrackerFleetHost(
 		if (!held) return choice;
 		const alternate = trackerLaunchPlacement(item, {
 			...view,
-			samples: () => view.samples().filter((raw) => eligibleMac(raw, view, preferred))
+			samples: () => view.samples().filter((raw) => eligibleAlternate(raw, view, preferred))
 		});
 		return alternate
 			? { node: alternate.node, why: `${preferred} held (${held}); placed on ${alternate.node}` }
@@ -120,12 +127,12 @@ function portableMacPreference(
 	);
 }
 
-function eligibleMac(raw: unknown, { machines }: TrackerFleetView, preferred: string) {
+function eligibleAlternate(raw: unknown, { machines }: TrackerFleetView, preferred: string) {
 	const sample = trackerMachineSample.safeParse(raw).data;
 	return (
 		sample &&
 		sample.node !== preferred &&
-		isMac(sample.node) &&
+		(isMac(sample.node) || sample.node === 'dcnuc3') &&
 		sample.runner.automatic_enabled === true &&
 		!machines.peerStartHold(sample.node)
 	);

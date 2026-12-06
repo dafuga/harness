@@ -21,7 +21,8 @@
 			"resourceRequestSchema",
 			"resourceJobSchema",
 			"mib",
-			"scopedVerificationLabel"
+			"scopedVerificationLabel",
+			"moduleTaskCheckLabel"
 		]
 	},
 	"contract": {

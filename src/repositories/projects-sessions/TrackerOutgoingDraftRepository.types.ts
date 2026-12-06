@@ -8,6 +8,15 @@ export type TrackerOutgoingChannel =
 	| 'github-comment'
 	| 'post';
 
+export interface TrackerChannelReplyOrigin {
+	bindingId: string;
+	bindingRevision: number;
+	installationId: string;
+	senderId: string;
+	agentId: string;
+	providerMessageId: string;
+}
+
 export interface TrackerOutgoingMessage {
 	channel: TrackerOutgoingChannel;
 	account: string;
@@ -16,6 +25,7 @@ export interface TrackerOutgoingMessage {
 	subject?: string;
 	thread?: { id: string; label: string; url?: string };
 	body: string;
+	channelReply?: TrackerChannelReplyOrigin;
 }
 
 export interface NewTrackerOutgoingDraft {

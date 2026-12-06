@@ -31,14 +31,25 @@
 	const disk = $derived(
 		diskFreeGB === undefined ? 'Not reported' : `${number.format(diskFreeGB)} GB free`
 	);
+	const concurrency = $derived(machine.status === 'offline' ? undefined : machine.concurrency);
 	const readings: ResourceReading[] = $derived([
 		{ label: 'RAM', value: ram },
 		{ label: 'CPU · 1 minute', value: cpu },
-		{ label: 'Startup disk', value: disk }
+		{ label: 'Startup disk', value: disk },
+		...(concurrency
+			? [
+					{ label: 'Agent workers', value: capacityText(concurrency.sessions) },
+					{ label: 'Local checks', value: capacityText(concurrency.checks) }
+				]
+			: [])
 	]);
 	/** Use against the Tracker's launch targets; the board's computer chips have no room for it. */
 	const use = $derived(machine.status === 'offline' ? undefined : machine.utilization);
 	const sessions = $derived(machine.sessions ?? []);
+	function capacityText({ current, target }: { current: number; target: number }) {
+		return `${number.format(current)} running / ${number.format(target)} target`;
+	}
+
 	const unlisted = $derived(Math.max(0, (machine.agentCount ?? 0) - sessions.length));
 	const capacity = $derived(boardComputer(machine));
 </script>
@@ -54,7 +65,10 @@
 				{use.actual.ram}% / {use.target.ram}% target</hx-p
 			>
 		{/if}
-		{#if machine.status !== 'offline' && reading}
+		{#if concurrency?.reason && !machine.reasons?.includes(concurrency.reason)}
+			<hx-p class="po-sessions">Worker admissions paused · {concurrency.reason}</hx-p>
+		{/if}
+		{#if machine.status !== 'offline' && (reading || concurrency)}
 			<DetailList rows={readings} rowKey={(row) => row.label} className="hh-computer-readings">
 				{#snippet label(row: ResourceReading)}{row.label}{/snippet}
 				{#snippet children(row: ResourceReading)}{row.value}{/snippet}

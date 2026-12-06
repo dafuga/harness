@@ -22,7 +22,7 @@ export interface WatchdogSessionScan {
 	automaticEnabled?(): boolean;
 	dispatchAlerts?(): readonly TrackerWatchdogAlert[];
 	/** This computer's launcher cap, or null when it launches nothing. */
-	slotCap?: number | null;
+	slotCap?: number | null | (() => number | null);
 	idleWork?: { dispatch: TrackerDispatcherService; minutes: number };
 	roots?: readonly string[];
 }

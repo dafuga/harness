@@ -85,11 +85,16 @@ function releasePlan(
 	return { ...plan, fields: { ...plan.fields, ...keptFromDraft(review, body), ...next } };
 }
 
-/** Rewording an ask never drops its confirm step or the documents Daniel needs to read. */
+/** Rewording an ask keeps its confirm step, documents and exact command. */
 function keptFromDraft({ fields }: ChiefReview, body: ChiefReviewRequest['body']) {
-	const { confirm, attachments, attachment_docs } = fields;
+	const { confirm, attachments, attachment_docs, ask_command, ask_host } = fields;
 	return {
 		...(body.confirm === undefined && typeof confirm === 'string' && { confirm }),
+		...(body.ask_command === undefined &&
+			typeof ask_command === 'string' && {
+				ask_command,
+				ask_host: typeof ask_host === 'string' ? ask_host : null
+			}),
 		...(body.attachments === undefined &&
 			typeof attachments === 'string' && {
 				attachments,

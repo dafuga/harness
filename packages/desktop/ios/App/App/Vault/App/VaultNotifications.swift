@@ -14,14 +14,25 @@ enum PushRegistration: Equatable {
 }
 
 @available(iOS 17.0, *)
+@MainActor
 @Observable
 final class VaultNotifications: NSObject {
     static let shared = VaultNotifications()
+    @ObservationIgnored weak var vaultController: UIViewController?
     var tappedRequest: BrokerPushTarget?
+    private var recentTaps: [BrokerPushTarget] = []
     var pendingCount = 0
     private(set) var registration: PushRegistration?
     private var wantsRemoteAlerts = false
     private var retryRegistrationAfter: ContinuousClock.Instant?
+
+    func receiveTap(_ target: BrokerPushTarget) {
+        guard !recentTaps.contains(target) else { return }
+        if recentTaps.count >= 32 { recentTaps.removeFirst() }
+        recentTaps.append(target)
+        tappedRequest = target
+        (UIApplication.shared.delegate as? AppDelegate)?.openPendingVaultAlert()
+    }
 
     func refreshRegistration(enabled: Bool) async -> Bool {
         let granted = enabled

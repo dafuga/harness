@@ -1,0 +1,323 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-home-chat-store",
+	"uid": "u_xw7ed5aam7",
+	"kind": "function",
+	"title": "homeChatStore",
+	"responsibility": "Stores Hub Home chat messages in D1 as a per-owner queue: the browser queues them, the Mac claims them once, and the Mac reports each outcome back as a receipt.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/hub-home/homeChatStore.ts"],
+		"symbols": ["queueChat", "chatReceipt", "claimChat", "finishChat"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "queueChat.db",
+				"type": "D1Database",
+				"required": true,
+				"description": "The D1 database that holds the hub_home_chat queue."
+			},
+			{
+				"name": "queueChat.actor",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id the message belongs to."
+			},
+			{
+				"name": "queueChat.message",
+				"type": "HomeChatInput",
+				"required": true,
+				"description": "The chat message to queue; a repeated id is ignored and nothing is queued once 100 unexpired messages are waiting."
+			},
+			{
+				"name": "queueChat.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in epoch milliseconds, used as the creation time and for the two-minute expiry."
+			},
+			{
+				"name": "chatReceipt.db",
+				"type": "D1Database",
+				"required": true,
+				"description": "The D1 database that holds the hub_home_chat queue."
+			},
+			{
+				"name": "chatReceipt.actor",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id the message belongs to."
+			},
+			{
+				"name": "chatReceipt.id",
+				"type": "string",
+				"required": true,
+				"description": "The chat message id to look up."
+			},
+			{
+				"name": "chatReceipt.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in epoch milliseconds, used to apply expiry and the 24-hour retention."
+			},
+			{
+				"name": "claimChat.db",
+				"type": "D1Database",
+				"required": true,
+				"description": "The D1 database that holds the hub_home_chat queue."
+			},
+			{
+				"name": "claimChat.actor",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id whose queue is claimed."
+			},
+			{
+				"name": "claimChat.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in epoch milliseconds, recorded as the claim time and used to drop rows older than 24 hours."
+			},
+			{
+				"name": "finishChat.db",
+				"type": "D1Database",
+				"required": true,
+				"description": "The D1 database that holds the hub_home_chat queue."
+			},
+			{
+				"name": "finishChat.actor",
+				"type": "string",
+				"required": true,
+				"description": "The owner actor id the message belongs to."
+			},
+			{
+				"name": "finishChat.receipt",
+				"type": "HomeChatReceipt",
+				"required": true,
+				"description": "The Mac's outcome for one claimed message: its id and final status."
+			}
+		],
+		"outputs": [
+			{
+				"name": "queueChat",
+				"type": "Promise<HomeChatReceipt | null>",
+				"description": "The receipt for the message after the insert, or null when no row exists (for example when the queue was full)."
+			},
+			{
+				"name": "chatReceipt",
+				"type": "Promise<HomeChatReceipt | null>",
+				"description": "The message's status, null when unknown or older than 24 hours; a still-queued message older than two minutes reads as 'refused' if never claimed and 'unconfirmed' if claimed."
+			},
+			{
+				"name": "claimChat",
+				"type": "Promise<HomeChatInput[]>",
+				"description": "Up to 10 unexpired, unclaimed queued messages, oldest first, now marked claimed so they are never handed out twice."
+			},
+			{
+				"name": "finishChat",
+				"type": "Promise<void>",
+				"description": "Resolves once a claimed, still-queued message has been given the receipt's status and its payload cleared; other rows are left unchanged."
+			}
+		],
+		"errors": [
+			{
+				"name": "D1Error",
+				"type": "propagated",
+				"description": "A D1 query failure is passed through to the caller."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "queueChat",
+				"inputs": [
+					{
+						"name": "queueChat.db",
+						"type": "D1Database",
+						"required": true,
+						"description": "The D1 database that holds the hub_home_chat queue."
+					},
+					{
+						"name": "queueChat.actor",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id the message belongs to."
+					},
+					{
+						"name": "queueChat.message",
+						"type": "HomeChatInput",
+						"required": true,
+						"description": "The chat message to queue; a repeated id is ignored and nothing is queued once 100 unexpired messages are waiting."
+					},
+					{
+						"name": "queueChat.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in epoch milliseconds, used as the creation time and for the two-minute expiry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "queueChat",
+						"type": "Promise<HomeChatReceipt | null>",
+						"description": "The receipt for the message after the insert, or null when no row exists (for example when the queue was full)."
+					}
+				],
+				"errors": [
+					{
+						"name": "D1Error",
+						"type": "propagated",
+						"description": "A D1 query failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "chatReceipt",
+				"inputs": [
+					{
+						"name": "chatReceipt.db",
+						"type": "D1Database",
+						"required": true,
+						"description": "The D1 database that holds the hub_home_chat queue."
+					},
+					{
+						"name": "chatReceipt.actor",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id the message belongs to."
+					},
+					{
+						"name": "chatReceipt.id",
+						"type": "string",
+						"required": true,
+						"description": "The chat message id to look up."
+					},
+					{
+						"name": "chatReceipt.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in epoch milliseconds, used to apply expiry and the 24-hour retention."
+					}
+				],
+				"outputs": [
+					{
+						"name": "chatReceipt",
+						"type": "Promise<HomeChatReceipt | null>",
+						"description": "The message's status, null when unknown or older than 24 hours; a still-queued message older than two minutes reads as 'refused' if never claimed and 'unconfirmed' if claimed."
+					}
+				],
+				"errors": [
+					{
+						"name": "D1Error",
+						"type": "propagated",
+						"description": "A D1 query failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "claimChat",
+				"inputs": [
+					{
+						"name": "claimChat.db",
+						"type": "D1Database",
+						"required": true,
+						"description": "The D1 database that holds the hub_home_chat queue."
+					},
+					{
+						"name": "claimChat.actor",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id whose queue is claimed."
+					},
+					{
+						"name": "claimChat.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in epoch milliseconds, recorded as the claim time and used to drop rows older than 24 hours."
+					}
+				],
+				"outputs": [
+					{
+						"name": "claimChat",
+						"type": "Promise<HomeChatInput[]>",
+						"description": "Up to 10 unexpired, unclaimed queued messages, oldest first, now marked claimed so they are never handed out twice."
+					}
+				],
+				"errors": [
+					{
+						"name": "D1Error",
+						"type": "propagated",
+						"description": "A D1 query failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "finishChat",
+				"inputs": [
+					{
+						"name": "finishChat.db",
+						"type": "D1Database",
+						"required": true,
+						"description": "The D1 database that holds the hub_home_chat queue."
+					},
+					{
+						"name": "finishChat.actor",
+						"type": "string",
+						"required": true,
+						"description": "The owner actor id the message belongs to."
+					},
+					{
+						"name": "finishChat.receipt",
+						"type": "HomeChatReceipt",
+						"required": true,
+						"description": "The Mac's outcome for one claimed message: its id and final status."
+					}
+				],
+				"outputs": [
+					{
+						"name": "finishChat",
+						"type": "Promise<void>",
+						"description": "Resolves once a claimed, still-queued message has been given the receipt's status and its payload cleared; other rows are left unchanged."
+					}
+				],
+				"errors": [
+					{
+						"name": "D1Error",
+						"type": "propagated",
+						"description": "A D1 query failure is passed through to the caller."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/homeChatStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -3,6 +3,7 @@
 <!-- @harness-uid u_lo2f475bxn -->
 <!-- @harness-view overview -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import EmptyState from '$shared/explorer-ui/explorer-kit/EmptyState.svelte';
 	import { helperContract } from '../../../../../src/utils/development-tooling/helperContract';
 	import Select from '$shared/Select.svelte';
@@ -90,12 +91,14 @@
 	</hx-div>
 	<!-- Right above the list: its search first, then filters that narrow it together. -->
 	<hx-div class="catalog-tools" role="search" aria-label={`Find ${workspace.category}`}>
-		<hx-input
-			type="search"
-			aria-label={`Search ${workspace.category}`}
-			placeholder={`Search ${workspace.category}…`}
-			bind:value={search}
-		/><FilterDialog {active} onreset={resetFilters}
+		<DictationField
+			><hx-input
+				type="search"
+				aria-label={`Search ${workspace.category}`}
+				placeholder={`Search ${workspace.category}…`}
+				bind:value={search}
+			/></DictationField
+		><FilterDialog {active} onreset={resetFilters}
 			><hx-label class="switch-row"
 				><hx-span>Changed only</hx-span><hx-input
 					type="checkbox"

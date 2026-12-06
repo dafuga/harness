@@ -33,13 +33,14 @@ export function sendPairingPage(
 		pairing === 'vault'
 			? 'In Harness Vault Settings, select the paired computer and choose Pair browser viewer.'
 			: 'Send this code to Harness. This page opens the browser once the code is approved.';
+	const codeText = code.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 	response.writeHead(200, cookie ? { ...headers, 'set-cookie': cookie } : headers);
 	response.end(`<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="5"><title>Approve this device</title>
 <body style="font-family:system-ui;margin:0;padding:32px 16px;text-align:center">
 <h1 style="font-size:20px">Approve this device</h1>
-<p style="font-size:44px;letter-spacing:6px;font-variant-numeric:tabular-nums">${code}</p>
+<p style="font-size:44px;letter-spacing:6px;font-variant-numeric:tabular-nums">${codeText}</p>
 <p>${instructions}</p>
 </body></html>`);
 }

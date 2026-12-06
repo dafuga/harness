@@ -145,14 +145,23 @@ export class TrackerMachineService {
 	/** Older peers without a resource sample keep their grant and apply their own launch guards. */
 	peerStartHold(node: string): string | null {
 		const row = this.rows().find((candidate) => candidate.node === node);
-		if (!row?.sample) return null;
-		if ((row.age_s ?? Infinity) * 1000 > grantSampleAge) return 'no fresh machine sample';
-		const overload = trackerSessionOverload(row);
-		if (overload) return `${node} is overloaded: ${overload}`;
-		if (trackerMacRole(row.role) && trackerMacReportedRamSlots(row.sample.ram) < 1)
-			return `${node} has insufficient RAM for a new session`;
-		return null;
+		return row ? peerMachineHold(row) : null;
 	}
+}
+
+function peerMachineHold(row: TrackerMachineRow): string | null {
+	if (!row.sample) return null;
+	if ((row.age_s ?? Infinity) * 1000 > grantSampleAge) return 'no fresh machine sample';
+	const overload = trackerSessionOverload(row);
+	if (overload) return `${row.node} is overloaded: ${overload}`;
+	if (row.sample.concurrency) return row.sample.concurrency.reason ?? null;
+	return legacyRamHold(row, row.sample.ram);
+}
+
+function legacyRamHold(row: TrackerMachineRow, ram: TrackerResourceSample['ram']) {
+	if (trackerMacRole(row.role) && trackerMacReportedRamSlots(ram) < 1)
+		return `${row.node} has insufficient RAM for a new session`;
+	return null;
 }
 
 /** Distinct source runs per destination, including concurrent SSH and Colima leases once. */

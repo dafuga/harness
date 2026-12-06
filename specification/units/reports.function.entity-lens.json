@@ -555,6 +555,9 @@
 					"unit": "service.revision-detail"
 				},
 				{
+					"unit": "workflow.agents-providers-run-assistant-qa-deployed-revision"
+				},
+				{
 					"unit": "workflow.persist-reasons"
 				},
 				{

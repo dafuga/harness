@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-app-delegate",
+	"uid": "u_7kaxxqjrs2",
+	"kind": "adapter",
+	"title": "AppDelegate",
+	"responsibility": "Owns the AppDelegate integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/ios/App/App/AppDelegate.swift"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/AppDelegate.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/AppDelegate.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

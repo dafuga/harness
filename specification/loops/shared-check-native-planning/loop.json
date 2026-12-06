@@ -1,0 +1,65 @@
+{
+	"name": "shared-check-native-planning",
+	"goal": "A change to a compiled Swift check selects its native profile through the unit graph, and the tracked ESLint configuration imports resolve without widening the plan.",
+	"createdAt": "2026-11-29T02:01:51.668Z",
+	"updatedAt": "2026-11-29T02:07:18.208Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:02:53.626Z",
+			"evidence": "Current source index classified both native Swift fixtures as other and reported unresolved URL references for the current directory in both root ESLint rules. Actual .js dependency edges already resolve."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:02:54.598Z",
+			"evidence": "The existing unit identity and source scanner workloads omit Swift inputs compiled by the native check script and current-directory URL expressions. Extend both existing standardized cases; they are deterministic, network-free, and need no simulator or provider."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:04:13.420Z",
+			"evidence": "Committed red 1cf31c495d: 2 failed and 10 passed. Swift owned unit was undefined. The scan wrongly emitted both own-directory URL specs. The exact command and failure were captured by harness loop record."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:04:25.557Z",
+			"evidence": "Classified the Swift files compiled together with the existing desktop native check unit and generated its updated registry entry. Source scanning now skips own-directory URL locators while retaining actual module and file URL dependencies."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:07:18.208Z",
+			"evidence": "The two unchanged regression files passed all 12 tests on 342d711878 on daniel-primary-mbp. The paired checkpoints were recorded with the same Bun runtime, command and controlled environment."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

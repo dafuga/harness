@@ -19,10 +19,18 @@ function deviceDelivery(gate: PrivateBrowserGateService) {
 	const phone = new FakePhone('paired-fixture');
 	const origin = 'https://broker.fixture.test';
 	const devices = new VaultDeviceRepository(
-		[{ id: phone.deviceId, signingKey: phone.signingKey, role: 'approver' }],
+		[
+			{
+				id: phone.deviceId,
+				signingKey: phone.signingKey,
+				decisionKey: phone.decisionKey,
+				role: 'approver'
+			}
+		],
 		origin
 	);
 	const delivery = new PrivateBrowserPhoneService({
+		signOffer: () => 'synthetic-signature',
 		gate,
 		devices,
 		submitField: async () => undefined

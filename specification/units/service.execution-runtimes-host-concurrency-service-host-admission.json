@@ -1,0 +1,100 @@
+{
+	"schemaVersion": 1,
+	"id": "service.execution-runtimes-host-concurrency-service-host-admission",
+	"uid": "u_la7glsomd3",
+	"kind": "service",
+	"title": "hostAdmission",
+	"responsibility": "Refresh the cached host sample, apply memory, swap and load thresholds, and compute how many more agent starts can be admitted.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/execution-runtimes/host-concurrency-service/hostAdmission.ts"],
+		"symbols": ["hostAdmissionInterval", "readHostAdmission"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "readHostAdmission.state",
+				"type": "HostConcurrencyState",
+				"required": true
+			},
+			{
+				"name": "readHostAdmission.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readHostAdmission.sampleHost",
+				"type": "() => HostAdmissionSample",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "hostAdmissionInterval",
+				"type": "unknown"
+			},
+			{
+				"name": "readHostAdmission",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readHostAdmission",
+				"inputs": [
+					{
+						"name": "readHostAdmission.state",
+						"type": "HostConcurrencyState",
+						"required": true
+					},
+					{
+						"name": "readHostAdmission.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "readHostAdmission.sampleHost",
+						"type": "() => HostAdmissionSample",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHostAdmission",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.execution-runtimes-resource-queue-service-host-concurrency-repository",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/execution-runtimes/host-concurrency-service/hostAdmission.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/execution-runtimes/host-concurrency-service/hostAdmission.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

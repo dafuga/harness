@@ -10,6 +10,9 @@ import type {
 /** The resolved, undeleted Store row and its original field values. */
 export interface TrackerItemSnapshot extends TrackerMatchRow {
 	readonly kind?: string | null;
+	readonly notes?: string | null;
+	readonly parent?: string | null;
+	readonly task_type?: string | null;
 	readonly every?: string | null;
 	readonly every_tz?: string | null;
 	readonly remind_at?: string | null;
@@ -17,6 +20,8 @@ export interface TrackerItemSnapshot extends TrackerMatchRow {
 	readonly ignored_prev_status?: string | null;
 	readonly options?: string | null;
 	readonly confirm?: string | null;
+	readonly ask_command?: string | null;
+	readonly ask_host?: string | null;
 	readonly attachments?: string | null;
 	readonly attachment_docs?: string | null;
 	readonly answer_option?: string | null;
@@ -25,6 +30,7 @@ export interface TrackerItemSnapshot extends TrackerMatchRow {
 	readonly repo?: string | null;
 	readonly computer?: string | null;
 	readonly model?: string | null;
+	readonly context_limit?: string | null;
 	readonly sensitive?: boolean | number | string | null;
 	readonly auto?: string | null;
 	readonly launch_target?: string | null;

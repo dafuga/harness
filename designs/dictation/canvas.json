@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "Dictation in Harness writing fields",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Other answer"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Agent chat"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Tracker note"
+		}
+	]
+}

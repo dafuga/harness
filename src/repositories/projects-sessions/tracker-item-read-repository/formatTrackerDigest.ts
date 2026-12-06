@@ -168,13 +168,19 @@ function decisionDetail(item: TrackerDigestItem): string {
 
 function blockedDetail(item: TrackerDigestItem): string {
 	return [
-		item.blocked_reason && `blocked: ${item.blocked_reason}`,
+		item.blocked_reason && `blocked: ${item.blocked_reason}${supersededMark(item)}`,
 		item.needs_daniel &&
 			`${flagLabel(item)} · ${item.next_step ? askDetail(item) : waitText(item.waiting_minutes)}`,
 		item.due && `due ${item.due}`
 	]
 		.filter(Boolean)
 		.join('; ');
+}
+
+function supersededMark(item: TrackerDigestItem): string {
+	return item.blocker_superseded
+		? ' (older than the latest answer; not a Daniel action until verified again)'
+		: '';
 }
 
 function flagLabel(item: TrackerDigestItem): string {

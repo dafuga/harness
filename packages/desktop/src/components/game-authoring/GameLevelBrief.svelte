@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_nrvpmrwwos -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import Select from '$shared/Select.svelte';
 	import AgentModelPicker from '../agents-providers/AgentModelPicker.svelte';
 	import type { Dimension } from '../../../../game/src/models/game-authoring/Game.types';
@@ -37,16 +38,18 @@
 
 <hx-div class="brief" data-harness-component="game-level-brief">
 	{#if step === 'concept'}
-		<hx-label class="field">
-			<hx-span>Concept</hx-span>
-			<hx-textarea
-				rows="3"
-				value={planning.concept}
-				readonly={status.readonly}
-				placeholder="The idea of this level, in a sentence or two"
-				oninput={(event) => revise({ concept: event.currentTarget.value })}
-			></hx-textarea>
-		</hx-label>
+		<DictationField
+			><hx-label class="field">
+				<hx-span>Concept</hx-span>
+				<hx-textarea
+					rows="3"
+					value={planning.concept}
+					readonly={status.readonly}
+					placeholder="The idea of this level, in a sentence or two"
+					oninput={(event) => revise({ concept: event.currentTarget.value })}
+				></hx-textarea>
+			</hx-label></DictationField
+		>
 		<hx-div class="actions">
 			<hx-button
 				type="button"
@@ -64,16 +67,18 @@
 				>
 			{/if}
 		</hx-p>
-		<hx-label class="field">
-			<hx-span>Level brief</hx-span>
-			<hx-textarea
-				rows="4"
-				value={planning.description}
-				readonly={status.readonly}
-				placeholder="Layout, objectives and obstacles"
-				oninput={(event) => revise({ description: event.currentTarget.value })}
-			></hx-textarea>
-		</hx-label>
+		<DictationField
+			><hx-label class="field">
+				<hx-span>Level brief</hx-span>
+				<hx-textarea
+					rows="4"
+					value={planning.description}
+					readonly={status.readonly}
+					placeholder="Layout, objectives and obstacles"
+					oninput={(event) => revise({ description: event.currentTarget.value })}
+				></hx-textarea>
+			</hx-label></DictationField
+		>
 		<hx-div class="options">
 			<hx-span class="option">
 				<hx-small aria-hidden="true">Dimension</hx-small>

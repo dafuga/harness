@@ -61,8 +61,35 @@ struct DeviceKeys {
             return try SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: blob)
         }
         guard create else { throw DeviceVaultError.missingKey }
-        // The protocol authenticates every poll with this same device key. Decisions have a separate fresh biometric gate.
+        // Background polling and challenge requests use this non-biometric key only.
         let key = try SecureEnclave.P256.Signing.PrivateKey(accessControl: accessControl(.privateKeyUsage))
+        try keychain.write(key.dataRepresentation, to: account)
+        return key
+    }
+
+    /// Set only after the broker accepted the decision key; a stored key alone proves nothing.
+    func isDecisionKeyConfirmed(for connection: BrokerConnection) throws -> Bool {
+        try keychain.read(connection.keyAccount("decision-key-confirmed")) != nil
+    }
+
+    func confirmDecisionKey(for connection: BrokerConnection) throws {
+        try keychain.write(Data([1]), to: connection.keyAccount("decision-key-confirmed"))
+    }
+
+    func decisionSigningKey(
+        for connection: BrokerConnection, context: LAContext, create: Bool = false
+    ) throws -> SecureEnclave.P256.Signing.PrivateKey {
+        let account = connection.keyAccount("decision-signing-key")
+        if let blob = try keychain.read(account) {
+            return try SecureEnclave.P256.Signing.PrivateKey(
+                dataRepresentation: blob, authenticationContext: context
+            )
+        }
+        guard create else { throw DeviceVaultError.missingKey }
+        let key = try SecureEnclave.P256.Signing.PrivateKey(
+            accessControl: accessControl([.privateKeyUsage, .biometryCurrentSet]),
+            authenticationContext: context
+        )
         try keychain.write(key.dataRepresentation, to: account)
         return key
     }

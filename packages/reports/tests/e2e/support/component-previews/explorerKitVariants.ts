@@ -19,6 +19,7 @@ export function explorerKitVariant(id: string, props: PreviewCases[string], vari
 	if (id === `${prefix}notice`) return noticeState(props, variant);
 	return {
 		...props,
+		copyable: variant === 'multiline',
 		command:
 			variant === 'multiline'
 				? 'harness plugin add email\nharness plugin generate email email Welcome'

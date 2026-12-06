@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_r5yo6df2ta -->
 <script lang="ts">
+	import DictationField from '$shared/shared-primitives/DictationField.svelte';
 	import './trackerInboxDetail.css';
 	import type {
 		ConfirmedWrite,
@@ -180,16 +181,13 @@
 				</hx-p>
 			{:else if action}
 				{#if !confirming}
-					<hx-label class="draft">
-						<hx-span>Your text</hx-span>
-						<hx-textarea
-							maxlength="512"
-							rows="3"
-							value={text}
-							oninput={(event: Event) =>
-								(text = (event.currentTarget as HTMLTextAreaElement).value)}
-						></hx-textarea>
-					</hx-label>
+					<hx-div class="draft">
+						<hx-label for="tracker-write-draft">Your text</hx-label>
+						<DictationField>
+							<hx-textarea id="tracker-write-draft" maxlength="512" rows="3" bind:value={text}
+							></hx-textarea>
+						</DictationField>
+					</hx-div>
 					<hx-button
 						type="button"
 						disabled={text.trim() === ''}

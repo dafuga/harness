@@ -1,3 +1,4 @@
+// @harness-uid u_pxligodxd7
 import type { OpRow } from './syncOps.types';
 import type { SyncCall } from './syncPolicy.types';
 import { pokeScope } from './syncAccount';

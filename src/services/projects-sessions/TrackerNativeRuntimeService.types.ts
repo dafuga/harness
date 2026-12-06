@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import type { NativeAgentChannelOptions } from './tracker-native-runtime-service/composeAgentChannels.types';
 import type { TrackerBackupOptions } from './TrackerBackupService.types';
 import type {
 	TrackerDispatchPolicy,
@@ -72,6 +73,7 @@ export interface TrackerNativeRuntimeOptions extends Omit<
 			};
 		};
 	outgoingProvider?: TrackerOutgoingDraftServiceOptions['provider'];
+	agentChannels?: NativeAgentChannelOptions;
 	syncResponder?: Omit<TrackerHubOptions, 'store'>;
 	links?: readonly Omit<TrackerSpokeLoopOptions, 'store'>[];
 }

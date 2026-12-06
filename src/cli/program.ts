@@ -1,7 +1,10 @@
 // @harness-uid u_3tibsmkofv
+import { VaultManagementCommand } from '../commands/accounts-access/VaultManagementCommand';
 import { CredentialCommand } from '../commands/accounts-access/CredentialCommand';
+import { VaultCommand } from '../commands/accounts-access/VaultCommand';
 import { DeployCommand } from '../commands/execution-runtimes/DeployCommand';
 import { PermissionsCommand } from '../commands/networking-security/PermissionsCommand';
+import { AssistantCommand } from '../commands/agents-providers/AssistantCommand';
 import { QaSyncCommand } from '../commands/agents-providers/QaSyncCommand';
 import { XDigestCommand } from '../commands/agents-providers/XDigestCommand';
 import { ContainerBrowserCommand } from '../commands/execution-runtimes/ContainerBrowserCommand';
@@ -84,8 +87,11 @@ export function buildProgram(): Command {
 	registerConsoleCommand(program);
 	registerAuditCommand(program);
 	new DesignCommand().register(program);
+	new AssistantCommand().register(program);
 	new QaSyncCommand().register(program);
 	new CredentialCommand().register(program);
+	new VaultCommand().register(program);
+	new VaultManagementCommand().register(program);
 	new ContainerBrowserCommand().register(program);
 	new XDigestCommand().register(program);
 	registerResponseCheckCommand(program);

@@ -25,6 +25,7 @@
 			"taskInputSchema",
 			"ModuleTaskRepository",
 			"ModuleTaskRepository.constructor",
+			"ModuleTaskRepository.withUpdateGuard",
 			"ModuleTaskRepository.read",
 			"ModuleTaskRepository.update",
 			"ModuleTaskRepository.sync",
@@ -68,6 +69,18 @@
 				"required": true,
 				"description": "Filesystem path passed to GitAdapter as the repository root and used to resolve the shared Git directory for task-owner identity. It must point to the repository whose task ref this instance manages.",
 				"examples": ["/workspace/project"]
+			},
+			{
+				"name": "ModuleTaskRepository.withUpdateGuard.guard",
+				"type": "QueueGuard",
+				"required": true,
+				"description": "Precondition scoped to the asynchronous operation. It receives the repository's current snapshot and mutable proposed queue before every compare-and-swap attempt. Rejecting aborts the write."
+			},
+			{
+				"name": "ModuleTaskRepository.withUpdateGuard.operation",
+				"type": "() => Promise<T>",
+				"required": true,
+				"description": "Asynchronous operation whose queue updates use the precondition. Concurrent operations outside its asynchronous context use the normal update behavior."
 			},
 			{
 				"name": "ModuleTaskRepository.update.change",
@@ -118,6 +131,11 @@
 			}
 		],
 		"outputs": [
+			{
+				"name": "ModuleTaskRepository.withUpdateGuard",
+				"type": "Promise<T>",
+				"description": "Returns the operation's result or propagates an error from the operation or its precondition."
+			},
 			{
 				"name": "ModuleTaskRepository.read",
 				"type": "Promise<{ commit: string | undefined; data: ModuleTaskQueue }>",
@@ -240,6 +258,32 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "ModuleTaskRepository.withUpdateGuard",
+				"inputs": [
+					{
+						"name": "ModuleTaskRepository.withUpdateGuard.guard",
+						"type": "QueueGuard",
+						"required": true,
+						"description": "Precondition scoped to the asynchronous operation. It receives the repository's current snapshot and mutable proposed queue before every compare-and-swap attempt. Rejecting aborts the write."
+					},
+					{
+						"name": "ModuleTaskRepository.withUpdateGuard.operation",
+						"type": "() => Promise<T>",
+						"required": true,
+						"description": "Asynchronous operation whose queue updates use the precondition. Concurrent operations outside its asynchronous context use the normal update behavior."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ModuleTaskRepository.withUpdateGuard",
+						"type": "Promise<T>",
+						"description": "Returns the operation's result or propagates an error from the operation or its precondition."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "ModuleTaskRepository.read",
 				"inputs": [],
@@ -510,6 +554,11 @@
 		},
 		{
 			"unit": "function.unit-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-module-task-repository-queue-guard-types",
 			"via": "import",
 			"origin": "derived"
 		},

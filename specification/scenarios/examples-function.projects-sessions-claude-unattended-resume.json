@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-claude-unattended-resume",
+	"title": "function.projects-sessions-claude-unattended-resume examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-claude-unattended-resume"],
+	"builds": [],
+	"states": [
+		{
+			"id": "settings",
+			"title": "Returns both resume thresholds set out of reach",
+			"coverage": "required"
+		},
+		{
+			"id": "fresh-object",
+			"title": "Each call returns a new object",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-claude-unattended-resume.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": ["settings", "fresh-object"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": ["settings", "fresh-object"],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": ["settings", "fresh-object"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

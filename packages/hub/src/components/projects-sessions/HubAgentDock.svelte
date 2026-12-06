@@ -20,5 +20,6 @@
 		send={source.send}
 		receipt={source.receipt}
 		followScheme={page.route.id === '/'}
+		channelSetup={Boolean(source.home?.granted && source.home.outgoingDrafts)}
 	/>
 {/if}

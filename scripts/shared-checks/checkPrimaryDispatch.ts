@@ -11,13 +11,13 @@ import type { TrackerPlacement } from '../../src/utils/projects-sessions/tracker
 import { trustedCheckRemote } from './checkCache';
 import type { CheckSnapshot } from './checkExecution.types';
 import { allowsE2e, backgroundArguments } from './checkScheduling';
-import { isRootUnitCheck, unitShard } from './checkUnitWorkers';
+import { isRootUnitCheck } from './checkUnitWorkers';
 import type { CandidateTree, SharedCheck } from './sharedCheck.types';
 
 const primary = 'daniel-primary-mbp';
 const tracker = join(homedir(), '.local', 'bin', 'tracker');
-const shardFailure = 66;
-const shardTimeout = 124;
+const unitFailure = 66;
+const unitTimeout = 124;
 
 export async function runUnitAcrossHosts(
 	snapshot: CheckSnapshot,
@@ -25,13 +25,13 @@ export async function runUnitAcrossHosts(
 	local: (check: SharedCheck) => Promise<IsolatedResult>
 ): Promise<IsolatedResult & { shardLogs?: string[] }> {
 	if (!canDispatch(snapshot.candidate, check)) return await local(check);
-	return await runSplitUnitCheck(check, snapshot.signal, {
+	return await runPreferredUnitCheck(check, snapshot.signal, {
 		local,
-		primary: () => runPrimaryShard(snapshot, check)
+		primary: () => runPrimaryUnit(snapshot, check)
 	});
 }
 
-export async function runSplitUnitCheck(
+export async function runPreferredUnitCheck(
 	check: SharedCheck,
 	signal: AbortSignal,
 	runners: {
@@ -40,30 +40,23 @@ export async function runSplitUnitCheck(
 	}
 ): Promise<IsolatedResult & { shardLogs?: string[] }> {
 	const started = performance.now();
-	const outcomes = await Promise.allSettled([
-		runners.local(unitShard(check, 1)),
-		runners.primary()
-	]);
+	const primary = await runners.primary().catch(() => undefined);
 	signal.throwIfAborted();
-	const [local, remote] = outcomes;
-	if (local.status === 'rejected') throw local.reason;
-	const first = local.value;
-	const primary = remote.status === 'fulfilled' ? remote.value : undefined;
-	if (first.status !== 'passed') return first;
-	const second =
+	if (
 		primary &&
-		(primary.timedOut || [0, shardFailure, shardTimeout].includes(primary.exitCode ?? -1))
-			? {
-					...primary,
-					status: primary.exitCode === shardTimeout ? ('timeout' as const) : primary.status
-				}
-			: await runners.local(unitShard(check, 2));
+		(primary.timedOut || [0, unitFailure, unitTimeout].includes(primary.exitCode ?? -1))
+	) {
+		return {
+			...primary,
+			status: primary.exitCode === unitTimeout ? 'timeout' : primary.status,
+			shardLogs: [primary.log.path]
+		};
+	}
+	const local = await runners.local(check);
 	return {
-		...second,
+		...local,
 		durationMs: performance.now() - started,
-		shardLogs: [first.log.path, primary?.log.path, second.log.path].filter(
-			(path, i, all): path is string => !!path && all.indexOf(path) === i
-		)
+		shardLogs: [...(primary ? [primary.log.path] : []), local.log.path]
 	};
 }
 
@@ -97,8 +90,8 @@ function primaryFits(): boolean {
 	}
 }
 
-function runPrimaryShard(snapshot: CheckSnapshot, check: SharedCheck) {
-	const command = primaryShardBootstrap(snapshot.candidate);
+function runPrimaryUnit(snapshot: CheckSnapshot, check: SharedCheck) {
+	const command = primaryUnitBootstrap(snapshot.candidate);
 	return runIsolated({
 		command: '/usr/bin/nice',
 		args: backgroundArguments([
@@ -128,7 +121,8 @@ function runPrimaryShard(snapshot: CheckSnapshot, check: SharedCheck) {
 	});
 }
 
-export function primaryShardBootstrap({ commit, tree }: CandidateTree): string {
+export function primaryUnitBootstrap(candidate: CandidateTree): string {
+	const { commit, tree } = candidate;
 	if (![commit, tree].every((value) => /^[0-9a-f]{40}$/.test(value))) return 'exit 75';
 	return [
 		'export PATH="$HOME/.bun/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH"',
@@ -139,13 +133,13 @@ export function primaryShardBootstrap({ commit, tree }: CandidateTree): string {
 		'  https://github.com/dafuga/harness.git "+refs/heads/main:$base" || exit 75',
 		`git -C "$repo" merge-base --is-ancestor '${commit}' "$base" || exit 75`,
 		`[ "$(git -C "$repo" rev-parse '${commit}^{tree}')" = '${tree}' ] || exit 75`,
-		'scratch="$(mktemp -d "${TMPDIR:-/tmp}/harness-unit-shard.XXXXXX")" || exit 75',
+		'scratch="$(mktemp -d "${TMPDIR:-/tmp}/harness-primary-unit.XXXXXX")" || exit 75',
 		'cleanup() { cd /; git -C "$repo" worktree remove --force "$scratch/checkout" 2>/dev/null; rmdir "$scratch"; }',
 		'trap cleanup EXIT',
 		"trap 'exit 130' HUP INT TERM",
 		`git -C "$repo" worktree add -q --detach "$scratch/checkout" '${commit}' || exit 75`,
 		'cd "$scratch/checkout" || exit 75',
-		'[ -f scripts/shared-checks/checkPrimaryShard.ts ] || exit 75',
-		`bun scripts/shared-checks/checkPrimaryShard.ts '${commit}' '${tree}'`
+		'[ -f scripts/shared-checks/checkPrimaryUnit.ts ] || exit 75',
+		`bun scripts/shared-checks/checkPrimaryUnit.ts '${commit}' '${tree}'`
 	].join('\n');
 }

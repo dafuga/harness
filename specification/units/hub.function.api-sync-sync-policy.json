@@ -1,0 +1,207 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-policy",
+	"uid": "u_nljqhyunac",
+	"kind": "function",
+	"title": "syncPolicy",
+	"responsibility": "Serves the sealed sync API: checks configuration, matches the method and path to a route, refuses foreign live upgrades, requires a signed-in session and a device id, then calls the route's handler with the session's actor as the account.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/sync/syncPolicy.ts",
+			"packages/hub/src/routes/api/sync/syncPolicy.types.ts"
+		],
+		"symbols": ["serveSync", "SyncDeps", "SyncCall"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "serveSync.request",
+				"type": "Request",
+				"required": true,
+				"description": "The incoming request under /api/sync/v1/, with the session credentials and the device id in X-Harness-Device (or offered as a WebSocket subprotocol on live calls)."
+			},
+			{
+				"name": "serveSync.deps",
+				"type": "SyncDeps",
+				"required": true,
+				"description": "The Hub's session resolver, D1 database, R2 bucket, account objects binding and current time; a missing database disables the API."
+			}
+		],
+		"outputs": [
+			{
+				"name": "serveSync",
+				"type": "Promise<Response>",
+				"description": "The route handler's response, or a private JSON refusal."
+			}
+		],
+		"errors": [
+			{
+				"name": "not-found",
+				"type": "404 response",
+				"description": "Returned when there is no database, the path is outside the sync prefix, or it names no route or has the wrong number of parts."
+			},
+			{
+				"name": "method-not-allowed",
+				"type": "405 response",
+				"description": "Returned when the route has no handler for the method."
+			},
+			{
+				"name": "origin-denied",
+				"type": "403 response",
+				"description": "Returned when a live call comes from another origin without an Authorization header."
+			},
+			{
+				"name": "session-required",
+				"type": "401 response",
+				"description": "Returned when there is no session resolver or the request has no signed-in session."
+			},
+			{
+				"name": "device-required",
+				"type": "400 response",
+				"description": "Returned when the request names no valid device id."
+			},
+			{
+				"name": "hubHttpFailure",
+				"type": "error response",
+				"description": "Any error thrown while dispatching becomes the Hub's public error response for its code (unavailable when unknown), marked private and not stored."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "serveSync",
+				"inputs": [
+					{
+						"name": "serveSync.request",
+						"type": "Request",
+						"required": true,
+						"description": "The incoming request under /api/sync/v1/, with the session credentials and the device id in X-Harness-Device (or offered as a WebSocket subprotocol on live calls)."
+					},
+					{
+						"name": "serveSync.deps",
+						"type": "SyncDeps",
+						"required": true,
+						"description": "The Hub's session resolver, D1 database, R2 bucket, account objects binding and current time; a missing database disables the API."
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveSync",
+						"type": "Promise<Response>",
+						"description": "The route handler's response, or a private JSON refusal."
+					}
+				],
+				"errors": [
+					{
+						"name": "not-found",
+						"type": "404 response",
+						"description": "Returned when there is no database, the path is outside the sync prefix, or it names no route or has the wrong number of parts."
+					},
+					{
+						"name": "method-not-allowed",
+						"type": "405 response",
+						"description": "Returned when the route has no handler for the method."
+					},
+					{
+						"name": "origin-denied",
+						"type": "403 response",
+						"description": "Returned when a live call comes from another origin without an Authorization header."
+					},
+					{
+						"name": "session-required",
+						"type": "401 response",
+						"description": "Returned when there is no session resolver or the request has no signed-in session."
+					},
+					{
+						"name": "device-required",
+						"type": "400 response",
+						"description": "Returned when the request names no valid device id."
+					},
+					{
+						"name": "hubHttpFailure",
+						"type": "error response",
+						"description": "Any error thrown while dispatching becomes the Hub's public error response for its code (unavailable when unknown), marked private and not stored."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-routes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-chain",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-enroll",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-grants",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-live",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-objects",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-ops",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-routes-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.hub-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.service.request-session",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncPolicy.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncPolicy.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

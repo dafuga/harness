@@ -10,7 +10,11 @@ import { pickTrackerModelFromRuns } from '../../../utils/agents-providers/pickTr
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import { retryTrackerModel } from '../../../utils/agents-providers/retryTrackerModel';
 import { redirectTrackerRung } from '../../../utils/agents-providers/redirectTrackerRung';
-import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
+import {
+	coordinatorRetiredReason,
+	isCoordinatorTask,
+	trackerTaskType
+} from '../../../utils/agents-providers/trackerTaskType';
 import type {
 	TrackerDispatchItem,
 	TrackerRetryAttempt
@@ -56,19 +60,11 @@ export function trackerHostModelPolicy(
 	const { maxRetries, defaultEtaMinutes, stallMinutes, maxRunMinutes } = config;
 	const clock = { now: now ?? Date.now, platform };
 	const selection = hostSelection(store, config, ladderConfig?.autolaunch, clock);
-	// A retry is chosen before its failed attempt is saved, so that attempt joins the history.
 	const withEvidence = (
 		item: TrackerDispatchItem,
 		failing?: TrackerRetryAttempt,
 		target?: string
-	) => {
-		const saved = history.list({ itemId: item.id });
-		const notes = items.getStored(item.id).notes_log;
-		return {
-			...selection(target ?? item.launch?.target ?? '', item, routeFor),
-			evidence: trackerRetryEvidence(saved, notes, failing)
-		};
-	};
+	) => buildRetryEvidence(history, items, selection, { item, failing, target, routeFor });
 	return {
 		maxRetries,
 		defaultEtaMinutes,
@@ -76,6 +72,7 @@ export function trackerHostModelPolicy(
 		maxRunMinutes,
 		taskType: (item: TrackerDispatchItem) => trackerTaskType(item),
 		pickModel(item: TrackerDispatchItem, target?: string) {
+			if (isCoordinatorTask(item)) return { error: coordinatorRetiredReason };
 			try {
 				return pickTrackerModelFromRuns(
 					item,
@@ -90,6 +87,30 @@ export function trackerHostModelPolicy(
 			retryTrackerModel(item, run, withEvidence(item, run)),
 		redirectPick: (item: TrackerDispatchItem, rung: TrackerEarlierChoice) =>
 			redirectHostPick(item, rung, withEvidence(item))
+	};
+}
+
+function buildRetryEvidence(
+	history: TrackerRunReadRepository,
+	items: TrackerItemReadRepository,
+	selection: ReturnType<typeof hostSelection>,
+	{
+		item,
+		failing,
+		target,
+		routeFor
+	}: {
+		item: TrackerDispatchItem;
+		failing?: TrackerRetryAttempt;
+		target?: string;
+		routeFor?: TrackerHostRoute;
+	}
+) {
+	const saved = history.list({ itemId: item.id });
+	const notes = items.getStored(item.id).notes_log;
+	return {
+		...selection(target ?? item.launch?.target ?? '', item, routeFor),
+		evidence: trackerRetryEvidence(saved, notes, failing)
 	};
 }
 

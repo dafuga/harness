@@ -1,0 +1,4889 @@
+{
+	"schemaVersion": 1,
+	"revision": "53cdbff84307d5e2abe55d57afc3954beaabb53e",
+	"bugClass": {
+		"id": "stale-tmux-liveness-marker",
+		"title": "Stale tmux marker reports dead worker as alive",
+		"cause": "Liveness is inferred from an owned session environment marker without checking whether the tmux session still has a live pane. tmux can retain a session with only a dead pane, leaving the marker present and causing a false-positive alive result. Apply this to Tracker-owned tmux probes; ownership checks used only to decide whether a session may be stopped do not exhibit the cause.",
+		"criteria": "A site exhibits this cause when a tmux liveness probe treats an owned session environment marker as sufficient evidence of a live worker while a session with no live panes can persist. Also include probes that treat tmux session existence alone as liveness in that same dead-pane condition. Exclude commands that check ownership only to authorize stopping or cleaning up a session.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "show-environment",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "list-panes",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "pane_dead",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "@owned",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "TMUX",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "has-session",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "show-environment",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "list-panes",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "execFileSync",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawnSync",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["tmux", "pane", "session", "worker", "alive", "liveness", "owned"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/core/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10284,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "ebda49de0ba54433867d",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxClose.ts",
+			"line": 127,
+			"lastLine": 127,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "show-environment",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "At src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxClose.ts:119-127, managedTmuxEnvironment reads the HARNESS_TRACKER_ATTEMPT session marker. This excerpt does not show it being used as sufficient evidence of liveness or whether a separate live-pane check is applied; use in a close-related adapter alone does not establish the bug."
+		},
+		{
+			"id": "1f7c42390d051ef6d93c",
+			"path": "test/support/trackerManagedProcessFixture.ts",
+			"line": 68,
+			"lastLine": 73,
+			"score": 25,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "pane_dead",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "show-environment",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "At test/support/trackerManagedProcessFixture.ts:64-73, the fixture simulates list-panes output, including a configurable pane status, but the excerpt does not show a production liveness decision or establish that this fixture itself is used as a liveness probe."
+		},
+		{
+			"id": "8bcb5c89258da2b5c203",
+			"path": "src/adapters/execution-runtimes/BoundedCommandAdapter.ts",
+			"line": 176,
+			"lastLine": 176,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 164–179 synchronously execute a bounded direct probe, but the excerpt does not show its command or whether it checks tmux session existence, ownership markers, or pane liveness. The triggering dead-pane condition cannot be established."
+		},
+		{
+			"id": "a0b01d9d781cea168c19",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxClose.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "916ee0353ebda2aab849",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "TMUX",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "05f50d2d2924cacd75af",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "TMUX",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5ee941253663b793fe76",
+			"path": "src/services/verification-evidence/video-evidence-service/clipInputFiles.ts",
+			"line": 85,
+			"lastLine": 91,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bdd27d0997c8e36a2ca0",
+			"path": "src/adapters/accounts-access/VaultCdpRelayAdapter.ts",
+			"line": 157,
+			"lastLine": 157,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8822b80d41f245815f1e",
+			"path": "packages/desktop/scripts/package-mac-app.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ee6f8dc40f2c565d3a57",
+			"path": "packages/desktop/scripts/package-mac-app.ts",
+			"line": 86,
+			"lastLine": 92,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c1b58e4c0d7e668aa05e",
+			"path": "packages/desktop/scripts/package-mac-app.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "439984a5db607b23b61b",
+			"path": "packages/desktop/scripts/package-mac-tracker.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f60557aa9f474f7352b3",
+			"path": "packages/desktop/scripts/package-mac.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ebc314f24b7e0e0b2817",
+			"path": "packages/desktop/scripts/package-mac.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a614853613bc6c301567",
+			"path": "packages/desktop/scripts/package-mac.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4e9d92a9bf5d82bbd936",
+			"path": "packages/desktop/scripts/package-mac.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4bf683878e8f02af38ff",
+			"path": "packages/desktop/scripts/release-revision.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "90114aeea8127ad9f7d8",
+			"path": "packages/desktop/tests/e2e/game-native-history.ts",
+			"line": 7,
+			"lastLine": 8,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e0d40c5b1824baa314b1",
+			"path": "packages/desktop/tests/e2e/game-native-history.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ed01965138e25d881090",
+			"path": "packages/desktop/tests/e2e/support/nativeDesktopProjectFixture.ts",
+			"line": 6,
+			"lastLine": 6,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4501e983f537daaca09f",
+			"path": "packages/desktop/tests/e2e/ui-plan-mockups-fixture.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca58b94a6c83dfd18ccb",
+			"path": "packages/desktop/tests/e2e/ui-plan-mockups-fixture.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "470f141df39181d3bfc4",
+			"path": "packages/game/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "785c8398018e053f2dae",
+			"path": "packages/game/src/repositories/game-authoring/CheckpointImageRepository.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4bdbec43ce3351227ad6",
+			"path": "packages/game/src/repositories/game-authoring/GameDocumentRepository.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "20b778fab76d0eb9f5e8",
+			"path": "packages/hub/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "855a2403eba72d88bc11",
+			"path": "packages/planning/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e54efb7b301b6c91c65b",
+			"path": "packages/relay/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4bd2b7663f72a2c43f8a",
+			"path": "packages/reports/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6e27764404548df05a22",
+			"path": "packages/reports/scripts/seed-sites.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a59b9be5b33f5f1f41ae",
+			"path": "packages/reports/src/utils/development-tooling/e2e-fixtures/e2eFixtures.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb3f42d3e421b026e1de",
+			"path": "packages/reports/src/utils/reports-media/reportSite.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae8b6f7ffcc81ec21e2d",
+			"path": "packages/reports/tests/e2e/analytics-dashboard.spec.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f74496408380644df4ef",
+			"path": "packages/reports/tests/e2e/harness-site-scope.spec.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2caffdac571cb4a85459",
+			"path": "packages/reports/tests/e2e/support/activityFixture.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9f3ec2718c8169f31336",
+			"path": "packages/reports/tests/e2e/support/activityFixture.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5297562f45c5bec8e2d9",
+			"path": "packages/reports/tests/e2e/support/analyticsCli.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d7b979faddeec3cbd98",
+			"path": "packages/reports/tests/e2e/support/component-previews/videoPlayerFixture.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dd19f3702fbfbb963baf",
+			"path": "packages/reports/tests/e2e/support/component-previews/videoPlayerFixture.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ecbc38474e9715575605",
+			"path": "packages/reports/tests/e2e/support/harnessHistory.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a880b7d225686e8e28b9",
+			"path": "packages/reports/tests/e2e/support/shellFixture.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e1fa2afcd5116028c861",
+			"path": "packages/reports/tests/e2e/support/shellFixture.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ad289a1ae35f367f0928",
+			"path": "scripts/build-api.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "74ae16c3c433995d791e",
+			"path": "scripts/build-kernel/build-kernel.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4a83b51f70e06f6641e4",
+			"path": "scripts/build-kernel/build-kernel.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "75f499a6bd18c3a39107",
+			"path": "scripts/build-kernel/pinnedToolchain.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "43121f36de815bf5066a",
+			"path": "scripts/check-debt-ratchets.ts",
+			"line": 112,
+			"lastLine": 120,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e9e05f74a3b52324c280",
+			"path": "scripts/check-debt-ratchets.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aa958d7bdb8dfb6aefc1",
+			"path": "scripts/check-debt-ratchets.ts",
+			"line": 135,
+			"lastLine": 141,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d702ad6f0adac750f61d",
+			"path": "scripts/report-feature-status/featureStatusReport.ts",
+			"line": 114,
+			"lastLine": 114,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bae99d750b1c8f2002ed",
+			"path": "scripts/rust.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "03923315fdd4ba507ce4",
+			"path": "scripts/shared-checks.ts",
+			"line": 166,
+			"lastLine": 166,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3bacad7dacb74f4a79c5",
+			"path": "scripts/shared-checks/checkGit.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3e272ede70ade8b946d6",
+			"path": "scripts/shared-checks/checkGitHub.ts",
+			"line": 129,
+			"lastLine": 129,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "93a956f4c7e2abdd76ea",
+			"path": "scripts/shared-checks/checkPrimaryDispatch.ts",
+			"line": 84,
+			"lastLine": 84,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3d3eca04d98eae55c12c",
+			"path": "scripts/tracker-docker-relay/docker.mjs",
+			"line": 20,
+			"lastLine": 20,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b46cafca3cad11453832",
+			"path": "scripts/tracker-docker-relay/docker.mjs",
+			"line": 31,
+			"lastLine": 31,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4967c8e76e6a6378d41b",
+			"path": "scripts/tracker-docker-relay/run.mjs",
+			"line": 29,
+			"lastLine": 36,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bfaf64e93e8dfcfc759d",
+			"path": "scripts/tracker-docker-relay/run.mjs",
+			"line": 43,
+			"lastLine": 43,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9ab7118f8c89934be3e8",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/check-run-service/videoFacts.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8a5ad53e8aa42c0c5883",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/check-run-service/videoPoster.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aec60909bfc6c8e56063",
+			"path": "packages/desktop/test/examples/desktop.function.review-deployment.cases.ts",
+			"line": 12,
+			"lastLine": 16,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ac6c41d4e21a2076fda7",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 176,
+			"lastLine": 176,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "00d1aae0f4366859f5ec",
+			"path": "packages/desktop/test/adapters/project-game-credential.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7dfb8cddf0fd5adadae1",
+			"path": "packages/desktop/test/deployment-fixture.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a61bfe0b81ec26283975",
+			"path": "packages/desktop/test/examples/desktop.adapter.ios-account.cases.ts",
+			"line": 150,
+			"lastLine": 150,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d20dde5f037729ff83e4",
+			"path": "packages/desktop/test/examples/desktop.service.project-task.test.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c26b309565e6ca52eeb2",
+			"path": "packages/desktop/test/ios-build-processes.test.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "73c54595673bc70701bd",
+			"path": "packages/desktop/test/ios-build-processes.test.ts",
+			"line": 68,
+			"lastLine": 69,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "799cc2e91529f2c2cf87",
+			"path": "packages/desktop/test/ios-build-shared-daemons.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "38cfe89bfb3670f3250f",
+			"path": "packages/desktop/test/ios-revision-stamp.test.ts",
+			"line": 28,
+			"lastLine": 31,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9f9b0b258a28586b2615",
+			"path": "packages/desktop/test/project-run-references.test.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5663267e052dfd93ea8c",
+			"path": "packages/desktop/test/recorded-evidence-fixture.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "580094a76b35312581a4",
+			"path": "packages/desktop/test/run-fixture.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ef01f49e56df26b775b4",
+			"path": "packages/desktop/test/utils/deployment-config.test.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "17fa9be37a3769f4205b",
+			"path": "packages/desktop/test/utils/deployment-config.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dba3712bb651f03a7a47",
+			"path": "packages/desktop/test/utils/deployment-worktree.test.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7303071763ca059627f5",
+			"path": "packages/hub/test/adapters/d1-auth-store.test.ts",
+			"line": 111,
+			"lastLine": 111,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d804fb6c775a9d7e073d",
+			"path": "test/adapters/projects-sessions/tracker-managed-host-launcher.test.ts",
+			"line": 205,
+			"lastLine": 205,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "23a0456c67f3821170f6",
+			"path": "test/credential-vault-release.e2e.test.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "13b81e1d76a35afd14cf",
+			"path": "test/game-cli.e2e.test.ts",
+			"line": 79,
+			"lastLine": 87,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "641d952ed9a3d2446b43",
+			"path": "test/kernel-closure-capture-guard.test.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5fbbcb43bdd3337468c8",
+			"path": "test/services/agents-providers/tracker-run-columns.test.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "75304629804d8b408bc5",
+			"path": "test/services/projects-sessions/tracker-area-inventory.test.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7d4dece4b79174aade11",
+			"path": "test/services/projects-sessions/tracker-host-supervision.test.ts",
+			"line": 138,
+			"lastLine": 138,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b58ff8dfe4d4fdf0f9ac",
+			"path": "test/services/projects-sessions/tracker-host-supervision.test.ts",
+			"line": 171,
+			"lastLine": 171,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8a9c1eef59ef69d867ec",
+			"path": "test/shared-check-unit-workers.test.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e2dbed36f72d91f2a0be",
+			"path": "test/support/gameCommand.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "42b2ecce82c174fdfa33",
+			"path": "test/support/playableGame.ts",
+			"line": 11,
+			"lastLine": 15,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "63e0807f1d1997310c52",
+			"path": "test/support/syntheticServices.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "865950537fe48b34313c",
+			"path": "test/support/trackerAreaFixture.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "96a972874b92c87a5f1c",
+			"path": "test/support/trackerBackupFixture.ts",
+			"line": 76,
+			"lastLine": 76,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b60e1eeb358426058ba2",
+			"path": "test/support/trackerNativeInvocationAssertions.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "874c7a35774c547bb7fc",
+			"path": "test/support/videoCaptureNative.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "350914ceb7ac1e21d4be",
+			"path": "packages/collaboration/test/examples/collaboration.script.harness-audit.test.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4863b1257b43f6d41f16",
+			"path": "packages/desktop/test/catalog-listing-fixture.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "94fc09b5e4a127637dd1",
+			"path": "packages/desktop/test/cli-process-fixture.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9c62bdbfc50fa2553118",
+			"path": "packages/desktop/test/cli-process-fixture.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8bbc357d19190371e106",
+			"path": "packages/desktop/test/examples/desktop.adapter.ios-account.cases.ts",
+			"line": 163,
+			"lastLine": 163,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b30f283fe53f8df2d899",
+			"path": "packages/desktop/test/examples/desktop.function.deployment-state.test.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "776e00e6427697aa01e3",
+			"path": "packages/desktop/test/examples/desktop.function.verify-deployment-snapshot.test.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d3902968d7ca09b5940e",
+			"path": "packages/desktop/test/ios-build-shared-daemons.test.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2eacf4e5a21f2f1b6108",
+			"path": "packages/desktop/test/ios-cache-authority.test.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d01659b0e10de279f0e6",
+			"path": "packages/desktop/test/ios-cache-authority.test.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c36a2ab7601f09003f2b",
+			"path": "packages/desktop/test/ios-cache-listing.test.ts",
+			"line": 106,
+			"lastLine": 110,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e009f98b079eac5344f8",
+			"path": "packages/desktop/test/ios-revision-stamp.test.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c903588b7b49092771de",
+			"path": "packages/desktop/test/ios-revision-stamp.test.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7e0cbc47013b404c9d40",
+			"path": "packages/desktop/test/ios-revision-stamp.test.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "53b852f3cc77e50d7b9b",
+			"path": "packages/desktop/test/ios-simulator-entitlements.test.ts",
+			"line": 41,
+			"lastLine": 42,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d3d4697e115b0e1dce53",
+			"path": "packages/desktop/test/mac-signing.test.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c7bda0465bd0fbb3b5d6",
+			"path": "packages/desktop/test/mac-signing.test.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "65d29fa5f2baad477dbb",
+			"path": "packages/desktop/test/package-mac-app.test.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f3202e8c1d496d8ebf2d",
+			"path": "packages/desktop/test/package-mac-app.test.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c4c1cb4c79986a8335f",
+			"path": "packages/desktop/test/package-mac-app.test.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "372746f4d26ce7c637b1",
+			"path": "packages/desktop/test/package-mac-app.test.ts",
+			"line": 114,
+			"lastLine": 114,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "be2b192c55bf0290f11d",
+			"path": "packages/desktop/test/package-mac-tracker.test.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8bae8c942369fda7f5c3",
+			"path": "packages/desktop/test/package-mac-tracker.test.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f13789d5934e4b477bca",
+			"path": "packages/desktop/test/package-mac-tracker.test.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "431578a445b1b908e4ef",
+			"path": "packages/desktop/test/package-mac-tracker.test.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "400523136f25cec7e931",
+			"path": "packages/desktop/test/project-fixture.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "533f124cae956be47788",
+			"path": "packages/desktop/test/project-fixture.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "481c13d6aabb65d82e79",
+			"path": "packages/desktop/test/recorded-evidence-extras.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5950826b4afd69f2719f",
+			"path": "packages/desktop/test/release-hub-origin.test.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "73f0c243d73becfed88f",
+			"path": "packages/desktop/test/release-hub-origin.test.ts",
+			"line": 97,
+			"lastLine": 97,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d98f1ffb2b3361ddfa8",
+			"path": "packages/desktop/test/release-hub-origin.test.ts",
+			"line": 116,
+			"lastLine": 116,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ac20a7014df44162ed3b",
+			"path": "packages/desktop/test/release-revision.test.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3343d0979314d2368f08",
+			"path": "packages/desktop/test/services/deployment.test.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f1e612aabeacb987cf31",
+			"path": "packages/desktop/test/services/planning-collaboration/local-design-canvases.test.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eb5b873d1c9affacc9d8",
+			"path": "packages/desktop/test/tracker-bundle-fixture.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "24ee8c12ee5e3bbeae80",
+			"path": "packages/desktop/test/tracker-bundle.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7f23d2c9e955c6802d6a",
+			"path": "packages/desktop/test/tracker-bundle.test.ts",
+			"line": 153,
+			"lastLine": 153,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a5e088cc0ba35971e06c",
+			"path": "packages/desktop/test/utils/brand-icon.test.ts",
+			"line": 81,
+			"lastLine": 87,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d0cf6094fc78f11f1aa4",
+			"path": "packages/game/test/repositories/checkpoint-image.test.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8fe3353962ace3eb2028",
+			"path": "packages/hub/test/browser-bridge-cold.test.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "427f5b085dba09b368af",
+			"path": "packages/planning/test/plan-reads-format.test.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "56995cc588673a0f009b",
+			"path": "packages/planning/test/planFixture.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb803cce18e4f54957d6",
+			"path": "packages/planning/test/planning-registry.test.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "85cac7924525aea433f5",
+			"path": "packages/planning/test/utils/plan-options.test.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "82f8875e55735786d7bf",
+			"path": "packages/reports/test/console-api.test.ts",
+			"line": 116,
+			"lastLine": 116,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2ecd2fa94b48d57d68bd",
+			"path": "packages/reports/test/entity-catalog-exports.test.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "383b70b177d516586cd1",
+			"path": "packages/reports/test/examples/reports.script.harness-audit.test.ts",
+			"line": 15,
+			"lastLine": 23,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4d3a0baabcce63b2010b",
+			"path": "packages/reports/test/examples/reports.script.install-screenshot-retention.test.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a4eb435241a710fdf223",
+			"path": "packages/reports/test/support/previewFixture.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cde55a683331a0c150fe",
+			"path": "packages/reports/test/utils/site-processes.test.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "df4f64209a92f0dcfc5a",
+			"path": "packages/reports/test/utils/tooltip-place.test.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "362d291f8e32d88598ba",
+			"path": "test/activity-agents.e2e.test.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2bc5db26307cdf737123",
+			"path": "test/activity-bounds.e2e.test.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aabde09ccffe9866ebec",
+			"path": "test/adapters/accounts-access/vault-cdp-relay.test.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7157f0b41c852704b4d5",
+			"path": "test/adapters/accounts-access/vault-cdp-relay.test.ts",
+			"line": 110,
+			"lastLine": 111,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0f4b3ae869d2a297af08",
+			"path": "test/adapters/accounts-access/vault-peer.test.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "860b7f5acc5a96dfbbd0",
+			"path": "test/analytics-events.e2e.test.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aae2995f3247473158e5",
+			"path": "test/claude-picker-start.test.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9e3f8fcfc9982a642368",
+			"path": "test/clean-code-context.test.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "85f7dc05b59a4928ca4f",
+			"path": "test/cli/record-command-analytics.test.ts",
+			"line": 94,
+			"lastLine": 94,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0dbd7308254da9804462",
+			"path": "test/credential-vault-account-match.e2e.test.ts",
+			"line": 19,
+			"lastLine": 27,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b0dd7055336ee14226e1",
+			"path": "test/credential-vault-ios.e2e.test.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bf703eb66d8378c70ea2",
+			"path": "test/credential-vault-ios.e2e.test.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bf46746bb4f48c6ae948",
+			"path": "test/credential-vault-release.e2e.test.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a3b9b181c4fd66785eef",
+			"path": "test/credential-vault-release.e2e.test.ts",
+			"line": 129,
+			"lastLine": 129,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f90326b1937cc8464d0a",
+			"path": "test/debt-ratchet-base.test.ts",
+			"line": 97,
+			"lastLine": 97,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a2d3b2dd69c214171a8f",
+			"path": "test/examples/repository.analytics.fixtures.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5998da413cd401c1bf37",
+			"path": "test/examples/script.check-debt-ratchets.test.ts",
+			"line": 193,
+			"lastLine": 193,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "121a828a95c568efc8d7",
+			"path": "test/examples/script.debt-ratchet-base.test.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "55948f6aaf52638aee4c",
+			"path": "test/examples/script.package-website.test.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d7e72a18ffd8d0ab8b2a",
+			"path": "test/examples/service.project-activity.test.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "821ece587d215691bd1a",
+			"path": "test/game-cli.e2e.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3218912e1f19e36c5015",
+			"path": "test/game-cli.e2e.test.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "20acd68d5baeb2fee12b",
+			"path": "test/game-cli.e2e.test.ts",
+			"line": 67,
+			"lastLine": 68,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7002e27a7723be552390",
+			"path": "test/game-cli.e2e.test.ts",
+			"line": 138,
+			"lastLine": 138,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "842f32abc1e9bedd5ac3",
+			"path": "test/game-project.test.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1dbbabb31ab4a4801b68",
+			"path": "test/history-impact.e2e.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "48b2245b64eadded6498",
+			"path": "test/pinned-toolchain-runtime.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fffc62c87487b39e6151",
+			"path": "test/pinned-toolchain-runtime.test.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dc4df78856bf5e4a04c0",
+			"path": "test/pinned-toolchain-runtime.test.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0c0243946004a34bc33e",
+			"path": "test/preview-shells-runner.test.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "db1672c2e5bf98391476",
+			"path": "test/preview-shells-runner.test.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e9a94dc486b334e6eee8",
+			"path": "test/project-detection.test.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "48740723246b56326dab",
+			"path": "test/regression-verification.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "83989bfd11a45ea5404e",
+			"path": "test/repositories/explanation-notes-order.test.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9d79e62fff42f7fcb3ee",
+			"path": "test/scaffold-format.test.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "059cea120bb31b248796",
+			"path": "test/self-verify-config.test.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d15a2927286815a4702b",
+			"path": "test/self-verify-runtime-state.test.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "48dff2df26a89664639b",
+			"path": "test/services/commit-message-cleanup.test.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d1d02608f04c092e54c",
+			"path": "test/services/commit-message-cleanup.test.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "623054fba7dce30f0da7",
+			"path": "test/services/commit-message-cleanup.test.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "427676f805ee9d6ff84b",
+			"path": "test/services/commit-message.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "297c2da592f6234e4774",
+			"path": "test/services/hook-install.test.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7468be1f29db22af6247",
+			"path": "test/services/service.benchmark.test.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f90d11f31cfc6c175ce5",
+			"path": "test/services/unit-index.test.ts",
+			"line": 207,
+			"lastLine": 207,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fa3076a020a9ddaafcf3",
+			"path": "test/services/verification-evidence/native-video-recorder/recordingAssertions.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "04d5eeb5673fc0a1e5d2",
+			"path": "test/shared-check-cache.test.ts",
+			"line": 55,
+			"lastLine": 58,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e99948b9cfe38cd58619",
+			"path": "test/shared-checks.fixture.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "308bbd990382eca09e89",
+			"path": "test/shared-test-cases.test.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "031a4fa0d51327c15be1",
+			"path": "test/support/attachedFrameFixture.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0d29a4565ad7fb8f939a",
+			"path": "test/support/coldEntries.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "27d9abd145f81c205eab",
+			"path": "test/support/coldEntries.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aed2568c4a268b036c99",
+			"path": "test/support/containerBrowserFixtureEngine.ts",
+			"line": 21,
+			"lastLine": 25,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "479930bd0c5f65b11d35",
+			"path": "test/support/contractHistory.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d3040d4bb0d06b95f0b6",
+			"path": "test/support/credential-vault/dockerBrowser.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2be5fc0e6de85217b522",
+			"path": "test/support/credential-vault/installedBroker.ts",
+			"line": 17,
+			"lastLine": 18,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "45caf7a0ec5b6e53f355",
+			"path": "test/support/frameFlagFixture.ts",
+			"line": 85,
+			"lastLine": 85,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8dfe4c12b70b3e810f8f",
+			"path": "test/support/loop-repair/observedLoop.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "337000998122a8e7cdd6",
+			"path": "test/support/loop-repair/observedLoop.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "17e9059fefd078671e42",
+			"path": "test/support/playableGame.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "02f22d52c2bff02b63ee",
+			"path": "test/support/playableGame.ts",
+			"line": 118,
+			"lastLine": 118,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bf487775da67d9e3671c",
+			"path": "test/support/release-copy/fixture.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eb489ffbf80e16977661",
+			"path": "test/support/release-copy/fixture.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "04d042a6ffe12c717691",
+			"path": "test/support/release-copy/fixture.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a33f2cc21c1abd8586aa",
+			"path": "test/support/scripted-deploy/fixture.ts",
+			"line": 178,
+			"lastLine": 178,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d95b76976a617c301386",
+			"path": "test/support/serviceMoveReviews.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aa9f68ae256a6b964497",
+			"path": "test/support/sourceProfileRunners.ts",
+			"line": 165,
+			"lastLine": 165,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d1382f464a2c57efe52",
+			"path": "test/support/syntheticServices.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2e8b758cdec0b26cf14a",
+			"path": "test/support/syntheticServices.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e3533feab0aa76718f5c",
+			"path": "test/support/syntheticServices.ts",
+			"line": 138,
+			"lastLine": 138,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "43f0adda8fb12a98da1a",
+			"path": "test/support/temporary.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3aac2f040a056c4116db",
+			"path": "test/support/trackerLandingCliFixture.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c3f5ee291620f0446c36",
+			"path": "test/support/trackerLandingCliFixture.ts",
+			"line": 121,
+			"lastLine": 121,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9040e93b96f30ba28658",
+			"path": "test/support/verifyCosDryRun.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7716d4ce4ae442c2119c",
+			"path": "test/support/videoArchiveFixture.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1510edcd5b006ce80b85",
+			"path": "test/support/videoCaptureNative.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dd788eecba184718cd24",
+			"path": "test/support/videoTrackedInputs.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "920dfebfbab769d349ee",
+			"path": "test/svelteKitConfigs.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "21fe461c20c92035bf34",
+			"path": "test/utils/media-facts.test.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b8384a2ede176fbee3ba",
+			"path": "test/utils/pinned-toolchain.test.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "675dc6f36c9ee5f4aced",
+			"path": "test/utils/pinned-toolchain.test.ts",
+			"line": 116,
+			"lastLine": 123,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "56cb4e23ce02ecdbb588",
+			"path": "test/utils/pinned-toolchain.test.ts",
+			"line": 189,
+			"lastLine": 196,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "afc1960c8a9dd44ce7e2",
+			"path": "test/utils/platform-services.test.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "546ef2d9c67ae2bf5a8e",
+			"path": "test/utils/platform-services.test.ts",
+			"line": 115,
+			"lastLine": 115,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0f8cd9423ccac25cff5a",
+			"path": "test/utils/repository-identity.test.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2b36c83da50f6c66b50e",
+			"path": "test/utils/run-isolated.test.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "01745e049b5d76beaf0c",
+			"path": "test/utils/run-isolated.test.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6915b28cb418bb861558",
+			"path": "test/utils/same-site-cost.test.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "773a9b6e801b490c0b01",
+			"path": "test/verification-output.test.ts",
+			"line": 127,
+			"lastLine": 127,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f895927e6ce8fd2ec6e3",
+			"path": "test/verification-output.ts",
+			"line": 92,
+			"lastLine": 92,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "85717b63476a740c2dfd",
+			"path": "test/workspace-test-config.test.ts",
+			"line": 119,
+			"lastLine": 119,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "24636602bc362e2d78b8",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts",
+			"line": 183,
+			"lastLine": 183,
+			"score": 28,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "pane_dead",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts:178-183, the liveness probe lists panes and returns 'live' only if at least one pane has pane_dead=0; if all panes are dead it returns 'absent'. This directly guards against the stale-marker/dead-pane condition."
+		},
+		{
+			"id": "ccc98a6d1274a38231bb",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxPane.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "pane_dead",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxPane.ts:9-21, pane_dead is included as a field in a pane-format description. The excerpt does not infer liveness from a marker or session existence."
+		},
+		{
+			"id": "61f1fab0b2d677b4746f",
+			"path": "src/adapters/projects-sessions/TrackerMachineSamplerAdapter.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At src/adapters/projects-sessions/TrackerMachineSamplerAdapter.ts:65-70, list-panes gathers pane_pid and session_name for process grouping and does not infer worker liveness from session markers or session existence."
+		},
+		{
+			"id": "24a44d692bb056611b56",
+			"path": "src/adapters/projects-sessions/TrackerTmuxAdapter.ts",
+			"line": 132,
+			"lastLine": 132,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`src/adapters/projects-sessions/TrackerTmuxAdapter.ts:132` runs `list-panes -a` to inventory panes for layouts and filters; it does not treat an owned marker or session existence as proof of liveness. The probe observes pane inventory, so the specified false-positive mechanism is not established."
+		},
+		{
+			"id": "cfe6ad3192861f560627",
+			"path": "src/services/projects-sessions/TrackerHostInstallService.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "show-environment",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`src/services/projects-sessions/TrackerHostInstallService.ts:23` calls `systemctl --user show-environment` to choose `systemd` versus `shell` installation. This is host detection, not a Tracker-owned tmux liveness probe; the dead-pane trigger does not apply."
+		},
+		{
+			"id": "e0b082e1d2a00b30a530",
+			"path": "test/adapters/projects-sessions/tracker-tmux.test.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`test/adapters/projects-sessions/tracker-tmux.test.ts:73` is fixture code returning pane-list and display-message output, with no liveness decision or owned-marker check. The excerpt establishes test setup only."
+		},
+		{
+			"id": "455191950e37f5a6e093",
+			"path": "test/services/projects-sessions/tracker-notification/digestTmuxFixture.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`test/services/projects-sessions/tracker-notification/digestTmuxFixture.ts:14` is a fixture that returns synthetic `list-panes` and `display-message` output. It contains no liveness decision, so the dead-pane false-positive mechanism is absent."
+		},
+		{
+			"id": "3b336270b38718a27b09",
+			"path": "test/support/trackerObservedRunFixture.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`test/support/trackerObservedRunFixture.ts:66` defines a test tmux fixture that returns pane inventory and simulates capture/closure behavior; it does not establish an owned-marker or session-existence liveness probe."
+		},
+		{
+			"id": "d5ae9d331c0820eb60b5",
+			"path": "test/support/trackerQuotaPauseFixture.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`test/support/trackerQuotaPauseFixture.ts:125` defines synthetic pane rows for test sessions and returns them for `list-panes`; the excerpt shows fixture behavior, not a liveness probe that accepts a retained dead-pane session as alive."
+		},
+		{
+			"id": "f279e9cb43016eaa6100",
+			"path": "test/support/trackerSlotFixturePrograms.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`test/support/trackerSlotFixturePrograms.ts:15` defines fixture `list-panes` output and simulated pane actions. No liveness decision based solely on session existence or an owned marker is shown."
+		},
+		{
+			"id": "33cd03f43ee129a4d3c7",
+			"path": "test/support/trackerRecoveryStart.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "pane_dead",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`test/support/trackerRecoveryStart.ts:34` reads `#{pane_dead}` alongside process IDs and explicitly expects `pane_dead` to be `0` before restart. This is a test guard against the dead-pane condition, not a false-positive liveness mechanism."
+		},
+		{
+			"id": "ddde08c1af4d4a694147",
+			"path": "test/support/claudePaneFixture.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "list-panes",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 42–42 show a test fixture switch returning mocked `list-panes` output; it does not probe Tracker-owned tmux liveness or determine whether a worker is alive."
+		},
+		{
+			"id": "6caafe4924da7005ce74",
+			"path": "src/adapters/projects-sessions/tracker-machine-sampler-adapter/readTrackerMemory.ts",
+			"line": 61,
+			"lastLine": 62,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "TMUX",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At src/adapters/projects-sessions/tracker-machine-sampler-adapter/readTrackerMemory.ts:55-62, TMUX is passed through to a metrics command environment, while no session marker or liveness inference is shown. This is unrelated to the candidate cause."
+		},
+		{
+			"id": "08a563b0128ea48b2592",
+			"path": "src/commands/projects-sessions/tracker-command/runTrackerCoordination.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "TMUX",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 42–51 use `TMUX_PANE` only as an identity fallback when hashing a coordination claim. This path does not inspect tmux sessions or infer worker liveness."
+		},
+		{
+			"id": "57dfe758901c26c69233",
+			"path": "src/adapters/accounts-access/VaultCdpRelayAdapter.ts",
+			"line": 148,
+			"lastLine": 156,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At src/adapters/accounts-access/VaultCdpRelayAdapter.ts:148-156, execFileSync performs local identity lookup and ACL changes; no tmux session liveness probe is shown."
+		},
+		{
+			"id": "348e0083d77c3f4edee1",
+			"path": "src/commands/projects-sessions/TrackerServiceCommand.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At src/commands/projects-sessions/TrackerServiceCommand.ts:15-21, spawnSync is used by a host install port with a timeout. No tmux liveness check or owned-session marker is shown."
+		},
+		{
+			"id": "6493eda454ac00cc5842",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedProviderCommands.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 88–100 show `execFileSync` invoking `/usr/bin/id -un` to obtain a username while building a provider launch command. It performs no tmux liveness check."
+		},
+		{
+			"id": "2e4034c9ce4dd496c43b",
+			"path": "src/services/projects-sessions/tracker-health-service/localTrackerHealthHost.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 17–29 read Linux memory information and run `ps` to collect process rows for health reporting. The excerpt does not check tmux session markers or session/pane liveness."
+		},
+		{
+			"id": "8ab6d275fa1918b5c1f5",
+			"path": "src/adapters/projects-sessions/TrackerHostResourceAdapter.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 38–50 inspect filesystem capacity and macOS memory pressure before launches. The `execFileSync` call is to `memory_pressure`; no tmux liveness inference is shown."
+		},
+		{
+			"id": "8bb8c3aa0886762e2963",
+			"path": "src/services/planning-collaboration/design-canvas-service/attachCanvas.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 23–35 write a design artifact and invoke the `tracker` CLI to attach it. The excerpt does not inspect a tmux session or determine worker liveness."
+		},
+		{
+			"id": "9105bd9ecd84ee31eb69",
+			"path": "src/services/planning-collaboration/design-canvas-service/committedCanvas.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 1–8 and the following excerpt use `execFileSync` for Git repository and commit checks. No tmux session or pane liveness check is present."
+		},
+		{
+			"id": "d4b7737bbab7f8fc6ff3",
+			"path": "src/services/verification-evidence/frame-flag-service/flagMedia.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 44–56 validate video metadata and start `ffmpeg` to extract a frame. The synchronous process call is unrelated to tmux session or worker liveness."
+		},
+		{
+			"id": "f20c1718ef18ef64bbb1",
+			"path": "src/services/verification-evidence/native-video-recorder-service/nativeFiles.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 20–31 inspect and synchronously run a recording/encoding child process with time and buffer limits. There is no tmux session or liveness probe, so the stale-marker cause and trigger are absent."
+		},
+		{
+			"id": "cb3ce1c70e1c21d01560",
+			"path": "src/services/verification-evidence/video-archive-service/media.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 78 onward run ffmpeg to decode video frames; the excerpt contains no tmux liveness check or session marker."
+		},
+		{
+			"id": "37a772544d4a8457e573",
+			"path": "src/services/verification-evidence/video-evidence-service/clipGeneratedInputs.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 101–116 query `wasm-opt --version` with a timeout and cache the version. This is a tool-version probe, not a tmux worker liveness check."
+		},
+		{
+			"id": "8a95f8423825001ad128",
+			"path": "src/services/verification-evidence/video-evidence-service/clipInputFiles.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 33–40 query `ffmpeg -version` and reject a nonzero result. The probe concerns tool availability; no tmux session or marker is involved."
+		},
+		{
+			"id": "f573e6344c0ce266150f",
+			"path": "src/adapters/execution-runtimes/driver-queue/driverFiles.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 1–15 read process listings and filter for known `code_task.py` commands. This is process inspection; no tmux marker or session-only liveness check is visible."
+		},
+		{
+			"id": "cded955383d36f4273f9",
+			"path": "src/commands/projects-sessions/TrackerCommand.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 37–54 forward arguments to a legacy executable and propagate its exit status. No tmux liveness probe is shown."
+		},
+		{
+			"id": "4181dd7bff3f8e873edd",
+			"path": "packages/remote/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 1–12 run the harness audit command and return its exit code. The excerpt contains no tmux worker liveness check."
+		},
+		{
+			"id": "03ade129b81a87948876",
+			"path": "packages/desktop/scripts/remote-fixture-project.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "At line 15, `git` invokes `execFileSync` for Git metadata; the excerpt contains no tmux liveness probe or session/pane check."
+		},
+		{
+			"id": "9a4390745ecbaa903b18",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/macSafeStorage.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 49–50 use `spawnSync` to run a macOS Safe Storage migration helper after checking for legacy encrypted files; no tmux session marker or worker liveness check is shown."
+		},
+		{
+			"id": "0cdae15aec555a4fed90",
+			"path": "packages/desktop/tests/e2e/game-runtime-fixture.ts",
+			"line": 154,
+			"lastLine": 154,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 154–157 use `execFileSync` to read the Git revision for a test fixture’s runtime record; this is unrelated to tmux liveness."
+		},
+		{
+			"id": "cc6e0074f91e61e1b685",
+			"path": "packages/desktop/tests/e2e/ui-catalog-listing-fixture.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 30–32 use `execFileSync` to run a UI catalog test fixture script; the excerpt shows no tmux session, ownership marker, or worker liveness probe."
+		},
+		{
+			"id": "5a98574bfe52572fc684",
+			"path": "packages/reports/src/routes/api/analytics-cpu/siteProcesses.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 15–23 use `execFileSync` to query `lsof` for a process working directory, returning undefined if unavailable; no tmux liveness logic is shown."
+		},
+		{
+			"id": "67c561ef4203fed1187b",
+			"path": "packages/collaboration/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 7–12 use `Bun.spawnSync` to run a Harness audit command and exit with its status; no tmux liveness probe is shown."
+		},
+		{
+			"id": "b739b55f13dff2b6f514",
+			"path": "packages/desktop/scripts/build-main.ts",
+			"line": 105,
+			"lastLine": 105,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 105 uses `execFileSync` to syntax-check a generated Node bundle; it does not check tmux sessions, pane state, or worker liveness."
+		},
+		{
+			"id": "37d91ae5eb3d9603b54a",
+			"path": "packages/desktop/scripts/check-ios-native.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 25–27 use `Bun.spawnSync` to compile and run Swift native checks; the excerpt contains no tmux ownership or liveness logic."
+		},
+		{
+			"id": "49e9e6c90b7150d10da5",
+			"path": "packages/desktop/scripts/check-ios-sealed-interop.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 38–50 show a synchronous Bun process runner for the sealed interop script; no tmux session, ownership marker, or liveness check is present."
+		},
+		{
+			"id": "93a1b090955164a73661",
+			"path": "packages/desktop/scripts/check-ios-sealed.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 11–23 show synchronous compilation and vector-check commands; there is no tmux session or worker liveness probe."
+		},
+		{
+			"id": "08da485ec7c6fc2218d0",
+			"path": "packages/desktop/scripts/check-ios-vectors.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 9–21 synchronously compile and run a vector binary; no tmux session existence, ownership marker, or pane liveness is checked."
+		},
+		{
+			"id": "36f938cf0490862da7cc",
+			"path": "packages/desktop/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 1–7 synchronously invoke the harness audit CLI and exit with its result; no tmux worker liveness mechanism appears."
+		},
+		{
+			"id": "a1d57a64edbdb6fdaa07",
+			"path": "packages/desktop/scripts/ios-products.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 14–26 synchronously run a tool and capture its output; the excerpt contains no tmux session, ownership marker, or liveness probe."
+		},
+		{
+			"id": "02cb6fc9638b73272dd9",
+			"path": "packages/desktop/scripts/mac-icon/mac-icon.ts",
+			"line": 25,
+			"lastLine": 27,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 13–27 use synchronous icon-generation and plist commands, with temporary-folder cleanup; no tmux liveness check is present."
+		},
+		{
+			"id": "ad380ca95f86b57fc3be",
+			"path": "packages/desktop/scripts/package-mac-app.ts",
+			"line": 49,
+			"lastLine": 53,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 37–53 modify app metadata and compile a helper using synchronous commands; no tmux session or worker liveness logic appears."
+		},
+		{
+			"id": "3ce0c97870ee530bb3a3",
+			"path": "packages/desktop/scripts/package-mac-tracker.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFileSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 6–18 compile and stage the Tracker CLI and shim; the excerpt contains no tmux session or liveness probe."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/stale-tmux-liveness-marker.json"
+}

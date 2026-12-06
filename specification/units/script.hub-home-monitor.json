@@ -4,7 +4,7 @@
 	"uid": "u_g5hbodhwzs",
 	"kind": "script",
 	"title": "hub-home-monitor",
-	"responsibility": "Reads production Hub Home in the signed-in automation browser and records a Chief of Staff alert if linked reads fail persistently.",
+	"responsibility": "Reads production Hub Home in the signed-in automation browser and records a Chief of Staff alert after three consecutive unverified readings or when Home remains stale across scheduled checks.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {

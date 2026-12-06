@@ -1,0 +1,65 @@
+{
+	"name": "vault-local-cdp",
+	"goal": "Reject non-local debugging destinations before Vault storage or retrieval, including discovery redirects and mismatched WebSocket authority.",
+	"createdAt": "2026-11-30T20:33:08.405Z",
+	"updatedAt": "2026-11-30T20:37:10.920Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-30T20:33:41.633Z",
+			"evidence": "HTTP discovery may follow a redirect or advertise a different debugger authority. Direct WebSocket URLs also accept external hosts. Keep password-bearing CDP calls on the selected numeric loopback endpoint."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-30T20:33:42.834Z",
+			"evidence": "The existing CDP adapter rejection case used one trusted discovery and WebSocket endpoint. Add redirected discovery and a different port with a synthetic browser fixture."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-30T20:35:25.320Z",
+			"evidence": "Sealed red checkpoint 0757b7acc4. The mock preflight resolved successfully when discovery redirected the WebSocket to a different port."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-30T20:35:27.026Z",
+			"evidence": "Validate numeric loopback URLs before discovery or WebSocket connection, disallow redirects, and require the discovered WebSocket authority and transport to match."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-30T20:37:10.920Z",
+			"evidence": "Sealed green checkpoint e5d1866a04 reran the identical mock CDP adapter tests under the same runtime profile. Wrong authority, redirected discovery and direct remote endpoints all reject."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

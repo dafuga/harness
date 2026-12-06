@@ -1,0 +1,65 @@
+{
+	"name": "tracker-cos-own-block",
+	"goal": "Chief of Staff block edits are never queued for Chief of Staff review, and answering a block review keeps the block reason",
+	"createdAt": "2026-12-01T16:36:12.780Z",
+	"updatedAt": "2026-12-01T16:52:10.897Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:51:30.404Z",
+			"evidence": "Live ops seq 59454 (dtzmxb) and 59535 (h12bs4): Chief of Staff tracker block recorded as tracker-local@daniel-primary-mbp, held in review mode; the answers (59460, 59543) cleared chief_review and with it the only copy of the block reason."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:51:31.878Z",
+			"evidence": "tracker-chief-review tests pass the reviewer actor explicitly and never answer a held block and re-read its reason; no CLI test derived the actor from the CoS tmux pane. Added tracker-chief-review-own-block and tracker-cos-actor tests."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:51:49.491Z",
+			"evidence": "Red recorded on d98339ea97: 6 failed, 5 passed; actor and held-block assertions."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:52:07.946Z",
+			"evidence": "Fix commit ae22356b7c: CoS pane block/update actor, chiefOwnBlockFields, keepAnsweredBlockReason."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-01T16:52:10.897Z",
+			"evidence": "Green recorded on ae22356b7c with unchanged tests and command."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

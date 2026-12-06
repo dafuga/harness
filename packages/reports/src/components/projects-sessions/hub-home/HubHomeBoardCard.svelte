@@ -3,6 +3,7 @@
 <!-- @harness-uid u_ycw5bcmp23 -->
 <script lang="ts">
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
+	import CommandBlock from '$reports/components/explorer-ui/explorer-kit/CommandBlock.svelte';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import { boardCardTime, boardComputerName, boardModel, boardTitle } from './hubHomeBoardText';
 	import { waitingLine } from './hubHomeWaiting';
@@ -50,6 +51,15 @@
 	>
 	{#if card.ask}
 		<hx-span class="hb-line hb-question"><LinkifiedText text={card.ask.question} /></hx-span>
+		{#if card.ask.ask_command}
+			<hx-div class="hb-command">
+				<CommandBlock
+					label={card.ask.ask_host ? `Run on ${card.ask.ask_host}` : 'Command to run'}
+					command={card.ask.ask_command}
+					copyable
+				/>
+			</hx-div>
+		{/if}
 	{:else if card.column === 'waiting'}
 		<hx-p class="hb-reason"
 			><hx-span class="hb-mark" aria-hidden="true"></hx-span><hx-span class="hb-line"
@@ -69,3 +79,10 @@
 		</hx-ul>
 	{:else}<hx-p class="hb-note">Not scheduled</hx-p>{/if}
 </hx-li>
+
+<style>
+	.hb-command {
+		position: relative;
+		z-index: var(--hx-layer-raised);
+	}
+</style>

@@ -7,6 +7,8 @@ export interface TrackerBundleHost {
 	uid: number;
 	/** For a packaged launch, identify the executable launchd is actually using. */
 	activeExecutable?(): Promise<string | null>;
+	/** Checks process existence without sending a signal. */
+	isProcessRunning(pid: number): boolean;
 	sleep(milliseconds: number): Promise<void>;
 }
 

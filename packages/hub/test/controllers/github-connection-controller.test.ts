@@ -1,7 +1,12 @@
 import { expect, test } from 'vitest';
 import type { GithubRepositories } from '../../src/models/accounts-access/HubAuth.types';
 import { ORIGIN, ada } from '../support/authFixture';
-import { ADA_GITHUB, GRACE_GITHUB, SOURCE_REPOSITORY } from '../support/githubFakeState';
+import {
+	ADA_GITHUB,
+	COLLABORATION_REPOSITORY,
+	GRACE_GITHUB,
+	SOURCE_REPOSITORY
+} from '../support/githubFakeState';
 import { failure } from '../support/githubFixture';
 import type { HubBrowser } from '../support/hubBrowser';
 import { nativeRequest } from '../support/hubBrowser';
@@ -100,9 +105,12 @@ test('repository proof reaches the project code only through the server-side cal
 	expect(identity).toMatchObject({ id: SOURCE_REPOSITORY, installationId: 71 });
 	const scope = { installationId: 71, repositoryIds: [SOURCE_REPOSITORY] };
 	expect(await token({ ...scope, permissions: { contents: 'read' } })).toMatch(/^ghs_/);
-	expect(await failure(token({ ...scope, permissions: { contents: 'write' } }))).toBe(
-		'Hub auth token-scope-denied'
-	);
+	for (const repositoryId of [SOURCE_REPOSITORY, COLLABORATION_REPOSITORY]) {
+		const write = { ...scope, repositoryIds: [repositoryId] };
+		expect(await failure(token({ ...write, permissions: { contents: 'write' } }))).toBe(
+			'Hub auth token-scope-denied'
+		);
+	}
 	const asked = { installationId: 71, repositoryId: SOURCE_REPOSITORY, repositoryIds: [9001] };
 	for (const path of ['/api/github/token', '/api/github/installations', '/api/auth/token']) {
 		expect(await errorOf(await browser.post(path, asked))).toBe('404 not-found');

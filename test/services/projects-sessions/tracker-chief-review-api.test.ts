@@ -39,18 +39,37 @@ test('holds a session decision until Chief of Staff releases it', async () => {
 	};
 	const mark = (verb: string, body: object, actor?: string) =>
 		request(`/items/${id}/${verb}`, 'POST', body, actor);
-	expect((await mark('flag', decision)).status).toBe(200);
-	expect(await (await request(`/items/${id}`)).json()).toMatchObject({
+	const command = {
+		ask_command: "  printf '%s\\n' 'first fixture'\n  git status --short  ",
+		ask_host: 'primary-mac'
+	};
+	expect((await mark('flag', { ...decision, ...command })).status).toBe(200);
+	const held = await (await request(`/items/${id}`)).json();
+	expect(held).toMatchObject({
 		needs_daniel: false,
 		question: null
 	});
+	expect(held).not.toHaveProperty('ask_command');
+	expect(held).not.toHaveProperty('ask_host');
+	expect(
+		await (await request(`/review/${id}`, 'GET', undefined, 'Chief of Staff')).json()
+	).toMatchObject({ review: { fields: command } });
 	expect(await (await request('/items?flagged=1')).json()).toEqual([]);
 	expect(await (await request('/digest')).json()).toMatchObject({ to_unblock: [] });
 	expect((await mark('release', decision)).status).toBe(403);
-	expect((await mark('release', decision, 'Chief of Staff')).status).toBe(200);
-	expect(await (await request('/items?flagged=1')).json()).toMatchObject([{ id, ...decision }]);
+	const revised = { ...decision, question: 'Can we use the first fixture?' };
+	expect((await mark('release', revised, 'Chief of Staff')).status).toBe(200);
+	expect(await (await request('/items?flagged=1')).json()).toMatchObject([
+		{ id, ...revised, ...command }
+	]);
 	expect(await (await request('/digest')).json()).toMatchObject({ to_unblock: [{ id }] });
 	expect((await mark('release', decision, 'Chief of Staff')).status).toBe(409);
+	expect((await mark('flag', { ...decision, ...command })).status).toBe(200);
+	expect((await mark('flag', revised)).status).toBe(200);
+	expect((await mark('release', revised, 'Chief of Staff')).status).toBe(200);
+	const replaced = await (await request(`/items/${id}`)).json();
+	expect(replaced).not.toHaveProperty('ask_command');
+	expect(replaced).not.toHaveProperty('ask_host');
 });
 
 test('holds a Daniel blocker privately and records a Chief of Staff answer', async () => {

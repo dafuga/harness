@@ -14,6 +14,8 @@
 		],
 		"symbols": [
 			"trackerAskConfirmKinds",
+			"trackerAskCommandLimit",
+			"trackerAskHostLimit",
 			"trackerAskOptionFromWord",
 			"normalizeTrackerAskOptions",
 			"trackerAskOptions",
@@ -98,7 +100,7 @@
 			{
 				"name": "trackerAskNormalizers",
 				"type": "unknown",
-				"description": "Normalizers for the options, confirmation kind, and chosen option fields."
+				"description": "Normalizers for choices, confirmation kind, answer number, attachments, and bounded command and host text preserved exactly."
 			}
 		],
 		"errors": [],

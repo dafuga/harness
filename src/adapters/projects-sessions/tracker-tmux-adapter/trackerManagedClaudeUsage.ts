@@ -1,7 +1,9 @@
 // @harness-uid u_hhs647tr36
 import { constants } from 'node:fs';
 import { open, readdir } from 'node:fs/promises';
+import type { FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
+import { StringDecoder } from 'node:string_decoder';
 import { trackerClaudeSessionId } from '../../../utils/projects-sessions/trackerClaudeSessionId';
 import { trackerClaudeTokenUsage } from '../../../utils/agents-providers/trackerClaudeTokenUsage';
 import { attemptKey } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
@@ -10,6 +12,7 @@ import type { TrackerHostLaunchPort } from '../../../services/projects-sessions/
 import type { TrackerUsageCache, TrackerUsageLine } from './trackerManagedClaudeUsage.types';
 
 const transcriptBytes = 256 * 1024 * 1024;
+const chunkBytes = 64 * 1024;
 
 /** Read token counters from the transcripts of the attempt's own Claude session id. */
 export function trackerManagedClaudeUsage(
@@ -66,13 +69,31 @@ async function usageLines(path: string, cache: TrackerUsageCache) {
 		const known = cache.get(path);
 		if (known?.stamp === stamp) return known.lines;
 		const lines: TrackerUsageLine[] = [];
-		for await (const line of file.readLines({ autoClose: false }))
+		await readLines(file, (line) => {
 			if (line.includes('"usage"')) lines.push(usageOnly(line));
+		});
 		cache.set(path, { stamp, lines });
 		return lines;
 	} finally {
 		await file.close();
 	}
+}
+
+/** Bun 1.2.18, which builds the installed Tracker, has no FileHandle.readLines. */
+async function readLines(file: FileHandle, receive: (line: string) => void) {
+	const buffer = Buffer.alloc(chunkBytes);
+	const decoder = new StringDecoder('utf8');
+	let partial = '';
+	for (;;) {
+		const { bytesRead } = await file.read(buffer, 0, chunkBytes, null);
+		if (!bytesRead) break;
+		const lines = decoder.write(buffer.subarray(0, bytesRead)).split('\n');
+		lines[0] = partial + lines[0];
+		partial = lines.pop() ?? '';
+		for (const line of lines) receive(line);
+	}
+	partial += decoder.end();
+	if (partial) receive(partial);
 }
 
 /** Drop message text before anything is held in memory. */

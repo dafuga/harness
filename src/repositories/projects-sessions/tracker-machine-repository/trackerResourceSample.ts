@@ -1,5 +1,6 @@
 // @harness-uid u_ipklfyqj7h
 import { z } from 'zod';
+import { hostConcurrencySchema } from '../../../core/execution-runtimes/hostConcurrency';
 
 const amount = z.number().nonnegative();
 const count = z.int().nonnegative().max(100_000);
@@ -45,6 +46,7 @@ export const trackerResourceSample = z.object({
 	}),
 	swap: z.object({ total_mb: amount, used_mb: amount }),
 	disks: z.array(disk).max(10),
+	concurrency: hostConcurrencySchema.optional().catch(undefined),
 	agents: z.object({ claude: count, codex: count, test_runners: count, browsers: count }),
 	top_cpu: z.array(group).max(5),
 	top_rss: z.array(group).max(5)

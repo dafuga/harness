@@ -21,6 +21,8 @@ export interface CurrentChiefReview {
 	question?: string | null;
 	options?: string | null;
 	confirm?: string | null;
+	ask_command?: string | null;
+	ask_host?: string | null;
 	attachments?: string | null;
 	attachment_docs?: string | null;
 	next_step?: string | null;

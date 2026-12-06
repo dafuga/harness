@@ -40,6 +40,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.module.tracker-overview-api",
 			"via": "import",
 			"origin": "derived"

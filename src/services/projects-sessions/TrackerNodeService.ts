@@ -8,8 +8,11 @@ import { TrackerSupervisorService } from './TrackerSupervisorService';
 import {
 	trackerSyncPort,
 	verifyTrackerDatabasePath,
+	verifyTrackerJournalWritable,
 	verifyTrackerLegacyFence
 } from './tracker-node-service/trackerNodeConfig';
+import { trackerSealedTicks } from './tracker-sealed-sync/trackerSealedTick';
+import type { TrackerSealedNodeOptions } from './tracker-sealed-sync/TrackerSealedSyncService.types';
 import type { TrackerNodeConfig } from './tracker-node-service/trackerNodeConfig.types';
 import {
 	bindTrackerListener,
@@ -19,15 +22,20 @@ import {
 } from './tracker-node-service/trackerNodeListeners';
 import { trackerNodeOwnership } from './tracker-node-service/trackerNodeOwnership';
 import { trackerNodeRuntime } from './tracker-node-service/trackerNodeRuntime';
+import { configuredAgentChannels } from './tracker-node-service/configuredAgentChannels';
 import { TrackerNodeStartupError } from './tracker-node-service/TrackerNodeStartupError';
 import { holdLegacySupervisorSocket } from './tracker-node-service/holdLegacySupervisorSocket';
 
 /** Owns the foreground Tracker node, both listeners, and its journal lease. */
 export class TrackerNodeService {
-	async start(config: TrackerNodeConfig): Promise<TrackerNodeOwner> {
+	async start(
+		config: TrackerNodeConfig,
+		enrolledScopes: readonly TrackerSealedNodeOptions[] = []
+	): Promise<TrackerNodeOwner> {
 		const checkpoint = verifyTrackerLegacyFence(config);
 		verifyTrackerDatabasePath(config.database);
-		const options = trackerNodeRuntime(config);
+		verifyTrackerJournalWritable(config.database);
+		const options = trackerNodeOptions(config);
 		const release = tryAcquireTrackerSqliteLease(config.database + '.supervisor-lock.sqlite');
 		if (!release) throw new TrackerNodeStartupError('Tracker journal is already owned');
 
@@ -36,12 +44,8 @@ export class TrackerNodeService {
 			const ports = await bindTrackerNode(config, owner, checkpoint);
 			owner.database = openSqlite(config.database);
 			owner.runtime = new TrackerNativeRuntimeService(owner.database, options);
-			owner.supervisor = new TrackerSupervisorService(owner.runtime, {
-				onError: (name, error) =>
-					console.error(
-						`tracker: ${new Date().toISOString()} ${name} tick failed: ${trackerFailureCause(error)}`
-					)
-			});
+			const ticks = trackerSealedTicks(owner.database, config.node, enrolledScopes);
+			owner.supervisor = trackerNodeSupervisor(owner.runtime, ticks);
 			owner.workers = owner.supervisor.run(owner.lifetime);
 			return {
 				node: config.node,
@@ -56,6 +60,30 @@ export class TrackerNodeService {
 			throw error;
 		}
 	}
+}
+
+/** Runs the node's ticks and logs a failed tick without stopping the others. */
+function trackerNodeSupervisor(
+	runtime: TrackerNativeRuntimeService,
+	ticks: ReturnType<typeof trackerSealedTicks>
+) {
+	return new TrackerSupervisorService(runtime, {
+		ticks,
+		onError: (name, error) =>
+			console.error(
+				`tracker: ${new Date().toISOString()} ${name} tick failed: ${trackerFailureCause(error)}`
+			)
+	});
+}
+
+function trackerNodeOptions(config: TrackerNodeConfig) {
+	return {
+		...trackerNodeRuntime(config),
+		agentChannels: configuredAgentChannels(
+			config,
+			process.env.HARNESS_TRACKER_AGENT_CHANNEL_BINDING
+		)
+	};
 }
 
 async function bindTrackerNode(

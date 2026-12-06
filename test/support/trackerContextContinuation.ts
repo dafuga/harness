@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+import { trackerAnswerDelivery } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery';
 import { expect } from '../verificationExpect';
 import type { TrackerPersistenceService } from '../../src/services/projects-sessions/TrackerPersistenceService';
 import type { TrackerItemReadRepository } from '../../src/repositories/projects-sessions/TrackerItemReadRepository';
@@ -38,6 +40,8 @@ export async function proveContinuation(
 			}
 		]
 	};
+	const verifyAnswer = recordAnswerDuringHandoff(store, itemId, now);
+	await verifyAnswer.beforeSuccessor();
 	const event = recordedHostEvent(run, inventory);
 	expect(event).toBeDefined();
 	expect(await dispatch.record(itemId, run, event!)).toMatchObject({ status: 'recorded' });
@@ -45,11 +49,56 @@ export async function proveContinuation(
 		'Managed tmux session ended for context handoff'
 	);
 	const request = { item: items.getStored(itemId), launch: trackerRecoveryLaunch(dispatch)!, now };
-	expect(request.item.status).toBe('in_progress');
+	expect(request.item.status).toBe('open');
+	expect(database.prepare('SELECT state, model, effort FROM runs WHERE id > 9').all()).toEqual([
+		{ state: 'queued', model: 'gpt-6.2-sol', effort: 'high' }
+	]);
+	expect(await dispatch.record(itemId, run, event!)).toMatchObject({ status: 'ignored' });
 	await recoverTrackerSession(store, request);
 	await recoverTrackerSession(store, { ...request, item: items.getStored(itemId) });
 	expect(database.prepare('SELECT item_id,model,effort FROM runs WHERE id > 9').all()).toEqual([
 		{ item_id: itemId, model: 'gpt-6.2-sol', effort: 'high' }
 	]);
 	expect(items.getStored(itemId).launch_source).toBe('recovery');
+	await verifyAnswer.afterSuccessor();
+}
+
+function recordAnswerDuringHandoff(store: TrackerPersistenceService, itemId: string, now: number) {
+	store.appendLocal({
+		itemId,
+		fields: {
+			answer: 'Synthetic release instruction',
+			answered_at: new Date(now).toISOString(),
+			resolved: 1,
+			needs_daniel: 0
+		}
+	});
+	const deliver = vi.fn(async () => 'delivered' as const);
+	const signal = new AbortController().signal;
+	const watcher = (at: number) =>
+		trackerAnswerDelivery(
+			store,
+			{ deliver, scan: async () => [], nudge: async () => false, send: async () => false },
+			() => at,
+			true
+		);
+	return {
+		async beforeSuccessor() {
+			await watcher(now)(signal);
+			expect(deliver).not.toHaveBeenCalled();
+		},
+		async afterSuccessor() {
+			store.database
+				.prepare(
+					"UPDATE runs SET state = 'running', started_at = ?, tmux = ? WHERE item_id = ? AND id > 9"
+				)
+				.run(now + 1000, 'auto-release-successor', itemId);
+			await watcher(now + 15_000)(signal);
+			await watcher(now + 30_000)(signal);
+			expect(deliver).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({ session: 'auto-release-successor' }),
+				signal
+			);
+		}
+	};
 }

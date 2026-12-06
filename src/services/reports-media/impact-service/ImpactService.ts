@@ -17,9 +17,15 @@ import { treeChanges } from './treeChanges';
 export class ImpactService {
 	constructor(private readonly runtime: UnitRuntime) {}
 
-	async compute(base: ImpactSide, head: ImpactSide): Promise<ImpactReport> {
+	/** `checkedElsewhere` names changed files the caller checks itself; they never widen. */
+	async compute(
+		base: ImpactSide,
+		head: ImpactSide,
+		checkedElsewhere?: (path: string) => boolean
+	): Promise<ImpactReport> {
 		const sides = { base, head };
-		const seeds = impactSeeds(treeChanges(base.entries, head.entries), sides);
+		const changes = treeChanges(base.entries, head.entries);
+		const seeds = impactSeeds(changes, sides, checkedElsewhere);
 		const response = await this.runtime.invoke(this.request(sides, seeds.seeds));
 		if (!response.ok) {
 			return fail(`Impact kernel failed (${response.error.code}): ${response.error.message}`);

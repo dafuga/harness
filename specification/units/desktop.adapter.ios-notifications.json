@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-notifications",
+	"uid": "u_pfid7w7hyl",
+	"kind": "adapter",
+	"title": "DecisionAlert",
+	"responsibility": "Owns the DecisionAlert integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/ios/App/App/Notifications/DecisionAlert.swift",
+			"packages/desktop/ios/App/App/Notifications/DecisionRouter.swift",
+			"packages/desktop/ios/App/App/Notifications/PushAlert.swift"
+		],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/Notifications/DecisionAlert.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/Notifications/DecisionAlert.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,4 +1,7 @@
 // @harness-uid u_ydbpwntlfp
+import type { JWTVerifyGetKey } from 'jose';
+import type { VaultDeviceRepository } from '../../repositories/accounts-access/VaultDeviceRepository';
+import type { VaultDevice } from '../../repositories/accounts-access/VaultDeviceRepository.types';
 import type { PrivateBrowserAgentAdapter } from '../../adapters/execution-runtimes/PrivateBrowserAgentAdapter';
 import type { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
 import type { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
@@ -32,17 +35,50 @@ export interface PrivateBrowserExecutorOptions {
 	reviewedField(): PrivateBrowserFieldScope | undefined;
 	submitField: PrivateBrowserPhoneConfig['submitField'];
 	viewer?: PrivateBrowserViewerDriver;
+	/** Optional loopback listener for the signed native device and private browser routes. */
+	phonePort?: number;
+	/**
+	 * Trust the agent's phone through its Google sign-in. The trust file then cannot add that
+	 * device. `keys` replaces Google's published signing keys in tests only.
+	 */
+	phoneSignIn?: PrivateBrowserPhoneSignIn;
+}
+
+export interface PrivateBrowserPhoneSignIn {
+	/** Google's stable account id for the one person allowed to bind a phone. */
+	subject: string;
+	keys?: JWTVerifyGetKey;
+}
+
+export interface PrivateBrowserTrust {
+	devices: VaultDeviceRepository;
+	trusted: VaultDevice[];
+	signOffer: PrivateBrowserPhoneConfig['signOffer'];
+}
+
+export interface PhoneSignInHandler {
+	bind(input: unknown): Promise<{ deviceId: string; status: 'bound' }>;
+}
+
+export interface PhoneSignInSetup {
+	signIn: PrivateBrowserPhoneSignIn;
+	devices: VaultDeviceRepository;
+	origin: string;
+	state: string;
+	deviceId: string;
 }
 
 /** Default export from the operator-reviewed driver loaded by the installed CLI. */
 export interface PrivateBrowserDriver extends Pick<
 	PrivateBrowserExecutorOptions,
-	'cleanup' | 'reviewedField' | 'submitField' | 'viewer'
+	'cleanup' | 'reviewedField' | 'submitField' | 'viewer' | 'phonePort'
 > {
 	peerBinary: string;
 	agentSocket: string;
 	deviceId: string;
 	reviewedRead: PrivateBrowserExecutorOptions['agent']['reviewedRead'];
+	/** A reviewed driver names the account only; Harness chooses Google's keys. */
+	phoneSignIn?: Pick<PrivateBrowserPhoneSignIn, 'subject'>;
 }
 
 export interface PrivateBrowserViewerDriver extends Omit<

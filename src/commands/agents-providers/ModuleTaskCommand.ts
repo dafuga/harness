@@ -1,5 +1,8 @@
 // @harness-uid u_gop636dbcf
 import { readFile } from 'node:fs/promises';
+import { HostConcurrencyService } from '../../services/execution-runtimes/HostConcurrencyService';
+import { sampleHostAdmission } from '../../services/execution-runtimes/host-concurrency-service/sampleHostAdmission';
+import { watchModuleTasks } from '../../services/agents-providers/module-task-worker-service/watchModuleTasks';
 import { type Command, Option } from 'commander';
 import { ModuleTaskService } from '../../services/agents-providers/ModuleTaskService';
 import { ModuleTaskWorkerService } from '../../services/agents-providers/ModuleTaskWorkerService';
@@ -109,7 +112,7 @@ export class ModuleTaskCommand {
 			.option('--tracker <id>', 'Record worker context handoffs on this Tracker item.')
 			.option('--modules <ids>')
 			.option('--once')
-			.option('--watch')
+			.option('--watch', 'Run an adaptive pool of matching module tasks.')
 			.option('--concurrency <n>', 'Run N concurrent worker loops in this process (1-64).')
 			.option(
 				'--prune-worktree',
@@ -141,28 +144,38 @@ async function worker(flags: WorkerFlags): Promise<void> {
 		stop = () => controller.abort(new TaskWorkerInterruptedError('Task worker interrupted.'));
 	process.once('SIGINT', stop);
 	process.once('SIGTERM', stop);
+	const admission = new HostConcurrencyService({ sample: sampleHostAdmission });
 	try {
 		const service = new ModuleTaskWorkerService(undefined, undefined, tracker, {
 			allowTaskChecks: flags.allowTaskChecks,
-			pruneWorktree: flags.pruneWorktree
+			pruneWorktree: flags.pruneWorktree,
+			tryAdmission: () => admission.tryModule()
 		});
 		const modules = flags.modules
 			?.split(',')
-			.map((x) => x.trim())
+			.map((id) => id.trim())
 			.filter(Boolean);
-		await runWorkerPool({
-			worker: flags.worker,
-			modules,
-			watch: flags.watch === true,
-			concurrency,
-			signal: controller.signal,
-			runOnce: (id, list, signal) => service.once(id, list, signal),
-			onResult: (result) => {
-				print(result);
-				setWorkerExit(result.status, flags.watch === true);
-			}
-		});
+		const onResult = (result: { status: string }) => {
+			print(result);
+			setWorkerExit(result.status, flags.watch === true);
+		};
+		if (flags.watch && flags.concurrency === undefined) {
+			await watchModuleTasks(async () => {
+				onResult(await service.once(flags.worker, modules, controller.signal));
+			}, controller);
+		} else {
+			await runWorkerPool({
+				worker: flags.worker,
+				modules,
+				watch: flags.watch === true,
+				concurrency,
+				signal: controller.signal,
+				runOnce: (id, list, signal) => service.once(id, list, signal),
+				onResult
+			});
+		}
 	} finally {
+		admission.close();
 		process.off('SIGINT', stop);
 		process.off('SIGTERM', stop);
 	}

@@ -15,12 +15,16 @@ export async function deliverFeature(input: DeliveryInput, services: DeliverySer
 		throw new ExpectedCliError('Tracker item cannot publish feature evidence');
 	if ((item.status === 'done') !== Boolean(input.attach || input.backfillAt))
 		throw new ExpectedCliError('Use --attach or --backfill-at for an already completed item');
+	const title = Array.from(sanitizeTrackerText(item.title ?? '').trim())
+		.slice(0, featureDeliverySchema.shape.title.maxLength ?? undefined)
+		.join('')
+		.trimEnd();
 	const capture = await services.capture();
 	if (!capture.bytes.length) throw new ExpectedCliError('The feature video is empty');
 	const delivery = featureDeliverySchema.parse({
 		id: item.id,
 		project: item.agent,
-		title: sanitizeTrackerText(item.title ?? '').trim(),
+		title,
 		at: input.backfillAt ?? services.now().toISOString(),
 		stage: input.stage,
 		sha256: createHash('sha256').update(capture.bytes).digest('hex'),

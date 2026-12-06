@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Page } from '../../../../test/support/browserTest';
 import { hubHomeFixture } from './hub-home-fixture';
+import { liveWorkspaceFixture } from './hub-workspace-fixture';
 import type { PushFixtureOptions } from './hub-web-push-fixture.types';
 
 export const pushAddress = 'https://fcm.googleapis.com/fcm/send/synthetic-browser';
@@ -49,6 +50,7 @@ export async function webPushFixture(page: Page, options: PushFixtureOptions) {
 		browsers: [] as { id: string; deliveredAt: number | null }[]
 	};
 	const home = await hubHomeFixture(page, 'default');
+	await liveWorkspaceFixture(page);
 	// Registered after the Home fixture, so these answer before its catch-all.
 	await page.route(/\/api\/push(\/subscription)?$/, async (route) => {
 		const request = route.request();

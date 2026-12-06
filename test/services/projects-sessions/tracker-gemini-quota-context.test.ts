@@ -125,9 +125,9 @@ test('reads Gemini run token usage and quota events from agy brain transcript.js
 	expect(quota.day.consumers[0]?.itemId).toBe('41q3488phd');
 });
 
-test('samples agy context tokens against 80k/120k limits', async () => {
-	expect(trackerContextLimit).toBe(80_000);
-	expect(trackerHardContextLimit).toBe(120_000);
+test('samples agy context tokens against 150k/170k limits', async () => {
+	expect(trackerContextLimit).toBe(150_000);
+	expect(trackerHardContextLimit).toBe(170_000);
 	expect(trackerContextCheckpointPrefix).toBe('stopped: watchdog context handoff; resume from:');
 
 	const root = await makeTempDir();

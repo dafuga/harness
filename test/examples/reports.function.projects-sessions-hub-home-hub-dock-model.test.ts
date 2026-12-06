@@ -133,11 +133,16 @@ test('Formats activity, wait, pill and summary lines', () => {
 });
 
 test('Shows no pill when nobody is asking or working', () => {
-	const empty: HubDockModel = { asking: [], working: [], reachable: [] };
-	const one: HubDockModel = { ...empty, asking: [{ agent: api, line: 'Question?', since }] };
+	const empty: HubDockModel = { asking: [], questionCount: 0, working: [], reachable: [] };
+	const one: HubDockModel = {
+		...empty,
+		asking: [{ agent: api, line: 'Question?', since }],
+		questionCount: 1
+	};
 	const two: HubDockModel = {
 		...empty,
-		asking: [one.asking[0], { agent: web, line: 'Another?', since }]
+		asking: [one.asking[0], { agent: web, line: 'Another?', since }],
+		questionCount: 2
 	};
 	const working: HubDockModel = {
 		...empty,
@@ -157,9 +162,9 @@ test('Shows no pill when nobody is asking or working', () => {
 	expect(results).toEqual([
 		null,
 		'No questions · 0 working',
-		'1 has a question',
-		'1 has a question · 0 working',
-		'2 have questions',
+		'1 question',
+		'1 question · 0 working',
+		'2 questions',
 		'2 working'
 	]);
 	record(

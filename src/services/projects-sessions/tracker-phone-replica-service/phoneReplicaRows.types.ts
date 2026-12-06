@@ -24,6 +24,8 @@ export interface PhoneItemSource extends TrackerPlanningFields {
 	question: string | null;
 	options: string | null;
 	confirm: string | null;
+	ask_command?: string | null;
+	ask_host?: string | null;
 	attachments?: string | null;
 	attachment_docs?: string | null;
 	flag_clock: string | null;
@@ -65,6 +67,8 @@ export interface PhoneTrackerRow {
 		question: string;
 		options?: { label: string; effect: string; recommended?: true }[];
 		confirm?: string;
+		ask_command?: string;
+		ask_host?: string;
 	} | null;
 	runs: {
 		id: string;

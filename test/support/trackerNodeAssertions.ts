@@ -1,21 +1,20 @@
 import { proveDuplicateIntake } from './trackerDuplicateIntakeFixture';
 import { verifyReviewedFlag } from './trackerNodeReview';
 import { verifyDraftAndTrackerWire } from './trackerOutgoingDraftAssertions';
+import { verifySessionRuleSync } from './trackerNodeSessionRules';
 import { qualifyPlanningStages } from './trackerPlanningAssertions';
-import { verifyLaunchCliOptions } from './trackerManagedLaunchAssertions';
-import { createServer } from 'node:http';
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { once } from 'node:events';
+import { verifyLaunchCliOptions } from './trackerLaunchCliAssertions';
 import { expect } from 'vitest';
-import {
-	fixtureTrackerJson,
-	loopback,
-	startTrackerFixture,
-	trackerProcess
-} from './trackerNodeProcess';
-import type { TrackerFixtureReceipts, TrackerNodeFixture } from './trackerNodeProcess.types';
+import { fixtureTrackerJson, startTrackerFixture, trackerProcess } from './trackerNodeProcess';
+import type { TrackerNodeFixture } from './trackerNodeProcess.types';
+import type { notificationSink } from './trackerNotificationSink';
 import { verifyCosDryRun } from './verifyCosDryRun';
-import { verifyIgnoreExpiry, verifyProjectFollowUp, verifyReminder } from './trackerNodeReminder';
+import {
+	verifyIgnoreExpiry,
+	verifyProjectFollowUp,
+	verifyReminder,
+	verifyUnlistedCallback
+} from './trackerNodeReminder';
 export async function proveForegroundSync(
 	hub: TrackerNodeFixture,
 	spoke: TrackerNodeFixture,
@@ -26,15 +25,7 @@ export async function proveForegroundSync(
 	try {
 		const spokeOwner = await startTrackerFixture(spoke);
 		try {
-			expect(hubOwner.ready).toMatchObject({
-				node: 'synthetic-hub',
-				syncPort,
-				checkpoint: 'fixture-migration-01'
-			});
-			expect(await fixtureTrackerJson(hub, ['ensure'])).toMatchObject({
-				version: 'harness-native',
-				role: 'hub'
-			});
+			await expectHubReady(hub, hubOwner.ready, syncPort);
 			const { id } = await fixtureTrackerJson(spoke, [
 				'add',
 				'Synthetic loopback qualification',
@@ -48,11 +39,16 @@ export async function proveForegroundSync(
 			await expect
 				.poll(() => fixtureTrackerJson(hub, ['list']), { timeout: 8_000 })
 				.toEqual(expect.arrayContaining([expect.objectContaining({ id })]));
-			expect(await fixtureTrackerJson(hub, ['show', id])).toMatchObject({ stage: 'build' });
+			expect(await fixtureTrackerJson(hub, ['show', id])).toMatchObject({
+				stage: 'build',
+				context_limit: 200_000
+			});
+			await verifySessionRuleSync(hub, spoke, id);
 			await verifySpokePublication(hub);
 			await verifyDraftAndTrackerWire(hub, spoke, { id, syncPort });
 			const reverse = await fixtureTrackerJson(hub, ['add', 'Reverse fixture item']);
 			await verifyIgnoreExpiry(spoke, reverse.id);
+			await verifyUnlistedCallback(spoke, sink.base, sink.receipts);
 			await verifyTrackerNotificationFlow(hub, spoke, id, sink.receipts);
 			await verifyProjectFollowUp(hub, spoke);
 			expect(await fixtureTrackerJson(spoke, ['status'])).toMatchObject({
@@ -68,6 +64,14 @@ export async function proveForegroundSync(
 	}
 	expect((await trackerProcess(spoke, ['ensure']).exited).code).toBe(3);
 }
+
+async function expectHubReady(hub: TrackerNodeFixture, ready: unknown, syncPort: number) {
+	const checkpoint = 'fixture-migration-01';
+	expect(ready).toMatchObject({ node: 'synthetic-hub', syncPort, checkpoint });
+	const ensured = await fixtureTrackerJson(hub, ['ensure']);
+	expect(ensured).toMatchObject({ version: 'harness-native', role: 'hub' });
+}
+
 async function verifySpokePublication(hub: TrackerNodeFixture) {
 	await expect
 		.poll(() => fixtureTrackerJson(hub, ['runs', '--item', 'spokerun22']), { timeout: 8_000 })
@@ -103,6 +107,7 @@ async function qualifyItemCommands(spoke: TrackerNodeFixture, id: string) {
 	});
 
 	await verifyLaunchCliOptions(spoke, id);
+	await fixtureTrackerJson(spoke, ['update', id, '--context-limit', '200000']);
 }
 async function verifyTrackerNotificationFlow(
 	hub: TrackerNodeFixture,
@@ -176,35 +181,4 @@ async function verifyCompletionCallback(
 				})
 			])
 		);
-}
-export async function notificationSink(port: number) {
-	const receipts: TrackerFixtureReceipts = new Map();
-	const server = createServer((request, response) => {
-		void collectReceipt(request, response, receipts).catch(() => response.writeHead(500).end());
-	});
-	server.listen(port, '127.0.0.1');
-	await once(server, 'listening');
-	return {
-		base: loopback(port),
-		receipts,
-		close: () => new Promise<void>((resolve) => server.close(() => resolve()))
-	};
-}
-
-async function collectReceipt(
-	request: IncomingMessage,
-	response: ServerResponse,
-	receipts: TrackerFixtureReceipts
-) {
-	const key = request.headers['idempotency-key'];
-	const path = request.url ?? '';
-	const chunks: Buffer[] = [];
-	for await (const chunk of request) chunks.push(chunk);
-	if (typeof key !== 'string') {
-		response.writeHead(400).end();
-		return;
-	}
-	if (!receipts.has(key))
-		receipts.set(key, { path, body: JSON.parse(Buffer.concat(chunks).toString()) });
-	response.writeHead(204).end();
 }

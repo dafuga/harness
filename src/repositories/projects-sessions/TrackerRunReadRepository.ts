@@ -23,7 +23,9 @@ export class TrackerRunReadRepository {
 	list(filters: TrackerRunFilters = {}): TrackerListedRun[] {
 		const { itemId, limit, includeActive } = filters;
 		if (itemId) {
-			return this.rows('WHERE item_id = ?', itemId).sort(compareQueue);
+			const runs = this.rows('WHERE item_id = ?', itemId).sort(compareQueue);
+			const cap = Number(limit);
+			return Number.isSafeInteger(cap) && cap > 0 ? runs.slice(-cap) : runs;
 		}
 		const cap = Number(limit) || 50;
 		const runs = this.rows('ORDER BY queued_at DESC, id DESC LIMIT ?', cap);

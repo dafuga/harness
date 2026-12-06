@@ -1,0 +1,187 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-ops",
+	"uid": "u_pxligodxd7",
+	"kind": "function",
+	"title": "syncOps",
+	"responsibility": "Appends sealed op-log entries to a sealed sync scope, numbering them on the server and ignoring retried op ids, and reads them back oldest first in size-bounded pages.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/sync/syncOps.ts",
+			"packages/hub/src/routes/api/sync/syncOps.types.ts"
+		],
+		"symbols": ["postOps", "readOps", "OpRow"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "postOps.call",
+				"type": "SyncCall",
+				"required": true,
+				"description": "The authenticated sync call whose path names the scope and whose JSON body, at most 1 MiB, is an array of 1 to 64 base64url envelopes of at most 256 KiB, each with a header naming that scope."
+			},
+			{
+				"name": "readOps.call",
+				"type": "SyncCall",
+				"required": true,
+				"description": "The authenticated sync call whose path names the scope, with optional `after` (last seq seen, defaults to 0) and `limit` (defaults to 100, capped at 200) query parameters."
+			}
+		],
+		"outputs": [
+			{
+				"name": "postOps",
+				"type": "Promise<Response>",
+				"description": "A private 201 JSON response with each envelope's op id and assigned seq and the scope's new head; viewers of the scope are poked."
+			},
+			{
+				"name": "readOps",
+				"type": "Promise<Response>",
+				"description": "A private 200 JSON response with the entries after `after` (seq, op id, device, receive time and envelope) up to the limit and about 2 MiB of envelopes, the next seq and `more` when entries remain."
+			}
+		],
+		"errors": [
+			{
+				"name": "invalid-input",
+				"type": "400 response",
+				"description": "Returned when the scope id is malformed, the body is not a non-empty array of at most 64 entries, or any envelope is unreadable, too large or names another scope."
+			},
+			{
+				"name": "try-again",
+				"type": "503 response",
+				"description": "Returned when some op id has no stored seq after the batch, such as a lost numbering race."
+			},
+			{
+				"name": "database error",
+				"type": "propagated",
+				"description": "A failure of the D1 batch rejects the promise."
+			},
+			{
+				"name": "invalid-input",
+				"type": "400 response",
+				"description": "Returned when the scope id is malformed, `after` is negative or not an integer, or `limit` is below 1 or not an integer."
+			},
+			{
+				"name": "database error",
+				"type": "propagated",
+				"description": "A failure of the D1 query rejects the promise."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "postOps",
+				"inputs": [
+					{
+						"name": "postOps.call",
+						"type": "SyncCall",
+						"required": true,
+						"description": "The authenticated sync call whose path names the scope and whose JSON body, at most 1 MiB, is an array of 1 to 64 base64url envelopes of at most 256 KiB, each with a header naming that scope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "postOps",
+						"type": "Promise<Response>",
+						"description": "A private 201 JSON response with each envelope's op id and assigned seq and the scope's new head; viewers of the scope are poked."
+					}
+				],
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400 response",
+						"description": "Returned when the scope id is malformed, the body is not a non-empty array of at most 64 entries, or any envelope is unreadable, too large or names another scope."
+					},
+					{
+						"name": "try-again",
+						"type": "503 response",
+						"description": "Returned when some op id has no stored seq after the batch, such as a lost numbering race."
+					},
+					{
+						"name": "database error",
+						"type": "propagated",
+						"description": "A failure of the D1 batch rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readOps",
+				"inputs": [
+					{
+						"name": "readOps.call",
+						"type": "SyncCall",
+						"required": true,
+						"description": "The authenticated sync call whose path names the scope, with optional `after` (last seq seen, defaults to 0) and `limit` (defaults to 100, capped at 200) query parameters."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readOps",
+						"type": "Promise<Response>",
+						"description": "A private 200 JSON response with the entries after `after` (seq, op id, device, receive time and envelope) up to the limit and about 2 MiB of envelopes, the next seq and `more` when entries remain."
+					}
+				],
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400 response",
+						"description": "Returned when the scope id is malformed, `after` is negative or not an integer, or `limit` is below 1 or not an integer."
+					},
+					{
+						"name": "database error",
+						"type": "propagated",
+						"description": "A failure of the D1 query rejects the promise."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-envelope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-sync-sync-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncOps.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncOps.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

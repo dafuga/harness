@@ -1,0 +1,43 @@
+{
+	"name": "h5j9gs-adaptive-concurrency",
+	"goal": "Prove shared, paced host admission, protected check capacity, fleet visibility and a responsive harbor-mbp-2 ramp.",
+	"createdAt": "2026-11-29T14:02:03.850Z",
+	"updatedAt": "2026-11-29T14:22:05.115Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:04:36.060Z",
+			"evidence": "Tracker h5j9gs requirements, shared resource DB, 15% RAM floor, 15-second pacing, and separate CPU check budget. Isolated synthetic fixtures require no provider."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:22:05.115Z",
+			"evidence": "Shared admission and check allocation wired to managed Tracker, headless module workflows and Hub. Host placement prefers headroom by workload. The launch record includes observed CPU and RAM needs."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -13,26 +13,15 @@ const meta = (state: string) => ({
 	file: `${state}.json`
 });
 
-test('Routes coordinator work to Opus high', () => {
+test('Returns undefined for retired coordinator work', () => {
 	const item = { title: 'Coordinate' };
 	const output = fixedTaskRoute(item, ladder, 'coordinator');
-	expect(output).toEqual({
-		steps: [
-			{
-				id: 'opus',
-				cli: 'claude',
-				model: 'claude-opus-5-5',
-				effort: 'high',
-				price: { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 8 }
-			}
-		],
-		why: 'coordinator: Opus high'
-	});
+	expect(output).toBeUndefined();
 	recordExampleCases(meta('routes-coordinator-work-to-opus-high'), [
 		{
-			name: 'coordinator item uses the built-in Opus route',
+			name: 'coordinator item has no fixed route because coordinator sessions are retired',
 			input: { item, ladder, type: 'coordinator' },
-			output
+			output: { isUndefined: output === undefined }
 		}
 	]);
 });
@@ -74,18 +63,18 @@ test('Retries a deploy on Opus except for BuildFlexity', () => {
 });
 
 test('Uses the model-status table and the design default', () => {
-	const table = { coordinator: 'sonnet:low' };
-	const coordinator = fixedTaskRoute({}, ladder, 'coordinator', table);
-	expect(coordinator?.why).toBe('coordinator: Sonnet low');
+	const table = { design: 'sonnet:low' };
+	const overridden = fixedTaskRoute({}, ladder, 'design', table);
+	expect(overridden?.why).toBe('design: Sonnet low');
 	const design = fixedTaskRoute({}, ladder, 'design');
 	expect(design?.steps[0].model).toBe('claude-fable-5-2');
 	expect(design?.steps[0].effort).toBe('high');
 	expect(design?.why).toBe('design: Fable high');
 	recordExampleCases(meta('uses-the-model-status-table-and-design-default'), [
 		{
-			name: 'coordinator route follows model-status table',
-			input: { item: {}, ladder, type: 'coordinator', table },
-			output: coordinator
+			name: 'design route follows model-status table',
+			input: { item: {}, ladder, type: 'design', table },
+			output: overridden
 		},
 		{
 			name: 'design route defaults to Fable high',

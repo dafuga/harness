@@ -1,7 +1,6 @@
 // @harness-uid u_trkinbox10
 import { describe, expect, it } from 'vitest';
 import {
-	confirmedWrite,
 	countBuckets,
 	filterRows,
 	itemBucket,
@@ -42,8 +41,41 @@ describe('itemBucket', () => {
 		expect(itemBucket('done', true)).toBe('needs-you');
 	});
 
-	it('maps statuses to the remaining buckets', () => {
-		expect(itemBucket('blocked', false)).toBe('blocked');
+	it('splits blocked into Daniel-blocked vs waiting on work', () => {
+		const now = Date.parse('2026-11-30T16:30:00Z');
+		expect(
+			itemBucket(
+				'blocked',
+				false,
+				{ needs_daniel: true, resolved: false, blocked_reason: 'Pick a date' },
+				now
+			)
+		).toBe('blocked');
+		// (a) blocked + answered after block -> not in Daniel's Blocked
+		expect(
+			itemBucket(
+				'blocked',
+				false,
+				{
+					needs_daniel: true,
+					resolved: false,
+					answered_at: '2026-11-30T16:00:00Z',
+					notes_log: [{ at: '2026-11-30T15:00:00Z', text: 'blocked: needs choice' }]
+				},
+				now
+			)
+		).toBe('waiting');
+		// (b) blocked waiting on item id -> waiting on work
+		expect(
+			itemBucket(
+				'blocked',
+				false,
+				{ needs_daniel: true, resolved: false, blocked_reason: 'Waiting on y89s7w to ship' },
+				now
+			)
+		).toBe('waiting');
+		// blocked without needs_daniel -> waiting on work
+		expect(itemBucket('blocked', false)).toBe('waiting');
 		expect(itemBucket('in_progress', false)).toBe('active');
 		expect(itemBucket('done', false)).toBe('done');
 		expect(itemBucket('ignored', false)).toBe('done');
@@ -63,6 +95,7 @@ describe('filterRows and countBuckets', () => {
 			all: 3,
 			'needs-you': 2,
 			blocked: 0,
+			waiting: 0,
 			active: 1,
 			quiet: 0,
 			done: 0,
@@ -160,29 +193,5 @@ describe('writeGate', () => {
 	it('allows a flag or answer only on the revision the user reviewed', () => {
 		expect(writeGate('answer', detail(), reviewed)).toEqual({ allowed: true });
 		expect(writeGate('flag', detail({ flag: null }), reviewed)).toEqual({ allowed: true });
-	});
-});
-
-describe('confirmedWrite', () => {
-	const draft = { action: 'answer' as const, id: 'faeksfgmwp', text: '  Yes  ', revision: 'rev-1' };
-
-	it('builds nothing without an explicit confirmation', () => {
-		expect(confirmedWrite(draft, false)).toBeNull();
-	});
-
-	it('trims the text and carries the reviewed revision for a flag or answer', () => {
-		expect(confirmedWrite(draft, true)).toEqual({
-			action: 'answer',
-			id: 'faeksfgmwp',
-			text: 'Yes',
-			revision: 'rev-1'
-		});
-	});
-
-	it('drops the revision for a note and refuses empty or oversized text', () => {
-		expect(confirmedWrite({ ...draft, action: 'note' }, true)?.revision).toBeNull();
-		expect(confirmedWrite({ ...draft, text: '   ' }, true)).toBeNull();
-		expect(confirmedWrite({ ...draft, text: 'é'.repeat(257) }, true)).toBeNull();
-		expect(confirmedWrite({ ...draft, text: 'é'.repeat(256) }, true)).not.toBeNull();
 	});
 });

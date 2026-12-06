@@ -20,6 +20,7 @@
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchEvents.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchEvents.types.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
+			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchSessionState.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema.ts"
 		],
 		"symbols": [
@@ -73,6 +74,7 @@
 			"legacyDispatchRuns",
 			"adoptLegacyDispatchRun",
 			"persistDispatchRun",
+			"hasUnmanagedSession",
 			"trackerRunSchema",
 			"ensureTrackerRunSchema"
 		]
@@ -268,21 +270,6 @@
 				"required": true
 			},
 			{
-				"name": "hasUnmanagedSession.db",
-				"type": "SqliteDatabase",
-				"required": true
-			},
-			{
-				"name": "hasUnmanagedSession.itemId",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "hasUnmanagedSession.options",
-				"type": "TrackerDispatchRepositoryOptions",
-				"required": true
-			},
-			{
 				"name": "dispatchJournalFields.item",
 				"type": "NonNullable<TrackerDispatchWrites['item']>",
 				"required": true
@@ -430,6 +417,21 @@
 			{
 				"name": "persistDispatchRun.node",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasUnmanagedSession.db",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "hasUnmanagedSession.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasUnmanagedSession.options",
+				"type": "TrackerDispatchRepositoryOptions",
 				"required": true
 			},
 			{
@@ -1052,34 +1054,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "hasUnmanagedSession",
-				"inputs": [
-					{
-						"name": "hasUnmanagedSession.db",
-						"type": "SqliteDatabase",
-						"required": true
-					},
-					{
-						"name": "hasUnmanagedSession.itemId",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "hasUnmanagedSession.options",
-						"type": "TrackerDispatchRepositoryOptions",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "hasUnmanagedSession",
-						"type": "boolean"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "dispatchJournalFields",
 				"inputs": [
 					{
@@ -1393,6 +1367,34 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasUnmanagedSession",
+				"inputs": [
+					{
+						"name": "hasUnmanagedSession.db",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "hasUnmanagedSession.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hasUnmanagedSession.options",
+						"type": "TrackerDispatchRepositoryOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasUnmanagedSession",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{

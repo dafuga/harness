@@ -8,6 +8,8 @@ export const privateAskFields = [
 	'question',
 	'options',
 	'confirm',
+	'ask_command',
+	'ask_host',
 	'attachments',
 	'attachment_docs',
 	'next_step'
@@ -26,6 +28,7 @@ export function heldReviewFields(
 	const { visible, details } = splitAsk(operation.fields, ask);
 	if (keepPublished) leaveUntouched(visible);
 	const previous = current?.chief_review ? (JSON.parse(current.chief_review) as ChiefReview) : null;
+	if (ask.flag && mode === 'review') clearSupersededCommand(previous, details);
 	const review = mergeReview(previous, {
 		at: trackerClockMilliseconds(operation.hlc),
 		generation: operation.hlc,
@@ -35,6 +38,12 @@ export function heldReviewFields(
 	});
 	const hidden = ask.flag && !keepPublished && { needs_daniel: 0 };
 	return { ...visible, ...hidden, chief_review: JSON.stringify(review) };
+}
+
+function clearSupersededCommand(previous: ChiefReview | null, details: Record<string, unknown>) {
+	if (!previous?.fields.ask_command || 'ask_command' in details) return;
+	details.ask_command = null;
+	details.ask_host = null;
 }
 
 function leaveUntouched(visible: TrackerOperation['fields']) {
@@ -47,7 +56,7 @@ function splitAsk(fields: TrackerOperation['fields'], ask: ChiefReviewAsk) {
 	const visible = { ...fields };
 	const details: Record<string, unknown> = ask.flag ? { needs_daniel: 1, resolved: 0 } : {};
 	for (const key of privateAskFields) {
-		if (!ask.flag && (visible[key] ?? null) === null) continue;
+		if (!holdsField(visible, ask, key)) continue;
 		if (key in visible) details[key] = visible[key];
 		visible[key] = null;
 	}
@@ -57,6 +66,11 @@ function splitAsk(fields: TrackerOperation['fields'], ask: ChiefReviewAsk) {
 		delete visible['note+'];
 	}
 	return { visible, details };
+}
+
+function holdsField(fields: TrackerOperation['fields'], ask: ChiefReviewAsk, key: string) {
+	if (key === 'ask_command' || key === 'ask_host') return key in fields;
+	return ask.flag || fields[key] != null;
 }
 
 /**

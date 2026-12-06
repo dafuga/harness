@@ -1,0 +1,296 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-personal-personal-api-handlers",
+	"uid": "u_wef4tmj6dp",
+	"kind": "function",
+	"title": "personalApiHandlers",
+	"responsibility": "Resolves the optional personal mock store and serves owner-gated Hub Personal and mock outgoing-drafts requests.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/hub-personal/personalApiHandlers.ts",
+			"packages/hub/src/routes/api/hub-personal/personalApiHandlers.types.ts"
+		],
+		"symbols": [
+			"PersonalApiDeps",
+			"sharedPersonalMockStore",
+			"personalStoreFor",
+			"servePersonal",
+			"serveMockOutgoingDrafts",
+			"PersonalApiDeps"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "personalStoreFor.privateEnv",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"description": "Combined SvelteKit and Cloudflare worker environment map inspected for string-valued HARNESS_PERSONAL_MOCK settings.",
+				"unknownReason": "Platform worker bindings contain heterogeneous env values; only string entries are forwarded to resolvePersonalMockMode."
+			},
+			{
+				"name": "personalStoreFor.host",
+				"type": "string",
+				"required": true,
+				"description": "Request hostname used to enforce local/dev guards before enabling the personal mock store."
+			},
+			{
+				"name": "servePersonal.request",
+				"type": "Request",
+				"required": true,
+				"description": "Incoming HTTP GET or POST request for the owner-only personal state and actions endpoint."
+			},
+			{
+				"name": "servePersonal.deps",
+				"type": "PersonalApiDeps",
+				"required": true,
+				"description": "Session resolver, owner actor ID, optional personal mock store, and live fallback flag."
+			},
+			{
+				"name": "serveMockOutgoingDrafts.request",
+				"type": "Request",
+				"required": true,
+				"description": "Incoming HTTP GET or POST request for mock outgoing drafts management."
+			},
+			{
+				"name": "serveMockOutgoingDrafts.deps",
+				"type": "PersonalApiDeps",
+				"required": true,
+				"description": "Session resolver, owner actor ID, and active personal mock store."
+			}
+		],
+		"outputs": [
+			{
+				"name": "sharedPersonalMockStore",
+				"type": "PersonalMockStore",
+				"description": "Process-wide singleton PersonalMockStore shared across the personal and outgoing-drafts routes."
+			},
+			{
+				"name": "personalStoreFor",
+				"type": "PersonalMockStore | null",
+				"description": "Shared PersonalMockStore when mock mode is enabled for the host, or null on live/refused hosts."
+			},
+			{
+				"name": "servePersonal",
+				"type": "Promise<Response>",
+				"description": "Private no-store JSON response containing the personal snapshot, empty live fallback, or an HTTP error status."
+			},
+			{
+				"name": "serveMockOutgoingDrafts",
+				"type": "Promise<Response>",
+				"description": "Private no-store JSON response containing the mock drafts list, updated draft state, or an HTTP error status."
+			}
+		],
+		"errors": [
+			{
+				"name": "HttpError 400",
+				"type": "thrown",
+				"description": "Returned as a 400 invalid-request JSON response when JSON parsing or Zod action validation fails."
+			},
+			{
+				"name": "HttpError 403",
+				"type": "thrown",
+				"description": "Returned as a 403 forbidden JSON response when the caller lacks owner projects access."
+			},
+			{
+				"name": "HttpError 404",
+				"type": "thrown",
+				"description": "Returned as a 404 not-found JSON response when PersonalMockStoreError reports a missing record."
+			},
+			{
+				"name": "HttpError 405",
+				"type": "thrown",
+				"description": "Returned as a 405 method-not-allowed JSON response for HTTP methods other than GET or POST."
+			},
+			{
+				"name": "HttpError 409",
+				"type": "thrown",
+				"description": "Returned as a 409 revision-conflict JSON response when a draft mutation encounters a stale revision."
+			},
+			{
+				"name": "HttpError 503",
+				"type": "thrown",
+				"description": "Returned as a 503 JSON response when the personal or drafts mock store is unavailable."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "sharedPersonalMockStore",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "sharedPersonalMockStore",
+						"type": "PersonalMockStore",
+						"description": "Process-wide singleton PersonalMockStore shared across the personal and outgoing-drafts routes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "personalStoreFor",
+				"inputs": [
+					{
+						"name": "personalStoreFor.privateEnv",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"description": "Combined SvelteKit and Cloudflare worker environment map inspected for string-valued HARNESS_PERSONAL_MOCK settings.",
+						"unknownReason": "Platform worker bindings contain heterogeneous env values; only string entries are forwarded to resolvePersonalMockMode."
+					},
+					{
+						"name": "personalStoreFor.host",
+						"type": "string",
+						"required": true,
+						"description": "Request hostname used to enforce local/dev guards before enabling the personal mock store."
+					}
+				],
+				"outputs": [
+					{
+						"name": "personalStoreFor",
+						"type": "PersonalMockStore | null",
+						"description": "Shared PersonalMockStore when mock mode is enabled for the host, or null on live/refused hosts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "servePersonal",
+				"inputs": [
+					{
+						"name": "servePersonal.request",
+						"type": "Request",
+						"required": true,
+						"description": "Incoming HTTP GET or POST request for the owner-only personal state and actions endpoint."
+					},
+					{
+						"name": "servePersonal.deps",
+						"type": "PersonalApiDeps",
+						"required": true,
+						"description": "Session resolver, owner actor ID, optional personal mock store, and live fallback flag."
+					}
+				],
+				"outputs": [
+					{
+						"name": "servePersonal",
+						"type": "Promise<Response>",
+						"description": "Private no-store JSON response containing the personal snapshot, empty live fallback, or an HTTP error status."
+					}
+				],
+				"errors": [
+					{
+						"name": "HttpError 400",
+						"type": "thrown",
+						"description": "Returned as a 400 invalid-request JSON response when JSON parsing or Zod action validation fails."
+					},
+					{
+						"name": "HttpError 405",
+						"type": "thrown",
+						"description": "Returned as a 405 method-not-allowed JSON response for HTTP methods other than GET or POST."
+					},
+					{
+						"name": "HttpError 503",
+						"type": "thrown",
+						"description": "Returned as a 503 JSON response when the personal mock store is unavailable."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "serveMockOutgoingDrafts",
+				"inputs": [
+					{
+						"name": "serveMockOutgoingDrafts.request",
+						"type": "Request",
+						"required": true,
+						"description": "Incoming HTTP GET or POST request for mock outgoing drafts management."
+					},
+					{
+						"name": "serveMockOutgoingDrafts.deps",
+						"type": "PersonalApiDeps",
+						"required": true,
+						"description": "Session resolver, owner actor ID, and active personal mock store."
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveMockOutgoingDrafts",
+						"type": "Promise<Response>",
+						"description": "Private no-store JSON response containing the mock drafts list, updated draft state, or an HTTP error status."
+					}
+				],
+				"errors": [
+					{
+						"name": "HttpError 400",
+						"type": "thrown",
+						"description": "Returned as a 400 invalid-request JSON response when JSON parsing or Zod action validation fails."
+					},
+					{
+						"name": "HttpError 405",
+						"type": "thrown",
+						"description": "Returned as a 405 method-not-allowed JSON response for HTTP methods other than GET or POST."
+					},
+					{
+						"name": "HttpError 503",
+						"type": "thrown",
+						"description": "Returned as a 503 JSON response when the drafts mock store is unavailable."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-personal-mock-guard",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.hub-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.projects-sessions-personal-mock-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.projects-sessions-personal-mock-store-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.service.request-session",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-personal/personalApiHandlers.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-personal/personalApiHandlers.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

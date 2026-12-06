@@ -68,16 +68,7 @@
 				"weight": 2
 			}
 		],
-		"contextTerms": [
-			"receipt",
-			"check",
-			"host",
-			"lock",
-			"landing",
-			"vitest",
-			"playwright",
-			"bun"
-		],
+		"contextTerms": ["receipt", "check", "host", "lock", "landing", "vitest", "playwright", "bun"],
 		"pathHints": [
 			{
 				"contains": "src/",

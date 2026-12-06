@@ -1,7 +1,11 @@
 // @harness-uid u_lst54o5ptr
 import type { TaskApiCost } from '../../repositories/agents-providers/ModuleTaskRepository.types';
 import type { TrackerModelHistory } from './pickTrackerModel.types';
-import type { TrackerHistoryScope, TrackerRunRow } from './trackerRunReport.types';
+import type {
+	TrackerHistoryScope,
+	TrackerRunReportRow,
+	TrackerRunRow
+} from './trackerRunReport.types';
 
 function reportOutcome(outcome: TrackerRunRow['outcome']) {
 	if (outcome === 'done' || outcome === 'blocked') return outcome;
@@ -45,7 +49,7 @@ function summarizeOutcomes(rows: readonly TrackerRunRow[]) {
 export function trackerRunReport(
 	rows: readonly TrackerRunRow[],
 	costFor: (row: TrackerRunRow) => TaskApiCost
-) {
+): TrackerRunReportRow[] {
 	const groups = new Map<string, ReturnType<typeof reportGroup>>();
 	for (const row of rows) {
 		if (row.state !== 'finished') continue;
@@ -124,7 +128,7 @@ function compareGroups(
 	return a.kind.localeCompare(b.kind);
 }
 
-function withAverages(group: ReturnType<typeof reportGroup>) {
+function withAverages(group: ReturnType<typeof reportGroup>): TrackerRunReportRow {
 	const decided = group.done + group.failed;
 	const costed = group.priced + group.ranged;
 	const range = (divisor: number): [number, number] | null =>

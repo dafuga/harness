@@ -1,5 +1,6 @@
 // @harness-uid u_dpbqtddngd
 import type { TrackerItem } from '../../../../../../src/repositories/projects-sessions/TrackerItemReadRepository.types';
+import { isTrackerParked } from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel';
 import type {
 	ConfirmedWrite,
 	InboxDetail,
@@ -129,6 +130,9 @@ function parseWrite(input: Partial<ConfirmedWrite>): ConfirmedWrite | null {
 }
 
 async function readRows(): Promise<InboxRow[]> {
+	const now = Date.now();
 	const items = await readReply<TrackerItem[]>(await trackerRequest('/items?status=all&limit=-1'));
-	return items.filter((item) => visible(item)).map(projectRow);
+	return items
+		.filter((item) => visible(item) && !isTrackerParked(item.parked_until, now))
+		.map((item) => projectRow(item, now));
 }

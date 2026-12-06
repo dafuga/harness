@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_u35itj74jk -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import { errorMessage } from '$reports/helpers/strings/errorMessage';
 
 	import { resolve } from '$app/paths';
@@ -75,10 +76,14 @@
 			? 'An app or a game, created and opened on this device.'
 			: 'This desktop app cannot create projects yet.'}</hx-p
 	>
-	<hx-label class="field wide">
-		<hx-span class="caption">Name</hx-span>
-		<hx-input bind:value={name} name="name" required autocomplete="off" disabled={locked} />
-	</hx-label>
+	<hx-div class="wide">
+		<DictationField disabled={locked}>
+			<hx-label class="field">
+				<hx-span class="caption">Name</hx-span>
+				<hx-input bind:value={name} name="name" required autocomplete="off" disabled={locked} />
+			</hx-label>
+		</DictationField>
+	</hx-div>
 	<hx-label class="field" class:wide={!game}>
 		<hx-span class="caption">Project type</hx-span>
 		<Select bind:value={kind} label="Project type" name="kind" disabled={locked}>

@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-validator.agents-providers-project-assistant-config",
+	"title": "validator.agents-providers-project-assistant-config examples",
+	"kind": "headless",
+	"units": ["validator.agents-providers-project-assistant-config"],
+	"builds": [],
+	"states": [
+		{
+			"id": "parses-a-complete-assistant-configuration",
+			"title": "Parses a complete assistant configuration",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-a-plain-http-health-url-or-no-answer-channel",
+			"title": "Rejects a plain HTTP health URL or no answer channel",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-unknown-keys-such-as-a-credential",
+			"title": "Rejects unknown keys such as a credential",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/validator.agents-providers-project-assistant-config.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"parses-a-complete-assistant-configuration",
+				"rejects-a-plain-http-health-url-or-no-answer-channel",
+				"rejects-unknown-keys-such-as-a-credential"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"parses-a-complete-assistant-configuration",
+				"rejects-a-plain-http-health-url-or-no-answer-channel",
+				"rejects-unknown-keys-such-as-a-credential"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"parses-a-complete-assistant-configuration",
+				"rejects-a-plain-http-health-url-or-no-answer-channel",
+				"rejects-unknown-keys-such-as-a-credential"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

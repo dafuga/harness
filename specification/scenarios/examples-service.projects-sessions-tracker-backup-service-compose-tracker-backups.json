@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-backup-service-compose-tracker-backups",
+	"title": "service.projects-sessions-tracker-backup-service-compose-tracker-backups examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-backup-service-compose-tracker-backups"],
+	"builds": [],
+	"states": [
+		{
+			"id": "no-backup-settings-returns-listing-directory",
+			"title": "Returns only the listing folder when no backup settings exist",
+			"coverage": "required"
+		},
+		{
+			"id": "spoke-with-backup-settings-takes-no-backups",
+			"title": "Takes no backups on a spoke even with backup settings",
+			"coverage": "required"
+		},
+		{
+			"id": "hub-with-backup-settings-builds-service",
+			"title": "Builds a backup service on a hub with backup settings",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-backup-service-compose-tracker-backups.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"no-backup-settings-returns-listing-directory",
+				"spoke-with-backup-settings-takes-no-backups",
+				"hub-with-backup-settings-builds-service"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"no-backup-settings-returns-listing-directory",
+				"spoke-with-backup-settings-takes-no-backups",
+				"hub-with-backup-settings-builds-service"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"no-backup-settings-returns-listing-directory",
+				"spoke-with-backup-settings-takes-no-backups",
+				"hub-with-backup-settings-builds-service"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

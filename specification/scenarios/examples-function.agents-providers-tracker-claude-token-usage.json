@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.agents-providers-tracker-claude-token-usage",
+	"title": "function.agents-providers-tracker-claude-token-usage examples",
+	"kind": "headless",
+	"units": ["function.agents-providers-tracker-claude-token-usage"],
+	"builds": [],
+	"states": [
+		{
+			"id": "counts-each-message-once-using-its-last-line-and-flat-rates",
+			"title": "Counts each message once using its last line and flat rates",
+			"coverage": "required"
+		},
+		{
+			"id": "leaves-cost-empty-when-a-model-has-no-flat-rate",
+			"title": "Leaves cost empty when a model has no flat rate",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-undefined-without-any-usage-message",
+			"title": "Returns undefined without any usage message",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.agents-providers-tracker-claude-token-usage.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"counts-each-message-once-using-its-last-line-and-flat-rates",
+				"leaves-cost-empty-when-a-model-has-no-flat-rate",
+				"returns-undefined-without-any-usage-message"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"counts-each-message-once-using-its-last-line-and-flat-rates",
+				"leaves-cost-empty-when-a-model-has-no-flat-rate",
+				"returns-undefined-without-any-usage-message"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"counts-each-message-once-using-its-last-line-and-flat-rates",
+				"leaves-cost-empty-when-a-model-has-no-flat-rate",
+				"returns-undefined-without-any-usage-message"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

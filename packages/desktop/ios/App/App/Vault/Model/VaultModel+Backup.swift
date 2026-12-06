@@ -44,9 +44,8 @@ extension VaultModel {
             if let peer {
                 guard peer.deviceID != settings.deviceID else { throw DeviceVaultError.invalidConfiguration }
                 let key = try P256.KeyAgreement.PublicKey(x963Representation: peer.verifiedKey())
-                guard key.x963Representation != recipient.x963Representation else {
-                    throw DeviceVaultError.invalidConfiguration
-                }
+                let reused = key.x963Representation == recipient.x963Representation
+                guard !reused else { throw DeviceVaultError.invalidConfiguration }
                 recipients.append(.init(id: peer.deviceID, key: key))
             }
             let entries = try vault.export(context: context)
@@ -58,7 +57,9 @@ extension VaultModel {
                 ))
             }
             for (id, blob) in backups {
-                try await api.upload(blob, recipientID: id, sign: sign)
+                try await withDecisionKey(at: connection, context: context) { decisionSign in
+                    try await api.upload(blob, recipientID: id, challengeSign: sign, sign: decisionSign)
+                }
                 uploaded.append(.init(deviceID: id, fingerprint: BrokerProtocol.fingerprint(blob)))
             }
         }

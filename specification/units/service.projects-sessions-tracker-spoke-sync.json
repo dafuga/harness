@@ -27,6 +27,7 @@
 			"TrackerSpokeSyncService.#post",
 			"TrackerSpokeSyncService.#acceptIdentity",
 			"TrackerSpokeSyncService.#cursor",
+			"TrackerSpokePermitScope",
 			"TrackerSpokeOperation",
 			"TrackerSpokeJournalEntry",
 			"TrackerSpokeStore",
@@ -68,7 +69,7 @@
 			},
 			{
 				"name": "TrackerSpokeSyncService.permitDue.scope",
-				"type": "'due' | 'automatic'",
+				"type": "TrackerSpokePermitScope",
 				"required": false,
 				"default": "due"
 			},
@@ -230,7 +231,7 @@
 					},
 					{
 						"name": "TrackerSpokeSyncService.permitDue.scope",
-						"type": "'due' | 'automatic'",
+						"type": "TrackerSpokePermitScope",
 						"required": false,
 						"default": "due"
 					}

@@ -11,9 +11,12 @@
 		"source": [
 			"src/services/agents-providers/TrackerDispatcherService.ts",
 			"src/services/agents-providers/TrackerDispatcherService.types.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/contextHandoffSuccessor.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/dueGrantHold.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.types.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/machineWaitIntent.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/providerRedirect.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/recoveryIntent.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/recoveryPick.ts",
@@ -32,6 +35,7 @@
 			"TrackerDispatcherService",
 			"TrackerDispatcherService.constructor",
 			"TrackerDispatcherService.request",
+			"TrackerDispatcherService.retryMachineWait",
 			"TrackerDispatcherService.claim",
 			"TrackerDispatcherService.prepare",
 			"TrackerDispatcherService.record",
@@ -79,6 +83,7 @@
 			"TrackerDispatchStore",
 			"TrackerLaunchRequest",
 			"TrackerAttemptVersion",
+			"finishContextHandoff",
 			"dueGrantHold",
 			"trackerFleetNodes",
 			"trackerNodeNames",
@@ -106,8 +111,10 @@
 			"matchesRequest",
 			"trackerReminderTitle",
 			"chooseDueTarget",
+			"HoldItem",
 			"requestLaunch",
 			"previewDueLaunch",
+			"machineWaitIntent",
 			"currentPick",
 			"retryStart",
 			"recoveryIntent",
@@ -177,6 +184,16 @@
 				"type": "TrackerLaunchRequest",
 				"required": true,
 				"description": "Manual options or due intent with a candidate token. Retries of matching manual requests keep the original token."
+			},
+			{
+				"name": "TrackerDispatcherService.retryMachineWait.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerDispatcherService.retryMachineWait.ready",
+				"type": "(now: number) => { version: string; wait: TrackerMachineWait } | undefined",
+				"required": true
 			},
 			{
 				"name": "TrackerDispatcherService.claim.itemId",
@@ -251,6 +268,26 @@
 				"name": "TrackerDispatcherService.creditHumanRedo.runIds",
 				"type": "readonly number[]",
 				"required": true
+			},
+			{
+				"name": "finishContextHandoff.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "finishContextHandoff.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "finishContextHandoff.clock",
+				"type": "{ policy: TrackerDispatchPolicy; now: number }",
+				"required": true
+			},
+			{
+				"name": "finishContextHandoff.usage",
+				"type": "TrackerReceiptUsage",
+				"required": false
 			},
 			{
 				"name": "dueGrantHold.snapshot",
@@ -420,7 +457,7 @@
 			},
 			{
 				"name": "schedulingHold.item",
-				"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'parkedUntil' >",
+				"type": "HoldItem",
 				"required": true
 			},
 			{
@@ -500,6 +537,26 @@
 			},
 			{
 				"name": "previewDueLaunch.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "machineWaitIntent.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "machineWaitIntent.request",
+				"type": "{ version: string; wait: TrackerMachineWait }",
+				"required": true
+			},
+			{
+				"name": "machineWaitIntent.policy",
+				"type": "TrackerDispatchPolicy",
+				"required": true
+			},
+			{
+				"name": "machineWaitIntent.now",
 				"type": "number",
 				"required": true
 			},
@@ -1148,6 +1205,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "TrackerDispatcherService.retryMachineWait",
+				"inputs": [
+					{
+						"name": "TrackerDispatcherService.retryMachineWait.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerDispatcherService.retryMachineWait.ready",
+						"type": "(now: number) => { version: string; wait: TrackerMachineWait } | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerDispatcherService.retryMachineWait",
+						"type": "Promise<TrackerDispatchResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerDispatcherService.claim",
 				"inputs": [
 					{
@@ -1284,6 +1364,39 @@
 					{
 						"name": "TrackerDispatcherService.creditHumanRedo",
 						"type": "Promise<TrackerDispatchResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "finishContextHandoff",
+				"inputs": [
+					{
+						"name": "finishContextHandoff.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "finishContextHandoff.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "finishContextHandoff.clock",
+						"type": "{ policy: TrackerDispatchPolicy; now: number }",
+						"required": true
+					},
+					{
+						"name": "finishContextHandoff.usage",
+						"type": "TrackerReceiptUsage",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "finishContextHandoff",
+						"type": "TrackerDispatchDecision"
 					}
 				],
 				"errors": [],
@@ -1642,7 +1755,7 @@
 				"inputs": [
 					{
 						"name": "schedulingHold.item",
-						"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'parkedUntil' >",
+						"type": "HoldItem",
 						"required": true
 					},
 					{
@@ -1795,6 +1908,39 @@
 					{
 						"name": "previewDueLaunch",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "machineWaitIntent",
+				"inputs": [
+					{
+						"name": "machineWaitIntent.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "machineWaitIntent.request",
+						"type": "{ version: string; wait: TrackerMachineWait }",
+						"required": true
+					},
+					{
+						"name": "machineWaitIntent.policy",
+						"type": "TrackerDispatchPolicy",
+						"required": true
+					},
+					{
+						"name": "machineWaitIntent.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "machineWaitIntent",
+						"type": "TrackerDispatchDecision"
 					}
 				],
 				"errors": [],
@@ -2846,7 +2992,17 @@
 	},
 	"dependencies": [
 		{
+			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-plan-tracker-item-mutation",
 			"via": "import",
 			"origin": "derived"
 		},

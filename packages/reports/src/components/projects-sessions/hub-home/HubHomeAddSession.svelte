@@ -3,6 +3,7 @@
 <!-- @harness-uid u_8vq2nd5c1h -->
 <!-- @harness-uid u_ebjbhjawbq -->
 <script lang="ts">
+	import DictationField from '../../shared-primitives/DictationField.svelte';
 	import { controlledIdPattern } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 	import type { ChangeSession } from './hubHomeView.types';
 
@@ -33,12 +34,14 @@
 
 <hx-section class="hh-group hh-add-session" aria-label="Sessions you created">
 	<hx-form class="hh-quick" onsubmit={submit}>
-		<hx-input
-			aria-label="Tracker agent of a session you created"
-			placeholder="Add a session you created (Tracker agent)…"
-			maxlength={64}
-			bind:value
-		/>
+		<DictationField
+			><hx-input
+				aria-label="Tracker agent of a session you created"
+				placeholder="Add a session you created (Tracker agent)…"
+				maxlength={64}
+				bind:value
+			/></DictationField
+		>
 		<hx-button type="submit" class="po-action hh-primary" disabled={busy || !valid}
 			>Add session</hx-button
 		>

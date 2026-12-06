@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { cosSendWindowStart } from '../../../src/utils/projects-sessions/trackerCosSendWindow';
 import { withTempDir } from '../../support/temporary';
 import { trackerNeedsYouViews } from '../../support/trackerFinishedFlagViews';
-import { notificationSink } from '../../support/trackerNodeAssertions';
+import { notificationSink } from '../../support/trackerNotificationSink';
 import * as node from '../../support/trackerNodeProcess';
 import type { TrackerNodeFixture } from '../../support/trackerNodeProcess.types';
 

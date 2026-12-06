@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-tmux-adapter-tracker-worktree-publication",
+	"uid": "u_hlsan67s4i",
+	"kind": "adapter",
+	"title": "trackerWorktreePublication",
+	"responsibility": "Prove that every commit an attempt checkout used is on a live remote branch or merged into a remote default branch.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorktreePublication.ts"],
+		"symbols": ["trackerWorktreePublished"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerWorktreePublished.worktree",
+				"type": "string",
+				"required": true,
+				"description": "Attempt checkout whose commits are checked."
+			},
+			{
+				"name": "trackerWorktreePublished.repo",
+				"type": "string",
+				"required": true,
+				"description": "Owning repository whose remotes are read."
+			},
+			{
+				"name": "trackerWorktreePublished.remotes",
+				"type": "TrackerRemoteCache",
+				"required": true,
+				"description": "Live remote heads already read during this sweep."
+			},
+			{
+				"name": "trackerWorktreePublished.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancels the git reads."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerWorktreePublished",
+				"type": "Promise<boolean>",
+				"description": "True only when every used commit is published or merged."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "trackerWorktreePublished",
+				"inputs": [
+					{
+						"name": "trackerWorktreePublished.worktree",
+						"type": "string",
+						"required": true,
+						"description": "Attempt checkout whose commits are checked."
+					},
+					{
+						"name": "trackerWorktreePublished.repo",
+						"type": "string",
+						"required": true,
+						"description": "Owning repository whose remotes are read."
+					},
+					{
+						"name": "trackerWorktreePublished.remotes",
+						"type": "TrackerRemoteCache",
+						"required": true,
+						"description": "Live remote heads already read during this sweep."
+					},
+					{
+						"name": "trackerWorktreePublished.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancels the git reads."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerWorktreePublished",
+						"type": "Promise<boolean>",
+						"description": "True only when every used commit is published or merged."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-worktree-git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-worktree-reclaim",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorktreePublication.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorktreePublication.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

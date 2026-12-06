@@ -5,7 +5,7 @@ import type { HomeSnapshotCache } from './homeSnapshotCache.types';
 
 const prefix = 'harness:home:v1:';
 const omitted =
-	/^(attachments|planning|notes|token|credential|authorization|cookie|password|secret|api[_-]?key|private[_-]?key|access[_-]?token|refresh[_-]?token)$/i;
+	/^(attachments|planning|notes|forYou|token|credential|authorization|cookie|password|secret|api[_-]?key|private[_-]?key|access[_-]?token|refresh[_-]?token)$/i;
 
 /** Storage is scoped both to this origin (or Electron profile) and the verified account. */
 function readHomeSnapshotCache(account: string): HomeSnapshotCache | null {

@@ -95,3 +95,17 @@ export async function captureHomeTop(page: Page, path: string) {
 		await page.screenshot({ path: path });
 	}
 }
+
+export async function captureChannelFrame(page: Page, name: string) {
+	await captureNeedsYou(page, name);
+	if (process.env.HARNESS_AGENT_CHANNEL_VIDEO === '1') await page.waitForTimeout(7_000);
+}
+
+export async function recordChannelWalkthrough(page: Page) {
+	if (process.env.HARNESS_AGENT_CHANNEL_VIDEO !== '1') return;
+	const directory = process.env.HEADLESS_RUN_ARTIFACTS;
+	const video = page.video();
+	if (!directory || !video) throw new Error('Expected a headless agent-channel recording.');
+	await page.close();
+	await video.saveAs(join(directory, 'feature-delivery.webm'));
+}

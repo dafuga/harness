@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-web-push-service-deliver-needs-you",
+	"title": "service.projects-sessions-tracker-web-push-service-deliver-needs-you examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-web-push-service-deliver-needs-you"],
+	"builds": [],
+	"states": [
+		{
+			"id": "delivered",
+			"title": "Any delivery records the keys as sent",
+			"coverage": "required"
+		},
+		{
+			"id": "custom-message",
+			"title": "A given message replaces the summary",
+			"coverage": "required"
+		},
+		{
+			"id": "all-failed",
+			"title": "Failures with no delivery back off",
+			"coverage": "required"
+		},
+		{
+			"id": "all-gone",
+			"title": "Only expired subscriptions report them and look again in a minute",
+			"coverage": "required"
+		},
+		{
+			"id": "no-subscribers",
+			"title": "No subscription holds for one minute",
+			"coverage": "required"
+		},
+		{
+			"id": "report-failure-ignored",
+			"title": "A failed report does not change the outcome",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-web-push-service-deliver-needs-you.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"delivered",
+				"custom-message",
+				"all-failed",
+				"all-gone",
+				"no-subscribers",
+				"report-failure-ignored"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"delivered",
+				"custom-message",
+				"all-failed",
+				"all-gone",
+				"no-subscribers",
+				"report-failure-ignored"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"delivered",
+				"custom-message",
+				"all-failed",
+				"all-gone",
+				"no-subscribers",
+				"report-failure-ignored"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

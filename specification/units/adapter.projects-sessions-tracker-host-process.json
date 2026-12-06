@@ -12,7 +12,8 @@
 			"src/adapters/projects-sessions/TrackerHostProcessAdapter.ts",
 			"src/adapters/projects-sessions/TrackerHostProcessAdapter.types.ts",
 			"src/adapters/projects-sessions/tracker-host-process-adapter/TrackerHostProcessError.ts",
-			"src/adapters/projects-sessions/tracker-host-process-adapter/trackerHostCommand.ts"
+			"src/adapters/projects-sessions/tracker-host-process-adapter/trackerHostCommand.ts",
+			"src/adapters/projects-sessions/tracker-host-process-adapter/trackerHostCommand.types.ts"
 		],
 		"symbols": [
 			"TrackerHostProcessAdapter",
@@ -21,7 +22,8 @@
 			"TrackerHostProcessOperation",
 			"TrackerHostProcessError",
 			"controlledTrackerExecutable",
-			"runTrackerHostCommand"
+			"runTrackerHostCommand",
+			"HostCommandOptions"
 		]
 	},
 	"contract": {
@@ -77,7 +79,7 @@
 			},
 			{
 				"name": "runTrackerHostCommand.options",
-				"type": "{ input?: string; environment?: Record<string, string>; maxBuffer?: number }",
+				"type": "HostCommandOptions",
 				"required": false,
 				"default": {},
 				"description": "Optional stdin and explicit, command-owned environment variables."
@@ -196,7 +198,7 @@
 					},
 					{
 						"name": "runTrackerHostCommand.options",
-						"type": "{ input?: string; environment?: Record<string, string>; maxBuffer?: number }",
+						"type": "HostCommandOptions",
 						"required": false,
 						"default": {},
 						"description": "Optional stdin and explicit, command-owned environment variables."

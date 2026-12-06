@@ -51,7 +51,7 @@ export const EXPECTED_SNAPSHOT = {
 			attention: null,
 			blocked: callout(
 				row('b1', 'Connect domain', 'blocked', '2026-11-20T15:41:00.000Z'),
-				'Waiting on DNS from registrar'
+				'Confirm domain ownership with Daniel'
 			),
 			milestone: null,
 			updatedAt: '2026-11-20T15:41:00.000Z'
@@ -106,7 +106,7 @@ export const EXPECTED_SNAPSHOT = {
 			attention: null,
 			blocked: callout(
 				row('g2', 'Vendor access', 'blocked', '2026-11-20T17:41:00.000Z'),
-				'Needs API key from vendor'
+				'Daniel to share API key'
 			),
 			milestone: { text: 'Wrote tests', at: '2026-11-20T20:11:00.000Z' },
 			updatedAt: '2026-11-20T17:41:00.000Z'

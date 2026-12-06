@@ -1,0 +1,115 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-sync-sync-scope",
+	"uid": "u_ccffr3hfmc",
+	"kind": "function",
+	"title": "syncScope",
+	"responsibility": "Recognises sealed sync scope ids (16 bytes) and object ids (32 bytes) spelled as canonical unpadded base64url.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/sync/syncScope.ts"],
+		"symbols": ["isScopeId", "isObjectId"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "isScopeId.value",
+				"type": "unknown",
+				"required": true,
+				"description": "Any value taken from a request path, query or body.",
+				"unknownReason": "A type guard over untrusted request data; it accepts any value and narrows it to string."
+			},
+			{
+				"name": "isObjectId.value",
+				"type": "unknown",
+				"required": true,
+				"description": "Any value taken from a request path, query or body.",
+				"unknownReason": "A type guard over untrusted request data; it accepts any value and narrows it to string."
+			}
+		],
+		"outputs": [
+			{
+				"name": "isScopeId",
+				"type": "value is string",
+				"description": "True when the value is 22 base64url characters that decode canonically to 16 bytes."
+			},
+			{
+				"name": "isObjectId",
+				"type": "value is string",
+				"description": "True when the value is 43 base64url characters that decode canonically to 32 bytes."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "isScopeId",
+				"inputs": [
+					{
+						"name": "isScopeId.value",
+						"type": "unknown",
+						"required": true,
+						"description": "Any value taken from a request path, query or body.",
+						"unknownReason": "A type guard over untrusted request data; it accepts any value and narrows it to string."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isScopeId",
+						"type": "value is string",
+						"description": "True when the value is 22 base64url characters that decode canonically to 16 bytes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isObjectId",
+				"inputs": [
+					{
+						"name": "isObjectId.value",
+						"type": "unknown",
+						"required": true,
+						"description": "Any value taken from a request path, query or body.",
+						"unknownReason": "A type guard over untrusted request data; it accepts any value and narrows it to string."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isObjectId",
+						"type": "value is string",
+						"description": "True when the value is 43 base64url characters that decode canonically to 32 bytes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-sync-sync-base64",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/sync/syncScope.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/sync/syncScope.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

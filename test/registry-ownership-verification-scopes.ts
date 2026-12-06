@@ -23,6 +23,9 @@ export const registryOwnershipVerificationScopes: Record<string, VerificationSco
 				'recorded source moves retain definitions, owner-local placement and registered identity':
 					'registry-ownership',
 				'public route filenames retain their registered ownership': 'registry-ownership',
+				'units index registers route helpers and Capacitor Swift feature folders':
+					'registry-ownership',
+				'the repository classifies its native iOS check programs as tests': 'registry-ownership',
 				'declared preview and documentation survive source re-indexing': 'registry-ownership',
 				'declared execution targets survive re-indexing and follow a moved default entry':
 					'registry-ownership',

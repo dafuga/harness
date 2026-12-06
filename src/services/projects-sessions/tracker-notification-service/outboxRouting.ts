@@ -123,6 +123,16 @@ function withheldReason(
 	return live?.chief_review && kind !== 'done' ? 'private Chief of Staff review' : undefined;
 }
 
+function usesAttentionBatch(
+	row: OutboxRow,
+	webhook: TrackerNotificationOptions['webhook']
+): boolean {
+	return (
+		webhook?.batch !== false &&
+		(!row.itemId || attentionOutboxEvent(row) || webhook?.unrouted?.[row.kind] !== 'cos')
+	);
+}
+
 function eligible(
 	row: OutboxRow,
 	options: TrackerNotificationOptions,
@@ -134,7 +144,8 @@ function eligible(
 	const target = recipient(row, options, context.chief);
 	if (!target) return drop(row, 'no route');
 	if (target.route === null) {
-		if (options.webhook?.batch !== false) return drop(row, 'chief of staff gets the batch only');
+		if (usesAttentionBatch(row, options.webhook))
+			return drop(row, 'chief of staff gets the batch only');
 		if (context.paused) return undefined;
 	}
 	return sendReady(row, live, options, context.now) ? target : undefined;

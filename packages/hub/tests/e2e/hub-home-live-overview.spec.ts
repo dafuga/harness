@@ -7,13 +7,13 @@ import {
 	expectComputerWorkload,
 	expectLiveCards,
 	expectLiveDisposition,
-	expectNoSidewaysScroll,
 	liveTitles,
 	macAnswer,
 	productionHome,
 	seedLiveDisposition,
 	taskCard
 } from './hub-home-live-fixture';
+import { expectOfflineLinkedMac } from './hub-home-live-checks';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { openTasks } from './hub-workspace-fixture';
 const expect = baseExpect.configure({ timeout: 20000 });
@@ -39,13 +39,17 @@ for (const [device, width, height] of [
 		await page.clock.setFixedTime(Date.parse(tracker.recordedAt));
 		const navigation = await page.goto('/');
 		await openTasks(page);
-
 		const live = tracker.runs.filter((run) => run.state === 'running' && run.ended_at === null);
 		await expect(page.getByRole('button', { name: /Sessions/ }).first()).toContainText(
 			String(live.length)
 		);
 		await captureHomeTop(page, test.info().outputPath(`home-top-${device}.png`));
 		await expectComputerWorkload(page, device, remoteTitles);
+		await page.getByRole('button', { name: /^MacBook 2/ }).click();
+		await expect(page.getByRole('dialog', { name: 'harbor-mbp-2' })).toContainText(
+			/Agent workers\s*24 running \/ 24 target.*Local checks\s*3 running \/ 0 target/s
+		);
+		await page.keyboard.press('Escape');
 		if (process.env.TAKE_SCREENSHOT === 'true')
 			await recordRendererMetrics(page, device, navigation?.request().timing().responseEnd);
 		const chips = page.getByRole('group', { name: 'Filter by project' });
@@ -139,7 +143,9 @@ test('a change on the Mac shows within one turn, also while change notices are c
 		(answer.openAsks ?? []).map((ask) => ask.itemId)
 	);
 	await expect(columnCount(page, 'In progress')).toHaveText(String(before.length));
-	await expect(page.getByRole('status', { name: 'Updates' })).toHaveText('Live');
+	await expect(page.locator('.hs-topbar').getByRole('status', { name: 'Updates' })).toHaveText(
+		'Live'
+	);
 	await expect(computer).toHaveAttribute('data-state', 'overloaded');
 	const stored = () => requests.filter((entry) => entry.path === '/api/hub-home').length;
 	const projects = () => requests.filter((entry) => entry.path === '/api/projects').length;
@@ -183,23 +189,7 @@ test('with no computer linked the board says so and shows no tasks', async ({ pa
 });
 
 test('a linked Mac that is off is reported as not answering', async ({ page }) => {
-	await productionHome(page);
-	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
-		route.fulfill({
-			json: { computers: [{ hostId: 'a'.repeat(40), name: 'Desk Mac', online: false }] }
-		})
-	);
-	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto('/');
-	await openTasks(page);
-
-	await expect(page.getByRole('status', { name: 'System alerts' })).toContainText(
-		'No linked computer answered'
-	);
-	await expect(page.locator('.hb-card')).toHaveCount(0);
-	await expectNoSidewaysScroll(page, 390);
-	if (process.env.TAKE_SCREENSHOT)
-		await page.screenshot({ path: test.info().outputPath('live-overview-offline.png') });
+	await expectOfflineLinkedMac(page);
 });
 
 test('a Mac app without the overview is asked to update instead of showing a partial list', async ({

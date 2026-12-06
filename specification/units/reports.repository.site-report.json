@@ -8,8 +8,11 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["packages/reports/src/routes/api/health/SiteReportRepository.ts"],
-		"symbols": ["SiteReportRepository", "SiteReportRepository.get"]
+		"source": [
+			"packages/reports/src/routes/api/health/SiteReportRepository.ts",
+			"packages/reports/src/routes/api/health/SiteReportRepository.types.ts"
+		],
+		"symbols": ["SiteReportRepository", "SiteReportRepository.get", "SiteReportNotFoundError"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -230,6 +233,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "reports.function.api-health-site-report-not-found-error",
+			"via": "reexport",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.function.report-site",
 			"via": "import",

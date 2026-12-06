@@ -1,0 +1,138 @@
+{
+	"schemaVersion": 1,
+	"id": "repository.accounts-access-vault-phone-binding",
+	"uid": "u_zr3oefn6in",
+	"kind": "repository",
+	"title": "VaultPhoneBindingRepository",
+	"responsibility": "Keeps the one phone bound to a protected browser in an executor-owned file where the first save wins.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/repositories/accounts-access/VaultPhoneBindingRepository.ts"],
+		"symbols": [
+			"VaultPhoneBindingRepository",
+			"VaultPhoneBindingRepository.constructor",
+			"VaultPhoneBindingRepository.find",
+			"VaultPhoneBindingRepository.save"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "VaultPhoneBindingRepository.constructor.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "VaultPhoneBindingRepository.save.device",
+				"type": "VaultDevice",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultPhoneBindingRepository.find",
+				"type": "VaultDevice | undefined"
+			},
+			{
+				"name": "VaultPhoneBindingRepository.save",
+				"type": "VaultDevice"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "The bound phone record is unreadable."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "VaultPhoneBindingRepository.find",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "VaultPhoneBindingRepository.find",
+						"type": "VaultDevice | undefined"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The bound phone record is unreadable."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "VaultPhoneBindingRepository.save",
+				"inputs": [
+					{
+						"name": "VaultPhoneBindingRepository.save.device",
+						"type": "VaultDevice",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultPhoneBindingRepository.save",
+						"type": "VaultDevice"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "VaultPhoneBindingRepository.constructor",
+				"inputs": [
+					{
+						"name": "VaultPhoneBindingRepository.constructor.file",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultPhoneBindingRepository.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.accounts-access-vault-device",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/repositories/accounts-access/VaultPhoneBindingRepository.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/repositories/accounts-access/VaultPhoneBindingRepository.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

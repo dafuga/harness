@@ -1,0 +1,162 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-push-push-policy",
+	"uid": "u_nfezlsmsut",
+	"kind": "function",
+	"title": "pushPolicy",
+	"responsibility": "Routes /api/push requests: the owner's signed-in browser reads settings, changes quiet hours and adds or removes its subscription, and the verified Tracker sender reads delivery targets and reports what was delivered or gone.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/api/push/pushPolicy.ts",
+			"packages/hub/src/routes/api/push/pushPolicy.types.ts"
+		],
+		"symbols": ["servePush", "PushDeps", "ReadyPushDeps"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "servePush.request",
+				"type": "Request",
+				"required": true,
+				"description": "The /api/push, /api/push/subscription or /api/push/sender request; any query string is refused with 404."
+			},
+			{
+				"name": "servePush.deps",
+				"type": "PushDeps",
+				"required": true,
+				"description": "Owner actor id, VAPID public key, public origin, session resolver, D1 database and current time; without the key, owner, origin and database, notifications are reported unavailable or 404."
+			}
+		],
+		"outputs": [
+			{
+				"name": "servePush",
+				"type": "Promise<Response>",
+				"description": "A no-store JSON response: the settings view (available, publicKey, quiet, browsers), the sender view, { ok: true }, or an error."
+			}
+		],
+		"errors": [
+			{
+				"name": "not-found",
+				"type": "404",
+				"description": "Returned for a query string, an unknown path or method, a missing configuration, or a non-owner browser changing settings."
+			},
+			{
+				"name": "sender-required",
+				"type": "401",
+				"description": "Returned when a /sender request has no valid sender token."
+			},
+			{
+				"name": "invalid-input",
+				"type": "400",
+				"description": "Returned when the body is not valid JSON or fails the push schema."
+			},
+			{
+				"name": "hubHttpFailure",
+				"type": "HTTP response",
+				"description": "Any other error, such as a body over 4096 bytes or a database failure, becomes the error code's public status or 'unavailable'."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "servePush",
+				"inputs": [
+					{
+						"name": "servePush.request",
+						"type": "Request",
+						"required": true,
+						"description": "The /api/push, /api/push/subscription or /api/push/sender request; any query string is refused with 404."
+					},
+					{
+						"name": "servePush.deps",
+						"type": "PushDeps",
+						"required": true,
+						"description": "Owner actor id, VAPID public key, public origin, session resolver, D1 database and current time; without the key, owner, origin and database, notifications are reported unavailable or 404."
+					}
+				],
+				"outputs": [
+					{
+						"name": "servePush",
+						"type": "Promise<Response>",
+						"description": "A no-store JSON response: the settings view (available, publicKey, quiet, browsers), the sender view, { ok: true }, or an error."
+					}
+				],
+				"errors": [
+					{
+						"name": "not-found",
+						"type": "404",
+						"description": "Returned for a query string, an unknown path or method, a missing configuration, or a non-owner browser changing settings."
+					},
+					{
+						"name": "sender-required",
+						"type": "401",
+						"description": "Returned when a /sender request has no valid sender token."
+					},
+					{
+						"name": "invalid-input",
+						"type": "400",
+						"description": "Returned when the body is not valid JSON or fails the push schema."
+					},
+					{
+						"name": "hubHttpFailure",
+						"type": "HTTP response",
+						"description": "Any other error, such as a body over 4096 bytes or a database failure, becomes the error code's public status or 'unavailable'."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.api-push-push-payload",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-push-push-sender-proof",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-push-push-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.hub-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.service.request-session",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/push/pushPolicy.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/push/pushPolicy.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

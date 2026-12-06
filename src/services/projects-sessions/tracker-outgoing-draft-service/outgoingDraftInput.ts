@@ -56,6 +56,8 @@ export function parseOutgoingEditor(input: unknown, current: TrackerOutgoingMess
 	if (!parsed.success) throw trackerItemError('invalid draft edit');
 	const message = { ...current, subject: undefined, ...parsed.data };
 	validateOutgoingMessage(message);
+	if (current.channelReply && message.to[0] !== current.to[0])
+		throw trackerItemError('channel reply destination is fixed');
 	return message;
 }
 

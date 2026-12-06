@@ -1,5 +1,6 @@
 // @harness-uid u_4pgfvaopdt
 import { checkTrackerItem } from './checkTrackerItem';
+import { isBlockedOnWorkReason } from './isBlockedOnDaniel';
 import { clearsTrackerRecurrence, requestsTrackerLaunch } from './normalizeTrackerItemFields';
 import type { TrackerItemInput, TrackerItemValue } from './normalizeTrackerItemFields.types';
 import type {
@@ -8,7 +9,7 @@ import type {
 	TrackerItemChange,
 	TrackerItemSnapshot
 } from './planTrackerItemMutation.types';
-import { normalizeTrackerParkUntil, trackerIsoTime, trackerTimeZone } from './normalizeTrackerDue';
+import { normalizeTrackerParkUntil, trackerTimeZone } from './normalizeTrackerDue';
 import { trackerItemLaunchFields } from './trackerItemLaunchFields';
 import { trackerModelChoiceFields } from './trackerModelChoiceFields';
 import { trackerItemError } from './trackerItemError';
@@ -127,6 +128,7 @@ function applyAliases(
 export function trackerNextStepFields(value: TrackerItemValue): TrackerItemInput {
 	if (typeof value !== 'string' || !value.trim()) throw trackerItemError('next step text required');
 	const text = value.trim();
+	if (isBlockedOnWorkReason(text)) return { next_step: text, needs_daniel: 0 };
 	return { next_step: text, question: text, needs_daniel: 1, resolved: 0 };
 }
 
@@ -147,26 +149,10 @@ export function trackerParkNextStep(
 	body: TrackerItemInput,
 	context: TrackerItemMutationContext
 ): TrackerItemChange {
-	requireNextStep(item);
+	if (item.status === 'ignored' || (item.status === 'done' && !item.next_step)) {
+		throw trackerItemError('only open, active, blocked or follow-up items can be parked', 409);
+	}
 	return { fields: { parked_until: normalizeTrackerParkUntil(body.until, context.now) } };
-}
-
-export function trackerResolveItem(
-	item: TrackerItemSnapshot,
-	body: TrackerItemInput,
-	context: TrackerItemMutationContext
-): TrackerItemChange {
-	return {
-		fields: {
-			...(item.next_step ? {} : { resolved: 1, needs_daniel: 0 }),
-			answered_at: trackerIsoTime(context.now),
-			answered_by: trackerItemValueOr(body.by, 'daniel'),
-			...(body.answer ? { answer: body.answer } : {}),
-			// Re-stamping the block after the answer records "keep waiting": nothing relaunches.
-			...(body.keep_blocked && item.status === 'blocked' ? { status: 'blocked' } : {}),
-			...(body.done ? { status: 'done' } : {})
-		}
-	};
 }
 
 export function guardTrackerDuplicate(

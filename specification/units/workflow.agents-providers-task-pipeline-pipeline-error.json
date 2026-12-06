@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-task-pipeline-pipeline-error",
+	"uid": "u_aaqc2c24ee",
+	"kind": "workflow",
+	"title": "PipelineError",
+	"responsibility": "Owns the PipelineError command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/workflows/agents-providers/task-pipeline/PipelineError.ts"],
+		"symbols": ["PipelineError"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/task-pipeline/PipelineError.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/task-pipeline/PipelineError.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

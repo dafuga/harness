@@ -28,6 +28,7 @@ public enum BrokerError: LocalizedError {
 
 public enum BrokerPath: String, Sendable {
     case challenge = "/v1/device/challenge"
+    case decisionKey = "/v1/device/decision-key"
     case requests = "/v1/device/requests"
     case decision = "/v1/device/decision"
     case imports = "/v1/device/imports"
@@ -110,6 +111,13 @@ public enum BrokerProtocol {
             .joined(separator: "\n").utf8)
     }
 
+    public static func decisionKeySigningInput(
+        for device: BrokerSigner, nonce: String, decisionKey: String
+    ) -> Data {
+        Data(["CB-DECISION-KEY-V1", device.origin, device.deviceID, nonce, decisionKey]
+            .joined(separator: "\n").utf8)
+    }
+
     public static func validRequestID(_ value: String) -> Bool {
         value.range(of: #"\A[0-9a-f]{32}\z"#, options: .regularExpression) != nil
     }
@@ -120,7 +128,8 @@ public struct BrokerPushTarget: Equatable, Sendable {
     private let brokerFingerprint: String
 
     public init?(userInfo: [AnyHashable: Any]) {
-        guard let target = userInfo["vaultRequest"] as? [String: String],
+        guard userInfo.count == 2, userInfo["aps"] is [String: Any],
+              let target = userInfo["vaultRequest"] as? [String: String],
               Set(target.keys) == ["requestId", "broker"],
               let requestID = target["requestId"], BrokerProtocol.validRequestID(requestID),
               let broker = target["broker"],

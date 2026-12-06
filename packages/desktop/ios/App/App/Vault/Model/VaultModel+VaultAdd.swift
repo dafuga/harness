@@ -58,8 +58,16 @@ extension VaultModel {
     func denyVaultAdd(_ request: VaultAddSummary, at connection: BrokerConnection) async -> Bool {
         await perform(at: connection) {
             guard isCurrent(connection), connection.live(request) else { throw BrokerError.expired }
+            let context = try await authenticate("Decline adding this login")
+            defer { context.invalidate() }
+            try Task.checkCancellation()
+            guard isCurrent(connection), connection.live(request) else { throw BrokerError.expired }
             let api = try client(for: connection)
-            _ = try await api.decideVaultAdd(.init(.deny, request: request), sign: signer(for: connection))
+            _ = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                try await api.decideVaultAdd(
+                    .init(.deny, request: request), challengeSign: signer(for: connection), sign: decisionSign
+                )
+            }
             connection.remove(request)
         }
     }
@@ -80,7 +88,7 @@ extension VaultModel {
             guard review.isCurrent else { throw VaultAddError.reviewExpired }
             let recipient = try importRecipient(context, at: connection)
             let api = try client(for: connection)
-            let delivery = try await claimVaultAdd(request, at: connection, using: api)
+            let delivery = try await claimVaultAdd(request, at: connection, using: api, context: context)
             try Task.checkCancellation()
             guard review.isCurrent else { throw VaultAddError.reviewExpired }
             let origin = connection.configuration.origin
@@ -89,18 +97,21 @@ extension VaultModel {
             let receipt = StoredImportReceipt(origin: origin, add: request, expiresAt: Date().addingTimeInterval(600))
             try vault.saveImport([entry], receipt: receipt, context: context)
             try loadEntries()
-            await sendVaultAddReceipt(receipt, using: api, at: connection)
+            await sendVaultAddReceipt(receipt, using: api, at: connection, context: context)
         }
     }
 
     private func claimVaultAdd(
-        _ request: VaultAddSummary, at connection: BrokerConnection, using api: any DeviceBroker
+        _ request: VaultAddSummary, at connection: BrokerConnection, using api: any DeviceBroker, context: LAContext
     ) async throws -> VaultAddDelivery {
         connection.attemptedAdds[request.id] = request.expiresAt
         connection.remove(request)
         do {
-            guard let claimed = try await api.decideVaultAdd(.init(.approve, request: request),
-                                                            sign: signer(for: connection)) else {
+            guard let claimed = try await withDecisionKey(at: connection, context: context, { decisionSign in
+                try await api.decideVaultAdd(
+                    .init(.approve, request: request), challengeSign: signer(for: connection), sign: decisionSign
+                )
+            }) else {
                 throw VaultAddError.invalidEnvelope
             }
             return claimed

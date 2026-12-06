@@ -1,3 +1,4 @@
+// @harness-uid u_6d2hujopzq
 import type { SyncCall } from './syncPolicy.types';
 import { askAccount } from './syncAccount';
 import { readSyncText, syncProblem } from './syncHttp';

@@ -1,13 +1,14 @@
 import { mkdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { expect, test, vi } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
+import { trackerRunSchema } from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import { trackerContextHandoffs } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff';
 import {
 	readWatchdogAlerts,
-	watchdogItem
+	watchdogSnapshot
 } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { sampleTrackerContexts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext';
 import { trackerWatchdogPort } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort';
@@ -36,11 +37,12 @@ const idle: WatchdogPane = {
 	currentCommand: 'claude',
 	screen: idleScreen,
 	model: 'claude-opus-5-5',
-	contextTokens: 180_000
+	contextTokens: 160_000
 };
 
 function watch(sent = true) {
 	const database = new DatabaseSync(':memory:');
+	onTestFinished(() => database.close());
 	const store = new TrackerPersistenceService(database, host, { now: () => start });
 	store.appendLocal({
 		itemId,
@@ -48,33 +50,47 @@ function watch(sent = true) {
 	});
 	const items = new TrackerItemReadRepository(database);
 	const nudge = vi.fn(async (input: { message: string }) => Boolean(input) && sent);
-	const driver = { ...trackerWatchdogPort({ transcriptRoots: [] }, host), nudge };
+	const close = vi.fn(async (input: { stillComplete: () => boolean }) => input.stillComplete());
+	const driver = { ...trackerWatchdogPort({ transcriptRoots: [] }, host), nudge, close };
+	let currentPane = idle;
+	database.exec(trackerRunSchema);
 	return {
 		nudge,
+		close,
+		setLimit(context_limit: number | null) {
+			store.appendLocal({ itemId, fields: { context_limit } });
+		},
+		seedRunningAttempt() {
+			currentPane = { ...idle, runnerSocket: true, name: 'auto-abc123-r1' };
+			database
+				.prepare(
+					`
+				INSERT INTO runs (id, item_id, model, rung, cli, state, queued_at, started_at, tmux, session_id)
+				VALUES (1, ?, 'claude-opus-5-5', 'opus', 'claude', 'running', ?, ?, ?, ?)
+			`
+				)
+				.run(itemId, start, start, currentPane.name, 'a'.repeat(64));
+		},
 		alert: () => readWatchdogAlerts(store)[`${itemId}:context`]?.reason,
 		notes: () => items.getStored(itemId).notes_log.map(({ text }) => text),
 		async scan(minutes: number, pane: Partial<WatchdogPane> = {}) {
 			const now = start + minutes * minute;
-			await trackerContextHandoffs(
+			const snapshot = watchdogSnapshot(
 				store,
-				driver,
-				{
-					host,
-					now,
-					canRelaunch: true,
-					items: [watchdogItem(items.getStored(itemId))],
-					runs: [],
-					panes: [{ ...idle, ...pane }]
-				},
-				signal
+				[items.getStored(itemId)],
+				[{ ...currentPane, ...pane }],
+				now
 			);
+			await trackerContextHandoffs(store, driver, { ...snapshot, canRelaunch: true }, signal);
 		}
 	};
 }
 
 test('types /compact into an idle Claude pane and raises no alert', async () => {
 	const session = watch();
-	await session.scan(5);
+	await session.scan(5, { contextTokens: 149_999 });
+	expect(session.nudge).not.toHaveBeenCalled();
+	await session.scan(5, { contextTokens: 150_000 });
 	expect(session.nudge).toHaveBeenCalledOnce();
 	expect(session.nudge.mock.calls[0][0]).toMatchObject({ cli: 'claude', message: '/compact' });
 	expect(session.notes().join('\n')).toContain('watchdog typed /compact');
@@ -118,6 +134,60 @@ test('tries from an earlier time over the limit are forgotten', async () => {
 	await session.scan(16);
 	await session.scan(60);
 	expect(session.nudge).toHaveBeenCalledTimes(3);
+	expect(session.alert()).toBeUndefined();
+});
+
+test('a running Claude attempt picks up the stored override and enforces both thresholds', async () => {
+	const session = watch();
+	session.seedRunningAttempt();
+	session.setLimit(200_000);
+	await session.scan(11, { contextTokens: 199_999 });
+	expect(session.nudge).not.toHaveBeenCalled();
+	await session.scan(12, { contextTokens: 200_000 });
+	expect(session.nudge).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({
+			cli: 'claude',
+			message: expect.stringContaining('Save a short checkpoint')
+		}),
+		signal
+	);
+	expect(session.alert()).toContain('200,000 active context token limit');
+	await session.scan(13, { contextTokens: 219_999 });
+	expect(session.close).not.toHaveBeenCalled();
+	await session.scan(14, { contextTokens: 220_000, attached: true });
+	expect(session.close).not.toHaveBeenCalled();
+	await session.scan(15, { contextTokens: 220_000 });
+	expect(session.close).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({ cli: 'claude', force: true, attempt: 'a'.repeat(64) }),
+		signal
+	);
+	expect(session.alert()).toContain('Hard-stopped session at 220,000 tokens');
+});
+
+test('clearing the override restores the default on the next scan', async () => {
+	const session = watch();
+	session.seedRunningAttempt();
+	session.setLimit(200_000);
+	await session.scan(11);
+	expect(session.nudge).not.toHaveBeenCalled();
+	session.setLimit(null);
+	await session.scan(12);
+	expect(session.nudge.mock.calls[0][0]).toMatchObject({ cli: 'claude', message: '/compact' });
+	await session.scan(13, { contextTokens: 169_999 });
+	expect(session.close).not.toHaveBeenCalled();
+	await session.scan(14, { contextTokens: 170_000 });
+	expect(session.close).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({ cli: 'claude', force: true }),
+		signal
+	);
+});
+
+test('leaves the Chief of Staff pane alone even above the hard cap', async () => {
+	const session = watch();
+	session.setLimit(200_000);
+	await session.scan(11, { name: 'cos', contextTokens: 250_000 });
+	expect(session.nudge).not.toHaveBeenCalled();
+	expect(session.close).not.toHaveBeenCalled();
 	expect(session.alert()).toBeUndefined();
 });
 

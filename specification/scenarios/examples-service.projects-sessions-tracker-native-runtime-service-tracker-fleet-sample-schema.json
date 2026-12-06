@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-native-runtime-service-tracker-fleet-sample-schema",
+	"title": "service.projects-sessions-tracker-native-runtime-service-tracker-fleet-sample-schema examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-native-runtime-service-tracker-fleet-sample-schema"],
+	"builds": [],
+	"states": [
+		{
+			"id": "minimal",
+			"title": "A minimal sample parses and unknown keys are stripped",
+			"coverage": "required"
+		},
+		{
+			"id": "bad-optional-parts-dropped",
+			"title": "Malformed optional reports are dropped without rejecting the sample",
+			"coverage": "required"
+		},
+		{
+			"id": "required-fields",
+			"title": "Node, time and runner are required and bounded",
+			"coverage": "required"
+		},
+		{
+			"id": "runner-bounds",
+			"title": "Runner numbers are range checked",
+			"coverage": "required"
+		},
+		{
+			"id": "bad-runner-rejects-sample",
+			"title": "An invalid runner rejects the whole sample",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-native-runtime-service-tracker-fleet-sample-schema.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"minimal",
+				"bad-optional-parts-dropped",
+				"required-fields",
+				"runner-bounds",
+				"bad-runner-rejects-sample"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"minimal",
+				"bad-optional-parts-dropped",
+				"required-fields",
+				"runner-bounds",
+				"bad-runner-rejects-sample"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"minimal",
+				"bad-optional-parts-dropped",
+				"required-fields",
+				"runner-bounds",
+				"bad-runner-rejects-sample"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

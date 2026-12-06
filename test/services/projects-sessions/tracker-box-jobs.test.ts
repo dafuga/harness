@@ -1,10 +1,18 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test, vi } from 'vitest';
 import { trackerBoxJobFixture } from '../../support/trackerBoxJobFixture';
 import { expect } from '../../verificationExpect';
 
 const patient = { timeout: 8_000, interval: 50 };
 const slowCase = { timeout: 30_000 };
+const redactedTestOutput = [
+	'secret=[redacted]',
+	'Authorization: [redacted]',
+	'authorization=[redacted]',
+	'request used bEaReR [redacted] before retry',
+	'62 GB free',
+	''
+].join('\n');
 
 test(
 	'runs a migrated box job on the hub and wakes the owner with its redacted finding',
@@ -19,24 +27,28 @@ test(
 			.prepare('INSERT INTO box_jobs (item_id, cmd, created_at, updated_at) VALUES (?, ?, 1, 1)')
 			.run(
 				id,
-				'echo "item=$TRACKER_ITEM_ID at=$TRACKER_OCCURRENCE cwd=$(basename "$PWD") state=$(basename "$TRACKER_STATE_DIR") service=${HARNESS_TRACKER_PHONE_WRITE_TOKEN:-absent}"; echo "token=abc123"; echo "2 new issues"; exit 10'
+				'echo "item=$TRACKER_ITEM_ID at=$TRACKER_OCCURRENCE cwd=$(basename "$PWD") state=$(basename "$TRACKER_STATE_DIR") service=${HARNESS_TRACKER_PHONE_WRITE_TOKEN:-absent}"; echo "token=abc123"; echo "Authorization: Bearer fixture.stored-token"; echo "2 new issues"; exit 10'
 			);
 		await node.tick();
 		hub.advanceHour();
 		await expect
 			.poll(async () => (await node.tick(), (await node.history(id))[0]), patient)
 			.toMatchObject({ status: 'done', by: 'box-job', note: 'box job: finding: 2 new issues' });
+		const finding = [
+			`item=${id} at=2026-11-21T11:00:00.000Z cwd=${id} state=${id} service=absent`,
+			'token=[redacted]',
+			'Authorization: [redacted]',
+			'2 new issues'
+		].join('\n');
+		const stored = JSON.parse(readFileSync(`${hub.root}/jobs/receipts/${id}.json`, 'utf8'));
+		expect(stored.receipt.output).toBe(`${finding}\n`);
 		expect(node.wakes).toHaveBeenCalledTimes(1);
 		expect(node.wakes.mock.calls[0][0]).toMatchObject({
 			kind: 'recurring_due',
 			itemId: id,
 			payload: {
 				box_job: { exit_code: 10, timed_out: false, status: 'finding' },
-				finding: [
-					`item=${id} at=2026-11-21T11:00:00.000Z cwd=${id} state=${id} service=absent`,
-					'token=[redacted]',
-					'2 new issues'
-				].join('\n')
+				finding
 			}
 		});
 		expect(node.runtime.recurring!.status()).toEqual({
@@ -117,7 +129,14 @@ test('sets, lists, tests and removes a job over the hub API', slowCase, async ()
 		expect(response.status).toBe(400);
 		expect(response.body.error).toContain(message);
 	}
-	const cmd = 'echo "secret=hunter2"; echo "62 GB free"';
+	const cmd = [
+		'exec 1>&2',
+		'echo "secret=hunter2"',
+		'echo "Authorization: Bearer fixture.header-token"',
+		'echo "authorization=bAsIc Zml4dHVyZTp0ZXN0=="',
+		'echo "request used bEaReR fixture.bare-token before retry"',
+		'echo "62 GB free"'
+	].join('; ');
 	expect(await node.request('POST', route, { cmd, timeout_s: 30 })).toMatchObject({
 		status: 200,
 		body: { item_id: id, cmd, wake_on: 'finding', timeout_s: 30 }
@@ -135,7 +154,7 @@ test('sets, lists, tests and removes a job over the hub API', slowCase, async ()
 		exit_code: 0,
 		timed_out: false,
 		finding: false,
-		output: 'secret=[redacted]\n62 GB free\n'
+		output: redactedTestOutput
 	});
 	expect(await node.history(id)).toEqual([]);
 	expect(node.wakes).not.toHaveBeenCalled();

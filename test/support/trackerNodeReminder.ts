@@ -1,7 +1,28 @@
 import { expect } from 'vitest';
-import { fixtureTrackerJson } from './trackerNodeProcess';
+import { fixtureTrackerJson, trackerProcess } from './trackerNodeProcess';
 import type { TrackerFixtureReceipts, TrackerNodeFixture } from './trackerNodeProcess.types';
 import { verifyCosDryRun } from './verifyCosDryRun';
+
+export async function verifyUnlistedCallback(
+	spoke: TrackerNodeFixture,
+	base: string,
+	receipts: TrackerFixtureReceipts
+) {
+	const { id } = await fixtureTrackerJson(spoke, [
+		'add',
+		'Unlisted completion callback fixture',
+		'--callback-url',
+		base + '/unlisted'
+	]);
+	await fixtureTrackerJson(spoke, ['done', id]);
+	const notice = 'Item callback skipped for done: URL is not on this node’s callback allowlist.';
+	await expect
+		.poll(() => fixtureTrackerJson(spoke, ['needs-attention']), { timeout: 8_000 })
+		.toContainEqual(expect.objectContaining({ item_id: id, reason: notice }));
+	const shown = await trackerProcess(spoke, ['show', id]).exited;
+	expect(shown.stdout).toContain(notice);
+	expect([...receipts.values()].filter(({ path }) => path === '/unlisted')).toEqual([]);
+}
 
 export async function verifyReminder(
 	hub: TrackerNodeFixture,

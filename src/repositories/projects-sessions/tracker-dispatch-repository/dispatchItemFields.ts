@@ -17,10 +17,7 @@ import {
 } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerItem } from '../TrackerItemReadRepository.types';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
-import type {
-	TrackerDispatchRepositoryOptions,
-	TrackerDispatchRow
-} from '../TrackerDispatchRepository.types';
+import type { TrackerDispatchRow } from '../TrackerDispatchRepository.types';
 
 /** The item's first BRIEF note, which task-type inference reads. */
 export const trackerBriefProjection = `(SELECT n.text FROM item_notes n WHERE n.item_id = i.id
@@ -39,6 +36,7 @@ export function dispatchItem(
 		status: (row.status ?? 'open') as TrackerDispatchItem['status'],
 		kind: row.kind ?? 'task',
 		notes: row.notes,
+		adapter_instructions: row.adapter_instructions,
 		owner: row.owner,
 		agent: row.agent,
 		due: row.due,
@@ -103,7 +101,7 @@ function answeredBlock(
 	const answer = clocks.answer ?? '';
 	const status = clocks.status ?? '';
 	if (!hasRecentAnswer(row, answer, clocks.question ?? '')) return false;
-	if (row.status === 'blocked') return answer > status;
+	if (row.status === 'blocked') return canResumeAnsweredBlock(clocks, answer, status);
 	if (
 		row.status !== 'in_progress' ||
 		(row.blocked_reason && answer <= (clocks.blocked_reason ?? ''))
@@ -116,6 +114,12 @@ function answeredBlock(
 	return Math.max(trackerClockMilliseconds(answer), trackerClockMilliseconds(status)) >= ended;
 }
 
+// A human answer can clear its own decision while the capacity wait still holds.
+function canResumeAnsweredBlock(clocks: Record<string, string>, answer: string, status: string) {
+	const wait = clocks.machine_wait;
+	return answer > status && (wait !== status || wait !== clocks.blocked_reason);
+}
+
 function hasRecentAnswer(row: TrackerDispatchRow, answer: string, question: string): boolean {
 	return Boolean(row.answered_at && row.resolved && !row.needs_daniel && answer > question);
 }
@@ -125,6 +129,8 @@ export function trackerStoredSchedulingHold(item: TrackerItem, now: number) {
 		{
 			title: item.title ?? '',
 			kind: item.kind ?? 'task',
+			notes: item.notes,
+			task_type: item.task_type,
 			status: item.status as TrackerDispatchItem['status'],
 			agent: item.agent,
 			owner: item.owner,
@@ -191,23 +197,4 @@ function portableLaunchItem(item: TrackerDispatchItem, now: number) {
 	return !item.sensitive && !item.repo && schedulingHold(item, now) === null;
 }
 
-export function hasUnmanagedSession(
-	db: SqliteDatabase,
-	itemId: string,
-	options: TrackerDispatchRepositoryOptions
-): boolean {
-	const now = options.now?.() ?? Date.now();
-	const recent = now - (options.policy?.maxRunMinutes ?? 480) * 60_000;
-	return Boolean(
-		db
-			.prepare(
-				"SELECT 1 FROM runs WHERE item_id = ? AND (auto_token IS NULL OR state = 'observed') AND state IN ('queued','running','verifying','observed') LIMIT 1"
-			)
-			.get(itemId) ??
-		db
-			.prepare(
-				"SELECT 1 FROM remote_runs WHERE item_id = ? AND (auto_token IS NULL OR state = 'observed') AND state IN ('queued','running','verifying','observed') AND coalesce(resumed_at, started_at, queued_at, 0) >= ? LIMIT 1"
-			)
-			.get(itemId, recent)
-	);
-}
+export { hasUnmanagedSession } from './dispatchSessionState';

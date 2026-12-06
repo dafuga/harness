@@ -1,0 +1,69 @@
+{
+	"name": "5zpxw0-needs-you-canary-selectors",
+	"goal": "needs-you canary answers the Tracker ask on the current Hub Tasks board and waits for Chief of Staff release",
+	"createdAt": "2026-12-01T15:25:38.518Z",
+	"updatedAt": "2026-12-01T15:38:46.842Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-01T15:30:02.271Z",
+			"evidence": "Canary read .hh-needs-list on Home; current Hub shows Tracker asks as cards in #hb-column-needs on Tasks with choices in .hb-detail. Held-for-review drafts used up the 120 s wait. Expected: navigate, open card, press; alert CoS and wait first."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-01T15:30:03.649Z",
+			"evidence": "test/needs-you-canary*.test.ts used a fake CanaryWeb and a fake Tracker with no review gate, so neither page selectors nor drafts were exercised. Added packages/hub/tests/e2e/hub-needs-you-canary.spec.ts (real built Hub) and test/needs-you-canary-review.test.ts (draft model)."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-01T15:30:05.553Z",
+			"evidence": "Recorded red at 233ab9608a: 3/3 review tests failed. hub-needs-you-canary.spec.ts also failed 2/2 (desktop, phone) on the unfixed scripts."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-01T15:30:07.680Z",
+			"evidence": "baab6b4f20: board selectors, awaitRelease, unflag of held drafts"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-01T15:30:10.797Z",
+			"evidence": "Recorded green at baab6b4f20; hub-needs-you-canary.spec.ts 2/2 passed; 26/26 canary unit tests passed"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-01T15:32:14.178Z",
+			"evidence": "siblings-aaa649c1-8b89-4833-906d-11dd62aa768b.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-01T15:38:46.842Z",
+			"evidence": "At baab6b4f20: 26/26 canary unit tests, hub-needs-you-canary.spec.ts 2/2 (desktop, phone) on the built Hub, prettier clean. Live web surface on production passed 2026-12-01T15:38:30Z after a Chief of Staff release (test item rjz3f2f6zg, answered_by=Daniel via Hub, option 3). No UI code changed and the canary spec forbids live Hub screenshots, so none were taken. Mac and iPhone are tap-only and were not run."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

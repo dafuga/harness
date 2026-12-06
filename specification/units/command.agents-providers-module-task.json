@@ -246,6 +246,16 @@
 			"unit": "service.agents-providers-module-task-worker",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-host-concurrency",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-host-concurrency-service-sample-host-admission",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

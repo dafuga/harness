@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-command.projects-sessions-tracker-command-with-tracker-attachments",
+	"title": "command.projects-sessions-tracker-command-with-tracker-attachments examples",
+	"kind": "headless",
+	"units": ["command.projects-sessions-tracker-command-with-tracker-attachments"],
+	"builds": [],
+	"states": [
+		{
+			"id": "non-flag-command-passes-through-untouched",
+			"title": "A command other than flag or release is returned as is without reading documents",
+			"coverage": "required"
+		},
+		{
+			"id": "flag-without-attachment-words-passes-through",
+			"title": "A flag with no --spec, --doc or --design is returned as is",
+			"coverage": "required"
+		},
+		{
+			"id": "flag-with-spec-adds-attachments-to-body",
+			"title": "A flag with --spec sends the collected attachments in the request body",
+			"coverage": "required"
+		},
+		{
+			"id": "release-with-doc-and-design-collects-both",
+			"title": "A release command with --doc and --design also collects attachments",
+			"coverage": "required"
+		},
+		{
+			"id": "collection-failure-propagates",
+			"title": "An attachment read failure rejects instead of sending the flag",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/command.projects-sessions-tracker-command-with-tracker-attachments.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"non-flag-command-passes-through-untouched",
+				"flag-without-attachment-words-passes-through",
+				"flag-with-spec-adds-attachments-to-body",
+				"release-with-doc-and-design-collects-both",
+				"collection-failure-propagates"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"non-flag-command-passes-through-untouched",
+				"flag-without-attachment-words-passes-through",
+				"flag-with-spec-adds-attachments-to-body",
+				"release-with-doc-and-design-collects-both",
+				"collection-failure-propagates"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"non-flag-command-passes-through-untouched",
+				"flag-without-attachment-words-passes-through",
+				"flag-with-spec-adds-attachments-to-body",
+				"release-with-doc-and-design-collects-both",
+				"collection-failure-propagates"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

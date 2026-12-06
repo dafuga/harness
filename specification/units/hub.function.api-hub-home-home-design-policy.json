@@ -1,0 +1,114 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.api-hub-home-home-design-policy",
+	"uid": "u_wavjebgzbv",
+	"kind": "function",
+	"title": "homeDesignPolicy",
+	"responsibility": "Serves a pinned design canvas referenced by an open ask on the verified owner's published Hub Home.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/hub-home/homeDesignPolicy.ts"],
+		"symbols": ["browseHomeDesign"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "browseHomeDesign.url",
+				"type": "URL",
+				"required": true,
+				"description": "Request URL whose single 64-hex query parameter `id` selects a design attachment."
+			},
+			{
+				"name": "browseHomeDesign.deps",
+				"type": "HomeDeps",
+				"required": true,
+				"description": "Hub home dependencies providing the published-home bucket, clock timestamp, and design loader."
+			},
+			{
+				"name": "browseHomeDesign.actor",
+				"type": "Actor",
+				"required": true,
+				"description": "Authenticated owner actor whose published home asks are checked for the pinned design URL."
+			}
+		],
+		"outputs": [
+			{
+				"name": "browseHomeDesign",
+				"type": "unknown",
+				"description": "HTTP status (200, 400, 404, or 503) and JSON body containing either the loaded design canvas or an error code."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "browseHomeDesign",
+				"inputs": [
+					{
+						"name": "browseHomeDesign.url",
+						"type": "URL",
+						"required": true,
+						"description": "Request URL whose single 64-hex query parameter `id` selects a design attachment."
+					},
+					{
+						"name": "browseHomeDesign.deps",
+						"type": "HomeDeps",
+						"required": true,
+						"description": "Hub home dependencies providing the published-home bucket, clock timestamp, and design loader."
+					},
+					{
+						"name": "browseHomeDesign.actor",
+						"type": "Actor",
+						"required": true,
+						"description": "Authenticated owner actor whose published home asks are checked for the pinned design URL."
+					}
+				],
+				"outputs": [
+					{
+						"name": "browseHomeDesign",
+						"type": "unknown",
+						"description": "HTTP status (200, 400, 404, or 503) and JSON body containing either the loaded design canvas or an error code."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-delivery-review",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.api-hub-home-home-store",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/hub-home/homeDesignPolicy.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/hub-home/homeDesignPolicy.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

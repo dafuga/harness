@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../shared-primitives/atoms -->
 <!-- @harness-uid u_yocob4btjw -->
 <script lang="ts">
+	import DictationField from '../shared-primitives/DictationField.svelte';
 	import type { CatalogFilter } from '../../utils/explorer-ui/entityCatalog';
 	import HarnessIcon from './HarnessIcon.svelte';
 	let {
@@ -20,15 +21,17 @@
 	aria-label={`Find ${noun}`}
 	data-harness-component="harness-explorer-controls"
 >
-	<hx-label class="ex-search">
-		<HarnessIcon name="search" size={18} />
-		<hx-input
-			type="search"
-			placeholder={`Search ${noun}…`}
-			aria-label={`Search ${noun}`}
-			bind:value={filter.search}
-		/>
-	</hx-label>
+	<DictationField
+		><hx-label class="ex-search">
+			<HarnessIcon name="search" size={18} />
+			<hx-input
+				type="search"
+				placeholder={`Search ${noun}…`}
+				aria-label={`Search ${noun}`}
+				bind:value={filter.search}
+			/>
+		</hx-label></DictationField
+	>
 </hx-div>
 
 <style>

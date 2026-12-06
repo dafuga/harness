@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test, vi } from 'vitest';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { TrackerSupervisorService } from '../../../src/services/projects-sessions/TrackerSupervisorService';
+import { trackerNodeApi } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeListeners';
 import { trackerNodeRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
 import type { TrackerNodeConfig } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import { withTempDir } from '../../support/temporary';
@@ -13,6 +15,9 @@ const itemId = 'abc123def4';
 const owner = 'daniel-primary-mbp';
 const signal = new AbortController().signal;
 const callback = 'http://127.0.0.1:1/completion-fixture';
+const unlisted = 'http://127.0.0.1:1/private-fixture-path';
+const skippedId = 'skip123de4';
+const skipReason = 'Item callback skipped for done: URL is not on this node’s callback allowlist.';
 
 test('adopts only the matching retained session and delivers its Tracker completion once', () =>
 	measureWorkload('repository.projects-sessions-tracker-dispatch', 'legacy-session-adoption', () =>
@@ -42,10 +47,50 @@ async function proveRetainedSession(root: string) {
 			hostSessionId: 'retained-pane'
 		});
 		await verifyLegacyCompletion(runtime, send);
+		await verifyUnlistedCallback(runtime, send);
 	} finally {
 		vi.unstubAllGlobals();
 		database.close();
 	}
+}
+
+async function verifyUnlistedCallback(
+	runtime: TrackerNativeRuntimeService,
+	send: ReturnType<typeof vi.fn>
+) {
+	runtime.store.appendLocal({
+		itemId: skippedId,
+		fields: {
+			title: 'Unlisted Tracker callback fixture',
+			status: 'done',
+			callback: JSON.stringify({ url: unlisted, node: owner })
+		}
+	});
+	await runtime.notifications!.tick([skippedId]);
+	await runtime.notifications!.tick();
+	expect(send).toHaveBeenCalledTimes(1);
+	const item = await runtime.items.handle(
+		new Request(`http://tracker-fixture.invalid/items/${skippedId}`)
+	);
+	expect(await item.json()).toMatchObject({
+		status: 'done',
+		needs_daniel: false,
+		notes_log: [{ text: expect.stringContaining(skipReason) }]
+	});
+	const alerts = await trackerNodeApi(
+		new Request('http://tracker-fixture.invalid/needs-attention'),
+		runtime,
+		new TrackerSupervisorService(runtime),
+		'fixture-fence'
+	);
+	expect(await alerts.json()).toMatchObject([
+		{ item_id: skippedId, kind: 'callback-skipped', reason: skipReason }
+	]);
+	const delivery = runtime.store.database
+		.prepare('SELECT status, attempts, target, last_error FROM deliveries WHERE item_id = ?')
+		.all(skippedId);
+	expect(delivery).toMatchObject([{ status: 'failed', attempts: 0, last_error: skipReason }]);
+	expect(JSON.stringify(delivery)).not.toContain(unlisted);
 }
 
 function seedActiveJob(runtime: TrackerNativeRuntimeService): void {
@@ -117,7 +162,7 @@ function legacyConfig(root: string, driver: string): TrackerNodeConfig {
 		legacyFenceFile: join(root, 'fence'),
 		syncSecretFile,
 		notifications: {
-			targets: { completion: { url: callback } },
+			targets: { completion: { url: callback }, unlisted: { url: unlisted } },
 			itemCallbacks: ['completion']
 		},
 		hostEffects: {

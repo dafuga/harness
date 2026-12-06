@@ -32,30 +32,39 @@ function services(overrides: Partial<DeliveryServices> = {}) {
 	};
 }
 
-test('records, uploads, attaches, completes, then publishes the delivery', async () => {
-	const deps = services();
-	const { url, delivery } = await deliverFeature(input, deps);
-	expect(delivery).toMatchObject({
-		id: item.id,
-		stage: 'staging',
-		project: 'harness',
-		durationSeconds: 25
-	});
-	expect(deps.storeVideo).toHaveBeenCalledWith(delivery, Buffer.from('fixture clip'));
-	expect(deps.attach).toHaveBeenCalledWith(item.id, {
-		links: [{ label: 'Feature video · staging', url }]
-	});
-	expect(deps.record).toHaveBeenCalledWith(
-		item.id,
-		expect.stringContaining(`Release proof\nFeature video · staging ${url}`),
-		true
-	);
-	expect(deps.publish).toHaveBeenCalledWith(delivery);
-	const calls = [deps.capture, deps.storeVideo, deps.attach, deps.record, deps.publish].map(
-		(operation) => vi.mocked(operation).mock.invocationCallOrder[0]
-	);
-	expect(calls).toEqual(calls.slice().sort((a, b) => a - b));
-});
+test.each([
+	{ title: item.title, expectedTitle: item.title },
+	{ title: 'a'.repeat(500), expectedTitle: 'a'.repeat(500) },
+	{ title: 'a'.repeat(501), expectedTitle: 'a'.repeat(500) },
+	{ title: `${'a'.repeat(499)}🚀b`, expectedTitle: `${'a'.repeat(499)}🚀` }
+])(
+	'records, uploads, attaches, completes, then publishes the delivery (case %#)',
+	async ({ title, expectedTitle }) => {
+		const deps = services({ readItem: async () => ({ ...item, title }) });
+		const { url, delivery } = await deliverFeature(input, deps);
+		expect(delivery).toMatchObject({
+			id: item.id,
+			title: expectedTitle,
+			stage: 'staging',
+			project: 'harness',
+			durationSeconds: 25
+		});
+		expect(deps.storeVideo).toHaveBeenCalledWith(delivery, Buffer.from('fixture clip'));
+		expect(deps.attach).toHaveBeenCalledWith(item.id, {
+			links: [{ label: 'Feature video · staging', url }]
+		});
+		expect(deps.record).toHaveBeenCalledWith(
+			item.id,
+			expect.stringContaining(`Release proof\nFeature video · staging ${url}`),
+			true
+		);
+		expect(deps.publish).toHaveBeenCalledWith(delivery);
+		const calls = [deps.capture, deps.storeVideo, deps.attach, deps.record, deps.publish].map(
+			(operation) => vi.mocked(operation).mock.invocationCallOrder[0]
+		);
+		expect(calls).toEqual(calls.slice().sort((a, b) => a - b));
+	}
+);
 
 test('blocks feature delivery before storing when the video is outside 20–60 seconds', async () => {
 	const deps = services({

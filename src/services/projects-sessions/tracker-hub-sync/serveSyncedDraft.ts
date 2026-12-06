@@ -8,17 +8,16 @@ import { trackerHubResponse } from './hubHttp';
 
 export function serveSyncedDraft(
 	service: TrackerOutgoingDraftService,
-	method: string,
-	body: string,
+	{ method, subPath, body }: { method: string; subPath: string; body: string },
 	peer: string
 ): Response {
 	if (Buffer.byteLength(body) > outgoingDraftBodyLimit)
 		return trackerHubResponse(413, { error: 'body too large' });
-	let input: unknown;
+	let payload: unknown;
 	try {
-		input = method === 'POST' ? JSON.parse(body) : undefined;
+		payload = method === 'POST' && subPath === '' ? JSON.parse(body) : undefined;
 	} catch {
 		return trackerHubResponse(400, { error: 'invalid JSON body' });
 	}
-	return outgoingDraftAgentApi(service, method, input, peer);
+	return outgoingDraftAgentApi(service, { method, subPath, payload }, peer);
 }

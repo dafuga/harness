@@ -22,6 +22,18 @@ export class TrackerAdapterRepository {
 			.get(sourceId, externalId) as TrackerAdapterLink | undefined;
 	}
 
+	hasLiveIssueLink(sourceId: string, externalId: string): boolean {
+		return Boolean(
+			this.database
+				.prepare(
+					`SELECT 1 FROM adapter_links AS link JOIN items AS item ON item.id = link.item_id
+			WHERE link.source_id = ? AND link.external_id = ?
+			AND item.deleted = 0 AND item.title IS NOT NULL`
+				)
+				.get(sourceId, externalId)
+		);
+	}
+
 	linkByKey(sourceId: string, key: string): TrackerAdapterLink | undefined {
 		return this.database
 			.prepare(

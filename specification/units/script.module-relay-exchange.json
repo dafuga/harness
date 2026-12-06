@@ -1,0 +1,282 @@
+{
+	"schemaVersion": 1,
+	"id": "script.module-relay-exchange",
+	"uid": "u_pk7utwyg6n",
+	"kind": "script",
+	"title": "exchange",
+	"responsibility": "Owns the exchange build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/module-relay/exchange.ts"],
+		"symbols": ["packAssignment", "fetchAssignment", "collectCheckpoint", "receiveCheckpoint"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "packAssignment.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "packAssignment.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "packAssignment.directory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "fetchAssignment.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "fetchAssignment.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "fetchAssignment.directory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "collectCheckpoint.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "collectCheckpoint.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "collectCheckpoint.directory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "receiveCheckpoint.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "receiveCheckpoint.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "receiveCheckpoint.directory",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "packAssignment",
+				"type": "unknown"
+			},
+			{
+				"name": "fetchAssignment",
+				"type": "unknown"
+			},
+			{
+				"name": "collectCheckpoint",
+				"type": "unknown"
+			},
+			{
+				"name": "receiveCheckpoint",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ModuleRelayError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "packAssignment",
+				"inputs": [
+					{
+						"name": "packAssignment.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "packAssignment.assignment",
+						"type": "Assignment",
+						"required": true
+					},
+					{
+						"name": "packAssignment.directory",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "packAssignment",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "fetchAssignment",
+				"inputs": [
+					{
+						"name": "fetchAssignment.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "fetchAssignment.assignment",
+						"type": "Assignment",
+						"required": true
+					},
+					{
+						"name": "fetchAssignment.directory",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fetchAssignment",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "collectCheckpoint",
+				"inputs": [
+					{
+						"name": "collectCheckpoint.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "collectCheckpoint.assignment",
+						"type": "Assignment",
+						"required": true
+					},
+					{
+						"name": "collectCheckpoint.directory",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "collectCheckpoint",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "receiveCheckpoint",
+				"inputs": [
+					{
+						"name": "receiveCheckpoint.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "receiveCheckpoint.assignment",
+						"type": "Assignment",
+						"required": true
+					},
+					{
+						"name": "receiveCheckpoint.directory",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "receiveCheckpoint",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.stable-json",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-bundles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-checkpoint",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-module-relay-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-protocol",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-queue",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/module-relay/exchange.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/module-relay/exchange.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

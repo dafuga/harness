@@ -1,0 +1,225 @@
+{
+	"schemaVersion": 1,
+	"id": "script.module-relay-worker",
+	"uid": "u_amb7f445i6",
+	"kind": "script",
+	"title": "worker",
+	"responsibility": "Owns the worker build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/module-relay/worker.ts"],
+		"symbols": ["requireNucAccount", "nucWorkerEnvironment", "startAssignment", "runAssignment"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "startAssignment.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "startAssignment.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "startAssignment.cli",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runAssignment.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "runAssignment.assignment",
+				"type": "Assignment",
+				"required": true
+			},
+			{
+				"name": "runAssignment.worker",
+				"type": "ModuleTaskWorkerService",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "requireNucAccount",
+				"type": "unknown"
+			},
+			{
+				"name": "nucWorkerEnvironment",
+				"type": "unknown"
+			},
+			{
+				"name": "startAssignment",
+				"type": "unknown"
+			},
+			{
+				"name": "runAssignment",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ModuleRelayError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "requireNucAccount",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "requireNucAccount",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nucWorkerEnvironment",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "nucWorkerEnvironment",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "startAssignment",
+				"inputs": [
+					{
+						"name": "startAssignment.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "startAssignment.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "startAssignment.cli",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "startAssignment",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runAssignment",
+				"inputs": [
+					{
+						"name": "runAssignment.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "runAssignment.assignment",
+						"type": "Assignment",
+						"required": true
+					},
+					{
+						"name": "runAssignment.worker",
+						"type": "ModuleTaskWorkerService",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "runAssignment",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ModuleRelayError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.stable-json",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-module-relay-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-protocol",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-queue",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-module-task-worker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/module-relay/worker.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/module-relay/worker.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -86,7 +86,7 @@ test('Names known computers and empty columns', () => {
 	const filtered = emptyColumn('todo', 'x');
 	expect(box).toBe('Box');
 	expect(other).toBe('other-host');
-	expect(needs).toBe('Nothing needs you');
+	expect(needs).toBe('Nothing for you');
 	expect(todo).toBe('Nothing here');
 	expect(filtered).toBe('No matching tasks');
 	recordExampleCases(

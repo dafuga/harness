@@ -1,3 +1,11 @@
+---
+status: planned
+shippedIn: null
+unitIds: []
+owner: null
+reviewedAt: null
+---
+
 # Multiple-choice card in Harness chats (designs only)
 
 Tracker v0nwyk. Daniel, 1 Dec: "we also need a card for multiple choices in the harness chats".

@@ -1,4 +1,6 @@
 // @harness-uid u_b4uzqkb2i6
+import { moduleTaskCheckLabel } from '../../../core/execution-runtimes/resourceTypes';
+import { ResourceQueueService } from '../../execution-runtimes/ResourceQueueService';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { BoundedCommandFailure } from '../../../adapters/execution-runtimes/bounded-command-adapter/commandFailure';
 import type { ModuleTask } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
@@ -12,16 +14,9 @@ export async function runTaskCheck(
 	cwd: string,
 	signal: AbortSignal
 ) {
-	const [program, ...args] = check.argv;
 	const startedAt = performance.now();
 	try {
-		const { code, stdout, stderr } = await new BoundedCommandAdapter().run(program, args, {
-			cwd,
-			signal,
-			timeoutMs: check.timeoutMs ?? 180_000,
-			maxBuffer: 1024 * 1024,
-			env: { HARNESS_RESOURCES_HOME: process.env.HARNESS_RESOURCES_HOME }
-		});
+		const { code, stdout, stderr } = await checkOnHost(check, cwd, signal);
 		return {
 			receipt: {
 				status: code === 0 ? ('passed' as const) : ('failed' as const),
@@ -40,6 +35,40 @@ export async function runTaskCheck(
 			},
 			output: failure ? checkOutputTail(failure.stdout, failure.stderr) : ''
 		};
+	}
+}
+
+async function checkOnHost(
+	check: NonNullable<ModuleTask['check']>,
+	cwd: string,
+	signal: AbortSignal
+) {
+	const env = {
+		HARNESS_RESOURCES_HOME: process.env.HARNESS_RESOURCES_HOME,
+		HARNESS_RESOURCE_LEASE: process.env.HARNESS_RESOURCE_LEASE,
+		MAKEFLAGS: '-j1',
+		CMAKE_BUILD_PARALLEL_LEVEL: '1'
+	};
+	const queue = new ResourceQueueService({ env });
+	const [program, ...args] = check.argv;
+	try {
+		return await queue.run(
+			{ label: moduleTaskCheckLabel, priority: 'coding', cpus: 1, memoryMiB: 2048 },
+			(context) =>
+				new BoundedCommandAdapter().run(program, args, {
+					cwd,
+					signal,
+					timeoutMs: check.timeoutMs ?? 180_000,
+					maxBuffer: 1024 * 1024,
+					env: context.env,
+					onSpawn: ({ pid }) => {
+						if (pid) context.track(pid);
+					}
+				}),
+			{ signal }
+		);
+	} finally {
+		queue.close();
 	}
 }
 

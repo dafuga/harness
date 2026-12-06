@@ -1,3 +1,4 @@
+// @harness-uid u_nljqhyunac
 import type { Handler } from './syncRoutes.types';
 import type { SyncCall, SyncDeps } from './syncPolicy.types';
 import { hubHttpFailure } from '../[...path]/hub-api-controller/hubHttp';
@@ -8,8 +9,14 @@ import { isDeviceId, SYNC_PREFIX, syncProblem } from './syncHttp';
 import { foreignUpgrade, live, namedDevice } from './syncLive';
 import { getObject, listObjects, putObject } from './syncObjects';
 import { postOps, readOps } from './syncOps';
+import { serveAgentChat } from './agent-chat/agentChatRoutes';
 
 const routes: Record<string, Record<string, { handler: Handler; parts: number[] }>> = {
+	chats: {
+		GET: { handler: serveAgentChat, parts: [2, 3] },
+		POST: { handler: serveAgentChat, parts: [3, 4] },
+		PUT: { handler: serveAgentChat, parts: [3, 4] }
+	},
 	chain: { GET: { handler: readChain, parts: [1] }, POST: { handler: appendChain, parts: [1] } },
 	grants: { GET: { handler: readGrants, parts: [1] }, POST: { handler: putGrants, parts: [1] } },
 	ops: { GET: { handler: readOps, parts: [2] }, POST: { handler: postOps, parts: [2] } },

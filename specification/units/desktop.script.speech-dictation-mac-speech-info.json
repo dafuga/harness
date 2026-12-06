@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.script.speech-dictation-mac-speech-info",
+	"uid": "u_b4qxtq5akk",
+	"kind": "script",
+	"title": "macSpeechInfo",
+	"responsibility": "Names the Mac speech executable and supplies its microphone and speech recognition permission descriptions.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/scripts/speech-dictation/macSpeechInfo.plist"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/scripts/speech-dictation/macSpeechInfo.plist",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/scripts/speech-dictation/macSpeechInfo.plist"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

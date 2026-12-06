@@ -13,7 +13,7 @@
 			"src/services/reports-media/impact-service/impactSeeds.types.ts",
 			"src/utils/reports-media/impactSeeds.ts"
 		],
-		"symbols": ["impactSeeds", "Sides", "ImpactSeeds", "impactSeeds"]
+		"symbols": ["impactSeeds", "Sides", "SeededChange", "ImpactSeeds", "impactSeeds"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -319,6 +319,12 @@
 						}
 					}
 				]
+			},
+			{
+				"name": "impactSeeds.checkedElsewhere",
+				"type": "(path: string) => boolean",
+				"required": false,
+				"description": "Optional predicate naming paths another check already covers, such as Swift a Mac compiles natively. Such a path seeds the graph only when a non-ownership edge on either side's graph points at it, and never adds an expansion. Defaults to undefined, which treats no path that way."
 			}
 		],
 		"outputs": [
@@ -635,6 +641,12 @@
 								}
 							}
 						]
+					},
+					{
+						"name": "impactSeeds.checkedElsewhere",
+						"type": "(path: string) => boolean",
+						"required": false,
+						"description": "Optional predicate naming paths another check already covers, such as Swift a Mac compiles natively. Such a path seeds the graph only when a non-ownership edge on either side's graph points at it, and never adds an expansion. Defaults to undefined, which treats no path that way."
 					}
 				],
 				"outputs": [

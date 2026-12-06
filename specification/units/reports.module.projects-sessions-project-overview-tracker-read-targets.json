@@ -10,6 +10,7 @@
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/project-overview/trackerReadTargets.ts"],
 		"symbols": [
+			"hostConcurrencySchema",
 			"TRACKER_TIMEOUT_MS",
 			"TRACKER_GET_URLS",
 			"ITEM_STATUSES",
@@ -62,7 +63,13 @@
 		"operations": [],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "function.execution-runtimes-host-concurrency",
+			"via": "reexport",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "packages/reports/src/lib/projects-sessions/project-overview/trackerReadTargets.ts",

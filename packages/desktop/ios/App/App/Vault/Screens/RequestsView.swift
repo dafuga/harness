@@ -18,6 +18,8 @@ struct RequestsView: View {
             TimelineView(.periodic(from: .now, by: 1)) { _ in
                 if model.connections.isEmpty, moveAvailable {
                     CredentialVaultMoveView(model: model)
+                } else if approvers.isEmpty, !model.browsersToConnect.isEmpty {
+                    List { ProtectedBrowserSection(model: model) }
                 } else if approvers.isEmpty {
                     ContentUnavailableView("Recovery device", systemImage: "lock.shield",
                         description: Text("Use Settings to restore a verified backup."))

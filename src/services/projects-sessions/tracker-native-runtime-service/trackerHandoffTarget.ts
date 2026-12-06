@@ -12,9 +12,17 @@ import { isCodexRateLimitExhausted } from './trackerCodexRateLimits';
 import { isContextCheckpoint } from './trackerWatchdogContext';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
 
-export const trackerContextLimit = 80_000;
-export const trackerHardContextLimit = 120_000;
+export const trackerContextLimit = 150_000;
+export const trackerHardContextLimit = 170_000;
 const panes = new WatchdogPaneService();
+
+/** Resolve the default policy or one item's soft limit and 20,000-token grace. */
+export function trackerContextLimits(limit: number | null = null): { soft: number; hard: number } {
+	return {
+		soft: limit ?? trackerContextLimit,
+		hard: limit == null ? trackerHardContextLimit : limit + 20_000
+	};
+}
 
 /** The session over the context limit, or part way through a handoff, and the item it works on. */
 export function handoffTarget(
@@ -22,35 +30,43 @@ export function handoffTarget(
 	scan: WatchdogScan,
 	pane: WatchdogPane
 ): TrackerHandoffTarget | undefined {
-	if (!pane.live) return undefined;
-	const run = scan.runs.find((candidate) => panes.matchesRun(pane, candidate));
+	if (!pane.live || pane.name === 'cos') return undefined;
+	const run = paneRun(scan, pane);
 	const row = paneItem(scan, pane, run);
 	if (!handoffEligible(row)) return undefined;
 	const requested =
 		checkpointStart(row, pane, run, scan.host) || Number(store.getMeta(handoffKey(pane)));
 	const cli = run?.cli ?? paneProvider(pane);
-	const reason = handoffReason(store, { pane, cli, requested, now: scan.now });
+	const { contextLimit } = row;
+	const overLimit = (pane.contextTokens ?? 0) >= trackerContextLimits(contextLimit).soft;
+	const reason = handoffReason(store, { cli, requested, overLimit, now: scan.now });
 	if (!reason) return undefined;
-	return { pane, id: row.id, requested, runId: run?.id, cli, reason };
+	return { pane, id: row.id, requested, runId: run?.id, cli, reason, contextLimit };
 }
 
 function handoffReason(
 	store: TrackerPersistenceService,
 	{
-		pane,
 		cli,
 		requested,
+		overLimit,
 		now
-	}: { pane: WatchdogPane; cli?: TrackerHandoffTarget['cli']; requested: number; now: number }
+	}: { cli?: TrackerHandoffTarget['cli']; requested: number; overLimit: boolean; now: number }
 ): TrackerHandoffTarget['reason'] | undefined {
 	if (cli === 'codex' && isCodexRateLimitExhausted(store, now)) return 'codex-quota';
-	if ((pane.contextTokens ?? 0) > trackerContextLimit || requested) return 'context';
+	if (overLimit || requested) return 'context';
 	return undefined;
 }
 
-/** An absent reading is unknown, not low: most scans do not sample the transcript. */
-export function belowContextLimit({ contextTokens }: WatchdogPane) {
-	return contextTokens !== undefined && contextTokens <= trackerContextLimit;
+/** An absent reading is unknown: most scans do not sample the transcript. */
+export function belowContextLimit(scan: WatchdogScan, pane: WatchdogPane) {
+	if (pane.contextTokens === undefined) return false;
+	const limit = paneItem(scan, pane, paneRun(scan, pane))?.contextLimit;
+	return pane.contextTokens < trackerContextLimits(limit).soft;
+}
+
+function paneRun(scan: WatchdogScan, pane: WatchdogPane) {
+	return scan.runs.find((candidate) => panes.matchesRun(pane, candidate));
 }
 
 function paneProvider(pane: WatchdogPane) {

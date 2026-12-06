@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-validator.agents-providers-xdigest-sender-config",
+	"title": "validator.agents-providers-xdigest-sender-config examples",
+	"kind": "headless",
+	"units": ["validator.agents-providers-xdigest-sender-config"],
+	"builds": [],
+	"states": [
+		{
+			"id": "fills-the-default-directory-and-tracker-command",
+			"title": "Fills the default directory and tracker command",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-a-channel-that-is-not-a-direct-message",
+			"title": "Refuses a channel that is not a direct message",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-a-source-directory-that-climbs-with-dot-dot",
+			"title": "Refuses a source directory that climbs with dot dot",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/validator.agents-providers-xdigest-sender-config.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"fills-the-default-directory-and-tracker-command",
+				"refuses-a-channel-that-is-not-a-direct-message",
+				"refuses-a-source-directory-that-climbs-with-dot-dot"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"fills-the-default-directory-and-tracker-command",
+				"refuses-a-channel-that-is-not-a-direct-message",
+				"refuses-a-source-directory-that-climbs-with-dot-dot"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"fills-the-default-directory-and-tracker-command",
+				"refuses-a-channel-that-is-not-a-direct-message",
+				"refuses-a-source-directory-that-climbs-with-dot-dot"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

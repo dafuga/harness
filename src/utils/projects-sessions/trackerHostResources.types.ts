@@ -25,6 +25,7 @@ export interface TrackerHostResourceLimits {
 }
 
 export interface TrackerHostResourceRequest {
+	adaptive?: boolean;
 	node: string;
 	/** Filesystems the launch writes to. The first is the home volume. */
 	paths: readonly string[];

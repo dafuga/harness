@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-11-29T23:24:24.264Z","name":"agent-channel-connections","goal":"Prove bound Slack and Telegram groups route addressed messages to one agent, with scoped and reviewed replies, then verify Hub setup","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-11-29T23:25:16.397Z","loop":"agent-channel-connections","step":"spec","evidence":"specification/features/planned/agent-channel-connections.md defines provider, routing, owner approval, mock and live proof"}

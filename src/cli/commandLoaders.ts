@@ -124,6 +124,13 @@ export const commandLoaders = {
 		const m = await import('./../commands/accounts-access/CredentialCommand');
 		new m.CredentialCommand().register(program);
 	},
+	vault: async (program: Command) => {
+		const m = await import('./../commands/accounts-access/VaultCommand');
+		new m.VaultCommand().register(program);
+		const { VaultManagementCommand } =
+			await import('../commands/accounts-access/VaultManagementCommand');
+		new VaultManagementCommand().register(program);
+	},
 	permissions: async (program: Command) => {
 		const m = await import('./../commands/networking-security/PermissionsCommand');
 		new m.PermissionsCommand().register(program);
@@ -147,6 +154,10 @@ export const commandLoaders = {
 	design: async (program: Command) => {
 		const m = await import('../commands/planning-collaboration/DesignCommand');
 		new m.DesignCommand().register(program);
+	},
+	assistant: async (program: Command) => {
+		const m = await import('../commands/agents-providers/AssistantCommand');
+		new m.AssistantCommand().register(program);
 	},
 	'qa-sync': async (program: Command) => {
 		const m = await import('../commands/agents-providers/QaSyncCommand');

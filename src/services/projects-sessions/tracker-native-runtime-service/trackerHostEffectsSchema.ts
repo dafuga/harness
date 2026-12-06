@@ -11,6 +11,7 @@ const githubLogin = z
 	.string()
 	.regex(/^(?:[a-z0-9][a-z0-9-]{0,38}(?:\[bot\])?|app\/[a-z0-9][a-z0-9-]{0,38})$/i);
 const adapterPolicy = {
+	gmail: z.strictObject({ account: z.email(), tokenDriver: absolutePath }).optional(),
 	manual: z.literal(true).optional(),
 	followUp: z
 		.strictObject({
@@ -33,6 +34,7 @@ const adapterPolicy = {
 const transcriptRoots = z.array(absolutePath).min(1).max(12);
 const watchdogPolicy = {
 	chiefOfStaff: z.literal(true).optional(),
+	cosReceiptDirectory: absolutePath.optional(),
 	idleWorkMinutes: z.int().positive().max(1440).optional(),
 	transcriptRoots: transcriptRoots.optional()
 };
@@ -59,6 +61,7 @@ const launchPolicy = {
 		})
 	),
 	due: z.boolean().optional(),
+	worktreeGraceHours: z.number().min(1).max(720).optional(),
 	codexPausedUntil: z.iso.datetime({ offset: true }).optional()
 };
 const egressHost = z.string().trim().min(1).max(253);

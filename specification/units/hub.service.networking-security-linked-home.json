@@ -181,6 +181,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.api-hub-home-home-live-payload",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.browser-api",
 			"via": "import",
 			"origin": "derived"

@@ -1,11 +1,11 @@
 // @harness-uid u_tzqekyfiyf
 import { randomUUID } from 'node:crypto';
-import type { SqliteDatabase, SqliteValue } from '../../core/development-tooling/sqliteTypes';
+import type { SqliteDatabase } from '../../core/development-tooling/sqliteTypes';
 import type {
 	TrackerDatabaseIdentity,
-	TrackerReplayOperation,
 	TrackerSchemaAdapterConfig
 } from './TrackerSchemaAdapter.types';
+import { replayAddedSchemaFields } from './tracker-schema-adapter/replaySchemaFields';
 import { trackerAreaProjection } from './tracker-schema-adapter/trackerAreaProjection';
 import {
 	trackerPlanningArtifactFields,
@@ -39,6 +39,8 @@ export const trackerItemFields = [
 	'answer_origin',
 	'options',
 	'confirm',
+	'ask_command',
+	'ask_host',
 	'answer_option',
 	'attachments',
 	'attachment_docs',
@@ -48,12 +50,14 @@ export const trackerItemFields = [
 	'created_at',
 	'created_by',
 	'blocked_reason',
+	'machine_wait',
 	'auto',
 	'project',
 	'repo',
 	'computer',
 	'model',
 	'explicit_model',
+	'context_limit',
 	'task_type',
 	'sensitive',
 	'launch_target',
@@ -103,6 +107,8 @@ CREATE TABLE IF NOT EXISTS ops(
 CREATE INDEX IF NOT EXISTS ops_node ON ops(node, seq);
 CREATE INDEX IF NOT EXISTS ops_workstream_evidence ON ops(item_id, hlc)
 	WHERE json_type(fields, '$.status') IS NOT NULL OR json_type(fields, '$.workstream_evidence') IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ops_session_rules ON ops(hlc DESC, op_id DESC)
+	WHERE json_type(fields, '$.session_rule_v1') = 'object';
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS agents(name TEXT PRIMARY KEY, target TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS deliveries(
@@ -160,7 +166,7 @@ export class TrackerSchemaAdapter {
 		const items = this.columns('items');
 		const added = trackerItemFields.filter((column) => !items.has(column));
 		for (const column of added) this.database.exec(`ALTER TABLE items ADD COLUMN ${column} TEXT`);
-		if (added.length) this.replayAddedFields(new Set(added));
+		if (added.length) replayAddedSchemaFields(this.database, new Set(added));
 	}
 
 	private columns(table: 'items' | 'ops'): Set<string> {
@@ -168,39 +174,6 @@ export class TrackerSchemaAdapter {
 			name: string;
 		}[];
 		return new Set(columns.map(({ name }) => name));
-	}
-
-	private replayAddedFields(added: ReadonlySet<string>): void {
-		const operations = this.database
-			.prepare('SELECT item_id, fields, hlc FROM ops ORDER BY hlc')
-			.all() as TrackerReplayOperation[];
-		for (const operation of operations) this.replayOperation(operation, added);
-	}
-
-	private replayOperation(operation: TrackerReplayOperation, added: ReadonlySet<string>): void {
-		const changes = Object.entries(
-			JSON.parse(operation.fields) as Record<string, SqliteValue | boolean>
-		);
-		const projected = changes.filter(([field]) => added.has(field));
-		if (!projected.length) return;
-		const row = this.database
-			.prepare('SELECT clocks FROM items WHERE id = ?')
-			.get(operation.item_id) as { clocks: string } | undefined;
-		if (!row) return;
-		const clocks = JSON.parse(row.clocks) as Record<string, string>;
-		for (const [field, value] of projected) {
-			if (clocks[field] && clocks[field] >= operation.hlc) continue;
-			clocks[field] = operation.hlc;
-			this.database
-				.prepare(`UPDATE items SET ${field} = ?, clocks = ? WHERE id = ?`)
-				.run(
-					typeof value === 'boolean' || typeof value === 'number'
-						? String(Number(value))
-						: (value ?? null),
-					JSON.stringify(clocks),
-					operation.item_id
-				);
-		}
 	}
 
 	private metadata(key: string, create: () => string): string {

@@ -6,6 +6,7 @@ export interface RecordRegressionInput {
 	phase: string;
 	commit?: string;
 	test?: string[];
+	fixInput?: string[];
 	unit?: string[];
 	command?: string;
 	assertion?: string;

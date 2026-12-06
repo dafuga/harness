@@ -1,0 +1,236 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.service.networking-security-agent-chat-reader",
+	"uid": "u_flgzwjdv5p",
+	"kind": "service",
+	"title": "AgentChatReaderService",
+	"responsibility": "Open validated chat records with the unlocked device’s epoch keys, refresh its ciphertext cache, and search its decrypted view locally.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/services/networking-security/AgentChatReaderService.ts",
+			"packages/remote/src/services/networking-security/AgentChatReaderService.types.ts"
+		],
+		"symbols": [
+			"AgentChatReaderService",
+			"AgentChatReaderService.constructor",
+			"AgentChatReaderService.readCached",
+			"AgentChatReaderService.fetchPage",
+			"AgentChatReaderService.search",
+			"AgentChatCiphertextCache",
+			"AgentChatReaderOptions",
+			"OpenAgentChatRow",
+			"OpenAgentChatPage",
+			"OpenAgentChatThread",
+			"AgentChatSearchMatch"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "AgentChatReaderService.constructor.options",
+				"type": "AgentChatReaderOptions",
+				"required": true,
+				"description": "One account’s sealed chat transport, ciphertext cache, approved epoch-key lookup and abort signal for device lock."
+			},
+			{
+				"name": "AgentChatReaderService.readCached.chatId",
+				"type": "string",
+				"required": true,
+				"description": "Opaque identifier of the chat to load."
+			},
+			{
+				"name": "AgentChatReaderService.fetchPage.chatId",
+				"type": "string",
+				"required": true,
+				"description": "Opaque identifier of the chat to load."
+			},
+			{
+				"name": "AgentChatReaderService.fetchPage.cursor",
+				"type": "AgentChatPageCursor",
+				"required": false,
+				"default": {},
+				"description": "Optional sequence boundary for earlier or later messages. Defaults to the newest page."
+			},
+			{
+				"name": "AgentChatReaderService.search.threads",
+				"type": "OpenAgentChatThread[]",
+				"required": true,
+				"description": "The chat titles and rows this device has already decrypted."
+			},
+			{
+				"name": "AgentChatReaderService.search.query",
+				"type": "string",
+				"required": true,
+				"description": "The local search text to compare against decrypted titles and message bodies."
+			}
+		],
+		"outputs": [
+			{
+				"name": "AgentChatReaderService.readCached",
+				"type": "Promise<OpenAgentChatRow[]>",
+				"description": "Up to 200 validated rows from local encrypted storage without an API call."
+			},
+			{
+				"name": "AgentChatReaderService.fetchPage",
+				"type": "Promise<OpenAgentChatPage>",
+				"description": "A decoded page with the next-page indicator, after storing its validated ciphertext locally."
+			},
+			{
+				"name": "AgentChatReaderService.search",
+				"type": "AgentChatSearchMatch[]",
+				"description": "Matching decrypted rows from newest to oldest. The query is evaluated entirely in memory."
+			}
+		],
+		"errors": [
+			{
+				"name": "SealedError",
+				"type": "thrown",
+				"description": "The page or delivery metadata is malformed, the ciphertext does not match the chat, or the device lacks the epoch key."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "AgentChatReaderService.readCached",
+				"inputs": [
+					{
+						"name": "AgentChatReaderService.readCached.chatId",
+						"type": "string",
+						"required": true,
+						"description": "Opaque identifier of the chat to load."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChatReaderService.readCached",
+						"type": "Promise<OpenAgentChatRow[]>",
+						"description": "Up to 200 validated rows from local encrypted storage without an API call."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChatReaderService.fetchPage",
+				"inputs": [
+					{
+						"name": "AgentChatReaderService.fetchPage.chatId",
+						"type": "string",
+						"required": true,
+						"description": "Opaque identifier of the chat to load."
+					},
+					{
+						"name": "AgentChatReaderService.fetchPage.cursor",
+						"type": "AgentChatPageCursor",
+						"required": false,
+						"default": {},
+						"description": "Optional sequence boundary for earlier or later messages. Defaults to the newest page."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChatReaderService.fetchPage",
+						"type": "Promise<OpenAgentChatPage>",
+						"description": "A decoded page with the next-page indicator, after storing its validated ciphertext locally."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChatReaderService.search",
+				"inputs": [
+					{
+						"name": "AgentChatReaderService.search.threads",
+						"type": "OpenAgentChatThread[]",
+						"required": true,
+						"description": "The chat titles and rows this device has already decrypted."
+					},
+					{
+						"name": "AgentChatReaderService.search.query",
+						"type": "string",
+						"required": true,
+						"description": "The local search text to compare against decrypted titles and message bodies."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChatReaderService.search",
+						"type": "AgentChatSearchMatch[]",
+						"description": "Matching decrypted rows from newest to oldest. The query is evaluated entirely in memory."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "AgentChatReaderService.constructor",
+				"inputs": [
+					{
+						"name": "AgentChatReaderService.constructor.options",
+						"type": "AgentChatReaderOptions",
+						"required": true,
+						"description": "One account’s sealed chat transport, ciphertext cache, approved epoch-key lookup and abort signal for device lock."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChatReaderService.constructor",
+						"type": "unknown",
+						"description": "Initializes the reader for one unlocked device and account."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "remote.function.networking-security-sealed-agent-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.function.networking-security-sealed-record",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.function.remote-bytes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-sealed-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-sealed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/services/networking-security/AgentChatReaderService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/services/networking-security/AgentChatReaderService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

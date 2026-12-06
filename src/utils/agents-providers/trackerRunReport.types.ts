@@ -38,3 +38,30 @@ export interface TrackerHistoryScope {
 	kind?: string | null;
 	project?: string | null;
 }
+
+/** One rung and kind rolled up from finished attempts, with its averages. */
+export interface TrackerRunReportRow {
+	rung: string;
+	kind: string;
+	runs: number;
+	done: number;
+	failed: number;
+	blocked: number;
+	other: number;
+	redone: number;
+	idle_nudges: number;
+	cost: number;
+	priced: number;
+	ranged: number;
+	min_cost: number;
+	max_cost: number;
+	timed: number;
+	tokens: number;
+	ms: number;
+	success_rate: number | null;
+	avg_cost_usd: number | null;
+	cost_per_success_usd: number | null;
+	avg_cost_range_usd: [number, number] | null;
+	cost_per_success_range_usd: [number, number] | null;
+	avg_minutes: number | null;
+}

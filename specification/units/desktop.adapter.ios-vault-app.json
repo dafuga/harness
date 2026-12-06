@@ -1,0 +1,50 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.adapter.ios-vault-app",
+	"uid": "u_sil6xn7c5o",
+	"kind": "adapter",
+	"title": "HarnessVaultPlugin",
+	"responsibility": "Owns the HarnessVaultPlugin integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/ios/App/App/Vault/App/HarnessVaultPlugin.swift",
+			"packages/desktop/ios/App/App/Vault/App/PhoneSignInBrowser.swift",
+			"packages/desktop/ios/App/App/Vault/App/VaultNotifications+Delegate.swift",
+			"packages/desktop/ios/App/App/Vault/App/VaultNotifications.swift",
+			"packages/desktop/ios/App/App/Vault/App/VaultPairingHandoffSheet.swift",
+			"packages/desktop/ios/App/App/Vault/App/VaultRootView+Notifications.swift",
+			"packages/desktop/ios/App/App/Vault/App/VaultRootView+Polling.swift",
+			"packages/desktop/ios/App/App/Vault/App/VaultRootView.swift",
+			"packages/desktop/ios/App/App/Vault/App/VaultSceneHost.swift"
+		],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/ios/App/App/Vault/App/HarnessVaultPlugin.swift",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/ios/App/App/Vault/App/HarnessVaultPlugin.swift"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

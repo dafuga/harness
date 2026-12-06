@@ -61,6 +61,7 @@ const normalizers = {
 	missed: normalizeInstant,
 	last_result: normalizeResult,
 	auto: normalizeLaunchToken,
+	context_limit: normalizeContextLimit,
 	...trackerAskNormalizers
 };
 
@@ -85,6 +86,14 @@ function normalizeField(
 	if (flagFields.has(key)) return normalizeFlag(value);
 	if (!Object.hasOwn(normalizers, key)) throw trackerItemError(`unknown field "${key}"`);
 	return normalizers[key as keyof typeof normalizers](value, clock, input);
+}
+
+function normalizeContextLimit(value: TrackerItemValue): number | null {
+	if (value === null || value === 'default') return null;
+	const tokens = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+	if (typeof tokens !== 'number' || !Number.isInteger(tokens) || tokens < 1 || tokens > 200_000)
+		throw trackerItemError('context limit must be a whole number from 1 to 200000, or default');
+	return tokens;
 }
 
 function normalizeKind(value: TrackerItemValue): string {

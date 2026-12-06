@@ -1,3 +1,4 @@
+import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 // @harness-uid u_bl6xl2h4a3
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { z } from 'zod';
@@ -20,6 +21,7 @@ export type ClaudeStartupFailure = z.infer<typeof claudeStartupFailure>;
 export type TrackerHostSession = z.infer<typeof hostSession>;
 
 export interface TrackerHostDispatchSettings {
+	links?: TrackerNativeRuntimeOptions['links'];
 	now: () => number;
 	automaticEnabled?: () => boolean;
 	ladderConfig?: TrackerLadderConfig;
@@ -36,6 +38,7 @@ export type TrackerHostTarget = TrackerHostRepository | { workdir: string; platf
 export type TrackerHostRoute = (item: TrackerHostRouteItem) => TrackerHostTarget | undefined;
 
 export interface TrackerHostLaunchContext {
+	nucPermit?: TrackerHostRunnerOptions['nucPermit'];
 	driver: TrackerHostLaunchPort;
 	node: string;
 	routeFor: TrackerHostRoute;
@@ -86,6 +89,7 @@ export interface TrackerVerifyResult {
 export type TrackerHostVerifyCommand = (run: TrackerRunReceipt) => string | undefined;
 
 export interface TrackerHostRunnerOptions {
+	nucPermit?(id: string, token: string, signal: AbortSignal): Promise<boolean>;
 	verifyCommand?: TrackerHostVerifyCommand;
 	tmux?: TrackerTmuxAdapter;
 	legacyRunDirectory?: string;

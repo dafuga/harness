@@ -1,7 +1,8 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_pju7q7booq -->
 <script lang="ts">
+	import DictationField from '$reports/components/shared-primitives/DictationField.svelte';
 	import type { Candidate } from './GameCheckpointImage.types';
 	import type {
 		Checkpoint,
@@ -140,11 +141,13 @@
 				Not used yet.{candidate.stale ? ' Made before your latest edits.' : ''}
 			</hx-figcaption>
 		</hx-figure>
-		<hx-label>
-			<hx-span>Request changes</hx-span>
-			<hx-textarea bind:value={changes} disabled={busy} placeholder="Warmer light, lanterns…"
-			></hx-textarea>
-		</hx-label>
+		<DictationField
+			><hx-label>
+				<hx-span>Request changes</hx-span>
+				<hx-textarea bind:value={changes} disabled={busy} placeholder="Warmer light, lanterns…"
+				></hx-textarea>
+			</hx-label></DictationField
+		>
 		<hx-div class="actions">
 			<hx-button disabled={!idle || !changes.trim()} onclick={() => generate(changes)}
 				>Generate changes</hx-button
