@@ -133,6 +133,8 @@ describe('VaultBackupDialog plan fixture (075fbea690c5 defects)', () => {
 				expect(pair?.usedBy).toEqual(['Device identity card']);
 				const button = result.shared.find((p: { name: string }) => p.name === 'Cancel button');
 				expect(button?.description).toContain('Export backup');
+				expect(button?.styleVariants).toHaveLength(1);
+				expect(button?.styleVariants[0]?.label).toBe('Export backup');
 				const check = JSON.parse(await readFile(join(root, result.imageFolder, 'check.json'), 'utf8'));
 				expect(check.passed).toBe(true);
 			}),

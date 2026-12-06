@@ -6,18 +6,18 @@ import { approvedScreen } from './build-plan-split-fixture';
 const icon =
 	'<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="currentColor"/></svg>';
 
-const actionsScreen =
+const makeScreen = (secondaryWidth: number) =>
 	'<meta name="artboard-size" content="640x300">' +
 	'<body style="margin:0;font:14px Arial;background:#0d1a26;color:#f2f5fa">' +
 	'<main style="padding:20px">' +
 	'<div role="group" aria-label="Vault actions" style="display:flex;gap:12px">' +
 	'<button type="button" style="box-sizing:border-box;width:120px;height:44px;background:#f3c33b;color:#0d1a26;border:none;border-radius:8px">' +
 	`Backup${icon}</button>` +
-	'<button type="button" style="box-sizing:border-box;width:156px;height:44px;background:#101f2d;color:#f2f5fa;border:1px solid #2c4259;border-radius:8px">' +
+	`<button type="button" style="box-sizing:border-box;width:${secondaryWidth}px;height:44px;background:#101f2d;color:#f2f5fa;border:1px solid #2c4259;border-radius:8px">` +
 	`Notifications${icon}</button>` +
 	'</div></main></body>';
 
-export type ControlCoverageMode = 'merged-secondary' | 'unmapped-buttons';
+export type ControlCoverageMode = 'merged-secondary' | 'unmapped-buttons' | 'same-size-styles';
 
 function repliesFor(mode: ControlCoverageMode) {
 	const sections = [
@@ -76,7 +76,7 @@ export async function mockControlCoveragePlan(
 	git: (...args: string[]) => string,
 	mode: ControlCoverageMode
 ) {
-	const env = await approvedScreen(root, git, actionsScreen);
+	const env = await approvedScreen(root, git, makeScreen(mode === 'same-size-styles' ? 120 : 156));
 	const folder = join(root, 'fixture-replies-' + mode);
 	await mkdir(folder, { recursive: true });
 	for (const [stage, output] of Object.entries(repliesFor(mode))) {
