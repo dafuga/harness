@@ -103,23 +103,26 @@ test(
 );
 
 test(
-	'harness design page --mock supports --model antigravity-claude-sonnet-5-5 at high',
+	'harness design page --mock runs on claude-haiku-5-5:max and refuses non-Haiku models',
 	() =>
-		withTempDir('design-draw-agy-', async (root) => {
+		withTempDir('design-draw-haiku-only-', async (root) => {
 			const { receipt, paid, exitCode } = await mockDraw(root, [
 				'Pilot',
 				'--model',
-				'antigravity-claude-sonnet-5-5'
+				'claude-haiku-5-5:max'
 			]);
 			expect(exitCode).toBe(0);
 			expect(receipt.status).toBe('review');
 			expect(receipt.attempts.map((a) => [a.stage, a.model, a.effort])).toEqual([
-				['desktop', 'antigravity-claude-sonnet-5-5', 'high'],
-				['tablet', 'antigravity-claude-sonnet-5-5', 'high'],
-				['phone', 'antigravity-claude-sonnet-5-5', 'high'],
-				['review', 'antigravity-claude-sonnet-5-5', 'high']
+				['desktop', 'claude-haiku-5-5', 'max'],
+				['tablet', 'claude-haiku-5-5', 'max'],
+				['phone', 'claude-haiku-5-5', 'max'],
+				['review', 'claude-haiku-5-5', 'max']
 			]);
 			expect(paid).toBe('');
+			await expect(
+				mockDraw(root, ['Pilot', '--model', 'antigravity-claude-sonnet-5-5'])
+			).rejects.toThrow(/--model must be haiku or claude-haiku-5-5:max/);
 		}),
 	90_000
 );
@@ -128,7 +131,7 @@ test(
 	'harness design page --mock stays on Haiku max for draw, vision review, and fix rounds without escalating',
 	() =>
 		withTempDir('design-draw-haiku-no-escalate-', async (root) => {
-			const pass = await mockDraw(root, ['Pilot'], 'success');
+			const pass = await mockDraw(root, ['Pilot', '--model', 'haiku'], 'success');
 			expect(pass.exitCode).toBe(0);
 			expect(pass.receipt.attempts.map((a) => [a.stage, a.model, a.effort])).toEqual([
 				['desktop', 'claude-haiku-5-5', 'max'],

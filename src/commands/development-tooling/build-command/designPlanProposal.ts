@@ -2,14 +2,10 @@
 import type { ProposalInput, Receipt, Session, Step } from './designPlanProposal.types';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { readFile, writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
-import {
-	ladderFrom,
-	parseTrackerModelSpec
-} from '../../../utils/agents-providers/parseTrackerModelSpec';
+import { commandModelRoute } from './commandModelRoute';
 import { planCallLimits, withCallDeadline } from './planCallDeadline';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 import { replayReply } from './planReplay';
@@ -40,30 +36,12 @@ export function stageSession(input: ProposalInput, run: string) {
 	const attempts: Receipt[] = [];
 	return { input, run, attempts };
 }
-/** The ladder a MOCK plan names on a host without the model table: it replays, so it calls none. */
-const mockRungs = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
-async function planningRungs(mock: boolean) {
-	const path = process.env.HARNESS_MODEL_STATUS_FILE ?? join(homedir(), 'coding/model-status.md');
-	const status = await readFile(path, 'utf8').catch(() => {
-		if (mock) return '### PLAN STEPS\n' + mockRungs.join(' ');
-		throw new ExpectedCliError('Missing planning model table: ' + path);
-	});
-	const row = /^#{1,4}[ \t]+PLAN STEPS[^\n]*\r?\n([^\n]+)/im.exec(status)?.[1];
-	const specs = row?.match(/claude-(?:haiku|sonnet|opus)-[0-9-]+/g) ?? [];
-	if (specs.map((s) => s.split('-')[1]).join(',') !== 'haiku,sonnet,opus')
-		throw new ExpectedCliError(
-			'Invalid PLAN STEPS row in ' + path + '; expected Haiku, Sonnet, Opus.'
-		);
-	return specs;
-}
-
-/** How many tries each model rung receives before escalating; try 2 gets the measured validation failure. */
-const rungTries = 2;
+/** How many tries Haiku max receives per plan step; try 2 gets the measured validation failure. */
+const maxPlanTries = 2;
 
 async function measuredCall(
 	session: Session,
 	step: Step<z.ZodType>,
-	spec: string,
 	at: { attempt: number; try: number }
 ) {
 	const { input, attempts } = session;
@@ -71,8 +49,7 @@ async function measuredCall(
 	const budget = input.budget - attempts.reduce((sum, r) => sum + r.costUsd, 0);
 	if (budget <= 0) throw new ExpectedCliError('Page planning budget exhausted before ' + stage);
 
-	const parsed = parseTrackerModelSpec(spec, ladderFrom());
-	const selected = /haiku/i.test(parsed.model) ? { ...parsed, effort: 'max' } : parsed;
+	const selected = commandModelRoute();
 	const started = performance.now();
 	if (input.verbose)
 		console.error('Plan model: ' + stage + ' ' + selected.model + ' (' + selected.effort + ')');
@@ -90,7 +67,7 @@ async function measuredCall(
 		stage,
 		attempt: at.attempt,
 		try: at.try,
-		routingRow: (input.replies ? 'MOCK replay' : 'model-status.md PLAN STEPS') + ' / ' + spec,
+		routingRow: (input.replies ? 'MOCK replay' : 'fixed command route') + ' / ' + selected.model,
 		model: result.model,
 		effort: selected.effort,
 		costUsd: result.costUsd,
@@ -114,11 +91,11 @@ function failureFeedback(stage: string, message: string, data: unknown) {
 async function runPlanTry<T extends z.ZodType>(
 	session: Session,
 	step: Step<T>,
-	at: { spec: string; attempt: number; try: number; last: boolean },
+	at: { attempt: number; try: number; last: boolean },
 	score: (result: z.output<T>, last: boolean) => void
 ): Promise<{ accepted: z.output<T> } | { feedback: string }> {
 	const { stage, schema } = step;
-	const { result, receipt } = await measuredCall(session, step, at.spec, {
+	const { result, receipt } = await measuredCall(session, step, {
 		attempt: at.attempt,
 		try: at.try
 	});
@@ -152,18 +129,13 @@ export async function proposeDesignPlan<T extends z.ZodType>(
 	step: Step<T>,
 	score: (result: z.output<T>, last: boolean) => void
 ) {
-	const rungs = (await planningRungs(session.input.replies !== undefined)).slice(step.rung ?? 0);
 	let feedback = '';
-	let attempt = 0;
-	for (const [i, spec] of rungs.entries()) {
-		for (let nth = 1; nth <= rungTries; nth++) {
-			attempt++;
-			const last = i === rungs.length - 1 && nth === rungTries;
-			const asked = { ...step, prompt: step.prompt + feedback };
-			const outcome = await runPlanTry(session, asked, { spec, attempt, try: nth, last }, score);
-			if ('accepted' in outcome) return outcome.accepted;
-			feedback = outcome.feedback;
-		}
+	for (let attempt = 1; attempt <= maxPlanTries; attempt++) {
+		const last = attempt === maxPlanTries;
+		const asked = { ...step, prompt: step.prompt + feedback };
+		const outcome = await runPlanTry(session, asked, { attempt, try: attempt, last }, score);
+		if ('accepted' in outcome) return outcome.accepted;
+		feedback = outcome.feedback;
 	}
 	throw new ExpectedCliError('No validated model result for ' + step.stage);
 }

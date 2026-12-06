@@ -133,6 +133,7 @@
 			"src/commands/development-tooling/build-command/checkChangePlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/commandModelRoute.ts",
 			"src/commands/development-tooling/build-command/componentRegistry.ts",
 			"src/commands/development-tooling/build-command/componentRegistry.types.ts",
 			"src/commands/development-tooling/build-command/componentRegistryBuild.ts",
@@ -816,6 +817,13 @@
 			"LayoutCheckRow",
 			"CheckInput",
 			"Visual",
+			"commandCli",
+			"commandModel",
+			"commandEffort",
+			"commandModelSpec",
+			"commandModelRoute",
+			"isHaikuMaxSpec",
+			"assertHaikuMaxSpec",
 			"packageOf",
 			"normalizeName",
 			"singularName",
@@ -4482,6 +4490,21 @@
 				"description": "Crop decisions per part with their element ids."
 			},
 			{
+				"name": "isHaikuMaxSpec.spec",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "assertHaikuMaxSpec.spec",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "assertHaikuMaxSpec.label",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "packageOf.target",
 				"type": "string",
 				"required": true,
@@ -6478,7 +6501,7 @@
 				"required": true
 			},
 			{
-				"name": "rungsFrom.stage",
+				"name": "rungsFrom._stage",
 				"type": "ReferenceStage",
 				"required": true
 			},
@@ -17935,6 +17958,64 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "commandModelRoute",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "commandModelRoute",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "isHaikuMaxSpec",
+				"inputs": [
+					{
+						"name": "isHaikuMaxSpec.spec",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isHaikuMaxSpec",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "assertHaikuMaxSpec",
+				"inputs": [
+					{
+						"name": "assertHaikuMaxSpec.spec",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "assertHaikuMaxSpec.label",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertHaikuMaxSpec",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "packageOf",
 				"inputs": [
 					{
@@ -22240,7 +22321,7 @@
 						"required": true
 					},
 					{
-						"name": "rungsFrom.stage",
+						"name": "rungsFrom._stage",
 						"type": "ReferenceStage",
 						"required": true
 					}
@@ -34738,11 +34819,6 @@
 		},
 		{
 			"unit": "function.agents-providers-build-mock-switch",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -68,7 +68,7 @@ async function askedPart(
 /** Everything that can refuse an adoption, before the tree is touched; then the judge of this tree. */
 async function ready(run: AdoptRun, build: TaskBuild, request: AdoptRequest) {
 	const { part, checkpoint } = keptPart(build, request);
-	const eyeModel = reviewer(request.eyeModel ?? build.eyeModel);
+	const eyeModel = reviewer(request.eyeModel);
 	if (!(await run.effects.has(checkpoint)))
 		throw new ExpectedCliError(
 			`Checkpoint ${checkpoint} is not on this computer. Run adopt on the computer that built the part, or bring its task queue here first (harness task sync <remote>).`

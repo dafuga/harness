@@ -2,13 +2,10 @@
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import { trackerBuildCall } from './buildTracker';
+import { commandCli, commandEffort, commandModel, commandModelSpec } from './commandModelRoute';
 import { buildBranch, writeLiveReceipt } from './liveReceipt';
 import type { LiveReceipt } from './liveReceipt.types';
 
-const drawingModel = 'claude-haiku-5-5';
-const drawingEffort = 'max';
-const drawingModelSpec = `${drawingModel}:${drawingEffort}`;
-const drawingCli = 'claude';
 const closedStatuses = new Set(['done', 'ignored', 'cancelled']);
 
 const child = z.object({
@@ -40,12 +37,12 @@ export async function routeBuildDesign(receipt: LiveReceipt, commit: string) {
 	const { item: design, created } = await resolveChild(receipt, title, mayCreate);
 	buildBranch(design.id);
 	if (created || !isRunningOrLaunched(design))
-		await trackerBuildCall(['launch', design.id, '--model', drawingModelSpec]);
+		await trackerBuildCall(['launch', design.id, '--model', commandModelSpec]);
 	receipt.designRoute = {
 		item: design.id,
-		model: drawingModel,
-		cli: drawingCli,
-		effort: drawingEffort
+		model: commandModel,
+		cli: commandCli,
+		effort: commandEffort
 	};
 	receipt.status = 'design-routed';
 	await writeLiveReceipt(receipt, commit);
@@ -59,7 +56,8 @@ async function findOpenDrawing(receipt: LiveReceipt) {
 		.array(child)
 		.parse(JSON.parse(listed))
 		.filter(
-			(row) => row.project === 'harness' && isOpenItem(row) && matchesDrawingTitle(row.title, prefix)
+			(row) =>
+				row.project === 'harness' && isOpenItem(row) && matchesDrawingTitle(row.title, prefix)
 		);
 	return (
 		matches.find((row) => row.id === receipt.item) ??
@@ -104,7 +102,7 @@ async function resolveChild(receipt: LiveReceipt, title: string, mayCreate: bool
 		'--project',
 		'harness',
 		'--model',
-		drawingModelSpec,
+		commandModelSpec,
 		'--notes',
 		notes,
 		'--json'

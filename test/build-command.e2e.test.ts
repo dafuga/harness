@@ -145,10 +145,8 @@ fs.writeFileSync(store,JSON.stringify(state));
 const [action, ,note] = args;
 if (action === 'show') console.log(JSON.stringify({ id:'testitem', title:'A single list', project:'harness', notes_log: state.notes_log }));
 else if (action === 'list') console.log('[]');
-else if (action === 'add') console.log(JSON.stringify({id:'designchild',parent:'testitem',project:'harness',title:args[1]}));
-else if (action === 'launch') console.log(JSON.stringify({id:args[1],auto:'launched'}));
-else if (action === 'unlaunch' && note === '--never') process.exit(0);
-else if (action === 'pick') console.log(JSON.stringify({item_id:args[1],task_type:'design',model:'fable',effort:'high',cli:'claude'}));
+else if (action === 'add' && args.includes('--model') && args[args.indexOf('--model') + 1] === 'claude-haiku-5-5:max') console.log(JSON.stringify({id:'designchild',parent:'testitem',project:'harness',title:args[1]}));
+else if (action === 'launch' && args.includes('--model') && args[args.indexOf('--model') + 1] === 'claude-haiku-5-5:max') console.log(JSON.stringify({id:args[1],auto:'launched'}));
 else if (action === 'note') {
 	state.notes_log.push({text:note}); fs.writeFileSync(store,JSON.stringify(state));
 	if (state.notes_log.length===1) process.exit(1);

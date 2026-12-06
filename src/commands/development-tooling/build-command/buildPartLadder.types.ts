@@ -10,6 +10,7 @@ export type BuildLadderStep =
 	| 'haiku-wire-2'
 	| 'haiku-write-1'
 	| 'haiku-write-2'
+	| 'haiku-write-3'
 	| 'sonnet-write-1';
 
 export interface ReadyModuleInput {
@@ -42,7 +43,7 @@ export interface LadderStepCall {
 	way: BuildWay;
 	step: BuildLadderStep;
 	model: string;
-	intelligence: 'medium' | 'max';
+	intelligence: 'max';
 	brief?: string;
 	source?: string;
 	refusal?: string;

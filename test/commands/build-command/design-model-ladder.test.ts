@@ -7,25 +7,30 @@ import {
 const stages = ['desktop', 'tablet', 'phone', 'review'] as const;
 
 describe('the page drawing model ladder', () => {
-	test('stays on Haiku by default for all stages, never Opus or Sonnet escalation', () => {
-		expect([...referenceRungs]).toEqual(['haiku', 'antigravity-claude-sonnet-5-5']);
-		for (const stage of stages) expect(rungsFrom(undefined, stage)).not.toContain('opus');
-		for (const stage of stages) expect(rungsFrom(undefined, stage)).not.toContain('sonnet');
+	test('always uses Haiku max and rejects non-Haiku or lower-effort models', () => {
+		expect([...referenceRungs]).toEqual(['haiku']);
+		for (const stage of stages)
+			expect(rungsFrom(undefined, stage)).toEqual(['haiku', 'haiku', 'haiku']);
 		expect(() => rungsFrom('opus', 'desktop')).toThrow(
-			'--model takes haiku, antigravity-claude-sonnet-5-5, or sonnet.'
+			'--model must be haiku or claude-haiku-5-5:max.'
+		);
+		expect(() => rungsFrom('sonnet', 'phone')).toThrow(
+			'--model must be haiku or claude-haiku-5-5:max.'
+		);
+		expect(() => rungsFrom('antigravity-claude-sonnet-5-5', 'phone')).toThrow(
+			'--model must be haiku or claude-haiku-5-5:max.'
+		);
+		expect(() => rungsFrom('haiku:medium', 'desktop')).toThrow(
+			'--model must be haiku or claude-haiku-5-5:max.'
 		);
 	});
 
-	test('retries on Haiku (max 2 retries) without escalating to Antigravity Sonnet', () => {
+	test('draws and self-checks on Haiku max and retries on Haiku max (max 2 retries) without escalating', () => {
 		expect(rungsFrom(undefined, 'desktop')).toEqual(['haiku', 'haiku', 'haiku']);
 		expect(rungsFrom(undefined, 'tablet')).toEqual(['haiku', 'haiku', 'haiku']);
 		expect(rungsFrom(undefined, 'phone')).toEqual(['haiku', 'haiku', 'haiku']);
 		expect(rungsFrom(undefined, 'review')).toEqual(['haiku', 'haiku', 'haiku']);
 		expect(rungsFrom('haiku', 'desktop')).toEqual(['haiku', 'haiku', 'haiku']);
-		expect(rungsFrom('antigravity-claude-sonnet-5-5', 'phone')).toEqual([
-			'antigravity-claude-sonnet-5-5',
-			'antigravity-claude-sonnet-5-5'
-		]);
-		expect(rungsFrom('sonnet', 'phone')).toEqual(['sonnet', 'sonnet']);
+		expect(rungsFrom('claude-haiku-5-5:max', 'review')).toEqual(['haiku', 'haiku', 'haiku']);
 	});
 });

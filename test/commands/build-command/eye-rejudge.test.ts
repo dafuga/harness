@@ -182,14 +182,14 @@ describe('the re-judge command', () => {
 	test('a run stops paying at its budget: what is left is not reviewable', () =>
 		withTempDir('eye-rejudge-budget-', async (root) => {
 			runner.call.mockReset();
-			runner.call.mockResolvedValue({ model: 'claude-sonnet-5-5', costUsd: 0.3, data: tooStrict });
+			runner.call.mockResolvedValue({ model: 'claude-haiku-5-5', costUsd: 0.3, data: tooStrict });
 			const folders = (await bundles(root)).slice(0, 2);
 			const options = { out: join(root, 'out'), budgetUsd: '0.25' };
 			const said = await runEyeRejudge(folders, options, { env: {}, cwd: root });
 			expect(runner.call).toHaveBeenCalledTimes(1);
 			expect(said).toContain('1 flips to PASS (too strict), 1 not reviewable.');
 			expect(said).toContain('the review budget of USD 0.25 is used up');
-			expect(said).toContain('Reviewer: claude-sonnet-5-5 high; 1 review paid, USD 0.3000.');
+			expect(said).toContain('Reviewer: claude-haiku-5-5 max; 1 review paid, USD 0.3000.');
 		}));
 
 	test('it is a build action, and a build can choose the reviewer of its part checks', () => {

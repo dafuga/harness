@@ -98,19 +98,19 @@ describe('Phase 3 wire-first ladder order and wire-only audit', () => {
 	});
 });
 
-describe('Phase 3 full escalation sequence', () => {
-	test('full fallback sequence runs script -> 2x haiku wire -> 2x haiku write -> 1x sonnet write -> contract block', async () => {
+describe('Phase 3 full retry sequence', () => {
+	test('full fallback sequence runs script -> 2x haiku wire -> 3x haiku write at max effort -> contract block', async () => {
 		const { part, calls, audited, ports } = setup({
 			runTester: async () => ({ passed: false, detail: 'row e9 missing' })
 		});
 		expect(await runPartLadder(part, ports)).toBe(false);
-		expect(calls.map((c) => `${c.step}:${c.model}`)).toEqual([
-			'script-wire:script',
-			'haiku-wire-1:claude-haiku-5-5',
-			'haiku-wire-2:claude-haiku-5-5',
-			'haiku-write-1:claude-haiku-5-5',
-			'haiku-write-2:claude-haiku-5-5',
-			'sonnet-write-1:claude-sonnet-5-5'
+		expect(calls.map((c) => `${c.step}:${c.model}:${c.intelligence}`)).toEqual([
+			'script-wire:script:max',
+			'haiku-wire-1:claude-haiku-5-5:max',
+			'haiku-wire-2:claude-haiku-5-5:max',
+			'haiku-write-1:claude-haiku-5-5:max',
+			'haiku-write-2:claude-haiku-5-5:max',
+			'haiku-write-3:claude-haiku-5-5:max'
 		]);
 		// Wire-only audit runs only on script/Haiku wiring attempts, never on write attempts.
 		expect(audited).toHaveLength(3);
@@ -119,7 +119,7 @@ describe('Phase 3 full escalation sequence', () => {
 			result: 'fail',
 			cause: 'contract',
 			way: 'write',
-			step: 'sonnet-write-1'
+			step: 'haiku-write-3'
 		});
 	});
 });

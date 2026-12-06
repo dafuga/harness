@@ -9,6 +9,7 @@ import type {
 } from './buildPartLadder.types';
 import type { BuildCause, BuildPart } from './buildTask.types';
 import { wireBrief } from './buildWireBrief';
+import { commandEffort, commandModel } from './commandModelRoute';
 
 interface StepSpec {
 	way: BuildWay;
@@ -35,8 +36,13 @@ interface RowEntry {
 	queuedMinutes?: number;
 }
 
-const haiku = 'claude-haiku-5-5';
-const sonnet = 'claude-sonnet-5-5';
+const haikuStep = (way: 'wire' | 'write', step: BuildLadderStep): StepSpec => ({
+	way,
+	step,
+	model: commandModel,
+	audit: way === 'wire',
+	paid: true
+});
 
 function buildSteps(hasShortlist: boolean, canScriptWire: boolean): StepSpec[] {
 	const steps: StepSpec[] = [];
@@ -48,19 +54,19 @@ function buildSteps(hasShortlist: boolean, canScriptWire: boolean): StepSpec[] {
 			audit: true,
 			paid: false
 		});
-	if (hasShortlist) {
-		steps.push({ way: 'wire', step: 'haiku-wire-1', model: haiku, audit: true, paid: true });
-		steps.push({ way: 'wire', step: 'haiku-wire-2', model: haiku, audit: true, paid: true });
-	}
-	steps.push({ way: 'write', step: 'haiku-write-1', model: haiku, audit: false, paid: true });
-	steps.push({ way: 'write', step: 'haiku-write-2', model: haiku, audit: false, paid: true });
-	steps.push({ way: 'write', step: 'sonnet-write-1', model: sonnet, audit: false, paid: true });
+	if (hasShortlist)
+		steps.push(haikuStep('wire', 'haiku-wire-1'), haikuStep('wire', 'haiku-wire-2'));
+	steps.push(
+		haikuStep('write', 'haiku-write-1'),
+		haikuStep('write', 'haiku-write-2'),
+		haikuStep('write', 'haiku-write-3')
+	);
 	return steps;
 }
 
 /**
- * Run the Phase 3 wire-first escalation ladder for one part:
- * script wire -> Haiku wire (x2) -> Haiku write (x2) -> Sonnet write (x1) -> contract block.
+ * Run the Phase 3 wire-first retry ladder for one part:
+ * script wire -> Haiku max wire (x2) -> Haiku max write (x3) -> contract block.
  * Infrastructure failures retry at the same step without spending a try.
  */
 export async function runPartLadder(part: BuildPart, ports: LadderPorts): Promise<boolean> {
@@ -177,7 +183,7 @@ function stepCall(ports: LadderPorts, spec: StepSpec, ctx: StepContext): LadderS
 		way: spec.way,
 		step: spec.step,
 		model: spec.model,
-		intelligence: spec.model === haiku ? 'max' : 'medium',
+		intelligence: commandEffort,
 		...(brief ? { brief } : {}),
 		...(spec.way === 'script-wire' ? { source: ctx.scripted } : {}),
 		...(ctx.lastRefusal ? { refusal: ctx.lastRefusal } : {})

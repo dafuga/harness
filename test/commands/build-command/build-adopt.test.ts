@@ -68,7 +68,7 @@ describe('the check of an adoption', () => {
 		expect(argv.slice(0, 3)).toEqual(['bun', 'run', partTesterEntry]);
 		expect(argv).toEqual(expect.arrayContaining(['--part', 'Pill', '--hash', judge.hash]));
 		expect(argv).toEqual(expect.arrayContaining(['--test', made.pill.test]));
-		expect(argv[argv.indexOf('--eye-model') + 1]).toBe('claude-sonnet-5-5:high');
+		expect(argv[argv.indexOf('--eye-model') + 1]).toBe('claude-haiku-5-5:max');
 		expect(timeoutMs).toBe(300_000);
 		// The judge is fixed here and now, for the adopted part alone.
 		expect(made.ports.judge).toHaveBeenCalledWith(
@@ -104,11 +104,12 @@ describe('what the check of an adoption reads and names', () => {
 		expect(argv).not.toContain('--uses');
 	});
 
-	test('the reviewer asked for is the one the check names', async () => {
+	test('the reviewer stays on Haiku max and refuses non-Haiku models', async () => {
 		const made = rig('pass');
-		await adopt(made, { eyeModel: 'opus' });
+		await adopt(made, { eyeModel: 'haiku' });
 		const [argv] = vi.mocked(made.effects.check).mock.calls[0];
-		expect(argv[argv.indexOf('--eye-model') + 1]).toMatch(/^claude-opus/);
+		expect(argv[argv.indexOf('--eye-model') + 1]).toBe('claude-haiku-5-5:max');
+		await expect(adopt(rig('pass'), { eyeModel: 'opus' })).rejects.toThrow(/claude-haiku-5-5:max/);
 	});
 
 	test('an edited part is checked by the change check, then the tester', async () => {

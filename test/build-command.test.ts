@@ -145,23 +145,17 @@ async function checkRetry(root: string, env: Record<string, string>) {
 	expect(
 		run.generation.steps
 			.filter((s: { stage: string }) => ['data', 'main', 'shared'].includes(s.stage))
-			.map((s: { stage: string; model: string }) => [s.stage, s.model])
+			.map((s: { stage: string; model: string; effort: string }) => [s.stage, s.model, s.effort])
 	).toEqual([
-		['data', 'claude-haiku-5-5'],
-		['main', 'claude-haiku-5-5'],
-		['shared', 'claude-haiku-5-5'],
-		['shared', 'claude-sonnet-5-5']
+		['data', 'claude-haiku-5-5', 'max'],
+		['main', 'claude-haiku-5-5', 'max'],
+		['shared', 'claude-haiku-5-5', 'max'],
+		['shared', 'claude-haiku-5-5', 'max']
 	]);
 	const failed = JSON.parse(
 		await readFile(join(root, run.imageFolder, 'step-shared-1.json'), 'utf8')
 	);
 	expect(failed.validation).toContain('validation failure');
-	const missing = await runHarness(args, root, false, {
-		...env,
-		HARNESS_MODEL_STATUS_FILE: join(root, 'missing-table')
-	});
-	expect(missing.stderr).toContain('Missing planning model table');
-	expect(missing.stderr).not.toContain('Plan model:');
 }
 
 async function checkStale(root: string, env: Record<string, string>) {
@@ -186,7 +180,7 @@ async function checkVisualReview(file: (name: string) => string) {
 	]);
 	expect(check.visual[2]).toMatchObject({
 		verdict: 'fixed',
-		model: 'claude-sonnet-5-5',
+		model: 'claude-haiku-5-5',
 		image: 'shared-0.png'
 	});
 	expect(check.visual.every((r: { reason: string }) => r.reason.length > 0)).toBe(true);

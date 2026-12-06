@@ -69,9 +69,9 @@ describe('a reviewer that is shown the rows', () => {
 	const live = (ask: { rows?: boolean }, data: unknown) =>
 		withTempDir('part-eye-rows-', async (folder) => {
 			runner.call.mockReset();
-			runner.call.mockResolvedValue({ model: 'claude-sonnet-5-5', costUsd: 0.01, data });
+			runner.call.mockResolvedValue({ model: 'claude-haiku-5-5', costUsd: 0.01, data });
 			const report = await pictured(folder, tierOne());
-			const reviewer = () => eyeReviewerFrom({ model: 'sonnet', ...ask }, {}, folder);
+			const reviewer = () => eyeReviewerFrom({ model: 'haiku', ...ask }, {}, folder);
 			const outcome = await eyeTier(report, { reviewer });
 			return { report, outcome, prompt: runner.call.mock.calls[0]?.[1].prompt as string };
 		});
