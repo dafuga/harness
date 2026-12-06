@@ -3,6 +3,33 @@ import type { SectionDrawResult } from './designSectionSplit.types';
 
 const embeddedHtmlMarkers = ['<!doctype', '<style', '<!-- harness-section:start:'];
 const unattributableDefectRe = /\b(?:is\s+missing|omits)\b/i;
+const forbiddenTagDefectRe = /\b(?:uses\s+link,\s*frame,\s*object,\s*base\s+or\s+form|has\s+a\s+script)\b/i;
+const forbiddenSectionTagRe = /<(script|link|iframe|frame|object|embed|base|form)\b/gi;
+
+const forbiddenTagHints: Record<string, string> = {
+	form: 'replace <form> with <div role="search"> (for search) or <div>',
+	link: 'omit <link> (put all styles in the "css" field)',
+	iframe: 'omit <iframe> (draw static HTML instead)',
+	frame: 'omit <frame> (draw static HTML instead)',
+	object: 'omit <object> (use inline <svg> instead)',
+	embed: 'omit <embed> (use inline <svg> instead)',
+	base: 'omit <base>',
+	script: 'omit <script> (artboards are static markup and styles)'
+};
+
+/** Returns deduplicated lowercase forbidden HTML tag names present in a section's markup. */
+export function findForbiddenSectionTags(html: string): string[] {
+	return [...new Set([...html.matchAll(forbiddenSectionTagRe)].map((m) => m[1].toLowerCase()))];
+}
+
+/** Explicit per-section retry feedback naming offending forbidden tags, or undefined when clean. */
+export function sectionForbiddenTagFeedback(html: string): string | undefined {
+	const tags = findForbiddenSectionTags(html);
+	if (!tags.length) return undefined;
+	const list = tags.map((t) => `<${t}>`).join(', ');
+	const hints = tags.map((t) => forbiddenTagHints[t] ?? `omit <${t}>`).join('; ');
+	return `Forbidden tag(s) in this section: ${list}. Fix: ${hints}.`;
+}
 
 const entityMap: Record<string, string> = {
 	'&nbsp;': ' ',
@@ -49,9 +76,13 @@ function defectTokens(defect: string): string[] {
 }
 
 function attributeDefect(
-	indexed: Array<{ id: string; raw: string; plain: string }>,
+	indexed: Array<{ id: string; html: string; raw: string; plain: string }>,
 	defect: string
 ): string[] | undefined {
+	if (forbiddenTagDefectRe.test(defect)) {
+		const hits = indexed.filter((s) => findForbiddenSectionTags(s.html).length > 0).map((s) => s.id);
+		return hits.length ? hits : undefined;
+	}
 	if (unattributableDefectRe.test(defect)) return undefined;
 	const tokens = defectTokens(defect);
 	if (!tokens.length) return undefined;
@@ -72,6 +103,7 @@ export function matchFailingSectionIds(sections: SectionDrawResult[], failure: s
 	if (!defects.length) return allIds;
 	const indexed = sections.map((s) => ({
 		id: s.id,
+		html: s.html,
 		raw: `${s.id} ${s.css} ${s.html}`.toLowerCase(),
 		plain: normalizeText(s.html)
 	}));

@@ -193,4 +193,8 @@ export function assembleSectionArtboard(
 	};
 }
 
-export { matchFailingSectionIds } from './designSectionMatch';
+export {
+	findForbiddenSectionTags,
+	matchFailingSectionIds,
+	sectionForbiddenTagFeedback
+} from './designSectionMatch';

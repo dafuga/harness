@@ -2,7 +2,8 @@
 import type { DesignProblem } from './designSelfCheck.types';
 import type { BoardSnapshot, CardSnapshot } from './designSelfCheckDefects.types';
 
-const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+const norm = (s: string) =>
+	s.replace(/(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g, ' ').trim().toLowerCase();
 const normHeading = (s: string) =>
 	norm(s)
 		.replace(/\b(?:desktop|tablet|phone)\b/g, '')
@@ -60,7 +61,7 @@ export function crossSizeContentProblems(snapshots: BoardSnapshot[]): DesignProb
 	const desktop = snapshots.find((s) => s.artboard === 'Desktop');
 	if (!desktop) return [];
 	const baseHead = desktop.heading ? normHeading(desktop.heading) : '';
-	const baseActions = desktop.actions.map(norm);
+	const baseActions = [...new Set(desktop.actions.map(norm).filter(Boolean))];
 	return snapshots
 		.filter((s) => s !== desktop)
 		.flatMap((board) => [
@@ -79,7 +80,7 @@ export function crossSizeContentProblems(snapshots: BoardSnapshot[]): DesignProb
 
 function actionParityProblems(baseActions: string[], board: BoardSnapshot): DesignProblem[] {
 	const wantActions = new Set(baseActions);
-	const gotActions = new Set(board.actions.map(norm));
+	const gotActions = new Set(board.actions.map(norm).filter(Boolean));
 	return [
 		...baseActions
 			.filter((a) => !gotActions.has(a))

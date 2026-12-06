@@ -7,19 +7,10 @@ import { climb } from './designReferenceDrawing';
 import { checkArtboard } from './designReferenceArtboards';
 import { renderedCheck } from './designReferenceRender';
 import {
-	assembleSectionArtboard,
-	compactDesignBrief,
-	designSplitBudgets,
-	extractDesignSections,
-	extractEmbeddedHtml,
-	matchFailingSectionIds
+	assembleSectionArtboard, compactDesignBrief, designSplitBudgets, extractDesignSections,
+	extractEmbeddedHtml, matchFailingSectionIds, sectionForbiddenTagFeedback
 } from './designSectionSplit';
-import type {
-	ArtboardOutline,
-	DesignSectionSpec,
-	SectionDrawResult,
-	SplitDrawContext
-} from './designSectionSplit.types';
+import type { ArtboardOutline, DesignSectionSpec, SectionDrawResult, SplitDrawContext } from './designSectionSplit.types';
 import type { DrawTools, LayoutAsk } from './designFromReferences.types';
 import type { DrawSession } from './designReferenceDrawing.types';
 
@@ -107,7 +98,7 @@ function sectionPrompt(
 		cssHint,
 		source,
 		ctx.feedback ? `Correct this measured issue in this section:\n${ctx.feedback}` : '',
-		'Return ONLY {"css","html"} for this single section (no <!doctype>, <html>, <style> tags inside html, <script>, or external URLs).'
+		'Return ONLY {"css","html"} for this single section. Forbidden tags: <!doctype>, <html>, <style> inside html, <script>, <form>, <link>, <frame>, <iframe>, <object>, <embed>, <base>, on* handlers, and external URLs (use <div role="search"> instead of <form> for search bars).'
 	]);
 }
 
@@ -128,12 +119,8 @@ async function resolveOutline(
 		return { outline, existingResults };
 	}
 	const step = {
-		stage: ask.layout,
-		part: 'outline',
-		...(ask.model ? { model: ask.model } : {}),
-		prompt: outlinePrompt(ask, ctx.size, ctx.allowedTokens),
-		images: ctx.images,
-		schema: artboardOutlineSchema
+		stage: ask.layout, part: 'outline', ...(ask.model ? { model: ask.model } : {}),
+		prompt: outlinePrompt(ask, ctx.size, ctx.allowedTokens), images: ctx.images, schema: artboardOutlineSchema
 	};
 	return { outline: await climb(tools.session, step, () => {}) };
 }
@@ -144,16 +131,27 @@ async function drawOneSection(
 	target: { outline: ArtboardOutline; section: DesignSectionSpec; index: number },
 	ctx: { size: ArtboardSize; allowedTokens: string[]; images: Buffer[]; feedback?: string }
 ): Promise<SectionDrawResult> {
-	const step = {
-		stage: ask.layout,
-		part: `section-${target.index}`,
-		...(ask.model ? { model: ask.model } : {}),
-		prompt: sectionPrompt(ask, target.outline, target.section, ctx),
-		images: ctx.images,
-		schema: sectionDrawSchema
-	};
-	const drawn = await climb(tools.session, step, () => {});
-	return { id: target.section.id, css: drawn.css, html: drawn.html };
+	let section = target.section;
+	let feedback = ctx.feedback;
+	for (let attempt = 0; ; attempt++) {
+		const step = {
+			stage: ask.layout, part: `section-${target.index}`, ...(ask.model ? { model: ask.model } : {}),
+			prompt: sectionPrompt(ask, target.outline, section, { ...ctx, feedback }), images: ctx.images, schema: sectionDrawSchema
+		};
+		const drawn = await climb(tools.session, step, () => {});
+		const tagFeedback = sectionForbiddenTagFeedback(drawn.html);
+		if (!tagFeedback) return { id: target.section.id, css: drawn.css, html: drawn.html };
+		if (attempt >= 2) throw new ExpectedCliError(`${ask.layout} artboard: ${tagFeedback}`);
+		section = { ...section, sourceHtml: drawn.html };
+		feedback = tagFeedback;
+	}
+}
+
+function keptSectionFeedback(kept: SectionDrawResult | undefined, redrawIds: Set<string>, fallback?: string) {
+	if (!kept) return { reuse: false, feedback: fallback };
+	const tagFeedback = sectionForbiddenTagFeedback(kept.html);
+	if (tagFeedback) return { reuse: false, feedback: tagFeedback };
+	return { reuse: !redrawIds.has(kept.id), feedback: fallback };
 }
 
 async function drawInitialSections(
@@ -164,16 +162,16 @@ async function drawInitialSections(
 ) {
 	const { outline, existingResults } = resolved;
 	const feedback = ask.fix ? extractEmbeddedHtml(ask.fix).text : undefined;
-	const toRedraw = new Set(
+	const redrawIds = new Set(
 		existingResults && feedback ? matchFailingSectionIds(existingResults, feedback) : outline.sections.map((s) => s.id)
 	);
+	const byId = new Map((existingResults ?? []).map((r) => [r.id, r]));
 	const results: SectionDrawResult[] = [];
 	for (const [index, section] of outline.sections.entries()) {
-		const kept = existingResults?.find((r) => r.id === section.id);
+		const kept = byId.get(section.id);
+		const plan = keptSectionFeedback(kept, redrawIds, feedback);
 		results.push(
-			kept && !toRedraw.has(section.id)
-				? kept
-				: await drawOneSection(ask, tools, { outline, section, index }, { ...ctx, feedback })
+			plan.reuse ? kept! : await drawOneSection(ask, tools, { outline, section, index }, { ...ctx, feedback: plan.feedback })
 		);
 	}
 	return results;
@@ -189,7 +187,8 @@ async function repairFailingSections(
 	for (const [index, sec] of state.outline.sections.entries()) {
 		if (!failingIds.has(sec.id)) continue;
 		const section = { ...sec, sourceHtml: state.results[index].html };
-		state.results[index] = await drawOneSection(ask, tools, { outline: state.outline, section, index }, { ...ctx, feedback: state.failure });
+		const feedback = sectionForbiddenTagFeedback(section.sourceHtml) ?? state.failure;
+		state.results[index] = await drawOneSection(ask, tools, { outline: state.outline, section, index }, { ...ctx, feedback });
 	}
 }
 
