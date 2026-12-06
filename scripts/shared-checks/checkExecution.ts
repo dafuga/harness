@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import { checkKey, SharedCheckCache } from './checkCache';
+import { runBatchedChecks } from './checkBatching';
 import { checkGit, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
@@ -34,6 +35,19 @@ export async function executeCandidate(
 	const satisfied = existingProof(cache, candidate, plan);
 
 	if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
+	if (
+		(plan.mode === 'focused' || plan.mode === 'release') &&
+		cache.hasCandidateReceipt(plan.mode)
+	) {
+		return finish(
+			'passed',
+			plan.checks.map((check) => ({
+				id: check.id,
+				key: checkKey(check),
+				source: 'shared-cache' as const
+			}))
+		);
+	}
 	if (plan.mode === 'unknown') {
 		return finish(
 			'blocked',
@@ -42,11 +56,14 @@ export async function executeCandidate(
 		);
 	}
 	if (!allowsE2e() && hasPendingBrowserWork(plan, satisfied)) {
-		return finish(
-			'blocked',
-			[...satisfied.values()],
-			'This batch needs automated E2E or a full check. Submit the exact candidates on harbor-mbp-2.'
-		);
+		return {
+			...finish(
+				'blocked',
+				[...satisfied.values()],
+				'This batch needs automated E2E or a full check. Submit the exact candidates on harbor-mbp-2.'
+			),
+			requiredHost: 'harbor-mbp-2'
+		};
 	}
 	return await withSharedCheckLease(candidate, cache.remote, signal, async (leaseSignal) => {
 		refreshSharedProof(cache, plan.checks, satisfied);
@@ -159,46 +176,25 @@ async function runPlan(
 		if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
 		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	}
+	let failed: string | undefined;
 	try {
-		return await runChecks({ checks: plan.checks, satisfied }, checkSnapshot, cache, observed);
+		failed = await runBatchedChecks(
+			{ checks: plan.checks, satisfied },
+			checkSnapshot,
+			cache,
+			observed
+		);
+		return failed;
 	} finally {
 		const executed = new Set(
 			observed.filter(({ source }) => source === 'executed').map(({ id }) => id)
 		);
 		cache.publish(plan.checks.filter((check) => executed.has(check.id) && cache.source(check)));
-	}
-}
-
-async function runChecks(
-	{
-		checks,
-		satisfied
-	}: { checks: SharedCheck[]; satisfied: ReadonlyMap<string, CheckObservation> },
-	snapshot: CheckSnapshot,
-	cache: SharedCheckCache,
-	observed: CheckObservation[]
-): Promise<string | undefined> {
-	for (const [index, check] of checks.entries()) {
-		const previous = satisfied.get(check.id);
-		const prepare =
-			['build', 'build:kernel'].includes(check.id) &&
-			checks.slice(index + 1).some((next) => !satisfied.has(next.id));
-		if (previous && !prepare) {
-			observed.push(previous);
-			continue;
-		}
-		const result = await runCheck(snapshot, check);
-		snapshot.signal.throwIfAborted();
-		observed.push({
-			id: check.id,
-			key: checkKey(check),
-			source: 'executed',
-			ms: result.durationMs,
-			log: result.log.path,
-			...(result.shardLogs ? { shardLogs: result.shardLogs } : {})
-		});
-		if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
-		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
-		cache.save(check);
+		if (
+			!failed &&
+			observed.length === plan.checks.length &&
+			(plan.mode === 'focused' || plan.mode === 'release')
+		)
+			cache.publishCandidateReceipt(plan.mode);
 	}
 }

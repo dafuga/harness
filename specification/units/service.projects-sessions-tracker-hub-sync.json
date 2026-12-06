@@ -23,7 +23,8 @@
 			"src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.types.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.ts",
-			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types.ts"
+			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types.ts",
+			"src/services/projects-sessions/tracker-hub-sync/trackerLandingReceipts.ts"
 		],
 		"symbols": [
 			"TrackerHubSyncService",
@@ -61,12 +62,17 @@
 			"AreaDecision",
 			"AreaReservation",
 			"Owner",
+			"checkReceipt",
 			"landingRequest",
 			"landingDecision",
 			"trackerLandingAuthority",
+			"CheckReceipt",
 			"LandingRequest",
 			"LandingDecision",
-			"Entry"
+			"Entry",
+			"receiptSchema",
+			"recordLandingReceipt",
+			"lookupLandingReceipt"
 		]
 	},
 	"contract": {
@@ -255,6 +261,36 @@
 				"name": "trackerLandingAuthority.now",
 				"type": "() => number",
 				"required": false
+			},
+			{
+				"name": "recordLandingReceipt.db",
+				"type": "TrackerPersistenceService['database']",
+				"required": true
+			},
+			{
+				"name": "recordLandingReceipt.req",
+				"type": "LandingRequest",
+				"required": true
+			},
+			{
+				"name": "recordLandingReceipt.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "recordLandingReceipt.time",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "lookupLandingReceipt.db",
+				"type": "TrackerPersistenceService['database']",
+				"required": true
+			},
+			{
+				"name": "lookupLandingReceipt.req",
+				"type": "LandingRequest",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -667,6 +703,62 @@
 				"outputs": [
 					{
 						"name": "trackerLandingAuthority",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordLandingReceipt",
+				"inputs": [
+					{
+						"name": "recordLandingReceipt.db",
+						"type": "TrackerPersistenceService['database']",
+						"required": true
+					},
+					{
+						"name": "recordLandingReceipt.req",
+						"type": "LandingRequest",
+						"required": true
+					},
+					{
+						"name": "recordLandingReceipt.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "recordLandingReceipt.time",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordLandingReceipt",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "lookupLandingReceipt",
+				"inputs": [
+					{
+						"name": "lookupLandingReceipt.db",
+						"type": "TrackerPersistenceService['database']",
+						"required": true
+					},
+					{
+						"name": "lookupLandingReceipt.req",
+						"type": "LandingRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "lookupLandingReceipt",
 						"type": "unknown"
 					}
 				],

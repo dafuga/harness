@@ -1,6 +1,6 @@
 // @harness-uid u_r7qgepnoax
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { landingDecision } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import { fetchNativeTracker } from './fetchNativeTracker';
@@ -14,6 +14,10 @@ export function isTrackerCoordinationCommand(verb: string) {
 export async function runTrackerCoordination(args: string[], config: TrackerNodeConfig) {
 	const [action, id, ...words] = args;
 	try {
+		if (action === 'land' && id === '--record-receipt') {
+			await recordReceipt(config, words);
+			return 0;
+		}
 		if (!id || !words.length)
 			throw new ExpectedCliError('Usage: tracker claim ITEM PATH... or tracker land ITEM PR');
 		if (action === 'claim') {
@@ -27,6 +31,35 @@ export async function runTrackerCoordination(args: string[], config: TrackerNode
 		console.error(error instanceof Error ? error.message : 'Tracker coordination failed');
 		return 1;
 	}
+}
+
+async function recordReceipt(config: TrackerNodeConfig, words: string[]) {
+	const [repo, base, tree, head, mode, checks, requestId] = words;
+	const checkCount = Number(checks);
+	if (
+		!repo ||
+		!base ||
+		!tree ||
+		!head ||
+		(mode !== 'focused' && mode !== 'release') ||
+		!(checkCount > 0)
+	)
+		throw new ExpectedCliError(
+			'Usage: tracker land --record-receipt REPO BASE TREE HEAD MODE CHECKS [REQUEST_ID]'
+		);
+	const reply = await send(config, 'landing', {
+		action: 'record-receipt',
+		ticket: randomUUID(),
+		repo,
+		base,
+		tree,
+		head,
+		mode,
+		checkCount,
+		...(requestId ? { requestId } : {})
+	});
+	if (!reply.allowed) throw new ExpectedCliError(reply.reason);
+	console.log(reply.reason);
 }
 
 async function send(config: TrackerNodeConfig, command: string, body: Record<string, unknown>) {

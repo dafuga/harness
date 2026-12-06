@@ -58,6 +58,7 @@ export interface CheckResult {
 	checks: CheckObservation[];
 	elapsedMs: number;
 	detail?: string;
+	requiredHost?: string;
 }
 
 export interface CheckWorkerDependencies {
@@ -67,6 +68,7 @@ export interface CheckWorkerDependencies {
 		signal: AbortSignal
 	) => Promise<Omit<CheckResult, 'batch'>>;
 	note: (item: string, text: string) => Promise<void>;
+	recordReceipt?: (request: CheckRequest, result: CheckResult) => Promise<void>;
 	signal: AbortSignal;
 }
 
@@ -87,6 +89,7 @@ export interface CheckLeaseTarget {
 export interface CheckCliDependencies {
 	home: string;
 	note: CheckWorkerDependencies['note'];
+	recordReceipt?: CheckWorkerDependencies['recordReceipt'];
 }
 
 export interface CandidateRun {

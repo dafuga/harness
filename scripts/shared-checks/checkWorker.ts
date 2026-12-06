@@ -157,13 +157,22 @@ function remember(
 
 export async function reportCompleted(
 	queue: CheckQueue,
-	deps: Pick<CheckWorkerDependencies, 'note'>
+	deps: Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>
 ): Promise<void> {
 	for (const { request, result } of queue.unreported()) {
 		try {
 			unpinCandidate(request);
 		} catch {
 			// A retained ref does not make an otherwise durable result disappear.
+		}
+		if (
+			result.status === 'passed' &&
+			(result.mode === 'focused' || result.mode === 'release') &&
+			result.base &&
+			result.tree &&
+			result.checks.length > 0
+		) {
+			await deps.recordReceipt?.(request, result).catch(() => {});
 		}
 		try {
 			if (request.item) await deps.note(request.item, trackerResult(request, result));
