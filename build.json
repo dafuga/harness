@@ -4011,7 +4011,19 @@
         ],
         "module": "hub.component.shared-primitives-segmented-control",
         "registered": "2bf48fa9fcdbe8c6f8aa8d986fe3e56fe12c47d2",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn",
+          "rows": 1
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/2mv547r4np/shared-3",
+          "doctor": "c52x4gmycn",
+          "rows": 1
+        }
       },
       {
         "name": "Work item list row",
