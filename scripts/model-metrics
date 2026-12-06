@@ -23,15 +23,17 @@ from typing import Any
 
 MANAGED_RE = re.compile(r"/managed/([0-9a-f]{16,64})(?:/|$)")
 MANAGED_DIR_RE = re.compile(r"managed-([0-9a-f]{16,64})-")
+# Primary Mac / MB2 layout: .../tracker-native/attempts/<64 hex>/worktree (Claude encodes it as attempts-<hex>-worktree).
+ATTEMPT_RE = re.compile(r"attempts[/-]([0-9a-f]{64})(?:[/-]|$)")
 EFFORT_SUFFIX_RE = re.compile(r"-(low|medium|high|max)$")
 
 # USD per 1M tokens: (input, cache_read, cache_write, output)
 MODEL_PRICING: dict[str, tuple[float, float, float, float]] = {
     "claude-haiku-5-5": (0.10, 0.01, 0.125, 0.50),
     "claude-sonnet-5-5": (2.00, 0.10, 2.50, 10.00),
-    "claude-opus-5-5": (4.00, 0.40, 5.00, 20.00),
-    "claude-fable-5-2": (8.00, 0.80, 10.00, 40.00),
-    "gpt-6-luna": (0.10, 0.01, 0.0625, 0.50),
+    "claude-opus-5-5": (4.00, 0.20, 5.00, 20.00),
+    "claude-fable-5-2": (8.00, 0.20, 10.00, 40.00),
+    "gpt-6-luna": (0.10, 0.01, 0.125, 0.50),
     "gpt-6.2-sol": (2.00, 0.10, 2.50, 10.00),
     "gpt-6.2-astra": (8.00, 0.40, 10.00, 40.00),
     "gpt-6.1-terra": (1.00, 0.05, 1.25, 5.00),
@@ -142,7 +144,7 @@ def parse_iso_ms(value: str | None) -> int | None:
 def extract_session_id(text: str | None) -> str | None:
     if not text:
         return None
-    match = MANAGED_RE.search(text) or MANAGED_DIR_RE.search(text)
+    match = MANAGED_RE.search(text) or MANAGED_DIR_RE.search(text) or ATTEMPT_RE.search(text)
     return match.group(1) if match else None
 
 
@@ -420,7 +422,7 @@ def aggregate_metrics(
     days: int,
     node_filter: str | None,
     kind_filter: str | None = None,
-) -> dict[str, list[dict[str, Any]]]:
+) -> dict[str, Any]:
     cutoff_ms: int | None = None
     if days > 0:
         cutoff_dt = datetime.now(timezone.utc) - timedelta(days=days)
@@ -428,6 +430,7 @@ def aggregate_metrics(
 
     daily_buckets: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     total_buckets: dict[tuple[str, str, str], dict[str, Any]] = {}
+    coverage: dict[str, Any] = {"runs": 0, "with_usage": 0, "in_flight": 0, "missing_usage": {}}
 
     for run in runs:
         if node_filter and run.get("node") != node_filter:
@@ -442,10 +445,16 @@ def aggregate_metrics(
         if kind_filter and kind != kind_filter:
             continue
 
+        coverage["runs"] += 1
+        if (run.get("state") or "").lower() == "running" and not run.get("ended_at"):
+            coverage["in_flight"] += 1
+            continue
         sid = run.get("session_id")
         usage = usage_by_session.get(sid) if isinstance(sid, str) else None
         if usage is None:
             if run.get("output_tokens") is None and run.get("input_tokens") is None:
+                missing = "{}:{}".format(*split_model_effort(run.get("model"), run.get("effort")))
+                coverage["missing_usage"][missing] = coverage["missing_usage"].get(missing, 0) + 1
                 continue
             usage = UsageTotals(
                 input_tokens=int(run.get("input_tokens") or 0),
@@ -454,6 +463,7 @@ def aggregate_metrics(
                 output_tokens=int(run.get("output_tokens") or 0),
             )
 
+        coverage["with_usage"] += 1
         day = datetime.fromtimestamp(started_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d")
         model, effort = split_model_effort(run.get("model") or usage.model, run.get("effort"))
         model_label = format_model_effort(model, effort)
@@ -517,10 +527,34 @@ def aggregate_metrics(
         finalize_bucket(total_buckets[k])
         for k in sorted(total_buckets.keys(), key=lambda x: (x[2], x[0], x[1]))
     ]
-    return {"daily": daily, "totals": totals}
+    return {"daily": daily, "totals": totals, "coverage": coverage}
 
 
-def render_markdown(report: dict[str, list[dict[str, Any]]]) -> str:
+def render_coverage(coverage: dict[str, Any]) -> list[str]:
+    runs, with_usage, in_flight = coverage["runs"], coverage["with_usage"], coverage["in_flight"]
+    lines = [
+        "",
+        f"Coverage: {with_usage} of {runs} runs have token data and are in the tables; "
+        f"{in_flight} still running (left out until they finish); "
+        "the rest have no local session log and no tracker totals.",
+    ]
+    missing = sorted(coverage["missing_usage"].items(), key=lambda item: (-item[1], item[0]))
+    if missing:
+        lines.append("Missing token data: " + ", ".join(f"{name} ({count})" for name, count in missing))
+    lines.extend(
+        [
+            "",
+            "Notes: P/F/T = run outcome, a proxy for the independent check result: pass = done, "
+            "fail = blocked/failed/timeout, takeover = escalated or redone; abandoned runs are not counted. "
+            "`(plan)` = covered by a subscription plan, cost shown at API list price. "
+            "Out tok/s = output tokens / wall-clock run time, so it includes tool and check waits. "
+            "Haiku is priced at the 100k-prompt-or-less tier, so its cost is a lower bound.",
+        ]
+    )
+    return lines
+
+
+def render_markdown(report: dict[str, Any]) -> str:
     sections: list[str] = [
         "### Daily Model Metrics",
         "| Date | Model:Effort | Kind | Tasks | Avg In | Avg Cache | Avg Out | Cost/Task | Min/Task | Out tok/s | P/F/T | 1st-Pass |",
@@ -561,6 +595,7 @@ def render_markdown(report: dict[str, list[dict[str, Any]]]) -> str:
             f"{format_tokens(row['avg_input_tokens'])} | {format_tokens(row['avg_cache_tokens'])} | "
             f"{format_tokens(row['avg_output_tokens'])} | {cost_str} | {min_str} | {tps_str} | {fp_str} | {bounce_str} |"
         )
+    sections.extend(render_coverage(report["coverage"]))
     return "\n".join(sections)
 
 
@@ -571,11 +606,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--node", type=str, default=None, help="Filter tracker runs by node name.")
     parser.add_argument("--kind", choices=TASK_KINDS, default=None, help="Filter by inferred task kind.")
     parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    parser.add_argument("--prices", action="store_true", help="Print the price table as JSON and exit.")
     parser.add_argument("--runs-file", type=Path, default=None, help="Read tracker runs JSON from file.")
     parser.add_argument("--claude-dir", type=Path, default=Path.home() / ".claude" / "projects")
     parser.add_argument("--codex-dir", type=Path, default=Path.home() / ".codex" / "sessions")
     parser.add_argument("--antigravity-dir", type=Path, default=Path.home() / ".gemini" / "antigravity-cli")
     args = parser.parse_args(argv)
+    if args.prices:
+        print(json.dumps(MODEL_PRICING, indent=2, sort_keys=True))
+        return 0
 
     usage_by_session: dict[str, UsageTotals] = {}
     for loader, directory in (
