@@ -4648,7 +4648,16 @@
           "Personal reminders section"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-krqtcjfpqw-hub-reminders-page for hub.page.projects-sessions-reminders at 01ddb722a3ec49718d122803ed7c2a751197ee6a",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.06555605143333086
+          }
+        ],
         "module": "hub.page.projects-sessions-reminders",
         "registered": "01ddb722a3ec49718d122803ed7c2a751197ee6a",
         "scaffold": "atomic"
