@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x844">
+<style>
+:root{--bg:#f3eee1;--surface:#fbfaf6;--raised:#eeeadf;--text:#0d1a26;--soft:#2f3c48;--muted:#59636d;
+--border:#d5d4cc;--strong:#b3b4b0;--gold:#f3c33b;--gold-soft:#f8e6ad;--gold-ink:#6b5a20;--on-gold:#0d1a26;
+--scrim:rgba(243,238,225,.86)}
+:root[data-theme="dark"]{--bg:#0d1a26;--surface:#101f2d;--raised:#14273a;--text:#f2f5fa;--soft:#cbd5e1;
+--muted:#8fa1b8;--border:#1f3144;--strong:#2c4259;--gold-soft:#2a2d28;--gold-ink:#f4cf63;
+--on-gold:#0d1a26;--scrim:rgba(13,26,38,.84)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 ui-sans-serif,system-ui,sans-serif;position:relative;height:100vh;overflow:hidden}
+header{padding:14px 16px;border-bottom:1px solid var(--border)}
+header b{font-size:15px}
+main{padding:18px 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
+.meta{color:var(--muted);font-size:12px}
+.q{font-weight:600;font-size:15px;line-height:1.4;margin-top:6px}
+.scrim{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:flex-end}
+.sheet{width:100%;background:var(--surface);border:1px solid var(--strong);border-radius:16px 16px 0 0;padding:18px 16px 24px;box-shadow:0 -12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px}
+.kind{color:var(--gold-ink);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.sheet h2{font-size:17px;line-height:1.35}
+.sheet p{color:var(--soft)}
+.answer{border:1px solid var(--gold);border-radius:9px;background:var(--gold-soft);padding:10px 12px}
+.answer b{display:block}
+.answer small{color:var(--muted);font-size:12px}
+.actions{display:flex;flex-direction:column-reverse;gap:10px;margin-top:4px}
+.btn{border:1px solid var(--strong);background:transparent;color:var(--text);border-radius:9px;padding:9px 16px;font:inherit;min-height:44px;width:100%}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:700}
+</style>
+</head>
+<body>
+<header><b>Harness</b> <span class="meta">Needs you</span></header>
+<main><article class="card"><div class="meta">Atlas · release · 12 min ago</div><p class="q">Deploy the Atlas release candidate to production now?</p></article></main>
+<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+<span class="kind">Deploy decision</span>
+<h2 id="confirm-title">Confirm your answer</h2>
+<p>Atlas release candidate: this will deploy to production.</p>
+<div class="answer"><b>Deploy now</b><small>Ships the tested revision; rollback is ready</small></div>
+<div class="actions"><button class="btn primary">Confirm answer</button><button class="btn">Cancel</button></div>
+</div></div>
+</body>
+</html>

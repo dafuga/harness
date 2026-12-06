@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"title": "Hub: confirm answer dialog (deploy and money)",
+	"artboards": [
+		{
+			"file": "DeployDesktop.html",
+			"title": "Confirm deploy answer (desktop)"
+		},
+		{
+			"file": "DeployPhone.html",
+			"title": "Confirm deploy answer (iPhone)"
+		},
+		{
+			"file": "MoneyDesktop.html",
+			"title": "Confirm money answer (desktop)"
+		},
+		{
+			"file": "MoneyPhone.html",
+			"title": "Confirm money answer (iPhone)"
+		}
+	]
+}
