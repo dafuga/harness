@@ -177,7 +177,7 @@ function stepCall(ports: LadderPorts, spec: StepSpec, ctx: StepContext): LadderS
 		way: spec.way,
 		step: spec.step,
 		model: spec.model,
-		intelligence: 'medium',
+		intelligence: spec.model === haiku ? 'max' : 'medium',
 		...(brief ? { brief } : {}),
 		...(spec.way === 'script-wire' ? { source: ctx.scripted } : {}),
 		...(ctx.lastRefusal ? { refusal: ctx.lastRefusal } : {})

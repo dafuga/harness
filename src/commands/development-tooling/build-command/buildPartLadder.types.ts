@@ -42,7 +42,7 @@ export interface LadderStepCall {
 	way: BuildWay;
 	step: BuildLadderStep;
 	model: string;
-	intelligence: 'medium';
+	intelligence: 'medium' | 'max';
 	brief?: string;
 	source?: string;
 	refusal?: string;
