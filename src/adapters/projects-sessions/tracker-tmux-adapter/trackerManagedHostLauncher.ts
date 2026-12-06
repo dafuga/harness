@@ -135,7 +135,8 @@ function withSandboxContext(
 ): TrackerHostStartRequest {
 	if (input.sandbox) return input;
 	const worktree = 'workdir' in input ? input.workdir : join(runDirectory, 'worktree');
-	return { ...input, sandbox: { worktree, stateDirectory } };
+	const gitDirectory = 'repo' in input ? join(input.repo, '.git') : undefined;
+	return { ...input, sandbox: { worktree, ...(gitDirectory && { gitDirectory }), stateDirectory } };
 }
 
 function managedStartReply(session: TrackerHostSession | undefined): TrackerHostStartReply {

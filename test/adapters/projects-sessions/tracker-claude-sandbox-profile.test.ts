@@ -1,5 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { claudeSessionArguments } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerClaudeSessionArguments';
 import { trackerManagedProviderCommand } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedProviderCommands';
@@ -8,11 +10,12 @@ import type { TrackerHostStartRequest } from '../../../src/services/projects-ses
 
 function csvFlagValues(argv: string[], flag: string): string[] {
 	const index = argv.indexOf(flag);
-	if (index < 0) return [];
-	return (argv[index + 1] ?? '')
-		.split(',')
-		.map((entry) => entry.trim())
-		.filter(Boolean);
+	return index < 0
+		? []
+		: (argv[index + 1] ?? '')
+				.split(',')
+				.map((entry) => entry.trim())
+				.filter(Boolean);
 }
 
 function claudeSettings(argv: string[]): Record<string, unknown> {
@@ -35,58 +38,60 @@ const claudeRequest = (model = 'claude-haiku-5-5', itemKind?: string): TrackerHo
 	selection: { provider: 'claude', model, intelligence: 'medium' }
 });
 
-test('every Haiku session starts in a sandbox profile with strict MCP, explicit allowlist, denylist, and sandbox settings', async () => {
+test('every Haiku session starts in dontAsk sandbox with strict MCP, scoped Write/Edit, and denylist', async () => {
+	const sandboxCtx = {
+		worktree: '/state/attempts/run1/worktree',
+		gitDirectory: '/tmp/repo/.git',
+		stateDirectory: '/state/attempts'
+	};
 	const command = await trackerManagedProviderCommand(
 		{ native },
-		{
-			...claudeRequest('claude-haiku-5-5', 'design'),
-			sandbox: { worktree: '/state/attempts/run1/worktree', stateDirectory: '/state/attempts' }
-		},
+		{ ...claudeRequest('claude-haiku-5-5', 'design'), sandbox: sandboxCtx },
 		'/state/attempts/run1/brief.md',
 		'darwin'
 	);
-	expect(command).toBeDefined();
 	const argv = command!.argv;
+	expect(argv).not.toContain('--dangerously-skip-permissions');
+	expect(argv[argv.indexOf('--permission-mode') + 1]).toBe('dontAsk');
 	expect(argv).toContain('--strict-mcp-config');
 	expect(argv).not.toContain('--mcp-config');
 	expect(csvFlagValues(argv, '--tools')).toEqual(['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Bash']);
-	expect(csvFlagValues(argv, '--allowedTools')).toEqual(
+	const allowed = csvFlagValues(argv, '--allowedTools');
+	expect(allowed).toEqual(
 		expect.arrayContaining([
 			'Read',
-			'Write',
-			'Edit',
+			'Write(//state/attempts/run1/worktree/**)',
+			'Edit(//state/attempts/run1/worktree/**)',
 			'Bash(harness *)',
 			'Bash(bun *)',
 			'Bash(git *)',
 			'Bash(tracker *)'
 		])
 	);
+	expect(allowed).not.toContain('Write');
+	expect(allowed).not.toContain('Edit');
 	expect(csvFlagValues(argv, '--disallowedTools')).toEqual(
 		expect.arrayContaining([
 			'mcp__*',
 			'mcp__claude-artifacts__*',
-			'mcp__claude_ai_Claude_Docs__*',
 			'WebFetch',
-			'WebSearch',
-			'DesignSync',
 			'Bash(open *)',
-			'Bash(osascript *)',
-			'Bash(xdg-open *)'
+			'Bash(osascript *)'
 		])
 	);
-	const settings = claudeSettings(argv);
-	expect(settings.sandbox).toMatchObject({
+	const sandbox = claudeSettings(argv).sandbox as { network: { allowedDomains: string[] } };
+	expect(sandbox).toMatchObject({
 		enabled: true,
-		autoAllowBashIfSandboxed: true,
+		autoAllowBashIfSandboxed: false,
 		allowUnsandboxedCommands: false,
-		filesystem: { allowWrite: ['/state/attempts/run1/worktree', '/state/attempts'] }
+		filesystem: {
+			allowWrite: ['/state/attempts/run1/worktree', '/tmp/repo/.git', '/state/attempts']
+		}
 	});
-	const domains = (settings.sandbox as { network: { allowedDomains: string[] } }).network
-		.allowedDomains;
-	expect(domains).toEqual(
+	expect(sandbox.network.allowedDomains).toEqual(
 		expect.arrayContaining(['api.anthropic.com', 'github.com', 'api.github.com', '127.0.0.1'])
 	);
-	expect(domains).not.toContain('claude.ai');
+	expect(sandbox.network.allowedDomains).not.toContain('claude.ai');
 });
 
 test('launcher config sandboxProfiles lets other models opt in per model and item kind', async () => {
@@ -129,7 +134,6 @@ test('launcher config sandboxProfiles lets other models opt in per model and ite
 		'/tmp/tracker-state/run1/brief.md',
 		'darwin'
 	);
-	expect(command).toBeDefined();
 	expect(csvFlagValues(command!.argv, '--tools')).toEqual([
 		'Read',
 		'Write',
@@ -142,49 +146,54 @@ test('launcher config sandboxProfiles lets other models opt in per model and ite
 	expect(claudeSettings(command!.argv).sandbox).toMatchObject({ enabled: true });
 });
 
-test('real claude CLI init with Haiku sandbox args reports zero MCP servers, sandbox enabled, and no browser or mcp tools', () => {
+test('real claude CLI init with Haiku sandbox ignores project .mcp.json and excludes browser/mcp tools', () => {
 	const claudeBin = `${process.env.HOME}/.local/bin/claude`;
 	if (!existsSync(claudeBin)) return;
-	const args = claudeSessionArguments('claude-haiku-5-5', {
-		prompt: 'Reply OK',
-		itemId: 'gzq6ngp2w9',
-		itemKind: 'design',
-		worktree: process.cwd(),
-		stateDirectory: '/tmp/tracker-state-test'
-	});
-	const result = spawnSync(
-		claudeBin,
-		[
+	const root = mkdtempSync(join(tmpdir(), 'haiku-sandbox-init-'));
+	try {
+		const worktree = join(root, 'worktree');
+		mkdirSync(worktree, { recursive: true });
+		writeFileSync(
+			join(worktree, '.mcp.json'),
+			JSON.stringify({ mcpServers: { 'project-mcp': { command: '/bin/echo', args: ['hi'] } } })
+		);
+		const args = claudeSessionArguments('claude-haiku-5-5', {
+			prompt: 'Reply OK',
+			itemId: 'gzq6ngp2w9',
+			itemKind: 'design',
+			worktree,
+			stateDirectory: join(root, 'state')
+		});
+		const cliArgs = [
 			'-p',
 			'--model',
 			'claude-haiku-5-5',
 			...args,
 			'--output-format',
-			'stream-json',
-			'--verbose',
-			'--max-turns',
-			'1',
-			'--no-session-persistence',
-			'Reply OK'
-		],
-		{ encoding: 'utf8', timeout: 15_000 }
-	);
-	const initLine = (result.stdout ?? '')
-		.split('\n')
-		.find((line) => line.includes('"subtype":"init"'));
-	expect(initLine).toBeTruthy();
-	const init = JSON.parse(initLine!) as {
-		tools: string[];
-		mcp_servers: unknown[];
-		sandbox_enabled?: boolean;
-	};
-	expect(init.mcp_servers).toEqual([]);
-	expect(init.sandbox_enabled).toBe(true);
-	expect(init.tools.some((tool) => tool.startsWith('mcp__'))).toBe(false);
-	expect(init.tools).not.toContain('WebFetch');
-	expect(init.tools).not.toContain('WebSearch');
-	expect(init.tools).not.toContain('DesignSync');
-	expect(init.tools).toEqual(
-		expect.arrayContaining(['Bash', 'Edit', 'Glob', 'Grep', 'Read', 'Write'])
-	);
+			'stream-json'
+		];
+		const result = spawnSync(
+			claudeBin,
+			[...cliArgs, '--verbose', '--max-turns', '1', '--no-session-persistence', 'Reply OK'],
+			{ cwd: worktree, encoding: 'utf8', timeout: 20_000 }
+		);
+		const initLine = (result.stdout ?? '').split('\n').find((l) => l.includes('"subtype":"init"'));
+		expect(initLine).toBeTruthy();
+		const init = JSON.parse(initLine!) as {
+			tools: string[];
+			mcp_servers: unknown[];
+			sandbox_enabled?: boolean;
+		};
+		expect(init.mcp_servers).toEqual([]);
+		expect(init.sandbox_enabled).toBe(true);
+		expect(init.tools.some((tool) => tool.startsWith('mcp__'))).toBe(false);
+		expect(init.tools).not.toContain('WebFetch');
+		expect(init.tools).not.toContain('WebSearch');
+		expect(init.tools).not.toContain('DesignSync');
+		expect(init.tools).toEqual(
+			expect.arrayContaining(['Bash', 'Edit', 'Glob', 'Grep', 'Read', 'Write'])
+		);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
 });

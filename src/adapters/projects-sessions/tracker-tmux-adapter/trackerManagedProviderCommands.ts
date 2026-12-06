@@ -81,6 +81,7 @@ function nativeTrackerCommand(
 		claudeSession,
 		sessionName,
 		worktree: sandbox?.worktree,
+		gitDirectory: sandbox?.gitDirectory,
 		stateDirectory: sandbox?.stateDirectory,
 		trackerHosts: sandbox?.trackerHosts
 	});

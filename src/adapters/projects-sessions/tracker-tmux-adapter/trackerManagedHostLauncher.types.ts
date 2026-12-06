@@ -33,6 +33,7 @@ export interface TrackerNativeLaunch {
 	claudeSession?: string;
 	sessionName?: string;
 	worktree?: string;
+	gitDirectory?: string;
 	stateDirectory?: string;
 	trackerHosts?: readonly string[];
 }

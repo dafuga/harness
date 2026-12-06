@@ -21,6 +21,7 @@ export interface TrackerClaudeSandboxProfile {
 
 export interface TrackerClaudeSandboxContext {
 	worktree?: string;
+	gitDirectory?: string;
 	stateDirectory?: string;
 	trackerHosts?: readonly string[];
 }
