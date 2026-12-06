@@ -5,7 +5,7 @@ import type { PlannedModuleInput, RepoModuleCatalog } from './moduleCatalog.type
 
 const validStatuses = new Set(['exists', 'new', 'changes', 'reuse-planned']);
 const codeModuleWord =
-	/\b(store|api|client|service|helper|formatter|format|grouper|grouping|filter|sort|state|action|controller|hook|query|cache|sync|validator|resolver|handler|router|navigation|loader|feed|manager|tracker|adapter|repository|module|endpoint|mutation|live|update|undo|editor|persistence|open|close|dismiss|dialog|source|view|reader|reads|writer|fetcher|projection|catalog|session|conflict|reorder|schema|count|toggle|selector|switcher|workflow|dispatch|polling|stream)\b/i;
+	/\b(store|api|client|service|helper|formatter|format|grouper|grouping|filter|sort|state|action|controller|hook|query|cache|sync|validator|resolver|handler|router|navigation|loader|feed|manager|tracker|adapter|repository|module|endpoint|mutation|live|update|undo|editor|persistence|open|close|dismiss|dialog|source|view|reader|read|writer|fetcher|projection|catalog|session|conflict|reorder|schema|count|toggle|selector|switcher|workflow|dispatch|polling|stream|builder|countdown|timer|approval|auth|gate|gateway|guard|checker|parser|mapper|normalizer|serializer|provider|scheduler|monitor|verifier|importer|exporter)s?\b/i;
 
 /** Maximum coherent non-visual code modules per page (prevents raw field-by-field dumps). */
 const maxCodeModules = 12;

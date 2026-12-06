@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { runDesignStages } from '../../../src/commands/development-tooling/build-command/designPlanStages';
+import { validateDataFieldDump } from '../../../src/commands/development-tooling/build-command/modulePlanFault';
 import { planCallLimits } from '../../../src/commands/development-tooling/build-command/planCallDeadline';
 import { runSplitDataStage } from '../../../src/commands/development-tooling/build-command/planStageSplitRunners';
 import { selectElements } from '../../../src/commands/development-tooling/build-command/selectDesignCrops';
@@ -201,4 +202,8 @@ test('HubComputerDetailDialog (run-2Ja2Go) split data-match accepts camelCase co
 		expect(result.data.map((m) => [m.name, m.repoPath, m.status])).toEqual(
 			run2Ja2GoModules.map((m) => [m.name, 'NEW', 'new'])
 		);
+		const fkuKok = ['add login request store', 'add login request client', 'login request countdown', 'biometric approval', 'add login draft builder', 'add login dialog controller'];
+		const j0gohh = ['Vault import decision actions', 'Biometric confirmation gateway', 'Import request countdown'];
+		expect(() => validateDataFieldDump(fkuKok.map((name) => ({ name })))).not.toThrow();
+		expect(() => validateDataFieldDump(j0gohh.map((name) => ({ name })))).not.toThrow();
 	}));
