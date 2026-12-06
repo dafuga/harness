@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
+import { placeholderTextFault } from './artboardPlaceholders';
 import { sharedCropFault } from './sharedPartCrop';
 import { partPictureFault } from './partPictureFault';
 import { duplicatePictureFault } from './duplicatePartPicture';
@@ -95,6 +96,9 @@ export async function checkDesignPlan(
  */
 async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 	const elements: Elements = JSON.parse(await readFile(join(run, 'elements.json'), 'utf8'));
+	const artboardHtml = await readFile(join(run, 'artboard-0.html'), 'utf8').catch(() => undefined);
+	const placeholderFault = placeholderTextFault(elements, artboardHtml);
+	if (placeholderFault) throw new ExpectedCliError(placeholderFault);
 	const shared = new Set(plan.shared.map((p) => p.image));
 	const board = plan.pictures[0];
 	for (const [i, p] of plan.pictures.entries()) {
