@@ -9,11 +9,14 @@ import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trac
 import { trackerTimeZone } from '../../../utils/projects-sessions/normalizeTrackerDue';
 import { trackerHostCapacityHold } from './trackerHostAdmission';
 import type {
+	TrackerDispatchEvent,
 	TrackerDispatchItem,
 	TrackerDispatchPolicy,
+	TrackerDispatchResult,
 	TrackerLaunchIntent,
 	TrackerRunReceipt
 } from '../../agents-providers/TrackerDispatcherService';
+import { declinedHostLaunch } from '../../agents-providers/tracker-dispatcher-service/runGiveUp';
 import {
 	automaticRequestHold,
 	canonicalNode,
@@ -131,4 +134,35 @@ function isHostPlacementHold(hold: string) {
 
 function hasPortableSource(source: TrackerLaunchIntent['source']): source is 'due' | 'automatic' {
 	return source === 'due' || source === 'automatic';
+}
+
+/** Route a host-declined portable launch to another eligible host when one is available. */
+export function transferDeclinedRetry(
+	repository: TrackerDispatchRepository,
+	options: TrackerDispatchSchedulerOptions,
+	{
+		run,
+		event,
+		observed
+	}: {
+		run: TrackerRunReceipt;
+		event: TrackerDispatchEvent;
+		observed: Extract<TrackerDispatchResult, { status: 'recorded' }>;
+	}
+): boolean {
+	const { policy, alternateAdapterHost } = options;
+	if (event.type !== 'startup-failed' || !declinedHostLaunch(event.reason) || !policy) return false;
+	const { item } = repository.readSnapshot(run.item_id);
+	if (item?.launch?.token !== run.auto_token) return false;
+	const local = canonicalNode(policy.node, policy);
+	const alternate = alternateLaunchNode({ policy, alternateAdapterHost, local }, item, item.launch);
+	if (!alternate || canonicalNode(alternate, policy) === local) return false;
+	const reason = `Automatic launch moved from ${local} to ${alternate} (${event.reason})`;
+	return repository.transferDeclinedLaunch({
+		id: item.id,
+		token: run.auto_token,
+		target: alternate,
+		reason,
+		retry: observed.retry
+	});
 }

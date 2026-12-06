@@ -117,6 +117,8 @@
 			"claimLaunch",
 			"prepareRetry",
 			"retireUnstartedRun",
+			"declinedHostLaunch",
+			"failedRunOutcome",
 			"retryRung",
 			"giveUp",
 			"continuesStartedRun",
@@ -661,6 +663,16 @@
 			{
 				"name": "retireUnstartedRun.clock",
 				"type": "{ policy: TrackerDispatchPolicy; now: number }",
+				"required": true
+			},
+			{
+				"name": "declinedHostLaunch.reason",
+				"type": "string | null",
+				"required": false
+			},
+			{
+				"name": "failedRunOutcome.failure",
+				"type": "{ startup?: boolean; outcome: NonNullable<TrackerRunReceipt['outcome']>; reason: string; }",
 				"required": true
 			},
 			{
@@ -2059,6 +2071,42 @@
 					{
 						"name": "retireUnstartedRun",
 						"type": "TrackerDispatchDecision"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "declinedHostLaunch",
+				"inputs": [
+					{
+						"name": "declinedHostLaunch.reason",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "declinedHostLaunch",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "failedRunOutcome",
+				"inputs": [
+					{
+						"name": "failedRunOutcome.failure",
+						"type": "{ startup?: boolean; outcome: NonNullable<TrackerRunReceipt['outcome']>; reason: string; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "failedRunOutcome",
+						"type": "NonNullable<TrackerRunReceipt['outcome']>"
 					}
 				],
 				"errors": [],

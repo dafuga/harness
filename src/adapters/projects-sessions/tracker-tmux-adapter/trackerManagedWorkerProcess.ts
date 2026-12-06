@@ -35,16 +35,31 @@ remove_guest_auth() {
 		/bin/rm -f "$run_dir/guest-auth.json"
 	fi
 }
+capture_pane() {
+	"$HARNESS_TRACKER_TMUX" -L "$HARNESS_TRACKER_SOCKET" capture-pane -p -J -S -16 -t "=$HARNESS_TRACKER_PANE:" 2>/dev/null
+}
+record_pane_tail() {
+	if [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
+		capture_pane | /usr/bin/awk 'NF { lines[n++ % 6] = $0 } END { m = n < 6 ? n : 6; for (i = n - m; i < n; i++) print lines[i % 6] }' |
+			/usr/bin/head -c 600 > "$run_dir/pane-tail.tmp" && /bin/mv "$run_dir/pane-tail.tmp" "$run_dir/pane-tail"
+	fi
+}
+on_signal() {
+	sig=$1
+	trap - 0 HUP INT TERM
+	remove_guest_auth
+	record_pane_tail
+	[ -e "$run_dir/exit" ] || { printf '%s\\n' "$sig" > "$run_dir/exit.tmp" && /bin/mv "$run_dir/exit.tmp" "$run_dir/exit"; }
+	exit "$sig"
+}
 trap 'remove_guest_auth' 0
+for pair in 'HUP:129' 'INT:130' 'TERM:143'; do trap "on_signal \${pair#*:}" "\${pair%%:*}"; done
 printf '%s\\n' "$token" > "$run_dir/started.tmp" || exit 125
 /bin/mv "$run_dir/started.tmp" "$run_dir/started" || exit 125
 began=$(/bin/date +%s)
 "$@"
 result=$?
 remove_guest_auth
-capture_pane() {
-	"$HARNESS_TRACKER_TMUX" -L "$HARNESS_TRACKER_SOCKET" capture-pane -p -J -S -16 -t "=$HARNESS_TRACKER_PANE:" 2>/dev/null
-}
 if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
 	if [ "\${HARNESS_TRACKER_GEMINI:-}" = 1 ]; then
 		# Retain fixed diagnostics only. Provider error text can contain request data.
@@ -64,6 +79,7 @@ if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
 		capture_pane | /usr/bin/grep -iE '^[[:space:]]*(error|fatal):[[:space:]]' | /usr/bin/tail -n 1 |
 			/usr/bin/head -c 500 > "$run_dir/startup-error"
 	fi
+	if [ ! -s "$run_dir/startup-error" ]; then record_pane_tail; fi
 fi
 printf '%s\\n' "$result" > "$run_dir/exit.tmp"
 /bin/mv "$run_dir/exit.tmp" "$run_dir/exit"
@@ -137,17 +153,14 @@ export async function launchTmux(
 	);
 	if (created.code !== 0)
 		return trackerStartupCause(`tmux could not start the session: ${created.stderr}`);
-	if (gemini)
+	if (gemini) {
+		const socket = trackerSocket(node, receipt.socket);
+		const dir = dirname(script);
 		await confirmGeminiWorktreeTrust(
-			{
-				tmux,
-				socket: trackerSocket(node, socket),
-				name: receipt.tmux,
-				token,
-				directory: dirname(script)
-			},
+			{ tmux, socket, name: receipt.tmux, token, directory: dir },
 			signal
 		);
+	}
 	return undefined;
 }
 

@@ -21,6 +21,7 @@
 			"src/services/projects-sessions/tracker-notification-service/callbackDelivery.ts",
 			"src/services/projects-sessions/tracker-notification-service/chiefChannel.ts",
 			"src/services/projects-sessions/tracker-notification-service/completeDelivery.ts",
+			"src/services/projects-sessions/tracker-notification-service/deliveryOutcome.ts",
 			"src/services/projects-sessions/tracker-notification-service/deliveryRequest.ts",
 			"src/services/projects-sessions/tracker-notification-service/directReminders.ts",
 			"src/services/projects-sessions/tracker-notification-service/enqueueWebhook.ts",
@@ -89,6 +90,8 @@
 			"nextCallback",
 			"trackerChiefChannel",
 			"completeDelivery",
+			"sendOutcome",
+			"logFailure",
 			"flagWebhook",
 			"webhookRequest",
 			"callbackRequest",
@@ -386,6 +389,36 @@
 				"type": "TrackerNotificationOptions",
 				"required": true,
 				"description": "The injected clock, item and journal reader, queue and destination ports, node role and notification settings."
+			},
+			{
+				"name": "sendOutcome.options",
+				"type": "TrackerNotificationOptions",
+				"required": true,
+				"description": "Notification service options providing the destination port."
+			},
+			{
+				"name": "sendOutcome.attempt",
+				"type": "DeliveryAttempt",
+				"required": true,
+				"description": "Persisted delivery attempt carrying the cloned request."
+			},
+			{
+				"name": "logFailure.options",
+				"type": "TrackerNotificationOptions",
+				"required": true,
+				"description": "Notification service options carrying the optional failure logger."
+			},
+			{
+				"name": "logFailure.attempt",
+				"type": "DeliveryAttempt",
+				"required": true,
+				"description": "Delivery attempt whose kind and destination ID identify the failure."
+			},
+			{
+				"name": "logFailure.result",
+				"type": "TrackerDeliveryResult",
+				"required": true,
+				"description": "Settled delivery result checked for non-busy rejection diagnostics."
 			},
 			{
 				"name": "flagWebhook.destination",
@@ -1721,6 +1754,64 @@
 						"description": "An issued attempt references a missing queue entry, or the injected clock or reminder-time calculation fails."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sendOutcome",
+				"inputs": [
+					{
+						"name": "sendOutcome.options",
+						"type": "TrackerNotificationOptions",
+						"required": true,
+						"description": "Notification service options providing the destination port."
+					},
+					{
+						"name": "sendOutcome.attempt",
+						"type": "DeliveryAttempt",
+						"required": true,
+						"description": "Persisted delivery attempt carrying the cloned request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sendOutcome",
+						"type": "Promise<TrackerDeliveryResult>",
+						"description": "Destination receipt, or a rejected result carrying a safe error diagnostic."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "logFailure",
+				"inputs": [
+					{
+						"name": "logFailure.options",
+						"type": "TrackerNotificationOptions",
+						"required": true,
+						"description": "Notification service options carrying the optional failure logger."
+					},
+					{
+						"name": "logFailure.attempt",
+						"type": "DeliveryAttempt",
+						"required": true,
+						"description": "Delivery attempt whose kind and destination ID identify the failure."
+					},
+					{
+						"name": "logFailure.result",
+						"type": "TrackerDeliveryResult",
+						"required": true,
+						"description": "Settled delivery result checked for non-busy rejection diagnostics."
+					}
+				],
+				"outputs": [
+					{
+						"name": "logFailure",
+						"type": "void",
+						"description": "Logs one safe failure line when delivery was rejected for a non-busy reason."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{

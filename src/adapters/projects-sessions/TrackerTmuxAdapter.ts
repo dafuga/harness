@@ -1,12 +1,12 @@
 // @harness-uid u_fyf7e7kyi5
 import type { WatchdogPane } from '../../services/projects-sessions/WatchdogPaneService.types';
-import { TrackerHostProcessError } from './tracker-host-process-adapter/TrackerHostProcessError';
 import { WatchdogPaneService } from '../../services/projects-sessions/WatchdogPaneService';
 import { paneBackgroundWork } from '../../services/projects-sessions/watchdog-pane-service/paneBackgroundWork';
 import type {
 	TrackerTmuxAdapterConfig,
 	TrackerTmuxClose,
 	TrackerTmuxNudge,
+	TrackerTmuxNudgeResult,
 	TrackerTmuxPane
 } from './TrackerTmuxAdapter.types';
 import {
@@ -15,25 +15,24 @@ import {
 } from './tracker-host-process-adapter/trackerHostCommand';
 import {
 	matchesTrackerTmuxPane,
-	trackerPaneFormat,
 	trackerSessionName,
-	trackerTmuxPane,
 	trackerTmuxSockets
 } from './tracker-tmux-adapter/trackerTmuxPane';
 
+import { geminiComposerIdle } from './tracker-tmux-adapter/trackerGeminiPaneComposer';
+import { trackerMessageVisible, trackerPaneDraft } from './tracker-tmux-adapter/trackerPaneMessage';
+import {
+	captureTrackerTmuxPane,
+	listTrackerTmuxPanes
+} from './tracker-tmux-adapter/trackerTmuxCapture';
 import { trackerTmuxWindows } from './tracker-tmux-adapter/trackerTmuxWindows';
 import {
 	closePaneCandidate,
 	closePaneNames,
 	killUnchangedPane
 } from './tracker-tmux-adapter/trackerTmuxClose';
-import {
-	sendTrackerTmuxNudge,
-	trackerTmuxCwd
-} from './tracker-tmux-adapter/verifyTrackerTmuxSubmission';
+import { sendTrackerTmuxNudge } from './tracker-tmux-adapter/verifyTrackerTmuxSubmission';
 
-const noServer =
-	/^(?:no server running on |no sessions|error connecting to .+ \(No such file or directory\))/i;
 const unsafeInput = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 const decisions = new WatchdogPaneService();
 const shouldReadCwd = (names: RegExp, { pane }: TrackerTmuxPane) =>
@@ -44,7 +43,45 @@ function closableScreen(
 	pane: WatchdogPane
 ): boolean {
 	if (keepBackground && (pane.screen === null || paneBackgroundWork(pane))) return false;
+	if (cli === 'gemini') return force === true || geminiComposerIdle(pane);
 	return force === true || decisions.idlePrompt(pane) === cli;
+}
+
+function nudgeCandidate(input: TrackerTmuxNudge, layouts: TrackerTmuxPane[]) {
+	const { pane, delivery } = input;
+	return layouts.find(({ pane: observed }) => {
+		if (observed.name !== pane.name) return false;
+		if (!delivery) return matchesTrackerTmuxPane(observed, pane);
+		return observed.key === pane.key && observed.createdAt === pane.createdAt;
+	});
+}
+
+function nudgeAction(input: TrackerTmuxNudge, pane: WatchdogPane) {
+	const idle = decisions.deliveryPrompt(pane) === input.cli;
+	if (!input.delivery) return idle ? input : 'busy';
+	const mode = trackerMessageMode(pane, input, idle);
+	if (mode === 'delivered' || mode === 'busy') return mode;
+	return { ...input, strictReceipt: !idle, resumeDraft: mode === 'resume' };
+}
+
+function trackerMessageMode(
+	pane: WatchdogPane,
+	{ cli, message, delivery }: TrackerTmuxNudge,
+	idle: boolean
+) {
+	if (trackerMessageVisible(pane, cli, message)) return 'delivered';
+	if (
+		delivery === 'observe' ||
+		!pane.ready ||
+		!pane.live ||
+		!pane.screen ||
+		decisions.startupPrompt(pane)
+	)
+		return 'busy';
+	if (idle) return 'type';
+	const draft = trackerPaneDraft(pane, cli, message);
+	if (draft === 'ours') return 'resume';
+	return draft === 'empty' ? 'type' : 'busy';
 }
 
 /** Observe the legacy sockets without opening a tmux server, and send only after a fresh identity check. */
@@ -84,24 +121,30 @@ export class TrackerTmuxAdapter {
 	}
 
 	async nudge(input: TrackerTmuxNudge, signal: AbortSignal): Promise<boolean> {
-		const { pane, cli, message } = input;
-		if (!message || message.length > 5000 || unsafeInput.test(message)) return false;
+		return (await this.submitNudge(input, signal)) === 'delivered';
+	}
+
+	async submitNudge(input: TrackerTmuxNudge, signal: AbortSignal): Promise<TrackerTmuxNudgeResult> {
+		const { pane, message } = input;
+		if (!message || message.length > 5000 || unsafeInput.test(message)) return 'busy';
 		const names = input.names ?? (pane.name === 'cos' ? /^cos$/ : trackerSessionName);
-		const candidate = (await this.layouts(signal, names)).find(
-			({ pane: observed }) => observed.name === pane.name && matchesTrackerTmuxPane(observed, pane)
-		);
-		if (!candidate) return false;
+		const candidate = nudgeCandidate(input, await this.layouts(signal, names));
+		if (!candidate) return 'busy';
 		const observed = await this.capture(candidate, signal);
-		if (decisions.deliveryPrompt(observed.pane) !== cli) return false;
+		const action = nudgeAction(input, observed.pane);
+		if (typeof action === 'string') return action;
 		return sendTrackerTmuxNudge(
-			input,
+			action,
 			observed,
 			{
 				command: (args) => this.command(observed.socket, args, signal),
 				capture: async () => {
 					const current = (await this.layouts(signal, names)).find(
 						(entry) =>
-							entry.pane.key === pane.key && entry.pane.name === pane.name && entry.pane.ready
+							entry.pane.key === pane.key &&
+							entry.pane.name === pane.name &&
+							entry.pane.ready &&
+							entry.pane.currentCommand === observed.pane.currentCommand
 					);
 					return current && this.capture(current, signal);
 				}
@@ -124,44 +167,18 @@ export class TrackerTmuxAdapter {
 		);
 	}
 
-	private async layouts(signal: AbortSignal, names: RegExp): Promise<TrackerTmuxPane[]> {
-		const layouts = [];
-		for (const [index, socket] of this.sockets.entries()) {
-			const result = await this.command(
-				socket,
-				['list-panes', '-a', '-F', trackerPaneFormat],
-				signal
-			);
-			if (result.code !== 0 && noServer.test(result.stderr)) continue;
-			if (result.code !== 0)
-				throw new TrackerHostProcessError('Tracker tmux pane inventory failed');
-			for (const raw of result.stdout.trimEnd().split('\n')) {
-				const layout = trackerTmuxPane(raw, { socket, primarySocket: index === 0, names });
-				if (layout) layouts.push(layout);
-			}
-		}
-		return layouts;
+	private layouts(signal: AbortSignal, names: RegExp): Promise<TrackerTmuxPane[]> {
+		return listTrackerTmuxPanes(this.sockets, names, (socket, args) =>
+			this.command(socket, args, signal)
+		);
 	}
 
-	private async capture(
-		layout: TrackerTmuxPane,
-		signal: AbortSignal,
-		withCwd = false
-	): Promise<TrackerTmuxPane> {
-		const { socket, id, raw, pane } = layout;
-		if (!pane.readable) return layout;
-		const screen = await this.command(socket, ['capture-pane', '-ep', '-t', id], signal);
-		if (screen.code !== 0 || screen.stdout.length > 64_000) return layout;
-		const identity = await this.command(
-			socket,
-			['display-message', '-p', '-t', id, trackerPaneFormat],
-			signal
+	private capture(layout: TrackerTmuxPane, signal: AbortSignal, withCwd = false) {
+		return captureTrackerTmuxPane(
+			layout,
+			(args) => this.command(layout.socket, args, signal),
+			withCwd
 		);
-		if (identity.code !== 0 || identity.stdout.trimEnd() !== raw) return layout;
-		const cwd = withCwd
-			? await trackerTmuxCwd(id, (args) => this.command(socket, args, signal))
-			: undefined;
-		return { ...layout, pane: { ...pane, screen: screen.stdout, cwd } };
 	}
 
 	private command(socket: string, args: string[], signal: AbortSignal) {

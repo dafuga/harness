@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/services/projects-sessions/trackerStartError.ts"],
-		"symbols": ["trackerStartError", "awaitStartEvidence"]
+		"symbols": ["trackerStartError", "awaitStartEvidence", "launchCompletionInstructions"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -38,6 +38,11 @@
 				"name": "awaitStartEvidence.thrown",
 				"type": "Extract<TrackerDispatchEvent, { type: 'startup-failed' }> | undefined",
 				"required": true
+			},
+			{
+				"name": "launchCompletionInstructions.itemId",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -48,6 +53,10 @@
 			{
 				"name": "awaitStartEvidence",
 				"type": "unknown"
+			},
+			{
+				"name": "launchCompletionInstructions",
+				"type": "string"
 			}
 		],
 		"errors": [],
@@ -99,6 +108,24 @@
 					{
 						"name": "awaitStartEvidence",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "launchCompletionInstructions",
+				"inputs": [
+					{
+						"name": "launchCompletionInstructions.itemId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "launchCompletionInstructions",
+						"type": "string"
 					}
 				],
 				"errors": [],

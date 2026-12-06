@@ -1,8 +1,13 @@
 // @harness-uid u_4rnjtzp6cn
 import { randomUUID } from 'node:crypto';
-import { awaitStartEvidence, trackerStartError } from './trackerStartError';
+import {
+	awaitStartEvidence,
+	launchCompletionInstructions,
+	trackerStartError
+} from './trackerStartError';
 import {
 	automaticQueueHold,
+	transferDeclinedRetry,
 	transferHeldTrackerLaunch
 } from './tracker-native-runtime-service/trackerQueueAdmission';
 import type { TrackerDispatchRepository } from '../../repositories/projects-sessions/TrackerDispatchRepository';
@@ -137,6 +142,8 @@ export class TrackerDispatchQueue {
 		if (!event || (event.type === 'startup-failed' && event.pending))
 			return awaitStartEvidence({ waits: this.waits, dispatcher: this.dispatcher }, run, event);
 		const observed = await this.dispatcher.record(run.item_id, run, event);
+		if (observed.status === 'recorded')
+			transferDeclinedRetry(this.repository, this.options, { run, event, observed });
 		return event.type === 'session' && observed.status === 'recorded';
 	}
 }
@@ -204,14 +211,4 @@ async function startReservedRun(
 		clearTimeout(timer);
 		signal.throwIfAborted();
 	}
-}
-
-function launchCompletionInstructions(itemId: string): string {
-	return [
-		'## Completion and worktree cleanup',
-		'',
-		`After verification passes, run \`tracker done ${itemId.slice(0, 6)} --note "<result, PR link, tests run>"\` first and verify it succeeds.`,
-		'Remove a task-owned worktree only as the final step, after leaving it and only when authorized.',
-		'Never remove your current working directory. Leave cleanup to the launcher or a separate session if you are still in the worktree.'
-	].join('\n');
 }

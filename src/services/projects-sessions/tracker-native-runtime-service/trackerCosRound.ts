@@ -27,7 +27,7 @@ export function trackerCosRound(
 		...trackerChiefReviewAlerts(store),
 		...workstreams
 	];
-	const acknowledged = () => trackerAlertAcknowledged(store);
+	const acknowledged = () => trackerAlertAcknowledged(store, ports.now());
 	const alerts = () => {
 		const dealtWith = acknowledged();
 		return raised().filter((alert) => !dealtWith(alert));
@@ -61,8 +61,8 @@ export function trackerCosRound(
 				);
 			// Checked before sending, so a send that throws cannot hide the backlog.
 			const acknowledgedNow = acknowledged();
-			const open = deliverable.filter((alert) => !acknowledgedNow(alert));
-			watchCosDelivery(store, unsentCosAlerts(store, open), ports.now());
+			const open = () => deliverable.filter((alert) => !acknowledgedNow(alert));
+			watchCosDelivery(store, unsentCosAlerts(store, open()), ports.now());
 			await sendWatchdogAlerts(store, driver, open, signal);
 			recordFoldedReceipts(store, inbox);
 		}

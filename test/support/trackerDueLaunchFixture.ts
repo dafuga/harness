@@ -1,10 +1,16 @@
-import type { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { vi } from 'vitest';
+import { DatabaseSync } from 'node:sqlite';
+import { TrackerDispatchRepository } from '../../src/repositories/projects-sessions/TrackerDispatchRepository';
+import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import type { TrackerDispatchRunner } from '../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
 import { TrackerItemReadRepository } from '../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { queueIdleWork } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests';
 import { expect } from '../verificationExpect';
 import { nativeTrackerArgs } from '../../src/commands/projects-sessions/tracker-command/nativeTrackerRequest';
 import {
 	dispatcherFixture,
+	fixturePolicy,
+	primary,
 	recorded,
 	runFixture,
 	sampleId,
@@ -102,4 +108,98 @@ export async function trackerDueLaunchAction(
 		})
 	);
 	expect(response?.status).toBe(200);
+}
+
+const declinedReason =
+	'Tracker host declined the reserved launch (Antigravity sign-in or the requested model is unavailable on this host)';
+const fallbackRung = { id: 'sonnet', cli: 'claude' as const, model: 'claude-sonnet-5-5' };
+const geminiPick = () => ({
+	rung: { id: 'gemini', cli: 'gemini' as const, model: 'gemini-4-hydrogen' },
+	kind: 'normal',
+	reason: 'fixture'
+});
+
+export async function verifyDeclinedHostTransfer(now: number, signal: AbortSignal) {
+	const db = new DatabaseSync(':memory:');
+	try {
+		const start = vi
+			.fn<TrackerDispatchRunner['start']>()
+			.mockResolvedValueOnce({ type: 'startup-failed', reason: declinedReason });
+		const runtime = new TrackerNativeRuntimeService(db, {
+			node: primary,
+			role: 'hub',
+			now: () => now,
+			manualLaunch: true,
+			dispatch: {
+				policy: fixturePolicy(() => now, {
+					pickModel: geminiPick,
+					retryModel: () => fallbackRung,
+					chooseHost: () => ({
+						node: start.mock.calls.length > 0 ? 'harbor-mbp-2' : primary,
+						why: 'alternate host'
+					})
+				}),
+				runner: { start, observe: async () => undefined }
+			}
+		});
+		runtime.store.appendLocal({
+			itemId: 'declhost01',
+			fields: {
+				title: 'Declined host transfer',
+				kind: 'task',
+				status: 'open',
+				project: 'harness',
+				computer: primary,
+				auto: 'decl-tok',
+				launch_source: 'automatic',
+				launch_target: primary
+			}
+		});
+		await runtime.scheduler!.tick(signal);
+		expect(start).toHaveBeenCalledTimes(1);
+		expect(
+			db.prepare('SELECT computer, launch_target, status FROM items WHERE id = ?').get('declhost01')
+		).toEqual({
+			computer: 'harbor-mbp-2',
+			launch_target: 'harbor-mbp-2',
+			status: 'open'
+		});
+		expect(db.prepare('SELECT state, outcome FROM runs ORDER BY id').all()).toEqual([
+			{ state: 'finished', outcome: 'rejected' },
+			{ state: 'finished', outcome: 'rejected' }
+		]);
+		expectDeclinedBounceBlocked(runtime, db, now);
+	} finally {
+		db.close();
+	}
+}
+
+function expectDeclinedBounceBlocked(
+	runtime: TrackerNativeRuntimeService,
+	db: DatabaseSync,
+	now: number
+) {
+	runtime.store.appendLocal({
+		itemId: 'declhost01',
+		fields: {
+			title: 'Declined host transfer',
+			kind: 'task',
+			status: 'open',
+			project: 'harness',
+			computer: 'harbor-mbp-2',
+			auto: 'decl-tok-2',
+			launch_source: 'automatic',
+			launch_target: 'harbor-mbp-2'
+		}
+	});
+	expect(db.prepare('SELECT id FROM runs WHERE item_id = ?').all('declhost01')).toHaveLength(2);
+	const secondTransfer = new TrackerDispatchRepository(runtime.store, {
+		now: () => now
+	}).transferDeclinedLaunch({
+		id: 'declhost01',
+		token: 'decl-tok-2',
+		target: primary,
+		reason: 'would ping-pong back to primary'
+	});
+	expect(secondTransfer).toBe(false);
 }

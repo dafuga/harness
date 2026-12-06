@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { ensureTrackerRunSchema } from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { trackerCosRound } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound';
 import { recordWatchdogAlert } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
@@ -147,4 +148,55 @@ test('receipts outlast more than a thousand later deliveries', () =>
 		await cos.run(noon + 2 * minute);
 		await cos.run(noon + 3 * minute);
 		expect(cos.sent).toEqual(['Early alert', 'Another alert']);
+	}));
+
+test('stale watchdog alerts expire by TTL, item changes, schedule, new runs, and condition receipts', () =>
+	withItem(async ({ store, change }) => {
+		ensureTrackerRunSchema(store.database);
+		const hour = 60 * minute;
+		const cos = channel(store);
+		raise(store, 'Session still idle', noon - 2 * hour - minute, 'idle');
+		raise(store, 'Retry at 11:00 Lisbon', noon - 20 * minute, 'overdue');
+		raise(store, 'Stale after note', noon - 10 * minute, 'overdue');
+		change(noon - 5 * minute, { 'note+': 'resolved: operator checked pane' });
+		raise(store, 'Stale after unflag', noon - 10 * minute, 'flag-refused');
+		change(noon - 4 * minute, { needs_daniel: 0 });
+		raise(store, 'Stale after run', noon - 10 * minute, 'idle');
+		store.database.exec(
+			`INSERT INTO runs (item_id, auto_token, attempt, rung, cli, model, state, queued_at, started_at)
+			 VALUES ('${itemId}', 'tok1', 1, 'sol', 'codex', 'fixture', 'running', ${noon - 10 * minute}, ${noon - 2 * minute})`
+		);
+		await cos.run(noon);
+		expect(cos.sent).toEqual([]);
+
+		// Same non-message condition raised again with a different key/timestamp is not resent.
+		recordWatchdogAlert(
+			store,
+			{ itemId, kind: 'idle', key: `${itemId}:idle:1`, reason: 'Idle once', identity: 'pane:1' },
+			noon
+		);
+		await cos.run(noon + minute);
+		recordWatchdogAlert(
+			store,
+			{ itemId, kind: 'idle', key: `${itemId}:idle:2`, reason: 'Idle once', identity: 'pane:1' },
+			noon + 2 * minute
+		);
+		await cos.run(noon + 3 * minute);
+		expect(cos.sent).toEqual(['Idle once']);
+
+		// Deleted items drop all non-slot alerts.
+		recordWatchdogAlert(
+			store,
+			{
+				itemId,
+				kind: 'overdue',
+				key: `${itemId}:overdue:del`,
+				reason: 'Will delete',
+				identity: 'del'
+			},
+			noon + 4 * minute
+		);
+		change(noon + 5 * minute, { deleted: 1 });
+		await cos.run(noon + 6 * minute);
+		expect(cos.sent).toEqual(['Idle once']);
 	}));

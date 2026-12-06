@@ -1,5 +1,6 @@
 // @harness-uid u_4pgfvaopdt
 import { checkTrackerItem } from './checkTrackerItem';
+import { trackerItemDuplicateGuard } from './trackerItemDuplicateGuard';
 import { clearsTrackerRecurrence, requestsTrackerLaunch } from './normalizeTrackerItemFields';
 import type { TrackerItemInput, TrackerItemValue } from './normalizeTrackerItemFields.types';
 import type {
@@ -8,7 +9,7 @@ import type {
 	TrackerItemChange,
 	TrackerItemSnapshot
 } from './planTrackerItemMutation.types';
-import { normalizeTrackerParkUntil, trackerIsoTime, trackerTimeZone } from './normalizeTrackerDue';
+import { normalizeTrackerParkUntil, trackerTimeZone } from './normalizeTrackerDue';
 import { trackerItemLaunchFields } from './trackerItemLaunchFields';
 import { trackerModelChoiceFields } from './trackerModelChoiceFields';
 import { trackerItemError } from './trackerItemError';
@@ -34,31 +35,31 @@ export function trackerItemInput(
 		fields.schedule_off = 1;
 		fields.schedule_hold_reason = 'Task added with --later';
 	}
-	checkItemInput(fields, context, body.force, current);
+	const override = current ? undefined : duplicateOverride(body.new);
+	checkItemInput(fields, context, Boolean(override ?? body.force), current);
+	if (override) {
+		fields.notes = [fields.notes, `Tracker add override: ${override}`].filter(Boolean).join('\n\n');
+	}
 	return trackerItemLaunchFields(fields, context, current);
 }
 
 function checkItemInput(
-	fields: TrackerItemInput,
+	fields: Record<string, TrackerItemValue>,
 	context: TrackerItemMutationContext,
-	force: unknown,
+	force: boolean,
 	current?: TrackerItemSnapshot
 ): void {
-	if (!requiresDuplicateCheck(fields, current)) return;
-	const title = trackerItemValueOr(fields.title, current?.title) ?? '';
-	const question = trackerItemValueOr(fields.question, current?.question) ?? '';
-	guardTrackerDuplicate(context, {
-		text: `${title} ${question}`,
-		agent: trackerItemValueOr(fields.agent, current?.agent),
-		excludeId: current?.id,
-		force,
-		askingDaniel: Boolean(current)
-	});
+	const { parent, probes } = trackerItemDuplicateGuard(fields, context, force, current);
+	if (parent) fields.parent = parent;
+	for (const probe of probes) guardTrackerDuplicate(context, probe);
 }
 
-function requiresDuplicateCheck(fields: TrackerItemInput, current?: TrackerItemSnapshot): boolean {
-	if (!current) return true;
-	return Boolean(fields.needs_daniel) && !(current.needs_daniel && !current.resolved);
+function duplicateOverride(reason: TrackerItemValue): string | undefined {
+	if (reason === undefined) return undefined;
+	if (typeof reason !== 'string' || !reason.trim()) {
+		throw trackerItemError('--new needs a reason explaining why the item is different');
+	}
+	return reason.trim();
 }
 
 function applyRecurrenceFields(
@@ -151,30 +152,13 @@ export function trackerParkNextStep(
 	return { fields: { parked_until: normalizeTrackerParkUntil(body.until, context.now) } };
 }
 
-export function trackerResolveItem(
-	item: TrackerItemSnapshot,
-	body: TrackerItemInput,
-	context: TrackerItemMutationContext
-): TrackerItemChange {
-	return {
-		fields: {
-			...(item.next_step ? {} : { resolved: 1, needs_daniel: 0 }),
-			answered_at: trackerIsoTime(context.now),
-			answered_by: trackerItemValueOr(body.by, 'daniel'),
-			...(body.answer ? { answer: body.answer } : {}),
-			// Re-stamping the block after the answer records "keep waiting": nothing relaunches.
-			...(body.keep_blocked && item.status === 'blocked' ? { status: 'blocked' } : {}),
-			...(body.done ? { status: 'done' } : {})
-		}
-	};
-}
-
+/** Reject a duplicate with all matches and the next available Tracker action. */
 export function guardTrackerDuplicate(
 	context: TrackerItemMutationContext,
 	probe: TrackerDuplicateProbe
 ): void {
 	if (probe.force || !probe.text.trim()) return;
-	const matches = checkTrackerItem(context.candidates, probe.text, probe);
+	const matches = checkTrackerItem(context.candidates, probe.text, { ...probe, now: context.now });
 	const ignored = matches.ignored[0];
 	if (ignored) {
 		throw trackerItemError(
@@ -188,9 +172,10 @@ export function guardTrackerDuplicate(
 		: matches.open;
 	const first = open[0];
 	if (!first) return;
-	const short = first.id.slice(0, 6);
+	const ids = open.map(({ id }) => id).join(', ');
+	const action = first.status === 'done' ? 'reopen' : 'note';
 	throw trackerItemError(
-		`similar item already open: [${short}] ${first.title}; use tracker note ${short} "..." instead`,
+		`Similar Tracker items: ${ids}. Use tracker ${action} ${first.id}, --parent ${first.id} for a subtask, or --new "<why different>".`,
 		409,
 		{ code: 'open_duplicate', matches: open }
 	);
