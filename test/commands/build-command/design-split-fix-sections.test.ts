@@ -5,7 +5,11 @@ import { matchFailingSectionIds } from '../../../src/commands/development-toolin
 import { loadSharedShell } from '../../../src/commands/development-tooling/build-command/designSharedShell';
 import type { DrawSession } from '../../../src/commands/development-tooling/build-command/designReferenceDrawing.types';
 import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
-import type { RecordedDesignCall } from '../../support/design-split-fixture';
+import {
+	answerPhoneSplitCall,
+	largeEntityDesktopHtml,
+	type RecordedDesignCall
+} from '../../support/design-split-fixture';
 import { withTempDir } from '../../support/temporary';
 
 const runner = vi.hoisted(() => ({ call: vi.fn() }));
@@ -165,4 +169,40 @@ test('split phone fix round redraws all sections including section-0 when missin
 		expect(drawn.html).toContain('Open chat');
 		expect(drawn.html).toContain('Open');
 		expect(drawn.html).not.toContain('not measured');
+	}), 60_000);
+
+test('split section draw unescapes double-escaped model css and html before rendering', () =>
+	withTempDir('design-split-double-escaped-', async (root) => {
+		const shell = await loadSharedShell(process.cwd());
+		runner.call.mockReset();
+		runner.call.mockImplementation(async (_cwd: string, req: RecordedDesignCall) => {
+			const ans = answerPhoneSplitCall(req) as { css: string; html: string };
+			return {
+				model: req.model,
+				costUsd: 0.01,
+				data: {
+					css: JSON.stringify(ans.css).slice(1, -1),
+					html: JSON.stringify(ans.html).slice(1, -1) + '\n'
+				}
+			};
+		});
+		const phoneBrief =
+			'The request: The EntityPage page.\n\nKeep the content, colour tokens and type of this desktop artboard:\n\n' +
+			largeEntityDesktopHtml();
+		const session: DrawSession = { cwd: root, run: root, budget: 2, attempts: [] };
+		const drawn = await drawLayout(
+			{
+				root: process.cwd(),
+				target: 'the page EntityPage',
+				layout: 'phone',
+				pictures: [],
+				brief: phoneBrief,
+				compare: false,
+				sharedShell: shell
+			},
+			{ session, browser }
+		);
+		expect(drawn.html).not.toContain('\\"');
+		expect(drawn.html).not.toContain('>\\n');
+		expect(drawn.html).toContain('Entity: BuildCommand');
 	}), 60_000);
