@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 1.4237626399999996,
   "inventoryMinutes": 0.055057074983333336,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
     "target": "packages/hub/src/routes/(projects-sessions)/reminders/+page.svelte",
