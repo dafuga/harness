@@ -93,14 +93,12 @@ test(
 				status: 'design-routed',
 				designRoute: {
 					item: 'designchild',
-					model: 'selected-by-launcher',
-					effort: 'high',
+					model: 'claude-haiku-5-5',
+					effort: 'medium',
 					cli: 'claude'
 				}
 			});
-			expect(JSON.parse(await readFile(join(bin, 'tracker.json'), 'utf8')).notes_log).toHaveLength(
-				1
-			);
+			await expectHaikuLaunch(bin, 'designchild', 1);
 			expect(git('rev-parse', 'HEAD')).toBe(base);
 			expect(git('show', 'build/testitem:README.md')).toBe('project');
 			await withTempDir('build-receipt-clone-', async (clone) => {
@@ -119,6 +117,18 @@ test(
 	60_000
 );
 
+async function expectHaikuLaunch(bin: string, item: string, noteCount: number) {
+	const state = JSON.parse(await readFile(join(bin, 'tracker.json'), 'utf8'));
+	expect(state.notes_log).toHaveLength(noteCount);
+	const addCall = state.calls.find((c: string[]) => c[0] === 'add');
+	expect(addCall).toContain('--model');
+	expect(addCall).toContain('claude-haiku-5-5:medium');
+	expect(addCall).not.toContain('--later');
+	expect(state.calls).toContainEqual(['launch', item, '--model', 'claude-haiku-5-5:medium']);
+	expect(state.calls.some((c: string[]) => c[0] === 'unlaunch')).toBe(false);
+	expect(state.calls.some((c: string[]) => c[0] === 'pick')).toBe(false);
+}
+
 async function trackerFixture(root: string) {
 	const bin = join(root, 'bin');
 	await mkdir(bin);
@@ -128,13 +138,17 @@ async function trackerFixture(root: string) {
 const fs = require('node:fs');
 const path = require('node:path');
 const store = path.join(__dirname,'tracker.json');
-const state = fs.existsSync(store) ? JSON.parse(fs.readFileSync(store)) : {notes_log:[]};
-const [action, ,note] = process.argv.slice(2);
-if (action === 'show') console.log(JSON.stringify({ id:'testitem', title:'A single list', ...state }));
+const state = fs.existsSync(store) ? JSON.parse(fs.readFileSync(store)) : {notes_log:[],calls:[]};
+const args = process.argv.slice(2);
+state.calls.push(args);
+fs.writeFileSync(store,JSON.stringify(state));
+const [action, ,note] = args;
+if (action === 'show') console.log(JSON.stringify({ id:'testitem', title:'A single list', project:'harness', notes_log: state.notes_log }));
 else if (action === 'list') console.log('[]');
-else if (action === 'add') console.log(JSON.stringify({id:'designchild',parent:'testitem',project:'harness',title:process.argv[3]}));
-else if (action === 'unlaunch' && process.argv[3] === 'designchild' && note === '--never') process.exit(0);
-else if (action === 'pick' && process.argv[3] === 'designchild') console.log(JSON.stringify({item_id:'designchild',task_type:'design',model:'selected-by-launcher',effort:'high',cli:'claude'}));
+else if (action === 'add') console.log(JSON.stringify({id:'designchild',parent:'testitem',project:'harness',title:args[1]}));
+else if (action === 'launch') console.log(JSON.stringify({id:args[1],auto:'launched'}));
+else if (action === 'unlaunch' && note === '--never') process.exit(0);
+else if (action === 'pick') console.log(JSON.stringify({item_id:args[1],task_type:'design',model:'fable',effort:'high',cli:'claude'}));
 else if (action === 'note') {
 	state.notes_log.push({text:note}); fs.writeFileSync(store,JSON.stringify(state));
 	if (state.notes_log.length===1) process.exit(1);
