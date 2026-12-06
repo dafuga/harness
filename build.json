@@ -3916,6 +3916,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PhoneTabBar.svelte (the packages/hub/src/components/shared-primitives/PhoneTabBar.svelte layout): e60 [look] expected: the icon beside \"Home\" (e60) drawn in rgb(59,70,80), as the design has it; seen: drawn in rgb(13,26,38) | e94 [look] expected: the icon beside \"More\" (e94) drawn in rgb(13,26,38), as the design has it; seen: drawn in rgb(59,70,80) | e63 [style] expected: text colour rgb(59,70,80), font-weight 600, as the design draws \"Home\"; seen: text colour rgb(13,26,38), font-weight 700 | e71 [style] expected: text colour rgb(13,26,38), as the design draws \"3\"; seen: text colour rgb(255,255,255) | e98 [style] expected: text colour rgb(13,26,38), font-weight 700, as the design draws \"More\"; seen: text colour rgb(59,70,80), font-weight 600 (captured on dcnuc3, handed over from Mac)",
             "cause": "differs",
             "minutes": 3.0524432645833333
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-wmyeh91y1s-phone-tab-bar for hub.component.shared-primitives-phone-tab-bar at 3d0d32964ed02f57ef62a0bddf890f8ac3546e9d",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.05030830348333305
           }
         ],
         "action": "edit",
