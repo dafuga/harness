@@ -4151,7 +4151,7 @@
         "image": "shared-6.png",
         "decision": "new",
         "target": "packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/reminder-row-action-button.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts",
         "task": "build-c33x8nxtpy-reminder-row-action-button",
         "uses": [],
         "reused": false,
@@ -4177,9 +4177,20 @@
             "minutes": 2.5515282656166662
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubRemindersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte: shared-6.png [picture] expected: the part 44x45 px, the size the design crop draws it (each side within 2px or 4%); seen: 48x48 px",
+        "module": "hub.component.shared-primitives-reminder-row-action-button",
+        "registered": "72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/reminder-row-action-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts"
+          ]
+        }
       },
       {
         "name": "ReminderRow",
