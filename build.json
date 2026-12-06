@@ -4005,7 +4005,7 @@
           "owner": "xsfsb8",
           "branch": "share/xsfsb8-status-badge-metadata",
           "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
-          "state": "reuse"
+          "state": "differs"
         },
         "stages": [
           {
@@ -4140,7 +4140,7 @@
           "owner": "vsg883",
           "branch": "share/vsg883-card-frame-label-value",
           "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
-          "state": "reuse"
+          "state": "differs"
         },
         "stages": [
           {
@@ -4219,7 +4219,7 @@
           "owner": "HubDesignsPage",
           "branch": "build/integration-4dec",
           "commit": "1af1db960ae621828b24f240ad597c32fb78c984",
-          "state": "reuse"
+          "state": "differs"
         },
         "stages": [
           {
@@ -4298,7 +4298,7 @@
           "owner": "vsg883",
           "branch": "share/vsg883-card-frame-label-value",
           "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
-          "state": "reuse"
+          "state": "differs"
         },
         "stages": [
           {
