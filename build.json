@@ -4180,8 +4180,21 @@
           "commit": "5d668b37689dc6397a46a29c05f29385d4a807b6",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/SectionHeading.svelte matches its design: 2 rows seen",
+            "minutes": 0.05714858740000054
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "ReminderRowActionButton",
