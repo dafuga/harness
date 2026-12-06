@@ -19,7 +19,7 @@ describe('every visible control maps to a planned shared part', () => {
 				expect(result.shared[0].styleVariants[0].label).toBe('Notifications');
 				const planMd = await readFile(join(root, result.imageFolder, 'plan.md'), 'utf8');
 				expect(planMd).toContain('156x44');
-				expect(planMd).toContain('style variant');
+				expect(planMd).toContain('Style variant');
 			}),
 		90000
 	);
@@ -54,7 +54,7 @@ describe('every visible control maps to a planned shared part', () => {
 				expect(result.shared[0].styleVariants).toHaveLength(1);
 				expect(result.shared[0].styleVariants[0].label).toBe('Notifications');
 				const planMd = await readFile(join(root, result.imageFolder, 'plan.md'), 'utf8');
-				expect(planMd).toContain('style variant');
+				expect(planMd).toContain('Style variant');
 			}),
 		90000
 	);

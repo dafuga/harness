@@ -195,7 +195,8 @@ export function designResult(
 			decision: p.decision,
 			designMatch: p.library || null,
 			image: picture.get(p.name)!,
-			...(p.sizeVariants?.length ? { sizeVariants: p.sizeVariants } : {})
+			...(p.sizeVariants?.length ? { sizeVariants: p.sizeVariants } : {}),
+			...(p.styleVariants?.length ? { styleVariants: p.styleVariants } : {})
 		})),
 		data: data.data.map((d) => ({ ...d, status: 'Implied by design' }))
 	};

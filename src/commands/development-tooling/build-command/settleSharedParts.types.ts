@@ -7,6 +7,13 @@ export type SizeVariant = {
 	usedBy: string[];
 };
 
+export type StyleVariant = {
+	style: string;
+	label?: string;
+	elementId: string;
+	usedBy: string[];
+};
+
 export type SharedPart = {
 	name: string;
 	description: string;
@@ -14,4 +21,5 @@ export type SharedPart = {
 	decision: 'reuse' | 'adapt' | 'new';
 	library: string;
 	sizeVariants?: SizeVariant[];
+	styleVariants?: StyleVariant[];
 };

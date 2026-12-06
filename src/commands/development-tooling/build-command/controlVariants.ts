@@ -42,6 +42,28 @@ function addSizeVariant(
 	});
 }
 
+function addStyleVariant(
+	part: SharedPart,
+	primary: RenderedItem,
+	el: RenderedItem,
+	usedBy: string[]
+) {
+	if (!primary.style || !el.style || primary.style === el.style) return;
+	const variants = (part.styleVariants ??= []);
+	const existing = variants.find((v) => v.style === el.style);
+	if (existing) {
+		existing.usedBy = unique([...existing.usedBy, ...usedBy]);
+		return;
+	}
+	const label = (el.text || el.label).trim();
+	variants.push({
+		style: el.style,
+		...(label ? { label } : {}),
+		elementId: el.id,
+		usedBy: unique(usedBy)
+	});
+}
+
 function controlOf(byId: Map<string, RenderedItem>, visual: Map<string, string[]>, name: string) {
 	const ids = visual.get(name);
 	if (ids?.length !== 1) return undefined;
@@ -73,7 +95,7 @@ export function mergeControlVariants(elements: Elements, stages: PlanSections, r
 		const el = controlOf(byId, visual, part.name);
 		if (!el) continue;
 		const shape = tree(el);
-		const match = kept.find((k) => k.shape === shape && !sameSize(k.el, el));
+		const match = kept.find((k) => k.shape === shape && (!sameSize(k.el, el) || (k.el.style && el.style && k.el.style !== el.style)));
 		if (!match) {
 			kept.push({ part, el, shape });
 			continue;
@@ -84,6 +106,7 @@ export function mergeControlVariants(elements: Elements, stages: PlanSections, r
 		}
 		match.part.usedBy = unique([...match.part.usedBy, ...part.usedBy]);
 		addSizeVariant(match.part, match.el, el, part.usedBy);
+		addStyleVariant(match.part, match.el, el, part.usedBy);
 		noteMappedControl(match.part, el);
 		dropped.add(part.name);
 	}
@@ -110,6 +133,7 @@ function recordVariantsFor(part: SharedPart, primary: RenderedItem, scan: Varian
 		noteMappedControl(part, el);
 		if (!part.usedBy.includes(owner)) part.usedBy.push(owner);
 		if (!sameSize(primary, el)) addSizeVariant(part, primary, el, [owner]);
+		addStyleVariant(part, primary, el, [owner]);
 	}
 }
 

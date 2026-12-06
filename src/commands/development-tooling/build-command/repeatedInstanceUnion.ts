@@ -64,8 +64,7 @@ function pruneUsedBy(
 		const fallback = part.usedBy.flatMap((u) => dropped.get(u) ?? []);
 		const kept = part.usedBy.filter((u) => !dropped.has(u));
 		part.usedBy = kept.length ? kept : [...new Set(fallback.length ? fallback : [pageName])];
-		if (!part.sizeVariants?.length) continue;
-		for (const variant of part.sizeVariants) {
+		for (const variant of [...(part.sizeVariants ?? []), ...(part.styleVariants ?? [])]) {
 			const keptVariant = variant.usedBy.filter((u) => !dropped.has(u));
 			variant.usedBy = keptVariant.length ? keptVariant : [pageName];
 		}

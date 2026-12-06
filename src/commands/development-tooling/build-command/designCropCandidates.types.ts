@@ -15,6 +15,8 @@ export type RenderedItem = {
 	rect: CropRect;
 	/** True when the element draws a background or border of its own. */
 	painted: boolean;
+	/** Compact visual style signature (background, foreground, border) when painted. */
+	style?: string;
 	/** True when the design itself hides part of it, behind a box that clips its overflow or past the artboard. */
 	trimmed: boolean;
 };
@@ -30,6 +32,7 @@ export type MeasuredItem = {
 	placeholder: string;
 	mixed: boolean;
 	painted: boolean;
+	style?: string;
 	wordless: boolean;
 	plain: boolean;
 	clips: boolean;

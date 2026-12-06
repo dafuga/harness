@@ -20,10 +20,12 @@ function measureRendered() {
 	};
 	// Only a zero alpha is clear: rgb(0, 128, 0) also ends in a zero.
 	const clear = (colour: string) => /^transparent$|^rgba\(.*,\s*0\)$|\/\s*0\)$/.test(colour);
-	const painted = (el: Element) => {
-		const style = globalThis.getComputedStyle(el);
-		const edged = parseFloat(style.borderTopWidth) > 0 && !clear(style.borderTopColor);
-		return edged || !clear(style.backgroundColor) || style.backgroundImage !== 'none';
+	const paintStyle = (el: Element) => {
+		const s = globalThis.getComputedStyle(el);
+		const edged = parseFloat(s.borderTopWidth) > 0 && !clear(s.borderTopColor);
+		if (!edged && clear(s.backgroundColor) && s.backgroundImage === 'none') return '';
+		const bg = clear(s.backgroundColor) ? 'none' : s.backgroundColor;
+		return `bg:${bg};fg:${s.color};border:${edged ? s.borderTopColor : 'none'}`;
 	};
 	// Inline contents show where letters hang outside a tight line box; a box that clips them, or holds blocks, has none.
 	const flows = (el: Element) =>
@@ -32,31 +34,30 @@ function measureRendered() {
 	// A name is the first attribute that gives one, as an assistive tool reads it: never two joined.
 	const attribute = (el: Element, key: string) => (el.getAttribute(key) ?? '').slice(0, 160);
 	const named = (el: Element) =>
-		['aria-label', 'title', 'placeholder', 'alt'].map((key) => attribute(el, key)).find(Boolean) ??
-		'';
-	const items = all.map((el) => ({
-		docIndex: bodyIndex.get(el) ?? -1,
-		shown:
-			!el.parentElement?.closest('svg') &&
-			el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
-		parent: index.get(el.parentElement!) ?? -1,
-		tag: el.tagName.toLowerCase(),
-		role: el.getAttribute('role') ?? '',
-		label: named(el),
-		placeholder: attribute(el, 'placeholder'),
-		mixed: el.children.length > 0,
-		painted: painted(el),
-		wordless: !(el.textContent ?? '').trim(),
-		plain: !el.querySelector('svg,img,input,select,textarea,canvas,video'),
-		clips: globalThis.getComputedStyle(el).overflowY !== 'visible',
-		position: globalThis.getComputedStyle(el).position,
-		box: box(el.getBoundingClientRect()),
-		ink: (el.textContent ?? '').trim() && flows(el) ? run(el).box : box(el.getBoundingClientRect()),
-		loose: Array.from(el.childNodes)
-			.filter((n) => n.nodeType === 3)
-			.map(run)
-	}));
-	return { width: globalThis.innerWidth, height: globalThis.innerHeight, items };
+		['aria-label', 'title', 'placeholder', 'alt'].map((k) => attribute(el, k)).find(Boolean) ?? '';
+	const measure = (el: Element) => {
+		const style = paintStyle(el);
+		return {
+			docIndex: bodyIndex.get(el) ?? -1,
+			shown: !el.parentElement?.closest('svg') && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
+			parent: index.get(el.parentElement!) ?? -1,
+			tag: el.tagName.toLowerCase(),
+			role: el.getAttribute('role') ?? '',
+			label: named(el),
+			placeholder: attribute(el, 'placeholder'),
+			mixed: el.children.length > 0,
+			painted: Boolean(style),
+			style,
+			wordless: !(el.textContent ?? '').trim(),
+			plain: !el.querySelector('svg,img,input,select,textarea,canvas,video'),
+			clips: globalThis.getComputedStyle(el).overflowY !== 'visible',
+			position: globalThis.getComputedStyle(el).position,
+			box: box(el.getBoundingClientRect()),
+			ink: (el.textContent ?? '').trim() && flows(el) ? run(el).box : box(el.getBoundingClientRect()),
+			loose: Array.from(el.childNodes).filter((n) => n.nodeType === 3).map(run)
+		};
+	};
+	return { width: globalThis.innerWidth, height: globalThis.innerHeight, items: all.map(measure) };
 }
 /** Letters that a tight line height lets hang outside a box: it and the boxes around it grow to hold them. */
 function holdLetters(items: Measured) {
@@ -168,7 +169,7 @@ export async function renderedCropBoxes(page: Page) {
 		const text = clean(loose.map((l) => l.text).join(' '));
 		const held = clean(item.placeholder);
 		const named = { tag, role, label, ...(held ? { placeholder: held } : {}) };
-		const row = { id, parent: ids.get(up) ?? '-', ...named, text, painted: cut.painted };
+		const row = { id, parent: ids.get(up) ?? '-', ...named, text, painted: cut.painted, style: cut.style };
 		add({ ...row, trimmed: short.has(cut.box) }, rect);
 		// Text sharing its element with child elements can be selected without them.
 		const runs = loose

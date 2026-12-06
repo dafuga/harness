@@ -18,6 +18,12 @@ const sizeVariant = z.object({
 	elementId: z.string(),
 	usedBy: z.array(z.string())
 });
+const styleVariant = z.object({
+	style: z.string(),
+	label: z.string().optional(),
+	elementId: z.string(),
+	usedBy: z.array(z.string())
+});
 const part = z.object({
 	name: z.string().min(1),
 	description: z.string(),
@@ -26,6 +32,7 @@ const part = z.object({
 	decision: z.string().optional(),
 	status: z.string().optional(),
 	sizeVariants: z.array(sizeVariant).optional(),
+	styleVariants: z.array(styleVariant).optional(),
 	// A change plan's rows name the existing unit they keep, adapt or replace.
 	unit: z.string().optional(),
 	source: z.string().optional(),

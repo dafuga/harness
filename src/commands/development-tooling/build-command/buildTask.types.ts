@@ -17,7 +17,7 @@ import type { BuildCause, BuildPartKind } from './buildPartKind.types';
 import type { JudgedPartRows } from './buildPartUses.types';
 import type { BuildReuse, ReuseCandidate } from './buildReuse.types';
 import type { ListedPart, ListPort, MarkedPart } from './componentRegistry.types';
-import type { SizeVariant } from './settleSharedParts.types';
+import type { SizeVariant, StyleVariant } from './settleSharedParts.types';
 import type { SheetedBuild, SheetPort } from './buildSheet.types';
 export type { BuildCause, BuildPartKind } from './buildPartKind.types';
 export type { WorkerOutcome } from './buildRetry.types';
@@ -29,6 +29,7 @@ export interface PlanPart extends PlanChange, PlanLayout, MarkedPart {
 	decision?: string;
 	status?: string;
 	sizeVariants?: SizeVariant[];
+	styleVariants?: StyleVariant[];
 }
 
 /** The newest published `harness plan` run for one approved design. */
