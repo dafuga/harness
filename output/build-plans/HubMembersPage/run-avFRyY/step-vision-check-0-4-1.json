@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Page title heading\",\"description\":\"Level-one page heading reading Members of Harness (264x32) at the top of the members page.\",\"contains\":[\"h1: Members of Harness\"],\"holdsWhole\":[\"h1\"],\"enlarged\":2},{\"name\":\"Section heading\",\"description\":\"Text heading that labels the People group above the member rows.\",\"contains\":[\"h2: People\"],\"holdsWhole\":[\"h2\"],\"enlarged\":5},{\"name\":\"Select field button\",\"description\":\"Compact project scope dropdown that shows the current filter value, All projects, with a trailing chevron.\",\"contains\":[\"span: All projects\",\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Icon tile\",\"description\":\"Square tile holding a person glyph as the avatar placeholder for each member row.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":3},{\"name\":\"Member row\",\"description\":\"Repeated list row with an icon tile, member name, a secondary detail line, and a trailing role or status chip.\",\"contains\":[\"svg\",\"span: Daniel Fugere\",\"div: Signed in with Google\",\"span: Owner\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "b7f5e8ae0595158ce10792e7471b886cbae882aa2d5877763285d6e4c3855e0e",
+      "993811fad7481e3988acd80b2eba93735865d29c5c3dcbed72fd12810bef90d2",
+      "d5e0ee4a03f5062a33ed307af7bcd73b47c8e5469c0c1d47ed29beb8567d463e",
+      "970637d6d92168809df9ca2c1a23d132bfe0e61784d9837f6dd9c3e2be497624",
+      "552fe8bb1cfae51e8630c9a6bf560a9c58af7217d6adae7f1ae608b9c5dc5c01"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-4",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0062399000000000005,
+    "minutes": 4.843898751383333,
+    "queuedMinutes": 3.9399658298666664,
+    "usage": {
+      "input_tokens": 2909,
+      "output_tokens": 11898,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Page title heading",
+        "problem": "none",
+        "reason": "The full h1 text Members of Harness is visible, its width matches the 264px design, and no other content is included."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The complete People heading is shown, including the descender on the p, and nothing beside it is included."
+      },
+      {
+        "name": "Select field button",
+        "problem": "none",
+        "reason": "The All projects value and its trailing chevron, both parts of the dropdown, are fully visible with no other content."
+      },
+      {
+        "name": "Icon tile",
+        "problem": "none",
+        "reason": "The whole round avatar tile with the person glyph is visible with space on every side. It is drawn round rather than square, but nothing is cut off or extra."
+      },
+      {
+        "name": "Member row",
+        "problem": "none",
+        "reason": "The whole row shows the icon tile, Daniel Fugere, the Signed in with Google detail, and the Owner chip, with nothing clipped or beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

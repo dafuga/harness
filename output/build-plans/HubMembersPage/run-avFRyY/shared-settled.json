@@ -1,0 +1,77 @@
+{
+  "components": [
+    {
+      "name": "Labeled icon button",
+      "description": "Header action button with a leading 16x16 icon and the label Invite someone, sized 160x40.",
+      "usedBy": [
+        "Members title and invite"
+      ],
+      "decision": "reuse",
+      "library": "LabeledIconButton"
+    },
+    {
+      "name": "Page title heading",
+      "description": "Level-one page heading reading Members of Harness (264x32) at the top of the members page.",
+      "usedBy": [
+        "Members title and invite"
+      ],
+      "decision": "reuse",
+      "library": "PageTitleHeading"
+    },
+    {
+      "name": "Section heading",
+      "description": "Text heading that labels the People group above the member rows.",
+      "usedBy": [
+        "Members list"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    },
+    {
+      "name": "Select field button",
+      "description": "Compact project scope dropdown that shows the current filter value, All projects, with a trailing chevron.",
+      "usedBy": [
+        "Members list"
+      ],
+      "decision": "adapt",
+      "library": "SelectFieldButton"
+    },
+    {
+      "name": "Icon tile",
+      "description": "Square tile holding a person glyph as the avatar placeholder for each member row.",
+      "usedBy": [
+        "Members list"
+      ],
+      "decision": "reuse",
+      "library": "IconTile"
+    },
+    {
+      "name": "Member row",
+      "description": "Repeated list row with an icon tile, member name, a secondary detail line, and a trailing role or status chip.",
+      "usedBy": [
+        "Members list"
+      ],
+      "decision": "adapt",
+      "library": "CanvasListRow"
+    },
+    {
+      "name": "Role chip",
+      "description": "Pill label showing a member's role: Owner, Maintainer, or Viewer.",
+      "usedBy": [
+        "Members list"
+      ],
+      "decision": "reuse",
+      "library": "StatusChip"
+    },
+    {
+      "name": "Status badge",
+      "description": "Pill beside a member name showing the Pending state.",
+      "usedBy": [
+        "Members list"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    }
+  ],
+  "notes": []
+}

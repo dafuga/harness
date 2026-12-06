@@ -1,0 +1,1122 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubMembersPage",
+    "designRevision": "7e7b6466a079ecd13c9a744a5c1dbd73cd10657a",
+    "approvalItem": "ytf17ykh4z",
+    "imageFolder": "output/build-plans/HubMembersPage/run-avFRyY",
+    "pictures": [
+      {
+        "name": "HubMembersPage",
+        "file": "artboard-0.png",
+        "sha256": "c0115a0c4987331ed7d5e405a9b7828d1df9fa4e4bf0f0e5e061456827cf9a76",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "b0cfe11925117134eb25167f3da8107fb0c95c6d6ca4ba680a2759e9ae83b7a7",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Members title and invite",
+        "file": "main-0.png",
+        "sha256": "83ee6465639ef10a907f61e4d040b5cf2beece7ecb4289bb54907529394da60f",
+        "width": 1120,
+        "height": 48,
+        "x": 276,
+        "y": 28
+      },
+      {
+        "name": "Members list",
+        "file": "main-1.png",
+        "sha256": "484fd2a62a8a8adbf31abee3f2cfad50aedd3de37efa949fdba76a81e44f3261",
+        "width": 1120,
+        "height": 285,
+        "x": 276,
+        "y": 96
+      },
+      {
+        "name": "Labeled icon button",
+        "file": "shared-0.png",
+        "sha256": "5daf3626b5e073a7ee6a31cc0f05d28520ecf27d5cbd6dcb07262c77c0403883",
+        "width": 167,
+        "height": 48,
+        "x": 1229,
+        "y": 28
+      },
+      {
+        "name": "Select field button",
+        "file": "shared-3.png",
+        "sha256": "36ca70c64d8bf9ea9642abd6cf246a5819550b036e15058e798af706d295bba8",
+        "width": 105,
+        "height": 26,
+        "x": 1270,
+        "y": 116
+      },
+      {
+        "name": "Icon tile",
+        "file": "shared-4.png",
+        "sha256": "a622ccf1bbc0e92d57160b796c255517ad28de6cb930a9e0ca896e332b64870d",
+        "width": 48,
+        "height": 48,
+        "x": 297,
+        "y": 170
+      },
+      {
+        "name": "Member row",
+        "file": "shared-5.png",
+        "sha256": "39c16f4c754d368c4bb26b41d9a3b0b94379fd90662c240b7384135068d40ea4",
+        "width": 1110,
+        "height": 77,
+        "x": 281,
+        "y": 153
+      },
+      {
+        "name": "Role chip",
+        "file": "shared-6.png",
+        "sha256": "a6c1983e1a7bf11bbc214e9a12123392fca22226f8a4512a7d63d0095bb8fea6",
+        "width": 120,
+        "height": 34,
+        "x": 1255,
+        "y": 177
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-7.png",
+        "sha256": "f1b21ca0ff0aac620ab872ee501a3f1f8867c97290d7733f45146876ee63504d",
+        "width": 73,
+        "height": 27,
+        "x": 445,
+        "y": 316
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0049402,
+          "minutes": 1.1830959173666666,
+          "queuedMinutes": 0.4390844979166667,
+          "usage": {
+            "input_tokens": 1757,
+            "output_tokens": 9529,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.006819,
+          "minutes": 2.2375928222166666,
+          "queuedMinutes": 1.2404907736166666,
+          "usage": {
+            "input_tokens": 2170,
+            "output_tokens": 13204,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0044308,
+          "minutes": 1.3269972250000002,
+          "queuedMinutes": 0.7222798444500004,
+          "usage": {
+            "input_tokens": 2468,
+            "output_tokens": 8368,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0054485,
+          "minutes": 2.390969929166667,
+          "queuedMinutes": 1.6036580791666668,
+          "usage": {
+            "input_tokens": 2490,
+            "output_tokens": 10399,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0012764,
+          "minutes": 1.2841531944500002,
+          "queuedMinutes": 1.0850663277833335,
+          "usage": {
+            "input_tokens": 2304,
+            "output_tokens": 2092,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0052781,
+          "minutes": 1.7965854118166666,
+          "queuedMinutes": 1.068699771533333,
+          "usage": {
+            "input_tokens": 1856,
+            "output_tokens": 10185,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0028187999999999998,
+          "minutes": 1.1513563284666666,
+          "queuedMinutes": 0.7388706923666662,
+          "usage": {
+            "input_tokens": 2278,
+            "output_tokens": 5182,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.009549499999999999,
+          "minutes": 2.6311979486000006,
+          "queuedMinutes": 1.32446926805,
+          "usage": {
+            "input_tokens": 2390,
+            "output_tokens": 18621,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0173885,
+          "minutes": 4.4949120409833325,
+          "queuedMinutes": 2.0368216937499994,
+          "usage": {
+            "input_tokens": 2840,
+            "output_tokens": 34209,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0023466,
+          "minutes": 2.816621802083333,
+          "queuedMinutes": 2.510866400000003,
+          "usage": {
+            "input_tokens": 2676,
+            "output_tokens": 4158,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0011231,
+          "minutes": 1.9024725888833327,
+          "queuedMinutes": 1.6980975583333329,
+          "usage": {
+            "input_tokens": 2596,
+            "output_tokens": 1727,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0019981,
+          "minutes": 2.6096580715166677,
+          "queuedMinutes": 2.337377638883334,
+          "usage": {
+            "input_tokens": 2586,
+            "output_tokens": 3479,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0008918999999999999,
+          "minutes": 1.5368560513833345,
+          "queuedMinutes": 1.4096264840333335,
+          "usage": {
+            "input_tokens": 2509,
+            "output_tokens": 1282,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0029275,
+          "minutes": 3.822378031950002,
+          "queuedMinutes": 3.4393663742999974,
+          "usage": {
+            "input_tokens": 3170,
+            "output_tokens": 5221,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-9",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0007523,
+          "minutes": 3.9206639305500004,
+          "queuedMinutes": 3.8231940625000007,
+          "usage": {
+            "input_tokens": 2438,
+            "output_tokens": 1017,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0030788,
+          "minutes": 3.9377656715333345,
+          "queuedMinutes": 3.5227478708333337,
+          "usage": {
+            "input_tokens": 3043,
+            "output_tokens": 5549,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-4",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0062399000000000005,
+          "minutes": 4.843898751383333,
+          "queuedMinutes": 3.9399658298666664,
+          "usage": {
+            "input_tokens": 2909,
+            "output_tokens": 11898,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 43.88717571735001,
+      "costUsd": 0.07730800000000002,
+      "artboard": "designs/hub-members-page/Desktop.html",
+      "artboardBlob": "604ff4143405c6f65724fb17eebfc436804db630"
+    },
+    "main": [
+      {
+        "name": "HubMembersPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Members title and invite",
+        "description": "Top bar of the members page: the h1 title 'Members of Harness' (264x32) and the 'Invite someone' button (160x40) with its text and 16x16 icon, spanning about 1112x40 inside the main content area.",
+        "usedBy": [
+          "HubMembersPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Members list",
+        "description": "The people list under a People heading, with an All projects filter dropdown in the heading row. It holds a stack of member entries, each showing an avatar, the member name, a sign-in, join, or invite status line, and a role label. The sample entries show an Owner who signed in with Google, a Maintainer who joined 12 Nov, and a Viewer whose invite is Pending (invited 2 days ago).",
+        "usedBy": [
+          "HubMembersPage"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Labeled icon button",
+        "description": "Header action button with a leading 16x16 icon and the label Invite someone, sized 160x40.",
+        "usedBy": [
+          "Members title and invite"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabeledIconButton",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Select field button",
+        "description": "Compact project scope dropdown that shows the current filter value, All projects, with a trailing chevron.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "adapt",
+        "designMatch": "SelectFieldButton",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Icon tile",
+        "description": "Square tile holding a person glyph as the avatar placeholder for each member row.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconTile",
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Member row",
+        "description": "Repeated list row with an icon tile, member name, a secondary detail line, and a trailing role or status chip.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "adapt",
+        "designMatch": "CanvasListRow",
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Role chip",
+        "description": "Pill label showing a member's role: Owner, Maintainer, or Viewer.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusChip",
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Pill beside a member name showing the Pending state.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusBadge",
+        "image": "shared-7.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "current hub data source",
+        "description": "Supplies the active hub's name and identifier so the members page heading can show which hub's members are listed.",
+        "usedBy": [
+          "HubMembersPage header title"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "member invite action",
+        "description": "Starts the invite flow for the current hub when the invite control in the members page header is activated.",
+        "usedBy": [
+          "HubMembersPage header invite control"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts",
+        "status": "changes"
+      },
+      {
+        "name": "member project filter",
+        "description": "Holds the project selection that narrows the members list, defaulting to all projects.",
+        "usedBy": [
+          "HubMembersPage project control (phone layout)"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "hub member list data source",
+        "description": "Loads every person attached to the current hub, both active members and pending invitees, with name, role, membership state, join or invite date, and the sign-in provider for the signed-in user. Applies the active project filter and returns people in the order they are shown.",
+        "usedBy": [
+          "People section"
+        ],
+        "repoPath": "packages/hub/src/utils/projects-sessions/browserProjects.ts",
+        "status": "changes"
+      },
+      {
+        "name": "member role catalog",
+        "description": "Defines the hub roles (owner, maintainer, viewer) and their display names, so every member row labels its role from one shared mapping.",
+        "usedBy": [
+          "People section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "member date formatter",
+        "description": "Formats join dates as a short day and month, and invite times as a relative day count, for member rows.",
+        "usedBy": [
+          "People section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "member row detail resolver",
+        "description": "Chooses each person's secondary line: the sign-in provider for the signed-in user's own row, the join date for active members, and the invite date for pending invitees.",
+        "usedBy": [
+          "People section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubMembersPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e1",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 640
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 640
+        },
+        "artboard": "designs/hub-members-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 640
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubMembersPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full-page image shows the whole page: sidebar with every nav item through Settings, the 'Members of Harness' heading, the 'Invite someone' button, and the 'People' card with its three member rows. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c0115a0c4987331ed7d5e405a9b7828d1df9fa4e4bf0f0e5e061456827cf9a76",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e1"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e1.",
+        "sha256": "b0cfe11925117134eb25167f3da8107fb0c95c6d6ca4ba680a2759e9ae83b7a7"
+      },
+      {
+        "name": "Members title and invite",
+        "image": "main-0.png",
+        "elementIds": [
+          "e41"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete h1 'Members of Harness' and the full 'Invite someone' button with its plus icon, within a few pixels of margin. No other content, such as the People card or sidebar, is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "83ee6465639ef10a907f61e4d040b5cf2beece7ecb4289bb54907529394da60f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Members list",
+        "image": "main-1.png",
+        "elementIds": [
+          "e46"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Whole card is visible: the People heading, the All projects filter, and all three member entries (Owner, Maintainer, Pending Viewer), with the card's top and bottom edges inside the crop. Nothing beyond the section.",
+        "model": "claude-haiku-5-5",
+        "sha256": "484fd2a62a8a8adbf31abee3f2cfad50aedd3de37efa949fdba76a81e44f3261",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Labeled icon button",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e43"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole yellow button is visible with its rounded corners inside the crop, including the leading plus icon and the Invite someone label. Nothing else is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5daf3626b5e073a7ee6a31cc0f05d28520ecf27d5cbd6dcb07262c77c0403883",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Select field button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The All projects value and its trailing chevron, both parts of the dropdown, are fully visible with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "36ca70c64d8bf9ea9642abd6cf246a5819550b036e15058e798af706d295bba8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon tile",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e53"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole round avatar tile with the person glyph is visible with space on every side. It is drawn round rather than square, but nothing is cut off or extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a622ccf1bbc0e92d57160b796c255517ad28de6cb930a9e0ca896e332b64870d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Member row",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole row shows the icon tile, Daniel Fugere, the Signed in with Google detail, and the Owner chip, with nothing clipped or beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "39c16f4c754d368c4bb26b41d9a3b0b94379fd90662c240b7384135068d40ea4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Role chip",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e61"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Complete gray pill with both rounded ends and the full 'Owner' label; nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a6c1983e1a7bf11bbc214e9a12123392fca22226f8a4512a7d63d0095bb8fea6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e80"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Complete beige pill with both rounded ends and the full 'Pending' label; no other content in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f1b21ca0ff0aac620ab872ee501a3f1f8867c97290d7733f45146876ee63504d",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 1,
+    "main": 3,
+    "shared": 6,
+    "behaviors": 7,
+    "chargedAttempts": 17
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubMembersPage.json",
+    "artboards": [
+      {
+        "name": "HubMembersPage: desktop",
+        "path": "designs/hub-members-page/Desktop.html",
+        "blob": "604ff4143405c6f65724fb17eebfc436804db630"
+      },
+      {
+        "name": "Members: phone",
+        "path": "designs/hub-members-page/Phone.html",
+        "blob": "72b2e580b116443225012207220d634876572a76"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "current hub data source",
+          "description": "Supplies the active hub's name and identifier so the members page heading can show which hub's members are listed.",
+          "usedBy": [
+            "HubMembersPage header title"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "changes"
+        },
+        {
+          "name": "member invite action",
+          "description": "Starts the invite flow for the current hub when the invite control in the members page header is activated.",
+          "usedBy": [
+            "HubMembersPage header invite control"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts",
+          "status": "changes"
+        },
+        {
+          "name": "member project filter",
+          "description": "Holds the project selection that narrows the members list, defaulting to all projects.",
+          "usedBy": [
+            "HubMembersPage project control (phone layout)"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "hub member list data source",
+          "description": "Loads every person attached to the current hub, both active members and pending invitees, with name, role, membership state, join or invite date, and the sign-in provider for the signed-in user. Applies the active project filter and returns people in the order they are shown.",
+          "usedBy": [
+            "People section"
+          ],
+          "repoPath": "packages/hub/src/utils/projects-sessions/browserProjects.ts",
+          "status": "changes"
+        },
+        {
+          "name": "member role catalog",
+          "description": "Defines the hub roles (owner, maintainer, viewer) and their display names, so every member row labels its role from one shared mapping.",
+          "usedBy": [
+            "People section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "member date formatter",
+          "description": "Formats join dates as a short day and month, and invite times as a relative day count, for member rows.",
+          "usedBy": [
+            "People section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "member row detail resolver",
+          "description": "Chooses each person's secondary line: the sign-in provider for the signed-in user's own row, the join date for active members, and the invite date for pending invitees.",
+          "usedBy": [
+            "People section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Members title and invite",
+          "description": "Top bar of the members page: the h1 title 'Members of Harness' (264x32) and the 'Invite someone' button (160x40) with its text and 16x16 icon, spanning about 1112x40 inside the main content area."
+        },
+        {
+          "name": "Members list",
+          "description": "The people list under a People heading, with an All projects filter dropdown in the heading row. It holds a stack of member entries, each showing an avatar, the member name, a sign-in, join, or invite status line, and a role label. The sample entries show an Owner who signed in with Google, a Maintainer who joined 12 Nov, and a Viewer whose invite is Pending (invited 2 days ago)."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Labeled icon button",
+          "description": "Header action button with a leading 16x16 icon and the label Invite someone, sized 160x40.",
+          "usedBy": [
+            "Members title and invite"
+          ],
+          "decision": "reuse",
+          "library": "LabeledIconButton"
+        },
+        {
+          "name": "Select field button",
+          "description": "Compact project scope dropdown that shows the current filter value, All projects, with a trailing chevron.",
+          "usedBy": [
+            "Members list"
+          ],
+          "decision": "adapt",
+          "library": "SelectFieldButton"
+        },
+        {
+          "name": "Icon tile",
+          "description": "Square tile holding a person glyph as the avatar placeholder for each member row.",
+          "usedBy": [
+            "Members list"
+          ],
+          "decision": "reuse",
+          "library": "IconTile"
+        },
+        {
+          "name": "Member row",
+          "description": "Repeated list row with an icon tile, member name, a secondary detail line, and a trailing role or status chip.",
+          "usedBy": [
+            "Members list"
+          ],
+          "decision": "adapt",
+          "library": "CanvasListRow"
+        },
+        {
+          "name": "Role chip",
+          "description": "Pill label showing a member's role: Owner, Maintainer, or Viewer.",
+          "usedBy": [
+            "Members list"
+          ],
+          "decision": "reuse",
+          "library": "StatusChip"
+        },
+        {
+          "name": "Status badge",
+          "description": "Pill beside a member name showing the Pending state.",
+          "usedBy": [
+            "Members list"
+          ],
+          "decision": "reuse",
+          "library": "StatusBadge"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubMembersPage",
+      "file": "artboard-0.png",
+      "sha256": "c0115a0c4987331ed7d5e405a9b7828d1df9fa4e4bf0f0e5e061456827cf9a76",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "b0cfe11925117134eb25167f3da8107fb0c95c6d6ca4ba680a2759e9ae83b7a7",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Members title and invite",
+      "file": "main-0.png",
+      "sha256": "83ee6465639ef10a907f61e4d040b5cf2beece7ecb4289bb54907529394da60f",
+      "width": 1120,
+      "height": 48,
+      "x": 276,
+      "y": 28
+    },
+    {
+      "name": "Members list",
+      "file": "main-1.png",
+      "sha256": "484fd2a62a8a8adbf31abee3f2cfad50aedd3de37efa949fdba76a81e44f3261",
+      "width": 1120,
+      "height": 285,
+      "x": 276,
+      "y": 96
+    },
+    {
+      "name": "Labeled icon button",
+      "file": "shared-0.png",
+      "sha256": "5daf3626b5e073a7ee6a31cc0f05d28520ecf27d5cbd6dcb07262c77c0403883",
+      "width": 167,
+      "height": 48,
+      "x": 1229,
+      "y": 28
+    },
+    {
+      "name": "Select field button",
+      "file": "shared-3.png",
+      "sha256": "36ca70c64d8bf9ea9642abd6cf246a5819550b036e15058e798af706d295bba8",
+      "width": 105,
+      "height": 26,
+      "x": 1270,
+      "y": 116
+    },
+    {
+      "name": "Icon tile",
+      "file": "shared-4.png",
+      "sha256": "a622ccf1bbc0e92d57160b796c255517ad28de6cb930a9e0ca896e332b64870d",
+      "width": 48,
+      "height": 48,
+      "x": 297,
+      "y": 170
+    },
+    {
+      "name": "Member row",
+      "file": "shared-5.png",
+      "sha256": "39c16f4c754d368c4bb26b41d9a3b0b94379fd90662c240b7384135068d40ea4",
+      "width": 1110,
+      "height": 77,
+      "x": 281,
+      "y": 153
+    },
+    {
+      "name": "Role chip",
+      "file": "shared-6.png",
+      "sha256": "a6c1983e1a7bf11bbc214e9a12123392fca22226f8a4512a7d63d0095bb8fea6",
+      "width": 120,
+      "height": 34,
+      "x": 1255,
+      "y": 177
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-7.png",
+      "sha256": "f1b21ca0ff0aac620ab872ee501a3f1f8867c97290d7733f45146876ee63504d",
+      "width": 73,
+      "height": 27,
+      "x": 445,
+      "y": 316
+    }
+  ]
+}

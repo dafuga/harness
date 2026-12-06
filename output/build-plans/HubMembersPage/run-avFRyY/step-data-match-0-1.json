@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"current hub data source\",\"description\":\"Supplies the active hub's name and identifier so the members page heading can show which hub's members are listed.\",\"usedBy\":[\"HubMembersPage header title\"]},{\"name\":\"member invite action\",\"description\":\"Starts the invite flow for the current hub when the invite control in the members page header is activated.\",\"usedBy\":[\"HubMembersPage header invite control\"]},{\"name\":\"member project filter\",\"description\":\"Holds the project selection that narrows the members list, defaulting to all projects.\",\"usedBy\":[\"HubMembersPage project control (phone layout)\"]}]\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/components/shared-primitives/PageHeader.examples.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubMembersPage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot \n- packages/hub/src/components/shared-primitives/PageHeader.examples/actions.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/FilterDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubInviteDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubNewProjectDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/PhoneConnectionDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0044308,
+    "minutes": 1.3269972250000002,
+    "queuedMinutes": 0.7222798444500004,
+    "usage": {
+      "input_tokens": 2468,
+      "output_tokens": 8368,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "current hub data source",
+        "description": "Supplies the active hub's name and identifier so the members page heading can show which hub's members are listed.",
+        "usedBy": [
+          "HubMembersPage header title"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "member invite action",
+        "description": "Starts the invite flow for the current hub when the invite control in the members page header is activated.",
+        "usedBy": [
+          "HubMembersPage header invite control"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts",
+        "status": "changes"
+      },
+      {
+        "name": "member project filter",
+        "description": "Holds the project selection that narrows the members list, defaulting to all projects.",
+        "usedBy": [
+          "HubMembersPage project control (phone layout)"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

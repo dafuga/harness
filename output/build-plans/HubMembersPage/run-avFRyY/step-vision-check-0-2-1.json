@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Members list\",\"description\":\"The people list under a People heading, with an All projects filter dropdown in the heading row. It holds a stack of member entries, each showing an avatar, the member name, a sign-in, join, or invite status line, and a role label. The sample entries show an Owner who signed in with Google, a Maintainer who joined 12 Nov, and a Viewer whose invite is Pending (invited 2 days ago).\",\"contains\":[\"h2: People\",\"span: All projects\",\"svg\",\"span: Daniel Fugere\",\"div: Signed in with Google\",\"span: Owner\",\"span: Maya Chen\",\"div: Joined 12 Nov\",\"span: Maintainer\",\"span: Luis Ortega\",\"span: Pending\",\"div: Invited 2 days ago\",\"span: Viewer\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Labeled icon button\",\"description\":\"Header action button with a leading 16x16 icon and the label Invite someone, sized 160x40.\",\"contains\":[\"button: Invite someone\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "75d7ef1676cd96079428da667f1a0604dfae73322f7eb00e8222cd0c0f08d679",
+      "12771c98ba644951570263202b730aa381eb3e10a4e4569ba3a58385e99b7a67"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-2",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0030788,
+    "minutes": 3.9377656715333345,
+    "queuedMinutes": 3.5227478708333337,
+    "usage": {
+      "input_tokens": 3043,
+      "output_tokens": 5549,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Members list",
+        "problem": "none",
+        "reason": "Whole card is visible: the People heading, the All projects filter, and all three member entries (Owner, Maintainer, Pending Viewer), with the card's top and bottom edges inside the crop. Nothing beyond the section."
+      },
+      {
+        "name": "Labeled icon button",
+        "problem": "none",
+        "reason": "The whole yellow button is visible with its rounded corners inside the crop, including the leading plus icon and the Invite someone label. Nothing else is shown."
+      }
+    ]
+  },
+  "validation": "passed"
+}
