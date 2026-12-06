@@ -3,9 +3,11 @@ import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 import { mainSharedOverlapFault } from './mainSharedHygiene';
 import { chatBubbleAsCardFault } from './messageBubbleRole';
+import { segmentedControlFault } from './segmentedControlRole';
 import { matchSharedLibrary } from './sharedLibraryCatalog';
 import { buttonGroupKey, isPlainTextFragment, opaqueDescendantIds } from './sharedPartFilters';
 import { singleUseLibraryWrapperFault } from './singleUseLibraryWrapper';
+import { duplicateStatusBadgeFault } from './statusBadgeVariants';
 
 const closeCoverPattern = /also covers ["']?(?:close|dismiss)["']?/i;
 
@@ -140,8 +142,10 @@ export function sharedPlanFault(
 		unmergedControlFault(plan, elements, vis) ??
 		closeButtonMergedFault(plan, elements, vis) ??
 		chatBubbleAsCardFault(plan, elements, vis) ??
+		segmentedControlFault(plan, elements, vis) ??
+		duplicateStatusBadgeFault(plan, elements, vis) ??
 		singleUseLibraryWrapperFault(plan, elements, vis) ??
-		mainSharedOverlapFault(plan, vis) ??
+		mainSharedOverlapFault(plan, elements, vis) ??
 		missingLibraryMatchFault(plan, elements, vis)
 	);
 }

@@ -54,20 +54,20 @@ async function writeCrops(run: string, prefix: 'main' | 'shared', specs: CropSpe
 	return entries;
 }
 
-async function writeCheckRun(
-	root: string,
-	name: string,
-	elements: Elements,
-	sharedParts: CropSpec[],
-	mainExtra: CropSpec[] = []
-) {
-	const run = join(root, name);
+async function writeCheckRun(spec: {
+	root: string;
+	name: string;
+	elements: Elements;
+	sharedParts: CropSpec[];
+	mainExtra?: CropSpec[];
+}) {
+	const run = join(spec.root, spec.name);
 	await mkdir(run, { recursive: true });
 	const boardPng = tinyPng(1440, 960);
 	await writeFile(join(run, 'artboard-0.png'), boardPng);
-	await writeFile(join(run, 'elements.json'), JSON.stringify(elements));
-	const mainRows = await writeCrops(run, 'main', mainExtra);
-	const sharedRows = await writeCrops(run, 'shared', sharedParts);
+	await writeFile(join(run, 'elements.json'), JSON.stringify(spec.elements));
+	const mainRows = await writeCrops(run, 'main', spec.mainExtra ?? []);
+	const sharedRows = await writeCrops(run, 'shared', spec.sharedParts);
 	const boardSha = sha(boardPng);
 	const pictures = [
 		{ name: 'ExamplePage', file: 'artboard-0.png', x: 0, y: 0, width: 1440, height: 960, sha256: boardSha },
@@ -112,14 +112,19 @@ function boardWithText(bodyText: string): BoardSnapshot {
 		artboard: 'Desktop',
 		width: 1440,
 		height: 960,
-		hasHeader: true,
-		headerHeight: 60,
-		headerNav: [],
+		notes: [],
+		cards: [],
+		actions: [],
 		statusChips: [],
+		topIconBadges: [],
+		navItems: [],
+		activeNavItems: [],
+		topNavItems: [],
+		tabItems: [],
+		activeTabItems: [],
 		searchBoxes: [],
 		statusBlocks: [],
 		lists: [],
-		cards: [],
 		bodyText
 	};
 }
@@ -127,39 +132,56 @@ function boardWithText(bodyText: string): BoardSnapshot {
 describe('ej7yym self-check guards for HubWorkDialog plan and design copy rules', () => {
 	test('ej7yym (1): rejects main Work list whose elements lie inside shared ItemList', () =>
 		withTempRepo(async ({ root }) => {
-			const ctx = await writeCheckRun(
+			const ctx = await writeCheckRun({
 				root,
-				'run-main-inside-shared',
-				workElements,
-				[{ name: 'ItemList', ids: ['e203'], decision: 'reuse', designMatch: 'ItemList', usedBy: ['Work list', 'ExamplePage'], box: { x: 397, y: 225, width: 646, height: 604 } }],
-				[{ name: 'Work list', ids: ['e204', 'e209'], description: 'Work items.', box: { x: 402, y: 230, width: 636, height: 112 } }]
-			);
+				name: 'run-main-inside-shared',
+				elements: workElements,
+				sharedParts: [{ name: 'ItemList', ids: ['e203'], decision: 'reuse', designMatch: 'ItemList', usedBy: ['Work list', 'ExamplePage'], box: { x: 397, y: 225, width: 646, height: 604 } }],
+				mainExtra: [{ name: 'Work list', ids: ['e204', 'e209'], description: 'Work items.', box: { x: 402, y: 230, width: 636, height: 112 } }]
+			});
 			await expect(checkDesignPlan(ctx.run, ctx.plan, ctx.tableText, ctx.visual)).rejects.toThrow(/duplicates shared/i);
 		}));
 
 	test('ej7yym (2): rejects segmented control typed as TextButton or split into a duplicate option button', () =>
 		withTempRepo(async ({ root }) => {
-			const mistyped = await writeCheckRun(root, 'run-seg-mistyped', workElements, [
-				{ name: 'TextButton', ids: ['e200', 'e201'], decision: 'adapt', designMatch: 'TextButton', box: { x: 403, y: 187, width: 195, height: 29 } }
-			]);
+			const mistyped = await writeCheckRun({
+				root,
+				name: 'run-seg-mistyped',
+				elements: workElements,
+				sharedParts: [
+					{ name: 'TextButton', ids: ['e200', 'e201'], decision: 'adapt', designMatch: 'TextButton', box: { x: 403, y: 187, width: 195, height: 29 } }
+				]
+			});
 			await expect(checkDesignPlan(mistyped.run, mistyped.plan, mistyped.tableText, mistyped.visual)).rejects.toThrow(/segmented/i);
 
-			const splitDup = await writeCheckRun(root, 'run-seg-dup', workElements, [
-				{ name: 'SegmentedControl', ids: ['e199'], decision: 'new', designMatch: null, box: { x: 401, y: 185, width: 199, height: 33 } },
-				{ name: 'SegmentedControl button', ids: ['e200'], decision: 'reuse', designMatch: 'TextButton', usedBy: ['SegmentedControl'], box: { x: 403, y: 187, width: 106, height: 29 } }
-			]);
+			const splitDup = await writeCheckRun({
+				root,
+				name: 'run-seg-dup',
+				elements: workElements,
+				sharedParts: [
+					{ name: 'SegmentedControl', ids: ['e199'], decision: 'new', designMatch: null, box: { x: 401, y: 185, width: 199, height: 33 } },
+					{ name: 'SegmentedControl button', ids: ['e200'], decision: 'reuse', designMatch: 'TextButton', usedBy: ['SegmentedControl'], box: { x: 403, y: 187, width: 106, height: 29 } }
+				]
+			});
 			await expect(checkDesignPlan(splitDup.run, splitDup.plan, splitDup.tableText, splitDup.visual)).rejects.toThrow(/segmented/i);
 		}));
 
 	test('ej7yym (3): rejects new DayChip alongside StatusBadge instead of a style variant', () =>
 		withTempRepo(async ({ root }) => {
-			const ctx = await writeCheckRun(root, 'run-day-chip', workElements, [
-				{ name: 'StatusBadge', ids: ['e208'], decision: 'reuse', designMatch: 'StatusBadge', box: { x: 931, y: 243, width: 97, height: 28 } },
-				{ name: 'DayChip', ids: ['e238'], decision: 'new', designMatch: null, box: { x: 978, y: 297, width: 50, height: 28 } }
-			]);
+			const ctx = await writeCheckRun({
+				root,
+				name: 'run-day-chip',
+				elements: workElements,
+				sharedParts: [
+					{ name: 'StatusBadge', ids: ['e208'], decision: 'reuse', designMatch: 'StatusBadge', box: { x: 931, y: 243, width: 97, height: 28 } },
+					{ name: 'DayChip', ids: ['e238'], decision: 'new', designMatch: null, box: { x: 978, y: 297, width: 50, height: 28 } }
+				]
+			});
 			await expect(checkDesignPlan(ctx.run, ctx.plan, ctx.tableText, ctx.visual)).rejects.toThrow(/StatusBadge.*variant|DayChip/i);
 		}));
+});
 
+describe('ej7yym design copy check (design-patterns rule 5)', () => {
 	test('ej7yym (4): design copy check rejects "overdue 20m" / "overdue 2h" and accepts "Due now"', () => {
 		const bad = productRuleProblems([boardWithText('Approve the Nudge production window overdue 20m')], false, 'HubWorkDialog');
 		expect(bad.some((p) => /Due now/i.test(p.problem) && /overdue 20m/i.test(p.problem))).toBe(true);

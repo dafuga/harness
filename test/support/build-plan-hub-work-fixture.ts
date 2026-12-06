@@ -59,75 +59,78 @@ function visionStepsFor(names: string[]) {
 	return steps;
 }
 
+const hubWorkSections = [
+	{
+		name: 'Work list toolbar',
+		description:
+			"The top row of the dialog body, placed directly above the work list. It holds the ordering choices 'Soonest first' and 'By project', followed by a 'Show done' option."
+	},
+	{
+		name: 'Work list',
+		description:
+			"The main content area below the toolbar. It groups five repeated work items, each showing a title, a 'project · owner · status' line, and a due label."
+	}
+];
+
+const hubWorkShared = [
+	{
+		name: 'TextButton',
+		description:
+			'Text option buttons for the work list sort order, Soonest first and By project, shown side by side as a two-option group.',
+		usedBy: ['Work list toolbar'],
+		decision: 'adapt',
+		library: 'TextButton'
+	},
+	{
+		name: 'StatusFilterChip',
+		description: 'Show done chip in the toolbar that toggles whether completed work items are shown.',
+		usedBy: ['Work list toolbar'],
+		decision: 'reuse',
+		library: 'StatusFilterChip'
+	},
+	{
+		name: 'ItemList',
+		description: 'Container that stacks the work item rows in the work list.',
+		usedBy: ['Work list', 'ExamplePage'],
+		decision: 'reuse',
+		library: 'ItemList'
+	},
+	{
+		name: 'CanvasListRow',
+		description: 'Work item row with a title, a project · owner · status line, and a trailing due-time badge.',
+		usedBy: ['Work list', 'ExamplePage'],
+		decision: 'reuse',
+		library: 'CanvasListRow'
+	},
+	{
+		name: 'StatusBadge',
+		description: 'Trailing due-time badge on each work item row, such as Due now, in 25m, in 1h, in 6h, or tomorrow 07:00.',
+		usedBy: ['Work list'],
+		decision: 'reuse',
+		library: 'StatusBadge'
+	},
+	{
+		name: 'DayChip',
+		description: 'Small chip at the trailing edge of each work row showing a short day label such as tomorrow, Mon, Tue, Wed, or Thu.',
+		usedBy: ['ExamplePage', 'Work list'],
+		decision: 'new',
+		library: ''
+	}
+];
+
+const hubWorkElementItems = [
+	{ name: 'Work list toolbar', ids: ['e198'] },
+	{ name: 'Work list', ids: ['e204', 'e209', 'e214', 'e219', 'e224'] },
+	{ name: 'TextButton', ids: ['e200', 'e201'] },
+	{ name: 'StatusFilterChip', ids: ['e202'] },
+	{ name: 'ItemList', ids: ['e203'] },
+	{ name: 'CanvasListRow', ids: ['e204'] },
+	{ name: 'StatusBadge', ids: ['e208'] },
+	{ name: 'DayChip', ids: ['e238'] }
+];
+
 function hubWorkReplies() {
-	const sections = [
-		{
-			name: 'Work list toolbar',
-			description:
-				"The top row of the dialog body, placed directly above the work list. It holds the ordering choices 'Soonest first' and 'By project', followed by a 'Show done' option."
-		},
-		{
-			name: 'Work list',
-			description:
-				"The main content area below the toolbar. It groups five repeated work items, each showing a title, a 'project · owner · status' line, and a due label."
-		}
-	];
-	const shared = [
-		{
-			name: 'TextButton',
-			description:
-				'Text option buttons for the work list sort order, Soonest first and By project, shown side by side as a two-option group.',
-			usedBy: ['Work list toolbar'],
-			decision: 'adapt',
-			library: 'TextButton'
-		},
-		{
-			name: 'StatusFilterChip',
-			description: 'Show done chip in the toolbar that toggles whether completed work items are shown.',
-			usedBy: ['Work list toolbar'],
-			decision: 'reuse',
-			library: 'StatusFilterChip'
-		},
-		{
-			name: 'ItemList',
-			description: 'Container that stacks the work item rows in the work list.',
-			usedBy: ['Work list', 'ExamplePage'],
-			decision: 'reuse',
-			library: 'ItemList'
-		},
-		{
-			name: 'CanvasListRow',
-			description: 'Work item row with a title, a project · owner · status line, and a trailing due-time badge.',
-			usedBy: ['Work list', 'ExamplePage'],
-			decision: 'reuse',
-			library: 'CanvasListRow'
-		},
-		{
-			name: 'StatusBadge',
-			description: 'Trailing due-time badge on each work item row, such as Due now, in 25m, in 1h, in 6h, or tomorrow 07:00.',
-			usedBy: ['Work list'],
-			decision: 'reuse',
-			library: 'StatusBadge'
-		},
-		{
-			name: 'DayChip',
-			description: 'Small chip at the trailing edge of each work row showing a short day label such as tomorrow, Mon, Tue, Wed, or Thu.',
-			usedBy: ['ExamplePage', 'Work list'],
-			decision: 'new',
-			library: ''
-		}
-	];
-	const items = [
-		{ name: 'Work list toolbar', ids: ['e198'] },
-		{ name: 'Work list', ids: ['e204', 'e209', 'e214', 'e219', 'e224'] },
-		{ name: 'TextButton', ids: ['e200', 'e201'] },
-		{ name: 'StatusFilterChip', ids: ['e202'] },
-		{ name: 'ItemList', ids: ['e203'] },
-		{ name: 'CanvasListRow', ids: ['e204'] },
-		{ name: 'StatusBadge', ids: ['e208'] },
-		{ name: 'DayChip', ids: ['e238'] }
-	];
-	const all = ['ExamplePage', ...sections.map((s) => s.name), ...shared.map((s) => s.name)];
+	const all = ['ExamplePage', ...hubWorkSections.map((s) => s.name), ...hubWorkShared.map((s) => s.name)];
 	return {
 		data: {
 			data: [
@@ -138,9 +141,9 @@ function hubWorkReplies() {
 				}
 			]
 		},
-		main: { sections },
-		shared: { components: shared },
-		'elements-0': { items },
+		main: { sections: hubWorkSections },
+		shared: { components: hubWorkShared },
+		'elements-0': { items: hubWorkElementItems },
 		...visionStepsFor(all)
 	};
 }

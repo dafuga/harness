@@ -11,6 +11,7 @@ import { cropCuts } from './designCropFacts';
 import { hasVisibleDetail } from './designCropSheet';
 import { separateMainAndSharedParts } from './mainSharedHygiene';
 import { normalizeChatMessageBubbles } from './messageBubbleRole';
+import { normalizeSegmentedControls } from './segmentedControlRole';
 import { replaceCrop, type DesignPicture } from './designPlanPictures';
 import { coveredInside, heldElements, oversizedPart, plannedAlike } from './oversizedParts';
 import { paddedCropBoxes } from './paddedCropBoxes';
@@ -24,6 +25,7 @@ import {
 	dropPlainTextSharedParts
 } from './sharedPartFilters';
 import { collapseSingleUseLibraryWrappers } from './singleUseLibraryWrapper';
+import { mergeStatusBadgeVariants } from './statusBadgeVariants';
 import { syncReviewPictures } from './syncPlanPictures';
 import type { Context } from './reviewDesignCrops.types';
 import type { ChildNeed } from './oversizedParts.types';
@@ -50,6 +52,8 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 		await removeFiles(dropOpaqueEmbeddedParts(context.elements, stages, review, name));
 		await removeFiles(dropPlainTextSharedParts(context.elements, stages, review, name));
 		await removeFiles(mergeControlVariants(context.elements, stages, review));
+		await removeFiles(normalizeSegmentedControls(context.elements, stages, review, context.sharedLibrary ?? []));
+		await removeFiles(mergeStatusBadgeVariants(context.elements, stages, review));
 		await removeFiles(dropRepeatedInstanceUnions(context.elements, stages, review, name));
 		await removeFiles(dropSingleUseNestedWrappers(context.elements, stages, review));
 		await removeFiles(syncReviewPictures(stages, review));

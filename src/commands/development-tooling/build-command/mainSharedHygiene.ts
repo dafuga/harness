@@ -29,7 +29,7 @@ function cleanReusableDescription(text: string): string {
 	return cleaned ? cleaned[0].toUpperCase() + cleaned.slice(1) : text.trim();
 }
 
-function overlapsIds(mainIds: string[], sharedIds: string[]): boolean {
+function sameIds(mainIds: string[], sharedIds: string[]): boolean {
 	if (!sharedIds.length) return false;
 	if (mainIds.length === 1 && sharedIds.includes(mainIds[0])) return true;
 	if (mainIds.length !== sharedIds.length) return false;
@@ -37,17 +37,24 @@ function overlapsIds(mainIds: string[], sharedIds: string[]): boolean {
 	return mainIds.every((id) => set.has(id));
 }
 
+function insideShared(elements: Elements, mainIds: string[], sharedIds: string[]): boolean {
+	if (!sharedIds.length) return false;
+	const sharedHeld = new Set(heldElements(elements, sharedIds).map((e) => e.id));
+	return mainIds.every((id) => sharedHeld.has(id));
+}
+
 function findMatchingShared(
-	mainName: string,
-	mainIds: string[],
-	shared: SharedRef[],
-	mainDescription = ''
+	elements: Elements,
+	sec: { name: string; ids: string[]; description?: string },
+	shared: SharedRef[]
 ): SharedRef | undefined {
-	if (!mainIds.length) return undefined;
-	const isReusableMain = reusableControlLabel.test(mainDescription);
+	if (!sec.ids.length) return undefined;
+	const isReusableMain = reusableControlLabel.test(sec.description ?? '');
 	return shared.find((part) => {
-		if (!overlapsIds(mainIds, part.ids)) return false;
-		return isReusableMain || !wrapperFrameName.test(part.name) || !part.usedBy?.includes(mainName);
+		if (sameIds(sec.ids, part.ids)) {
+			return isReusableMain || !wrapperFrameName.test(part.name) || !part.usedBy?.includes(sec.name);
+		}
+		return !wrapperFrameName.test(part.name) && insideShared(elements, sec.ids, part.ids);
 	});
 }
 
@@ -88,6 +95,7 @@ function remapUsedBy(stages: PlanSections, replacements: Map<string, OwnerRep>) 
 }
 
 function classifyMainSections(
+	elements: Elements,
 	stages: PlanSections,
 	vis: Map<string, string[]>,
 	sharedRefs: SharedRef[]
@@ -95,7 +103,7 @@ function classifyMainSections(
 	const duplicates = new Map<string, string>();
 	const toPromote = new Set<string>();
 	for (const sec of stages.main.sections) {
-		const dup = findMatchingShared(sec.name, vis.get(sec.name) ?? [], sharedRefs, sec.description);
+		const dup = findMatchingShared(elements, { name: sec.name, ids: vis.get(sec.name) ?? [], description: sec.description }, sharedRefs);
 		if (dup) duplicates.set(sec.name, dup.name);
 		else if (reusableControlLabel.test(sec.description)) toPromote.add(sec.name);
 	}
@@ -170,7 +178,7 @@ export function separateMainAndSharedParts(
 		ids: sharedVis.get(c.name) ?? [],
 		usedBy: c.usedBy
 	}));
-	const { duplicates, toPromote } = classifyMainSections(stages, mainVis, sharedRefs);
+	const { duplicates, toPromote } = classifyMainSections(elements, stages, mainVis, sharedRefs);
 	if (!duplicates.size && !toPromote.size) return { removeFiles: [], renameFiles: [] };
 	const keptMains: KeptMain[] = stages.main.sections
 		.filter((s) => !duplicates.has(s.name) && !toPromote.has(s.name))
@@ -194,22 +202,16 @@ export function separateMainAndSharedParts(
 /** Pure: self-check fault when a main page section is labeled as a reusable control or duplicates a shared part. */
 export function mainSharedOverlapFault(
 	plan: CheckInput,
+	elements: Elements,
 	vis: Map<string, string[]>
 ): string | undefined {
-	const sharedRefs: SharedRef[] = plan.shared.map((s) => ({
-		name: s.name ?? s.image,
-		ids: vis.get(s.image) ?? [],
-		usedBy: s.usedBy
-	}));
+	const sharedRefs: SharedRef[] = plan.shared.map((s) => ({ name: s.name ?? s.image, ids: vis.get(s.image) ?? [], usedBy: s.usedBy }));
 	for (const sec of plan.main.slice(1)) {
 		const secName = sec.name ?? sec.image;
-		if (reusableControlLabel.test(sec.description ?? '')) {
+		if (reusableControlLabel.test(sec.description ?? ''))
 			return `Main page section "${secName}" is labeled as a reusable control: a part is either page-specific or shared, never both.`;
-		}
-		const dup = findMatchingShared(secName, vis.get(sec.image) ?? [], sharedRefs, sec.description);
-		if (dup) {
-			return `Main page section "${secName}" duplicates shared component "${dup.name}": a part is either page-specific or shared, never both.`;
-		}
+		const dup = findMatchingShared(elements, { name: secName, ids: vis.get(sec.image) ?? [], description: sec.description }, sharedRefs);
+		if (dup) return `Main page section "${secName}" duplicates shared component "${dup.name}": a part is either page-specific or shared, never both.`;
 	}
 	return undefined;
 }

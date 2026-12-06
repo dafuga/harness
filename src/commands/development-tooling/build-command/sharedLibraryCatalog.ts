@@ -28,7 +28,8 @@ const roleRules: [SharedPrimitiveRole, RegExp][] = [
 	['label-value-pair', /^(?:labelvaluepair|labelandvaluepair)$/],
 	['progress-bar', /^progressbar$/],
 	['item-list', /^(?:itemlist|detailslist)$/],
-	['message-bubble', /^(?:chat)?messagebubble$/]
+	['message-bubble', /^(?:chat)?messagebubble$/],
+	['segmented-control', /^segmented(?:control|choice)$/]
 ];
 
 const rolePreference: Record<SharedPrimitiveRole, string[]> = {
@@ -46,7 +47,8 @@ const rolePreference: Record<SharedPrimitiveRole, string[]> = {
 	'label-value-pair': ['LabelValuePair', 'DetailRow'],
 	'progress-bar': ['ProgressBar'],
 	'item-list': ['ItemList', 'DetailsList'],
-	'message-bubble': ['MessageBubble']
+	'message-bubble': ['MessageBubble'],
+	'segmented-control': ['SegmentedChoice', 'SegmentedControl']
 };
 
 /** Pure: infers canonical primitive roles from a library component's name and aliases. */
