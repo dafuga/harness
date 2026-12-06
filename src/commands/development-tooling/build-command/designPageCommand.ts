@@ -20,16 +20,13 @@ async function approved(name: string, options: BuildOptions) {
 		const kept = { mode: 'design', status: 'approved', generation: 'skipped', costUsd: 0 };
 		return { ...kept, mock: mockLine, artboards, manifest };
 	}
-	const saved = await designTarget('page', name, options);
-	if (!saved) return undefined;
-	const manifest = await savedPageDesign(process.cwd(), name);
 	const rework = await findReviewFeedback(trackerBuildCall, {
 		kind: 'design',
 		name,
 		itemId: options.from
 	});
-	if (rework && rework.previousCommit !== manifest?.revision) return undefined;
-	return saved;
+	if (rework) return undefined;
+	return designTarget('page', name, options);
 }
 
 async function drawLive(name: string, options: BuildOptions) {

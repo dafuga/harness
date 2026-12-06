@@ -27,10 +27,13 @@ async function resolvePlanRework(root: string, name: string, options: BuildOptio
 	const itemId = options.from ?? (await latestPlanReviewItem(root, name));
 	const review =
 		!options.mock || options.from
-			? await findReviewFeedback(trackerBuildCall, { kind: 'plan', name, itemId })
+			? ((await findReviewFeedback(trackerBuildCall, { kind: 'plan', name, itemId })) ??
+				(!options.from && itemId
+					? await findReviewFeedback(trackerBuildCall, { kind: 'plan', name })
+					: undefined))
 			: undefined;
 	if (options.feedback !== undefined)
-		return { item: review?.item ?? options.from, feedback: options.feedback };
+		return { item: review?.item ?? itemId, feedback: options.feedback };
 	return review;
 }
 
@@ -45,7 +48,7 @@ export async function planTarget(kind: BuildKind, name: string, options: BuildOp
 	checkPlanInput(options);
 	if (options.sharedOnly) return markPublishedPlan(name, options);
 	const budget = positiveBudget(options.budgetUsd);
-	const detailed = Boolean(options.verbose ?? options.json);
+	const detailed = [options.verbose, options.json].some(Boolean);
 	const root = process.cwd();
 	const replies = options.mock ? await planReplies(root, name, options.replies) : undefined;
 	const rework = await resolvePlanRework(root, name, options);

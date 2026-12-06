@@ -3,6 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
+import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import {
 	canvasManifest,
 	designsRoot
@@ -64,11 +65,14 @@ function isApproval(item: z.infer<typeof reviewItem>, kind: ReviewKind) {
 }
 
 function pinnedDesign(item: z.infer<typeof reviewItem>) {
-	const urls = [
-		...(item.attachments ?? []).filter((a) => a.kind === 'design').map((a) => a.url),
-		...(designLinks.safeParse(item.planning?.artifacts?.design).data?.links ?? []).map((l) => l.url)
-	];
-	for (const url of urls) {
+	const artifactUrls = (
+		designLinks.safeParse(item.planning?.artifacts?.design).data?.links ?? []
+	).map((l) => l.url);
+	const attachmentUrls = (item.attachments ?? [])
+		.filter((a) => a.kind === 'design')
+		.map((a) => a.url)
+		.reverse();
+	for (const url of [...artifactUrls, ...attachmentUrls]) {
 		const source = pinnedDesignSource(url);
 		if (source) return source;
 	}
@@ -157,7 +161,16 @@ async function readCanvasBoards(readEntry: (file: string) => Promise<string | un
 }
 
 async function boardsFromCommit(root: string, canvas: string, commit: string) {
-	const tree = await CommitTreeAdapter.open(root, commit).catch(() => undefined);
+	let tree = await CommitTreeAdapter.open(root, commit).catch(() => undefined);
+	if (!tree) {
+		await new GitAdapter(root).attempt([
+			'fetch',
+			'--quiet',
+			'origin',
+			`design/${canvas}-${commit}`
+		]);
+		tree = await CommitTreeAdapter.open(root, commit).catch(() => undefined);
+	}
 	if (!tree) return undefined;
 	const prefix = `${designsRoot}/${canvas}/`;
 	return readCanvasBoards((file) => tree.read(prefix + file).catch(() => undefined));

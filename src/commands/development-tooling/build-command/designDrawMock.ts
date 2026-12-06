@@ -46,6 +46,8 @@ function applyFlag(held: MockDesignItem, args: string[], question: string) {
 	held.question = question;
 	held.needs_daniel = true;
 	held.resolved = false;
+	held.answer = undefined;
+	held.answered_by = undefined;
 	if (designAt !== -1 && args[designAt + 1])
 		held.attachments = [{ kind: 'design', url: args[designAt + 1] }];
 	return '';

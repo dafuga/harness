@@ -46,7 +46,7 @@ async function publishParent(git: GitAdapter, canvas: string, parent?: string) {
 	if (!parent || !/^[0-9a-f]{40,64}$/.test(parent)) return 'HEAD';
 	const exists =
 		(await git.attempt(['cat-file', '-t', parent])) === 'commit' ||
-		Boolean(await git.attempt(['fetch', '--quiet', 'origin', `design/${canvas}-${parent}`]));
+		(await git.attempt(['fetch', '--quiet', 'origin', `design/${canvas}-${parent}`])) !== undefined;
 	if (!exists) return 'HEAD';
 	const ancestor = await git.attempt(['merge-base', '--is-ancestor', 'HEAD', parent]);
 	return ancestor !== undefined ? parent : 'HEAD';
