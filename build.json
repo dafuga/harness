@@ -1,9 +1,917 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "c33x8nxtpy",
   "kind": "page",
   "name": "HubRemindersPage",
   "goal": "Build HubRemindersPage from approved plan HrIDzp (after #1169/#1182/#1185)",
-  "item": "c33x8nxtpy",
   "budgetUsd": 5,
+  "costUsd": 0.7104906,
+  "inventoryMinutes": 0.055057074983333336,
+  "status": "queued-task",
+  "taskBuild": {
+    "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
+    "target": "packages/hub/src/routes/(projects-sessions)/reminders/+page.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "max",
+    "eyeModel": "claude-haiku-5-5:max",
+    "feature": "build-c33x8nxtpy",
+    "worker": "build-c33x8nxtpy",
+    "featureAdded": true,
+    "base": "05fbb2de69a167c023203fe7479a8d460b9f22b9",
+    "changeOut": "/home/harness/.local/state/harness/build-a4wjkh-HubRemindersPage/.cache/harness/build-change/c33x8nxtpy",
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "judge": {
+      "rows": "output/build-plans/HubRemindersPage/run-HrIDzp/part-rows.json",
+      "hash": "2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43",
+      "out": "/home/harness/.local/state/harness/build-a4wjkh-HubRemindersPage/.cache/harness/part-tester/HubRemindersPage/run-HrIDzp"
+    },
+    "reuse": {
+      "file": "output/build-plans/HubRemindersPage/run-HrIDzp/reuse.md",
+      "units": [
+        {
+          "name": "Card",
+          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+          "kit": true,
+          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
+          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
+        },
+        {
+          "name": "Pill",
+          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+          "kit": true,
+          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
+          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
+        },
+        {
+          "name": "Notice",
+          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+          "kit": true,
+          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
+          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
+        },
+        {
+          "name": "EmptyState",
+          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+          "kit": true,
+          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
+          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
+        },
+        {
+          "name": "DataTable",
+          "import": "$shared/shared-primitives/DataTable.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
+          "kit": true,
+          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
+          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
+        },
+        {
+          "name": "DetailList",
+          "import": "$shared/shared-primitives/DetailList.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+          "kit": true,
+          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
+          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
+        },
+        {
+          "name": "CodeLine",
+          "import": "$shared/shared-primitives/CodeLine.svelte",
+          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
+          "kit": true,
+          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
+          "props": "{ text, mode = 'clip', action, className = '' }"
+        },
+        {
+          "name": "Select",
+          "import": "$shared/Select.svelte",
+          "source": "packages/reports/src/components/Select.svelte",
+          "kit": true,
+          "purpose": "Provides a labeled native selection control with shared report styling.",
+          "props": "{ value = $bindable(''), ...props }"
+        },
+        {
+          "name": "SegmentedChoice",
+          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
+          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
+          "kit": true,
+          "purpose": "Offers a labeled group of string-valued choices.",
+          "props": "{ value = $bindable(''), options, label }"
+        },
+        {
+          "name": "Status",
+          "import": "$shared/shared-primitives/status/Status.svelte",
+          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
+          "kit": true,
+          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
+          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
+        },
+        {
+          "name": "ComparePanes",
+          "import": "$shared/shared-primitives/ComparePanes.svelte",
+          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
+          "kit": true,
+          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
+          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
+        },
+        {
+          "name": "Modal",
+          "import": "$shared/Modal.svelte",
+          "source": "packages/reports/src/components/Modal.svelte",
+          "kit": true,
+          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrandMark",
+          "import": "$shared/BrandMark.svelte",
+          "source": "packages/reports/src/components/BrandMark.svelte",
+          "kit": true,
+          "purpose": "Draws the modular Harness H using the surrounding text color.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "AddDesignButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+          "kit": false,
+          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
+          "props": "{ label, onclick, disabled = false }"
+        },
+        {
+          "name": "AnswerTextarea",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
+          "kit": false,
+          "purpose": "Owns the AnswerTextarea Svelte component.",
+          "props": "{ placeholder, label }"
+        },
+        {
+          "name": "AreaOptionButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
+          "kit": false,
+          "purpose": "Owns the AreaOptionButton Svelte component.",
+          "props": "{ label, onclick }"
+        },
+        {
+          "name": "BrokerStatusBadge",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusBadge Svelte component.",
+          "props": "{ text }"
+        },
+        {
+          "name": "BrokerStatusList",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusList Svelte component.",
+          "props": "{ rows }"
+        },
+        {
+          "name": "BrokerStatusRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusRow Svelte component.",
+          "props": "{ name, status }"
+        },
+        {
+          "name": "CanvasListRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
+          "kit": false,
+          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
+          "props": "{ item, onSelect }"
+        },
+        {
+          "name": "CloseIconButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+          "kit": false,
+          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
+          "props": "{ label, variant = 'outlined', onclick }"
+        }
+      ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-HubRemindersPage/.cache/harness/part-tester/HubRemindersPage/run-HrIDzp/sheet.png"
+    },
+    "parts": [
+      {
+        "name": "Sidebar",
+        "kind": "layout",
+        "extended": "HubRemindersPage",
+        "component": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "image": "layout-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts",
+        "task": "build-c33x8nxtpy-sidebar",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-sidebar",
+        "registered": "72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/layout-0",
+          "doctor": "2d6rq722cz",
+          "rows": 3
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/sidebar.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.private-browsers-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.vault-request-review-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.vault-requests-page.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e6 [look] expected: the icon beside \"Home Home\" [home] (e6) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M3 11l9-8 9 8v10H3z\"/></svg>; seen: another icon: <svg viewBox=\"0 0 14 14\"><rect width=\"14\" height=\"14\" rx=\"4\"/></svg> | e9 [look] expected: the icon beside \"Tasks Tasks 3\" [tasks] (e9) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M12 4v16\"/></svg>; seen: another icon: <svg data-icon=\"plans\" viewBox=\"0 0 16 16\"><!--[--><!--[0--><path d=\"M4 2.5h5.2L12.5 5.8v7.7H4z\"/><!--]--><!--[0--><path d=\"M6.5 8.5h3.5M6.5 11h3.5\"/><!--]--><!--]--></svg> | e18 [look] expected: the icon beside \"Agents Agents\" [agents] (e18) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"9\" width=\"16\" height=\"11\" rx=\"3\"/><path d=\"M12 4v5\"/></svg>; seen: another icon: <svg data-icon=\"scheduled\" viewBox=\"0 0 16 16\"><!--[--><!--[1--><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><!--]--><!--[0--><path d=\"M2.5 7h11M5.5 2v3M10.5 2v3\"/><!--]--><!--]--></svg> | e25 [look] expected: the icon beside \"Scheduled Scheduled\" [scheduled] (e25) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16\"/></svg>; seen: another icon: <svg data-icon=\"agents\" viewBox=\"0 0 16 16\"><!--[--><!--[1--><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><!--]--><!--[0--><path d=\"M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01\"/><!--]--><!--]--></svg> | e29 [look] expected: the icon beside \"Plans Plans\" [plans] (e29) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l4 4v14H6z\"/></svg>; seen: another icon: <svg data-icon=\"home\" viewBox=\"0 0 16 16\"><!--[--><!--[0--><path d=\"M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z\"/><!--]--><!--]--></svg>",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e6 [look] expected: the icon beside \"Home Home\" [home] (e6) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M3 11l9-8 9 8v10H3z\"/></svg>; seen: another icon: <svg viewBox=\"0 0 14 14\"><rect width=\"14\" height=\"14\" rx=\"4\"/></svg> | e9 [look] expected: the icon beside \"Tasks Tasks 3\" [tasks] (e9) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M12 4v16\"/></svg>; seen: another icon: <svg data-icon=\"plans\" viewBox=\"0 0 16 16\"><!--[--><!--[0--><path d=\"M4 2.5h5.2L12.5 5.8v7.7H4z\"/><!--]--><!--[0--><path d=\"M6.5 8.5h3.5M6.5 11h3.5\"/><!--]--><!--]--></svg> | e18 [look] expected: the icon beside \"Agents Agents\" [agents] (e18) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"9\" width=\"16\" height=\"11\" rx=\"3\"/><path d=\"M12 4v5\"/></svg>; seen: another icon: <svg data-icon=\"scheduled\" viewBox=\"0 0 16 16\"><!--[--><!--[1--><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><!--]--><!--[0--><path d=\"M2.5 7h11M5.5 2v3M10.5 2v3\"/><!--]--><!--]--></svg> | e25 [look] expected: the icon beside \"Scheduled Scheduled\" [scheduled] (e25) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16\"/></svg>; seen: another icon: <svg data-icon=\"agents\" viewBox=\"0 0 16 16\"><!--[--><!--[1--><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><!--]--><!--[0--><path d=\"M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01\"/><!--]--><!--]--></svg> | e29 [look] expected: the icon beside \"Plans Plans\" [plans] (e29) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l4 4v14H6z\"/></svg>; seen: another icon: <svg data-icon=\"home\" viewBox=\"0 0 16 16\"><!--[--><!--[0--><path d=\"M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z\"/><!--]--><!--]--></svg>",
+            "minutes": 2.6881387462666666,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-c33x8nxtpy-sidebar for hub.component.shared-primitives-sidebar at 72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
+            "minutes": 0.09850822309999979,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 17.343126617216665,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "costUsd": 0,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 19.3141986577
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "Sidebar",
+          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Page header",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+        },
+        "component": "PageHeader",
+        "description": "Shared header strip with title and actions.",
+        "image": "layout-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
+        "task": "build-c33x8nxtpy-page-header",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout) matches its design: 5 rows seen",
+            "minutes": 0.10452834933333312,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "PageHeader",
+          "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Phone tab bar",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+        },
+        "component": "PhoneTabBar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "image": "layout-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts",
+        "task": "build-c33x8nxtpy-phone-tab-bar",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/PhoneTabBar.svelte (the packages/hub/src/components/shared-primitives/PhoneTabBar.svelte layout) matches its design: 12 rows seen",
+            "minutes": 0.057755833699999495,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "PhoneTabBar",
+          "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "3889a020710992737182921072541e68e3bba41b",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "PageTitleHeading",
+        "kind": "component",
+        "extended": "HubRemindersPage",
+        "component": "PageTitleHeading",
+        "description": "Top-bar heading that shows the page title 'Reminders'. Reused from the existing primitive, since it is a plain page title heading and the top bar is planned as ordinary page content.",
+        "image": "shared-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+        "test": "packages/hub/test/components/shared-primitives/page-title-heading.hub-reminders-page.test.ts",
+        "task": "build-c33x8nxtpy-page-title-heading",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-page-title-heading",
+        "registered": "72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/shared-0",
+          "rows": 4
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/page-title-heading.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/page-title-heading.hub-reminders-page.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageTitleHeading.svelte: e38 [example] expected: text \"Reminders\" visible to a person; seen: not in the page (DOM text: \"Harness · Designs\") | PageTitleHeading [example] expected: text \"Harness · Designs\" rendered without horizontal truncation within 93px; seen: text truncated/overflows at 153px (60px past 93px) | e38 [style] expected: width ~93px, as the design draws PageTitleHeading; seen: 184px (overflows design box by 91px) | shared-0.png [picture] expected: the part 93x27 px, the size the design crop draws it (each side within 2px or 4%); seen: 93x24 px",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageTitleHeading.svelte: e38 [example] expected: text \"Reminders\" visible to a person; seen: not in the page (DOM text: \"Harness · Designs\") | PageTitleHeading [example] expected: text \"Harness · Designs\" rendered without horizontal truncation within 93px; seen: text truncated/overflows at 153px (60px past 93px) | e38 [style] expected: width ~93px, as the design draws PageTitleHeading; seen: 184px (overflows design box by 91px) | shared-0.png [picture] expected: the part 93x27 px, the size the design crop draws it (each side within 2px or 4%); seen: 93x24 px",
+            "minutes": 2.5756952513833338,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-c33x8nxtpy-page-title-heading for hub.component.shared-primitives-page-title-heading at 72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
+            "minutes": 0.0812844985000013,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 17.061800128283338,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 17.613029284016672,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "PageTitleHeading",
+          "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+          "owner": "HubDesignsPage",
+          "branch": "build/integration-4dec",
+          "commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "StatusChip",
+        "kind": "component",
+        "existing": {},
+        "component": "StatusChip",
+        "description": "Small status labels in the toolbar: 'Laptop overloaded' (with a leading icon), '3 need you' (with an 8px dot), '2 reminders due' (with an icon) and '1 login needed' (with an icon). Each row also shows a 'Due now' status label. Tablet and phone variants show the same statuses as compact header icon badges with counts, which are described here and not listed separately.",
+        "image": "shared-1.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+        "test": "packages/hub/test/components/shared-primitives/status-chip.test.ts",
+        "task": "build-c33x8nxtpy-status-chip",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/StatusChip.svelte matches its design: 1 rows seen",
+            "minutes": 0.049952602766667645,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "StatusChip",
+          "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "5f7052c0cee3ab9811c2d86186888f169900843d",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "NewReminderButton",
+        "kind": "component",
+        "existing": {},
+        "component": "NewReminderButton",
+        "description": "Primary create button labelled 'New reminder' at the right of the toolbar row, with a text label and no visible icon in the primary design. It is the same kind of add button as the existing New plan button, so it is adapted by changing the label to 'New reminder'.",
+        "image": "shared-2.png",
+        "decision": "adapt",
+        "target": "packages/hub/src/components/shared-primitives/NewReminderButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/new-reminder-button.test.ts",
+        "task": "build-c33x8nxtpy-new-reminder-button",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/NewReminderButton.svelte matches its design: 2 rows seen",
+            "minutes": 0.053422698050000085,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "NewReminderButton",
+          "target": "packages/hub/src/components/shared-primitives/NewReminderButton.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "d203571720ab99fef2a5ec098ae6d7443f3e88c3",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "SectionHeading",
+        "kind": "component",
+        "existing": {},
+        "component": "SectionHeading",
+        "description": "Heading for each reminder group: a title ('Work' or 'Personal') followed by a trailing count text ('7 · 2 due now' for Work, '4' for Personal). Reused from the existing section heading primitive.",
+        "image": "shared-3.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+        "test": "packages/hub/test/components/shared-primitives/section-heading.test.ts",
+        "task": "build-c33x8nxtpy-section-heading",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/SectionHeading.svelte matches its design: 2 rows seen",
+            "minutes": 0.05166286788333285,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "SectionHeading",
+          "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "5d668b37689dc6397a46a29c05f29385d4a807b6",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "ReminderRowActionButton",
+        "kind": "component",
+        "extended": "HubRemindersPage",
+        "component": "ReminderRowActionButton",
+        "description": "Icon-only action at the right edge of each reminder row. The primary design shows two icon-only actions per row, each with a 16px icon in a 48px hit area. The phone variant labels them 'Mark done' and 'Snooze'. No existing icon-only action primitive is a general row action, so this is new.",
+        "image": "shared-6.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts",
+        "task": "build-c33x8nxtpy-reminder-row-action-button",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-reminder-row-action-button",
+        "registered": "72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
+        "checkpoint": "79cac280a5ef8f49f1679cd99ef3c9f10aac1bec",
+        "landed": "ef4155c4da0fb0dc76b6a3825d9cd5059cb06c28",
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/reminder-row-action-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/reminder-row-action-button.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte: shared-6.png [picture] expected: the part 44x45 px, the size the design crop draws it (each side within 2px or 4%); seen: 48x48 px",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte: shared-6.png [picture] expected: the part 44x45 px, the size the design crop draws it (each side within 2px or 4%); seen: 48x48 px",
+            "minutes": 2.5515282656166662,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-c33x8nxtpy-reminder-row-action-button for hub.component.shared-primitives-reminder-row-action-button at 72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
+            "minutes": 0.08082522828333312,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed 79cac280a5ef8f49f1679cd99ef3c9f10aac1bec",
+            "minutes": 14.213158336883334,
+            "costUsd": 0.25810217,
+            "turns": 1
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43: 0 rows seen",
+            "minutes": 1.1716666631400585e-7,
+            "costUsd": 0
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "ReminderRowActionButton",
+          "target": "packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "7e124f066b5cda6f9b5bfd8cfcc91abbce8f1885",
+          "state": "reuse",
+          "published": true
+        }
+      },
+      {
+        "name": "ReminderRow",
+        "kind": "component",
+        "extended": "HubRemindersPage",
+        "component": "ReminderRow",
+        "description": "Repeated row in a reminder list. It shows a reminder title (for example 'Run the weekly approvals'), a meta line with a source or category and a recurrence or owner (for example 'Atlas · Weekly', 'Cedar', 'Car'), a due label or date/time text (for example 'Due now', 'Today 18:00', 'Wed 2 Dec'), and two icon-only actions at its right edge. No existing row primitive is a reminder row; the listed row primitives cover other content such as canvas items, steps, exclusions and menu links.",
+        "image": "shared-5.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/ReminderRow.svelte",
+        "test": "packages/hub/test/components/shared-primitives/reminder-row.hub-reminders-page.test.ts",
+        "task": "build-c33x8nxtpy-reminder-row",
+        "uses": [
+          "StatusChip",
+          "ReminderRowActionButton"
+        ],
+        "reused": false,
+        "module": "hub.component.shared-primitives-reminder-row",
+        "registered": "ef4155c4da0fb0dc76b6a3825d9cd5059cb06c28",
+        "checkpoint": "1f03e6ece14a667c83491d706519e5fade4298ef",
+        "landed": "f1e665216dc5b71bc43640cdd8b3a6170848b0d9",
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/reminder-row.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/reminder-row.hub-reminders-page.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRow.svelte: e63 [style] expected: text colour rgb(86,96,106), text size 10px, line-height 14px (1.4), as the design draws \"Due now Atlas · Weekly\"; seen: text colour rgb(13,26,38), text size 16px, line-height normal",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRow.svelte: e63 [style] expected: text colour rgb(86,96,106), text size 10px, line-height 14px (1.4), as the design draws \"Due now Atlas · Weekly\"; seen: text colour rgb(13,26,38), text size 16px, line-height normal",
+            "minutes": 2.5602565201333336,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-c33x8nxtpy-reminder-row for hub.component.shared-primitives-reminder-row at ef4155c4da0fb0dc76b6a3825d9cd5059cb06c28",
+            "minutes": 0.08033292556665837,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 17.63250777723333,
+            "costUsd": 0.45238842999999995,
+            "turns": 1,
+            "cause": "code"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness build adopt",
+            "result": "pass",
+            "detail": "adopted checkpoint 1f03e6ece1 with no coder turn: 3 rows seen",
+            "minutes": 2.65270911648334,
+            "costUsd": 0
+          }
+        ],
+        "registry": {
+          "mark": "new-shared",
+          "component": "ReminderRow",
+          "target": "packages/hub/src/components/shared-primitives/ReminderRow.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "d85fa557c171b3aaf8fffc88466f88f949081356",
+          "state": "reuse",
+          "published": true
+        }
+      },
+      {
+        "name": "ReminderList",
+        "kind": "component",
+        "extended": "HubRemindersPage",
+        "component": "ReminderList",
+        "description": "The list of reminder items inside a group, placed below the group's section heading. Its items are the repeated ReminderRow. The phone variant adds a 'Show N more' button under the list, which is a phone-only control and is not listed as its own row.",
+        "image": "shared-4.png",
+        "decision": "adapt",
+        "target": "packages/hub/src/components/shared-primitives/ReminderList.svelte",
+        "test": "packages/hub/test/components/shared-primitives/reminder-list.hub-reminders-page.test.ts",
+        "task": "build-c33x8nxtpy-reminder-list",
+        "uses": [
+          "ReminderRow"
+        ],
+        "reused": false,
+        "module": "hub.component.shared-primitives-reminder-list",
+        "registered": "f1e665216dc5b71bc43640cdd8b3a6170848b0d9",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/shared-4",
+          "rows": 3
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/reminder-list.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/reminder-list.hub-reminders-page.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderList.svelte: shared-4.png [picture] expected: a border rgb(210,214,220) (light grey) on the top, as the design crop draws it; seen: a border rgb(210,214,220) (light grey) on the top and bottom",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderList.svelte: shared-4.png [picture] expected: a border rgb(210,214,220) (light grey) on the top, as the design crop draws it; seen: a border rgb(210,214,220) (light grey) on the top and bottom",
+            "minutes": 2.59600576543333,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-c33x8nxtpy-reminder-list for hub.component.shared-primitives-reminder-list at f1e665216dc5b71bc43640cdd8b3a6170848b0d9",
+            "minutes": 0.08610147703333447,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 17.31724675441667,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "new-shared",
+          "component": "ReminderList",
+          "target": "packages/hub/src/components/shared-primitives/ReminderList.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "b3a11073687c6f0154b9b384fcbeb91cff36d1c1",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "Reminders toolbar",
+        "kind": "section",
+        "component": "HubRemindersRemindersToolbar",
+        "description": "Top action row of the page. Shows the summary line \"11 in the next 14 days · 2 due now\" and a \"New reminder\" button that opens the create flow. On tablet and phone, this bar also carries the \"Reminders\" title and the status chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed). Chips route to the related item. On phone, the chips are compact icon buttons with count badges.",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubRemindersRemindersToolbar.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-reminders-reminders-toolbar.test.ts",
+        "task": "build-c33x8nxtpy-hub-reminders-reminders-toolbar",
+        "uses": [
+          "StatusChip",
+          "NewReminderButton"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
+        "registered": "230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
+        "scaffold": "atomic",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/main-0",
+          "doctor": "7c1tmyxe6d",
+          "rows": 2
+        },
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-c33x8nxtpy-hub-reminders-reminders-toolbar for hub.component.planning-collaboration-hub-reminders-reminders-toolbar at 230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
+            "minutes": 0.08742288043334459,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 17.33192583523334,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ]
+      },
+      {
+        "name": "Work reminders section",
+        "kind": "section",
+        "component": "HubRemindersWorkRemindersSection",
+        "description": "Group card for work reminders. Its header shows the \"Work\" label and the count \"7 · 2 due now\". Each reminder row shows the title, a meta line with the group tag (for example, \"Atlas · Weekly\") and a due label (for example, \"Due now\", \"Today 18:00\", \"Tomorrow 09:00\"). Each row has two icon-only row controls: Mark done and Snooze. Desktop lists all 7 reminders. Tablet uses the same content in a narrower card. Phone shows the first 4 rows, with a \"Show 3 more\" button to reveal the rest. Phone rows use labeled \"Mark done\" and \"Snooze\" buttons.",
+        "image": "main-1.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubRemindersWorkRemindersSection.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-reminders-work-reminders-section.test.ts",
+        "task": "build-c33x8nxtpy-hub-reminders-work-reminders-section",
+        "uses": [
+          "SectionHeading",
+          "ReminderList"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-reminders-work-reminders-section",
+        "registered": "230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Personal reminders section",
+        "kind": "section",
+        "component": "HubRemindersPersonalRemindersSection",
+        "description": "Group card for personal reminders. Its header shows the \"Personal\" label and a count of 4. Each reminder row shows the title, a meta line with the group tag (for example, \"Car\", \"Health\", \"Family\") and a due label (for example, \"Today 17:30\", \"Due Thu 3 Dec\", \"Wed 2 Dec\"). Each row has the same two row controls as the work group (Mark done and Snooze). Desktop lists all 4 reminders. Tablet uses the same content in a narrower card. Phone shows the first 2 rows, with a \"Show 2 more\" button to reveal the rest.",
+        "image": "main-2.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubRemindersPersonalRemindersSection.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-reminders-personal-reminders-section.test.ts",
+        "task": "build-c33x8nxtpy-hub-reminders-personal-reminders-section",
+        "uses": [
+          "SectionHeading",
+          "ReminderList"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-reminders-personal-reminders-section",
+        "registered": "230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "HubRemindersPage",
+        "kind": "page",
+        "component": "HubRemindersPage",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/routes/(projects-sessions)/reminders/+page.svelte",
+        "test": "packages/hub/test/routes/hub-reminders-page.test.ts",
+        "task": "build-c33x8nxtpy-hub-reminders-page",
+        "uses": [
+          "Sidebar",
+          "Page header",
+          "Phone tab bar",
+          "PageTitleHeading",
+          "Reminders toolbar",
+          "Work reminders section",
+          "Personal reminders section"
+        ],
+        "reused": false,
+        "module": "hub.page.projects-sessions-reminders",
+        "registered": "230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
+        "scaffold": "atomic",
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3807,943 +4715,5 @@
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
       }
     ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "build-blocked",
-  "costUsd": 0.7104906,
-  "inventoryMinutes": 0.055057074983333336,
-  "taskBuild": {
-    "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
-    "target": "packages/hub/src/routes/(projects-sessions)/reminders/+page.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "max",
-    "eyeModel": "claude-haiku-5-5:max",
-    "base": "05fbb2de69a167c023203fe7479a8d460b9f22b9",
-    "changeOut": "/home/harness/.local/state/harness/build-a4wjkh-HubRemindersPage/.cache/harness/build-change/c33x8nxtpy",
-    "feature": "build-c33x8nxtpy",
-    "worker": "build-c33x8nxtpy",
-    "parts": [
-      {
-        "name": "Sidebar",
-        "kind": "layout",
-        "component": "Sidebar",
-        "description": "Shared sidebar navigation shell with a page-content slot.",
-        "image": "layout-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts",
-        "task": "build-c33x8nxtpy-sidebar",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "Sidebar",
-          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e6 [look] expected: the icon beside \"Home Home\" [home] (e6) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M3 11l9-8 9 8v10H3z\"/></svg>; seen: another icon: <svg viewBox=\"0 0 14 14\"><rect width=\"14\" height=\"14\" rx=\"4\"/></svg> | e9 [look] expected: the icon beside \"Tasks Tasks 3\" [tasks] (e9) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M12 4v16\"/></svg>; seen: another icon: <svg data-icon=\"plans\" viewBox=\"0 0 16 16\"><!--[--><!--[0--><path d=\"M4 2.5h5.2L12.5 5.8v7.7H4z\"/><!--]--><!--[0--><path d=\"M6.5 8.5h3.5M6.5 11h3.5\"/><!--]--><!--]--></svg> | e18 [look] expected: the icon beside \"Agents Agents\" [agents] (e18) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"9\" width=\"16\" height=\"11\" rx=\"3\"/><path d=\"M12 4v5\"/></svg>; seen: another icon: <svg data-icon=\"scheduled\" viewBox=\"0 0 16 16\"><!--[--><!--[1--><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><!--]--><!--[0--><path d=\"M2.5 7h11M5.5 2v3M10.5 2v3\"/><!--]--><!--]--></svg> | e25 [look] expected: the icon beside \"Scheduled Scheduled\" [scheduled] (e25) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16\"/></svg>; seen: another icon: <svg data-icon=\"agents\" viewBox=\"0 0 16 16\"><!--[--><!--[1--><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><!--]--><!--[0--><path d=\"M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01\"/><!--]--><!--]--></svg> | e29 [look] expected: the icon beside \"Plans Plans\" [plans] (e29) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l4 4v14H6z\"/></svg>; seen: another icon: <svg data-icon=\"home\" viewBox=\"0 0 16 16\"><!--[--><!--[0--><path d=\"M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z\"/><!--]--><!--]--></svg>",
-            "cause": "differs",
-            "minutes": 2.6881387462666666
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-c33x8nxtpy-sidebar for hub.component.shared-primitives-sidebar at 72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.09850822309999979
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 17.343126617216665
-          }
-        ],
-        "action": "edit",
-        "extended": "HubRemindersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e6 [look] expected: the icon beside \"Home Home\" [home] (e6) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M3 11l9-8 9 8v10H3z\"/></svg>; seen: another icon: <svg viewBox=\"0 0 14 14\"><rect width=\"14\" height=\"14\" rx=\"4\"/></svg> | e9 [look] expected: the icon beside \"Tasks Tasks 3\" [tasks] (e9) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M12 4v16\"/></svg>; seen: another icon: <svg data-icon=\"plans\" viewBox=\"0 0 16 16\"><!--[--><!--[0--><path d=\"M4 2.5h5.2L12.5 5.8v7.7H4z\"/><!--]--><!--[0--><path d=\"M6.5 8.5h3.5M6.5 11h3.5\"/><!--]--><!--]--></svg> | e18 [look] expected: the icon beside \"Agents Agents\" [agents] (e18) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"9\" width=\"16\" height=\"11\" rx=\"3\"/><path d=\"M12 4v5\"/></svg>; seen: another icon: <svg data-icon=\"scheduled\" viewBox=\"0 0 16 16\"><!--[--><!--[1--><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><!--]--><!--[0--><path d=\"M2.5 7h11M5.5 2v3M10.5 2v3\"/><!--]--><!--]--></svg> | e25 [look] expected: the icon beside \"Scheduled Scheduled\" [scheduled] (e25) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16\"/></svg>; seen: another icon: <svg data-icon=\"agents\" viewBox=\"0 0 16 16\"><!--[--><!--[1--><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><!--]--><!--[0--><path d=\"M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01\"/><!--]--><!--]--></svg> | e29 [look] expected: the icon beside \"Plans Plans\" [plans] (e29) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l4 4v14H6z\"/></svg>; seen: another icon: <svg data-icon=\"home\" viewBox=\"0 0 16 16\"><!--[--><!--[0--><path d=\"M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z\"/><!--]--><!--]--></svg>",
-        "module": "hub.component.shared-primitives-sidebar",
-        "registered": "72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/sidebar.hub-browser-viewer-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/sidebar.hub-members-page.test.ts",
-            "packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts",
-            "packages/hub/test/components/shared-primitives/sidebar.private-browsers-page.test.ts",
-            "packages/hub/test/components/shared-primitives/sidebar.test.ts",
-            "packages/hub/test/components/shared-primitives/sidebar.vault-request-review-dialog.test.ts",
-            "packages/hub/test/components/shared-primitives/sidebar.vault-requests-page.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 3",
-          "kind": "tester",
-          "action": "escalate",
-          "why": "no tester stage judged the worker; the free rejudge did not clear it",
-          "freeUsed": true,
-          "rows": 3
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/layout-0",
-          "doctor": "2d6rq722cz",
-          "rows": 3
-        }
-      },
-      {
-        "name": "Page header",
-        "kind": "layout",
-        "component": "PageHeader",
-        "description": "Shared header strip with title and actions.",
-        "image": "layout-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
-        "task": "build-c33x8nxtpy-page-header",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "PageHeader",
-          "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout) matches its design: 5 rows seen",
-            "minutes": 0.10452834933333312
-          }
-        ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "Phone tab bar",
-        "kind": "layout",
-        "component": "PhoneTabBar",
-        "description": "Shared bottom navigation tab bar for phone screens.",
-        "image": "layout-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts",
-        "task": "build-c33x8nxtpy-phone-tab-bar",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "PhoneTabBar",
-          "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "3889a020710992737182921072541e68e3bba41b",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/PhoneTabBar.svelte (the packages/hub/src/components/shared-primitives/PhoneTabBar.svelte layout) matches its design: 12 rows seen",
-            "minutes": 0.057755833699999495
-          }
-        ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "PageTitleHeading",
-        "kind": "component",
-        "component": "PageTitleHeading",
-        "description": "Top-bar heading that shows the page title 'Reminders'. Reused from the existing primitive, since it is a plain page title heading and the top bar is planned as ordinary page content.",
-        "image": "shared-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-title-heading.hub-reminders-page.test.ts",
-        "task": "build-c33x8nxtpy-page-title-heading",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "PageTitleHeading",
-          "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
-          "owner": "HubDesignsPage",
-          "branch": "build/integration-4dec",
-          "commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageTitleHeading.svelte: e38 [example] expected: text \"Reminders\" visible to a person; seen: not in the page (DOM text: \"Harness · Designs\") | PageTitleHeading [example] expected: text \"Harness · Designs\" rendered without horizontal truncation within 93px; seen: text truncated/overflows at 153px (60px past 93px) | e38 [style] expected: width ~93px, as the design draws PageTitleHeading; seen: 184px (overflows design box by 91px) | shared-0.png [picture] expected: the part 93x27 px, the size the design crop draws it (each side within 2px or 4%); seen: 93x24 px",
-            "cause": "differs",
-            "minutes": 2.5756952513833338
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-c33x8nxtpy-page-title-heading for hub.component.shared-primitives-page-title-heading at 72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.0812844985000013
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Task CLI timed out.",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "infra",
-            "minutes": 17.061800128283338
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 17.613029284016672
-          }
-        ],
-        "action": "edit",
-        "extended": "HubRemindersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageTitleHeading.svelte: e38 [example] expected: text \"Reminders\" visible to a person; seen: not in the page (DOM text: \"Harness · Designs\") | PageTitleHeading [example] expected: text \"Harness · Designs\" rendered without horizontal truncation within 93px; seen: text truncated/overflows at 153px (60px past 93px) | e38 [style] expected: width ~93px, as the design draws PageTitleHeading; seen: 184px (overflows design box by 91px) | shared-0.png [picture] expected: the part 93x27 px, the size the design crop draws it (each side within 2px or 4%); seen: 93x24 px",
-        "module": "hub.component.shared-primitives-page-title-heading",
-        "registered": "72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/page-title-heading.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/page-title-heading.hub-reminders-page.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 4
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/shared-0",
-          "rows": 4
-        }
-      },
-      {
-        "name": "StatusChip",
-        "kind": "component",
-        "component": "StatusChip",
-        "description": "Small status labels in the toolbar: 'Laptop overloaded' (with a leading icon), '3 need you' (with an 8px dot), '2 reminders due' (with an icon) and '1 login needed' (with an icon). Each row also shows a 'Due now' status label. Tablet and phone variants show the same statuses as compact header icon badges with counts, which are described here and not listed separately.",
-        "image": "shared-1.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-chip.test.ts",
-        "task": "build-c33x8nxtpy-status-chip",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "StatusChip",
-          "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "5f7052c0cee3ab9811c2d86186888f169900843d",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/StatusChip.svelte matches its design: 1 rows seen",
-            "minutes": 0.049952602766667645
-          }
-        ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "NewReminderButton",
-        "kind": "component",
-        "component": "NewReminderButton",
-        "description": "Primary create button labelled 'New reminder' at the right of the toolbar row, with a text label and no visible icon in the primary design. It is the same kind of add button as the existing New plan button, so it is adapted by changing the label to 'New reminder'.",
-        "image": "shared-2.png",
-        "decision": "adapt",
-        "target": "packages/hub/src/components/shared-primitives/NewReminderButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/new-reminder-button.test.ts",
-        "task": "build-c33x8nxtpy-new-reminder-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "NewReminderButton",
-          "target": "packages/hub/src/components/shared-primitives/NewReminderButton.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "d203571720ab99fef2a5ec098ae6d7443f3e88c3",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/NewReminderButton.svelte matches its design: 2 rows seen",
-            "minutes": 0.053422698050000085
-          }
-        ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "SectionHeading",
-        "kind": "component",
-        "component": "SectionHeading",
-        "description": "Heading for each reminder group: a title ('Work' or 'Personal') followed by a trailing count text ('7 · 2 due now' for Work, '4' for Personal). Reused from the existing section heading primitive.",
-        "image": "shared-3.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
-        "test": "packages/hub/test/components/shared-primitives/section-heading.test.ts",
-        "task": "build-c33x8nxtpy-section-heading",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "SectionHeading",
-          "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "5d668b37689dc6397a46a29c05f29385d4a807b6",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/SectionHeading.svelte matches its design: 2 rows seen",
-            "minutes": 0.05166286788333285
-          }
-        ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "ReminderRowActionButton",
-        "kind": "component",
-        "component": "ReminderRowActionButton",
-        "description": "Icon-only action at the right edge of each reminder row. The primary design shows two icon-only actions per row, each with a 16px icon in a 48px hit area. The phone variant labels them 'Mark done' and 'Snooze'. No existing icon-only action primitive is a general row action, so this is new.",
-        "image": "shared-6.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts",
-        "task": "build-c33x8nxtpy-reminder-row-action-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "ReminderRowActionButton",
-          "target": "packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "7e124f066b5cda6f9b5bfd8cfcc91abbce8f1885",
-          "state": "reuse",
-          "published": true
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte: shared-6.png [picture] expected: the part 44x45 px, the size the design crop draws it (each side within 2px or 4%); seen: 48x48 px",
-            "cause": "differs",
-            "minutes": 2.5515282656166662
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-c33x8nxtpy-reminder-row-action-button for hub.component.shared-primitives-reminder-row-action-button at 72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.08082522828333312
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker committed 79cac280a5ef8f49f1679cd99ef3c9f10aac1bec",
-            "costUsd": 0.25810217,
-            "turns": 1,
-            "result": "pass",
-            "minutes": 14.213158336883334
-          },
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "detail": "judge 2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43: 0 rows seen",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 1.1716666631400585e-7
-          }
-        ],
-        "action": "edit",
-        "extended": "HubRemindersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte: shared-6.png [picture] expected: the part 44x45 px, the size the design crop draws it (each side within 2px or 4%); seen: 48x48 px",
-        "module": "hub.component.shared-primitives-reminder-row-action-button",
-        "registered": "72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/reminder-row-action-button.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts"
-          ],
-          "results": [
-            {
-              "file": "packages/hub/test/components/shared-primitives/reminder-row-action-button.test.ts",
-              "group": "existing",
-              "result": "pass"
-            },
-            {
-              "file": "packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts",
-              "group": "added",
-              "result": "pass"
-            }
-          ]
-        },
-        "checkpoint": "79cac280a5ef8f49f1679cd99ef3c9f10aac1bec",
-        "landed": "ef4155c4da0fb0dc76b6a3825d9cd5059cb06c28"
-      },
-      {
-        "name": "ReminderRow",
-        "kind": "component",
-        "component": "ReminderRow",
-        "description": "Repeated row in a reminder list. It shows a reminder title (for example 'Run the weekly approvals'), a meta line with a source or category and a recurrence or owner (for example 'Atlas · Weekly', 'Cedar', 'Car'), a due label or date/time text (for example 'Due now', 'Today 18:00', 'Wed 2 Dec'), and two icon-only actions at its right edge. No existing row primitive is a reminder row; the listed row primitives cover other content such as canvas items, steps, exclusions and menu links.",
-        "image": "shared-5.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/ReminderRow.svelte",
-        "test": "packages/hub/test/components/shared-primitives/reminder-row.hub-reminders-page.test.ts",
-        "task": "build-c33x8nxtpy-reminder-row",
-        "uses": [
-          "StatusChip",
-          "ReminderRowActionButton"
-        ],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "ReminderRow",
-          "target": "packages/hub/src/components/shared-primitives/ReminderRow.svelte",
-          "owner": "HubRemindersPage",
-          "state": "reuse",
-          "branch": "build/integration-4dec",
-          "commit": "d85fa557c171b3aaf8fffc88466f88f949081356",
-          "published": true
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRow.svelte: e63 [style] expected: text colour rgb(86,96,106), text size 10px, line-height 14px (1.4), as the design draws \"Due now Atlas · Weekly\"; seen: text colour rgb(13,26,38), text size 16px, line-height normal",
-            "cause": "differs",
-            "minutes": 2.5602565201333336
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-c33x8nxtpy-reminder-row for hub.component.shared-primitives-reminder-row at ef4155c4da0fb0dc76b6a3825d9cd5059cb06c28",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.08033292556665837
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0.45238842999999995,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 17.63250777723333
-          },
-          {
-            "stage": "tester",
-            "actor": "harness build adopt",
-            "minutes": 2.65270911648334,
-            "costUsd": 0,
-            "result": "pass",
-            "detail": "adopted checkpoint 1f03e6ece1 with no coder turn: 3 rows seen"
-          }
-        ],
-        "action": "edit",
-        "extended": "HubRemindersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRow.svelte: e63 [style] expected: text colour rgb(86,96,106), text size 10px, line-height 14px (1.4), as the design draws \"Due now Atlas · Weekly\"; seen: text colour rgb(13,26,38), text size 16px, line-height normal",
-        "module": "hub.component.shared-primitives-reminder-row",
-        "registered": "ef4155c4da0fb0dc76b6a3825d9cd5059cb06c28",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/reminder-row.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/reminder-row.hub-reminders-page.test.ts"
-          ]
-        },
-        "checkpoint": "1f03e6ece14a667c83491d706519e5fade4298ef",
-        "sorted": {
-          "rule": "Spent 3",
-          "kind": "tester",
-          "action": "rejudge",
-          "why": "no tester stage judged the worker",
-          "freeUsed": true,
-          "rows": 4
-        },
-        "landed": "f1e665216dc5b71bc43640cdd8b3a6170848b0d9"
-      },
-      {
-        "name": "ReminderList",
-        "kind": "component",
-        "component": "ReminderList",
-        "description": "The list of reminder items inside a group, placed below the group's section heading. Its items are the repeated ReminderRow. The phone variant adds a 'Show N more' button under the list, which is a phone-only control and is not listed as its own row.",
-        "image": "shared-4.png",
-        "decision": "adapt",
-        "target": "packages/hub/src/components/shared-primitives/ReminderList.svelte",
-        "test": "packages/hub/test/components/shared-primitives/reminder-list.hub-reminders-page.test.ts",
-        "task": "build-c33x8nxtpy-reminder-list",
-        "uses": [
-          "ReminderRow"
-        ],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "ReminderList",
-          "target": "packages/hub/src/components/shared-primitives/ReminderList.svelte",
-          "owner": "HubRemindersPage",
-          "state": "differs",
-          "branch": "build/integration-4dec",
-          "commit": "b3a11073687c6f0154b9b384fcbeb91cff36d1c1"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderList.svelte: shared-4.png [picture] expected: a border rgb(210,214,220) (light grey) on the top, as the design crop draws it; seen: a border rgb(210,214,220) (light grey) on the top and bottom",
-            "cause": "differs",
-            "minutes": 2.59600576543333
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-c33x8nxtpy-reminder-list for hub.component.shared-primitives-reminder-list at f1e665216dc5b71bc43640cdd8b3a6170848b0d9",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.08610147703333447
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 17.31724675441667
-          }
-        ],
-        "action": "edit",
-        "extended": "HubRemindersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderList.svelte: shared-4.png [picture] expected: a border rgb(210,214,220) (light grey) on the top, as the design crop draws it; seen: a border rgb(210,214,220) (light grey) on the top and bottom",
-        "module": "hub.component.shared-primitives-reminder-list",
-        "registered": "f1e665216dc5b71bc43640cdd8b3a6170848b0d9",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/reminder-list.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/reminder-list.hub-reminders-page.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 3
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/shared-4",
-          "rows": 3
-        }
-      },
-      {
-        "name": "Reminders toolbar",
-        "kind": "section",
-        "component": "HubRemindersRemindersToolbar",
-        "description": "Top action row of the page. Shows the summary line \"11 in the next 14 days · 2 due now\" and a \"New reminder\" button that opens the create flow. On tablet and phone, this bar also carries the \"Reminders\" title and the status chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed). Chips route to the related item. On phone, the chips are compact icon buttons with count badges.",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubRemindersRemindersToolbar.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-reminders-reminders-toolbar.test.ts",
-        "task": "build-c33x8nxtpy-hub-reminders-reminders-toolbar",
-        "uses": [
-          "StatusChip",
-          "NewReminderButton"
-        ],
-        "reused": false,
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-c33x8nxtpy-hub-reminders-reminders-toolbar for hub.component.planning-collaboration-hub-reminders-reminders-toolbar at 230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.08742288043334459
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 17.33192583523334
-          }
-        ],
-        "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
-        "registered": "230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
-        "scaffold": "atomic",
-        "sorted": {
-          "rule": "Spent 3",
-          "kind": "tester",
-          "action": "escalate",
-          "why": "no tester stage judged the worker; the free rejudge did not clear it",
-          "freeUsed": true,
-          "rows": 2
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/main-0",
-          "doctor": "7c1tmyxe6d",
-          "rows": 2
-        }
-      },
-      {
-        "name": "Work reminders section",
-        "kind": "section",
-        "component": "HubRemindersWorkRemindersSection",
-        "description": "Group card for work reminders. Its header shows the \"Work\" label and the count \"7 · 2 due now\". Each reminder row shows the title, a meta line with the group tag (for example, \"Atlas · Weekly\") and a due label (for example, \"Due now\", \"Today 18:00\", \"Tomorrow 09:00\"). Each row has two icon-only row controls: Mark done and Snooze. Desktop lists all 7 reminders. Tablet uses the same content in a narrower card. Phone shows the first 4 rows, with a \"Show 3 more\" button to reveal the rest. Phone rows use labeled \"Mark done\" and \"Snooze\" buttons.",
-        "image": "main-1.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubRemindersWorkRemindersSection.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-reminders-work-reminders-section.test.ts",
-        "task": "build-c33x8nxtpy-hub-reminders-work-reminders-section",
-        "uses": [
-          "SectionHeading",
-          "ReminderList"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-reminders-work-reminders-section",
-        "registered": "230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Personal reminders section",
-        "kind": "section",
-        "component": "HubRemindersPersonalRemindersSection",
-        "description": "Group card for personal reminders. Its header shows the \"Personal\" label and a count of 4. Each reminder row shows the title, a meta line with the group tag (for example, \"Car\", \"Health\", \"Family\") and a due label (for example, \"Today 17:30\", \"Due Thu 3 Dec\", \"Wed 2 Dec\"). Each row has the same two row controls as the work group (Mark done and Snooze). Desktop lists all 4 reminders. Tablet uses the same content in a narrower card. Phone shows the first 2 rows, with a \"Show 2 more\" button to reveal the rest.",
-        "image": "main-2.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubRemindersPersonalRemindersSection.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-reminders-personal-reminders-section.test.ts",
-        "task": "build-c33x8nxtpy-hub-reminders-personal-reminders-section",
-        "uses": [
-          "SectionHeading",
-          "ReminderList"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-reminders-personal-reminders-section",
-        "registered": "230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "HubRemindersPage",
-        "kind": "page",
-        "component": "HubRemindersPage",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/routes/(projects-sessions)/reminders/+page.svelte",
-        "test": "packages/hub/test/routes/hub-reminders-page.test.ts",
-        "task": "build-c33x8nxtpy-hub-reminders-page",
-        "uses": [
-          "Sidebar",
-          "Page header",
-          "Phone tab bar",
-          "PageTitleHeading",
-          "Reminders toolbar",
-          "Work reminders section",
-          "Personal reminders section"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.page.projects-sessions-reminders",
-        "registered": "230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
-        "scaffold": "atomic"
-      }
-    ],
-    "concurrency": 12,
-    "reserveUsd": 0.25,
-    "featureAdded": true,
-    "judge": {
-      "rows": "output/build-plans/HubRemindersPage/run-HrIDzp/part-rows.json",
-      "hash": "2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43",
-      "out": "/home/harness/.local/state/harness/build-a4wjkh-HubRemindersPage/.cache/harness/part-tester/HubRemindersPage/run-HrIDzp"
-    },
-    "reuse": {
-      "file": "output/build-plans/HubRemindersPage/run-HrIDzp/reuse.md",
-      "units": [
-        {
-          "name": "Card",
-          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
-          "kit": true,
-          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
-          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
-        },
-        {
-          "name": "Pill",
-          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
-          "kit": true,
-          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
-          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
-        },
-        {
-          "name": "Notice",
-          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
-          "kit": true,
-          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
-          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
-        },
-        {
-          "name": "EmptyState",
-          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
-          "kit": true,
-          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
-          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
-        },
-        {
-          "name": "DataTable",
-          "import": "$shared/shared-primitives/DataTable.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
-          "kit": true,
-          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
-          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
-        },
-        {
-          "name": "DetailList",
-          "import": "$shared/shared-primitives/DetailList.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
-          "kit": true,
-          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
-          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
-        },
-        {
-          "name": "CodeLine",
-          "import": "$shared/shared-primitives/CodeLine.svelte",
-          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
-          "kit": true,
-          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
-          "props": "{ text, mode = 'clip', action, className = '' }"
-        },
-        {
-          "name": "Select",
-          "import": "$shared/Select.svelte",
-          "source": "packages/reports/src/components/Select.svelte",
-          "kit": true,
-          "purpose": "Provides a labeled native selection control with shared report styling.",
-          "props": "{ value = $bindable(''), ...props }"
-        },
-        {
-          "name": "SegmentedChoice",
-          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
-          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
-          "kit": true,
-          "purpose": "Offers a labeled group of string-valued choices.",
-          "props": "{ value = $bindable(''), options, label }"
-        },
-        {
-          "name": "Status",
-          "import": "$shared/shared-primitives/status/Status.svelte",
-          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
-          "kit": true,
-          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
-          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
-        },
-        {
-          "name": "ComparePanes",
-          "import": "$shared/shared-primitives/ComparePanes.svelte",
-          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
-          "kit": true,
-          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
-          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
-        },
-        {
-          "name": "Modal",
-          "import": "$shared/Modal.svelte",
-          "source": "packages/reports/src/components/Modal.svelte",
-          "kit": true,
-          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "BrandMark",
-          "import": "$shared/BrandMark.svelte",
-          "source": "packages/reports/src/components/BrandMark.svelte",
-          "kit": true,
-          "purpose": "Draws the modular Harness H using the surrounding text color.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "AddDesignButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
-          "kit": false,
-          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
-          "props": "{ label, onclick, disabled = false }"
-        },
-        {
-          "name": "AnswerTextarea",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
-          "kit": false,
-          "purpose": "Owns the AnswerTextarea Svelte component.",
-          "props": "{ placeholder, label }"
-        },
-        {
-          "name": "AreaOptionButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
-          "kit": false,
-          "purpose": "Owns the AreaOptionButton Svelte component.",
-          "props": "{ label, onclick }"
-        },
-        {
-          "name": "BrokerStatusBadge",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusBadge Svelte component.",
-          "props": "{ text }"
-        },
-        {
-          "name": "BrokerStatusList",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusList Svelte component.",
-          "props": "{ rows }"
-        },
-        {
-          "name": "BrokerStatusRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusRow Svelte component.",
-          "props": "{ name, status }"
-        },
-        {
-          "name": "CanvasListRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
-          "kit": false,
-          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
-          "props": "{ item, onSelect }"
-        },
-        {
-          "name": "CloseIconButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
-          "kit": false,
-          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
-          "props": "{ label, variant = 'outlined', onclick }"
-        }
-      ]
-    },
-    "sheet": {
-      "path": "/home/harness/.local/state/harness/build-a4wjkh-HubRemindersPage/.cache/harness/part-tester/HubRemindersPage/run-HrIDzp/sheet.png"
-    }
   }
 }
