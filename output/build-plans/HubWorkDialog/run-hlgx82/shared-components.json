@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "page": "HubWorkDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubWorkDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Work list toolbar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Work item list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "837473152b1658d080c9a5f63f686c08c00c46ab"
+    },
+    {
+      "part": "StatusBadge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "xsfsb8",
+      "mark": "reuse-existing",
+      "branch": "share/xsfsb8-status-badge-metadata",
+      "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+    },
+    {
+      "part": "StatusFilterChip",
+      "component": "StatusFilterChip",
+      "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
+      "owner": "build/integration-4dec",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "23037da161d4f40b0cf8ddf7cc6079ad53d1a9ad"
+    },
+    {
+      "part": "SegmentedControl",
+      "component": "SegmentedControl",
+      "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+      "owner": "HubListsPage",
+      "mark": "reuse-planned"
+    },
+    {
+      "part": "Work item list row",
+      "component": "WorkItemListRow",
+      "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
+      "owner": "HubWorkDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "HubWorkDialog button",
+      "component": "IconButton",
+      "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0"
+    }
+  ]
+}
