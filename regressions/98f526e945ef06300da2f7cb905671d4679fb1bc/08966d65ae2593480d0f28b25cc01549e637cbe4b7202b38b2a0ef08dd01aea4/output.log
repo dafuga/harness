@@ -1,0 +1,49 @@
+[WebServer] $ bun run --cwd ../reports svelte-kit sync && bun run --cwd ../hub svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/game-authoring.spec.ts:204:1 › held arrow keys keep real-time speed under slow 250 ms frames (2.1s)
+
+
+  1) [chromium] › tests/e2e/game-authoring.spec.ts:204:1 › held arrow keys keep real-time speed under slow 250 ms frames 
+
+    Error: 1.5 s of held ArrowRight at 250 ms/frame must reach and open the door
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByText('Door open', { exact: true })
+    Expected: visible
+    Timeout: 1000ms
+    Error: element(s) not found
+
+    Call log:
+      - 1.5 s of held ArrowRight at 250 ms/frame must reach and open the door getByText('Door open', { exact: true }) with timeout 1000ms
+      - waiting for getByText('Door open', { exact: true })
+
+
+       at game-authoring-cases.ts:116
+
+      114 | 		page.getByText('Door open', { exact: true }),
+      115 | 		'1.5 s of held ArrowRight at 250 ms/frame must reach and open the door'
+    > 116 | 	).toBeVisible({ timeout: 1000 });
+          | 	  ^
+      117 | }
+      118 |
+        at checkSlowFrameMovement (/private/tmp/harness-snapshot-vGCxVM/source/packages/desktop/tests/e2e/game-authoring-cases.ts:116:4)
+
+    Error Context: test-results/game-authoring-held-arrow--6cb8f-ed-under-slow-250-ms-frames-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/game-authoring.spec.ts:204:1 › held arrow keys keep real-time speed under slow 250 ms frames 
