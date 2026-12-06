@@ -4033,7 +4033,8 @@
           "kind": "tester",
           "action": "rejudge",
           "why": "no tester stage judged the worker",
-          "freeUsed": true
+          "freeUsed": true,
+          "rows": 5
         },
         "landed": "7ce3507bc525a94cd7dd69fa6f4fb7c271e08c12"
       },
