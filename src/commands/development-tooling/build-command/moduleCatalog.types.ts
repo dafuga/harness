@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-export type ModuleStatus = 'exists' | 'new' | 'changes';
+export type ModuleStatus = 'exists' | 'new' | 'changes' | 'reuse-planned';
 
 export interface RepoModule {
 	path: string;
@@ -25,4 +25,5 @@ export interface PlannedModuleRow {
 	usedBy: string[];
 	repoPath?: string;
 	status: string;
+	plannedBy?: string;
 }

@@ -105,6 +105,7 @@
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
 			"src/commands/development-tooling/build-command/buildStyleBrief.ts",
+			"src/commands/development-tooling/build-command/buildSvelteKitSync.ts",
 			"src/commands/development-tooling/build-command/buildTargetSeed.ts",
 			"src/commands/development-tooling/build-command/buildTask.types.ts",
 			"src/commands/development-tooling/build-command/buildTaskBrief.ts",
@@ -143,6 +144,7 @@
 			"src/commands/development-tooling/build-command/componentRegistryLive.ts",
 			"src/commands/development-tooling/build-command/componentRegistryNeeds.ts",
 			"src/commands/development-tooling/build-command/componentRegistryPlan.ts",
+			"src/commands/development-tooling/build-command/componentRegistryPlan.types.ts",
 			"src/commands/development-tooling/build-command/componentRegistryPublish.ts",
 			"src/commands/development-tooling/build-command/componentRegistryRead.ts",
 			"src/commands/development-tooling/build-command/componentRegistryRelease.ts",
@@ -403,6 +405,11 @@
 			"src/commands/development-tooling/build-command/planStageSplit.ts",
 			"src/commands/development-tooling/build-command/planStageSplit.types.ts",
 			"src/commands/development-tooling/build-command/planStageSplitRunners.ts",
+			"src/commands/development-tooling/build-command/plannedPlanCatalog.ts",
+			"src/commands/development-tooling/build-command/plannedPlanCatalog.types.ts",
+			"src/commands/development-tooling/build-command/plannedReuseLexicon.ts",
+			"src/commands/development-tooling/build-command/plannedReuseMatch.ts",
+			"src/commands/development-tooling/build-command/plannedReuseMatch.types.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
@@ -515,6 +522,7 @@
 			"handoffLimitMs",
 			"handOver",
 			"handOffPart",
+			"toolFixTitle",
 			"BuildHandoff",
 			"HandedPart",
 			"HandoffInput",
@@ -745,6 +753,8 @@
 			"BuildStageAdapter",
 			"styleBrief",
 			"colourBrief",
+			"missingSvelteKitPackages",
+			"ensureSvelteKitSync",
 			"packageAtoms",
 			"seedTarget",
 			"atomsLookup",
@@ -775,12 +785,16 @@
 			"buildTaskInput",
 			"newTaskBuild",
 			"failure",
+			"nextRerunId",
+			"withRerunId",
 			"contracts",
 			"codePart",
 			"refuse",
 			"pooled",
 			"buildBudget",
+			"partLimit",
 			"taskBuildPorts",
+			"workerOutcome",
 			"TaskBuildRow",
 			"BuildBudget",
 			"TaskRun",
@@ -891,15 +905,18 @@
 			"publishNeeds",
 			"MarkablePart",
 			"MarkablePlan",
+			"MarkContext",
 			"sharedName",
 			"sharedTarget",
-			"MarkContext",
 			"markPlan",
 			"markSharedParts",
 			"planMarksPath",
 			"writePlanMarks",
 			"readPlanMarks",
 			"withPlanMarks",
+			"MarkablePart",
+			"MarkablePlan",
+			"MarkContext",
 			"publishComponent",
 			"aliasPublishedComponent",
 			"refRows",
@@ -1091,6 +1108,7 @@
 			"BoardDesign",
 			"Session",
 			"BoardDesign",
+			"StageContext",
 			"hubShellContract",
 			"designProductRules",
 			"HubShellContract",
@@ -1175,6 +1193,7 @@
 			"ArtboardOutline",
 			"SectionDrawResult",
 			"ExtractedDesignDoc",
+			"SplitDrawContext",
 			"selfCheck",
 			"SelfCheckAsk",
 			"Rendered",
@@ -1329,6 +1348,7 @@
 			"BuildInventory",
 			"LiveReceipt",
 			"prepareTaskBuild",
+			"requireApprovedPagePlan",
 			"coderOptions",
 			"startTaskBuild",
 			"positiveOption",
@@ -1879,18 +1899,42 @@
 			"mergeSharedComponents",
 			"chunkArray",
 			"partitionVisionBatches",
+			"resolveVisionBatches",
 			"planSplitBudgets",
 			"partitionElementRegions",
 			"pageOutline",
 			"compactAlternates",
 			"ElementRegion",
+			"ElementTree",
+			"RawSlice",
+			"VisionRowShape",
 			"DataNeed",
 			"DataModule",
 			"MainSection",
 			"SharedComponent",
+			"SplitDataDiscoveryContext",
+			"SplitDataContext",
+			"SplitMainContext",
+			"SplitSharedContext",
 			"runSplitDataStage",
 			"runSplitMainStage",
 			"runSplitSharedStage",
+			"discoverOtherPlans",
+			"StoredSharedPart",
+			"StoredModulePart",
+			"StoredPlanRun",
+			"StoredMark",
+			"sharedRolePatterns",
+			"structuralPrimitivePatterns",
+			"moduleSynonyms",
+			"genericModuleWords",
+			"matchPlannedShared",
+			"applyPlannedSharedMatches",
+			"matchPlannedModule",
+			"PlannedSharedCandidate",
+			"PlannedModuleCandidate",
+			"OtherPlannedCatalog",
+			"NamedReview",
 			"previewBuild",
 			"publishedBuildPlan",
 			"treeReader",
@@ -2657,6 +2701,11 @@
 			{
 				"name": "handOffPart.effects",
 				"type": "HandoffEffects",
+				"required": true
+			},
+			{
+				"name": "toolFixTitle.request",
+				"type": "Pick<HandoffRequest, 'part' | 'sort'>",
 				"required": true
 			},
 			{
@@ -3927,6 +3976,26 @@
 				"default": []
 			},
 			{
+				"name": "missingSvelteKitPackages.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "missingSvelteKitPackages.targets",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "ensureSvelteKitSync.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ensureSvelteKitSync.targets",
+				"type": "string[]",
+				"required": true
+			},
+			{
 				"name": "packageAtoms.root",
 				"type": "string",
 				"required": true,
@@ -4139,6 +4208,26 @@
 				"description": "Attempts made before giving up. Defaults to 1."
 			},
 			{
+				"name": "nextRerunId.current",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withRerunId.act",
+				"type": "() => Promise<void>",
+				"required": true
+			},
+			{
+				"name": "withRerunId.takenPrefix",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withRerunId.advance",
+				"type": "() => void",
+				"required": true
+			},
+			{
 				"name": "contracts.run",
 				"type": "TaskRun",
 				"required": true,
@@ -4212,6 +4301,22 @@
 				"description": "Amount held for each attempt before it is dispatched."
 			},
 			{
+				"name": "partLimit.limitMs",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "partLimit.onQueuedNotice",
+				"type": "(message: string) => void",
+				"required": false
+			},
+			{
+				"name": "partLimit.queuedNoticeMs",
+				"type": "number",
+				"required": false,
+				"default": 30000
+			},
+			{
 				"name": "taskBuildPorts.root",
 				"type": "string",
 				"required": true,
@@ -4222,6 +4327,16 @@
 				"type": "string",
 				"required": true,
 				"description": "Tracker executable used for notes and claims."
+			},
+			{
+				"name": "workerOutcome.outcome",
+				"type": "Worked",
+				"required": true
+			},
+			{
+				"name": "workerOutcome.limit",
+				"type": "ReturnType<typeof partLimit>",
+				"required": true
 			},
 			{
 				"name": "selectedParts.parts",
@@ -7855,6 +7970,16 @@
 				"required": true
 			},
 			{
+				"name": "requireApprovedPagePlan.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "requireApprovedPagePlan.name",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "coderOptions.options",
 				"type": "BuildOptions",
 				"required": true
@@ -8010,6 +8135,12 @@
 				"name": "settlePlannedModules.catalog",
 				"type": "RepoModuleCatalog",
 				"required": true
+			},
+			{
+				"name": "settlePlannedModules.plannedModules",
+				"type": "PlannedModuleCandidate[]",
+				"required": false,
+				"default": []
 			},
 			{
 				"name": "validateStep1Modules.items",
@@ -11870,6 +12001,21 @@
 				"required": true
 			},
 			{
+				"name": "resolveVisionBatches.rows",
+				"type": "T[]",
+				"required": true
+			},
+			{
+				"name": "resolveVisionBatches.replies",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "resolveVisionBatches.passIndex",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "partitionElementRegions.elements",
 				"type": "Elements",
 				"required": true
@@ -11891,7 +12037,7 @@
 			},
 			{
 				"name": "runSplitDataStage.ctx",
-				"type": "{ name: string; guidance: string; outline: string; regions: ElementRegion[]; alternates: string; repoModules: RepoModuleCatalog; feedback?: string; }",
+				"type": "SplitDataContext",
 				"required": true
 			},
 			{
@@ -11901,7 +12047,7 @@
 			},
 			{
 				"name": "runSplitMainStage.ctx",
-				"type": "{ name: string; layouts: PlannedLayout[]; guidance: string; outline: string; regions: ElementRegion[]; dataNames: string[]; feedback?: string; }",
+				"type": "SplitMainContext",
 				"required": true
 			},
 			{
@@ -11911,7 +12057,57 @@
 			},
 			{
 				"name": "runSplitSharedStage.ctx",
-				"type": "{ regions: ElementRegion[]; owners: string[]; layouts: PlannedLayout[]; guidance: string; known: string[]; feedback?: string; }",
+				"type": "SplitSharedContext",
+				"required": true
+			},
+			{
+				"name": "discoverOtherPlans.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverOtherPlans.currentPage",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "matchPlannedShared.part",
+				"type": "SharedPart",
+				"required": true
+			},
+			{
+				"name": "matchPlannedShared.allShared",
+				"type": "SharedPart[]",
+				"required": true
+			},
+			{
+				"name": "matchPlannedShared.candidates",
+				"type": "PlannedSharedCandidate[]",
+				"required": true
+			},
+			{
+				"name": "applyPlannedSharedMatches.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "applyPlannedSharedMatches.review",
+				"type": "NamedReview",
+				"required": true
+			},
+			{
+				"name": "applyPlannedSharedMatches.candidates",
+				"type": "PlannedSharedCandidate[]",
+				"required": true
+			},
+			{
+				"name": "matchPlannedModule.item",
+				"type": "Pick<PlannedModuleInput, 'name' | 'description'>",
+				"required": true
+			},
+			{
+				"name": "matchPlannedModule.candidates",
+				"type": "PlannedModuleCandidate[]",
 				"required": true
 			},
 			{
@@ -14156,6 +14352,24 @@
 					{
 						"name": "handOffPart",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "toolFixTitle",
+				"inputs": [
+					{
+						"name": "toolFixTitle.request",
+						"type": "Pick<HandoffRequest, 'part' | 'sort'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "toolFixTitle",
+						"type": "string"
 					}
 				],
 				"errors": [],
@@ -17058,6 +17272,52 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "missingSvelteKitPackages",
+				"inputs": [
+					{
+						"name": "missingSvelteKitPackages.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "missingSvelteKitPackages.targets",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "missingSvelteKitPackages",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ensureSvelteKitSync",
+				"inputs": [
+					{
+						"name": "ensureSvelteKitSync.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "ensureSvelteKitSync.targets",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureSvelteKitSync",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "packageAtoms",
 				"inputs": [
 					{
@@ -17440,6 +17700,52 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "nextRerunId",
+				"inputs": [
+					{
+						"name": "nextRerunId.current",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nextRerunId",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withRerunId",
+				"inputs": [
+					{
+						"name": "withRerunId.act",
+						"type": "() => Promise<void>",
+						"required": true
+					},
+					{
+						"name": "withRerunId.takenPrefix",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withRerunId.advance",
+						"type": "() => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withRerunId",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "contracts",
 				"inputs": [
 					{
@@ -17607,6 +17913,35 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "partLimit",
+				"inputs": [
+					{
+						"name": "partLimit.limitMs",
+						"type": "number",
+						"required": false
+					},
+					{
+						"name": "partLimit.onQueuedNotice",
+						"type": "(message: string) => void",
+						"required": false
+					},
+					{
+						"name": "partLimit.queuedNoticeMs",
+						"type": "number",
+						"required": false,
+						"default": 30000
+					}
+				],
+				"outputs": [
+					{
+						"name": "partLimit",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "taskBuildPorts",
 				"inputs": [
 					{
@@ -17627,6 +17962,29 @@
 						"name": "taskBuildPorts",
 						"type": "TaskBuildPorts",
 						"description": "Live effects: registering target units, the task queue, one foreground worker turn per call, landing, notes and the clock."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "workerOutcome",
+				"inputs": [
+					{
+						"name": "workerOutcome.outcome",
+						"type": "Worked",
+						"required": true
+					},
+					{
+						"name": "workerOutcome.limit",
+						"type": "ReturnType<typeof partLimit>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "workerOutcome",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -25777,6 +26135,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "requireApprovedPagePlan",
+				"inputs": [
+					{
+						"name": "requireApprovedPagePlan.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "requireApprovedPagePlan.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "requireApprovedPagePlan",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "coderOptions",
 				"inputs": [
 					{
@@ -26154,6 +26540,12 @@
 						"name": "settlePlannedModules.catalog",
 						"type": "RepoModuleCatalog",
 						"required": true
+					},
+					{
+						"name": "settlePlannedModules.plannedModules",
+						"type": "PlannedModuleCandidate[]",
+						"required": false,
+						"default": []
 					}
 				],
 				"outputs": [
@@ -34717,6 +35109,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "resolveVisionBatches",
+				"inputs": [
+					{
+						"name": "resolveVisionBatches.rows",
+						"type": "T[]",
+						"required": true
+					},
+					{
+						"name": "resolveVisionBatches.replies",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "resolveVisionBatches.passIndex",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveVisionBatches",
+						"type": "Promise<{ offset: number; rows: T[] }[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "partitionElementRegions",
 				"inputs": [
 					{
@@ -34780,7 +35200,7 @@
 					},
 					{
 						"name": "runSplitDataStage.ctx",
-						"type": "{ name: string; guidance: string; outline: string; regions: ElementRegion[]; alternates: string; repoModules: RepoModuleCatalog; feedback?: string; }",
+						"type": "SplitDataContext",
 						"required": true
 					}
 				],
@@ -34803,7 +35223,7 @@
 					},
 					{
 						"name": "runSplitMainStage.ctx",
-						"type": "{ name: string; layouts: PlannedLayout[]; guidance: string; outline: string; regions: ElementRegion[]; dataNames: string[]; feedback?: string; }",
+						"type": "SplitMainContext",
 						"required": true
 					}
 				],
@@ -34826,7 +35246,7 @@
 					},
 					{
 						"name": "runSplitSharedStage.ctx",
-						"type": "{ regions: ElementRegion[]; owners: string[]; layouts: PlannedLayout[]; guidance: string; known: string[]; feedback?: string; }",
+						"type": "SplitSharedContext",
 						"required": true
 					}
 				],
@@ -34834,6 +35254,108 @@
 					{
 						"name": "runSplitSharedStage",
 						"type": "Promise<{ components: SharedComponent[] }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "discoverOtherPlans",
+				"inputs": [
+					{
+						"name": "discoverOtherPlans.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverOtherPlans.currentPage",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverOtherPlans",
+						"type": "Promise<OtherPlannedCatalog>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchPlannedShared",
+				"inputs": [
+					{
+						"name": "matchPlannedShared.part",
+						"type": "SharedPart",
+						"required": true
+					},
+					{
+						"name": "matchPlannedShared.allShared",
+						"type": "SharedPart[]",
+						"required": true
+					},
+					{
+						"name": "matchPlannedShared.candidates",
+						"type": "PlannedSharedCandidate[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchPlannedShared",
+						"type": "PlannedSharedCandidate | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "applyPlannedSharedMatches",
+				"inputs": [
+					{
+						"name": "applyPlannedSharedMatches.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "applyPlannedSharedMatches.review",
+						"type": "NamedReview",
+						"required": true
+					},
+					{
+						"name": "applyPlannedSharedMatches.candidates",
+						"type": "PlannedSharedCandidate[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "applyPlannedSharedMatches",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchPlannedModule",
+				"inputs": [
+					{
+						"name": "matchPlannedModule.item",
+						"type": "Pick<PlannedModuleInput, 'name' | 'description'>",
+						"required": true
+					},
+					{
+						"name": "matchPlannedModule.candidates",
+						"type": "PlannedModuleCandidate[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchPlannedModule",
+						"type": "PlannedModuleCandidate | undefined"
 					}
 				],
 				"errors": [],

@@ -18,8 +18,9 @@ export type SharedPart = {
 	name: string;
 	description: string;
 	usedBy: string[];
-	decision: 'reuse' | 'adapt' | 'new';
+	decision: 'reuse' | 'adapt' | 'new' | 'reuse-planned';
 	library: string;
+	plannedBy?: string;
 	sizeVariants?: SizeVariant[];
 	styleVariants?: StyleVariant[];
 };

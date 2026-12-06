@@ -3,23 +3,35 @@ import { ExpectedCliError } from '../../../core/errors';
 import type { CheckInput } from './checkDesignPlan.types';
 import type { PlannedModuleInput, RepoModuleCatalog } from './moduleCatalog.types';
 
-const validStatuses = new Set(['exists', 'new', 'changes']);
+const validStatuses = new Set(['exists', 'new', 'changes', 'reuse-planned']);
 const codeModuleWord =
 	/\b(store|api|client|service|helper|formatter|format|grouper|grouping|filter|sort|state|action|controller|hook|query|cache|sync|validator|resolver|handler|router|navigation|loader|feed|manager|tracker|adapter|repository|module|endpoint|mutation|live|update|undo|editor|persistence|open|close|dismiss|dialog|source|view|reader|reads|writer|fetcher|projection|catalog|session|conflict|reorder|schema|count|toggle|selector|switcher|workflow|dispatch|polling|stream)\b/i;
 
 /** Maximum coherent non-visual code modules per page (prevents raw field-by-field dumps). */
 const maxCodeModules = 12;
 
+function existingPathFault(name: string, status: string, path: string, allPaths?: Set<string>) {
+	if (path === 'NEW')
+		return `Non-visual module "${name}" has status ${status} and requires a real repo path instead of NEW.`;
+	if (allPaths && !allPaths.has(path))
+		return `Non-visual module "${name}" references unknown repo path "${path}". Use an exact path from Existing repo modules or NEW.`;
+	return undefined;
+}
+
 function pathFault(name: string, status: string, path: string, allPaths?: Set<string>) {
 	if (!path)
 		return `Non-visual module "${name}" is missing repoPath (use an existing path or NEW).`;
-	if (status === 'new' && path !== 'NEW')
-		return `Non-visual module "${name}" has status new so repoPath must be NEW (got "${path}").`;
-	if (status !== 'new' && path === 'NEW')
-		return `Non-visual module "${name}" has status ${status} and requires a real repo path instead of NEW.`;
-	if (status !== 'new' && allPaths && !allPaths.has(path))
-		return `Non-visual module "${name}" references unknown repo path "${path}". Use an exact path from Existing repo modules or NEW.`;
-	return undefined;
+	if (status === 'reuse-planned') {
+		return path.startsWith('PLANNED:')
+			? undefined
+			: `Non-visual module "${name}" has status reuse-planned so repoPath must start with PLANNED: (got "${path}").`;
+	}
+	if (status === 'new') {
+		return path === 'NEW'
+			? undefined
+			: `Non-visual module "${name}" has status new so repoPath must be NEW (got "${path}").`;
+	}
+	return existingPathFault(name, status, path, allPaths);
 }
 
 function rowFault(

@@ -4,28 +4,9 @@ import { join, posix } from 'node:path';
 import { z } from 'zod';
 import { findCropRow, findRow } from './componentRegistry';
 import type { PlanMark, PlanMarks, RegistryPort, RegistryRow } from './componentRegistry.types';
+import type { MarkablePart, MarkablePlan, MarkContext } from './componentRegistryPlan.types';
 
-/** What marking reads of a plan part: a published plan's part and a fresh plan's row both fit. */
-export interface MarkablePart {
-	name: string;
-	kind?: string;
-	id?: string;
-	layoutRole?: string;
-	source?: string | null;
-	decision?: string;
-	designMatch?: string | null;
-	backdrop?: boolean;
-	variant?: string | null;
-	crop?: string;
-}
-
-/** A plan as marking reads it: its page, its sections, its shared parts and its layout rows. */
-export interface MarkablePlan {
-	name: string;
-	main: MarkablePart[];
-	shared: MarkablePart[];
-	layout?: MarkablePart[];
-}
+export type { MarkablePart, MarkablePlan, MarkContext } from './componentRegistryPlan.types';
 
 const words = (name: string) => name.match(/[A-Za-z0-9]+/g) ?? [];
 const pascal = (name: string) =>
@@ -45,7 +26,10 @@ const sharedFolder = (pkg: string) =>
 export function sharedTarget(pkg: string, part: MarkablePart): string {
 	const raw =
 		part.kind === 'layout' || (part.designMatch && part.decision !== 'adapt')
-			? part.designMatch?.split('/').at(-1)?.replace(/\.svelte$/i, '')
+			? part.designMatch
+					?.split('/')
+					.at(-1)
+					?.replace(/\.svelte$/i, '')
 			: undefined;
 	const match = raw ? pascal(raw) : undefined;
 	return part.source ?? posix.join(sharedFolder(pkg), `${match ?? sharedName(part)}.svelte`);
@@ -57,15 +41,32 @@ const dropped = (part: MarkablePart) => part.layoutRole === 'top-bar';
 const matchRow = (rows: RegistryRow[], target: string, crop?: string) =>
 	findRow(rows, target) ?? (crop ? findCropRow(rows, target, crop) : undefined);
 
+function unlistedMark(
+	part: MarkablePart,
+	target: string,
+	at: MarkContext,
+	named: { part: string; backdrop?: boolean }
+): PlanMark {
+	if (at.exists?.(target))
+		return {
+			...named,
+			component: sharedName(part),
+			target,
+			owner: 'this checkout',
+			mark: 'reuse-existing'
+		};
+	if (part.decision === 'reuse-planned' && part.plannedBy) {
+		const component = part.designMatch ? pascal(part.designMatch) : sharedName(part);
+		return { ...named, component, target, owner: part.plannedBy, mark: 'reuse-planned' };
+	}
+	return { ...named, component: sharedName(part), target, owner: at.page, mark: 'new-shared' };
+}
+
 function markShared(part: MarkablePart, rows: RegistryRow[], at: MarkContext): PlanMark {
 	const target = sharedTarget(at.package, part);
 	const row = matchRow(rows, target, part.crop);
 	const named = { part: part.name, ...(part.backdrop ? { backdrop: true } : {}) };
-	const own = { ...named, component: sharedName(part), target, owner: at.page };
-	if (!row) {
-		if (!at.exists?.(target)) return { ...own, mark: 'new-shared' };
-		return { ...own, mark: 'reuse-existing', owner: 'this checkout' };
-	}
+	if (!row) return unlistedMark(part, target, at, named);
 	const listed = { ...named, component: row.component, target: row.target, owner: row.owner };
 	if (row.status !== 'EXISTING')
 		return { ...listed, mark: row.owner === at.page ? 'new-shared' : 'reuse-planned' };
@@ -74,13 +75,6 @@ function markShared(part: MarkablePart, rows: RegistryRow[], at: MarkContext): P
 		...(row.commit ? { commit: row.commit } : {})
 	};
 	return { ...listed, mark: 'reuse-existing', ...pin };
-}
-
-/** The page a plan is for, its package, and which files its checkout holds already. */
-export interface MarkContext {
-	page: string;
-	package: string;
-	exists?: (path: string) => boolean;
 }
 
 /**

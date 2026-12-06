@@ -9,6 +9,8 @@ import type {
 	RepoModule,
 	RepoModuleCatalog
 } from './moduleCatalog.types';
+import { matchPlannedModule } from './plannedReuseMatch';
+import type { PlannedModuleCandidate } from './plannedReuseMatch.types';
 
 const ignoredFile = /(?:\.d\.ts|\.types\.ts|\.test\.ts|\.spec\.ts|Error\.ts|hooks\.server\.ts)$/;
 const ignoredDir = /(?:^|\/)(?:auth|server-hooks|validators|configs)\//;
@@ -93,12 +95,13 @@ export async function discoverRepoModules(
 	return { entries: ranked.slice(0, 50), allPaths: new Set(matched) };
 }
 
-/** Settles Step 1 non-visual modules against real committed repo paths. */
+/** Settles Step 1 non-visual modules against committed repo paths and other pending/approved plans. */
 export function settlePlannedModules(
 	items: PlannedModuleInput[],
-	catalog: RepoModuleCatalog
+	catalog: RepoModuleCatalog,
+	plannedModules: PlannedModuleCandidate[] = []
 ): PlannedModuleRow[] {
-	if (!catalog.allPaths.size) {
+	if (!catalog.allPaths.size && !plannedModules.length) {
 		return items.map((d) => ({
 			name: d.name,
 			description: d.description,
@@ -110,9 +113,33 @@ export function settlePlannedModules(
 	return items.map((d) => {
 		const rawPath = d.repoPath?.trim() ?? 'NEW';
 		const existsInRepo = rawPath !== 'NEW' && catalog.allPaths.has(rawPath);
-		const repoPath = existsInRepo ? rawPath : 'NEW';
-		const existingStatus = d.status === 'changes' ? 'changes' : 'exists';
-		const status = existsInRepo ? existingStatus : 'new';
-		return { name: d.name, description: d.description, usedBy: d.usedBy, repoPath, status };
+		if (existsInRepo) {
+			const status = d.status === 'changes' ? 'changes' : 'exists';
+			return {
+				name: d.name,
+				description: d.description,
+				usedBy: d.usedBy,
+				repoPath: rawPath,
+				status
+			};
+		}
+		const planned = matchPlannedModule(d, plannedModules);
+		if (planned) {
+			return {
+				name: planned.name,
+				description: d.description,
+				usedBy: d.usedBy,
+				repoPath: `PLANNED:${planned.owner}`,
+				status: 'reuse-planned',
+				plannedBy: planned.owner
+			};
+		}
+		return {
+			name: d.name,
+			description: d.description,
+			usedBy: d.usedBy,
+			repoPath: 'NEW',
+			status: 'new'
+		};
 	});
 }

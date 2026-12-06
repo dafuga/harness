@@ -30,6 +30,12 @@ const part = z.object({
 	usedBy: z.array(z.string()),
 	image: z.string().nullable().optional(),
 	decision: z.string().optional(),
+	designMatch: z
+		.string()
+		.nullish()
+		.transform((v) => v ?? undefined),
+	plannedBy: z.string().optional(),
+	repoPath: z.string().optional(),
 	status: z.string().optional(),
 	sizeVariants: z.array(sizeVariant).optional(),
 	styleVariants: z.array(styleVariant).optional(),

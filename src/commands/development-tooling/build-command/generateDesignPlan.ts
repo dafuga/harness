@@ -28,6 +28,8 @@ import { capture } from './designPlanCapture';
 import { preparePageLayouts } from './layoutCrops';
 import { formatLayouts } from './layoutCatalog';
 import { settlePlannedModules } from './moduleCatalog';
+import { discoverOtherPlans } from './plannedPlanCatalog';
+import { applyPlannedSharedMatches } from './plannedReuseMatch';
 import { discoverSharedLibrary } from './sharedLibraryCatalog';
 import type { SharedLibraryEntry } from './sharedLibraryCatalog.types';
 import type { ExistingLayout, PlannedLayout } from './layoutParts.types';
@@ -39,53 +41,45 @@ async function planOnPage(
 	ctx: { root: string; run: string; kind: BuildKind; input: ProposalInput }
 ) {
 	const { root, run, kind, input } = ctx;
-	const { name, replies } = input;
+	const { name } = input;
 	const at = { run, pageHeaders: readAppSettings(root).pageHeaders };
 	const boards = await capture(page, design, 'artboards', at);
 	const library = await capture(page, design, 'library', at);
 	const primary = boards[0];
-	const { existingLayouts, layoutCrops, repoModules } = await preparePageLayouts(
-		{ page, root, name, run },
-		design,
-		boards
+	const { picture: board, elements, layouts } = primary;
+	const prep = await preparePageLayouts({ page, root, name, run }, design, boards);
+	const libNames = design.library.map((l) => l.name);
+	const sharedLibrary = await discoverSharedLibrary(root, libNames);
+	const stages = await runDesignStages(
+		input,
+		run,
+		[{ ...primary, sharedLibrary }, ...boards.slice(1)],
+		library
 	);
-	const sharedLibrary = await discoverSharedLibrary(root, design.library.map((l) => l.name));
-	const stageBoards = [{ ...primary, sharedLibrary }, ...boards.slice(1)];
-	const stages = await runDesignStages(input, run, stageBoards, library);
 	await saveRenderedArtboard(run, design.artboards[0], primary);
 	const session = { input, run, attempts: stages.steps };
 	const review = await reviewPlanParts(
-		{ page, session, board: primary.picture, elements: primary.elements, layouts: primary.layouts, sharedLibrary },
+		{ page, session, board, elements, layouts, sharedLibrary },
 		stages
 	);
-	const drawn = {
-		board: primary.picture.bytes,
+	const listed = [stages.main.sections, stages.shared.components] as const;
+	const change = await planChange({
+		root,
+		name,
+		kind,
+		design,
+		page,
+		session,
+		board: board.bytes,
 		pictures: review.pictures,
-		listed: [stages.main.sections, stages.shared.components] as const
-	};
-	const change = await planChange({ root, name, kind, design, page, session, ...drawn });
+		listed
+	});
 	const merged = {
-		pictures: [review.pictures[0], ...layoutCrops.pictures, ...review.pictures.slice(1)],
-		visual: [review.visual[0], ...layoutCrops.visual, ...review.visual.slice(1)]
+		pictures: [review.pictures[0], ...prep.layoutCrops.pictures, ...review.pictures.slice(1)],
+		visual: [review.visual[0], ...prep.layoutCrops.visual, ...review.visual.slice(1)]
 	};
 	await writeFile(join(run, 'visual-review.json'), JSON.stringify(merged.visual, null, 2) + '\n');
-	return savePlan(
-		{
-			name,
-			root,
-			run,
-			change,
-			layouts: primary.layouts,
-			existingLayouts,
-			sharedLibrary,
-			repoModules,
-			replies,
-			feedback: input.feedback
-		},
-		design,
-		stages,
-		merged
-	);
+	return savePlan({ ...ctx, ...prep, change, layouts, sharedLibrary }, design, stages, merged);
 }
 export async function generateDesignPlan(
 	name: string,
@@ -112,25 +106,26 @@ export async function generateDesignPlan(
 }
 async function savePlan(
 	ctx: {
-		name: string;
 		root: string;
 		run: string;
+		input: ProposalInput;
 		change?: ChangePlan;
 		layouts: PlannedLayout[];
 		existingLayouts: ExistingLayout[];
 		sharedLibrary?: SharedLibraryEntry[];
 		repoModules: RepoModuleCatalog;
-		replies?: string;
-		feedback?: string;
 	},
 	design: Design,
 	stages: Awaited<ReturnType<typeof runDesignStages>>,
 	review: { pictures: DesignPicture[]; visual: Visual[] }
 ) {
-	const { name, root, run, change, layouts, existingLayouts, repoModules } = ctx;
+	const { root, run, input, change, layouts, existingLayouts, repoModules } = ctx;
+	const { name, replies, feedback } = input;
+	const otherPlans = await discoverOtherPlans(root, name);
+	applyPlannedSharedMatches(stages, review, otherPlans.shared);
 	stages.crops = review.pictures;
 	const base = designResult(name, design, stages, relative(root, run));
-	const data = settlePlannedModules(stages.data.data, repoModules);
+	const data = settlePlannedModules(stages.data.data, repoModules, otherPlans.modules);
 	const result = { ...base, layout: formatLayouts(layouts), data, change };
 	const tableText = formatDesignOnlyPlan(result);
 	await writeFile(join(run, 'plan.txt'), tableText + '\n');
@@ -149,14 +144,14 @@ async function savePlan(
 		artboards: design.artboards,
 		library: design.library,
 		existingLayouts,
-		...(ctx.feedback ? { reviewFeedback: ctx.feedback } : {})
+		...(feedback ? { reviewFeedback: feedback } : {})
 	};
 	const proposal = { data: stages.data, main: stages.main, shared: stages.shared };
 	await writeFile(
 		join(run, 'run.json'),
 		JSON.stringify({ result, check, inputs, proposal, crops: result.pictures }, null, 2) + '\n'
 	);
-	if (!ctx.replies) await publishRun(root, run, result.imageFolder);
+	if (!replies) await publishRun(root, run, result.imageFolder);
 	return result;
 }
 export function designResult(
@@ -200,6 +195,7 @@ export function designResult(
 			usedBy: p.usedBy,
 			decision: p.decision,
 			designMatch: p.library || null,
+			...(p.plannedBy ? { plannedBy: p.plannedBy } : {}),
 			image: picture.get(p.name)!,
 			...(p.sizeVariants?.length ? { sizeVariants: p.sizeVariants } : {}),
 			...(p.styleVariants?.length ? { styleVariants: p.styleVariants } : {})

@@ -5,7 +5,12 @@ import { planSplitBudgets } from './planStageSplit';
 import type { DataNeed, MainSection, SharedComponent, VisionRowShape } from './planStageSplit.types';
 
 const normKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
-const decisionRank: Record<SharedComponent['decision'], number> = { reuse: 3, adapt: 2, new: 1 };
+const decisionRank: Record<SharedComponent['decision'], number> = {
+	reuse: 4,
+	'reuse-planned': 3,
+	adapt: 2,
+	new: 1
+};
 
 /** Ranks repo modules for a small batch of planned data modules and caps to limit. */
 export function rankRepoModulesForBatch(
