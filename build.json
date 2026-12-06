@@ -4167,8 +4167,21 @@
           "branch": "build/integration-4dec",
           "commit": "684d9ccc868f5a1ec6f1849905ffeb30abb8402a"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/ReminderRow.svelte matches its design: 0 rows seen | Reused as it is from the shared component list, so judged on its own rows only: the style of e60 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Work reminders section, HubRemindersPage): 3 content rows (e62 text \"Run the weekly approvals\", e63 text \"Due now Atlas · Weekly\", e64 text \"Due now\"), the size that follows from them (578x57 in the design) and the picture against shared-5.png.",
+            "minutes": 0.050279363783333246
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "ReminderList",
