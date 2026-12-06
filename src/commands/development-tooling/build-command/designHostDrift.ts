@@ -48,9 +48,7 @@ function carriedByParent(
 	if (!parent || !item.now) return false;
 	const own = boxDelta(item);
 	const par = boxDelta(parent);
-	return (
-		abs(own.w) <= 1 && abs(own.h) <= 1 && abs(own.x - par.x) <= 1 && abs(own.y - par.y) <= 1
-	);
+	return abs(own.w) <= 1 && abs(own.h) <= 1 && abs(own.x - par.x) <= 1 && abs(own.y - par.y) <= 1;
 }
 
 /** A shrink-to-fit wrapper whose move/resize is bounded by its drifted direct children. */
