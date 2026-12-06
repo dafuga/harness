@@ -4066,6 +4066,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 20.38075312145
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 57e374fe632e5c4d10b0f77975f6f9b618decf170a0e8cc4bd30cd65f5c34385: 2 rows seen; change check: 3 test files passed and no existing test changed",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 1.1453333233172695e-7
           }
         ],
         "action": "edit",
