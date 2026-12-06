@@ -72,6 +72,8 @@ function addRequest(
 	const body: Record<string, unknown> = { itemId, channel: values.channel, criteria };
 	if (typeof values.account === 'string') body.account = values.account;
 	if (typeof values.unblock === 'boolean') body.unblockOnReply = values.unblock;
+	if (values.once === true && values.persistent === true)
+		throw new TypeError('tracker watch add takes either --once or --persistent, not both');
 	if (values.persistent === true) body.oneShot = false;
 	else if (values.once === true) body.oneShot = true;
 	return { method: 'POST', path: '/watches', body };

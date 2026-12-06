@@ -31,9 +31,13 @@ function findPartBody(parts: readonly GmailPayloadPart[] | undefined, mime: stri
 	return '';
 }
 
-/** Strips Gmail quoted reply chains (`On ... wrote:` and `>` quote lines). */
+/** Strips Gmail quoted reply chains (`gmail_quote`, `On ... wrote:`, and `>` lines). */
 export function stripQuotedReplyChain(text: string): string {
-	const lines = text.replace(/\r\n?/g, '\n').split('\n');
+	const withoutHtmlQuote = text.replace(
+		/<div[^>]*class=["'][^"']*gmail_quote[^"']*["'][\s\S]*$/i,
+		''
+	);
+	const lines = withoutHtmlQuote.replace(/\r\n?/g, '\n').split('\n');
 	const kept: string[] = [];
 	for (const line of lines) {
 		if (/^On .+ wrote:\s*$/i.test(line.trim())) break;
@@ -55,12 +59,18 @@ function extractBody(message: GmailMessageRecord): string {
 	return stripQuotedReplyChain(raw);
 }
 
+function isSelfSender(from: string, account: string): boolean {
+	const match = /<([^>]+)>/.exec(from);
+	const address = (match ? match[1] : from).trim().toLowerCase();
+	return address === account.trim().toLowerCase();
+}
+
 /** Converts a Gmail API message into an InboundWatchEvent, marking self-sent and drafts. */
 export function toGmailWatchEvent(account: string, message: GmailMessageRecord): InboundWatchEvent {
 	const labels = new Set(message.labelIds ?? []);
 	const from = headerValue(message.payload?.headers, 'From');
 	const subject = headerValue(message.payload?.headers, 'Subject') || undefined;
-	const selfSent = labels.has('SENT') || from.toLowerCase().includes(account.toLowerCase());
+	const selfSent = labels.has('SENT') || isSelfSender(from, account);
 	const parsedDate = Number(message.internalDate);
 	const receivedAt = Number.isFinite(parsedDate) && parsedDate > 0 ? parsedDate : Date.now();
 	return {

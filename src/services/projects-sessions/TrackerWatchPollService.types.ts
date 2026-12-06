@@ -30,6 +30,11 @@ export interface TrackerWatchChannelError {
 	nextAllowedAt: number;
 }
 
+export interface TrackerWatchBackoffState {
+	failures: number;
+	nextAllowedAt: number;
+}
+
 export interface TrackerWatchPollRun {
 	leased: boolean;
 	skipped?: 'held' | 'lease-busy';

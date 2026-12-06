@@ -17,11 +17,20 @@ function queryParam(url: URL, name: string): string | undefined {
 	return value && value.length > 0 ? value : undefined;
 }
 
+const VALID_CHANNELS = new Set<string>(['gmail', 'messenger', 'github', 'slack', 'telegram']);
+const VALID_STATES = new Set<string>(['active', 'triggered', 'paused', 'cancelled']);
+
 function listWatches(url: URL, watches: TrackerWatchService): Response {
+	const channel = queryParam(url, 'channel');
+	if (channel && !VALID_CHANNELS.has(channel))
+		return trackerResponse(400, { error: `invalid watch channel: ${channel}` });
+	const state = queryParam(url, 'state');
+	if (state && !VALID_STATES.has(state))
+		return trackerResponse(400, { error: `invalid watch state: ${state}` });
 	const filter: TrackerWatchFilter = {
 		itemId: queryParam(url, 'item'),
-		channel: queryParam(url, 'channel') as TrackerWatchChannel | undefined,
-		state: queryParam(url, 'state') as TrackerWatchState | undefined
+		channel: channel as TrackerWatchChannel | undefined,
+		state: state as TrackerWatchState | undefined
 	};
 	return trackerResponse(200, watches.list(filter));
 }

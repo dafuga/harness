@@ -19,6 +19,11 @@ export interface GmailMessagePayload {
 	parts?: GmailPayloadPart[];
 }
 
+export interface GmailHttpFailure extends Error {
+	status: number;
+	retryAfterMs?: number;
+}
+
 export interface GmailMessageRecord {
 	id: string;
 	threadId: string;

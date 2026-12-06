@@ -24,64 +24,68 @@ function gmailWatch(overrides: Partial<TrackerWatch> = {}): TrackerWatch {
 	};
 }
 
+function threadFixturePayload() {
+	return {
+		id: '1a248b8112a2e0c4',
+		messages: [
+			{
+				id: 'msg-self',
+				threadId: '1a248b8112a2e0c4',
+				labelIds: ['SENT'],
+				internalDate: String(Date.UTC(2026, 11, 6, 0, 30, 0)),
+				payload: {
+					headers: [
+						{ name: 'From', value: 'Daniel <daniel@example.com>' },
+						{ name: 'Subject', value: 'CVP Defense Access' }
+					],
+					body: { data: b64url('Does Greymass CVP Defense Access extend to claude.ai?') }
+				}
+			},
+			{
+				id: 'msg-draft',
+				threadId: '1a248b8112a2e0c4',
+				labelIds: ['DRAFT'],
+				internalDate: String(Date.UTC(2026, 11, 6, 1, 0, 0)),
+				payload: {
+					headers: [{ name: 'From', value: 'support@anthropic.com' }],
+					body: { data: b64url('Draft should be ignored') }
+				}
+			},
+			{
+				id: 'msg-reply',
+				threadId: '1a248b8112a2e0c4',
+				labelIds: ['INBOX'],
+				internalDate: String(Date.UTC(2026, 11, 6, 12, 5, 0)),
+				payload: {
+					headers: [
+						{ name: 'From', value: 'Anthropic Support <support@anthropic.com>' },
+						{ name: 'Subject', value: 'Re: CVP Defense Access' }
+					],
+					parts: [
+						{
+							mimeType: 'text/plain',
+							body: {
+								data: b64url(
+									'Yes, Greymass CVP Defense Access covers members. Code: 551199 and key sk-ant-secret1234567890abcd.\n\nOn Dec 6, 2026, Daniel wrote:\n> Original quoted text'
+								)
+							}
+						}
+					]
+				}
+			}
+		]
+	};
+}
+
 describe('TrackerGmailWatchAdapter', () => {
 	it('matches thread replies, ignores self-sent/drafts, strips quotes/HTML, and redacts secrets', async () => {
 		const calls: string[] = [];
 		const fetcher = (async (input: string | URL) => {
 			calls.push(String(input));
-			return new Response(
-				JSON.stringify({
-					id: '1a248b8112a2e0c4',
-					messages: [
-						{
-							id: 'msg-self',
-							threadId: '1a248b8112a2e0c4',
-							labelIds: ['SENT'],
-							internalDate: String(Date.UTC(2026, 11, 6, 0, 30, 0)),
-							payload: {
-								headers: [
-									{ name: 'From', value: 'Daniel <daniel@example.com>' },
-									{ name: 'Subject', value: 'CVP Defense Access' }
-								],
-								body: { data: b64url('Does Greymass CVP Defense Access extend to claude.ai?') }
-							}
-						},
-						{
-							id: 'msg-draft',
-							threadId: '1a248b8112a2e0c4',
-							labelIds: ['DRAFT'],
-							internalDate: String(Date.UTC(2026, 11, 6, 1, 0, 0)),
-							payload: {
-								headers: [{ name: 'From', value: 'support@anthropic.com' }],
-								body: { data: b64url('Draft should be ignored') }
-							}
-						},
-						{
-							id: 'msg-reply',
-							threadId: '1a248b8112a2e0c4',
-							labelIds: ['INBOX'],
-							internalDate: String(Date.UTC(2026, 11, 6, 12, 5, 0)),
-							payload: {
-								headers: [
-									{ name: 'From', value: 'Anthropic Support <support@anthropic.com>' },
-									{ name: 'Subject', value: 'Re: CVP Defense Access' }
-								],
-								parts: [
-									{
-										mimeType: 'text/plain',
-										body: {
-											data: b64url(
-												'Yes, Greymass CVP Defense Access covers members. Code: 551199 and key sk-ant-secret1234567890abcd.\n\nOn Dec 6, 2026, Daniel wrote:\n> Original quoted text'
-											)
-										}
-									}
-								]
-							}
-						}
-					]
-				}),
-				{ status: 200, headers: { 'content-type': 'application/json' } }
-			);
+			return new Response(JSON.stringify(threadFixturePayload()), {
+				status: 200,
+				headers: { 'content-type': 'application/json' }
+			});
 		}) as unknown as typeof fetch;
 
 		const adapter = new TrackerGmailWatchAdapter({

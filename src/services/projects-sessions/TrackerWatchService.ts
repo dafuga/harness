@@ -61,6 +61,10 @@ const eventSchema = z.strictObject({
 	draft: z.boolean().optional()
 });
 
+function watchError(message: string, status: number): Error & { status: number } {
+	return Object.assign(new Error(message), { status });
+}
+
 function defaultWatchId(): string {
 	return `w_${randomBytes(5).toString('hex')}`;
 }
@@ -81,7 +85,9 @@ export class TrackerWatchService {
 	}
 
 	add(raw: TrackerWatchAddInput): TrackerWatch {
-		const input = addSchema.parse(raw);
+		const parsed = addSchema.safeParse(raw);
+		if (!parsed.success) throw watchError(parsed.error.issues[0]?.message ?? 'invalid watch', 400);
+		const input = parsed.data;
 		const item = this.items.resolve(input.itemId);
 		const unblockOnReply = input.unblockOnReply ?? item.status === 'blocked';
 		const oneShot = input.oneShot ?? true;
@@ -104,14 +110,16 @@ export class TrackerWatchService {
 
 	remove(watchId: string): TrackerWatch {
 		const cancelled = this.watches.cancel(watchId, this.now());
-		if (!cancelled) throw new RangeError(`watch not found: ${watchId}`);
+		if (!cancelled) throw watchError(`watch not found: ${watchId}`, 404);
 		return cancelled;
 	}
 
 	applyEvent(watchId: string, rawEvent: InboundWatchEvent): TrackerWatchApplyResult {
-		const event = eventSchema.parse(rawEvent);
+		const parsed = eventSchema.safeParse(rawEvent);
+		if (!parsed.success) throw watchError(parsed.error.issues[0]?.message ?? 'invalid event', 400);
+		const event = parsed.data;
 		const watch = this.watches.find(watchId);
-		if (!watch) throw new RangeError(`watch not found: ${watchId}`);
+		if (!watch) throw watchError(`watch not found: ${watchId}`, 404);
 		if (this.watches.hasEvent(watch.id, event.externalEventId))
 			return { matched: true, duplicate: true, unblocked: false, watch };
 		if (watch.state !== 'active')
@@ -148,24 +156,33 @@ export class TrackerWatchService {
 		summary: string,
 		at: number
 	): TrackerWatchApplyResult {
-		const inserted = this.watches.recordEvent({
-			watchId: watch.id,
-			externalEventId: event.externalEventId,
-			sender: event.sender,
-			summary,
-			receivedAt: event.receivedAt,
-			recordedAt: at
+		return this.store.commitLocal<TrackerWatchApplyResult>(() => {
+			const inserted = this.watches.recordEvent({
+				watchId: watch.id,
+				externalEventId: event.externalEventId,
+				sender: event.sender,
+				summary,
+				receivedAt: event.receivedAt,
+				recordedAt: at
+			});
+			if (!inserted)
+				return { result: { matched: true, duplicate: true, unblocked: false, summary, watch } };
+			const shouldUnblock =
+				watch.unblockOnReply && this.items.get(watch.itemId).status === 'blocked';
+			const fields: Record<string, string | null> = shouldUnblock
+				? { 'note+': summary, status: 'open', blocked_reason: null }
+				: { 'note+': summary };
+			const updated = watch.oneShot ? (this.watches.markTriggered(watch.id, at) ?? watch) : watch;
+			return {
+				operation: { itemId: watch.itemId, fields, actor: 'watch' },
+				result: {
+					matched: true,
+					duplicate: false,
+					unblocked: shouldUnblock,
+					summary,
+					watch: updated
+				}
+			};
 		});
-		if (!inserted) return { matched: true, duplicate: true, unblocked: false, summary, watch };
-		const item = this.items.get(watch.itemId);
-		const shouldUnblock = watch.unblockOnReply && item.status === 'blocked';
-		const fields: Record<string, string | null> = { 'note+': summary };
-		if (shouldUnblock) {
-			fields.status = 'open';
-			fields.blocked_reason = null;
-		}
-		this.store.appendLocal({ itemId: watch.itemId, fields, actor: 'watch' });
-		const updated = watch.oneShot ? (this.watches.markTriggered(watch.id, at) ?? watch) : watch;
-		return { matched: true, duplicate: false, unblocked: shouldUnblock, summary, watch: updated };
 	}
 }

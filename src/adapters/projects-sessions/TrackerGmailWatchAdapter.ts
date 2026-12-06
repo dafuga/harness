@@ -9,6 +9,7 @@ import type {
 import { gmailNativeId } from './tracker-gmail-send-adapter/gmailDraftMime';
 import { toGmailWatchEvent } from './tracker-gmail-watch-adapter/gmailWatchMessage';
 import type {
+	GmailHttpFailure,
 	GmailMessageRecord,
 	TrackerGmailWatchAdapterConfig
 } from './TrackerGmailWatchAdapter.types';
@@ -16,12 +17,7 @@ import type { TrackerWatch } from '../../repositories/projects-sessions/TrackerW
 import { redactInboundWatchSummary } from '../../utils/projects-sessions/redactInboundWatchSummary';
 
 const DEFAULT_TIMEOUT_MS = 12_000;
-const TOKEN_PATTERN = /^[A-Za-z0-9._~-]{1,4096}$/;
-
-interface GmailHttpFailure extends Error {
-	status: number;
-	retryAfterMs?: number;
-}
+const TOKEN_PATTERN = /^[A-Za-z0-9._~+/=-]{1,4096}$/;
 
 function gmailHttpError(status: number, retryAfterMs?: number): GmailHttpFailure {
 	return Object.assign(new Error(`Gmail API returned HTTP ${status}`), { status, retryAfterMs });
@@ -39,7 +35,7 @@ function parseRetryAfter(header: string | null): number | undefined {
 
 function buildSearchQuery(watch: TrackerWatch): string {
 	const parts: string[] = [];
-	if (watch.criteria.sender) parts.push(`from:${watch.criteria.sender}`);
+	if (watch.criteria.sender) parts.push(`from:"${watch.criteria.sender.replace(/"/g, '')}"`);
 	if (watch.criteria.subject) parts.push(`subject:"${watch.criteria.subject.replace(/"/g, '')}"`);
 	return parts.join(' ');
 }
@@ -94,8 +90,13 @@ export class TrackerGmailWatchAdapter implements InboundWatchAdapter {
 		const events: InboundWatchMatch[] = [];
 		const cursors: Record<string, string> = {};
 		for (const watch of watches) {
-			const messages = await this.fetchMessages(watch, root, headers, signal);
-			collectMatches(this.config.account, watch, messages, { events, cursors });
+			try {
+				const messages = await this.fetchMessages(watch, root, headers, signal);
+				collectMatches(this.config.account, watch, messages, { events, cursors });
+			} catch (error) {
+				if (isGmailHttpFailure(error) && error.status === 404) continue;
+				throw error;
+			}
 		}
 		return { events, cursors };
 	}
