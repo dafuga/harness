@@ -2,7 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { handOffPart } from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
+import {
+	handOffPart,
+	toolFixTitle
+} from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
 import type { FailureSort } from '../../../src/commands/development-tooling/build-command/buildFailureSort.types';
 import { createTempDirectory } from '../../support/temporary';
 import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
@@ -89,17 +92,89 @@ describe('handing an escalated part to a tool-fix tracker item', () => {
 			component: 'Pill',
 			stages: [{ detail: 'label clipped 183x14' }]
 		});
-		expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'note']);
-		const [, add, note] = calls;
-		expect(add).toEqual(expect.arrayContaining(['--project', 'harness', '--force']));
-		expect(add[1]).toMatch(/^Tool fix/);
-		expect(add[1]).toContain('zv81my49pj');
+		expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'unlaunch', 'note']);
+		const [, add, unlaunch, note] = calls;
+		expect(add).toEqual(
+			expect.arrayContaining([
+				'--project',
+				'harness',
+				'--model',
+				'gemini-4-neon:medium',
+				'--later',
+				'--force'
+			])
+		);
+		expect(add[1]).toBe(toolFixTitle(request));
+		expect(add[1]).toMatch(/^Tool fix:/);
+		expect(add[1]).not.toContain('Pill');
+		expect(unlaunch).toEqual(['unlaunch', 'tf1abc2def', '--never']);
 		expect(note.slice(0, 2)).toEqual(['note', 'tf1abc2def']);
 		expect(note[2]).toContain('zv81my49pj: Pill');
 		expect(note[2]).toContain('fix the build tool, not the page');
 		expect(note[2]).toContain(sent.evidence);
 		expect(note[2]).toContain('label clipped 183x14');
 		expect(note[2]).toMatch(/ \| harness info build-rules \(Spent 7, real: real rows .*\)$/);
+	});
+
+	test('dedupes tool-fix items by root-cause failure signature across parts and builds', async () => {
+		const first = await failedPill();
+		const second = await failedPill();
+		second.item = 'otherbuild99';
+		second.part = {
+			...second.part,
+			name: 'Action button',
+			component: 'ActionButton',
+			stages: [
+				{
+					stage: 'tester',
+					actor: 'harness part tester',
+					result: 'fail',
+					cause: 'contract',
+					detail: 'label clipped 92x14',
+					minutes: 1,
+					costUsd: 0
+				}
+			]
+		};
+		const different = await failedPill();
+		different.part = {
+			...different.part,
+			stages: [
+				{
+					stage: 'code',
+					actor: 'claude-haiku-5-5',
+					result: 'fail',
+					cause: 'code',
+					detail: 'worker failed: stopped at the 17 min part limit',
+					minutes: 17,
+					costUsd: 0
+				}
+			]
+		};
+		expect(toolFixTitle(first)).toBe(toolFixTitle(second));
+		expect(toolFixTitle(first)).not.toBe(toolFixTitle(different));
+
+		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
+		const open: { id: string; title: string; project: string }[] = [];
+		const calls: string[][] = [];
+		const call = async (args: string[]) => {
+			calls.push(args);
+			if (args[0] === 'check') return JSON.stringify({ open, ignored: [] });
+			if (args[0] === 'add') {
+				open.push({ id: 'tf1root001', title: args[1], project: 'harness' });
+				return JSON.stringify({ id: 'tf1root001' });
+			}
+			return '';
+		};
+		const sent1 = await handOffPart(first, { env, call });
+		const sent2 = await handOffPart(second, { env, call });
+		expect(sent1.doctor).toBe('tf1root001');
+		expect(sent2.doctor).toBe('tf1root001');
+		expect(calls.filter((row) => row[0] === 'add')).toHaveLength(1);
+		expect(calls.filter((row) => row[0] === 'unlaunch')).toEqual([
+			['unlaunch', 'tf1root001', '--never']
+		]);
+		expect(calls.filter((row) => row[0] === 'note')).toHaveLength(2);
 	});
 
 	test('writes the evidence and opens no item for a split, variant or MOCK run', async () => {
@@ -120,15 +195,16 @@ describe('keeping exactly one tool-fix item across retries and duplicates', () =
 		const { calls, call } = fakeTracker({}, true);
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
 		expect((await handOffPart(request, { env, call })).doctor).toBe('tf1abc2def');
-		expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'note']);
+		expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'unlaunch', 'note']);
 	});
 
 	test('reuses an open tool-fix item on the tracker or receipt without adding a second', async () => {
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
-		const title = 'Tool fix for build zv81my49pj: Pill';
+		const requestForTitle = await failedPill();
+		const title = toolFixTitle(requestForTitle);
 		const open = [{ id: 'tf1open999', title, project: 'harness' }];
 		const checked = fakeTracker({ open });
-		const first = await handOffPart(await failedPill(), { env, call: checked.call });
+		const first = await handOffPart(requestForTitle, { env, call: checked.call });
 		expect(first.doctor).toBe('tf1open999');
 		expect(checked.calls.map((row) => row[0])).toEqual(['check', 'note']);
 		const request = await failedPill();
@@ -141,10 +217,11 @@ describe('keeping exactly one tool-fix item across retries and duplicates', () =
 
 	test('refuses to reopen an ignored tool-fix item', async () => {
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
-		const title = 'Tool fix for build zv81my49pj: Pill';
+		const request = await failedPill();
+		const title = toolFixTitle(request);
 		const ignored = [{ id: 'tf1ign0red', title, project: 'harness' }];
 		const { calls, call } = fakeTracker({ ignored });
-		await expect(handOffPart(await failedPill(), { env, call })).rejects.toThrow(/ignored/);
+		await expect(handOffPart(request, { env, call })).rejects.toThrow(/ignored/);
 		expect(calls.map((row) => row[0])).toEqual(['check']);
 	});
 });
