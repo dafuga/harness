@@ -3,23 +3,47 @@ import type { CountInputTokens } from './requestContext.types';
 
 const patch = 28;
 const pictureOverhead = 256;
+const encryptedCharsPerToken = 3;
 const dataUrl = /^data:image\/[a-z0-9.+-]+;base64,/i;
 
 /**
- * Estimate request input, counting each readable inline picture by its pixels: one token per
- * 28-pixel patch of the original plus a flat overhead. A picture whose size cannot be read
- * stays counted as the text it was sent as.
+ * Estimate request input, counting each readable inline picture by its pixels (one token per
+ * 28-pixel patch plus a flat overhead), encrypted thinking/reasoning payloads by encoded length,
+ * and omitting cache_control metadata. Unreadable picture data stays counted as text.
  */
 export function inputTokens(value: unknown, count: CountInputTokens): number {
-	let pictures = 0;
+	let extra = 0;
 	const text = JSON.stringify(value, function (this: unknown, key: string, item: unknown) {
-		const encoded = typeof item === 'string' ? pictureData(this, key, item) : undefined;
+		if (key === 'cache_control') return undefined;
+		if (typeof item !== 'string') return item;
+		const encrypted = encryptedTokens(this, key, item);
+		if (encrypted !== undefined) {
+			extra += encrypted;
+			return '';
+		}
+		const encoded = pictureData(this, key, item);
 		const pixels = encoded === undefined ? undefined : pictureSize(encoded);
 		if (!pixels) return item;
-		pictures += Math.ceil(pixels[0] / patch) * Math.ceil(pixels[1] / patch) + pictureOverhead;
+		extra += Math.ceil(pixels[0] / patch) * Math.ceil(pixels[1] / patch) + pictureOverhead;
 		return '';
 	});
-	return count(text) + pictures;
+	return (text === undefined ? 0 : count(text)) + extra;
+}
+
+const encryptedField: Record<string, string> = {
+	thinking: 'signature',
+	redacted_thinking: 'data',
+	reasoning: 'encrypted_content'
+};
+
+/** Estimate tokens for opaque base64 thinking signatures and encrypted reasoning payloads. */
+function encryptedTokens(holder: unknown, key: string, item: string): number | undefined {
+	const block = holder as { type?: unknown; thinking?: unknown } | null;
+	if (!block || typeof block.type !== 'string' || encryptedField[block.type] !== key)
+		return undefined;
+	if (block.type === 'thinking' && typeof block.thinking === 'string' && block.thinking.length > 0)
+		return 0;
+	return Math.ceil(item.length / encryptedCharsPerToken);
 }
 
 /** The base64 of a data URL, or of a `data` field beside an image media type. */
