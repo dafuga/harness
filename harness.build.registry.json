@@ -533,14 +533,15 @@
 			"target": "packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte",
-				"packages/hub/test/components/shared-primitives/reminder-row-action-button.test.ts"
+				"packages/hub/test/components/shared-primitives/reminder-row-action-button.test.ts",
+				"packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts"
 			],
 			"owner": "HubRemindersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "0e6132b41e8502e36fcff00cdcf2b41b07790772",
-			"receipt": "2bc568498b19e19f873ca2a0d6cbdbcde7656aee399a1034a84c5049f495f767",
-			"at": "2026-12-05T21:15:35.693Z"
+			"commit": "7e124f066b5cda6f9b5bfd8cfcc91abbce8f1885",
+			"receipt": "2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43",
+			"at": "2026-12-06T16:13:58.425Z"
 		},
 		{
 			"component": "SectionHeading",
