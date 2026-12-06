@@ -4421,11 +4421,17 @@
         "registered": "7789a022b588aaa26bf444cb92371c29566b6448",
         "checkpoint": "6cf6c6e0bda9e2db77221dd23f1e44bcfd91bc75",
         "sorted": {
-          "rule": "Spent 4",
-          "kind": "visual",
-          "action": "adopt",
-          "why": "only visual rows failed and no eye judged them",
-          "freeUsed": true
+          "rule": "Spent 7",
+          "kind": "real",
+          "action": "escalate",
+          "why": "real rows still fail after both coder turns",
+          "freeUsed": true,
+          "rows": 4
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/8ds532mwbe/artboard-0",
+          "doctor": "5n9vgkgkah",
+          "rows": 4
         }
       }
     ],
