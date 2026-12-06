@@ -1,0 +1,20 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-K4xSRz/source
+
+ ✓ test/commands/build-command/component-registry.test.ts (27 tests) 24ms
+ ✓ test/commands/build-command/component-registry-alias-build.test.ts (8 tests) 56ms
+ ✓ test/commands/build-command/component-registry-git.test.ts (8 tests) 12653ms
+   ✓ reading the list through the git remote > a checkout sees an existing component without rebasing onto the shared branch  1061ms
+   ✓ reading the list through the git remote > a shared branch without the file lists nothing; a file on it still counts as existing  1230ms
+   ✓ planning a component across computers > the first plan to propose it owns it; the second sees whose it is  1522ms
+   ✓ planning a component across computers > two plans that propose it at the same moment get one owner  1143ms
+   ✓ planning a component across computers > a planned component changes hands only by compare-and-swap on the row that was seen  2000ms
+   ✓ planning a component across computers > a failed build is recorded with its evidence, and only by the page that owns it  1458ms
+   ✓ preserving and retrying crop aliases across failures and ref races > failed() and takeover plan() keep crop, aliases, and note on the ref  1447ms
+   ✓ preserving and retrying crop aliases across failures and ref races > alias() retries on ref races and falls back when a PLANNED ref becomes EXISTING  2785ms
+
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Start at  00:44:05
+   Duration  17.27s (transform 970ms, setup 864ms, collect 2.91s, tests 12.73s, environment 0ms, prepare 109ms)
+
