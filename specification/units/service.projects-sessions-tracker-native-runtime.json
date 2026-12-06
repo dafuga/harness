@@ -33,6 +33,7 @@
 			"src/services/projects-sessions/TrackerNativeRuntimeService.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/composeOutgoingDrafts.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/composeTrackerResponder.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/composeTrackerWatches.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/configuredTrackerDestinations.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/configuredTrackerReminderHost.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/migrateTrackerChiefReviews.ts",
@@ -176,6 +177,7 @@
 			"TrackerNativeRuntimeOptions",
 			"composeOutgoingDrafts",
 			"composeTrackerResponder",
+			"composeTrackerWatches",
 			"configuredTrackerDestinations",
 			"configuredTrackerReminderHost",
 			"migrateTrackerChiefReviews",
@@ -561,6 +563,21 @@
 			{
 				"name": "composeTrackerResponder.composed",
 				"type": "Pick< ReturnType<typeof composeTrackerDispatch>, 'permitAutomatic' | 'permitDue' | 'scheduler' >",
+				"required": true
+			},
+			{
+				"name": "composeTrackerWatches.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "composeTrackerWatches.items",
+				"type": "TrackerItemReadRepository",
+				"required": true
+			},
+			{
+				"name": "composeTrackerWatches.now",
+				"type": "() => number",
 				"required": true
 			},
 			{
@@ -3724,6 +3741,34 @@
 					{
 						"name": "composeTrackerResponder",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "composeTrackerWatches",
+				"inputs": [
+					{
+						"name": "composeTrackerWatches.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "composeTrackerWatches.items",
+						"type": "TrackerItemReadRepository",
+						"required": true
+					},
+					{
+						"name": "composeTrackerWatches.now",
+						"type": "() => number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "composeTrackerWatches",
+						"type": "TrackerWatchService"
 					}
 				],
 				"errors": [],
@@ -9445,6 +9490,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.projects-sessions-tracker-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.agents-providers-tracker-dispatcher",
 			"via": "import",
 			"origin": "derived"
@@ -9611,6 +9661,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-spoke-sync",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-watch",
 			"via": "import",
 			"origin": "derived"
 		},

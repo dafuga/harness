@@ -34,6 +34,7 @@
 			"src/services/projects-sessions/tracker-local-api-service/trackerManualLaunch.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerPhoneReplicaResponse.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerPhoneReplicaResponse.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerWatchEndpoint.ts",
 			"src/services/projects-sessions/tracker-local-api-service/writeTrackerItem.ts",
 			"src/services/projects-sessions/tracker-local-api-service/writeTrackerItem.types.ts"
 		],
@@ -83,6 +84,7 @@
 			"planTrackerManualLaunch",
 			"phoneReplicaResponse",
 			"Respond",
+			"trackerWatchEndpoint",
 			"writeTrackerItem",
 			"TrackerItemRoute",
 			"TrackerItemWrite"
@@ -534,6 +536,21 @@
 				"name": "phoneReplicaResponse.respond",
 				"type": "Respond",
 				"required": true
+			},
+			{
+				"name": "trackerWatchEndpoint.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "trackerWatchEndpoint.parts",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "trackerWatchEndpoint.watches",
+				"type": "TrackerWatchService",
+				"required": false
 			},
 			{
 				"name": "writeTrackerItem.request",
@@ -1474,6 +1491,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerWatchEndpoint",
+				"inputs": [
+					{
+						"name": "trackerWatchEndpoint.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "trackerWatchEndpoint.parts",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "trackerWatchEndpoint.watches",
+						"type": "TrackerWatchService",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerWatchEndpoint",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "writeTrackerItem",
 				"inputs": [
 					{
@@ -1536,6 +1581,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.projects-sessions-mock-inbound-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.agents-providers-classify-tracker-task",
 			"via": "import",
 			"origin": "derived"
@@ -1591,6 +1641,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-redact-inbound-watch-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-ask-options",
 			"via": "import",
 			"origin": "derived"
@@ -1627,6 +1682,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-watch",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -1697,6 +1757,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-recurring-service-tracker-box-job-admin",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-watch",
 			"via": "import",
 			"origin": "derived"
 		}
