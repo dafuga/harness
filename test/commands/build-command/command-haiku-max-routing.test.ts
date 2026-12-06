@@ -27,6 +27,7 @@ import {
 } from '../../../src/commands/development-tooling/build-command/designReferenceDrawing';
 import type { DrawSession } from '../../../src/commands/development-tooling/build-command/designReferenceDrawing.types';
 import { coderOptions } from '../../../src/commands/development-tooling/build-command/liveTaskBuild';
+import { planCallLimits } from '../../../src/commands/development-tooling/build-command/planCallDeadline';
 import {
 	buildEyeModel,
 	defaultEyeModel,
@@ -118,6 +119,29 @@ test('design drawing and self-check review always resolve to claude-haiku-5-5:ma
 		]);
 	}));
 
+test('design drawing defaults call timeout to at least 900000 ms and respects HARNESS_DESIGN_CALL_MS', () =>
+	withTempDir('design-call-timeout-', async (root) => {
+		const previous = process.env.HARNESS_DESIGN_CALL_MS;
+		try {
+			delete process.env.HARNESS_DESIGN_CALL_MS;
+			runner.call.mockReset();
+			runner.call.mockResolvedValue({ model: 'claude-haiku-5-5', costUsd: 0.01, data: { ok: true } });
+			const step = { stage: 'desktop' as const, prompt: 'Draw desktop.', images: [], schema: z.object({ ok: z.boolean() }) };
+			const run = () => climb({ cwd: root, run: root, budget: 2, attempts: [] }, step, () => {});
+			await run();
+			expect(runner.call.mock.calls[0][1].limitMs).toBeGreaterThanOrEqual(900_000);
+			process.env.HARNESS_DESIGN_CALL_MS = '1200000';
+			await run();
+			expect(runner.call.mock.calls[1][1].limitMs).toBe(1_200_000);
+			process.env.HARNESS_DESIGN_CALL_MS = '300000';
+			await run();
+			expect(runner.call.mock.calls[2][1].limitMs).toBe(300_000);
+		} finally {
+			if (previous === undefined) delete process.env.HARNESS_DESIGN_CALL_MS;
+			else process.env.HARNESS_DESIGN_CALL_MS = previous;
+		}
+	}));
+
 test('plan steps always resolve to claude-haiku-5-5:max and retry on Haiku max without escalating', () =>
 	withTempDir('plan-haiku-max-', async (root) => {
 		runner.call.mockReset();
@@ -146,6 +170,12 @@ test('plan steps always resolve to claude-haiku-5-5:max and retry on Haiku max w
 			'claude-haiku-5-5:max'
 		]);
 	}));
+
+test('plan stage calls default timeout to at least 900000 ms and respect HARNESS_PLAN_CALL_MS', () => {
+	expect(planCallLimits({}).deadlineMs).toBeGreaterThanOrEqual(900_000);
+	expect(planCallLimits({ HARNESS_PLAN_CALL_MS: '1200000' }).deadlineMs).toBe(1_200_000);
+	expect(planCallLimits({ HARNESS_PLAN_CALL_MS: '300000' }).deadlineMs).toBe(300_000);
+});
 
 test('build part coder, ladder, and eye reviewer always resolve to claude-haiku-5-5:max', async () => {
 	expect(coderOptions({})).toEqual({

@@ -32,9 +32,9 @@ export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
 	phone: 'haiku',
 	review: 'haiku'
 };
-/** The limit of one model call: eight minutes, or HARNESS_DESIGN_CALL_MS milliseconds. */
+/** The limit of one model call: fifteen minutes, or HARNESS_DESIGN_CALL_MS milliseconds. */
 const callMs = () =>
-	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_DESIGN_CALL_MS, 480_000);
+	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_DESIGN_CALL_MS, 900_000);
 
 /** Whether `model` names Haiku max (including omitted `--model`). */
 export function startsWithHaiku(model: string | undefined): boolean {

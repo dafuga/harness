@@ -2,7 +2,7 @@
 import { ExpectedCliError } from '../../../core/errors';
 import type { DeadlineCall, DeadlineOptions } from './planCallDeadline.types';
 /** How long one plan model call may run once it is admitted, and how long it may wait for admission before that is said. */
-const callMs = 360_000;
+const callMs = 900_000;
 const noticeMs = 60_000;
 /** How long a plan call may wait for its resource reservation: a day, so a loaded host delays a plan instead of ending it. */
 export const planAdmissionWaitMs = 86_400_000;
