@@ -1,0 +1,41 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubWorkDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Work list toolbar\",\"Work item list\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nAlready listed shared components (reuse exact name to add usedBy, or skip): [\"WorkItemRow\",\"StatusBadge\",\"StatusFilterChip\",\"TextButton\"]\nRegion 2/2 (div):\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|Work in progress||680x720\ne203|e190|div||||640x584\ne229|e203|div||||640x56\ne230|e229|div||||176x32\ne231|e230|div|||Tunnel health check|176x16\ne232|e230|div|||Grok box · Grok Bot · In progress|176x16\ne233|e229|span|||tomorrow|72x24\ne234|e203|div||||640x56\ne235|e234|div||||200x32\ne236|e235|div|||Signed desktop release pipeline|200x16\ne237|e235|div|||Harness · Release bot · Blocked|200x16\ne238|e234|span|||Mon|40x24\ne239|e203|div||||640x56\ne240|e239|div||||168x32\ne241|e240|div|||Pricing FAQ copy review|168x16\ne242|e240|div|||Website · Research · In progress|168x16\ne243|e239|span|||Mon|40x24\ne244|e203|div||||640x56\ne245|e244|div||||160x32\ne246|e245|div|||Carrier busy retry|160x16\ne247|e245|div|||Nudge · Grok Bot · In progress|160x16\ne248|e244|span|||Tue|40x24\ne249|e203|div||||640x56\ne250|e249|div||||200x32\ne251|e250|div|||Tracker check command|200x16\ne252|e250|div|||Tracker · Tracker keeper · In progress|200x16\ne253|e249|span|||Wed|40x24\ne254|e203|div||||640x56\ne255|e254|div||||208x32\ne256|e255|div|||iOS paired overview checks|208x16\ne257|e255|div|||Harness · Harness builder · In progress|208x16\ne258|e254|span|||Thu|40x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0096994,
+    "minutes": 1.8234091131999972,
+    "queuedMinutes": 0.4173686194499993,
+    "usage": {
+      "input_tokens": 2974,
+      "output_tokens": 18804,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "WorkItemRow",
+        "description": "Repeated 640x56 work item row with a title line, a source · owner · status meta line, and a right-aligned due-day label (tomorrow, Mon, Tue, Wed, Thu).",
+        "usedBy": [
+          "Work item list"
+        ],
+        "decision": "reuse",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}
