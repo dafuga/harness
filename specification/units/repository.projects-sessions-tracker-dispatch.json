@@ -31,6 +31,7 @@
 			"TrackerDispatchRepository.legacyRuns",
 			"TrackerDispatchRepository.adoptLegacy",
 			"TrackerDispatchRepository.retireLegacy",
+			"TrackerDispatchRepository.transferDeclinedLaunch",
 			"TrackerDispatchRepository.assertLegacyRollbackSafe",
 			"TrackerDispatchRepository.candidates",
 			"TrackerDispatchRepository.humanRedoCandidates",
@@ -46,6 +47,7 @@
 			"retireLegacyRun",
 			"trackerLaunchOverlap",
 			"liveLaunchRun",
+			"rerouteDeclinedLaunch",
 			"TrackerDispatchCommitTarget",
 			"TrackerDispatchCommitRequest",
 			"humanRedoCandidates",
@@ -114,6 +116,11 @@
 			{
 				"name": "TrackerDispatchRepository.retireLegacy.run",
 				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "TrackerDispatchRepository.transferDeclinedLaunch.request",
+				"type": "Omit<Parameters<typeof rerouteDeclinedLaunch>[2], 'node' | 'now'>",
 				"required": true
 			},
 			{
@@ -195,6 +202,21 @@
 			{
 				"name": "liveLaunchRun.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "rerouteDeclinedLaunch.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "rerouteDeclinedLaunch.read",
+				"type": "(id: string) => TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "rerouteDeclinedLaunch.request",
+				"type": "{ node: string; id: string; token: string; target: string; reason: string; retry?: TrackerRunReceipt; now: number; }",
 				"required": true
 			},
 			{
@@ -709,6 +731,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "TrackerDispatchRepository.transferDeclinedLaunch",
+				"inputs": [
+					{
+						"name": "TrackerDispatchRepository.transferDeclinedLaunch.request",
+						"type": "Omit<Parameters<typeof rerouteDeclinedLaunch>[2], 'node' | 'now'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerDispatchRepository.transferDeclinedLaunch",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerDispatchRepository.assertLegacyRollbackSafe",
 				"inputs": [],
 				"outputs": [
@@ -902,6 +942,34 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "rerouteDeclinedLaunch",
+				"inputs": [
+					{
+						"name": "rerouteDeclinedLaunch.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "rerouteDeclinedLaunch.read",
+						"type": "(id: string) => TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "rerouteDeclinedLaunch.request",
+						"type": "{ node: string; id: string; token: string; target: string; reason: string; retry?: TrackerRunReceipt; now: number; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "rerouteDeclinedLaunch",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "humanRedoCandidates",

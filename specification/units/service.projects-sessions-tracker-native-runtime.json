@@ -443,6 +443,7 @@
 			"automaticQueueHold",
 			"automaticHostHold",
 			"transferHeldTrackerLaunch",
+			"transferDeclinedRetry",
 			"flagRecovery",
 			"saveRecovery",
 			"maxRecoveryAttempts",
@@ -2796,6 +2797,31 @@
 			{
 				"name": "transferHeldTrackerLaunch.hold",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.repository",
+				"type": "TrackerDispatchRepository",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.options",
+				"type": "TrackerDispatchSchedulerOptions",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.event",
+				"type": "TrackerDispatchEvent",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.observed",
+				"type": "Extract<TrackerDispatchResult, { status: 'recorded' }>",
 				"required": true
 			},
 			{
@@ -8255,6 +8281,44 @@
 					{
 						"name": "transferHeldTrackerLaunch",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "transferDeclinedRetry",
+				"inputs": [
+					{
+						"name": "transferDeclinedRetry.repository",
+						"type": "TrackerDispatchRepository",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.options",
+						"type": "TrackerDispatchSchedulerOptions",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.event",
+						"type": "TrackerDispatchEvent",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.observed",
+						"type": "Extract<TrackerDispatchResult, { status: 'recorded' }>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "transferDeclinedRetry",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
