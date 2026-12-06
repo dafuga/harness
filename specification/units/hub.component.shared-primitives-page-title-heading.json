@@ -16,7 +16,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/PageTitleHeading.svelte"],
-		"symbols": ["PageTitleHeading", "example"]
+		"symbols": ["PageTitleHeading", "example", "examples"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -26,6 +26,12 @@
 				"type": "string",
 				"required": true,
 				"description": "Text shown as the page title heading."
+			},
+			{
+				"name": "PageTitleHeading.variant",
+				"type": "'top-bar'",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

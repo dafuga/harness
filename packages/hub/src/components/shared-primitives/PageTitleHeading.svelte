@@ -5,14 +5,18 @@
 	export const example = {
 		label: 'Harness · Designs'
 	};
+
+	export const examples = {
+		HubRemindersPage: { label: 'Reminders', variant: 'top-bar' as const }
+	};
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let { label, variant }: { label: string; variant?: 'top-bar' } = $props();
 </script>
 
 <hx-section data-harness-component="page-title-heading">
-	<hx-h1 class="page-title-heading">{label}</hx-h1>
+	<hx-h1 class="page-title-heading" data-variant={variant}>{label}</hx-h1>
 </hx-section>
 
 <style>
@@ -30,5 +34,14 @@
 		font-weight: 700;
 		line-height: 24px;
 		white-space: nowrap;
+	}
+
+	/* The top-bar variant: a heading as wide as its text, 27px tall, at weight 600. */
+	.page-title-heading[data-variant='top-bar'] {
+		width: max-content;
+		height: 27px;
+		font-weight: 600;
+		line-height: 25.2px;
+		letter-spacing: normal;
 	}
 </style>
