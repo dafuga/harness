@@ -201,13 +201,13 @@ describe('unsortable failures open one tool-fix item and rerun after the fix', (
 			const pill = blocked.taskBuild!.parts.find((row) => row.component === 'Pill')!;
 			expect(pill.sorted).toMatchObject({ rule: 'Spent 8', kind: 'unsorted', action: 'escalate' });
 			expect(pill.handoff?.doctor).toBe('tf1unsort1');
-			expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'note']);
+			expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'unlaunch', 'note']);
 			fixed = true;
 			const second = ports(() => ({ turns: 1 }));
 			const built = await runTaskBuild(receipt, buildPlanFixture(), second.ports, async () => {});
 			expect(built.status).toBe('built');
 			expect(second.calls.filter((row) => /^work \S+ hub\.Pill /.test(row))).toHaveLength(1);
-			expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'note']);
+			expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'unlaunch', 'note']);
 		});
 	});
 
@@ -226,7 +226,7 @@ describe('unsortable failures open one tool-fix item and rerun after the fix', (
 			};
 			await runOnce();
 			await runOnce();
-			expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'note', 'note']);
+			expect(calls.map((row) => row[0])).toEqual(['check', 'add', 'unlaunch', 'note', 'note']);
 		});
 	});
 });

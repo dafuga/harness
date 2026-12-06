@@ -59,13 +59,25 @@ export async function handOffPart(request: HandoffRequest, effects: HandoffEffec
 	return { evidence, doctor: toolFix };
 }
 
+function stripPartNames(text: string, part: Pick<BuildPart, 'name' | 'component'>): string {
+	let cleaned = text;
+	for (const label of new Set([part.component, part.name].filter((s) => s && s.length >= 2))) {
+		const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		cleaned = cleaned.replace(new RegExp(`\\b${escaped}\\b`, 'g'), '<part>');
+	}
+	return cleaned;
+}
+
 /** Normalize a stage detail into a part-agnostic root-cause signature so duplicates share one item. */
 function rootCauseSignature(request: Pick<HandoffRequest, 'part' | 'sort'>): string {
 	const last = request.part.stages.at(-1);
 	const stage = last?.stage ?? 'unknown';
-	const head = (last?.detail ?? '').split(/[\n|]/)[0].trim();
+	const head = stripPartNames((last?.detail ?? '').split(/[\n|]/)[0].trim(), request.part);
 	const normalized = head
-		.replace(/\b(?:packages|src|output|test)\/[^\s:,)]+/g, '<path>')
+		.replace(/\bjudge\s+[0-9a-f]{6,40}\b/gi, 'judge <hash>')
+		.replace(/(?:\/[^\s:,)'"]+)+\/(?:packages|src|output|test)\/[^\s:,)'"]+/g, '<path>')
+		.replace(/\b(?:packages|src|output|test)\/[^\s:,)'"]+/g, '<path>')
+		.replace(/\bu_[a-z0-9]{6,}\b/gi, '<unit>')
 		.replace(/\be\d+\b/g, '<el>')
 		.replace(/\b\d+(?:[x,.]\d+)*\b/g, '<n>')
 		.replace(/\s+/g, ' ')
