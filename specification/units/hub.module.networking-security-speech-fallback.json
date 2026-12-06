@@ -1,0 +1,150 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.module.networking-security-speech-fallback",
+	"uid": "u_i7l3hcpha7",
+	"kind": "module",
+	"title": "speechFallback",
+	"responsibility": "Records browser audio and uploads clips to /api/speech when Web Speech API is unavailable.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/lib/networking-security/speechFallback.ts",
+			"packages/hub/src/lib/networking-security/speechFallback.types.ts"
+		],
+		"symbols": [
+			"canUseBrowserSpeech",
+			"fetchSpeechStatus",
+			"startPaidSpeechFallback",
+			"PaidSpeechStatus",
+			"PaidSpeechResultMeta",
+			"PaidSpeechEvents",
+			"FallbackRecorderHandlers",
+			"FallbackRecorder",
+			"PaidSpeechOptions",
+			"BrowserSpeechHost"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "canUseBrowserSpeech.host",
+				"type": "BrowserSpeechHost",
+				"required": false
+			},
+			{
+				"name": "fetchSpeechStatus.fetchImpl",
+				"type": "typeof fetch",
+				"required": false
+			},
+			{
+				"name": "startPaidSpeechFallback.events",
+				"type": "PaidSpeechEvents",
+				"required": true
+			},
+			{
+				"name": "startPaidSpeechFallback.options",
+				"type": "PaidSpeechOptions",
+				"required": false,
+				"default": {}
+			}
+		],
+		"outputs": [
+			{
+				"name": "canUseBrowserSpeech",
+				"type": "boolean"
+			},
+			{
+				"name": "fetchSpeechStatus",
+				"type": "Promise<PaidSpeechStatus>"
+			},
+			{
+				"name": "startPaidSpeechFallback",
+				"type": "()"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "canUseBrowserSpeech",
+				"inputs": [
+					{
+						"name": "canUseBrowserSpeech.host",
+						"type": "BrowserSpeechHost",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "canUseBrowserSpeech",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "fetchSpeechStatus",
+				"inputs": [
+					{
+						"name": "fetchSpeechStatus.fetchImpl",
+						"type": "typeof fetch",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "fetchSpeechStatus",
+						"type": "Promise<PaidSpeechStatus>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "startPaidSpeechFallback",
+				"inputs": [
+					{
+						"name": "startPaidSpeechFallback.events",
+						"type": "PaidSpeechEvents",
+						"required": true
+					},
+					{
+						"name": "startPaidSpeechFallback.options",
+						"type": "PaidSpeechOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "startPaidSpeechFallback",
+						"type": "()"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/lib/networking-security/speechFallback.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/lib/networking-security/speechFallback.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

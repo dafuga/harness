@@ -46,7 +46,9 @@ test('startPaidSpeechFallback records, posts to /api/speech, and reports transcr
 			endedWith = message;
 		}
 	};
-	const recorder = createFakeRecorder(new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm' }));
+	const recorder = createFakeRecorder(
+		new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm' })
+	);
 	const stop = startPaidSpeechFallback(events, {
 		fetchImpl: async (_url, init) => {
 			if (!init || init.method === 'GET') {

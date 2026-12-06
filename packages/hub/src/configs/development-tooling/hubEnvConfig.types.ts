@@ -23,6 +23,14 @@ export interface HubEnv {
 	 * Not a secret. Unset hides browser notifications and refuses the sender.
 	 */
 	HARNESS_PUSH_PUBLIC_KEY?: string;
+	/** Project-scoped OpenAI API key provisioned via Credential Vault for paid speech fallback. */
+	HARNESS_SPEECH_OPENAI_API_KEY?: string;
+	/** OpenAI transcription model override (defaults to gpt-4o-mini-transcribe). */
+	HARNESS_SPEECH_OPENAI_MODEL?: string;
+	/** Daily paid transcription cap in seconds per actor (defaults to 300 = 5 min/day). */
+	HARNESS_SPEECH_DAILY_LIMIT_SECONDS?: string;
+	/** Set to "1" in local/staging to use deterministic mock speech fixtures; forbidden in production. */
+	HARNESS_SPEECH_MOCK?: string;
 	DB?: D1Database;
 	CACHE?: R2Bucket;
 	EVIDENCE?: R2Bucket;
