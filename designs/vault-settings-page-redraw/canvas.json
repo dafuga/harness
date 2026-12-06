@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "VaultSettingsPage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Vault settings: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Vault settings: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Vault settings: phone"
+		}
+	]
+}
