@@ -96,6 +96,8 @@ test('coveredTexts still catches real in-dialog and visible page overlaps while 
 		const srOnlySpillHtml = `<!doctype html><html><body style="margin:0;padding:24px;font:16px/1.4 sans-serif">
 			<label style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);background:#fff;border:1px solid #000">Screen reader only label</label>
 			<div style="width:120px;height:8px;border:1px solid #000;background:#fff">\n  \t\n\u00a0</div>
+			<div style="width:120px;height:8px;border:1px solid #000;background:#fff">\\n</div>
+			<div style="width:120px;height:8px;border:1px solid #000;background:#fff">\\n \\t\\r\u200b</div>
 			<div style="width:120px;height:12px;border:1px solid #000;background:#fff">Visible text spilling out</div>
 		</body></html>`;
 		await withArtboardPage(

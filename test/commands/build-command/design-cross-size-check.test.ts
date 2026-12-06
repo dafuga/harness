@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { crossSizeContentProblems } from '../../../src/commands/development-tooling/build-command/designCrossSizeCheck';
 import { layoutBrief } from '../../../src/commands/development-tooling/build-command/designDrawRounds';
 import type { RoundsState } from '../../../src/commands/development-tooling/build-command/designDrawRounds.types';
+import { referencePrompt } from '../../../src/commands/development-tooling/build-command/designReferenceArtboards';
 import type { BoardSnapshot } from '../../../src/commands/development-tooling/build-command/designSelfCheckDefects.types';
 import { productRuleProblems } from '../../../src/commands/development-tooling/build-command/designShellAndRuleChecks';
 
@@ -52,6 +53,30 @@ describe('cross-size design parity checks and rework brief', () => {
 		expect(crossSizeContentProblems([desktop, missingActionPhone]).map((p) => p.problem)).toEqual([
 			'Phone is missing action "copy code" shown on desktop.'
 		]);
+	});
+
+	test('does not fail Phone full-screen overlay sheets for missing Desktop background-scrim page buttons', () => {
+		const desktopWithScrim = {
+			...board('Desktop', ['Step 1']),
+			actions: [
+				'Atlas Recommended Always on',
+				'Cedar Free space unknown',
+				'Studio Mac Used yesterday',
+				'Other… Write your own answer'
+			]
+		};
+		const phoneSheet = {
+			...board('Phone', ['Step 1']),
+			actions: [],
+			isOverlay: true
+		};
+		expect(crossSizeContentProblems([desktopWithScrim, phoneSheet])).toEqual([]);
+
+		const desktopOverlay = { ...desktopWithScrim, isOverlay: true };
+		expect(crossSizeContentProblems([desktopOverlay, phoneSheet])).toEqual([]);
+
+		const nonOverlayPhone = { ...board('Phone', ['Step 1']), actions: [] };
+		expect(crossSizeContentProblems([desktopWithScrim, nonOverlayPhone]).length).toBeGreaterThan(0);
 	});
 
 	test('includes desktop html in tablet and phone briefs during rework even with reviewed pictures', () => {
@@ -109,11 +134,20 @@ describe('tablet row-list product rule parity', () => {
 			...board('Desktop', ['Atlas', 'Birch', 'Cedar']),
 			lists: [{ itemCount: 5, columns: 3, avgWidth: 220, avgHeight: 160, hasActionButtons: false }]
 		};
-		expect(
-			productRuleProblems([desktopGrid, tabletDetail], false).some((p) =>
-				/full-width single-column rows/i.test(p.problem)
-			)
-		).toBe(true);
+		const gridProblems = productRuleProblems([desktopGrid, tabletDetail], false);
+		expect(gridProblems.some((p) => /full-width single-column rows/i.test(p.problem))).toBe(true);
+		expect(gridProblems.some((p) => /content-height compact tiles/i.test(p.problem))).toBe(true);
+		expect(gridProblems.some((p) => /square tiles/i.test(p.problem))).toBe(false);
+	});
+
+	test('phone referencePrompt asks for content-height compact tiles instead of square tiles', async () => {
+		const prompt = await referencePrompt(process.cwd(), 'HubProjectsPage', [], {
+			layout: 'phone',
+			size: { width: 390, height: 844 },
+			brief: 'Show projects.'
+		});
+		expect(prompt).toContain('content-height compact tiles');
+		expect(prompt).not.toMatch(/square tiles/i);
 	});
 
 	test('flags collapsed phone row lists even when desktop has multiple cards if one card has a multi-column grid', () => {
