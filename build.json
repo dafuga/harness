@@ -3814,7 +3814,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.32753712000000007,
+  "costUsd": 0.7346097500000002,
   "inventoryMinutes": 0.06958748738333334,
   "taskBuild": {
     "plan": "output/build-plans/VaultRequestReviewDialog/run-d3et16",
@@ -4319,6 +4319,16 @@
             "result": "fail",
             "cause": "code",
             "minutes": 0.10561657123332843
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "costUsd": 0.40707263000000005,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 24.1803239127
           }
         ],
         "action": "edit",
@@ -4333,7 +4343,8 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-request-review-dialog.test.ts"
-          ]
+          ],
+          "results": []
         },
         "sorted": {
           "rule": "Spent 8",
