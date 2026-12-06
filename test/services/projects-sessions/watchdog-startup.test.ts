@@ -3,6 +3,7 @@ import { WatchdogStartupService } from '../../../src/services/projects-sessions/
 import type { StartupScan } from '../../../src/services/projects-sessions/WatchdogStartupService.types';
 import {
 	codexTrust,
+	geminiTrust,
 	host,
 	item,
 	minute,
@@ -105,4 +106,35 @@ test('preserves alerts on read failure, deduplicates alerts and clears only its 
 			items: [item({ needsDaniel: true, question: 'separate question' })]
 		}).clearAlerts
 	).toEqual([{ id: item().id, clearQuestion: false }]);
+});
+
+test('alerts CoS immediately when a running Gemini pane sits on Antigravity folder trust', () => {
+	const geminiPane = pane({
+		name: 'auto-ha986a-r628',
+		screen: geminiTrust,
+		cwd: '/tmp/ops-workdir'
+	});
+	const geminiRun = run({ id: 628, cli: 'gemini', tmux: geminiPane.name, startedAt: now - minute });
+	const geminiReason = `Antigravity is waiting at its folder trust prompt in ${geminiPane.name}. Chief of Staff, please inspect the pane and resolve the prompt.`;
+	expect(
+		service.plan({
+			host,
+			now,
+			items: [item()],
+			runs: [geminiRun],
+			panes: [geminiPane]
+		}).actions
+	).toEqual([
+		{
+			id: item().id,
+			pane: geminiPane.name,
+			paneKey: geminiPane.key,
+			kind: 'folder trust',
+			action: 'alert',
+			reason: geminiReason,
+			identity: `${geminiPane.key}:gemini:folder trust`,
+			writeAlert: true,
+			question: `${host}: ${geminiReason}`
+		}
+	]);
 });

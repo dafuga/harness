@@ -5,6 +5,7 @@ import {
 	claudeTrust,
 	codex,
 	codexTrust,
+	geminiTrust,
 	host,
 	item,
 	pane,
@@ -56,6 +57,11 @@ test('startupPrompt recognizes the active provider menu and only confirms select
 		cli: 'claude',
 		kind: 'folder trust',
 		confirmable: true
+	});
+	expect(service.startupPrompt(pane({ screen: geminiTrust, cwd: '/tmp/ops-workdir' }))).toEqual({
+		cli: 'gemini',
+		kind: 'folder trust',
+		confirmable: false
 	});
 	const wrongSelection = codexTrust.replace('› 1.', '  1.').replace('  2.', '› 2.');
 	for (const capture of [

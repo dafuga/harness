@@ -22,7 +22,7 @@ import { managedTmuxEnvironment, missingTmuxSession } from './trackerTmuxClose';
 import { trackerManagedProviderEnvironment } from './trackerManagedProviderCommands';
 import { trackerCpuBudgetEnvironment } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerStartupCause } from './trackerStartupCause';
-import { confirmGeminiWorktreeTrust } from './trackerClaudeTrust';
+import { confirmGeminiWorktreeTrust, pretrustGeminiWorkspace } from './trackerClaudeTrust';
 
 export const workerScript = `#!/bin/sh
 set -u
@@ -94,6 +94,40 @@ function launchEnvironment(
 	];
 }
 
+function tmuxSessionArgs(
+	{ worktree, windowName }: TrackerManagedTarget,
+	{ node, socket, token, tmux: session }: TrackerManagedReceipt,
+	{ script, command, cpuBudget }: TrackerManagedExec,
+	environment: readonly string[]
+) {
+	const gemini = environment.includes('HARNESS_TRACKER_GEMINI=1');
+	return [
+		'-f',
+		'/dev/null',
+		'-L',
+		trackerSocket(node, socket),
+		'new-session',
+		'-d',
+		'-s',
+		session,
+		...(windowName ? ['-n', windowName] : []),
+		'-e',
+		`HARNESS_TRACKER_ATTEMPT=${token}`,
+		...(gemini ? ['-e', 'HARNESS_TRACKER_GEMINI=1'] : []),
+		'-c',
+		worktree,
+		'/usr/bin/env',
+		'-i',
+		...environment,
+		'/bin/sh',
+		script,
+		dirname(script),
+		token,
+		...(cpuBudget ? ['/usr/bin/nice', '-n', '10'] : []),
+		...command.argv
+	];
+}
+
 /** Start a detached worker. Outside the home project, lower priority lets Harbor win contention. */
 export async function launchTmux(
 	target: TrackerManagedTarget,
@@ -101,38 +135,15 @@ export async function launchTmux(
 	execution: TrackerManagedExec,
 	signal: AbortSignal
 ): Promise<string | undefined> {
-	const { tmux, worktree, windowName } = target;
+	const { tmux, worktree } = target;
 	const { node, socket, token } = receipt;
-	const { script, command, cpuBudget } = execution;
+	const { script, command } = execution;
 	const environment = launchEnvironment(target, receipt, execution);
 	const gemini = environment.includes('HARNESS_TRACKER_GEMINI=1');
+	if (gemini) pretrustGeminiWorkspace(command.home, worktree);
 	const created = await runTrackerHostCommand(
 		tmux,
-		[
-			'-f',
-			'/dev/null',
-			'-L',
-			trackerSocket(node, socket),
-			'new-session',
-			'-d',
-			'-s',
-			receipt.tmux,
-			...(windowName ? ['-n', windowName] : []),
-			'-e',
-			`HARNESS_TRACKER_ATTEMPT=${token}`,
-			...(gemini ? ['-e', 'HARNESS_TRACKER_GEMINI=1'] : []),
-			'-c',
-			worktree,
-			'/usr/bin/env',
-			'-i',
-			...environment,
-			'/bin/sh',
-			script,
-			dirname(script),
-			token,
-			...(cpuBudget ? ['/usr/bin/nice', '-n', '10'] : []),
-			...command.argv
-		],
+		tmuxSessionArgs(target, receipt, execution, environment),
 		signal
 	);
 	if (created.code !== 0)
