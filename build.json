@@ -4287,6 +4287,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRow.svelte: e63 [style] expected: text colour rgb(86,96,106), text size 10px, line-height 14px (1.4), as the design draws \"Due now Atlas · Weekly\"; seen: text colour rgb(13,26,38), text size 16px, line-height normal",
             "cause": "differs",
             "minutes": 2.5602565201333336
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-c33x8nxtpy-reminder-row for hub.component.shared-primitives-reminder-row at ef4155c4da0fb0dc76b6a3825d9cd5059cb06c28",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.08033292556665837
           }
         ],
         "action": "edit",
