@@ -41,6 +41,7 @@ import {
 } from './tracker-native-runtime-service/nativeTrackerLinks';
 import { TrackerMachineService } from './TrackerMachineService';
 import { composeTrackerFleet } from './tracker-native-runtime-service/composeTrackerFleet';
+import { composeTrackerWatches } from './tracker-native-runtime-service/composeTrackerWatches';
 import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
 import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
@@ -164,10 +165,8 @@ function composeItemApi(
 		runs,
 		machines: runtime.machines,
 		jobs: recurring?.jobs,
-		recurring: {
-			role,
-			history: recurring && ((id, limit) => recurring.repo.history(id, limit))
-		}
+		watches: composeTrackerWatches(store, items, runtimeNow),
+		recurring: { role, history: recurring && ((id, limit) => recurring.repo.history(id, limit)) }
 	});
 }
 

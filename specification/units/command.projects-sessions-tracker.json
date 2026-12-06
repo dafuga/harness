@@ -31,6 +31,7 @@
 			"src/commands/projects-sessions/tracker-command/nativeTrackerRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerRunRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerTimedItemRequest.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerWatchRequest.ts",
 			"src/commands/projects-sessions/tracker-command/printNativeTrackerAddHint.ts",
 			"src/commands/projects-sessions/tracker-command/printNativeTrackerError.ts",
 			"src/commands/projects-sessions/tracker-command/readTrackerJsonFile.ts",
@@ -106,6 +107,9 @@
 			"nativeTrackerRunRequest",
 			"nativeTrackerQuery",
 			"nativeTrackerTimedItemRequest",
+			"nativeTrackerWatchOptions",
+			"nativeTrackerWatchUsage",
+			"nativeTrackerWatchRequest",
 			"printNativeTrackerAddHint",
 			"refuseNativeTrackerRequest",
 			"readTrackerJsonFile",
@@ -449,12 +453,22 @@
 				"required": true
 			},
 			{
-				"name": "nativeTrackerTimedItemRequest.[id, ...words]",
+				"name": "nativeTrackerTimedItemRequest.words",
 				"type": "string[]",
 				"required": true
 			},
 			{
 				"name": "nativeTrackerTimedItemRequest.values",
+				"type": "Record<string, string | boolean | undefined>",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerWatchRequest.[action, target, ...rest]",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerWatchRequest.values",
 				"type": "Record<string, string | boolean | undefined>",
 				"required": true
 			},
@@ -782,6 +796,18 @@
 			{
 				"name": "nativeTrackerTimedItemRequest",
 				"type": "NativeTrackerRequest | undefined"
+			},
+			{
+				"name": "nativeTrackerWatchOptions",
+				"type": "unknown"
+			},
+			{
+				"name": "nativeTrackerWatchUsage",
+				"type": "unknown"
+			},
+			{
+				"name": "nativeTrackerWatchRequest",
+				"type": "NativeTrackerRequest"
 			},
 			{
 				"name": "printNativeTrackerAddHint",
@@ -1670,7 +1696,7 @@
 						"required": true
 					},
 					{
-						"name": "nativeTrackerTimedItemRequest.[id, ...words]",
+						"name": "nativeTrackerTimedItemRequest.words",
 						"type": "string[]",
 						"required": true
 					},
@@ -1687,6 +1713,34 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nativeTrackerWatchRequest",
+				"inputs": [
+					{
+						"name": "nativeTrackerWatchRequest.[action, target, ...rest]",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerWatchRequest.values",
+						"type": "Record<string, string | boolean | undefined>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerWatchRequest",
+						"type": "NativeTrackerRequest"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
