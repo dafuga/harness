@@ -5,10 +5,7 @@ import {
 	scopeGithubIssueIntake
 } from '../../../helpers/planning-collaboration/planGithubIssueIntake';
 import type { GithubIssueIntakeOptions } from '../../../helpers/planning-collaboration/planGithubIssueIntake.types';
-import type {
-	TrackerAdapterCandidate,
-	TrackerAdapterSource
-} from '../../../repositories/projects-sessions/TrackerAdapterRepository.types';
+import type { TrackerAdapterSource } from '../../../repositories/projects-sessions/TrackerAdapterRepository.types';
 import type {
 	TrackerAdapterCommentEvent,
 	TrackerAdapterIntakePolicy,
@@ -93,17 +90,6 @@ export function githubCommentEvent(
 		...(failedRetest && { failedRetest }),
 		note: failedRetest ? `${note}\nFailed retest reported on GitHub.` : note
 	};
-}
-
-export function matchesGithubIssue(
-	source: TrackerAdapterSource,
-	record: Pick<TrackerAdapterIntakeRecord, 'key'>,
-	item: TrackerAdapterCandidate,
-	matchesItem?: TrackerAdapterIntakePolicy['matchesItem']
-): boolean {
-	const reference = new RegExp(`(?:^|[^\\w])#${record.key}(?![0-9])`, 'i');
-	if (!reference.test(item.title)) return false;
-	return matchesItem ? matchesItem(item) : item.title.toLowerCase().includes(source.target);
 }
 
 function issueNotes(
