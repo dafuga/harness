@@ -4085,6 +4085,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e71 [style] expected: background rgb(250,252,254), padding 12px 12px 12px 12px, as the design draws this part (e71); seen: background rgb(242,245,250), padding 14px 16px 14px 16px (captured on dcnuc3, handed over from Mac) | Reused as it is from the shared component list, so judged on its own rows only: the style of e71 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Trusted computer card, Card list, Trusted computers list, VaultSettingsPage): 3 content rows (e77 text \"Studio Mac\", e78 text \"Active now\", e79 text \"Connected\"), the size that follows from them (171x162 in the design) and the picture against shared-4.png.",
             "cause": "differs",
             "minutes": 0.5438864527833338
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-wmyeh91y1s-card-frame for hub.component.shared-primitives-card-frame at 3d0d32964ed02f57ef62a0bddf890f8ac3546e9d",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.05439602361666815
           }
         ],
         "action": "edit",
