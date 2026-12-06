@@ -6,7 +6,7 @@ import { drawSources } from './designDrawSources';
 import { boardName, drawLayout, saveArtboards } from './designFromReferences';
 import { referenceLayouts } from './designReferenceArtboards';
 import { extractPageContent } from './designSharedShell';
-import { DesignBudgetExceededError, startsWithHaiku } from './designReferenceDrawing';
+import { DesignBudgetExceededError } from './designReferenceDrawing';
 import { selfCheck } from './designSelfCheck';
 import type { Drawn, DrawTools } from './designFromReferences.types';
 import type { DrawRounds, RoundsAsk, RoundsState } from './designDrawRounds.types';
@@ -49,9 +49,6 @@ export function layoutBrief(state: RoundsState, layout: keyof Drawn): string {
 	return [sources.brief, same, desktopHtml].join('\n\n');
 }
 
-const escalatedModel = (fix: string | undefined, model: string | undefined) =>
-	fix && startsWithHaiku(model) ? 'antigravity-claude-sonnet-5-5' : undefined;
-
 const existingContent = (
 	reworkHtml: RoundsState['sources']['reworkHtml'],
 	layout: keyof Drawn,
@@ -69,7 +66,6 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 		const own = problems?.filter((p) => p.artboard === boardName(layout));
 		if (own && !own.length) continue;
 		const fix = own && correction(state.drawn, layout, own, Boolean(state.sources.sharedShell));
-		const model = escalatedModel(fix, tools.session.model);
 		const { root, target, compare } = ask;
 		const brief = layoutBrief(state, layout);
 		const { pictures, reworkHtml, hasRework, sharedShell } = state.sources;
@@ -84,7 +80,6 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 				compare: compare && !hasRework,
 				fix,
 				existingHtml,
-				model,
 				sharedShell
 			},
 			tools

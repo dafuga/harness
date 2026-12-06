@@ -10,7 +10,7 @@ const defaultLadder: readonly TrackerModelRung[] = [
 		id: 'haiku',
 		cli: 'claude',
 		model: 'claude-haiku-5-5',
-		effort: 'high',
+		effort: 'max',
 		price: { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.2 }
 	},
 	{

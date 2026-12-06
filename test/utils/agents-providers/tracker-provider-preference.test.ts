@@ -16,7 +16,7 @@ test('maps every work kind to its Claude rung while the preference is on', () =>
 		['Add tests for the parser', 'buildflexity', 'claude-sonnet-5-5', 'low'],
 		['Fix a race condition in the queue', 'buildflexity', 'claude-sonnet-5-5', 'high'],
 		['[hard] Fix an intermittent crash', 'buildflexity', 'claude-sonnet-5-5', 'high'],
-		['Add the parser module', 'harness', 'claude-haiku-5-5', 'medium'],
+		['Add the parser module', 'harness', 'claude-haiku-5-5', 'max'],
 		['Deploy to preprod', 'buildflexity', 'claude-opus-5-5', 'high'],
 		['Deploy to preprod', 'harness', 'claude-sonnet-5-5', 'high'],
 		['Open the dashboard in Chrome', 'buildflexity', 'gpt-6.1-terra', 'medium'],

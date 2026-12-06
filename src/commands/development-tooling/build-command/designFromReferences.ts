@@ -62,6 +62,18 @@ function layoutStepPrompt(
 const sharedShellWritten =
 	'The shared Hub wrapper injects the light (:root) and dark (:root[data-theme="dark"]) project design tokens and complete HTML shell; use var(--hx-*) tokens for every colour so light and dark render cleanly, and return ONLY {"title","html"} for inside <div class="hub-shell-content"><!-- PAGE_CONTENT --></div> without <!doctype>, <html>, <aside>, or .tabbar.';
 
+function definedTokenNames(css: string): string[] {
+	const names = new Set<string>();
+	for (const [, name] of css.matchAll(/(?:^|[;{\s"'])(--[\w-]+)\s*:/g)) names.add(name);
+	return [...names].sort();
+}
+
+function sharedShellTokenPrompt(shell: NonNullable<LayoutAsk['sharedShell']>): string {
+	const allowed = definedTokenNames(`${shell.lightTokensCss}\n${shell.darkTokensCss}`);
+	if (!allowed.length) return sharedShellWritten;
+	return `${sharedShellWritten}\nAllowed CSS custom properties injected by the shell (use ONLY these --* token names; never invent undefined --hx-* variables): ${allowed.join(', ')}.`;
+}
+
 const shellComposer =
 	(
 		ask: LayoutAsk,
@@ -102,7 +114,7 @@ export async function drawLayout(ask: LayoutAsk, tools: DrawTools) {
 		size,
 		brief,
 		fills: fills && largestFills(fills),
-		written: ask.sharedShell ? sharedShellWritten : undefined
+		written: ask.sharedShell ? sharedShellTokenPrompt(ask.sharedShell) : undefined
 	};
 	const prompt = await referencePrompt(root, target, shown, asked);
 	const images = await shrunkPictures(browser, shown, { run, prefix: 'reference-' + layout });

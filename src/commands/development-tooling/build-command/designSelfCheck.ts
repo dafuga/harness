@@ -18,7 +18,7 @@ import {
 } from './designCrossSizeCheck';
 import { designProductRules, hubShellContract } from './designProductRules';
 import type { HubShellContract } from './designProductRules.types';
-import { climb, startsWithHaiku } from './designReferenceDrawing';
+import { climb } from './designReferenceDrawing';
 import { shrunkPictures, withArtboardPage } from './designReferenceRender';
 import { findCards, findDesignerNotes, findSidebar } from './designSelfCheckDefects';
 import {
@@ -183,13 +183,8 @@ async function visionProblems(
 	const prefix = 'check-' + round;
 	const images = await shrunkPictures(browser, pictures, { run: session.run, prefix });
 	const prompt = await reviewPrompt(ask, made, snapshots);
-	const escalated =
-		round > 0 && session.model !== undefined && startsWithHaiku(session.model)
-			? 'antigravity-claude-sonnet-5-5'
-			: undefined;
 	const step = {
 		stage: 'review' as const,
-		...(escalated ? { model: escalated } : {}),
 		prompt,
 		images,
 		schema: reviewAnswer
