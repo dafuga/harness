@@ -65,7 +65,10 @@ export function fakeRegistry(
 ) {
 	const calls: string[] = [];
 	const put = (owner: string, claim: RegistryClaim, more: Partial<RegistryRow>) => {
-		const row = { ...registryRow(claim.component, owner, { target: claim.target }), ...more };
+		const row = {
+			...registryRow(claim.component, owner, { target: claim.target, files: claim.files }),
+			...more
+		};
 		rows.splice(0, rows.length, ...(upsertEntry(rows, row) as RegistryRow[]));
 	};
 	const as = (owner: string): RegistryPort => ({
@@ -111,6 +114,7 @@ function buildRegistryPorts(
 		fake: ReturnType<typeof fakePorts>;
 		judged?: (part: BuildPart) => ExistingVerdict;
 		change?: TaskBuildPorts['change'];
+		testsOf?: TaskBuildPorts['testsOf'];
 		handoff?: TaskBuildPorts['handoff'];
 	}
 ) {
@@ -127,6 +131,7 @@ function buildRegistryPorts(
 			return given.judged?.(part) ?? seen;
 		},
 		...(given.change ? { change: given.change } : {}),
+		...(given.testsOf ? { testsOf: given.testsOf } : {}),
 		...(given.handoff ? { handoff: given.handoff } : {}),
 		registry: list.as(page)
 	};
@@ -148,6 +153,7 @@ export async function registryBuild(given: {
 	start?: boolean;
 	judged?: (part: BuildPart) => ExistingVerdict;
 	change?: TaskBuildPorts['change'];
+	testsOf?: TaskBuildPorts['testsOf'];
 	/** The failure hand-off of this build, in place of the fake one. */
 	handoff?: TaskBuildPorts['handoff'];
 	outcome?: (module: string) => Partial<WorkerOutcome>;
@@ -163,6 +169,7 @@ export async function registryBuild(given: {
 		fake,
 		judged: given.judged,
 		change: given.change,
+		testsOf: given.testsOf,
 		handoff: given.handoff
 	});
 	const receipt = receiptFixture(plan);

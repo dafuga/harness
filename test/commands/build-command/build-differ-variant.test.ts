@@ -8,19 +8,11 @@ import type {
 	BuildPart,
 	TaskBuild
 } from '../../../src/commands/development-tooling/build-command/buildTask.types';
-import { runListedBuild } from '../../../src/commands/development-tooling/build-command/componentRegistryRun';
 import { judgePart } from '../../../src/commands/development-tooling/build-command/part-tester/judgePart';
 import type { PartTools } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import { withTempDir } from '../../support/temporary';
 import { layoutFiles } from './buildLayoutFixture';
-import { fakePorts } from './buildTaskFixture';
-import {
-	fakeRegistry,
-	me,
-	registryBuild,
-	registryPlanFixture,
-	registryRow
-} from './componentRegistryFixture';
+import { me, registryBuild, registryRow } from './componentRegistryFixture';
 
 beforeEach(() => void vi.stubEnv('HARNESS_BUILD_MOCK', '1'));
 afterEach(() => void vi.unstubAllEnvs());
@@ -36,32 +28,27 @@ const chipDiffers = {
 };
 
 function frameBuildFixture() {
-	const framePart: BuildPart = {
-		name: 'Content card frame',
-		kind: 'component',
-		component: 'CardFrame',
-		description: 'Card frame',
-		target: `${layoutFiles}/CardFrame.svelte`,
-		test: 'packages/hub/test/components/shared-primitives/card-frame.hub-settings-home-page.test.ts',
-		task: 'build-rw1amkw9k8-card-frame',
-		uses: [],
-		reused: false,
-		action: 'edit',
-		extended: 'HubSettingsHomePage',
-		registry: { mark: 'reuse-existing', state: 'reuse', owner: 'vsg883' },
-		stages: []
-	};
-	const panelPart: BuildPart = {
+	const framePart = {
+		...{ name: 'Content card frame', kind: 'component', component: 'CardFrame' },
+		...{ description: 'Card frame', target: `${layoutFiles}/CardFrame.svelte` },
+		...{
+			test: 'packages/hub/test/components/shared-primitives/card-frame.hub-settings-home-page.test.ts'
+		},
+		...{ task: 'build-rw1amkw9k8-card-frame', uses: [], reused: false, action: 'edit' },
+		...{ extended: 'HubSettingsHomePage', stages: [] },
+		registry: { mark: 'reuse-existing', state: 'reuse', owner: 'vsg883' }
+	} as unknown as BuildPart;
+	const panelPart = {
 		...framePart,
-		name: 'Signed-in account panel',
-		component: 'SignedInAccountPanel',
-		target: `${layoutFiles}/SignedInAccountPanel.svelte`,
-		uses: ['Content card frame'],
+		...{ name: 'Signed-in account panel', component: 'SignedInAccountPanel' },
+		...{ target: `${layoutFiles}/SignedInAccountPanel.svelte`, uses: ['Content card frame'] },
 		...{ action: undefined, extended: undefined, registry: undefined }
-	};
+	} as unknown as BuildPart;
 	const build = {
-		plan: 'output/build-plans/HubSettingsHomePage/run-5Py6KU',
-		target: 'packages/hub/src/routes/settings/+page.svelte',
+		...{
+			plan: 'output/build-plans/HubSettingsHomePage/run-5Py6KU',
+			target: 'packages/hub/src/routes/settings/+page.svelte'
+		},
 		...{ codeModel: 'claude-haiku-5-5', intelligence: 'medium' as const },
 		...{ feature: 'build-rw1amkw9k8', worker: 'build-rw1amkw9k8', parts: [framePart, panelPart] }
 	} as unknown as TaskBuild;
@@ -72,8 +59,10 @@ function frameJudgeTools() {
 	const renderer = {
 		project: { root: '.', styles: [], html: '' },
 		part: async () => ({
-			example: { appearance: 'card' },
-			examples: { HubSettingsHomePage: { appearance: 'row' } },
+			...{
+				example: { appearance: 'card' },
+				examples: { HubSettingsHomePage: { appearance: 'row' } }
+			},
 			html: (p: { appearance?: string }) => ({
 				head: '',
 				body: `<div class="${p.appearance}"></div>`
@@ -84,11 +73,8 @@ function frameJudgeTools() {
 	};
 	const page = {
 		look: async () => ({
-			rows: [],
-			values: [],
-			built: [0, 0, 696, 30],
-			root: { width: 696, height: 30, padding: [16, 20, 16, 20] },
-			texts: []
+			...{ rows: [], values: [], built: [0, 0, 696, 30], texts: [] },
+			root: { width: 696, height: 30, padding: [16, 20, 16, 20] }
 		})
 	};
 	return { renderer, page } as unknown as PartTools;
@@ -97,54 +83,64 @@ function frameJudgeTools() {
 async function runCompatVariantBuild(root: string) {
 	const sorts: FailureSort[] = [];
 	const trackerCalls: string[][] = [];
-	const plan = registryPlanFixture(me);
-	const fake = fakePorts((m) =>
-		m === 'hub.StatusChip' ? { status: 'failed', checkPassed: false, turns: 1 } : {}
-	);
-	const marked = await registryBuild({ rows: existing(), start: false });
-	const markedChip = marked.part('StatusChip');
-	const fixed = { rows: 'plan/part-rows.json', hash: 'ab12', out: '/tested' };
-	const names = ['Page header', ...[...plan.main, ...plan.shared].map((part) => part.name)];
-	const rowsJson = JSON.stringify({ parts: names.map((part) => ({ part, rows: [] })), page: [] });
-	const ports = {
-		...fake.ports,
-		judge: async () => fixed,
-		judgeExisting: async (_: unknown, part: BuildPart) =>
-			part.component === 'StatusChip' ? chipDiffers : { passed: true, detail: '' },
-		change: async () => ({
-			cause: 'compat' as const,
-			detail: 'new prop "tone" is required',
-			ran: []
-		}),
-		handoff: async (input: Parameters<NonNullable<typeof fake.ports.handoff>>[0]) => {
+	const built = await registryBuild({
+		rows: existing(),
+		judged: (p) => (p.component === 'StatusChip' ? chipDiffers : { passed: true, detail: '' }),
+		outcome: (m) =>
+			m === 'hub.StatusChip' ? { status: 'failed', checkPassed: false, turns: 1 } : {},
+		change: async () => ({ cause: 'compat', detail: 'new prop "tone" is required', ran: [] }),
+		handoff: async (input) => {
 			sorts.push(input.sort);
 			const env = { HARNESS_BUILD_EVIDENCE_DIR: root };
 			return handOffPart(
 				{ ...input, root },
 				{ env, call: async (a) => (trackerCalls.push(a), '') }
 			);
-		},
-		source: async (p: string) => (p === fixed.rows ? rowsJson : fake.ports.source(p)),
-		registry: fakeRegistry(existing()).as(me)
+		}
+	});
+	return {
+		marked: built.result,
+		markedChip: built.part('StatusChip'),
+		sorts,
+		trackerCalls,
+		fake: built.fake
 	};
-	await runListedBuild(marked.result, { ...plan, name: me }, ports, async () => undefined);
-	return { marked, markedChip, sorts, trackerCalls, fake };
 }
 
 describe('automatic additive extension for a differing reused leaf component (#907)', () => {
-	test('extends a differing reuse-existing leaf component and publishes the updated pin', async () => {
+	test('extends a differing reuse-existing leaf component and publishes own files without caller tests', async () => {
+		const own = 'packages/hub/test/components/shared-primitives/status-chip.test.ts';
+		const caller = 'packages/hub/test/routes/hub-home-page.test.ts';
 		const built = await registryBuild({
 			rows: existing(),
-			judged: (part) =>
-				part.component === 'StatusChip' ? chipDiffers : { passed: true, detail: '' }
+			testsOf: async () => [own, caller],
+			judged: (p) => (p.component === 'StatusChip' ? chipDiffers : { passed: true, detail: '' })
 		});
 		expect(built.result.status).toBe('built');
-		expect(built.part('StatusChip')).toMatchObject({
-			action: 'edit',
-			extended: me,
-			test: 'packages/hub/test/components/shared-primitives/status-chip.hub-lists-page.test.ts'
-		});
+		expect(built.part('StatusChip')).toMatchObject({ action: 'edit', extended: me });
 		expect(built.modelCalls('StatusChip')).toHaveLength(2);
+		expect(built.list.rows.find((r) => r.component === 'StatusChip')?.files).toEqual([
+			`${layoutFiles}/StatusChip.svelte`,
+			own,
+			'packages/hub/test/components/shared-primitives/status-chip.hub-lists-page.test.ts'
+		]);
+		expect(built.list.calls).toContain('passed StatusChip f00d');
+	});
+
+	test('continues and publishes an extended component after a 0-turn failure marked it differs', async () => {
+		let tries = 0;
+		const built = await registryBuild({
+			rows: existing(),
+			judged: (p) => (p.component === 'StatusChip' ? chipDiffers : { passed: true, detail: '' }),
+			outcome: (m) =>
+				m === 'hub.StatusChip' && tries++ === 0
+					? { status: 'failed', checkPassed: false, turns: 0 }
+					: {}
+		});
+		expect(built.result.status).toBe('build-blocked');
+		expect(built.part('StatusChip').registry).toMatchObject({ state: 'differs' });
+		expect((await built.again()).status).toBe('built');
+		expect(built.part('StatusChip').registry).toMatchObject({ state: 'reuse', published: true });
 		expect(built.list.calls).toContain('passed StatusChip f00d');
 	});
 });
@@ -153,7 +149,7 @@ describe('variant-request routing with no failure-doctor hand-off (#907)', () =>
 	test('compat refusal on an extended shared component routes to variant-request without a doctor item', async () => {
 		await withTempDir('variant-compat-', async (root) => {
 			const { marked, markedChip, sorts, trackerCalls, fake } = await runCompatVariantBuild(root);
-			expect(marked.result.status).toBe('build-blocked');
+			expect(marked.status).toBe('build-blocked');
 			expect(sorts).toMatchObject([{ kind: 'reuse', action: 'variant-request' }]);
 			expect(markedChip.registry).toMatchObject({ state: 'differs' });
 			expect(markedChip.handoff?.doctor).toBeUndefined();
