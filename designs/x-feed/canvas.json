@@ -1,0 +1,10 @@
+{
+	"schemaVersion": 1,
+	"title": "X feed page: Following on desktop, tablet and iPhone, and its states",
+	"artboards": [
+		{ "file": "XFeedDesktop.html", "title": "Following on the web and Mac (desktop)" },
+		{ "file": "XFeedTablet.html", "title": "Following (tablet)" },
+		{ "file": "XFeedPhone.html", "title": "Following (iPhone)" },
+		{ "file": "XFeedStates.html", "title": "Empty, reading and unavailable states (desktop)" }
+	]
+}
