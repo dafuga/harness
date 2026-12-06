@@ -42,7 +42,7 @@ export async function designProductRules(root?: string): Promise<string[]> {
 		'Keep state and data consistent: if status says locked/signed-out/empty/unavailable (such as "Vault locked" or "Locked"), hide protected entries and usernames instead of still listing them.',
 		'Device trust uses Google sign-in and phone Face ID approval with number-match verification (new device shows a number, phone approval shows 3 numbers to tap the match, then Face ID) and waiting/approved/denied states; rough sign-in location (city or region) is fine. Never name pages, dialogs, or flows "pairing" (use device-trust / connect-device naming). NEVER draw flows where the user must type a pairing code or scan a QR code to pair.',
 		'Draw only capabilities the real codebase implements (check Hub/Vault/broker sources; never invent Password Generator, Secure notes, or Payment cards tabs) and use neutral sample data (Atlas, Birch, Cedar, Studio Mac), never personal names or handles.',
-		'Use plain user-facing product copy; never include internal, benchmark, or debug jargon (such as "Run time not measured", "not measured", "Sync: not recorded", telemetry, or placeholder/TODO text) in footers, status lines, or cards.',
+		'Use plain user-facing product copy; never include internal, benchmark, or debug jargon (such as "Run time not measured" in footers, internal timing/telemetry, or placeholder/TODO text) in footers, status lines, or cards. A plain muted "Not measured" or "Not recorded" value is allowed when a real field has no data.',
 		'Keep the visible <h1> page title, search bar placement (never inside a card on phone when top-level on desktop/tablet), and status block near the content consistent across Desktop, Tablet, and Phone.'
 	];
 }
