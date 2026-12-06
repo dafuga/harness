@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "VaultEntriesPage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Vault saved logins: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Vault saved logins: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Vault saved logins: phone"
+		}
+	]
+}
