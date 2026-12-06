@@ -11,7 +11,8 @@ export interface TaskProcessResult {
 /** Runs one task CLI command for a run input and resolves its captured exit code and stdout. */
 export type TaskProcessExecutor = (
 	command: string[],
-	input: TaskRunInput
+	input: TaskRunInput,
+	admitted?: (queued: TaskRunInput) => TaskRunInput
 ) => Promise<TaskProcessResult>;
 export interface TaskPublicEvent {
 	type: string;
@@ -32,6 +33,7 @@ export interface TaskPublicEvent {
 	};
 	message?: string;
 	error?: string | { type?: string; code?: string; message?: string; resets_at?: number };
+	api_error?: string;
 	rate_limit_info?: { status?: string; resetsAt?: number };
 	item?: { type?: string; text?: string };
 	modelUsage?: Record<string, unknown>;
