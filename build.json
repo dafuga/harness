@@ -3811,7 +3811,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.25810217,
+  "costUsd": 0.7104906,
   "inventoryMinutes": 0.055057074983333336,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
@@ -4295,6 +4295,16 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.08033292556665837
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "costUsd": 0.45238842999999995,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 17.63250777723333
           }
         ],
         "action": "edit",
@@ -4310,7 +4320,8 @@
           "added": [
             "packages/hub/test/components/shared-primitives/reminder-row.hub-reminders-page.test.ts"
           ]
-        }
+        },
+        "checkpoint": "1f03e6ece14a667c83491d706519e5fade4298ef"
       },
       {
         "name": "ReminderList",
