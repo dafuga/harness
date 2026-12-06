@@ -3,13 +3,16 @@
 <!-- @harness-uid u_jff2i2hv23 -->
 <script module lang="ts">
 	export const example = { label: 'Task', value: 'Rotate OpenAI key' };
+	export const examples = {
+		VaultSettingsPage: { label: 'Studio Mac', value: 'Active now', variant: 'identity' }
+	};
 </script>
 
 <script lang="ts">
-	let { label, value }: { label: string; value: string } = $props();
+	let { label, value, variant }: { label: string; value: string; variant?: 'identity' } = $props();
 </script>
 
-<hx-div data-harness-component="label-value-pair" class="lvp">
+<hx-div data-harness-component="label-value-pair" class="lvp" data-variant={variant}>
 	<hx-span class="lvp-label">{label}</hx-span>
 	<hx-span class="lvp-value">{value}</hx-span>
 </hx-div>
@@ -45,5 +48,31 @@
 		color: var(--hx-color-text);
 		font-size: var(--hx-type-size-sm);
 		font-weight: var(--hx-style-weight-semibold);
+	}
+
+	/* Identity variant: the name leads (16px semibold), its activity follows (13px muted), in an 86x44 box. */
+	.lvp[data-variant='identity'] {
+		width: 86px;
+		height: 44px;
+	}
+
+	.lvp[data-variant='identity'] .lvp-label,
+	.lvp[data-variant='identity'] .lvp-value {
+		height: auto;
+		margin-top: 0;
+		letter-spacing: normal;
+		line-height: var(--hx-style-leading-normal);
+	}
+
+	.lvp[data-variant='identity'] .lvp-label {
+		color: var(--hx-color-text);
+		font-size: var(--hx-type-size-base);
+		font-weight: var(--hx-style-weight-semibold);
+	}
+
+	.lvp[data-variant='identity'] .lvp-value {
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-regular);
 	}
 </style>

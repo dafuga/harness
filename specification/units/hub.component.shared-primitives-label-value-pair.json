@@ -16,7 +16,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/LabelValuePair.svelte"],
-		"symbols": ["LabelValuePair", "example"]
+		"symbols": ["LabelValuePair", "example", "examples"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -32,6 +32,12 @@
 				"type": "string",
 				"required": true,
 				"description": "Main text for the pair."
+			},
+			{
+				"name": "LabelValuePair.variant",
+				"type": "'identity'",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
