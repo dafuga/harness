@@ -1,0 +1,80 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-L0s7gp/source
+
+ ❯ test/commands/build-command/plan-cross-page-reuse.test.ts (2 tests | 2 failed) 6592ms
+   × cross-page reuse-planned matching in harness plan > VaultImportDialog (run-LlPj6J) reuses Login card, expiry helper, and biometric gate planned by VaultAddLoginDialog (run-ISWh5R) 3281ms
+     → expected { name: 'Detail card', …(5) } to be undefined
+   × cross-page reuse-planned matching in harness plan > VaultAddLoginDialog (run-ISWh5R) reuses Detail card, expiry timer, and biometric confirmation planned by VaultImportDialog (run-LlPj6J) 3309ms
+     → expected { name: 'Login card', …(5) } to be undefined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/plan-cross-page-reuse.test.ts > cross-page reuse-planned matching in harness plan > VaultImportDialog (run-LlPj6J) reuses Login card, expiry helper, and biometric gate planned by VaultAddLoginDialog (run-ISWh5R)
+AssertionError: expected { name: 'Detail card', …(5) } to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+{
+  "decision": "new",
+  "description": "Titled card built from the card frame, holding a section heading and label value pairs. Import summary shows Broker, Source, Entries and Time left pairs. Services shows a Service name pair.",
+  "designMatch": null,
+  "image": "shared-2.png",
+  "name": "Detail card",
+  "usedBy": [
+    "Import summary",
+    "Services",
+  ],
+}
+
+ ❯ expectImportReusesAddLogin test/commands/build-command/plan-cross-page-reuse.test.ts:32:60
+     30| 
+     31| function expectImportReusesAddLogin(plan: PlanOutput) {
+     32|  expect(plan.shared.find((p) => p.name === 'Detail card')).toBeUndefin…
+       |                                                            ^
+     33|  expect(plan.shared.find((p) => p.name === 'Login card')).toMatchObjec…
+     34|   name: 'Login card',
+ ❯ test/commands/build-command/plan-cross-page-reuse.test.ts:116:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ test/commands/build-command/plan-cross-page-reuse.test.ts:113:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/commands/build-command/plan-cross-page-reuse.test.ts > cross-page reuse-planned matching in harness plan > VaultAddLoginDialog (run-ISWh5R) reuses Detail card, expiry timer, and biometric confirmation planned by VaultImportDialog (run-LlPj6J)
+AssertionError: expected { name: 'Login card', …(5) } to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+{
+  "decision": "new",
+  "description": "Card that holds the Login heading, the line Add a login for npm, and label and value pairs for Site (npmjs.com), Computer (Studio Mac) and Time left (45s).",
+  "designMatch": null,
+  "image": "shared-3.png",
+  "name": "Login card",
+  "usedBy": [
+    "Login details",
+  ],
+}
+
+ ❯ expectAddLoginReusesImport test/commands/build-command/plan-cross-page-reuse.test.ts:77:59
+     75| 
+     76| function expectAddLoginReusesImport(plan: PlanOutput) {
+     77|  expect(plan.shared.find((p) => p.name === 'Login card')).toBeUndefine…
+       |                                                           ^
+     78|  expect(plan.shared.find((p) => p.name === 'Detail card')).toMatchObje…
+     79|   name: 'Detail card',
+ ❯ test/commands/build-command/plan-cross-page-reuse.test.ts:124:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ test/commands/build-command/plan-cross-page-reuse.test.ts:121:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  17:09:46
+   Duration  10.62s (transform 122ms, setup 140ms, collect 63ms, tests 6.59s, environment 0ms, prepare 33ms)
+
