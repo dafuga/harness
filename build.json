@@ -4036,7 +4036,7 @@
         "image": "shared-0.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-title-heading.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/page-title-heading.hub-reminders-page.test.ts",
         "task": "build-h1hjvd6vg6-page-title-heading",
         "uses": [],
         "reused": false,
@@ -4062,9 +4062,20 @@
             "minutes": 2.551427753100001
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubRemindersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageTitleHeading.svelte: e38 [example] expected: text \"Reminders\" visible to a person; seen: not in the page (DOM text: \"Harness · Designs\") | PageTitleHeading [example] expected: text \"Harness · Designs\" rendered without horizontal truncation within 93px; seen: text truncated/overflows at 153px (60px past 93px) | e38 [style] expected: width ~93px, as the design draws PageTitleHeading; seen: 184px (overflows design box by 91px) | shared-0.png [picture] expected: the part 93x27 px, the size the design crop draws it (each side within 2px or 4%); seen: 93x24 px",
+        "module": "hub.component.shared-primitives-page-title-heading",
+        "registered": "4edec38b8f5b01c12b4002762af95d9e353f75cb",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/page-title-heading.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/page-title-heading.hub-reminders-page.test.ts"
+          ]
+        }
       },
       {
         "name": "StatusChip",
