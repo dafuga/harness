@@ -18,15 +18,14 @@ import { surfaceFailures } from './partSurface';
 import { missingRows, noExampleFailure, textWidthFailures } from './partTextWidthChecks';
 import { unreadFailures } from './partUnread';
 import type {
+	LookAt,
 	PartJudgeInput,
 	PartDraw,
 	PartProps,
 	PartReport,
 	PartTools,
-	RowFailure,
 	Viewport
 } from './partTester.types';
-import type { LookAt } from './partTester.types';
 import type { Edges, PageSight } from './partVisibility.types';
 import {
 	fixedContent,
