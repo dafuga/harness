@@ -17,6 +17,7 @@
 			"src/services/projects-sessions/tracker-adapter-poll-service/manageTrackerAdapterSource.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/manageTrackerAdapterSource.types.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/readTrackerIntake.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/reconcileTrackedGithubIssues.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterPollError.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.types.ts"
@@ -79,9 +80,12 @@
 			"readTrackerIssues",
 			"readTrackerComments",
 			"trackerTesterLogin",
+			"completeTrackerGithubPoll",
+			"githubReconciliationError",
 			"TrackerAdapterPollError",
 			"TrackerAdapterPollError.constructor",
 			"assertTrackerPollActive",
+			"trackerAdapterPollFailure",
 			"trackerAdapterSourceInput",
 			"TrackerAdapterSourceFields"
 		]
@@ -411,6 +415,21 @@
 				"required": false
 			},
 			{
+				"name": "completeTrackerGithubPoll.context",
+				"type": "TrackerAdapterIntakeContext",
+				"required": true
+			},
+			{
+				"name": "completeTrackerGithubPoll.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "completeTrackerGithubPoll.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
 				"name": "TrackerAdapterPollError.constructor.message",
 				"type": "string",
 				"required": true
@@ -419,6 +438,11 @@
 				"name": "assertTrackerPollActive.signal",
 				"type": "AbortSignal",
 				"required": true
+			},
+			{
+				"name": "trackerAdapterPollFailure.error",
+				"type": "Error",
+				"required": false
 			},
 			{
 				"name": "trackerAdapterSourceInput.input",
@@ -537,8 +561,20 @@
 				"type": "boolean"
 			},
 			{
+				"name": "completeTrackerGithubPoll",
+				"type": "unknown"
+			},
+			{
+				"name": "githubReconciliationError",
+				"type": "unknown"
+			},
+			{
 				"name": "assertTrackerPollActive",
 				"type": "void"
+			},
+			{
+				"name": "trackerAdapterPollFailure",
+				"type": "TrackerAdapterPollError"
 			},
 			{
 				"name": "trackerAdapterSourceInput",
@@ -1201,6 +1237,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "completeTrackerGithubPoll",
+				"inputs": [
+					{
+						"name": "completeTrackerGithubPoll.context",
+						"type": "TrackerAdapterIntakeContext",
+						"required": true
+					},
+					{
+						"name": "completeTrackerGithubPoll.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "completeTrackerGithubPoll.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "completeTrackerGithubPoll",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "assertTrackerPollActive",
 				"inputs": [
 					{
@@ -1222,6 +1286,24 @@
 					}
 				],
 				"errorStatus": "found"
+			},
+			{
+				"name": "trackerAdapterPollFailure",
+				"inputs": [
+					{
+						"name": "trackerAdapterPollFailure.error",
+						"type": "Error",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAdapterPollFailure",
+						"type": "TrackerAdapterPollError"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "trackerAdapterSourceInput",
@@ -1319,6 +1401,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-adapter-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		},
