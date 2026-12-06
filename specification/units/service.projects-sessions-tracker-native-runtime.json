@@ -280,6 +280,7 @@
 			"TrackerFinalReport",
 			"runSessionName",
 			"closeFinishedTrackerSessions",
+			"closeLeakedFinishedSessions",
 			"linkedWorkActive",
 			"trackerGithubCli",
 			"trackerGithubRequest",
@@ -321,6 +322,7 @@
 			"trackerHostLaunch",
 			"configuredHostDispatch",
 			"ClaudeStartupFailure",
+			"TrackerPaneCloser",
 			"TrackerHostSession",
 			"TrackerHostDispatchSettings",
 			"TrackerHostRouteItem",
@@ -1319,6 +1321,36 @@
 				"required": true
 			},
 			{
+				"name": "closeLeakedFinishedSessions.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "closeLeakedFinishedSessions.driver",
+				"type": "Pick<TrackerWatchdogPort, 'close'>",
+				"required": true
+			},
+			{
+				"name": "closeLeakedFinishedSessions.panes",
+				"type": "readonly WatchdogPane[]",
+				"required": true
+			},
+			{
+				"name": "closeLeakedFinishedSessions.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "closeLeakedFinishedSessions.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "closeLeakedFinishedSessions.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
 				"name": "linkedWorkActive.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1746,6 +1778,11 @@
 			{
 				"name": "trackerHostLaunchPort.transcriptRoots",
 				"type": "readonly string[]",
+				"required": false
+			},
+			{
+				"name": "trackerHostLaunchPort.now",
+				"type": "() => number",
 				"required": false
 			},
 			{
@@ -5304,6 +5341,49 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "closeLeakedFinishedSessions",
+				"inputs": [
+					{
+						"name": "closeLeakedFinishedSessions.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "closeLeakedFinishedSessions.driver",
+						"type": "Pick<TrackerWatchdogPort, 'close'>",
+						"required": true
+					},
+					{
+						"name": "closeLeakedFinishedSessions.panes",
+						"type": "readonly WatchdogPane[]",
+						"required": true
+					},
+					{
+						"name": "closeLeakedFinishedSessions.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "closeLeakedFinishedSessions.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "closeLeakedFinishedSessions.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "closeLeakedFinishedSessions",
+						"type": "Promise<Set<string>>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "linkedWorkActive",
 				"inputs": [
 					{
@@ -6132,6 +6212,11 @@
 					{
 						"name": "trackerHostLaunchPort.transcriptRoots",
 						"type": "readonly string[]",
+						"required": false
+					},
+					{
+						"name": "trackerHostLaunchPort.now",
+						"type": "() => number",
 						"required": false
 					}
 				],

@@ -44,7 +44,7 @@ function closableScreen(
 	pane: WatchdogPane
 ): boolean {
 	if (keepBackground && (pane.screen === null || paneBackgroundWork(pane))) return false;
-	return force === true || decisions.idlePrompt(pane) === cli;
+	return force === true || decisions.deliveryPrompt(pane) === cli;
 }
 
 /** Observe the legacy sockets without opening a tmux server, and send only after a fresh identity check. */
@@ -119,9 +119,7 @@ export class TrackerTmuxAdapter {
 		if (!candidate) return false;
 		const observed = await this.capture(candidate, signal);
 		if (!closableScreen(input, observed.pane) || !stillComplete()) return false;
-		return killUnchangedPane(observed, attempt, (args) =>
-			this.command(observed.socket, args, signal)
-		);
+		return killUnchangedPane(observed, attempt, (args) => this.command(observed.socket, args, signal), signal);
 	}
 
 	private async layouts(signal: AbortSignal, names: RegExp): Promise<TrackerTmuxPane[]> {

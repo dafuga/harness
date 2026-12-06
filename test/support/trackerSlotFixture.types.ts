@@ -3,9 +3,13 @@ import type { TrackerNativeRuntimeService } from '../../src/services/projects-se
 
 export interface TrackerSlotPane {
 	id: string;
+	pid?: number;
 	created: number;
 	activity: number;
 	screen: string;
+	x?: number;
+	y?: number;
+	command?: string;
 	attached?: boolean;
 	/** The closer's kill has no effect, as when a pane outlives the launcher's sweep. */
 	unkillable?: boolean;

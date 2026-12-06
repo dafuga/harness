@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
 import { finishReportedRuns } from './trackerFinalReports';
+import { closeLeakedFinishedSessions } from './trackerFinishedSessions';
 import { WatchdogIdleService } from '../WatchdogIdleService';
 import { WatchdogPaneService } from '../WatchdogPaneService';
 import { WatchdogStartupService } from '../WatchdogStartupService';
@@ -76,14 +77,22 @@ async function scanHostSessions(
 		{ rows, snapshot, launch: canLaunch ? options.launch : undefined, settle: options.settle },
 		signal
 	);
+	const closed = await closeLeakedFinishedSessions(
+		hosts.store,
+		{ driver: hosts.driver, panes: snapshot.panes, node: hosts.store.node, now: snapshot.now },
+		signal
+	);
+	const remainingPanes = closed.size
+		? snapshot.panes.filter((pane) => !closed.has(pane.key))
+		: snapshot.panes;
 	// After settling, so a run the launcher just finished is never reported as idle.
-	publishTrackerSlotAlerts(hosts.store, snapshot.panes, {
+	publishTrackerSlotAlerts(hosts.store, remainingPanes, {
 		now: snapshot.now,
 		cap: options.slotCap ?? null
 	});
 	if (canLaunch && options.idleWork)
 		await queueIdleWork(hosts.store, { rows, snapshot, ...options.idleWork }, signal);
-	return new Set(panes.filter(({ live }) => live).map(({ name }) => name));
+	return new Set(remainingPanes.filter(({ live }) => live).map(({ name }) => name));
 }
 
 async function inspectHostSessions(
