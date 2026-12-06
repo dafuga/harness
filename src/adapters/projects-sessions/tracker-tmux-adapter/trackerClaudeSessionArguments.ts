@@ -3,8 +3,10 @@ import { trackerEgressArguments } from '../../../utils/projects-sessions/tracker
 import type { TrackerEgressPolicy } from '../../../utils/projects-sessions/trackerEgressPolicy.types';
 import {
 	TRACKER_CLAUDE_DISALLOWED_ARTIFACT_TOOLS,
+	claudeSandboxAllowedTools,
 	claudeSandboxDisallowedTools,
 	claudeSandboxSettings,
+	claudeSandboxTools,
 	resolveTrackerClaudeSandboxProfile
 } from './trackerClaudeSandboxProfile';
 import type { TrackerClaudeSandboxProfile } from './trackerClaudeSandboxProfile.types';
@@ -46,21 +48,25 @@ function sandboxSessionArguments(
 	launch: TrackerNativeLaunch,
 	options: { availableModels: string[]; session: string[]; egress?: TrackerEgressPolicy }
 ): string[] {
-	const { sessionName, worktree, stateDirectory, trackerHosts } = launch;
+	const { sessionName, worktree, gitDirectory, stateDirectory, trackerHosts } = launch;
 	const { availableModels, session, egress } = options;
 	const sandbox = claudeSandboxSettings(profile, {
 		worktree,
+		gitDirectory,
 		stateDirectory,
 		trackerHosts: egress ? [...(trackerHosts ?? []), ...egress.hosts] : trackerHosts
 	});
+	const tools = claudeSandboxTools(profile);
+	const allowed = claudeSandboxAllowedTools(profile, worktree);
 	const disallowed = claudeSandboxDisallowedTools(profile, egress ? ['WebFetch', 'WebSearch'] : []);
 	return [
-		'--dangerously-skip-permissions',
+		'--permission-mode',
+		'dontAsk',
 		'--strict-mcp-config',
 		'--tools',
-		profile.tools.join(','),
+		tools.join(','),
 		'--allowedTools',
-		profile.allowedTools.join(','),
+		allowed.join(','),
 		'--disallowedTools',
 		disallowed.join(','),
 		...(!egress && sessionName ? ['--remote-control', sessionName] : []),

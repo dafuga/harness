@@ -1,4 +1,5 @@
 // @harness-uid u_5r4yfz7bnz
+import { realpathSync } from 'node:fs';
 import type {
 	TrackerClaudeSandboxContext,
 	TrackerClaudeSandboxProfile
@@ -118,17 +119,45 @@ export function claudeSandboxSettings(
 ): Record<string, unknown> {
 	const allowWrite = unique([
 		context.worktree,
+		context.gitDirectory,
 		context.stateDirectory,
 		...(profile.extraAllowWrite ?? [])
 	]);
 	const allowedDomains = unique([...profile.allowedDomains, ...(context.trackerHosts ?? [])]);
 	return {
 		enabled: true,
-		autoAllowBashIfSandboxed: true,
+		autoAllowBashIfSandboxed: false,
 		allowUnsandboxedCommands: false,
 		...(allowWrite.length ? { filesystem: { allowWrite } } : {}),
 		network: { allowedDomains }
 	};
+}
+
+/** Built-in tools for a sandboxed profile, always excluding any mcp__ entry. */
+export function claudeSandboxTools(profile: TrackerClaudeSandboxProfile): string[] {
+	return unique(profile.tools.filter((tool) => !isMcpToolRule(tool)));
+}
+
+/**
+ * Explicit --allowedTools for a sandboxed profile: strips any mcp__ wildcard/tool, and scopes
+ * bare Write/Edit rules to the attempt worktree so files outside the worktree cannot be written.
+ */
+export function claudeSandboxAllowedTools(
+	profile: TrackerClaudeSandboxProfile,
+	worktree?: string
+): string[] {
+	const roots = worktreeRoots(worktree);
+	const rules: string[] = [];
+	for (const rule of profile.allowedTools) {
+		const trimmed = rule.trim();
+		if (!trimmed || isMcpToolRule(trimmed)) continue;
+		if ((trimmed === 'Write' || trimmed === 'Edit') && roots.length) {
+			for (const root of roots) rules.push(`${trimmed}(/${root}/**)`);
+			continue;
+		}
+		rules.push(trimmed);
+	}
+	return unique(rules);
 }
 
 /** Merge baseline and profile-specific disallowed tools without duplicates. */
@@ -137,6 +166,22 @@ export function claudeSandboxDisallowedTools(
 	extra: readonly string[] = []
 ): string[] {
 	return unique([...TRACKER_CLAUDE_SANDBOX_DISALLOWED_TOOLS, ...profile.disallowedTools, ...extra]);
+}
+
+function isMcpToolRule(rule: string): boolean {
+	return rule.trim().toLowerCase().startsWith('mcp__');
+}
+
+function worktreeRoots(worktree?: string): string[] {
+	const trimmed = worktree?.trim();
+	if (!trimmed) return [];
+	const normalized = trimmed.replace(/\/+$/, '');
+	try {
+		const real = realpathSync(normalized).replace(/\/+$/, '');
+		return unique([normalized, real]);
+	} catch {
+		return [normalized];
+	}
 }
 
 function unique(values: readonly (string | undefined)[]): string[] {

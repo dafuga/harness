@@ -54,25 +54,77 @@ async function codexConversation(
 export function resumedProviderCommand(
 	command: TrackerManagedCommand,
 	request: TrackerHostStartRequest,
-	crashed: { session: string; briefPath: string }
+	crashed: { session: string; briefPath: string; worktree?: string }
 ): TrackerManagedCommand {
 	const { selection, itemId } = request;
-	const { session, briefPath } = crashed;
+	const { session, briefPath, worktree } = crashed;
 	const [executable, ...rest] = command.argv;
 	const flags = rest.slice(0, -1);
 	const prompt = `Tracker restarted this session after it ended without a final report. Read your brief at ${briefPath} and continue from where you stopped, keeping your branch and uncommitted changes. Check what already ran before repeating it. Your tracker item is ${itemId}.`;
 	const argv =
 		selection.provider === 'claude'
-			? [executable, '--resume', session, '--fork-session', ...unattended(flags), prompt]
+			? [executable, '--resume', session, '--fork-session', ...unattended(flags, worktree), prompt]
 			: [executable, 'resume', ...flags, session, prompt];
 	return { ...command, argv };
 }
 
-function unattended(flags: string[]): string[] {
-	const at = flags.indexOf('--settings') + 1;
+function unattended(flags: string[], resumedWorktree?: string): string[] {
+	const settingsAt = flags.indexOf('--settings') + 1;
+	const allowedAt = flags.indexOf('--allowedTools') + 1;
+	const normalized = resumedWorktree?.trim().replace(/\/+$/, '');
 	return flags.map((flag, index) => {
-		if (!at || index !== at) return flag;
-		const settings = JSON.parse(flag);
-		return JSON.stringify({ ...settings, env: { ...settings.env, ...claudeUnattendedResume() } });
+		if (allowedAt && index === allowedAt && normalized) {
+			return rewriteScopedWriteTools(flag, normalized);
+		}
+		if (!settingsAt || index !== settingsAt) return flag;
+		const settings = JSON.parse(flag) as Record<string, unknown>;
+		const env = {
+			...(settings.env as Record<string, unknown> | undefined),
+			...claudeUnattendedResume()
+		};
+		return JSON.stringify(
+			normalized
+				? withResumedSandboxWorktree({ ...settings, env }, normalized)
+				: { ...settings, env }
+		);
 	});
+}
+
+function rewriteScopedWriteTools(csv: string, worktree: string): string {
+	const rules = csv
+		.split(',')
+		.map((entry) => entry.trim())
+		.filter(Boolean);
+	let hasWrite = false;
+	let hasEdit = false;
+	const kept: string[] = [];
+	for (const rule of rules) {
+		if (/^Write\(.+\)$/.test(rule)) {
+			hasWrite = true;
+			continue;
+		}
+		if (/^Edit\(.+\)$/.test(rule)) {
+			hasEdit = true;
+			continue;
+		}
+		kept.push(rule);
+	}
+	if (hasWrite) kept.push(`Write(/${worktree}/**)`);
+	if (hasEdit) kept.push(`Edit(/${worktree}/**)`);
+	return kept.join(',');
+}
+
+function withResumedSandboxWorktree(
+	settings: Record<string, unknown>,
+	worktree: string
+): Record<string, unknown> {
+	const sandbox = settings.sandbox as
+		| { filesystem?: { allowWrite?: string[] }; [key: string]: unknown }
+		| undefined;
+	if (!sandbox?.filesystem?.allowWrite) return settings;
+	const allowWrite = [...new Set([worktree, ...sandbox.filesystem.allowWrite])];
+	return {
+		...settings,
+		sandbox: { ...sandbox, filesystem: { ...sandbox.filesystem, allowWrite } }
+	};
 }
