@@ -4,7 +4,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import type { TrackerRecurringJobReceipt } from '../../../services/projects-sessions/TrackerRecurringService.types';
 import type { JobCommand } from './runTrackerJobCommand.types';
 import { redactTrackerJobOutput } from '../../../utils/projects-sessions/redactTrackerJobOutput';
-import { commandEnvironment } from '../../execution-runtimes/BoundedCommandAdapter';
+import { commandEnvironment } from '../../execution-runtimes/bounded-command-adapter/commandEnvironment';
 import { trackerJobStateDirectory } from './trackerJobReceipts';
 
 const keptBytes = 8192;

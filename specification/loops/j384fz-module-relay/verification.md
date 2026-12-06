@@ -17,7 +17,7 @@ bun scripts/module-relay.ts start "$nuc_queue" "$task"
 
 The start reservation is durable before the worker is invoked. Every attempt to commit the native claim rechecks the pinned task and queue ancestry against the snapshot it will replace. The worker runs with its environment set from the NUC's `harness` account. After a process or host failure, inspect the native queue before issuing a new task ID. A retry of a consumed dispatch reports the reservation and does not launch again.
 
-On the NUC, verify the checkpoint and record the independent review using the built-in `task review` command with the native claim token, named reviewer and verification commit. The NUC checkout needs the applicable Harness verification baseline and local evidence store. From the primary Mac, retrieve the receipt and checkpoint:
+On the NUC, verify the checkpoint and record the independent review using the built-in `harness task review` command with the native claim token, named reviewer and verification commit. The NUC checkout needs the applicable Harness verification baseline and local evidence store. From the primary Mac, retrieve the receipt and checkpoint:
 
 ```sh
 bun scripts/module-relay.ts receive "$primary_queue" "$private_manifest" "$nuc_queue" "$nuc_relay_script"

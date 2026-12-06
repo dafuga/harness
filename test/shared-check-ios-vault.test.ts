@@ -12,7 +12,10 @@ const compilingTests = readdirSync('test')
 	.map((name) => `test/${name}`)
 	.filter((path) => {
 		const source = readFileSync(path, 'utf8');
-		return path !== 'test/shared-check-ios-vault.test.ts' && /'swiftc'/.test(source);
+		return (
+			path !== 'test/shared-check-ios-vault.test.ts' &&
+			/(?:'swiftc'|compileNativePhone)/.test(source)
+		);
 	})
 	.sort();
 const folders: string[] = [];

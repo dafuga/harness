@@ -94,6 +94,8 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostApprovedRoute.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostBrief.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostBriefPreamble.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostConcurrency.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostConcurrency.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostCos.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostDueDisk.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostEffectsSchema.ts",
@@ -338,6 +340,11 @@
 			"trackerLaunchContext",
 			"standardBriefPreamble",
 			"isBuildFlexity",
+			"TrackerHostConcurrency",
+			"trackerHostConcurrency",
+			"HostAdmissionReading",
+			"HostLauncherDecision",
+			"TrackerHostConcurrency",
 			"unsentCosAlerts",
 			"sendWatchdogAlerts",
 			"recordCosReceipts",
@@ -1589,7 +1596,7 @@
 			},
 			{
 				"name": "trackerHostAdmission.concurrency",
-				"type": "HostConcurrencyService",
+				"type": "Pick<TrackerHostConcurrency, 'launcher'>",
 				"required": false,
 				"description": "Optional managed allocator that previews or consumes the shared paced start permit."
 			},
@@ -1739,6 +1746,16 @@
 				"name": "isBuildFlexity.item",
 				"type": "TrackerItem",
 				"required": true
+			},
+			{
+				"name": "trackerHostConcurrency.home",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "trackerHostConcurrency.now",
+				"type": "() => number",
+				"required": false
 			},
 			{
 				"name": "unsentCosAlerts.store",
@@ -6071,7 +6088,7 @@
 					},
 					{
 						"name": "trackerHostAdmission.concurrency",
-						"type": "HostConcurrencyService",
+						"type": "Pick<TrackerHostConcurrency, 'launcher'>",
 						"required": false,
 						"description": "Optional managed allocator that previews or consumes the shared paced start permit."
 					},
@@ -6357,6 +6374,29 @@
 					{
 						"name": "isBuildFlexity",
 						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerHostConcurrency",
+				"inputs": [
+					{
+						"name": "trackerHostConcurrency.home",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "trackerHostConcurrency.now",
+						"type": "() => number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerHostConcurrency",
+						"type": "TrackerHostConcurrency"
 					}
 				],
 				"errors": [],
@@ -10166,6 +10206,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.projects-sessions-tracker-machine-sampler-adapter-read-tracker-memory",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.projects-sessions-tracker-schema",
 			"via": "import",
 			"origin": "derived"
@@ -10266,6 +10311,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-machine-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-quota-usage",
 			"via": "import",
 			"origin": "derived"
@@ -10282,6 +10332,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-web-push-contract",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.resource-config",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -10336,12 +10391,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "service.execution-runtimes-host-concurrency",
+			"unit": "service.execution-runtimes-host-concurrency-service-host-admission",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "service.execution-runtimes-host-concurrency-service-sample-host-admission",
+			"unit": "service.execution-runtimes-resource-queue-service-host-concurrency-repository",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -174,6 +174,7 @@ export function publicItem(
 		schedule_off: false,
 		schedule_status: null,
 		model: null,
+		context_limit: null,
 		sensitive: false,
 		recurring: false,
 		every: null,

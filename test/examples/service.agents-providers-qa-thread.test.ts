@@ -69,9 +69,9 @@ test('An eligible label event writes steps, records, reserves, posts, records th
 	const parent = qaParentText(task, 'https://s.test', 'staging');
 	const formattedSteps = qaStepsText(steps);
 	expect(result).toEqual({ status: 'posted', channelId: 'C1', parentTs: '1.2' });
-	expect(eligibility.evaluate).toHaveBeenCalledWith(5);
+	expect(eligibility.evaluate).toHaveBeenCalledWith(5, undefined);
 	expect(ports.writeSteps).toHaveBeenCalledWith(task);
-	expect(ports.record).toHaveBeenCalledWith(task, steps);
+	expect(ports.record).toHaveBeenCalledWith(task, steps, undefined);
 	expect(ledger.reserve).toHaveBeenCalledWith('e1', 5);
 	expect(ports.post).toHaveBeenCalledWith({
 		parent,
@@ -170,7 +170,12 @@ test('A failing link back does not undo a posted thread', async () => {
 	const { service, ledger, ports } = fixture();
 	ports.linkBack.mockRejectedValue(new Error('github down'));
 	const result = await service.handleLabel(event);
-	expect(result).toEqual({ status: 'posted', channelId: 'C1', parentTs: '1.2' });
+	expect(result).toEqual({
+		status: 'posted',
+		channelId: 'C1',
+		parentTs: '1.2',
+		linkBackFailed: true
+	});
 	expect(ledger.recordPost).toHaveBeenCalledWith('e1', 5, 'C1', '1.2');
 	record('link-back-failure-is-ignored', { event, task, linkBackFailure: 'github down' }, result);
 });

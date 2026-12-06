@@ -25,7 +25,8 @@ test('an exhausted provider holds new starts until clear-quota', () =>
 			expect((await host.api('GET', '/autolaunch')).body.quota_holds).toEqual({
 				codex: null,
 				claude: null,
-				gemini: null
+				gemini: null,
+				'antigravity-claude-gpt': null
 			});
 
 			host.screen(exhausted);
@@ -56,7 +57,8 @@ test('an exhausted provider holds new starts until clear-quota', () =>
 			expect((await host.api('GET', '/autolaunch')).body.quota_holds).toEqual({
 				codex: null,
 				claude: null,
-				gemini: null
+				gemini: null,
+				'antigravity-claude-gpt': null
 			});
 			// A different run showing the notice is new evidence.
 			await host.tick();
@@ -188,7 +190,8 @@ test('autolaunch status exposes and clears a Gemini quota hold', () =>
 			expect((await host.api('GET', '/autolaunch')).body.quota_holds).toEqual({
 				codex: null,
 				claude: null,
-				gemini: heldAt
+				gemini: heldAt,
+				'antigravity-claude-gpt': null
 			});
 			const cleared = await host.api('POST', '/autolaunch/clear-quota', { provider: 'gemini' });
 			expect(cleared.body).toEqual({ provider: 'gemini', cleared: true, waiting_on: null });

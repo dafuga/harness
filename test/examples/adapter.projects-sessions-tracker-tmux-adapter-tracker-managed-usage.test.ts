@@ -5,8 +5,10 @@ import { expect } from '../verificationExpect';
 
 const unitId = 'adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-usage';
 
-test('Returns no usage reader without a profile', () => {
-	const result = trackerManagedUsage('/nonexistent/run', undefined, []);
+test('Returns no usage reader without a profile', async () => {
+	const reader = trackerManagedUsage('/nonexistent/run', undefined, []);
+	const signal = new AbortController().signal;
+	const result = await reader?.({ cli: 'codex' } as never, signal);
 
 	expect(result).toBeUndefined();
 

@@ -8,9 +8,13 @@ const uncompiled = `${vault}App/HarnessVaultPlugin.swift`;
 /** Every test that compiles Vault Swift with swiftc. All of them skip away from macOS. */
 const tests = [
 	'test/credential-vault-account-match.e2e.test.ts',
+	'test/credential-vault-ios-decision-key.e2e.test.ts',
 	'test/credential-vault-ios-handoff.e2e.test.ts',
 	'test/credential-vault-ios-move.e2e.test.ts',
+	'test/credential-vault-ios-phone-sign-in.e2e.test.ts',
+	'test/credential-vault-ios-private-entry.e2e.test.ts',
 	'test/credential-vault-ios.e2e.test.ts',
+	'test/credential-vault-recovery-backup.e2e.test.ts',
 	'test/credential-vault-release.e2e.test.ts'
 ];
 

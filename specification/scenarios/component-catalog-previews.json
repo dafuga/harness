@@ -287,6 +287,7 @@
 		"reports.component.projects-sessions-hub-home-hub-dock-chat",
 		"reports.component.projects-sessions-hub-home-hub-dock-list",
 		"reports.component.projects-sessions-hub-home-hub-dock-pick",
+		"reports.component.projects-sessions-hub-home-hub-home-agent-channels",
 		"reports.component.projects-sessions-hub-home-hub-home-agents-section",
 		"reports.component.projects-sessions-hub-home-hub-home-board",
 		"reports.component.projects-sessions-hub-home-hub-home-board-card",
@@ -6934,6 +6935,12 @@
 			"units": ["reports.component.projects-sessions-hub-home-hub-dock-pick"]
 		},
 		{
+			"id": "reports-component-projects-sessions-hub-home-hub-home-agent-channels",
+			"title": "HubHomeAgentChannels",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-hub-home-agent-channels"]
+		},
+		{
 			"id": "reports-component-projects-sessions-hub-home-hub-home-agents-section",
 			"title": "HubHomeAgentsSection",
 			"coverage": "required",
@@ -10321,6 +10328,7 @@
 				"reports-component-projects-sessions-hub-home-hub-dock-chat",
 				"reports-component-projects-sessions-hub-home-hub-dock-list",
 				"reports-component-projects-sessions-hub-home-hub-dock-pick",
+				"reports-component-projects-sessions-hub-home-hub-home-agent-channels",
 				"reports-component-projects-sessions-hub-home-hub-home-agents-section",
 				"reports-component-projects-sessions-hub-home-hub-home-board",
 				"reports-component-projects-sessions-hub-home-hub-home-board-card",

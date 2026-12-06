@@ -30,8 +30,7 @@ import { spokeNucPermit } from './trackerHubPermits';
 import { trackerHostRunner } from './trackerHostRunner';
 import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './trackerQuotaReading';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
-import { HostConcurrencyService } from '../../execution-runtimes/HostConcurrencyService';
-import { sampleHostAdmission } from '../../execution-runtimes/host-concurrency-service/sampleHostAdmission';
+import { trackerHostConcurrency, type TrackerHostConcurrency } from './trackerHostConcurrency';
 
 export function trackerHostLaunch(
 	store: TrackerPersistenceService,
@@ -101,7 +100,7 @@ function trackerLaunchSettings(
 		'managed' in config &&
 		(process.platform === 'darwin' || process.platform === 'linux') &&
 		!injectedResources
-			? new HostConcurrencyService({ sample: sampleHostAdmission })
+			? trackerHostConcurrency()
 			: undefined;
 	return { node, repositories, opsWorkdir, hostResources, concurrency };
 }
@@ -131,7 +130,7 @@ function trackerCapacityRunner(
 		repositories: ReadonlyMap<string, TrackerHostRepository>;
 		hostResources?: TrackerHostResources;
 		now?: () => number;
-		concurrency?: HostConcurrencyService;
+		concurrency?: TrackerHostConcurrency;
 	}
 ) {
 	const agy = 'managed' in config ? config.managed.native?.agy : undefined;
@@ -142,9 +141,12 @@ function trackerCapacityRunner(
 	return {
 		...host.runner,
 		async refresh(...tick: Parameters<typeof host.runner.refresh>) {
-			await Promise.all([hostResources?.refresh?.(), refreshQuota(tick[0])]);
+			await Promise.all([
+				hostResources?.refresh?.(),
+				refreshQuota(tick[0]),
+				concurrency?.refresh(occupiedHostSlots(store))
+			]);
 			await host.runner.refresh(...tick);
-			concurrency?.launcher(occupiedHostSlots(store));
 		},
 		capacity: () => {
 			const adaptive = concurrency?.launcher(occupiedHostSlots(store));

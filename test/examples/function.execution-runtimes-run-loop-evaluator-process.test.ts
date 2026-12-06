@@ -45,12 +45,16 @@ test('lease-request takes an agent-test lease and returns the command result', a
 	expect(output).toBe(result);
 	expect(mocks.resourceWork).toHaveBeenCalledWith(
 		{ priority: 'agent-test', label: 'Semantic evaluator' },
-		expect.any(Function)
+		expect.any(Function),
+		process.env,
+		{ signal: undefined }
 	);
 	await runLoopEvaluatorProcess('/fake/root', ['tool'], {}, 'Project check');
 	expect(mocks.resourceWork).toHaveBeenLastCalledWith(
 		{ priority: 'agent-test', label: 'Project check' },
-		expect.any(Function)
+		expect.any(Function),
+		process.env,
+		{ signal: undefined }
 	);
 	recordExampleCases(evidence('runLoopEvaluatorProcess', 'lease-request'), [
 		{

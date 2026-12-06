@@ -99,7 +99,7 @@ async function runCandidateChecks(
 	const resources = new ResourceQueueService();
 	try {
 		const failed = await withMacHeavyTestLane(
-			{ enabled: checkNeedsHeavyLane(plan), signal },
+			{ enabled: checkNeedsHeavyLane(plan) && !process.env.HARNESS_PROOF_CHECK_QUEUE, signal },
 			async (env, beforeStart) => {
 				await beforeStart();
 				return await inCheckWorktree(candidate, queue.home, (directory) =>

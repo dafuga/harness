@@ -64,15 +64,14 @@ function scan(
 ) {
 	return options.queue.update((state) => {
 		scanScheduledReminders(state, options, now);
-		scanDirectReminders(state, options, now);
-		if (options.scheduledOnly) return [];
-		const skipped = scanCallbacks(state, options.source, now, itemIds);
-		if (webhookReady && options.webhook) {
+		const skipped = options.scheduledOnly ? [] : scanCallbacks(state, options.source, now, itemIds);
+		if (!options.scheduledOnly && webhookReady && options.webhook) {
 			scanWebhookEvents(state, options.source, options.webhook, now);
 			if (options.webhook.batch === false && !options.chiefOfStaff)
 				scanWebhookFlags(state, options, now);
 			scanWebhookDue(state, options, now);
 		}
+		scanDirectReminders(state, options, now);
 		return skipped;
 	});
 }

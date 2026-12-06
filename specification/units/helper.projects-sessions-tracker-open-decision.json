@@ -88,17 +88,20 @@
 					}
 				},
 				{
-					"name": "A block that asked nothing has no open decision",
-					"call": "trackerOpenDecision({ id: \"a2\", title: \"Held\", status: \"blocked\", needs_daniel: 0 })",
+					"name": "A held review flag is an open decision",
+					"call": "trackerOpenDecision({ id: \"a2\", title: \"Held\", status: \"blocked\", needs_daniel: 0, chief_review: \"{\\\"fields\\\":{\\\"needs_daniel\\\":1,\\\"question\\\":\\\"Held?\\\"}}\" })",
 					"input": [
 						{
 							"id": "a2",
 							"title": "Held",
 							"status": "blocked",
-							"needs_daniel": 0
+							"needs_daniel": 0,
+							"chief_review": "{\"fields\":{\"needs_daniel\":1,\"question\":\"Held?\"}}"
 						}
 					],
-					"output": null
+					"output": {
+						"question": "Held?"
+					}
 				}
 			],
 			"consumers": [

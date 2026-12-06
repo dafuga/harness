@@ -1,6 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trackerHostResourceHold';
-import type { HostConcurrencyService } from '../../execution-runtimes/HostConcurrencyService';
+import type { TrackerHostConcurrency } from './trackerHostConcurrency.types';
 import { geminiTaskHold } from '../../../utils/agents-providers/trackerModelRoute';
 import type {
 	TrackerDispatchItem,
@@ -43,7 +43,7 @@ export function trackerHostAdmission(
 		adapter?: TrackerHostAdapterConfig;
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
-		concurrency?: HostConcurrencyService;
+		concurrency?: Pick<TrackerHostConcurrency, 'launcher'>;
 		nucPermit?: TrackerNucPermit;
 		now?: () => number;
 	}
@@ -77,7 +77,7 @@ export function trackerHostAdmission(
 }
 
 function adaptiveCapacityHold(
-	concurrency: HostConcurrencyService | undefined,
+	concurrency: Pick<TrackerHostConcurrency, 'launcher'> | undefined,
 	store: TrackerPersistenceService,
 	reserve?: boolean
 ) {
