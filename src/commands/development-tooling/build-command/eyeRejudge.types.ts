@@ -45,9 +45,9 @@ export interface EyeRejudgeOptions {
 	out?: string;
 	/** Folder of kept answers: the same bundle is never paid for twice. */
 	cache?: string;
-	/** The reviewer as `model[:effort]`; Sonnet at high effort unless given. */
+	/** The reviewer as `model[:effort]`; always Claude Haiku at max effort, given or not. */
 	model?: string;
-	/** Review with a stronger model: `opus` (also bare) or `fable`. */
+	/** A disputed re-review. It is still Claude Haiku at max effort (`haiku:max` or bare); no stronger model. */
 	disputed?: string | boolean;
 	/** Show the reviewer the failed tier-1 rows; left out, it judges the pictures blind. */
 	rows?: boolean;

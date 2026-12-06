@@ -108,7 +108,8 @@ describe('a tester or host fault', () => {
 		const result = await build.run();
 		expect(checks).toHaveLength(1);
 		expect(result.status).toBe('built');
-		expect(build.worked()).toBe(1);
+		// The part climbed its whole ladder, then the kept candidate was judged again for free.
+		expect(build.worked()).toBe(3);
 		expect(build.sorts).toEqual([]);
 		expect(build.part().stages.at(-1)).toMatchObject({
 			actor: 'harness build adopt',
@@ -132,14 +133,14 @@ describe('a failed part the code can name', () => {
 		const build = pillBuild(() => spent);
 		judging(build.fake.ports, 'fail', ['button', 'link']);
 		await build.run();
-		expect(build.worked()).toBe(1);
+		expect(build.worked()).toBe(3);
 		expect(build.sorts).toMatchObject([['Pill', { rule: 'Spent 6', action: 'split' }]]);
 		expect(build.fake.notes.join('\n')).toMatch(
 			/Pill: oversized failure \(Spent 6\): split request/
 		);
 	});
 
-	test('escalates real rows that fail after both turns', async () => {
+	test('escalates real rows that fail after every ladder step', async () => {
 		const build = pillBuild(() => ({ checkPassed: false, turns: 2 }));
 		await build.run();
 		expect(build.sorts).toMatchObject([['Pill', { rule: 'Spent 7', action: 'escalate' }]]);

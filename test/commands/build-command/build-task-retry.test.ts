@@ -11,7 +11,7 @@ async function run(receipt: LiveReceipt, fake: ReturnType<typeof fakePorts>) {
 const works = (calls: string[]) =>
 	calls.filter((call) => call.startsWith('work')).map((call) => call.split(' ')[2]);
 
-/** ListRow as the worker leaves it after its first turn and its one retry both fail the check. */
+/** ListRow as the worker leaves it after its first turn and its repair both fail the check. */
 const spentListRow = (module: string) =>
 	module === 'hub.ListRow'
 		? {
@@ -24,12 +24,12 @@ const spentListRow = (module: string) =>
 const turnsOf = (fake: ReturnType<typeof fakePorts>, module: string) =>
 	fake.turns.filter(([name]) => name === module).map(([, allowed]) => allowed);
 
-describe('one Haiku retry per part', () => {
-	test('a part gets two judged turns at most, and continue never gives it more', async () => {
+describe('the part retry ladder spans builds', () => {
+	test('a part gets three steps of two judged turns, and continue never gives it more', async () => {
 		const receipt = receiptFixture();
 		const first = fakePorts(spentListRow);
 		await run(receipt, first);
-		expect(turnsOf(first, 'hub.ListRow')).toEqual([2]);
+		expect(turnsOf(first, 'hub.ListRow')).toEqual([2, 2, 2]);
 		const again = fakePorts();
 		const { result } = await run(receipt, again);
 		expect(works(again.calls)).not.toContain('hub.ListRow');
@@ -37,10 +37,10 @@ describe('one Haiku retry per part', () => {
 		expect(again.notes.join('\n')).toContain('ListRow | none | retry spent');
 	});
 
-	test('a part judged once is retried with the one turn it has left', async () => {
+	test('a part judged on one step is retried with the steps it has left', async () => {
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill', turns: 1 }));
 		await run(receiptFixture(), fake);
-		expect(turnsOf(fake, 'hub.Pill')).toEqual([2, 1]);
+		expect(turnsOf(fake, 'hub.Pill')).toEqual([2, 2, 2]);
 	});
 
 	test('a part that stays failed is marked and handed to the failure doctor once', async () => {
@@ -72,9 +72,10 @@ describe('one Haiku retry per part', () => {
 });
 
 describe('task build continue', () => {
-	test('continue retries the blocked part and keeps the parts that passed', async () => {
+	test('continue retries the blocked part with the steps it has left and keeps the parts that passed', async () => {
 		const receipt = receiptFixture();
-		const stopped = { status: 'failed', error: 'stopped at the 17 min part limit' };
+		// A lost login spends no step: the part is blocked with its whole ladder still to climb.
+		const stopped = { status: 'failed', error: 'Invalid API key · Please run /login', costUsd: 0 };
 		await run(
 			receipt,
 			fakePorts((module) => (module === 'hub.ListRow' ? { ...stopped, checkPassed: false } : {}))

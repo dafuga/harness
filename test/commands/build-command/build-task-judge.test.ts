@@ -196,6 +196,7 @@ describe('what the judge tells the worker and the receipt', () => {
 		const rows = receipt.taskBuild!.parts[0].stages.filter((row) => row.stage === 'tester');
 		expect(rows.map((row) => [row.actor, row.result, row.cause])).toEqual([
 			['harness part tester', 'fail', 'code'],
+			['harness part tester', 'fail', 'code'],
 			['harness part tester', 'fail', 'contract']
 		]);
 		expect(rows[0].detail).toBe(`judge ${judge.hash}: verdict on Pill`);

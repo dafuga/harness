@@ -60,6 +60,19 @@ export function blamedChildren(
 	);
 }
 
+const requeuedForPage = (child: BuildPart) =>
+	child.stages.some((row) => row.actor === 'page requeue');
+
+/**
+ * Whether a failed page tester names a built child that was not yet rebuilt for the page. The page
+ * then keeps its ladder steps: the child is rebuilt first and the page climbs again beside it.
+ */
+export async function blamesChild(run: TaskRun, page: BuildPart, verdict: string) {
+	if (page.kind !== 'page') return false;
+	const blamed = blamedChildren(page, verdict, run.build.parts, await loadFixedRows(run));
+	return blamed.some((child) => !requeuedForPage(child) && turnsLeft(child));
+}
+
 /** Requeue any built child part blamed by a failed page tester (at most once per child). */
 export async function requeueBlamedChildren(
 	run: TaskRun,

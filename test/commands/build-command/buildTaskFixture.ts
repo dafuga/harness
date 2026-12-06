@@ -171,7 +171,6 @@ export function fakePorts(
 	const handed: string[] = [];
 	const added: Record<string, unknown>[] = [];
 	const landed = new Set<string>();
-	/** How many times each module's worker has run, so an outcome can change from run to run. */
 	const runs = new Map<string, number>();
 	let clock = 0;
 	let started = 0;
@@ -187,8 +186,7 @@ export function fakePorts(
 		work: async (worker: string, module: string, files: string[], allowed?: number) => {
 			calls.push(`work ${worker} ${module} ${files.join(',')}`);
 			turns.push([module, allowed]);
-			const run = (runs.get(module) ?? 0) + 1;
-			runs.set(module, run);
+			const run = runs.set(module, (runs.get(module) ?? 0) + 1).get(module)!;
 			peak = Math.max(peak, ++flying);
 			for (let left = ticks(started++); left > 0; left--) await turn();
 			flying--;

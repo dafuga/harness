@@ -62,7 +62,7 @@ export function registerAdopt(build: Command) {
 		.option('--checkpoint <commit>', 'The kept checkpoint; must be the one the receipt keeps.')
 		.option(
 			'--eye-model <id>',
-			"Eye reviewer of the check (default the build's, else Sonnet high)."
+			"Eye reviewer of the check: always claude-haiku-5-5:max (the build's own, when it kept one)."
 		)
 		.option('--json', 'Print the result as JSON.')
 		.action(async (item: string, options: AdoptRequest & { json?: boolean }) => {

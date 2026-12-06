@@ -11,9 +11,9 @@ async function run(receipt: LiveReceipt, fake: ReturnType<typeof fakePorts>) {
 	return { result: await runTaskBuild(receipt, buildPlanFixture(), fake.ports, save) };
 }
 
-const failing = { status: 'failed', error: 'Declared task check failed after 2 rounds.' };
+/** ListRow's worker commits, but the shared tester fails it, on the first turn and on its repair. */
 const listRowFails = (module: string) =>
-	module === 'hub.ListRow' ? { ...failing, checkPassed: false, turns: 2 } : { turns: 1 };
+	module === 'hub.ListRow' ? { checkPassed: false, turns: 2 } : { turns: 1 };
 const rowsOf = (part: BuildPart, stage: 'code' | 'tester') =>
 	part.stages.filter((row) => row.stage === stage);
 const listRow = (receipt: LiveReceipt) =>
@@ -35,7 +35,9 @@ describe('the part retry ladder runs in the part build', () => {
 		]);
 		expect(rowsOf(part, 'code').every((row) => row.way === 'write' && row.computer)).toBe(true);
 		expect(rowsOf(part, 'tester').map((row) => row.cause)).toEqual(['code', 'code', 'contract']);
-		expect(fake.calls.filter((call) => call === 'retry build-ListRow')).toHaveLength(2);
+		expect(
+			fake.calls.filter((call) => call.endsWith('-list-row') && call.startsWith('retry'))
+		).toHaveLength(2);
 		expect(part).toMatchObject({ way: 'write', step: 'haiku-write-3' });
 	});
 
@@ -66,7 +68,9 @@ describe('the part retry ladder runs in the part build', () => {
 		]);
 		expect(stepsLeft(pill)).toBe(2);
 	});
+});
 
+describe('the part retry ladder across continues', () => {
 	test('continue never gives a part more steps than the ladder holds', async () => {
 		const receipt = receiptFixture();
 		await run(receipt, fakePorts(listRowFails));

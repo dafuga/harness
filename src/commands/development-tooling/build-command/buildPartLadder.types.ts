@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow } from './buildPartRows.types';
-import type { TaskBuildStage, WorkerOutcome } from './buildTask.types';
+import type { BuildCause, TaskBuildStage, WorkerOutcome } from './buildTask.types';
 
 export type BuildWay = 'script-wire' | 'wire' | 'write';
 
@@ -10,8 +10,7 @@ export type BuildLadderStep =
 	| 'haiku-wire-2'
 	| 'haiku-write-1'
 	| 'haiku-write-2'
-	| 'haiku-write-3'
-	| 'sonnet-write-1';
+	| 'haiku-write-3';
 
 export interface ReadyModuleInput {
 	name: string;
@@ -52,11 +51,19 @@ export interface LadderStepCall {
 export interface LadderStepOutcome extends WorkerOutcome {
 	source?: string;
 	queuedMinutes?: number;
+	/** A failure the build names itself (auth, a lost child); the ladder reads the rest from the error. */
+	cause?: BuildCause;
 }
 
 export interface LadderTesterResult {
 	passed: boolean;
 	detail: string;
+	/** Who judged, when not the part tester. */
+	actor?: string;
+	/** The failure's cause, when the judge knows it better than the rung's place on the ladder. */
+	cause?: BuildCause;
+	/** The build stops the part here; no later step runs. */
+	stop?: boolean;
 }
 
 export interface LadderPorts {
@@ -72,8 +79,48 @@ export interface LadderPorts {
 	}): WireAuditFinding[];
 	runStep(call: LadderStepCall): Promise<LadderStepOutcome>;
 	runTester(step: BuildLadderStep): Promise<LadderTesterResult>;
+	/** After a step's worker failed: the build keeps what it learned and may stop the part. */
+	failed?(
+		step: BuildLadderStep,
+		outcome: LadderStepOutcome,
+		isLast: boolean
+	): Promise<'stop' | void>;
 	reserve(): Promise<boolean>;
 	release(): void;
 	record(row: TaskBuildStage): Promise<void>;
 	now?(): number;
+}
+
+/** One rung of a part's ladder: the way it builds, the step it records and what it costs. */
+export interface StepSpec {
+	way: BuildWay;
+	step: BuildLadderStep;
+	model: string;
+	audit: boolean;
+	paid: boolean;
+}
+
+export interface StepContext {
+	scripted?: string;
+	lastRefusal?: string;
+	isLast: boolean;
+}
+
+export interface RowEntry {
+	stage: 'code' | 'tester';
+	actor: string;
+	result: 'pass' | 'fail';
+	detail: string;
+	costUsd: number;
+	turns?: number;
+	cause?: BuildCause;
+	minutes?: number;
+	queuedMinutes?: number;
+}
+
+/** What one part's ladder remembers between its steps. */
+export interface LadderState {
+	last?: LadderStepOutcome;
+	/** The build ended this part's ladder: a lost child, a broken user, a login. */
+	halted: boolean;
 }

@@ -11,6 +11,7 @@
 		"source": [
 			"src/commands/development-tooling/BuildCommand.ts",
 			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
+			"src/commands/development-tooling/build-command/artboardPlaceholders.ts",
 			"src/commands/development-tooling/build-command/buildAdopt.ts",
 			"src/commands/development-tooling/build-command/buildAdopt.types.ts",
 			"src/commands/development-tooling/build-command/buildAdoptCommand.ts",
@@ -67,6 +68,7 @@
 			"src/commands/development-tooling/build-command/buildOutput.ts",
 			"src/commands/development-tooling/build-command/buildOwnRows.ts",
 			"src/commands/development-tooling/build-command/buildPartBoxes.ts",
+			"src/commands/development-tooling/build-command/buildPartCode.ts",
 			"src/commands/development-tooling/build-command/buildPartCrops.ts",
 			"src/commands/development-tooling/build-command/buildPartCrops.types.ts",
 			"src/commands/development-tooling/build-command/buildPartFacts.ts",
@@ -81,6 +83,7 @@
 			"src/commands/development-tooling/build-command/buildPartScaffold.ts",
 			"src/commands/development-tooling/build-command/buildPartScaffold.types.ts",
 			"src/commands/development-tooling/build-command/buildPartSlots.ts",
+			"src/commands/development-tooling/build-command/buildPartSteps.ts",
 			"src/commands/development-tooling/build-command/buildPartStyles.ts",
 			"src/commands/development-tooling/build-command/buildPartStyles.types.ts",
 			"src/commands/development-tooling/build-command/buildPartSurface.types.ts",
@@ -398,6 +401,7 @@
 			"src/commands/development-tooling/build-command/partPictureFault.ts",
 			"src/commands/development-tooling/build-command/partPictureFault.types.ts",
 			"src/commands/development-tooling/build-command/partProps.ts",
+			"src/commands/development-tooling/build-command/partsSheetReview.ts",
 			"src/commands/development-tooling/build-command/planApprovalGate.ts",
 			"src/commands/development-tooling/build-command/planApprovalGate.types.ts",
 			"src/commands/development-tooling/build-command/planCallDeadline.ts",
@@ -407,6 +411,7 @@
 			"src/commands/development-tooling/build-command/planChangeContext.ts",
 			"src/commands/development-tooling/build-command/planChangeFit.ts",
 			"src/commands/development-tooling/build-command/planChangeRows.ts",
+			"src/commands/development-tooling/build-command/planDesignRulesFault.ts",
 			"src/commands/development-tooling/build-command/planForbiddenTerms.ts",
 			"src/commands/development-tooling/build-command/planReplay.ts",
 			"src/commands/development-tooling/build-command/planReviewColours.ts",
@@ -431,13 +436,19 @@
 			"src/commands/development-tooling/build-command/plannedReuseMatch.types.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
+			"src/commands/development-tooling/build-command/readLocalTrackerPlanHistory.ts",
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
 			"src/commands/development-tooling/build-command/repeatedInstanceUnion.ts",
 			"src/commands/development-tooling/build-command/repeatedInstanceUnion.types.ts",
+			"src/commands/development-tooling/build-command/reviewApprovalDesignSave.ts",
+			"src/commands/development-tooling/build-command/reviewApprovalFollow.ts",
+			"src/commands/development-tooling/build-command/reviewApprovalNext.ts",
+			"src/commands/development-tooling/build-command/reviewApprovalNext.types.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/reviewFeedback.ts",
 			"src/commands/development-tooling/build-command/reviewFeedback.types.ts",
+			"src/commands/development-tooling/build-command/segmentedControlRole.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.ts",
@@ -453,6 +464,7 @@
 			"src/commands/development-tooling/build-command/singleUseLibraryWrapper.types.ts",
 			"src/commands/development-tooling/build-command/splitPlanParts.ts",
 			"src/commands/development-tooling/build-command/splitPlanParts.types.ts",
+			"src/commands/development-tooling/build-command/statusBadgeVariants.ts",
 			"src/commands/development-tooling/build-command/syncPlanPictures.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
@@ -464,6 +476,9 @@
 			"approvedBuildDesign",
 			"savedApprovedDesignPath",
 			"refuseDesignRouteWhenApproved",
+			"fillArtboardPlaceholders",
+			"findPlaceholderTokens",
+			"placeholderTextFault",
 			"adoptKeptPart",
 			"AdoptRequest",
 			"AdoptEffects",
@@ -498,6 +513,7 @@
 			"changeReport",
 			"brokeUser",
 			"changeWords",
+			"compatWords",
 			"compatStop",
 			"testsNaming",
 			"changeLookup",
@@ -507,6 +523,7 @@
 			"rowsOnParts",
 			"checkEnvironment",
 			"blamedChildren",
+			"blamesChild",
 			"requeueBlamedChildren",
 			"drawn",
 			"valued",
@@ -626,6 +643,9 @@
 			"partSurfaces",
 			"partBands",
 			"partMarks",
+			"codePart",
+			"refuse",
+			"partLadderPorts",
 			"commonRegion",
 			"withCrops",
 			"noCropBlock",
@@ -651,6 +671,10 @@
 			"LadderStepOutcome",
 			"LadderTesterResult",
 			"LadderPorts",
+			"StepSpec",
+			"StepContext",
+			"RowEntry",
+			"LadderState",
 			"movedWords",
 			"withLooks",
 			"withDesignLooks",
@@ -689,6 +713,10 @@
 			"slotFields",
 			"partFrames",
 			"frameFields",
+			"buildSteps",
+			"rowTurns",
+			"stepsSpent",
+			"stepsLeft",
 			"partStyles",
 			"StyleSource",
 			"PartSurface",
@@ -706,7 +734,7 @@
 			"buildPlanDetails",
 			"validatePictures",
 			"buildPlanInput",
-			"maxPartTurns",
+			"stepTurns",
 			"turnsSpent",
 			"turnsLeft",
 			"turnsTaken",
@@ -808,12 +836,12 @@
 			"taskCheck",
 			"buildTaskInput",
 			"newTaskBuild",
+			"codePart",
+			"refuse",
 			"failure",
 			"nextRerunId",
 			"withRerunId",
 			"contracts",
-			"codePart",
-			"refuse",
 			"pooled",
 			"buildBudget",
 			"partLimit",
@@ -1926,6 +1954,9 @@
 			"PartPicture",
 			"PictureFinding",
 			"declaredProps",
+			"PartsSheetReview",
+			"runPartsSheetReview",
+			"partsSheetReviewFault",
 			"checkPlanApproval",
 			"GatedPlan",
 			"planAdmissionWaitMs",
@@ -1961,6 +1992,7 @@
 			"fitParts",
 			"partChange",
 			"decideChangeRows",
+			"planDesignRulesFault",
 			"forbiddenPlanTermsGuidance",
 			"forbiddenPlanNameFault",
 			"assertNoForbiddenPlanNames",
@@ -2051,6 +2083,8 @@
 			"NamedReview",
 			"previewBuild",
 			"publishedBuildPlan",
+			"readLocalTrackerPlanHistory",
+			"attachLocalTrackerPlanHistory",
 			"treeReader",
 			"sameSize",
 			"likeSiblings",
@@ -2061,6 +2095,27 @@
 			"dropSingleUseNestedWrappers",
 			"SharedSingle",
 			"HeldPart",
+			"openDesignCommit",
+			"saveApprovedDesignFromReview",
+			"followPlanReviewToBuild",
+			"followApprovedReviews",
+			"saveApprovedDesignFromReview",
+			"resolveApprovedReview",
+			"advanceApprovedReview",
+			"isDeliveryReviewItem",
+			"ApprovedDesignNext",
+			"ApprovedPlanNext",
+			"ApprovedReviewNext",
+			"PlanStartContext",
+			"BuildStartContext",
+			"AdvanceReviewOptions",
+			"AdvanceReviewResult",
+			"ReviewWaitAsk",
+			"FollowPlanReceipt",
+			"FollowReviewOptions",
+			"FollowReviewOutcome",
+			"VerifyReviewContext",
+			"DesignToPlanStep",
 			"reviewDesignCrops",
 			"Context",
 			"Pass",
@@ -2077,6 +2132,11 @@
 			"ReviewFeedback",
 			"ReviewedBoard",
 			"ReviewItemSnapshot",
+			"isSegmentedControlTrack",
+			"findSegmentedControlTrack",
+			"segmentedControlOptionIds",
+			"normalizeSegmentedControls",
+			"segmentedControlFault",
 			"allNames",
 			"named",
 			"selectElements",
@@ -2119,6 +2179,9 @@
 			"Piece",
 			"SplitReceipt",
 			"Splitting",
+			"isNonControlStatusPill",
+			"mergeStatusBadgeVariants",
+			"duplicateStatusBadgeFault",
 			"dropReviewPictures",
 			"visualIdsByKind",
 			"syncReviewPictures",
@@ -2199,6 +2262,26 @@
 			{
 				"name": "refuseDesignRouteWhenApproved.root",
 				"type": "unknown",
+				"required": false
+			},
+			{
+				"name": "fillArtboardPlaceholders.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "findPlaceholderTokens.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "placeholderTextFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "placeholderTextFault.html",
+				"type": "string",
 				"required": false
 			},
 			{
@@ -2359,6 +2442,21 @@
 				"description": "Change check verdict, when one was read."
 			},
 			{
+				"name": "compatWords.run",
+				"type": "TaskRun",
+				"required": true
+			},
+			{
+				"name": "compatWords.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "compatWords.verdict",
+				"type": "ChangeVerdict",
+				"required": true
+			},
+			{
 				"name": "compatStop.run",
 				"type": "TaskRun",
 				"required": true,
@@ -2476,6 +2574,21 @@
 				"name": "blamedChildren.fixed",
 				"type": "BuildRows",
 				"required": false
+			},
+			{
+				"name": "blamesChild.run",
+				"type": "TaskRun",
+				"required": true
+			},
+			{
+				"name": "blamesChild.page",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "blamesChild.verdict",
+				"type": "string",
+				"required": true
 			},
 			{
 				"name": "requeueBlamedChildren.run",
@@ -3309,6 +3422,40 @@
 				"required": true
 			},
 			{
+				"name": "codePart.run",
+				"type": "TaskRun",
+				"required": true,
+				"description": "Running build with its budget and ports."
+			},
+			{
+				"name": "codePart.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "Part to code and judge."
+			},
+			{
+				"name": "refuse.run",
+				"type": "TaskRun",
+				"required": true,
+				"description": "Running build; it is marked stopped."
+			},
+			{
+				"name": "refuse.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "First part the budget refuses; it holds the one budget row."
+			},
+			{
+				"name": "partLadderPorts.run",
+				"type": "TaskRun",
+				"required": true
+			},
+			{
+				"name": "partLadderPorts.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
 				"name": "commonRegion.rows",
 				"type": "PartRows['rows']",
 				"required": true
@@ -3580,6 +3727,36 @@
 				"type": "PartFields",
 				"required": true,
 				"description": "The part's slot fields so far."
+			},
+			{
+				"name": "buildSteps.hasShortlist",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "buildSteps.canScriptWire",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "rowTurns.row",
+				"type": "Pick<TaskBuildStage, 'turns' | 'costUsd' | 'cause'>",
+				"required": true
+			},
+			{
+				"name": "stepsSpent.part",
+				"type": "Pick<BuildPart, 'stages'>",
+				"required": true
+			},
+			{
+				"name": "stepsLeft.part",
+				"type": "Pick<BuildPart, 'stages'>",
+				"required": true
+			},
+			{
+				"name": "stepsLeft.steps",
+				"type": "StepSpec[]",
+				"required": false
 			},
 			{
 				"name": "partStyles.part",
@@ -4376,30 +4553,6 @@
 				"type": "BuildPart",
 				"required": true,
 				"description": "Part whose module task is queued."
-			},
-			{
-				"name": "codePart.run",
-				"type": "TaskRun",
-				"required": true,
-				"description": "Running build with its budget and ports."
-			},
-			{
-				"name": "codePart.part",
-				"type": "BuildPart",
-				"required": true,
-				"description": "Part to code and judge."
-			},
-			{
-				"name": "refuse.run",
-				"type": "TaskRun",
-				"required": true,
-				"description": "Running build; it is marked stopped."
-			},
-			{
-				"name": "refuse.part",
-				"type": "BuildPart",
-				"required": true,
-				"description": "First part the budget refuses; it holds the one budget row."
 			},
 			{
 				"name": "pooled.items",
@@ -7749,6 +7902,11 @@
 				"required": false
 			},
 			{
+				"name": "duplicatePictureFaults.options",
+				"type": "{ crossKind?: boolean }",
+				"required": false
+			},
+			{
 				"name": "duplicatePictureFault.plan",
 				"type": "CheckInput",
 				"required": true
@@ -8420,6 +8578,11 @@
 			{
 				"name": "mainSharedOverlapFault.plan",
 				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "mainSharedOverlapFault.elements",
+				"type": "Elements",
 				"required": true
 			},
 			{
@@ -12149,6 +12312,31 @@
 				"description": "Source of a built Svelte part, or undefined when its file is not on the build branch."
 			},
 			{
+				"name": "runPartsSheetReview.run",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runPartsSheetReview.pageName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runPartsSheetReview.session",
+				"type": "Session",
+				"required": true
+			},
+			{
+				"name": "runPartsSheetReview.plan",
+				"type": "PlanForSheet",
+				"required": true
+			},
+			{
+				"name": "partsSheetReviewFault.run",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "checkPlanApproval.root",
 				"type": "string",
 				"required": true
@@ -12236,6 +12424,11 @@
 			{
 				"name": "decideChangeRows.facts",
 				"type": "ChangeFacts",
+				"required": true
+			},
+			{
+				"name": "planDesignRulesFault.elements",
+				"type": "Elements",
 				"required": true
 			},
 			{
@@ -12744,6 +12937,26 @@
 				"description": "Set includeStale to return a plan whose designRevision differs from the approved design."
 			},
 			{
+				"name": "readLocalTrackerPlanHistory.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readLocalTrackerPlanHistory.databasePath",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "attachLocalTrackerPlanHistory.record",
+				"type": "Record<string, unknown>",
+				"required": true
+			},
+			{
+				"name": "attachLocalTrackerPlanHistory.databasePath",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "treeReader.elements",
 				"type": "Elements",
 				"required": true,
@@ -12850,6 +13063,114 @@
 				"required": true
 			},
 			{
+				"name": "openDesignCommit.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "openDesignCommit.canvas",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "openDesignCommit.commit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "saveApprovedDesignFromReview.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "saveApprovedDesignFromReview.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "saveApprovedDesignFromReview.decision",
+				"type": "{ item: string; canvas: string; revision: string }",
+				"required": true
+			},
+			{
+				"name": "followPlanReviewToBuild.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "followPlanReviewToBuild.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "followPlanReviewToBuild.ask",
+				"type": "{ item: string; commit: string; question: string }",
+				"required": true
+			},
+			{
+				"name": "followPlanReviewToBuild.options",
+				"type": "FollowReviewOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "followApprovedReviews.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "followApprovedReviews.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "followApprovedReviews.options",
+				"type": "FollowReviewOptions",
+				"required": true
+			},
+			{
+				"name": "resolveApprovedReview.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveApprovedReview.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveApprovedReview.options",
+				"type": "Pick<AdvanceReviewOptions, 'call' | 'page' | 'expectedCommit'>",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "advanceApprovedReview.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "advanceApprovedReview.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "advanceApprovedReview.options",
+				"type": "AdvanceReviewOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "isDeliveryReviewItem.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isDeliveryReviewItem.call",
+				"type": "DesignTrackerCall",
+				"required": false
+			},
+			{
 				"name": "reviewDesignCrops.c",
 				"type": "Context",
 				"required": true,
@@ -12925,6 +13246,66 @@
 				"name": "readReviewedArtboards.commit",
 				"type": "string",
 				"required": false
+			},
+			{
+				"name": "isSegmentedControlTrack.el",
+				"type": "RenderedItem",
+				"required": true
+			},
+			{
+				"name": "isSegmentedControlTrack.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "findSegmentedControlTrack.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "findSegmentedControlTrack.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "segmentedControlOptionIds.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "normalizeSegmentedControls.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "normalizeSegmentedControls.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "normalizeSegmentedControls.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "normalizeSegmentedControls.catalog",
+				"type": "SharedLibraryEntry[]",
+				"required": true
+			},
+			{
+				"name": "segmentedControlFault.plan",
+				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "segmentedControlFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "segmentedControlFault.vis",
+				"type": "Map<string, string[]>",
+				"required": true
 			},
 			{
 				"name": "allNames.items",
@@ -13257,6 +13638,46 @@
 			{
 				"name": "reviewPlanParts.stages",
 				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "isNonControlStatusPill.el",
+				"type": "RenderedItem",
+				"required": true
+			},
+			{
+				"name": "isNonControlStatusPill.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "mergeStatusBadgeVariants.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "mergeStatusBadgeVariants.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "mergeStatusBadgeVariants.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "duplicateStatusBadgeFault.plan",
+				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "duplicateStatusBadgeFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "duplicateStatusBadgeFault.vis",
+				"type": "Map<string, string[]>",
 				"required": true
 			},
 			{
@@ -13594,6 +14015,65 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "fillArtboardPlaceholders",
+				"inputs": [
+					{
+						"name": "fillArtboardPlaceholders.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fillArtboardPlaceholders",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "findPlaceholderTokens",
+				"inputs": [
+					{
+						"name": "findPlaceholderTokens.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findPlaceholderTokens",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "placeholderTextFault",
+				"inputs": [
+					{
+						"name": "placeholderTextFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "placeholderTextFault.html",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "placeholderTextFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -13986,6 +14466,34 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "compatWords",
+				"inputs": [
+					{
+						"name": "compatWords.run",
+						"type": "TaskRun",
+						"required": true
+					},
+					{
+						"name": "compatWords.part",
+						"type": "BuildPart",
+						"required": true
+					},
+					{
+						"name": "compatWords.verdict",
+						"type": "ChangeVerdict",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "compatWords",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "compatStop",
 				"inputs": [
 					{
@@ -14234,6 +14742,34 @@
 					{
 						"name": "blamedChildren",
 						"type": "BuildPart[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "blamesChild",
+				"inputs": [
+					{
+						"name": "blamesChild.run",
+						"type": "TaskRun",
+						"required": true
+					},
+					{
+						"name": "blamesChild.page",
+						"type": "BuildPart",
+						"required": true
+					},
+					{
+						"name": "blamesChild.verdict",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "blamesChild",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -16080,6 +16616,93 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "codePart",
+				"inputs": [
+					{
+						"name": "codePart.run",
+						"type": "TaskRun",
+						"required": true,
+						"description": "Running build with its budget and ports."
+					},
+					{
+						"name": "codePart.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "Part to code and judge."
+					}
+				],
+				"outputs": [
+					{
+						"name": "codePart",
+						"type": "unknown",
+						"description": "True when the tester passed within two attempts; false when it failed or the budget refused."
+					}
+				],
+				"errors": [
+					{
+						"name": "Receipt save failure",
+						"type": "propagated",
+						"description": "Saving the receipt after a stage row failed. Worker and tester failures are recorded as failed rows instead."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "refuse",
+				"inputs": [
+					{
+						"name": "refuse.run",
+						"type": "TaskRun",
+						"required": true,
+						"description": "Running build; it is marked stopped."
+					},
+					{
+						"name": "refuse.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "First part the budget refuses; it holds the one budget row."
+					}
+				],
+				"outputs": [
+					{
+						"name": "refuse",
+						"type": "unknown",
+						"description": "False: at once when the build already stopped, else a promise of false once the budget row is recorded."
+					}
+				],
+				"errors": [
+					{
+						"name": "Receipt save failure",
+						"type": "propagated",
+						"description": "Saving the receipt after the budget row was recorded failed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "partLadderPorts",
+				"inputs": [
+					{
+						"name": "partLadderPorts.run",
+						"type": "TaskRun",
+						"required": true
+					},
+					{
+						"name": "partLadderPorts.part",
+						"type": "BuildPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "partLadderPorts",
+						"type": "LadderPorts"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "commonRegion",
 				"inputs": [
 					{
@@ -16680,6 +17303,88 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "buildSteps",
+				"inputs": [
+					{
+						"name": "buildSteps.hasShortlist",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "buildSteps.canScriptWire",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildSteps",
+						"type": "StepSpec[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "rowTurns",
+				"inputs": [
+					{
+						"name": "rowTurns.row",
+						"type": "Pick<TaskBuildStage, 'turns' | 'costUsd' | 'cause'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "rowTurns",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "stepsSpent",
+				"inputs": [
+					{
+						"name": "stepsSpent.part",
+						"type": "Pick<BuildPart, 'stages'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stepsSpent",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stepsLeft",
+				"inputs": [
+					{
+						"name": "stepsLeft.part",
+						"type": "Pick<BuildPart, 'stages'>",
+						"required": true
+					},
+					{
+						"name": "stepsLeft.steps",
+						"type": "StepSpec[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "stepsLeft",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "partStyles",
@@ -18438,70 +19143,6 @@
 						"name": "Receipt save failure",
 						"type": "propagated",
 						"description": "Saving the receipt after the row was recorded failed. Queue and source failures are recorded as a failed row instead."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "codePart",
-				"inputs": [
-					{
-						"name": "codePart.run",
-						"type": "TaskRun",
-						"required": true,
-						"description": "Running build with its budget and ports."
-					},
-					{
-						"name": "codePart.part",
-						"type": "BuildPart",
-						"required": true,
-						"description": "Part to code and judge."
-					}
-				],
-				"outputs": [
-					{
-						"name": "codePart",
-						"type": "unknown",
-						"description": "True when the tester passed within two attempts; false when it failed or the budget refused."
-					}
-				],
-				"errors": [
-					{
-						"name": "Receipt save failure",
-						"type": "propagated",
-						"description": "Saving the receipt after a stage row failed. Worker and tester failures are recorded as failed rows instead."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
-				"name": "refuse",
-				"inputs": [
-					{
-						"name": "refuse.run",
-						"type": "TaskRun",
-						"required": true,
-						"description": "Running build; it is marked stopped."
-					},
-					{
-						"name": "refuse.part",
-						"type": "BuildPart",
-						"required": true,
-						"description": "First part the budget refuses; it holds the one budget row."
-					}
-				],
-				"outputs": [
-					{
-						"name": "refuse",
-						"type": "unknown",
-						"description": "False: at once when the build already stopped, else a promise of false once the budget row is recorded."
-					}
-				],
-				"errors": [
-					{
-						"name": "Receipt save failure",
-						"type": "propagated",
-						"description": "Saving the receipt after the budget row was recorded failed."
 					}
 				],
 				"errorStatus": "declared"
@@ -25979,6 +26620,11 @@
 						"name": "duplicatePictureFaults.elements",
 						"type": "Elements",
 						"required": false
+					},
+					{
+						"name": "duplicatePictureFaults.options",
+						"type": "{ crossKind?: boolean }",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -27505,6 +28151,11 @@
 					{
 						"name": "mainSharedOverlapFault.plan",
 						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "mainSharedOverlapFault.elements",
+						"type": "Elements",
 						"required": true
 					},
 					{
@@ -35720,6 +36371,57 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "runPartsSheetReview",
+				"inputs": [
+					{
+						"name": "runPartsSheetReview.run",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runPartsSheetReview.pageName",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runPartsSheetReview.session",
+						"type": "Session",
+						"required": true
+					},
+					{
+						"name": "runPartsSheetReview.plan",
+						"type": "PlanForSheet",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runPartsSheetReview",
+						"type": "Promise<PartsSheetReview | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "partsSheetReviewFault",
+				"inputs": [
+					{
+						"name": "partsSheetReviewFault.run",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "partsSheetReviewFault",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "checkPlanApproval",
 				"inputs": [
 					{
@@ -35918,6 +36620,24 @@
 					{
 						"name": "decideChangeRows",
 						"type": "ChangeRow[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planDesignRulesFault",
+				"inputs": [
+					{
+						"name": "planDesignRulesFault.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planDesignRulesFault",
+						"type": "string | undefined"
 					}
 				],
 				"errors": [],
@@ -37074,6 +37794,52 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "readLocalTrackerPlanHistory",
+				"inputs": [
+					{
+						"name": "readLocalTrackerPlanHistory.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readLocalTrackerPlanHistory.databasePath",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "readLocalTrackerPlanHistory",
+						"type": "Record<string, unknown>[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "attachLocalTrackerPlanHistory",
+				"inputs": [
+					{
+						"name": "attachLocalTrackerPlanHistory.record",
+						"type": "Record<string, unknown>",
+						"required": true
+					},
+					{
+						"name": "attachLocalTrackerPlanHistory.databasePath",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "attachLocalTrackerPlanHistory",
+						"type": "Record<string, unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "treeReader",
 				"inputs": [
 					{
@@ -37287,6 +38053,210 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "openDesignCommit",
+				"inputs": [
+					{
+						"name": "openDesignCommit.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "openDesignCommit.canvas",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "openDesignCommit.commit",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "openDesignCommit",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "saveApprovedDesignFromReview",
+				"inputs": [
+					{
+						"name": "saveApprovedDesignFromReview.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "saveApprovedDesignFromReview.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "saveApprovedDesignFromReview.decision",
+						"type": "{ item: string; canvas: string; revision: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "saveApprovedDesignFromReview",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "followPlanReviewToBuild",
+				"inputs": [
+					{
+						"name": "followPlanReviewToBuild.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "followPlanReviewToBuild.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "followPlanReviewToBuild.ask",
+						"type": "{ item: string; commit: string; question: string }",
+						"required": true
+					},
+					{
+						"name": "followPlanReviewToBuild.options",
+						"type": "FollowReviewOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "followPlanReviewToBuild",
+						"type": "Promise<{ status: 'started' | 'not-approved'; commit: string; result?: unknown; reason?: string; }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "followApprovedReviews",
+				"inputs": [
+					{
+						"name": "followApprovedReviews.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "followApprovedReviews.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "followApprovedReviews.options",
+						"type": "FollowReviewOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "followApprovedReviews",
+						"type": "Promise<FollowReviewOutcome>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveApprovedReview",
+				"inputs": [
+					{
+						"name": "resolveApprovedReview.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveApprovedReview.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveApprovedReview.options",
+						"type": "Pick<AdvanceReviewOptions, 'call' | 'page' | 'expectedCommit'>",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveApprovedReview",
+						"type": "Promise<ApprovedReviewNext | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "advanceApprovedReview",
+				"inputs": [
+					{
+						"name": "advanceApprovedReview.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "advanceApprovedReview.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "advanceApprovedReview.options",
+						"type": "AdvanceReviewOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "advanceApprovedReview",
+						"type": "Promise<AdvanceReviewResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isDeliveryReviewItem",
+				"inputs": [
+					{
+						"name": "isDeliveryReviewItem.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "isDeliveryReviewItem.call",
+						"type": "DesignTrackerCall",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "isDeliveryReviewItem",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "reviewDesignCrops",
 				"inputs": [
 					{
@@ -37456,6 +38426,131 @@
 					{
 						"name": "readReviewedArtboards",
 						"type": "Promise<ReviewedBoard[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isSegmentedControlTrack",
+				"inputs": [
+					{
+						"name": "isSegmentedControlTrack.el",
+						"type": "RenderedItem",
+						"required": true
+					},
+					{
+						"name": "isSegmentedControlTrack.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isSegmentedControlTrack",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "findSegmentedControlTrack",
+				"inputs": [
+					{
+						"name": "findSegmentedControlTrack.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "findSegmentedControlTrack.ids",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findSegmentedControlTrack",
+						"type": "RenderedItem | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "segmentedControlOptionIds",
+				"inputs": [
+					{
+						"name": "segmentedControlOptionIds.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "segmentedControlOptionIds",
+						"type": "Set<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "normalizeSegmentedControls",
+				"inputs": [
+					{
+						"name": "normalizeSegmentedControls.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "normalizeSegmentedControls.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "normalizeSegmentedControls.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "normalizeSegmentedControls.catalog",
+						"type": "SharedLibraryEntry[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "normalizeSegmentedControls",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "segmentedControlFault",
+				"inputs": [
+					{
+						"name": "segmentedControlFault.plan",
+						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "segmentedControlFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "segmentedControlFault.vis",
+						"type": "Map<string, string[]>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "segmentedControlFault",
+						"type": "string | undefined"
 					}
 				],
 				"errors": [],
@@ -38114,6 +39209,85 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "isNonControlStatusPill",
+				"inputs": [
+					{
+						"name": "isNonControlStatusPill.el",
+						"type": "RenderedItem",
+						"required": true
+					},
+					{
+						"name": "isNonControlStatusPill.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isNonControlStatusPill",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mergeStatusBadgeVariants",
+				"inputs": [
+					{
+						"name": "mergeStatusBadgeVariants.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "mergeStatusBadgeVariants.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "mergeStatusBadgeVariants.review",
+						"type": "Review",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeStatusBadgeVariants",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "duplicateStatusBadgeFault",
+				"inputs": [
+					{
+						"name": "duplicateStatusBadgeFault.plan",
+						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "duplicateStatusBadgeFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "duplicateStatusBadgeFault.vis",
+						"type": "Map<string, string[]>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "duplicateStatusBadgeFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "dropReviewPictures",
 				"inputs": [
 					{
@@ -38261,6 +39435,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.open-sqlite",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "audit.adapters-types",
 			"via": "import",
 			"origin": "derived"
@@ -38297,6 +39481,11 @@
 		},
 		{
 			"unit": "command.planning-collaboration-design-command-list-designs",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.projects-sessions-tracker",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -38417,6 +39606,11 @@
 		},
 		{
 			"unit": "service.planning-collaboration-design-canvas-service-load-chromium",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node",
 			"via": "import",
 			"origin": "derived"
 		},

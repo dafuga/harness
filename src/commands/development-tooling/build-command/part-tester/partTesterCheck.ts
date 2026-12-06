@@ -51,8 +51,8 @@ const options = {
  * leave out --hash and --test and give --props to try a part. --selftest only starts the browser.
  * When --eye-model names a reviewer as model[:effort], as every build does, a fail of visual
  * rows only goes to that eye review before it counts: it judges the design crop beside the
- * built picture blind, without the failed rows. --eye-disputed opus or fable asks a stronger
- * one. Without either the verdict is tier 1 alone. --reused marks a component the build takes
+ * built picture blind, without the failed rows. --eye-disputed asks for the review again; it
+ * is Claude Haiku at max effort too. Without either the verdict is tier 1 alone. --reused marks a component the build takes
  * from the shared list as it is, and names as a JSON list the parts above it that are judged in
  * full: it is judged on its own rows, and the content rows those parts hold are left to them.
  * Where `harness.build.json` names a judging host and this is another computer, the part's own

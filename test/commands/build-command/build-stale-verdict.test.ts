@@ -61,9 +61,9 @@ describe('a verdict an earlier build left in the tester folder', () => {
 			['code', 'fail', 'worker idle: no result'],
 			['code', 'fail', 'worker idle: no result']
 		]);
-		// No turn was judged: the part still has its first turn and its one retry, and was run
-		// once more for free as a host fault.
-		expect(turnsLeft(pill)).toBe(2);
+		// No turn was judged: the part still has its whole ladder, and was run once more for free
+		// as a host fault.
+		expect(turnsLeft(pill)).toBe(3);
 		expect(fake.calls.filter((call) => call.startsWith('work'))).toHaveLength(2);
 	});
 
@@ -80,7 +80,8 @@ describe('a verdict an earlier build left in the tester folder', () => {
 		const { run } = buildAfterAnEarlierOne({ ...failed, checkPassed: false, turns: 1 }, own);
 		const pill = await run();
 		const said = pill.stages.filter((row) => row.stage === 'tester').map((row) => row.detail);
-		expect(said).toEqual([`judge ${judge.hash}: ${own}`]);
+		// Each of the ladder's three steps left the same verdict, and no stale one.
+		expect(said).toEqual(Array(3).fill(`judge ${judge.hash}: ${own}`));
 	});
 });
 

@@ -94,7 +94,7 @@ export type EyeOutcome = 'pass' | 'unexcused' | 'not-run' | EyeVerdict;
 /** The reviewer a person asks for: a model as `model[:effort]`, a disputed re-review, the fake. */
 export interface EyeAsk {
 	model?: string;
-	/** Review again with a stronger model: `opus` (also `true`) or `fable`. */
+	/** A disputed re-review. It is still Claude Haiku at max effort (`haiku:max` or `true`); no stronger model. */
 	disputed?: string | boolean;
 	/** Use the fake; a text names what it answers (`real`, `too-strict`). */
 	mock?: string | boolean;
@@ -114,7 +114,7 @@ export interface EyeFlags {
 	'eye-disputed'?: string;
 }
 
-/** A build's choice of reviewer for its part checks, as `model[:effort]`; Sonnet high when unset. */
+/** A build's choice of reviewer for its part checks, as `model[:effort]`; always Claude Haiku at max effort, which is also what is kept when unset. */
 export interface EyeChoice {
 	eyeModel?: string;
 }

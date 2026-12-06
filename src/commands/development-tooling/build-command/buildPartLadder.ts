@@ -1,80 +1,33 @@
 // @harness-uid u_kw7hf3onif
 import { isInfraFailure, maxInfraRetries } from './buildInfraRetry';
 import type {
-	BuildLadderStep,
-	BuildWay,
 	LadderPorts,
 	LadderStepCall,
-	LadderStepOutcome
+	LadderStepOutcome,
+	RowEntry,
+	StepContext,
+	StepSpec
 } from './buildPartLadder.types';
+import { buildSteps, stepsSpent } from './buildPartSteps';
+import { turnsTaken } from './buildRetry';
 import type { BuildCause, BuildPart } from './buildTask.types';
 import { wireBrief } from './buildWireBrief';
-import { commandEffort, commandModel } from './commandModelRoute';
-
-interface StepSpec {
-	way: BuildWay;
-	step: BuildLadderStep;
-	model: string;
-	audit: boolean;
-	paid: boolean;
-}
-
-interface StepContext {
-	scripted?: string;
-	lastRefusal?: string;
-	isLast: boolean;
-}
-
-interface RowEntry {
-	stage: 'code' | 'tester';
-	actor: string;
-	result: 'pass' | 'fail';
-	detail: string;
-	costUsd: number;
-	cause?: BuildCause;
-	minutes?: number;
-	queuedMinutes?: number;
-}
-
-const haikuStep = (way: 'wire' | 'write', step: BuildLadderStep): StepSpec => ({
-	way,
-	step,
-	model: commandModel,
-	audit: way === 'wire',
-	paid: true
-});
-
-function buildSteps(hasShortlist: boolean, canScriptWire: boolean): StepSpec[] {
-	const steps: StepSpec[] = [];
-	if (hasShortlist && canScriptWire)
-		steps.push({
-			way: 'script-wire',
-			step: 'script-wire',
-			model: 'script',
-			audit: true,
-			paid: false
-		});
-	if (hasShortlist)
-		steps.push(haikuStep('wire', 'haiku-wire-1'), haikuStep('wire', 'haiku-wire-2'));
-	steps.push(
-		haikuStep('write', 'haiku-write-1'),
-		haikuStep('write', 'haiku-write-2'),
-		haikuStep('write', 'haiku-write-3')
-	);
-	return steps;
-}
+import { commandEffort } from './commandModelRoute';
 
 /**
  * Run the Phase 3 wire-first retry ladder for one part:
  * script wire -> Haiku max wire (x2) -> Haiku max write (x3) -> contract block.
- * Infrastructure failures retry at the same step without spending a try.
+ * Infrastructure failures retry at the same step without spending a try. Steps a part spent in an
+ * earlier build or continue are not run again.
  */
 export async function runPartLadder(part: BuildPart, ports: LadderPorts): Promise<boolean> {
 	const scripted =
 		ports.shortlist.length === 1 ? ports.scriptWire?.(ports.shortlist, ports.rows) : undefined;
 	const steps = buildSteps(ports.shortlist.length > 0, Boolean(scripted));
+	const spent = stepsSpent(part);
 	let lastRefusal: string | undefined;
 	for (const spec of steps) {
+		if (spent.has(spec.step)) continue;
 		const isLast = spec === steps.at(-1);
 		const result = await executeStep(part, ports, spec, { scripted, lastRefusal, isLast });
 		if (result === 'passed') return true;
@@ -92,7 +45,10 @@ async function executeStep(
 ): Promise<'passed' | 'stopped' | { refusal?: string }> {
 	const outcome = await runWithInfraRetries(part, ports, spec, ctx);
 	if (!outcome) return 'stopped';
-	if (outcome.status !== 'review' || outcome.error) return { refusal: outcome.error };
+	if (outcome.status !== 'review' || outcome.error) {
+		const halted = await ports.failed?.(spec.step, outcome, ctx.isLast);
+		return halted === 'stop' ? 'stopped' : { refusal: outcome.error };
+	}
 	const refused = await checkWireAudit(part, ports, spec, outcome.source ?? '');
 	if (refused) return { refusal: refused };
 	return checkTester(part, ports, spec, ctx.isLast);
@@ -124,18 +80,19 @@ async function checkTester(
 	ports: LadderPorts,
 	spec: StepSpec,
 	isLast: boolean
-): Promise<'passed' | { refusal?: string }> {
+): Promise<'passed' | 'stopped' | { refusal?: string }> {
 	const tested = await ports.runTester(spec.step);
-	const cause = testerCause(tested.passed, isLast);
+	const cause = tested.cause ?? testerCause(tested.passed, isLast);
 	await recordRow(part, ports, spec, {
 		stage: 'tester',
-		actor: 'harness part tester',
+		actor: tested.actor ?? 'harness part tester',
 		result: tested.passed ? 'pass' : 'fail',
 		detail: tested.detail,
 		costUsd: 0,
 		cause
 	});
-	return tested.passed ? 'passed' : { refusal: tested.detail };
+	if (tested.passed) return 'passed';
+	return tested.stop ? 'stopped' : { refusal: tested.detail };
 }
 
 function testerCause(passed: boolean, isLast: boolean): BuildCause | undefined {
@@ -151,9 +108,14 @@ async function runWithInfraRetries(
 ): Promise<LadderStepOutcome | undefined> {
 	for (let infra = 0; infra <= maxInfraRetries; infra++) {
 		if (spec.paid && !(await ports.reserve())) return undefined;
-		const outcome = await invokeStep(ports, spec, ctx);
-		const retryInfra = await recordAttempt(part, ports, spec, outcome);
-		if (!retryInfra) return outcome.result;
+		try {
+			const outcome = await invokeStep(ports, spec, ctx);
+			// The spend is on the receipt before it is released, so no other part overspends beside it.
+			const retryInfra = await recordAttempt(part, ports, spec, outcome);
+			if (!retryInfra) return outcome.result;
+		} finally {
+			if (spec.paid) ports.release();
+		}
 	}
 	return undefined;
 }
@@ -161,12 +123,8 @@ async function runWithInfraRetries(
 async function invokeStep(ports: LadderPorts, spec: StepSpec, ctx: StepContext) {
 	const clock = ports.now ?? (() => performance.now());
 	const started = clock();
-	try {
-		const call = stepCall(ports, spec, ctx);
-		return { result: await ports.runStep(call), minutes: (clock() - started) / 60_000 };
-	} finally {
-		if (spec.paid) ports.release();
-	}
+	const call = stepCall(ports, spec, ctx);
+	return { result: await ports.runStep(call), minutes: (clock() - started) / 60_000 };
 }
 
 function stepCall(ports: LadderPorts, spec: StepSpec, ctx: StepContext): LadderStepCall {
@@ -197,7 +155,8 @@ async function recordAttempt(
 	{ result: outcome, minutes }: { result: LadderStepOutcome; minutes: number }
 ) {
 	const wrote = outcome.status === 'review' && !outcome.error;
-	const retryInfra = !wrote && isInfraFailure(outcome.error);
+	const retryInfra = !wrote && !outcome.cause && isInfraFailure(outcome.error);
+	const cause = attemptCause(wrote, retryInfra, outcome.cause);
 	const detail = wrote
 		? `worker committed ${outcome.checkpoint ?? '(no checkpoint)'}`
 		: `worker ${outcome.status}: ${outcome.error ?? 'no result'}`;
@@ -207,16 +166,17 @@ async function recordAttempt(
 		result: wrote ? 'pass' : 'fail',
 		detail,
 		costUsd: outcome.costUsd,
-		cause: attemptCause(wrote, retryInfra),
+		cause,
+		turns: spec.paid ? turnsTaken(outcome, cause) : 0,
 		minutes,
 		queuedMinutes: outcome.queuedMinutes
 	});
 	return retryInfra;
 }
 
-function attemptCause(wrote: boolean, retryInfra: boolean): BuildCause | undefined {
+function attemptCause(wrote: boolean, retryInfra: boolean, named?: BuildCause) {
 	if (wrote) return undefined;
-	return retryInfra ? 'infra' : 'code';
+	return named ?? (retryInfra ? 'infra' : 'code');
 }
 
 async function recordRow(part: BuildPart, ports: LadderPorts, spec: StepSpec, entry: RowEntry) {
@@ -230,6 +190,7 @@ async function recordRow(part: BuildPart, ports: LadderPorts, spec: StepSpec, en
 		detail: entry.detail,
 		minutes: entry.minutes ?? 0,
 		costUsd: entry.costUsd,
+		...(entry.turns !== undefined ? { turns: entry.turns } : {}),
 		...(entry.cause ? { cause: entry.cause } : {}),
 		...(entry.queuedMinutes !== undefined ? { queuedMinutes: entry.queuedMinutes } : {}),
 		way: spec.way,
