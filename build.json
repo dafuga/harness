@@ -3813,7 +3813,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.10371180243333333,
   "taskBuild": {
@@ -3944,7 +3944,10 @@
           "owner": "HubMembersPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-member-list-row",
+        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
+        "scaffold": "atomic"
       },
       {
         "name": "Role chip",
@@ -4007,7 +4010,10 @@
           "Labeled icon button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-members-members-title-and-invite",
+        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
+        "scaffold": "atomic"
       },
       {
         "name": "Members list",
@@ -4026,7 +4032,10 @@
           "Status badge"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-members-members-list",
+        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
+        "scaffold": "atomic"
       },
       {
         "name": "HubMembersPage",
@@ -4043,8 +4052,13 @@
           "Members list"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.projects-project-id-members",
+        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
