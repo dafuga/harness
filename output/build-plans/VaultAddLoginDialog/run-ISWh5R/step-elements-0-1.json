@@ -1,0 +1,85 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Header\",\"description\":\"Dialog title 'Add login' and an icon-only Close button with the accessible label 'Close'.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Login details\",\"description\":\"'Login' heading, the line 'Add a login for npm', and three label-and-value rows: Site 'npmjs.com', Computer 'Studio Mac', and Time left '45s'.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Action buttons\",\"description\":\"Three full-width buttons, each with an icon: 'Review with Face ID', 'Add with Face ID', and 'Deny'.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Dialog surface\",\"description\":\"The whole VaultAddLoginDialog panel. It contains the Add login header with a close icon button, the Login card, and the group of action buttons.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Icon button\",\"description\":\"Icon-only button in the dialog header. It shows a small close icon with no visible text and has the accessible label Close.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Box that groups a block of content. It is the generic container that the Login card is built from.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Login card\",\"description\":\"Card that holds the Login heading, the line Add a login for npm, and label and value pairs for Site (npmjs.com), Computer (Studio Mac) and Time left (45s).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label and value pair\",\"description\":\"A short label paired with its value. The dialog uses it for Site with npmjs.com, Computer with Studio Mac, and Time left with 45s.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Action button\",\"description\":\"Button with a text label and a small icon, covering primary, secondary and plain variants. The dialog shows Review with Face ID, Add with Face ID and Deny.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|section||||640x800\ne2|e1|div||||640x80\ne3|e2|h1|||Add login|96x24\ne4|e2|button||Close||40x40\ne5|e4|svg||||16x16\ne7|e1|div||||640x480\ne8|e7|div||||584x240\ne9|e8|h2|||Login|584x16\ne10|e8|div||||584x208\ne11|e10|div|||Add a login for npm|544x40\ne12|e10|div||||544x48\ne13|e12|span|||Site|24x16\ne14|e12|span|||npmjs.com|80x16\ne15|e10|div||||544x48\ne16|e15|span|||Computer|64x16\ne17|e15|span|||Studio Mac|80x16\ne18|e10|div||||544x40\ne19|e18|span|||Time left|56x16\ne20|e18|span|||45s|56x24\ne21|e7|div||||584x160\ne22|e21|button|||Review with Face ID|584x48\nt21|e22|text|||Review with Face ID|584x48\ne23|e22|svg||||16x16\ne25|e21|button|||Add with Face ID|584x48\nt24|e25|text|||Add with Face ID|584x48\ne26|e25|svg||||16x16\ne28|e21|button|||Deny|584x48\nt27|e28|text|||Deny|584x48\ne29|e28|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.010213,
+    "minutes": 2.2682435726833337,
+    "usage": {
+      "input_tokens": 2950,
+      "output_tokens": 19836,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Header",
+        "ids": [
+          "e2"
+        ]
+      },
+      {
+        "name": "Login details",
+        "ids": [
+          "e8"
+        ]
+      },
+      {
+        "name": "Action buttons",
+        "ids": [
+          "e21"
+        ]
+      },
+      {
+        "name": "Dialog surface",
+        "ids": [
+          "e1"
+        ]
+      },
+      {
+        "name": "Icon button",
+        "ids": [
+          "e4"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e10"
+        ]
+      },
+      {
+        "name": "Login card",
+        "ids": [
+          "e8"
+        ]
+      },
+      {
+        "name": "Label and value pair",
+        "ids": [
+          "e12"
+        ]
+      },
+      {
+        "name": "Action button",
+        "ids": [
+          "e22"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
