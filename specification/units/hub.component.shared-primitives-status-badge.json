@@ -19,16 +19,16 @@
 			"packages/hub/src/components/shared-primitives/StatusBadge.svelte",
 			"packages/hub/src/components/shared-primitives/StatusBadge.types.ts"
 		],
-		"symbols": ["StatusBadge", "example", "StatusBadgeTone", "StatusBadgeProps"]
+		"symbols": ["StatusBadge", "example", "examples", "StatusBadgeTone", "StatusBadgeProps"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
-				"name": "StatusBadge.props",
-				"type": "StatusBadgeProps",
-				"required": true,
-				"description": "Supports warning, success, error, and neutral status tones."
+				"name": "StatusBadge.variant",
+				"type": "'default' | 'outlined'",
+				"required": false,
+				"default": "default"
 			}
 		],
 		"outputs": [
