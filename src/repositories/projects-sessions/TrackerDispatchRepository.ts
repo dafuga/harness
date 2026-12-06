@@ -38,6 +38,7 @@ import {
 import {
 	commitDecision,
 	dueStartKey,
+	rerouteDeclinedLaunch,
 	retireLegacyRun
 } from './tracker-dispatch-repository/dispatchCommit';
 import { humanRedoCandidates } from './tracker-dispatch-repository/dispatchHumanRedo';
@@ -99,6 +100,17 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 		retireLegacyRun(this.store, run, (this.options.now ?? this.store.now)());
 	}
 
+	transferDeclinedLaunch(
+		request: Omit<Parameters<typeof rerouteDeclinedLaunch>[2], 'node' | 'now'>
+	): boolean {
+		const now = (this.options.now ?? this.store.now)();
+		return rerouteDeclinedLaunch(this.store, (itemId) => this.readSnapshot(itemId), {
+			...request,
+			node: this.node,
+			now
+		});
+	}
+
 	/** Call after quiescing the native writer, before starting the legacy dispatcher. */
 	assertLegacyRollbackSafe(): void {
 		assertLegacyDispatchRollbackSafe(this.store.database);
@@ -128,37 +140,46 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 	}
 
 	stuckRequests(minimumAge = 300_000) {
-		const now = (this.options.now ?? this.store.now)();
-		return trackerStuckRequests(this.store.database, { now, minimumAge });
+		return trackerStuckRequests(this.store.database, {
+			now: (this.options.now ?? this.store.now)(),
+			minimumAge
+		});
 	}
 
 	readSnapshot(itemId: string): TrackerDispatchSnapshot {
-		const database = this.store.database;
-		const row = database
-			.prepare(
-				`SELECT i.*, ${dispatchLaunchSource} AS dispatch_source, ${trackerManualIntakeProjection}, ${trackerBriefProjection} FROM items i WHERE i.id = ?`
-			)
-			.get(itemId) as TrackerDispatchRow | undefined;
-		const runs = dispatchRunRows(database, this.node, itemId);
-		const { id } = database
-			.prepare(
-				"SELECT max(coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'runs'), 0), coalesce((SELECT max(id) FROM runs), 0)) + 1 AS id"
-			)
-			.get() as { id: number };
-		const sessions = this.options.sessions?.(itemId);
-		const lastDueStartAt =
-			this.store.getMeta(dueStartKey) ?? this.store.getMeta(previousDueStartKey);
-		return {
-			item: row ? dispatchItem(row, runs, (this.options.now ?? this.store.now)()) : null,
-			runs,
-			nextRunId: id,
-			activeSessionKeys: sessions?.activeSessionKeys,
-			openSession:
-				Boolean(sessions?.openSession) || hasUnmanagedSession(database, itemId, this.options),
-			due: this.options.due?.(),
-			lastDueStartAt: lastDueStartAt === null ? undefined : Number(lastDueStartAt)
-		};
+		return buildDispatchSnapshot(this.store, this.node, itemId, this.options);
 	}
+}
+
+function buildDispatchSnapshot(
+	store: TrackerPersistenceService,
+	node: string,
+	itemId: string,
+	options: TrackerDispatchRepositoryOptions
+): TrackerDispatchSnapshot {
+	const database = store.database;
+	const row = database
+		.prepare(
+			`SELECT i.*, ${dispatchLaunchSource} AS dispatch_source, ${trackerManualIntakeProjection}, ${trackerBriefProjection} FROM items i WHERE i.id = ?`
+		)
+		.get(itemId) as TrackerDispatchRow | undefined;
+	const runs = dispatchRunRows(database, node, itemId);
+	const { id } = database
+		.prepare(
+			"SELECT max(coalesce((SELECT seq FROM sqlite_sequence WHERE name = 'runs'), 0), coalesce((SELECT max(id) FROM runs), 0)) + 1 AS id"
+		)
+		.get() as { id: number };
+	const sessions = options.sessions?.(itemId);
+	const lastDueStartAt = store.getMeta(dueStartKey) ?? store.getMeta(previousDueStartKey);
+	return {
+		item: row ? dispatchItem(row, runs, (options.now ?? store.now)()) : null,
+		runs,
+		nextRunId: id,
+		activeSessionKeys: sessions?.activeSessionKeys,
+		openSession: Boolean(sessions?.openSession) || hasUnmanagedSession(database, itemId, options),
+		due: options.due?.(),
+		lastDueStartAt: lastDueStartAt === null ? undefined : Number(lastDueStartAt)
+	};
 }
 
 function trackerStuckRequests(
@@ -173,12 +194,9 @@ function trackerStuckRequests(
 		AND i.auto IS NOT NULL AND NOT EXISTS (
 			SELECT count(*) FROM (
 				SELECT state, started_at FROM runs WHERE item_id = i.id AND auto_token = i.auto
-				UNION ALL
-				SELECT state, started_at FROM remote_runs WHERE item_id = i.id AND auto_token = i.auto
-			)
-			HAVING count(started_at) > 0 OR (count(*) > 0 AND count(CASE WHEN state = 'queued' THEN 1 END) = 0)
-		)
-		ORDER BY i.id`
+				UNION ALL SELECT state, started_at FROM remote_runs WHERE item_id = i.id AND auto_token = i.auto
+			) HAVING count(started_at) > 0 OR (count(*) > 0 AND count(CASE WHEN state = 'queued' THEN 1 END) = 0)
+		) ORDER BY i.id`
 		)
 		.all() as {
 		id: string;
@@ -188,10 +206,10 @@ function trackerStuckRequests(
 		flagged: number;
 	}[];
 	return pending.flatMap(({ clocks, ...item }) => {
-		const clock = (JSON.parse(clocks) as { auto?: string }).auto;
-		const requested = clock && trackerClockMilliseconds(clock);
-		return requested && now - requested >= minimumAge
-			? [{ ...item, requested_at: new Date(requested).toISOString() }]
+		const requested = (JSON.parse(clocks) as { auto?: string }).auto;
+		const at = requested && trackerClockMilliseconds(requested);
+		return at && now - at >= minimumAge
+			? [{ ...item, requested_at: new Date(at).toISOString() }]
 			: [];
 	});
 }

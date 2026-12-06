@@ -117,6 +117,7 @@
 			"claimLaunch",
 			"prepareRetry",
 			"retireUnstartedRun",
+			"declinedHostLaunch",
 			"retryRung",
 			"giveUp",
 			"continuesStartedRun",
@@ -662,6 +663,11 @@
 				"name": "retireUnstartedRun.clock",
 				"type": "{ policy: TrackerDispatchPolicy; now: number }",
 				"required": true
+			},
+			{
+				"name": "declinedHostLaunch.reason",
+				"type": "string | null",
+				"required": false
 			},
 			{
 				"name": "retryRung.item",
@@ -2059,6 +2065,24 @@
 					{
 						"name": "retireUnstartedRun",
 						"type": "TrackerDispatchDecision"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "declinedHostLaunch",
+				"inputs": [
+					{
+						"name": "declinedHostLaunch.reason",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "declinedHostLaunch",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

@@ -8,20 +8,33 @@ import type {
 } from '../TrackerDispatcherService.types';
 import { crashedRun } from '../../projects-sessions/tracker-native-runtime-service/trackerItemModelEvidence';
 
+export function declinedHostLaunch(reason?: string | null): boolean {
+	return Boolean(reason?.startsWith('Tracker host declined the reserved launch'));
+}
+
 export function retryRung(
 	item: TrackerDispatchItem,
 	run: TrackerRunReceipt,
 	policy: TrackerDispatchPolicy,
 	startup = false
 ) {
+	const declined = startup && declinedHostLaunch(run.failure_reason);
 	const geminiOverflow = !startup && !run.pinned && /^gemini-4-(?:hydrogen|neon)$/.test(run.model);
-	// Four efforts per model give ordinary Gemini work seven retries by default.
-	const limit = policy.maxRetries ?? (geminiOverflow ? 7 : 1);
+	const limit = retryLimit(policy, { geminiOverflow, declined });
 	if (run.attempt > limit || run.cli === 'none') return null;
-	if (!startup) return rungAfterFailure(item, run, policy);
+	if (!startup || declined) return rungAfterFailure(item, run, policy);
 	// A failed startup says nothing about the model, so it takes the current pick without climbing.
 	const pick = policy.pickModel(item);
 	return 'error' in pick ? null : pick.rung;
+}
+
+function retryLimit(
+	policy: TrackerDispatchPolicy,
+	{ geminiOverflow, declined }: { geminiOverflow: boolean; declined: boolean }
+) {
+	if (policy.maxRetries !== undefined) return policy.maxRetries;
+	if (geminiOverflow) return 7;
+	return declined ? 2 : 1;
 }
 
 /**

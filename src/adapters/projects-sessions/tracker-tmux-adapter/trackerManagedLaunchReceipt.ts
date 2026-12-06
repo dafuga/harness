@@ -76,9 +76,7 @@ export function trackerManagedEvidence(
 	if (presence === 'unknown' && exitCode === undefined) return undefined;
 	let state: TrackerHostSession['state'] = 'exited';
 	if (exitCode === undefined) state = presence === 'absent' ? 'lost' : 'live';
-	const diagnostic = exitCode
-		? trackerStartupCause(privateRecord(join(directory, 'startup-error')) ?? '')
-		: undefined;
+	const diagnostic = managedDiagnostic(directory, { exitCode, state });
 	return {
 		...(diagnostic && { diagnostic }),
 		itemId: receipt.itemId,
@@ -89,6 +87,21 @@ export function trackerManagedEvidence(
 		state,
 		exitCode
 	};
+}
+
+function managedDiagnostic(
+	directory: string,
+	{ exitCode, state }: { exitCode: number | undefined; state: TrackerHostSession['state'] }
+) {
+	const text =
+		(exitCode ? nonEmptyRecord(join(directory, 'startup-error')) : undefined) ??
+		(exitCode || state === 'lost' ? nonEmptyRecord(join(directory, 'pane-tail')) : undefined);
+	return text ? trackerStartupCause(text) : undefined;
+}
+
+function nonEmptyRecord(path: string) {
+	const value = privateRecord(path)?.trim();
+	return value && value.length > 0 ? value : undefined;
 }
 
 export function hasManagedStartupEvidence(directory: string): boolean {

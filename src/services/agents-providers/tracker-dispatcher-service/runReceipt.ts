@@ -17,7 +17,7 @@ import {
 	matchesRequest,
 	minute
 } from './launchEligibility';
-import { giveUp, retryRung } from './runGiveUp';
+import { declinedHostLaunch, giveUp, retryRung } from './runGiveUp';
 
 export function etaFor(
 	item: TrackerDispatchItem | null,
@@ -159,7 +159,7 @@ export function failRun(
 	{ policy, now }: { policy: TrackerDispatchPolicy; now: number }
 ): TrackerDispatchDecision {
 	const { item } = snapshot;
-	const finished = finishRun(run, { ...failure, now });
+	const finished = finishedFailure(run, failure, now);
 	// A failed verification or rejection reopens completed work, whether or not a retry follows.
 	const reopen = failure.reopen ? { status: 'open' as const, appendNote: failure.note } : undefined;
 	// Recovery owns its budget and backoff across separate launch tokens.
@@ -207,4 +207,14 @@ function recordFailedRun(run: TrackerRunReceipt, item?: TrackerDispatchWrites['i
 
 function unavailableRetry(item: TrackerDispatchItem, reopen?: boolean) {
 	return inactive(item) && !reopen;
+}
+
+function finishedFailure(
+	run: TrackerRunReceipt,
+	failure: Parameters<typeof failRun>[2],
+	now: number
+) {
+	const outcome =
+		failure.startup && declinedHostLaunch(failure.reason) ? ('rejected' as const) : failure.outcome;
+	return finishRun(run, { ...failure, outcome, now });
 }

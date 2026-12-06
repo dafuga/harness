@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { awaitStartEvidence, trackerStartError } from './trackerStartError';
 import {
 	automaticQueueHold,
+	transferDeclinedRetry,
 	transferHeldTrackerLaunch
 } from './tracker-native-runtime-service/trackerQueueAdmission';
 import type { TrackerDispatchRepository } from '../../repositories/projects-sessions/TrackerDispatchRepository';
@@ -137,6 +138,8 @@ export class TrackerDispatchQueue {
 		if (!event || (event.type === 'startup-failed' && event.pending))
 			return awaitStartEvidence({ waits: this.waits, dispatcher: this.dispatcher }, run, event);
 		const observed = await this.dispatcher.record(run.item_id, run, event);
+		if (observed.status === 'recorded')
+			transferDeclinedRetry(this.repository, this.options, { run, event, observed });
 		return event.type === 'session' && observed.status === 'recorded';
 	}
 }

@@ -1,10 +1,13 @@
 // @harness-uid u_ksy76trvsj
+import { randomUUID } from 'node:crypto';
+import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
 import type {
 	TrackerDispatchDecision,
 	TrackerDispatchResult,
 	TrackerDispatchSnapshot,
 	TrackerRunReceipt
 } from '../../../services/agents-providers/TrackerDispatcherService.types';
+import { finishRun } from '../../../services/agents-providers/tracker-dispatcher-service/runReceipt';
 import type {
 	TrackerDispatchCommitRequest,
 	TrackerDispatchCommitTarget
@@ -15,7 +18,6 @@ import type { TrackerPersistenceService } from '../../../services/projects-sessi
 import { legacyUnstarted, persistDispatchRun } from './dispatchRunRows';
 import { TrackerRunReadRepository } from '../TrackerRunReadRepository';
 import type { TrackerListedRun } from '../TrackerRunReadRepository.types';
-import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
 
 export const dueStartKey = 'due_scheduler_last_grant';
 
@@ -140,5 +142,54 @@ function pendingLaunchBefore(
 		match.status !== 'ignored' &&
 		(!dispatching || match.first) &&
 		!history.some(({ auto_token }) => auto_token === match.auto)
+	);
+}
+
+/** Move a declined portable launch to another eligible host and mint a fresh auto token. */
+export function rerouteDeclinedLaunch(
+	store: TrackerPersistenceService,
+	read: (id: string) => TrackerDispatchSnapshot,
+	request: {
+		node: string;
+		id: string;
+		token: string;
+		target: string;
+		reason: string;
+		retry?: TrackerRunReceipt;
+		now: number;
+	}
+): boolean {
+	return store.commitLocal(() => commitDeclinedTransfer(store, read, request));
+}
+
+function commitDeclinedTransfer(
+	store: TrackerPersistenceService,
+	read: (id: string) => TrackerDispatchSnapshot,
+	{ node, id, token, target, reason, retry, now }: Parameters<typeof rerouteDeclinedLaunch>[2]
+) {
+	const { item, runs } = read(id);
+	if (!transferableDeclinedItem(item, token)) return { result: false };
+	const queued = retry && runs.find((entry) => entry.id === retry.id && entry.state === 'queued');
+	if (queued)
+		persistDispatchRun(store, finishRun(queued, { outcome: 'rejected', reason, now }), node);
+	const gaveUp = item?.blockedReason?.startsWith('auto-launch gave up after');
+	return {
+		result: true,
+		operation: {
+			itemId: id,
+			fields: {
+				...(gaveUp && { status: 'open', blocked_reason: null, needs_daniel: 0, question: null }),
+				computer: target,
+				launch_target: target,
+				auto: randomUUID(),
+				'note+': reason
+			}
+		}
+	};
+}
+
+function transferableDeclinedItem(item: TrackerDispatchSnapshot['item'], token: string) {
+	return Boolean(
+		item && !item.deleted && !item.sensitive && !item.repo && item.launch?.token === token
 	);
 }
