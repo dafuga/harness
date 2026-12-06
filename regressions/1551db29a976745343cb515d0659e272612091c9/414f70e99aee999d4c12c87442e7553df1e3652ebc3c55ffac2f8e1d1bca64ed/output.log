@@ -1,0 +1,142 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-zxlL4h/source
+
+ ❯ test/services/projects-sessions/tracker-hub-messages.test.ts (5 tests | 1 failed) 93ms
+   ✓ a message to Chief of Staff needs no item, is stored once and is never typed into a pane 23ms
+   ✓ a session message goes only to that exact live run, on the computer that runs it 22ms
+   ✓ a replaced or ended run is refused and never handed to another session 10ms
+   ✓ messages and replies are checked before anything is written 8ms
+   × a message left in the composer has a failed receipt and a content-free Chief of Staff alert 14ms
+     → expected [ { id: 'gt516hnk2y-1a2b3c4d', …(6) } ] to match object [ { id: 'gt516hnk2y-1a2b3c4d', …(1) } ]
+(8 matching properties omitted from actual)
+ ❯ test/services/projects-sessions/tracker-run-liveness.test.ts (6 tests | 1 failed) 118ms
+   ✓ the scheduler reports an overdue live run without ending it or starting another 20ms
+   ✓ the host raises one Chief of Staff alert for an overdue run 10ms
+   ✓ unlaunch cancels a queued run in the same write 26ms
+   ✓ unlaunch-never cancels a queued run in the same write 13ms
+   ✓ pending human review suppresses an ETA stall until the hard cap 1ms
+   × declined launches retry with fallback model and move portable launches to alternate hosts 24ms
+     → expected true to be false // Object.is equality
+ ❯ test/services/projects-sessions/tracker-cos-stale-send.test.ts (1 test | 1 failed) 2013ms
+   × tmuxPort.send skips delivery when stillCurrent becomes false after pane scan 2007ms
+     → expected true to be false // Object.is equality
+ ❯ test/adapters/projects-sessions/tracker-tmux.test.ts (3 tests | 1 failed) 32448ms
+   ✓ rechecks the idle pane and sends literal keys only to its unchanged socket identity  9739ms
+   ✓ submits a collapsed Codex paste after two dropped Enter keys  9171ms
+   × delivers a collapsed paste into a busy Claude pane 13532ms
+     → expected 'unsubmitted' to be 'delivered' // Object.is equality
+ ❯ test/services/projects-sessions/tracker-dispatch-isolation.test.ts (2 tests | 1 failed) 41ms
+   ✓ a hung observation times out per attempt at 40s, aborts its lifetime, and rolls back 18ms
+   × scheduler.tick isolates legacy probe timeouts at 40s and boundedDispatch swallows late rejections 10ms
+     → expected 'tick pending' to be undefined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/projects-sessions/tracker-tmux.test.ts > delivers a collapsed paste into a busy Claude pane
+AssertionError: expected 'unsubmitted' to be 'delivered' // Object.is equality
+
+Expected: "delivered"
+Received: "unsubmitted"
+
+ ❯ test/adapters/projects-sessions/tracker-tmux.test.ts:54:5
+     52|   expect(
+     53|    await tmux.submitNudge({ pane, cli: 'claude', message, delivery: 's…
+     54|   ).toBe('delivered');
+       |     ^
+     55|   expect(readFileSync(join(root, 'submitted'), 'utf8')).toBe('2');
+     56|  })
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/services/projects-sessions/tracker-cos-stale-send.test.ts > tmuxPort.send skips delivery when stillCurrent becomes false after pane scan
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/services/projects-sessions/tracker-cos-stale-send.test.ts:25:4
+     23|     at: Date.UTC(2026, 10, 27, 15)
+     24|    };
+     25|    await expect(
+       |    ^
+     26|     port.send([alert], new AbortController().signal, {
+     27|      backlog: false,
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/services/projects-sessions/tracker-dispatch-isolation.test.ts > scheduler.tick isolates legacy probe timeouts at 40s and boundedDispatch swallows late rejections
+AssertionError: expected 'tick pending' to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+"tick pending"
+
+ ❯ test/services/projects-sessions/tracker-dispatch-isolation.test.ts:126:74
+    124|   const ticking = scheduler.tick(signal);
+    125|   await vi.advanceTimersByTimeAsync(40_000);
+    126|   expect(await Promise.race([ticking, Promise.resolve('tick pending')]…
+       |                                                                          ^
+    127|   expect(repo.readSnapshot(good).runs[0]?.state).toBe('finished');
+    128| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/services/projects-sessions/tracker-hub-messages.test.ts > a message left in the composer has a failed receipt and a content-free Chief of Staff alert
+AssertionError: expected [ { id: 'gt516hnk2y-1a2b3c4d', …(6) } ] to match object [ { id: 'gt516hnk2y-1a2b3c4d', …(1) } ]
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "gt516hnk2y-1a2b3c4d",
+-     "status": "stored",
++     "status": "refused",
+    },
+  ]
+
+ ❯ test/services/projects-sessions/tracker-hub-messages.test.ts:189:25
+    187|  await poll(signal);
+    188|  expect(deliver.mock.calls.filter(([value]) => !value.observeOnly)).to…
+    189|  expect(thread(itemId)).toMatchObject([{ id, status: 'stored' }]);
+       |                         ^
+    190|  now += 10_000;
+    191|  await poll(signal);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/services/projects-sessions/tracker-run-liveness.test.ts > declined launches retry with fallback model and move portable launches to alternate hosts
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ expectDeclinedBounceBlocked test/support/trackerDueLaunchFixture.ts:204:25
+    202|   reason: 'would ping-pong back to primary'
+    203|  });
+    204|  expect(secondTransfer).toBe(false);
+       |                         ^
+    205| }
+    206| 
+ ❯ verifyDeclinedHostTransfer test/support/trackerDueLaunchFixture.ts:171:3
+ ❯ test/services/projects-sessions/tracker-run-liveness.test.ts:210:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  5 failed | 12 passed (17)
+   Start at  04:00:01
+   Duration  36.86s (transform 1.54s, setup 716ms, collect 3.03s, tests 34.71s, environment 0ms, prepare 195ms)
+
