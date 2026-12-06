@@ -90,13 +90,15 @@
 			"target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/CardFrame.svelte",
-				"packages/hub/test/components/shared-primitives/card-frame.test.ts"
+				"packages/hub/test/components/shared-primitives/card-frame.test.ts",
+				"packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts"
 			],
-			"owner": "vsg883",
+			"owner": "PrivateBrowsersPage",
 			"status": "EXISTING",
-			"branch": "share/vsg883-card-frame-label-value",
-			"commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
-			"at": "2026-12-04T16:15:00.000Z",
+			"branch": "build/integration-4dec",
+			"commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c",
+			"receipt": "8bf154887e802d6a7befa6d866458a2b231de40e1900c9f66be49e8d12db843c",
+			"at": "2026-12-06T22:57:02.127Z",
 			"aliases": [
 				"ContentCardFrame"
 			],
