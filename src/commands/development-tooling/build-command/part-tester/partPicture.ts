@@ -209,7 +209,12 @@ export async function judgePicture(
 	const measure = comparePictures(picturePalette(wanted, colours), seen);
 	const inner = innerMeasure(design.inner, seen, measure.seen);
 	const own = ownBorder(measure.design, design.border);
-	report.picture = { crop: design.crop, built: sized, ...measure, ...inner, design: own };
+	report.picture = {
+		...{ crop: design.crop, built: sized, box: design.picture.box },
+		...measure,
+		...inner,
+		design: own
+	};
 	const failures = pictureFailures(report.picture, row.row, viewport);
 	report.notes.push(...placesNotes(failures.length, row.row, proof.pieces));
 	if (failures.some((failure) => failure.expected.startsWith('background '))) return failures;
