@@ -15,6 +15,8 @@ export const codexTrust =
 	'Folder access\n\n/tmp/fixture\n\nTrust this folder?\n\n› 1. Trust and continue\n  2. Back to Agent Command Center\n\n enter continue · esc back';
 export const claudeTrust =
 	'Accessing workspace:\n\n/tmp/fixture\n\nQuick safety check: Is this a project you trust?\n\n❯ No, exit\n  Yes, I trust this folder\n\n Enter to confirm · Esc to cancel';
+export const geminiTrust =
+	'Accessing workspace:\n\n~/.local/state/tracker/ops-workdir\n\nDo you trust the contents of this project?\n\n> Yes, I trust this folder\n  No, exit';
 
 export function item(overrides: Partial<WatchdogItem> = {}): WatchdogItem {
 	return { id: 'abc123fghj', title: 'Fixture task', status: 'in_progress', ...overrides };
