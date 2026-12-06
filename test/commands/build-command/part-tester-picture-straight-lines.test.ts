@@ -6,7 +6,9 @@ import {
 	judgePicture,
 	readDesignProof
 } from '../../../src/commands/development-tooling/build-command/part-tester/partPicture';
+import { ownBorder } from '../../../src/commands/development-tooling/build-command/part-tester/partPictureBorder';
 import { pngPixels } from '../../../src/commands/development-tooling/build-command/part-tester/pngPixels';
+import { pictureFacts } from '../../../src/commands/development-tooling/build-command/part-tester/pictureFacts';
 import { pictureFrame } from '../../../src/commands/development-tooling/build-command/part-tester/pictureFrame';
 import type {
 	PartPicture,
@@ -17,7 +19,7 @@ import type {
 	PartReport
 } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import { createTempDirectory } from '../../support/temporary';
-import { dab, flat, png, rounded, tones } from './partPictureDraw';
+import { dab, drawPart, flat, png, rounded, tones } from './partPictureDraw';
 
 /** The line between two rows of a list, as the Reminders design draws it. */
 const line: Rgb = [210, 214, 220];
@@ -90,5 +92,103 @@ describe('a list row between two straight separator lines', () => {
 	test('still asks for both lines of a row whose own style draws both', async () => {
 		const both = { top: bottomOnly.bottom, bottom: bottomOnly.bottom };
 		expect(borderSaid(await judged(both, [top + height - 1]))).toHaveLength(1);
+	});
+});
+
+/** Judge a custom design picture against a built picture using the part's declared border style. */
+async function judgePictures(
+	stem: string,
+	designPic: PartPicture,
+	builtPic: PartPicture,
+	border?: object
+) {
+	const designFile = join(folder, `${stem}-design.png`);
+	await writeFile(designFile, encoded(designPic));
+	const input = {
+		picture: { crop: designFile, must: true },
+		rows: { part: stem, rows: [], box: designPic.box, style: { border } },
+		...{ out: folder, stem, viewport: { width: 1440, height: 960 } }
+	} as unknown as PartJudgeInput;
+	const report = { failures: [], notes: [], screenshots: [] } as unknown as PartReport;
+	const proof = await readDesignProof(input, report, '1440x960');
+	if (!proof) throw new Error(JSON.stringify(report.failures));
+	await writeFile(proof.shot, encoded(builtPic));
+	proof.seen = builtPic.box;
+	return judgePicture(proof, report, { viewport: '1440x960' });
+}
+
+const edge = bottomOnly.bottom;
+
+describe('real bordered cards and full-border rows keep all sides required', () => {
+	const fullStyle = { width: 1, line: 'solid', colour: `rgb(${line.join(',')})` };
+
+	test('boxed card: 4-sided rounded or square card still fails when built with only bottom line', async () => {
+		const card = drawPart({ size: [180, 90], fill: tones.white, border: line, round: 8 });
+		const builtBottom = drawPart({ size: [180, 90], fill: tones.white });
+		dab(builtBottom, line, rounded(4, 93, [180, 1], 0));
+		expect(borderSaid(await judgePictures('card-round', card, builtBottom, fullStyle))).toHaveLength(
+			1
+		);
+		const squareCard = drawPart({ size: [180, 90], fill: tones.page, border: line, round: 0 });
+		expect(pictureFrame(squareCard, tones.page, tones.page).sides).toEqual([
+			'top',
+			'right',
+			'bottom',
+			'left'
+		]);
+		expect(
+			borderSaid(await judgePictures('card-square', squareCard, builtBottom, fullStyle))
+		).toHaveLength(1);
+	});
+
+	test('boxed card with accent top border keeps all four sides through ownBorder', () => {
+		const accentCard = drawPart({ size: [180, 90], fill: tones.white, border: line, round: 0 });
+		dab(accentCard, tones.line, rounded(4, 4, [180, 2], 0));
+		const facts = pictureFacts(accentCard);
+		const accentStyle = {
+			top: { width: 2, line: 'solid', colour: `rgb(${tones.line.join(',')})` },
+			right: edge,
+			bottom: edge,
+			left: edge
+		};
+		expect(ownBorder(facts, accentStyle).frame.sides).toEqual(['top', 'right', 'bottom', 'left']);
+	});
+
+	test('row with full border still fails when built row draws only bottom divider', async () => {
+		const fullRow = drawPart({ size: [width, height], fill: tones.page, border: line, round: 0 });
+		const builtRow = drawPart({ size: [width, height], fill: tones.page });
+		dab(builtRow, line, rounded(4, 4 + height - 1, [width, 1], 0));
+		const perSide = { top: edge, right: edge, bottom: edge, left: edge };
+		expect(borderSaid(await judgePictures('row-full', fullRow, builtRow, perSide))).toHaveLength(1);
+	});
+});
+
+describe('divider-only lists and dark theme', () => {
+	test('divider-only list without per-side style keeps straight lines and fails when built draws none', async () => {
+		expect(borderSaid(await judged(undefined, []))).toHaveLength(1);
+	});
+
+	test('dark theme: list row keeps straight divider and boxed card keeps all four sides', () => {
+		const darkSurface: Rgb = [16, 31, 45];
+		const darkBorder: Rgb = [44, 66, 89];
+		const darkRow = flat(width, top + height, darkSurface);
+		dab(darkRow, darkBorder, rounded(0, 0, [width, 1], 0));
+		dab(darkRow, darkBorder, rounded(0, top + height - 1, [width, 1], 0));
+		const rowFrame = pictureFrame({ ...darkRow, box }, darkSurface, darkSurface);
+		expect(rowFrame.sides).toEqual(['bottom']);
+		expect(rowFrame.radius).toBeUndefined();
+		const darkCard = drawPart({
+			size: [180, 90],
+			back: darkSurface,
+			fill: [20, 39, 58],
+			border: darkBorder,
+			round: 8
+		});
+		expect(pictureFrame(darkCard, [20, 39, 58], darkSurface).sides).toEqual([
+			'top',
+			'right',
+			'bottom',
+			'left'
+		]);
 	});
 });
