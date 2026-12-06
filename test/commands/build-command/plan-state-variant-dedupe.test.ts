@@ -36,7 +36,6 @@ const rosterElements: Elements = [
 
 function makeRosterPlan(): { stages: PlanSections; review: Review } {
 	const stages: PlanSections = {
-		data: { data: [] },
 		main: { sections: [{ name: 'Agent roster', description: 'Left roster column.' }] },
 		shared: {
 			components: [
@@ -45,18 +44,20 @@ function makeRosterPlan(): { stages: PlanSections; review: Review } {
 			]
 		}
 	};
+	const bytes = Buffer.alloc(0);
+	const vis = { verdict: 'OK', model: 'code', reason: 'ok', separate: false, problem: 'none' as const, priorFailures: [], retries: [] };
 	const review: Review = {
 		pictures: [
-			{ name: 'HubAgentsDialog', file: 'artboard-0.png', x: 0, y: 0, width: 1440, height: 960, sha256: 'b' },
-			{ name: 'Agent roster', file: 'main-0.png', x: 161, y: 130, width: 360, height: 765, sha256: 'm0' },
-			{ name: 'SessionCard', file: 'shared-1.png', x: 167, y: 167, width: 347, height: 95, sha256: 's1' },
-			{ name: 'Agent roster button', file: 'shared-9.png', x: 167, y: 290, width: 347, height: 96, sha256: 's9' }
+			{ name: 'HubAgentsDialog', file: 'artboard-0.png', x: 0, y: 0, width: 1440, height: 960, sha256: 'b', bytes },
+			{ name: 'Agent roster', file: 'main-0.png', x: 161, y: 130, width: 360, height: 765, sha256: 'm0', bytes },
+			{ name: 'SessionCard', file: 'shared-1.png', x: 167, y: 167, width: 347, height: 95, sha256: 's1', bytes },
+			{ name: 'Agent roster button', file: 'shared-9.png', x: 167, y: 290, width: 347, height: 96, sha256: 's9', bytes }
 		],
 		visual: [
-			{ name: 'HubAgentsDialog', image: 'artboard-0.png', sha256: 'b', elementIds: [], verdict: 'OK', model: 'code', reason: 'ok' },
-			{ name: 'Agent roster', image: 'main-0.png', sha256: 'm0', elementIds: ['e200'], verdict: 'OK', model: 'code', reason: 'ok' },
-			{ name: 'SessionCard', image: 'shared-1.png', sha256: 's1', elementIds: ['e203'], verdict: 'OK', model: 'code', reason: 'ok' },
-			{ name: 'Agent roster button', image: 'shared-9.png', sha256: 's9', elementIds: ['e211'], verdict: 'OK', model: 'code', reason: 'ok' }
+			{ name: 'HubAgentsDialog', image: 'artboard-0.png', sha256: 'b', elementIds: [], ...vis },
+			{ name: 'Agent roster', image: 'main-0.png', sha256: 'm0', elementIds: ['e200'], ...vis },
+			{ name: 'SessionCard', image: 'shared-1.png', sha256: 's1', elementIds: ['e203'], ...vis },
+			{ name: 'Agent roster button', image: 'shared-9.png', sha256: 's9', elementIds: ['e211'], ...vis }
 		]
 	};
 	return { stages, review };
