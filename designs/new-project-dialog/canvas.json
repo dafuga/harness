@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"title": "New project dialog: app or game, created on this device",
+	"artboards": [
+		{
+			"file": "DefaultDesktop.html",
+			"title": "New project: default, app (desktop)"
+		},
+		{
+			"file": "DefaultTablet.html",
+			"title": "New project: default, app (tablet)"
+		},
+		{
+			"file": "DefaultPhone.html",
+			"title": "New project: default, app (phone)"
+		},
+		{
+			"file": "GameDesktop.html",
+			"title": "New project: game chosen, 2D (desktop)"
+		},
+		{
+			"file": "GamePhone.html",
+			"title": "New project: game chosen, 3D (phone)"
+		},
+		{
+			"file": "CreatingDesktop.html",
+			"title": "New project: creating (desktop)"
+		},
+		{
+			"file": "ErrorDesktop.html",
+			"title": "New project: error on create (desktop)"
+		},
+		{
+			"file": "ErrorPhone.html",
+			"title": "New project: error on create (phone)"
+		}
+	]
+}
