@@ -3909,6 +3909,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): e60 [example] expected: text \"Export vault backup\" visible to a person; seen: not in the page (DOM text: \"Scheduled tasks | 6 upcoming · 5 routines | Schedule\") | e61 [example] expected: text \"Atlas vault, encrypted to the recovery device you choose.\" visible to a person; seen: not in the page (DOM text: \"Scheduled tasks | 6 upcoming · 5 routines | Schedule\") | e63 [look] expected: the icon (e63) at 18x18px, as the design has it; seen: at 14x14px | p1 [phone] expected: \"Export vault backup\" shown at the phone size, as the phone design has it; seen: not in the page | p2 [phone] expected: \"Atlas vault, encrypted to the recovery device you choose.\" shown at the phone size, as the phone design has it; seen: not in the page | layout-2.png [picture] expected: the part 520x75 px, the size the design crop draws it (each side within 2px or 4%); seen: 520x88 px | layout-2.png [picture] expected: no large area of rgb(242,234,208) (light yellow): the design crop has it over 0% of the part; seen: over 6% of the built part | layout-2.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(210,214,220) (light grey) on the bottom | layout-2.png [picture] expected: the content (text and icons) 455x44 px at 24,29 from its top left corner, as in the design crop; seen: 472x46 px at 24,22 from its top left corner | layout-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 49% without one, mostly within 455x44 px at 24,29 of the part: another shape, size, weight, colour or place",
             "cause": "differs",
             "minutes": 2.6518925836500005
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-1xen70ntt2-page-header for hub.component.shared-primitives-page-header at 6fa620f4d27f60f2ecaf95aeb8d6a7b8e1750dd3",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.08429052133333267
           }
         ],
         "action": "edit",
