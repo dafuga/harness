@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-06T19:54:01.023Z","name":"4817f3-plan-dropped-main-pictures","goal":"Keep dropped/filtered visual rows in 1:1 sync with plan.pictures when main-0/main-1 are dropped leaving main-2.png, while still rejecting genuinely missing/duplicate pictures.","template":"bug-fix","templateLineage":["bug-fix"]}
