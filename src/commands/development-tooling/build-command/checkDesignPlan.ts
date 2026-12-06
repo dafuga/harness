@@ -12,14 +12,18 @@ import { planForbiddenTermsFault } from './planForbiddenTerms';
 import { sharedPlanFault } from './sharedPlanFault';
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
+function planStagePhase(stage: string): 'data' | 'main' | 'shared' | undefined {
+	if (stage === 'data' || /^data-(?:part|match)-\d+$/.test(stage)) return 'data';
+	if (stage === 'main' || /^main-part-\d+$/.test(stage)) return 'main';
+	if (stage === 'shared' || /^shared-part-\d+$/.test(stage)) return 'shared';
+	return undefined;
+}
 function stepOrder(plan: CheckInput) {
-	const order = [
-		...new Set(
-			plan.generation.steps
-				.map((s) => s.stage)
-				.filter((s) => ['data', 'main', 'shared'].includes(s))
-		)
-	];
+	const order: string[] = [];
+	for (const step of plan.generation.steps) {
+		const phase = planStagePhase(step.stage);
+		if (phase && order.at(-1) !== phase) order.push(phase);
+	}
 	if (order.join(',') !== 'data,main,shared')
 		throw new ExpectedCliError('Incomplete model-step receipts.');
 }
