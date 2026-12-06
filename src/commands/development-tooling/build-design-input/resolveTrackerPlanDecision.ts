@@ -59,22 +59,26 @@ function toFlag(value: boolean | number | null | undefined): boolean | undefined
 	return undefined;
 }
 
-function readChiefReviewQuestion(
-	raw: PlanReviewHistoryEntry['chief_review']
-): string | null | undefined {
-	if (raw === undefined) return undefined;
-	if (raw === null) return null;
-	let parsed: unknown = raw;
-	if (typeof raw === 'string') {
-		try {
-			parsed = JSON.parse(raw);
-		} catch {
-			return null;
-		}
+function decodeJson(raw: unknown): unknown {
+	if (typeof raw !== 'string') return raw;
+	try {
+		return JSON.parse(raw);
+	} catch {
+		return null;
 	}
-	const result = chiefReviewObject.safeParse(parsed);
-	if (!result.success || result.data.mode !== 'review') return null;
-	return typeof result.data.fields?.question === 'string' ? result.data.fields.question : null;
+}
+
+function parseChiefReview(
+	raw: PlanReviewHistoryEntry['chief_review']
+): { kind: 'review' | 'approved'; question: string | null } | { kind: 'clear' } | undefined {
+	if (raw === undefined) return undefined;
+	if (raw === null) return { kind: 'clear' };
+	const result = chiefReviewObject.safeParse(decodeJson(raw));
+	if (!result.success) return { kind: 'clear' };
+	const { mode, fields } = result.data;
+	const question = typeof fields?.question === 'string' ? fields.question : null;
+	if (mode === 'review' && question) return { kind: 'review', question };
+	return mode === 'approved' ? { kind: 'approved', question } : { kind: 'clear' };
 }
 
 function directDecision(
@@ -88,18 +92,23 @@ function directDecision(
 	return by ? { item: record.id, question, answeredBy: record.answered_by, rule: by } : null;
 }
 
+function consumePendingTarget(state: PlanHistoryState, entry: PlanReviewHistoryEntry) {
+	const privateChief = typeof entry.chief_answer === 'string' && entry.chief_answer.length > 0;
+	const target = privateChief ? state.draft : (state.published ?? state.draft);
+	if (privateChief) state.draft = null;
+	else if (state.published !== null) state.published = null;
+	else state.draft = null;
+	if (entry.chief_review === null) state.draft = null;
+	return target;
+}
+
 function applyResolution(
 	state: PlanHistoryState,
 	entry: PlanReviewHistoryEntry,
 	question: string,
 	page: string
 ) {
-	const privateChief = typeof entry.chief_answer === 'string' && entry.chief_answer.length > 0;
-	const target = privateChief ? state.draft : (state.published ?? state.draft);
-	if (privateChief) state.draft = null;
-	else if (state.published !== null) state.published = null;
-	else state.draft = null;
-	if (target !== question) return;
+	if (consumePendingTarget(state, entry) !== question) return;
 	const by = entry.answered_by && entry.answer ? rule(entry.answered_by, entry.answer, page) : null;
 	state.approved = by ? { answeredBy: entry.answered_by!, rule: by } : null;
 }
@@ -107,17 +116,17 @@ function applyResolution(
 function applyDraft(
 	state: PlanHistoryState,
 	entry: PlanReviewHistoryEntry,
-	reviewQuestion: string
+	review: { kind: 'review' | 'approved'; question: string | null }
 ) {
-	state.draft = reviewQuestion;
-	if (toFlag(entry.needs_daniel) === false && entry.question === null && !toFlag(entry.resolved))
-		state.published = null;
+	if (review.kind === 'review') state.draft = review.question;
+	else if (deliveryReviewKind(review.question)) state.draft = review.question;
+	if (toFlag(entry.needs_daniel) === false && !toFlag(entry.resolved)) state.published = null;
 }
 
 function applyRelease(state: PlanHistoryState, entry: PlanReviewHistoryEntry) {
 	const fallback = typeof entry.question === 'string' ? entry.question : null;
 	if (entry.chief_review === null) {
-		state.published = state.draft ?? fallback;
+		state.published = deliveryReviewKind(fallback) ? fallback : (state.draft ?? fallback);
 		state.draft = null;
 	} else {
 		state.published = fallback;
@@ -130,18 +139,18 @@ function stepHistory(
 	question: string,
 	page: string
 ) {
-	const reviewQuestion = readChiefReviewQuestion(entry.chief_review);
+	const review = parseChiefReview(entry.chief_review);
 	const needsDaniel = toFlag(entry.needs_daniel);
 	const resolved = toFlag(entry.resolved);
-	if (typeof reviewQuestion === 'string') {
-		applyDraft(state, entry, reviewQuestion);
+	if (review && review.kind !== 'clear') {
+		applyDraft(state, entry, review);
 	} else if (needsDaniel === true && !resolved) {
 		applyRelease(state, entry);
 	} else if (resolved === true) {
 		applyResolution(state, entry, question, page);
 	} else {
-		if (reviewQuestion === null) state.draft = null;
-		if (needsDaniel === false && entry.question === null) state.published = null;
+		if (review?.kind === 'clear') state.draft = null;
+		if (needsDaniel === false) state.published = null;
 	}
 }
 
