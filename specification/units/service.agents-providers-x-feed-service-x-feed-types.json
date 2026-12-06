@@ -9,7 +9,17 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/services/agents-providers/x-feed-service/xFeed.types.ts"],
-		"symbols": ["XFeedSource", "XFeedSnapshot", "XFeedMockCase"]
+		"symbols": [
+			"XFeedSource",
+			"XFeedReadableSource",
+			"XFeedMockCase",
+			"XFeedErrorCode",
+			"XFeedReadOptions",
+			"XFeedRequest",
+			"XFeedSnapshot",
+			"XFeedProvider",
+			"XFeedServiceOptions"
+		]
 	},
 	"contract": {
 		"origin": "derived",

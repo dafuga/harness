@@ -1,0 +1,135 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-x-feed-service-parse-xfeed-since",
+	"uid": "u_g7nw2e2y2d",
+	"kind": "service",
+	"title": "parseXFeedSince",
+	"responsibility": "Parses and validates `--since` duration or ISO-8601 windows into UTC millisecond cutoffs.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/x-feed-service/parseXFeedSince.ts"],
+		"symbols": ["parseXFeedSince", "isValidXFeedSince"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "parseXFeedSince.value",
+				"type": "string",
+				"required": true,
+				"description": "Duration string (e.g. 24h) or ISO-8601 timestamp."
+			},
+			{
+				"name": "parseXFeedSince.now",
+				"type": "Date",
+				"required": true,
+				"description": "Reference clock for relative durations."
+			},
+			{
+				"name": "isValidXFeedSince.value",
+				"type": "string",
+				"required": true,
+				"description": "Candidate `--since` window string."
+			}
+		],
+		"outputs": [
+			{
+				"name": "parseXFeedSince",
+				"type": "number",
+				"description": "Cutoff epoch timestamp in milliseconds."
+			},
+			{
+				"name": "isValidXFeedSince",
+				"type": "boolean",
+				"description": "Whether the window parses cleanly."
+			}
+		],
+		"errors": [
+			{
+				"name": "XFeedError",
+				"type": "thrown",
+				"description": "Thrown by parseXFeedSince when the duration or ISO string is invalid."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "parseXFeedSince",
+				"inputs": [
+					{
+						"name": "parseXFeedSince.value",
+						"type": "string",
+						"required": true,
+						"description": "Duration string (e.g. 24h) or ISO-8601 timestamp."
+					},
+					{
+						"name": "parseXFeedSince.now",
+						"type": "Date",
+						"required": true,
+						"description": "Reference clock for relative durations."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseXFeedSince",
+						"type": "number",
+						"description": "Cutoff epoch timestamp in milliseconds."
+					}
+				],
+				"errors": [
+					{
+						"name": "XFeedError",
+						"type": "thrown",
+						"description": "Invalid `--since` duration or ISO timestamp."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isValidXFeedSince",
+				"inputs": [
+					{
+						"name": "isValidXFeedSince.value",
+						"type": "string",
+						"required": true,
+						"description": "Candidate `--since` window string."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isValidXFeedSince",
+						"type": "boolean",
+						"description": "Whether the window parses cleanly."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-x-feed-service-xfeed-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/x-feed-service/parseXFeedSince.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/x-feed-service/parseXFeedSince.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

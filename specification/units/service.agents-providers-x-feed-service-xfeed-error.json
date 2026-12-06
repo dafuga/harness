@@ -1,0 +1,90 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-x-feed-service-xfeed-error",
+	"uid": "u_teby7hzxbw",
+	"kind": "service",
+	"title": "XFeedError",
+	"responsibility": "Structured ExpectedCliError carrying an XFeedErrorCode for feed failures and policy refusals.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/x-feed-service/XFeedError.ts"],
+		"symbols": ["XFeedError", "XFeedError.constructor"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "XFeedError.constructor.code",
+				"type": "XFeedErrorCode",
+				"required": true,
+				"description": "Structured machine-readable failure code."
+			},
+			{
+				"name": "XFeedError.constructor.message",
+				"type": "string",
+				"required": true,
+				"description": "Human-readable failure explanation."
+			}
+		],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": [
+			{
+				"name": "XFeedError.constructor",
+				"inputs": [
+					{
+						"name": "XFeedError.constructor.code",
+						"type": "XFeedErrorCode",
+						"required": true,
+						"description": "Structured machine-readable failure code."
+					},
+					{
+						"name": "XFeedError.constructor.message",
+						"type": "string",
+						"required": true,
+						"description": "Human-readable failure explanation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "XFeedError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/x-feed-service/XFeedError.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/x-feed-service/XFeedError.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

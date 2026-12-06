@@ -4,19 +4,22 @@
 	"uid": "u_yx45gclx3s",
 	"kind": "service",
 	"title": "mockXFeed",
-	"responsibility": "Owns the mockXFeed service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Returns deterministic synthetic X feed fixtures and structured failure cases without network or browser I/O.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/services/agents-providers/x-feed-service/mockXFeed.ts"],
-		"symbols": ["xFeedMockCases", "mockXFeed"]
+		"source": [
+			"src/services/agents-providers/x-feed-service/mockXFeed.ts",
+			"src/services/agents-providers/x-feed-service/mockXFeed.types.ts"
+		],
+		"symbols": ["xFeedMockCases", "mockXFeed", "MockPostSeed"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
 				"name": "mockXFeed.source",
-				"type": "XFeedSource",
+				"type": "XFeedReadableSource",
 				"required": true
 			},
 			{
@@ -24,6 +27,12 @@
 				"type": "XFeedMockCase",
 				"required": false,
 				"default": "ok"
+			},
+			{
+				"name": "mockXFeed.now",
+				"type": "Date",
+				"required": false,
+				"default": "new Date()"
 			}
 		],
 		"outputs": [
@@ -34,19 +43,19 @@
 		],
 		"errors": [
 			{
-				"name": "XFeedFixtureError",
+				"name": "XFeedError",
 				"type": "thrown",
-				"description": "The selected failure fixture is unavailable or rate limited."
+				"description": "The selected failure fixture is unavailable, rate-limited, signed-out, or site-check."
 			}
 		],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "mockXFeed",
 				"inputs": [
 					{
 						"name": "mockXFeed.source",
-						"type": "XFeedSource",
+						"type": "XFeedReadableSource",
 						"required": true
 					},
 					{
@@ -54,6 +63,12 @@
 						"type": "XFeedMockCase",
 						"required": false,
 						"default": "ok"
+					},
+					{
+						"name": "mockXFeed.now",
+						"type": "Date",
+						"required": false,
+						"default": "new Date()"
 					}
 				],
 				"outputs": [
@@ -64,9 +79,9 @@
 				],
 				"errors": [
 					{
-						"name": "XFeedFixtureError",
+						"name": "XFeedError",
 						"type": "thrown",
-						"description": "The selected failure fixture is unavailable or rate limited."
+						"description": "The selected failure fixture is unavailable, rate-limited, signed-out, or site-check."
 					}
 				],
 				"errorStatus": "declared"
@@ -77,6 +92,11 @@
 	"dependencies": [
 		{
 			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-xfeed-error",
 			"via": "import",
 			"origin": "derived"
 		}
