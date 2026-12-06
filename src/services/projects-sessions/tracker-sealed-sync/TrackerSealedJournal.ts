@@ -3,7 +3,30 @@ import { TrackerNodeTransportError } from '../tracker-node-service/TrackerNodeTr
 import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
 import { TrackerOperationRepository } from '../../../repositories/projects-sessions/TrackerOperationRepository';
 import type { TrackerOperation } from '../../../repositories/projects-sessions/TrackerOperationRepository.types';
-import type { OutboxEntry, TrackerSealedSyncStore } from './TrackerSealedSyncService.types';
+import type {
+	OutboxEntry,
+	SealedAccountRecord,
+	StoredSealedRecord,
+	TrackerSealedSyncStore
+} from './TrackerSealedSyncService.types';
+
+const SEALED_JOURNAL_SCHEMA = `
+	CREATE TABLE IF NOT EXISTS sealed_tracker_outbox (
+		log TEXT NOT NULL, localSeq INTEGER NOT NULL, envelope TEXT,
+		PRIMARY KEY (log, localSeq)
+	);
+	CREATE TABLE IF NOT EXISTS sealed_tracker_scan (
+		log TEXT PRIMARY KEY, cursor INTEGER NOT NULL
+	);
+	CREATE TABLE IF NOT EXISTS sealed_tracker_cursor (
+		log TEXT PRIMARY KEY, cursor INTEGER NOT NULL
+	);
+	CREATE TABLE IF NOT EXISTS sealed_tracker_records (
+		log TEXT NOT NULL, seq INTEGER NOT NULL, opId TEXT NOT NULL,
+		kind TEXT NOT NULL, payload TEXT NOT NULL,
+		PRIMARY KEY (log, seq)
+	);
+`;
 
 /** Persistence for one sealed log. The log ID must identify the account, device, server and scope. */
 export class TrackerSealedJournal implements TrackerSealedSyncStore {
@@ -14,18 +37,7 @@ export class TrackerSealedJournal implements TrackerSealedSyncStore {
 		private readonly logId: string
 	) {
 		this.operations = new TrackerOperationRepository(database);
-		database.exec(`
-			CREATE TABLE IF NOT EXISTS sealed_tracker_outbox (
-				log TEXT NOT NULL, localSeq INTEGER NOT NULL, envelope TEXT,
-				PRIMARY KEY (log, localSeq)
-			);
-			CREATE TABLE IF NOT EXISTS sealed_tracker_scan (
-				log TEXT PRIMARY KEY, cursor INTEGER NOT NULL
-			);
-			CREATE TABLE IF NOT EXISTS sealed_tracker_cursor (
-				log TEXT PRIMARY KEY, cursor INTEGER NOT NULL
-			);
-		`);
+		database.exec(SEALED_JOURNAL_SCHEMA);
 	}
 
 	stage(entry: OutboxEntry): void {
@@ -81,15 +93,48 @@ export class TrackerSealedJournal implements TrackerSealedSyncStore {
 		return row?.cursor ?? 0;
 	}
 
-	apply(after: number, next: number, operations: readonly TrackerOperation[]): void {
+	apply(
+		after: number,
+		next: number,
+		operations: readonly TrackerOperation[],
+		records: readonly StoredSealedRecord[] = []
+	): void {
 		this.operations.applyOps(operations, () => {
 			if (this.cursor() !== after)
 				throw new TrackerNodeTransportError('Tracker sealed cursor changed during pull');
+			const saveRecord = this.database.prepare(
+				'INSERT OR REPLACE INTO sealed_tracker_records(log, seq, opId, kind, payload) VALUES (?, ?, ?, ?, ?)'
+			);
+			for (const record of records)
+				saveRecord.run(
+					this.logId,
+					record.seq,
+					record.opId,
+					record.kind,
+					JSON.stringify(record.payload)
+				);
 			this.database
 				.prepare(
 					'INSERT INTO sealed_tracker_cursor(log, cursor) VALUES (?, ?) ON CONFLICT(log) DO UPDATE SET cursor = excluded.cursor'
 				)
 				.run(this.logId, next);
 		});
+	}
+
+	latestRecord(kind: string): StoredSealedRecord | undefined {
+		const row = this.database
+			.prepare(
+				'SELECT seq, opId, kind, payload FROM sealed_tracker_records WHERE log = ? AND kind = ? ORDER BY seq DESC LIMIT 1'
+			)
+			.get(this.logId, kind) as
+			| { seq: number; opId: string; kind: string; payload: string }
+			| undefined;
+		if (!row) return undefined;
+		return {
+			seq: row.seq,
+			opId: row.opId,
+			kind: row.kind,
+			payload: JSON.parse(row.payload) as SealedAccountRecord
+		};
 	}
 }

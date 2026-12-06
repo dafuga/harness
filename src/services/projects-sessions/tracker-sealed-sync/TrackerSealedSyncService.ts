@@ -11,12 +11,24 @@ import type { TrackerOperation } from '../../../repositories/projects-sessions/T
 
 import type {
 	OutboxEntry,
+	SealedAccountRecord,
+	StoredSealedRecord,
 	SyncPage,
 	TrackerSealedSyncOptions
 } from './TrackerSealedSyncService.types';
 
+export const SEALED_PREFERRED_PROVIDER_KIND = 'settings.preferredProvider';
+
 function base64url(bytes: Uint8Array): string {
 	return Buffer.from(bytes).toString('base64url');
+}
+
+function isPreservedAccountRecord(value: unknown): value is SealedAccountRecord {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		(value as { kind?: unknown }).kind === SEALED_PREFERRED_PROVIDER_KIND
+	);
 }
 
 /** One sealed log for a verified device and scope. */
@@ -31,15 +43,11 @@ export class TrackerSealedSyncService {
 	}
 
 	async stage(localSeq: number, operation: TrackerOperation): Promise<void> {
-		const objectId = randomBytes(32);
-		const envelope = await sealedRecord(
-			this.options.currentKeys,
-			{ objectId, revision: 0n },
-			operation
-		);
-		if (envelope.byteLength > 256 * 1024)
-			throw new RangeError('Sealed Tracker operation exceeds the Hub limit');
-		this.options.store.stage({ localSeq, envelope: base64url(envelope) });
+		await this.stagePayload(localSeq, operation);
+	}
+
+	async stageRecord(localSeq: number, record: SealedAccountRecord): Promise<void> {
+		await this.stagePayload(localSeq, record);
 	}
 
 	/** Flush a bounded batch. A failed request leaves the same envelope ids ready to retry. */
@@ -63,12 +71,35 @@ export class TrackerSealedSyncService {
 		url.searchParams.set('after', String(after));
 		const page = (await this.request(url, { signal })) as SyncPage;
 		assertPage(page, after);
-		const operations = await Promise.all(page.ops.map((entry) => this.open(entry)));
-		this.options.store.apply(after, page.next, operations);
+		const opened = await Promise.all(page.ops.map((entry) => this.open(entry)));
+		const operations: TrackerOperation[] = [];
+		const records: StoredSealedRecord[] = [];
+		for (const item of opened) {
+			if ('record' in item) records.push(item.record);
+			else operations.push(item.operation);
+		}
+		this.options.store.apply(after, page.next, operations, records);
 		return page.more;
 	}
 
-	private async open(entry: SyncPage['ops'][number]): Promise<TrackerOperation> {
+	private async stagePayload(
+		localSeq: number,
+		payload: TrackerOperation | SealedAccountRecord
+	): Promise<void> {
+		const objectId = randomBytes(32);
+		const envelope = await sealedRecord(
+			this.options.currentKeys,
+			{ objectId, revision: 0n },
+			payload
+		);
+		if (envelope.byteLength > 256 * 1024)
+			throw new RangeError('Sealed Tracker operation exceeds the Hub limit');
+		this.options.store.stage({ localSeq, envelope: base64url(envelope) });
+	}
+
+	private async open(
+		entry: SyncPage['ops'][number]
+	): Promise<{ operation: TrackerOperation } | { record: StoredSealedRecord }> {
 		const envelope = Buffer.from(entry.envelope, 'base64url');
 		const header = sealedRecordHeader(envelope);
 		const keys = this.options.keysAt(header.epoch);
@@ -78,12 +109,22 @@ export class TrackerSealedSyncService {
 			base64url(header.scopeId) !== base64url(this.options.currentKeys.scopeId)
 		)
 			throw new TrackerNodeTransportError('Invalid sealed Tracker operation header');
-		const { value } = await openSealedRecord<TrackerOperation>(keys, envelope);
+		const { value } = await openSealedRecord<TrackerOperation | SealedAccountRecord>(
+			keys,
+			envelope
+		);
+		if (isPreservedAccountRecord(value)) {
+			if (this.options.acceptRecord && !this.options.acceptRecord(value))
+				throw new TrackerNodeTransportError(
+					'Sealed Tracker record falls outside its authorized scope'
+				);
+			return { record: { seq: entry.seq, opId: entry.opId, kind: value.kind, payload: value } };
+		}
 		if (this.options.acceptOperation && !this.options.acceptOperation(value))
 			throw new TrackerNodeTransportError(
 				'Sealed Tracker operation falls outside its authorized scope'
 			);
-		return value;
+		return { operation: value };
 	}
 
 	private async request(url: URL, init: RequestInit): Promise<unknown> {

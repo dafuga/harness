@@ -18,7 +18,8 @@
 			"TrackerSealedJournal.scanCursor",
 			"TrackerSealedJournal.advanceScan",
 			"TrackerSealedJournal.cursor",
-			"TrackerSealedJournal.apply"
+			"TrackerSealedJournal.apply",
+			"TrackerSealedJournal.latestRecord"
 		]
 	},
 	"contract": {
@@ -63,6 +64,17 @@
 				"name": "TrackerSealedJournal.apply.operations",
 				"type": "readonly TrackerOperation[]",
 				"required": true
+			},
+			{
+				"name": "TrackerSealedJournal.apply.records",
+				"type": "readonly StoredSealedRecord[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "TrackerSealedJournal.latestRecord.kind",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -93,6 +105,10 @@
 			{
 				"name": "TrackerSealedJournal.apply",
 				"type": "void"
+			},
+			{
+				"name": "TrackerSealedJournal.latestRecord",
+				"type": "StoredSealedRecord | undefined"
 			}
 		],
 		"errors": [
@@ -210,12 +226,36 @@
 						"name": "TrackerSealedJournal.apply.operations",
 						"type": "readonly TrackerOperation[]",
 						"required": true
+					},
+					{
+						"name": "TrackerSealedJournal.apply.records",
+						"type": "readonly StoredSealedRecord[]",
+						"required": false,
+						"default": []
 					}
 				],
 				"outputs": [
 					{
 						"name": "TrackerSealedJournal.apply",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerSealedJournal.latestRecord",
+				"inputs": [
+					{
+						"name": "TrackerSealedJournal.latestRecord.kind",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerSealedJournal.latestRecord",
+						"type": "StoredSealedRecord | undefined"
 					}
 				],
 				"errors": [],

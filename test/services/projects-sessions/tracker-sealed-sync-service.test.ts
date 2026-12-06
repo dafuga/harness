@@ -9,7 +9,10 @@ import { DatabaseSync } from 'node:sqlite';
 import { TrackerSchemaAdapter } from '../../../src/adapters/projects-sessions/TrackerSchemaAdapter';
 import { TrackerSealedJournal } from '../../../src/services/projects-sessions/tracker-sealed-sync/TrackerSealedJournal';
 import { expect, test } from 'vitest';
-import { TrackerSealedSyncService } from '../../../src/services/projects-sessions/tracker-sealed-sync/TrackerSealedSyncService';
+import {
+	SEALED_PREFERRED_PROVIDER_KIND,
+	TrackerSealedSyncService
+} from '../../../src/services/projects-sessions/tracker-sealed-sync/TrackerSealedSyncService';
 import type { TrackerOperation } from '../../../src/repositories/projects-sessions/TrackerOperationRepository.types';
 import {
 	sealedScopeKeys,
@@ -104,4 +107,57 @@ test('backup count and hash proof allows new sealed state and detects a changed 
 	expect(proof.changedTables).toEqual(['items']);
 	expect(proof.before.tables.find(({ name }) => name === 'items')?.rowCount).toBe(1);
 	expect(proof.after.tables.find(({ name }) => name === 'items')?.rowCount).toBe(1);
+});
+
+test('Tracker preserves account-scope settings.preferredProvider records alongside item operations', async ({
+	onTestFinished
+}) => {
+	const keys = await sealedScopeKeys(newScopeKeys());
+	const database = new DatabaseSync(':memory:');
+	onTestFinished(() => database.close());
+	new TrackerSchemaAdapter(database).initialize();
+	const journal = new TrackerSealedJournal(database, 'account-log');
+	const uploaded: { seq: number; opId: string; envelope: string }[] = [];
+	const request = (async (_url: URL, init: RequestInit) => {
+		if (init.method === 'POST') {
+			const envelopes = JSON.parse(String(init.body)) as string[];
+			expect(init.body).not.toContain(SEALED_PREFERRED_PROVIDER_KIND);
+			expect(init.body).not.toContain('claude');
+			const ops = envelopes.map((envelope) => {
+				const opId = Buffer.from(envelope, 'base64url').subarray(21, 53).toString('base64url');
+				const row = { seq: uploaded.length + 1, opId, envelope };
+				uploaded.push(row);
+				return { opId, seq: row.seq };
+			});
+			return Response.json({ ops, head: uploaded.length });
+		}
+		return Response.json({ ops: uploaded, next: uploaded.length, more: false });
+	}) as typeof fetch;
+	const service = new TrackerSealedSyncService({
+		origin: new URL('https://tracker.example'),
+		deviceId: 'mac-primary',
+		currentKeys: keys,
+		keysAt: () => keys,
+		store: journal,
+		request
+	});
+	const preferredProvider = {
+		kind: SEALED_PREFERRED_PROVIDER_KIND,
+		provider: 'claude',
+		until: '2026-12-07T10:00:00Z',
+		then: 'codex'
+	};
+	await service.stage(1, operation);
+	await service.stageRecord(2, preferredProvider);
+	await expect(service.push()).resolves.toBe(2);
+	await expect(service.pull()).resolves.toBe(false);
+	expect(journal.cursor()).toBe(2);
+	expect(database.prepare('SELECT id, title FROM items').all()).toEqual([
+		{ id: 'item-1', title: 'tracker canary' }
+	]);
+	expect(journal.latestRecord(SEALED_PREFERRED_PROVIDER_KIND)).toMatchObject({
+		seq: 2,
+		kind: SEALED_PREFERRED_PROVIDER_KIND,
+		payload: preferredProvider
+	});
 });

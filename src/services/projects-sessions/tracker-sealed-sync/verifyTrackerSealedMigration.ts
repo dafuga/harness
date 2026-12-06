@@ -5,7 +5,8 @@ import type { TrackerSnapshotSyncOptions } from '../../../adapters/projects-sess
 const sealedStateTables = new Set([
 	'sealed_tracker_outbox',
 	'sealed_tracker_cursor',
-	'sealed_tracker_scan'
+	'sealed_tracker_scan',
+	'sealed_tracker_records'
 ]);
 
 /** Compare one host's quiesced backup before and after enabling the sealed log. */

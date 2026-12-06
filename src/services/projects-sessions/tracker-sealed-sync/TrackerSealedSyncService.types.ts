@@ -1,6 +1,21 @@
 // @harness-uid u_grqcubeu7b
-import type { ScopeKeys } from '../../../../packages/remote/src/models/networking-security/Sealed.types';
+import type {
+	ScopeKeys,
+	SealedJsonValue
+} from '../../../../packages/remote/src/models/networking-security/Sealed.types';
 import type { TrackerOperation } from '../../../repositories/projects-sessions/TrackerOperationRepository.types';
+
+export interface SealedAccountRecord {
+	kind: string;
+	[key: string]: SealedJsonValue | undefined;
+}
+
+export interface StoredSealedRecord {
+	seq: number;
+	opId: string;
+	kind: string;
+	payload: SealedAccountRecord;
+}
 
 export interface OutboxEntry {
 	localSeq: number;
@@ -19,8 +34,13 @@ export interface TrackerSealedSyncStore {
 	pending(): readonly OutboxEntry[];
 	acknowledge(entries: readonly OutboxEntry[]): void;
 	cursor(): number;
-	/** Compare the current cursor and commit the operations and replacement cursor together. */
-	apply(after: number, next: number, operations: readonly TrackerOperation[]): void;
+	/** Compare the current cursor and commit operations, preserved records, and replacement cursor together. */
+	apply(
+		after: number,
+		next: number,
+		operations: readonly TrackerOperation[],
+		records?: readonly StoredSealedRecord[]
+	): void;
 }
 
 export interface TrackerSealedSyncOptions {
@@ -31,8 +51,10 @@ export interface TrackerSealedSyncOptions {
 	currentKeys: ScopeKeys;
 	keysAt(epoch: number): ScopeKeys | undefined;
 	store: TrackerSealedSyncStore;
-	/** Admission for a decrypted record before it can enter the local item projection. */
+	/** Admission for a decrypted operation before it can enter the local item projection. */
 	acceptOperation?(operation: TrackerOperation): boolean;
+	/** Admission for a decrypted account-scope record before it is preserved locally. */
+	acceptRecord?(record: SealedAccountRecord): boolean;
 }
 
 /** One enrolled scope, supplied by the native device enrollment boundary. */

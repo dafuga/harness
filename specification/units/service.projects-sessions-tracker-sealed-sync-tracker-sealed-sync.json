@@ -13,11 +13,15 @@
 			"src/services/projects-sessions/tracker-sealed-sync/TrackerSealedSyncService.types.ts"
 		],
 		"symbols": [
+			"SEALED_PREFERRED_PROVIDER_KIND",
 			"TrackerSealedSyncService",
 			"TrackerSealedSyncService.constructor",
 			"TrackerSealedSyncService.stage",
+			"TrackerSealedSyncService.stageRecord",
 			"TrackerSealedSyncService.push",
 			"TrackerSealedSyncService.pull",
+			"SealedAccountRecord",
+			"StoredSealedRecord",
 			"OutboxEntry",
 			"SyncPage",
 			"TrackerSealedSyncStore",
@@ -44,6 +48,16 @@
 				"required": true
 			},
 			{
+				"name": "TrackerSealedSyncService.stageRecord.localSeq",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerSealedSyncService.stageRecord.record",
+				"type": "SealedAccountRecord",
+				"required": true
+			},
+			{
 				"name": "TrackerSealedSyncService.push.signal",
 				"type": "AbortSignal",
 				"required": false
@@ -56,7 +70,15 @@
 		],
 		"outputs": [
 			{
+				"name": "SEALED_PREFERRED_PROVIDER_KIND",
+				"type": "unknown"
+			},
+			{
 				"name": "TrackerSealedSyncService.stage",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "TrackerSealedSyncService.stageRecord",
 				"type": "Promise<void>"
 			},
 			{
@@ -104,12 +126,30 @@
 						"type": "Promise<void>"
 					}
 				],
-				"errors": [
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerSealedSyncService.stageRecord",
+				"inputs": [
 					{
-						"name": "RangeError",
-						"type": "thrown"
+						"name": "TrackerSealedSyncService.stageRecord.localSeq",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "TrackerSealedSyncService.stageRecord.record",
+						"type": "SealedAccountRecord",
+						"required": true
 					}
 				],
+				"outputs": [
+					{
+						"name": "TrackerSealedSyncService.stageRecord",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
