@@ -95,15 +95,16 @@ function renamePlannedPart(
 ) {
 	const taken = new Set([
 		...stages.main.sections.map((s) => s.name.toLowerCase()),
-		...stages.shared.components.map((c) => c.name.toLowerCase())
+		...stages.shared.components.map((c) => c.name.toLowerCase()),
+		...review.pictures.map((p) => p.name.toLowerCase())
 	]);
 	if (oldName === nextName || taken.has(nextName.toLowerCase())) return;
 	for (const part of stages.shared.components) {
 		if (part.name === oldName) part.name = nextName;
 		part.usedBy = [...new Set(part.usedBy.map((u) => (u === oldName ? nextName : u)))];
 	}
-	for (const pic of review.pictures) if (pic.name === oldName) pic.name = nextName;
-	for (const vis of review.visual) if (vis.name === oldName) vis.name = nextName;
+	for (const pic of review.pictures.slice(1)) if (pic.name === oldName) pic.name = nextName;
+	for (const vis of review.visual.slice(1)) if (vis.name === oldName) vis.name = nextName;
 }
 
 /**

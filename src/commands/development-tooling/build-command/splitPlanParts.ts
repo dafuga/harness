@@ -24,6 +24,7 @@ import {
 	dropPlainTextSharedParts
 } from './sharedPartFilters';
 import { collapseSingleUseLibraryWrappers } from './singleUseLibraryWrapper';
+import { syncReviewPictures } from './syncPlanPictures';
 import type { Context } from './reviewDesignCrops.types';
 import type { ChildNeed } from './oversizedParts.types';
 import type { Piece, PlanSections, Review, SplitReceipt, Splitting } from './splitPlanParts.types';
@@ -51,6 +52,7 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 		await removeFiles(mergeControlVariants(context.elements, stages, review));
 		await removeFiles(dropRepeatedInstanceUnions(context.elements, stages, review, name));
 		await removeFiles(dropSingleUseNestedWrappers(context.elements, stages, review));
+		await removeFiles(syncReviewPictures(stages, review));
 	};
 	await cleanShared();
 	await splitOversizedParts(context, stages, review);
@@ -67,6 +69,7 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 			catalog: context.sharedLibrary ?? []
 		})
 	);
+	await removeFiles(syncReviewPictures(stages, review));
 	return review;
 }
 /**
