@@ -175,7 +175,8 @@ async function measuredDraw<T>(
 		throw new DesignBudgetExceededError(
 			'Design budget exhausted before the ' + named(step.stage) + '.'
 		);
-	const selected = parseTrackerModelSpec(rung, ladderFrom());
+	const parsed = parseTrackerModelSpec(rung, ladderFrom());
+	const selected = /haiku/i.test(parsed.model) ? { ...parsed, effort: 'max' } : parsed;
 	const started = performance.now();
 	console.error(
 		'Design model: ' + step.stage + ' ' + selected.model + ' (' + selected.effort + ')'

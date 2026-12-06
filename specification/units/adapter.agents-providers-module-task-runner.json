@@ -455,10 +455,9 @@
 				"description": "Working directory for the isolated provider process."
 			},
 			{
-				"name": "structuredDesignCall.request",
+				"name": "structuredDesignCall.rawRequest",
 				"type": "DesignCall",
-				"required": true,
-				"description": "Prompt, output schema, model, effort, budget and cancellation signal."
+				"required": true
 			},
 			{
 				"name": "runGeneration.input",
@@ -1597,10 +1596,9 @@
 						"description": "Working directory for the isolated provider process."
 					},
 					{
-						"name": "structuredDesignCall.request",
+						"name": "structuredDesignCall.rawRequest",
 						"type": "DesignCall",
-						"required": true,
-						"description": "Prompt, output schema, model, effort, budget and cancellation signal."
+						"required": true
 					}
 				],
 				"outputs": [

@@ -1,0 +1,78 @@
+// @harness-uid u_kw7hf3onif
+import type { Elements, RenderedItem } from './designCropCandidates.types';
+import { controlKind, heldElements } from './oversizedParts';
+import type { SharedPrimitiveRole } from './sharedLibraryCatalog.types';
+
+const simpleControlRoles: Partial<Record<string, SharedPrimitiveRole>> = {
+	input: 'text-input',
+	select: 'select-field',
+	meter: 'progress-bar'
+};
+
+function visibleTextOf(elements: Elements, el: RenderedItem): string {
+	return heldElements(elements, [el.id])
+		.map((item) => item.text.trim())
+		.filter(Boolean)
+		.join(' ');
+}
+
+function buttonRole(elements: Elements, el: RenderedItem): SharedPrimitiveRole {
+	const held = heldElements(elements, [el.id]);
+	const hasText = held.some((item) => Boolean(item.text.trim()));
+	if (!hasText) return 'icon-button';
+	const hasGraphic = held.some((item) => item.tag === 'svg' || item.tag === 'img');
+	return hasGraphic ? 'labeled-icon-button' : 'action-button';
+}
+
+function isAddressOrField(partName: string, el: RenderedItem, held: Elements): boolean {
+	if (!el.painted || el.rect.height > 56 || el.rect.width < 140) return false;
+	const hint = `${el.label} ${partName}`.toLowerCase();
+	return held.some((item) => item.tag === 'a') || /\b(address|url|search|input|field)\b/.test(hint);
+}
+
+function isLabelValueContainer(el: RenderedItem, elements: Elements): boolean {
+	const kids = elements.filter((item) => item.parent === el.id && item.tag !== 'text');
+	if (kids.length !== 2) return false;
+	const hasControl = heldElements(elements, [el.id]).some((item) => Boolean(controlKind(item)));
+	return !hasControl && kids.every((kid) => Boolean(kid.text.trim()) && !kid.painted);
+}
+
+function isStatusPill(partName: string, el: RenderedItem, text: string): boolean {
+	if (!el.painted || el.rect.height > 36 || el.rect.width > 220 || !text || text.length > 40)
+		return false;
+	return /\b(badge|chip|pill|status|tag)\b/i.test(partName);
+}
+
+function isCardFrame(partName: string, el: RenderedItem, elements: Elements): boolean {
+	if (!el.painted || el.rect.width < 200 || el.rect.height < 120) return false;
+	const kids = elements.filter((item) => item.parent === el.id && item.tag !== 'text');
+	return kids.length >= 2 && /\b(card|frame|surface|panel|container|box)\b/i.test(partName);
+}
+
+function inferContainerRole(
+	partName: string,
+	el: RenderedItem,
+	elements: Elements
+): SharedPrimitiveRole | undefined {
+	if (isAddressOrField(partName, el, heldElements(elements, [el.id]))) return 'text-input';
+	if (isLabelValueContainer(el, elements))
+		return el.painted || /\brow\b/i.test(partName) ? 'detail-row' : 'label-value-pair';
+	if (isStatusPill(partName, el, visibleTextOf(elements, el)))
+		return /\bchip\b/i.test(partName) ? 'status-chip' : 'status-badge';
+	if (isCardFrame(partName, el, elements)) return 'card-frame';
+	if (el.tag === 'ul' || el.tag === 'ol') return 'item-list';
+	return undefined;
+}
+
+/** Pure: classifies a rendered shared component into a canonical UI primitive role. */
+export function inferElementRole(
+	partName: string,
+	el: RenderedItem,
+	elements: Elements
+): SharedPrimitiveRole | undefined {
+	const kind = controlKind(el);
+	if (kind === 'button') return buttonRole(elements, el);
+	if (el.tag === 'textarea') return 'textarea';
+	if (kind && simpleControlRoles[kind]) return simpleControlRoles[kind];
+	return inferContainerRole(partName, el, elements);
+}

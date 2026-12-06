@@ -19,6 +19,11 @@ import {
 } from './repeatedInstanceUnion';
 import { reviewDesignCrops } from './reviewDesignCrops';
 import { sharedCropFault } from './sharedPartCrop';
+import {
+	applySharedLibraryMatches,
+	dropOpaqueEmbeddedParts,
+	dropPlainTextSharedParts
+} from './sharedPartFilters';
 import type { Context } from './reviewDesignCrops.types';
 import type { ChildNeed } from './oversizedParts.types';
 import type { Piece, PlanSections, Review, SplitReceipt, Splitting } from './splitPlanParts.types';
@@ -36,17 +41,21 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 	const removeFiles = async (files: string[]) => {
 		for (const file of files) await rm(join(context.session.run, file), { force: true });
 	};
-	await removeFiles(mergeControlVariants(context.elements, stages, review));
-	await removeFiles(dropRepeatedInstanceUnions(context.elements, stages, review, name));
-	await removeFiles(dropSingleUseNestedWrappers(context.elements, stages, review));
+	const cleanShared = async () => {
+		await removeFiles(dropOpaqueEmbeddedParts(context.elements, stages, review, name));
+		await removeFiles(dropPlainTextSharedParts(context.elements, stages, review, name));
+		await removeFiles(mergeControlVariants(context.elements, stages, review));
+		await removeFiles(dropRepeatedInstanceUnions(context.elements, stages, review, name));
+		await removeFiles(dropSingleUseNestedWrappers(context.elements, stages, review));
+	};
+	await cleanShared();
 	await splitOversizedParts(context, stages, review);
-	await removeFiles(mergeControlVariants(context.elements, stages, review));
-	await removeFiles(dropRepeatedInstanceUnions(context.elements, stages, review, name));
-	await removeFiles(dropSingleUseNestedWrappers(context.elements, stages, review));
+	await cleanShared();
 	attachControlSizeVariants(context.elements, stages, review, {
 		pageName: name,
 		layouts: context.layouts
 	});
+	applySharedLibraryMatches(context.elements, stages, review, context.sharedLibrary ?? []);
 	return review;
 }
 /**

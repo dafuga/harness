@@ -71,7 +71,8 @@ async function measuredCall(
 	const budget = input.budget - attempts.reduce((sum, r) => sum + r.costUsd, 0);
 	if (budget <= 0) throw new ExpectedCliError('Page planning budget exhausted before ' + stage);
 
-	const selected = parseTrackerModelSpec(spec, ladderFrom());
+	const parsed = parseTrackerModelSpec(spec, ladderFrom());
+	const selected = /haiku/i.test(parsed.model) ? { ...parsed, effort: 'max' } : parsed;
 	const started = performance.now();
 	if (input.verbose)
 		console.error('Plan model: ' + stage + ' ' + selected.model + ' (' + selected.effort + ')');

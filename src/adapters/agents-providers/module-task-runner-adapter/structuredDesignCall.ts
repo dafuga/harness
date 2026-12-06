@@ -74,11 +74,9 @@ async function prepareDesignRequest(cwd: string, request: DesignCall) {
 	};
 }
 
-/**
- * One structured answer from Claude or Antigravity (`agy`). The call first waits for a resource
- * reservation; its limit starts when the model does, so a busy host delays a call without ending it.
- */
-export async function structuredDesignCall(cwd: string, request: DesignCall) {
+/** Structured answer from Claude or Antigravity (`agy`), waiting for a resource reservation first. */
+export async function structuredDesignCall(cwd: string, rawRequest: DesignCall) {
+	const request = /haiku/i.test(rawRequest.model) ? { ...rawRequest, effort: 'max' } : rawRequest;
 	const asked = performance.now();
 	let limit: AbortSignal | undefined;
 	const spec = await prepareDesignRequest(cwd, request);

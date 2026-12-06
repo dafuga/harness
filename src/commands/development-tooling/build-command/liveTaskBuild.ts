@@ -71,13 +71,16 @@ function eyeOption(asked?: string) {
 
 /** The code model, the eye reviewer and the limits of a build, from its command line. */
 export function coderOptions(options: BuildOptions) {
-	const intelligence = (options.intelligence ?? 'medium') as TaskBuild['intelligence'];
-	if (!intelligences.includes(intelligence))
+	const codeModel = options.model ?? 'claude-haiku-5-5';
+	const isHaiku = /haiku/i.test(codeModel);
+	const raw = (options.intelligence ?? (isHaiku ? 'max' : 'medium')) as TaskBuild['intelligence'];
+	if (!intelligences.includes(raw))
 		throw new ExpectedCliError('--intelligence must be one of ' + intelligences.join(', ') + '.');
+	const intelligence = isHaiku ? 'max' : raw;
 	const concurrency = positiveOption(options.concurrency, '--concurrency', true);
 	const reserveUsd = positiveOption(options.reserveUsd, '--reserve-usd', false);
 	return {
-		codeModel: options.model ?? 'claude-haiku-5-5',
+		codeModel,
 		intelligence,
 		eyeModel: eyeOption(options.eyeModel),
 		...(concurrency ? { concurrency } : {}),
