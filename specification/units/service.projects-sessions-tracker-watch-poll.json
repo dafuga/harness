@@ -1,0 +1,156 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-watch-poll",
+	"uid": "u_rbd4esrkps",
+	"kind": "service",
+	"title": "TrackerWatchPollService",
+	"responsibility": "Owns the TrackerWatchPollService service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/TrackerWatchPollService.ts",
+			"src/services/projects-sessions/TrackerWatchPollService.types.ts"
+		],
+		"symbols": [
+			"TrackerWatchPollService",
+			"TrackerWatchPollService.constructor",
+			"TrackerWatchPollService.pollOnce",
+			"TrackerWatchNotification",
+			"TrackerWatchPollOptions",
+			"TrackerWatchChannelError",
+			"TrackerWatchPollRun"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerWatchPollService.constructor.repository",
+				"type": "TrackerWatchRepository",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchPollService.constructor.watches",
+				"type": "TrackerWatchService",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchPollService.constructor.options",
+				"type": "TrackerWatchPollOptions",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchPollService.pollOnce.signal",
+				"type": "AbortSignal",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerWatchPollService.pollOnce",
+				"type": "Promise<TrackerWatchPollRun>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "TrackerWatchPollService.pollOnce",
+				"inputs": [
+					{
+						"name": "TrackerWatchPollService.pollOnce.signal",
+						"type": "AbortSignal",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchPollService.pollOnce",
+						"type": "Promise<TrackerWatchPollRun>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerWatchPollService.constructor",
+				"inputs": [
+					{
+						"name": "TrackerWatchPollService.constructor.repository",
+						"type": "TrackerWatchRepository",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchPollService.constructor.watches",
+						"type": "TrackerWatchService",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchPollService.constructor.options",
+						"type": "TrackerWatchPollOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchPollService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-mock-inbound-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-redact-inbound-watch-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-adapter-poll",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-notification",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-watch",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/TrackerWatchPollService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/TrackerWatchPollService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
