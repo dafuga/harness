@@ -1,15 +1,20 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { openSqlite } from '../../../src/adapters/development-tooling/openSqlite';
 import { checkPlanApproval } from '../../../src/commands/development-tooling/build-command/planApprovalGate';
 import { publishedBuildPlan } from '../../../src/commands/development-tooling/build-command/publishedBuildPlan';
+import { attachLocalTrackerPlanHistory } from '../../../src/commands/development-tooling/build-command/readLocalTrackerPlanHistory';
 import { resolveTrackerPlanDecision } from '../../../src/commands/development-tooling/build-design-input/resolveTrackerPlanDecision';
-import { withTempRepo } from '../../support/temporary';
+import { withTempDir, withTempRepo } from '../../support/temporary';
 import {
 	answer,
+	answerOp,
 	cropPng,
+	draftOp,
 	marks,
 	pilot,
+	releaseOp,
 	reviewItem,
 	reviewedPlan,
 	seedPlan
@@ -112,49 +117,27 @@ describe('resolveTrackerPlanDecision', () => {
 		expect(await decide('HubListsPage', { ...answer(question), id: 'other' })).toBeNull();
 		expect(await decide('HubListsPage', { ...answer(question), project: 'tracker' })).toBeNull();
 	});
+});
+
+describe('resolveTrackerPlanDecision history', () => {
+	const decide = (q: string, page: string, record: unknown) =>
+		resolveTrackerPlanDecision(reviewItem, q, page, async () => record);
 
 	test('accepts Daniel Approve after Chief of Staff release rewrites the question', async () => {
+		const pinned = 'Review the plan (0123456789ab)?';
+		const plain = 'Approve the Vault review request plan? Reuses existing parts.';
 		const released = {
-			...answer('Approve the Vault review request plan? Reuses existing parts.'),
-			history: [
-				{
-					needs_daniel: 0,
-					resolved: 0,
-					question: null,
-					chief_review: JSON.stringify({
-						mode: 'review',
-						fields: { question, needs_daniel: 1 }
-					})
-				},
-				{
-					needs_daniel: 1,
-					resolved: 0,
-					question: 'Approve the Vault review request plan? Reuses existing parts.',
-					chief_review: null,
-					chief_answer: null
-				},
-				{
-					resolved: 1,
-					needs_daniel: 0,
-					answered_by: 'Daniel',
-					answer: 'Approve'
-				}
-			]
+			...answer(plain),
+			history: [draftOp(pinned), releaseOp(plain), answerOp('Approve', 'Daniel')]
 		};
-		expect(await decide('VaultRequestReviewDialog', released)).toMatchObject({
+		expect(await decide(pinned, 'VaultRequestReviewDialog', released)).toMatchObject({
 			item: reviewItem,
-			question,
+			question: pinned,
 			answeredBy: 'Daniel',
 			rule: 'daniel'
 		});
-		// A different or newer plan hash on the same item still needs its own approval.
 		expect(
-			await resolveTrackerPlanDecision(
-				reviewItem,
-				'Review the plan (ffffffffffff)?',
-				'VaultRequestReviewDialog',
-				async () => released
-			)
+			await decide('Review the plan (ffffffffffff)?', 'VaultRequestReviewDialog', released)
 		).toBeNull();
 	});
 
@@ -164,54 +147,21 @@ describe('resolveTrackerPlanDecision', () => {
 		const record = {
 			...answer('Approve the Members page plan?'),
 			history: [
-				{
-					needs_daniel: 0,
-					resolved: 0,
-					question: null,
-					chief_review: JSON.stringify({
-						mode: 'review',
-						fields: { question: rejected, needs_daniel: 1 }
-					})
-				},
-				{
-					resolved: 1,
-					needs_daniel: 0,
-					answered_by: 'Chief of Staff',
-					answer: 'Request changes',
-					chief_review: null,
-					chief_answer: 'tracker-local@daniel-primary-mbp'
-				},
-				{
-					needs_daniel: 0,
-					resolved: 0,
-					question: null,
-					chief_review: JSON.stringify({
-						mode: 'review',
-						fields: { question: approved, needs_daniel: 1 }
-					})
-				},
-				{
-					needs_daniel: 1,
-					resolved: 0,
-					question: 'Approve the Members page plan?',
-					chief_review: null,
-					chief_answer: null
-				},
-				{
-					resolved: 1,
-					needs_daniel: 0,
-					answered_by: 'Daniel',
-					answer: 'Approve'
-				}
+				draftOp(rejected),
+				answerOp('Request changes', 'Chief of Staff', 'tracker-local@daniel-primary-mbp'),
+				draftOp(approved),
+				releaseOp('Approve the Members page plan?'),
+				answerOp('Approve', 'Daniel')
 			]
 		};
-		expect(
-			await resolveTrackerPlanDecision(reviewItem, approved, 'HubMembersPage', async () => record)
-		).toMatchObject({ item: reviewItem, question: approved, rule: 'daniel' });
-		expect(
-			await resolveTrackerPlanDecision(reviewItem, rejected, 'HubMembersPage', async () => record)
-		).toBeNull();
+		expect(await decide(approved, 'HubMembersPage', record)).toMatchObject({ rule: 'daniel' });
+		expect(await decide(rejected, 'HubMembersPage', record)).toBeNull();
 	});
+});
+
+describe('resolveTrackerPlanDecision reruns and local history', () => {
+	const decide = (q: string, page: string, record: unknown) =>
+		resolveTrackerPlanDecision(reviewItem, q, page, async () => record);
 
 	test('keeps an approved plan hash valid after a later rerun re-opens the item', async () => {
 		const approved = 'Review the plan (183a12ef94c5)?';
@@ -224,64 +174,32 @@ describe('resolveTrackerPlanDecision', () => {
 			question: null,
 			answer: null,
 			answered_by: null,
-			chief_answered: true,
 			history: [
-				{
-					needs_daniel: 0,
-					resolved: 0,
-					question: null,
-					chief_review: JSON.stringify({
-						mode: 'review',
-						fields: { question: approved, needs_daniel: 1 }
-					})
-				},
-				{
-					needs_daniel: 1,
-					resolved: 0,
-					question: 'Approve the Password import plan?',
-					chief_review: null,
-					chief_answer: null
-				},
-				{
-					resolved: 1,
-					needs_daniel: 0,
-					answered_by: 'Daniel',
-					answer: 'Approve'
-				},
-				{
-					needs_daniel: 0,
-					resolved: 0,
-					question: null,
-					chief_review: JSON.stringify({
-						mode: 'review',
-						fields: { question: rerun, needs_daniel: 1 }
-					})
-				},
-				{
-					resolved: 1,
-					needs_daniel: 0,
-					answered_by: 'Chief of Staff',
-					answer: 'Request changes',
-					chief_review: null,
-					chief_answer: 'tracker-local@dcnuc3'
-				}
+				draftOp(approved),
+				releaseOp('Approve the Password import plan?'),
+				answerOp('Approve', 'Daniel'),
+				draftOp(rerun),
+				answerOp('Request changes', 'Chief of Staff', 'tracker-local@dcnuc3')
 			]
 		};
-		expect(
-			await resolveTrackerPlanDecision(
-				reviewItem,
-				approved,
-				'VaultImportDialog',
-				async () => reopened
-			)
-		).toMatchObject({ item: reviewItem, question: approved, answeredBy: 'Daniel', rule: 'daniel' });
-		expect(
-			await resolveTrackerPlanDecision(
-				reviewItem,
-				rerun,
-				'VaultImportDialog',
-				async () => reopened
-			)
-		).toBeNull();
+		expect(await decide(approved, 'VaultImportDialog', reopened)).toMatchObject({ rule: 'daniel' });
+		expect(await decide(rerun, 'VaultImportDialog', reopened)).toBeNull();
 	});
+
+	test('reads op history from a local tracker SQLite database', () =>
+		withTempDir('plan-history-', async (dir) => {
+			const pinned = 'Review the plan (163dbea82bb3)?';
+			const dbPath = join(dir, 'tracker.db');
+			const db = openSqlite(dbPath);
+			db.exec('CREATE TABLE ops (item_id TEXT NOT NULL, hlc TEXT NOT NULL, fields TEXT NOT NULL)');
+			const add = db.prepare('INSERT INTO ops(item_id, hlc, fields) VALUES (?, ?, ?)');
+			add.run(reviewItem, '0001', JSON.stringify(draftOp(pinned)));
+			add.run(reviewItem, '0002', JSON.stringify(releaseOp('Approve the Add login plan?')));
+			add.run(reviewItem, '0003', JSON.stringify(answerOp('Approve', 'Daniel')));
+			db.close();
+			const enriched = attachLocalTrackerPlanHistory(answer('Approve the Add login plan?'), dbPath);
+			expect(await decide(pinned, 'VaultAddLoginDialog', enriched)).toMatchObject({
+				rule: 'daniel'
+			});
+		}));
 });

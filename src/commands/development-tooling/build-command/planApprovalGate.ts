@@ -8,9 +8,13 @@ import type { PlanTrackerReader } from '../build-design-input/resolveTrackerPlan
 import { trackerBuildCall } from './buildTracker';
 import type { GatedPlan } from './planApprovalGate.types';
 import { planMarksDigest, planReviewQuestion, readPlanReview } from './planReviewRecord';
+import { attachLocalTrackerPlanHistory } from './readLocalTrackerPlanHistory';
 
-const readTracker = async (id: string) =>
-	JSON.parse(await trackerBuildCall(['show', id, '--json'])) as unknown;
+const readTracker = async (id: string) => {
+	const parsed = JSON.parse(await trackerBuildCall(['show', id, '--json'])) as unknown;
+	if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return parsed;
+	return attachLocalTrackerPlanHistory(parsed as Record<string, unknown>);
+};
 
 /**
  * Refuse to build from a plan that was never reviewed, whose design or files changed since the
@@ -76,9 +80,7 @@ async function changedPlanFiles(root: string, folder: string, commit: string) {
 		listed = await git.attempt(['ls-tree', '-r', commit, '--', folder]);
 	}
 	if (listed === undefined)
-		throw new ExpectedCliError(
-			`The reviewed plan commit ${commit} is not here. Fetch ${ref}.`
-		);
+		throw new ExpectedCliError(`The reviewed plan commit ${commit} is not here. Fetch ${ref}.`);
 	const head = new Map(entries(await git.run(['ls-tree', '-r', 'HEAD', '--', folder])));
 	const reviewed = entries(listed);
 	const moved = reviewed.filter(([path, blob]) => head.get(path) !== blob).map(([path]) => path);
