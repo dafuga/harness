@@ -1,0 +1,69 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubWorkDialog outline: div (2 div items); div (11 div items)\nRegion 1/2 (div):\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|Work in progress||680x736\ne198|e190|div||||680x48\ne199|e198|div||||200x32\ne200|e199|button|||Soonest first|104x24\ne201|e199|button|||By project|88x24\ne202|e198|span|||Show done|88x32\ne203|e190|div||||640x600\ne204|e203|div||||640x56\ne205|e204|div||||248x32\ne206|e205|div|||Approve the Nudge production window|248x16\ne207|e205|div|||Nudge · Chief of Staff · Needs you|248x16\ne208|e204|span|||overdue 20m|88x24\ne209|e203|div||||640x56\ne210|e209|div||||200x32\ne211|e210|div|||Nudge real-call tests on staging|200x16\ne212|e210|div|||Nudge · Grok Bot · In progress|200x16\ne213|e209|span|||in 25m|56x24\ne214|e203|div||||640x56\ne215|e214|div||||240x32\ne216|e215|div|||Replay spoke queues after hub restart|240x16\ne217|e215|div|||Tracker · Tracker keeper · In progress|240x16\ne218|e214|span|||in 1h|40x24\ne219|e203|div||||640x56\ne220|e219|div||||200x32\ne221|e220|div|||Hub home redesign mockups|200x16\ne222|e220|div|||Harness · Harness builder · In progress|200x16\ne223|e219|span|||in 6h|48x24\ne224|e203|div||||640x56\ne225|e224|div||||216x32\ne226|e225|div|||Morning brief template refresh|216x16\ne227|e225|div|||Chief of Staff · Chief of Staff · In progress|216x16\ne228|e224|span|||tomorrow 07:00|104x24\nAlternate layouts summary: Work in progress: phone: h1:Work in progress, button:×, button:Soonest first, button:By project, button:Show done",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0071391,
+    "minutes": 2.9757389468666666,
+    "queuedMinutes": 1.9430526632166667,
+    "usage": {
+      "input_tokens": 2296,
+      "output_tokens": 13819,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Work items data source",
+        "description": "Supplies the work items for this dialog, each with title, project, owner, status, due time, and done flag. Includes done items so they can be revealed on request.",
+        "usedBy": [
+          "HubWorkDialog"
+        ]
+      },
+      {
+        "name": "Work list view state",
+        "description": "Holds the ordering mode (soonest first or by project) and the show-done flag, and updates the list when either changes.",
+        "usedBy": [
+          "Sort mode control",
+          "Show done toggle",
+          "Work in progress list"
+        ]
+      },
+      {
+        "name": "Work item ordering",
+        "description": "Builds the displayed list from the work items and view state: hides done items unless shown, orders by soonest due time, or groups items under their project in by-project mode.",
+        "usedBy": [
+          "Work in progress list"
+        ]
+      },
+      {
+        "name": "Due time formatter",
+        "description": "Turns each item's due time into a short relative phrase measured against the current time, covering past-due, minutes, hours, and next-day clock times.",
+        "usedBy": [
+          "Due badge"
+        ]
+      },
+      {
+        "name": "Current time source",
+        "description": "Supplies the current time that due phrases are measured against, kept up to date while the dialog is open so relative times stay accurate.",
+        "usedBy": [
+          "Due time formatter"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

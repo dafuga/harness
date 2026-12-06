@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Due time formatter\",\"description\":\"Turns each item's due time into a short relative phrase measured against the current time, covering past-due, minutes, hours, and next-day clock times.\",\"usedBy\":[\"Due badge\"]},{\"name\":\"Current time source\",\"description\":\"Supplies the current time that due phrases are measured against, kept up to date while the dialog is open so relative times stay accurate.\",\"usedBy\":[\"Due time formatter\"]},{\"name\":\"Work item status presenter\",\"description\":\"Maps each work item status value to its display label and a tone category (such as in progress versus blocked) so every row shows consistent status text and emphasis.\",\"usedBy\":[\"Work item row\"]}]\nExisting repo modules:\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot \n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/shared-primitives/DialogFrame.dimensions.ts: Provides DialogFrame's fixed box sizes per variant, its header variant lookup, which heade\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubWorkDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0024147,
+    "minutes": 1.0084685153,
+    "queuedMinutes": 0.6979124677833335,
+    "usage": {
+      "input_tokens": 2422,
+      "output_tokens": 4345,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Due time formatter",
+        "description": "Turns each item's due time into a short relative phrase measured against the current time, covering past-due, minutes, hours, and next-day clock times.",
+        "usedBy": [
+          "Due badge"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Current time source",
+        "description": "Supplies the current time that due phrases are measured against, kept up to date while the dialog is open so relative times stay accurate.",
+        "usedBy": [
+          "Due time formatter"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work item status presenter",
+        "description": "Maps each work item status value to its display label and a tone category (such as in progress versus blocked) so every row shows consistent status text and emphasis.",
+        "usedBy": [
+          "Work item row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

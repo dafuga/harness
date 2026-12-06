@@ -1,0 +1,46 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubWorkDialog outline: div (2 div items); div (11 div items)\nAlready proposed modules (omit duplicates): [\"Work items data source\",\"Work list view state\",\"Work item ordering\",\"Due time formatter\",\"Current time source\"]\nRegion 2/2 (div):\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|Work in progress||680x736\ne203|e190|div||||640x600\ne229|e203|div||||640x56\ne230|e229|div||||168x32\ne231|e230|div|||Tunnel health check|168x16\ne232|e230|div|||Grok box · Grok Bot · In progress|168x16\ne233|e229|span|||tomorrow|72x24\ne234|e203|div||||640x56\ne235|e234|div||||200x32\ne236|e235|div|||Signed desktop release pipeline|200x16\ne237|e235|div|||Harness · Release bot · Blocked|200x16\ne238|e234|span|||Mon|40x24\ne239|e203|div||||640x56\ne240|e239|div||||168x32\ne241|e240|div|||Pricing FAQ copy review|168x16\ne242|e240|div|||Website · Research · In progress|168x16\ne243|e239|span|||Mon|40x24\ne244|e203|div||||640x56\ne245|e244|div||||160x32\ne246|e245|div|||Carrier busy retry|160x16\ne247|e245|div|||Nudge · Grok Bot · In progress|160x16\ne248|e244|span|||Tue|40x24\ne249|e203|div||||640x56\ne250|e249|div||||200x32\ne251|e250|div|||Tracker check command|200x16\ne252|e250|div|||Tracker · Tracker keeper · In progress|200x16\ne253|e249|span|||Wed|40x24\ne254|e203|div||||640x56\ne255|e254|div||||200x32\ne256|e255|div|||iOS paired overview checks|200x16\ne257|e255|div|||Harness · Harness builder · In progress|200x16\ne258|e254|span|||Thu|40x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.003792,
+    "minutes": 1.415224830466667,
+    "queuedMinutes": 0.8754477838666663,
+    "usage": {
+      "input_tokens": 2285,
+      "output_tokens": 7127,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Work item status presenter",
+        "description": "Maps each work item status value to its display label and a tone category (such as in progress versus blocked) so every row shows consistent status text and emphasis.",
+        "usedBy": [
+          "Work item row"
+        ]
+      },
+      {
+        "name": "Work item subtitle formatter",
+        "description": "Builds the secondary line for a work item from its source name, agent name, and status label, joined with the middle-dot separator and skipping any empty parts.",
+        "usedBy": [
+          "Work item row"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,209 @@
+[
+  {
+    "name": "HubWorkDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full Home screen is visible: sidebar, top status chips, summary cards, sections and the Work in progress dialog overlay. No edge is cut off, and nothing lies beyond the page.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a58ba2a75cb831d3c24fbfad17b0f3197e77b5cf4dd35776aa189837d706445d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e190"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+    "sha256": "e7c79407d54d0c708154a3838f7d6d35c951c8c49f710726d3331ff0fcec75f0"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e191.",
+    "sha256": "8442eabe5c1a3bda8437ba822b2607928d3d5799bd6c970bf0d3ca1b3bbb8b86"
+  },
+  {
+    "name": "Work list toolbar",
+    "image": "main-0.png",
+    "elementIds": [
+      "e198"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole toolbar: the 'Soonest first' and 'By project' segmented control on the left and the 'Show done' button on the right, with only background margin around them. Nothing from the work list appears beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "deaded5a438adff50c5e39bd290b38bab99cdb5bc32b5a1bdf04f8c151c3fcd2",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work list",
+    "image": "main-1.png",
+    "elementIds": [
+      "e204",
+      "e209",
+      "e214",
+      "e219",
+      "e224"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all five work items, each with its title, 'project · owner · status' line, and due label (overdue 20m, in 25m, in 1h, in 6h, tomorrow 07:00). No toolbar or heading is beside them, and no row is cut off at the edges.",
+    "model": "claude-haiku-5-5",
+    "sha256": "75fe92c682cf343121b70deaa85c490b71f94a52c53aa9a4bed9064ebdf799a7",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "TextButton",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e200",
+      "e201"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Both options are whole: the white rounded Soonest first button and the plain By project text, with no other content in the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d52d5a513935a37c4017ccc9c521ca2eeec7fbaae1ef53c538501ddb8eca5394",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "StatusFilterChip",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e202"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full pill-shaped Show done chip is visible with both rounded ends and its border, and nothing else appears in the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a298d3e316000b7933d1a060bdc884842f21af525119a8067bc329a908993403",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "ItemList",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e203"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the entire list card with its rounded outer border on all sides and all ten work item rows stacked inside it. No heading or outside content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b1fb1e3a0e30360322961c7894fe150629b70c96c9eb7e9c4e10da030ffd99d1",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "CanvasListRow",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e204"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows one complete work item row: bold title, the Nudge · Chief of Staff · Needs you status line, and the overdue 20m badge at the trailing edge. No neighbouring rows appear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5673a72e2f0d8ca1768116a8548396a63eae0b027f75237f5313fb573e8f51c4",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "StatusBadge",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e208"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole pink pill with its text 'overdue 20m' and both rounded ends visible. Nothing beside the badge is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1aa652e69606a75e6393eead5681eeab2da5392e4042bc4e3bb312110c0054f5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "DayChip",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e238"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole gray pill chip with its text 'Mon' and both rounded ends visible. Nothing beside the chip is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8b56eeb4a915acbbdd9ec7e4c78cae0355ff9860fe7b90c70228c8163b24109a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "HubWorkDialog button",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e195"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Cut by code from one design element to split HubWorkDialog; whole and not blank.",
+    "model": "code",
+    "sha256": "c800387feff7293744a66b239bfc45dde0559b0370940b84b7aa12895f2c99a6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "TextButton button",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e200"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Cut by code from one design element to split TextButton; whole and not blank.",
+    "model": "code",
+    "sha256": "f3d9dfa7fb1713c91775f938a790084e227caf6363b28c0dc0ab8ee0cdf12aed",
+    "priorFailures": [],
+    "retries": []
+  }
+]

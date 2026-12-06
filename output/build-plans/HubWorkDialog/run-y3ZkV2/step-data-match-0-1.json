@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Work items data source\",\"description\":\"Supplies the work items for this dialog, each with title, project, owner, status, due time, and done flag. Includes done items so they can be revealed on request.\",\"usedBy\":[\"HubWorkDialog\"]},{\"name\":\"Work list view state\",\"description\":\"Holds the ordering mode (soonest first or by project) and the show-done flag, and updates the list when either changes.\",\"usedBy\":[\"Sort mode control\",\"Show done toggle\",\"Work in progress list\"]},{\"name\":\"Work item ordering\",\"description\":\"Builds the displayed list from the work items and view state: hides done items unless shown, orders by soonest due time, or groups items under their project in by-project mode.\",\"usedBy\":[\"Work in progress list\"]}]\nExisting repo modules:\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's \n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubWorkDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0068219000000000005,
+    "minutes": 2.123494280816667,
+    "queuedMinutes": 1.2130715144999995,
+    "usage": {
+      "input_tokens": 2459,
+      "output_tokens": 13152,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Work items data source",
+        "description": "Supplies the work items for this dialog, each with title, project, owner, status, due time, and done flag. Includes done items so they can be revealed on request.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work list view state",
+        "description": "Holds the ordering mode (soonest first or by project) and the show-done flag, and updates the list when either changes.",
+        "usedBy": [
+          "Sort mode control",
+          "Show done toggle",
+          "Work in progress list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work item ordering",
+        "description": "Builds the displayed list from the work items and view state: hides done items unless shown, orders by soonest due time, or groups items under their project in by-project mode.",
+        "usedBy": [
+          "Work in progress list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

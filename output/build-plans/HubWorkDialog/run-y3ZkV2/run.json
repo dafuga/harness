@@ -1,0 +1,1409 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubWorkDialog",
+    "designRevision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+    "approvalItem": "b433r5mg90",
+    "imageFolder": "output/build-plans/HubWorkDialog/run-y3ZkV2",
+    "pictures": [
+      {
+        "name": "HubWorkDialog",
+        "file": "artboard-0.png",
+        "sha256": "a58ba2a75cb831d3c24fbfad17b0f3197e77b5cf4dd35776aa189837d706445d",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "e7c79407d54d0c708154a3838f7d6d35c951c8c49f710726d3331ff0fcec75f0",
+        "width": 680,
+        "height": 732,
+        "x": 380,
+        "y": 114
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "8442eabe5c1a3bda8437ba822b2607928d3d5799bd6c970bf0d3ca1b3bbb8b86",
+        "width": 678,
+        "height": 71,
+        "x": 381,
+        "y": 115
+      },
+      {
+        "name": "Work list toolbar",
+        "file": "main-0.png",
+        "sha256": "deaded5a438adff50c5e39bd290b38bab99cdb5bc32b5a1bdf04f8c151c3fcd2",
+        "width": 678,
+        "height": 49,
+        "x": 381,
+        "y": 181
+      },
+      {
+        "name": "Work list",
+        "file": "main-1.png",
+        "sha256": "75fe92c682cf343121b70deaa85c490b71f94a52c53aa9a4bed9064ebdf799a7",
+        "width": 636,
+        "height": 270,
+        "x": 402,
+        "y": 230
+      },
+      {
+        "name": "TextButton",
+        "file": "shared-0.png",
+        "sha256": "d52d5a513935a37c4017ccc9c521ca2eeec7fbaae1ef53c538501ddb8eca5394",
+        "width": 195,
+        "height": 29,
+        "x": 403,
+        "y": 187
+      },
+      {
+        "name": "StatusFilterChip",
+        "file": "shared-1.png",
+        "sha256": "a298d3e316000b7933d1a060bdc884842f21af525119a8067bc329a908993403",
+        "width": 99,
+        "height": 37,
+        "x": 944,
+        "y": 183
+      },
+      {
+        "name": "ItemList",
+        "file": "shared-2.png",
+        "sha256": "b1fb1e3a0e30360322961c7894fe150629b70c96c9eb7e9c4e10da030ffd99d1",
+        "width": 646,
+        "height": 604,
+        "x": 397,
+        "y": 225
+      },
+      {
+        "name": "CanvasListRow",
+        "file": "shared-3.png",
+        "sha256": "5673a72e2f0d8ca1768116a8548396a63eae0b027f75237f5313fb573e8f51c4",
+        "width": 636,
+        "height": 54,
+        "x": 402,
+        "y": 230
+      },
+      {
+        "name": "StatusBadge",
+        "file": "shared-4.png",
+        "sha256": "1aa652e69606a75e6393eead5681eeab2da5392e4042bc4e3bb312110c0054f5",
+        "width": 97,
+        "height": 28,
+        "x": 931,
+        "y": 243
+      },
+      {
+        "name": "DayChip",
+        "file": "shared-5.png",
+        "sha256": "8b56eeb4a915acbbdd9ec7e4c78cae0355ff9860fe7b90c70228c8163b24109a",
+        "width": 50,
+        "height": 28,
+        "x": 978,
+        "y": 567
+      },
+      {
+        "name": "HubWorkDialog button",
+        "file": "shared-6.png",
+        "sha256": "c800387feff7293744a66b239bfc45dde0559b0370940b84b7aa12895f2c99a6",
+        "width": 40,
+        "height": 41,
+        "x": 1003,
+        "y": 129
+      },
+      {
+        "name": "TextButton button",
+        "file": "shared-7.png",
+        "sha256": "f3d9dfa7fb1713c91775f938a790084e227caf6363b28c0dc0ab8ee0cdf12aed",
+        "width": 106,
+        "height": 29,
+        "x": 403,
+        "y": 187
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0071391,
+          "minutes": 2.9757389468666666,
+          "queuedMinutes": 1.9430526632166667,
+          "usage": {
+            "input_tokens": 2296,
+            "output_tokens": 13819,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.003792,
+          "minutes": 1.415224830466667,
+          "queuedMinutes": 0.8754477838666663,
+          "usage": {
+            "input_tokens": 2285,
+            "output_tokens": 7127,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0068219000000000005,
+          "minutes": 2.123494280816667,
+          "queuedMinutes": 1.2130715144999995,
+          "usage": {
+            "input_tokens": 2459,
+            "output_tokens": 13152,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0024147,
+          "minutes": 1.0084685153,
+          "queuedMinutes": 0.6979124677833335,
+          "usage": {
+            "input_tokens": 2422,
+            "output_tokens": 4345,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0012244,
+          "minutes": 0.5532077915333338,
+          "queuedMinutes": 0.3867714216166661,
+          "usage": {
+            "input_tokens": 2274,
+            "output_tokens": 1994,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0068413,
+          "minutes": 2.0406275590666665,
+          "queuedMinutes": 1.1065155551333339,
+          "usage": {
+            "input_tokens": 2388,
+            "output_tokens": 13205,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0044292,
+          "minutes": 1.0125803771166655,
+          "queuedMinutes": 0.37638452321666604,
+          "usage": {
+            "input_tokens": 2392,
+            "output_tokens": 8380,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0191344,
+          "minutes": 2.804149175050001,
+          "queuedMinutes": 0.1186978451666655,
+          "usage": {
+            "input_tokens": 2929,
+            "output_tokens": 37683,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0111632,
+          "minutes": 2.305512822366667,
+          "queuedMinutes": 0.7813814540333328,
+          "usage": {
+            "input_tokens": 2972,
+            "output_tokens": 21732,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0036401,
+          "minutes": 1.332029811616667,
+          "queuedMinutes": 0.8638948805166661,
+          "usage": {
+            "input_tokens": 3206,
+            "output_tokens": 6639,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0021738,
+          "minutes": 0.7516737765833309,
+          "queuedMinutes": 0.4796597035166652,
+          "usage": {
+            "input_tokens": 3153,
+            "output_tokens": 3717,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0027790000000000002,
+          "minutes": 0.4260718705999975,
+          "queuedMinutes": 0.08506148318333628,
+          "usage": {
+            "input_tokens": 3210,
+            "output_tokens": 4916,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.005232,
+          "minutes": 1.2213316731833348,
+          "queuedMinutes": 0.4882057753166649,
+          "usage": {
+            "input_tokens": 3010,
+            "output_tokens": 9862,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0023637,
+          "minutes": 1.3207028072833316,
+          "queuedMinutes": 0.9972311532000002,
+          "usage": {
+            "input_tokens": 2957,
+            "output_tokens": 4136,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0014487000000000002,
+          "minutes": 1.4107247537833327,
+          "queuedMinutes": 1.222660152633333,
+          "usage": {
+            "input_tokens": 2537,
+            "output_tokens": 2390,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0045149,
+          "minutes": 1.9423607983666666,
+          "queuedMinutes": 1.3219422342333322,
+          "usage": {
+            "input_tokens": 2774,
+            "output_tokens": 8475,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-7",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.000725,
+          "minutes": 2.2813745317666676,
+          "queuedMinutes": 2.1992466822833325,
+          "usage": {
+            "input_tokens": 2470,
+            "output_tokens": 956,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 26.925274321766665,
+      "costUsd": 0.0858374,
+      "artboard": "designs/hub-work-dialog/Desktop.html",
+      "artboardBlob": "4cdf1f590dd773ff85e32f5f3d47ee40abba0525"
+    },
+    "main": [
+      {
+        "name": "HubWorkDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Work list toolbar",
+        "description": "The top row of the dialog body, placed directly above the work list. It holds the ordering choices 'Soonest first' and 'By project', followed by a 'Show done' option.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Work list",
+        "description": "The main content area below the toolbar. It groups five repeated work items, each showing a title, a 'project · owner · status' line, and a due label. The due labels currently read 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', and 'tomorrow 07:00'.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "TextButton",
+        "description": "Text option buttons for the work list sort order, Soonest first and By project, shown side by side as a two-option group.",
+        "usedBy": [
+          "Work list toolbar"
+        ],
+        "decision": "adapt",
+        "designMatch": "TextButton",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "StatusFilterChip",
+        "description": "Show done chip in the toolbar that toggles whether completed work items are shown.",
+        "usedBy": [
+          "Work list toolbar"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusFilterChip",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "ItemList",
+        "description": "Container that stacks the work item rows in the work list.",
+        "usedBy": [
+          "Work list",
+          "HubWorkDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "ItemList",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "CanvasListRow",
+        "description": "Work item row with a title, a project · owner · status line, and a trailing due-time badge; repeated for each work item.",
+        "usedBy": [
+          "Work list",
+          "HubWorkDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "CanvasListRow",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "StatusBadge",
+        "description": "Trailing due-time badge on each work item row, such as overdue 20m, in 25m, in 1h, in 6h, or tomorrow 07:00.",
+        "usedBy": [
+          "Work list"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusBadge",
+        "image": "shared-4.png"
+      },
+      {
+        "name": "DayChip",
+        "description": "Small chip at the trailing edge of each work row showing a short day label such as tomorrow, Mon, Tue, Wed, or Thu.",
+        "usedBy": [
+          "HubWorkDialog",
+          "Work list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "HubWorkDialog button",
+        "description": "The button inside HubWorkDialog, reading \"×\".",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "decision": "adapt",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-6.png"
+      },
+      {
+        "name": "TextButton button",
+        "description": "The button inside TextButton, reading \"Soonest first\". Also covers \"By project\".",
+        "usedBy": [
+          "TextButton"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-7.png",
+        "sizeVariants": [
+          {
+            "size": "88x27",
+            "width": 88,
+            "height": 27,
+            "elementId": "e201",
+            "usedBy": [
+              "TextButton"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "plain",
+            "label": "By project",
+            "elementId": "e201",
+            "usedBy": [
+              "TextButton"
+            ]
+          }
+        ]
+      }
+    ],
+    "data": [
+      {
+        "name": "Work items data source",
+        "description": "Supplies the work items for this dialog, each with title, project, owner, status, due time, and done flag. Includes done items so they can be revealed on request.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work list view state",
+        "description": "Holds the ordering mode (soonest first or by project) and the show-done flag, and updates the list when either changes.",
+        "usedBy": [
+          "Sort mode control",
+          "Show done toggle",
+          "Work in progress list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work item ordering",
+        "description": "Builds the displayed list from the work items and view state: hides done items unless shown, orders by soonest due time, or groups items under their project in by-project mode.",
+        "usedBy": [
+          "Work in progress list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Due time formatter",
+        "description": "Turns each item's due time into a short relative phrase measured against the current time, covering past-due, minutes, hours, and next-day clock times.",
+        "usedBy": [
+          "Due badge"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Current time source",
+        "description": "Supplies the current time that due phrases are measured against, kept up to date while the dialog is open so relative times stay accurate.",
+        "usedBy": [
+          "Due time formatter"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work item status presenter",
+        "description": "Maps each work item status value to its display label and a tone category (such as in progress versus blocked) so every row shows consistent status text and emphasis.",
+        "usedBy": [
+          "Work item row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work item subtitle formatter",
+        "description": "Builds the secondary line for a work item from its source name, agent name, and status label, joined with the middle-dot separator and skipping any empty parts.",
+        "usedBy": [
+          "Work item row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-work-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 380,
+          "y": 114,
+          "width": 680,
+          "height": 732
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-work-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 380,
+          "y": 186,
+          "width": 680,
+          "height": 660
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 381,
+          "y": 115,
+          "width": 678,
+          "height": 71
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-work-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubWorkDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full Home screen is visible: sidebar, top status chips, summary cards, sections and the Work in progress dialog overlay. No edge is cut off, and nothing lies beyond the page.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a58ba2a75cb831d3c24fbfad17b0f3197e77b5cf4dd35776aa189837d706445d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "e7c79407d54d0c708154a3838f7d6d35c951c8c49f710726d3331ff0fcec75f0"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "8442eabe5c1a3bda8437ba822b2607928d3d5799bd6c970bf0d3ca1b3bbb8b86"
+      },
+      {
+        "name": "Work list toolbar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e198"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole toolbar: the 'Soonest first' and 'By project' segmented control on the left and the 'Show done' button on the right, with only background margin around them. Nothing from the work list appears beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "deaded5a438adff50c5e39bd290b38bab99cdb5bc32b5a1bdf04f8c151c3fcd2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Work list",
+        "image": "main-1.png",
+        "elementIds": [
+          "e204",
+          "e209",
+          "e214",
+          "e219",
+          "e224"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all five work items, each with its title, 'project · owner · status' line, and due label (overdue 20m, in 25m, in 1h, in 6h, tomorrow 07:00). No toolbar or heading is beside them, and no row is cut off at the edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "75fe92c682cf343121b70deaa85c490b71f94a52c53aa9a4bed9064ebdf799a7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "TextButton",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e200",
+          "e201"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both options are whole: the white rounded Soonest first button and the plain By project text, with no other content in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d52d5a513935a37c4017ccc9c521ca2eeec7fbaae1ef53c538501ddb8eca5394",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "StatusFilterChip",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e202"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full pill-shaped Show done chip is visible with both rounded ends and its border, and nothing else appears in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a298d3e316000b7933d1a060bdc884842f21af525119a8067bc329a908993403",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "ItemList",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e203"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the entire list card with its rounded outer border on all sides and all ten work item rows stacked inside it. No heading or outside content appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b1fb1e3a0e30360322961c7894fe150629b70c96c9eb7e9c4e10da030ffd99d1",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "CanvasListRow",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e204"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows one complete work item row: bold title, the Nudge · Chief of Staff · Needs you status line, and the overdue 20m badge at the trailing edge. No neighbouring rows appear.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5673a72e2f0d8ca1768116a8548396a63eae0b027f75237f5313fb573e8f51c4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "StatusBadge",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e208"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole pink pill with its text 'overdue 20m' and both rounded ends visible. Nothing beside the badge is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1aa652e69606a75e6393eead5681eeab2da5392e4042bc4e3bb312110c0054f5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "DayChip",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e238"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole gray pill chip with its text 'Mon' and both rounded ends visible. Nothing beside the chip is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8b56eeb4a915acbbdd9ec7e4c78cae0355ff9860fe7b90c70228c8163b24109a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "HubWorkDialog button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e195"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split HubWorkDialog; whole and not blank.",
+        "model": "code",
+        "sha256": "c800387feff7293744a66b239bfc45dde0559b0370940b84b7aa12895f2c99a6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "TextButton button",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e200"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split TextButton; whole and not blank.",
+        "model": "code",
+        "sha256": "f3d9dfa7fb1713c91775f938a790084e227caf6363b28c0dc0ab8ee0cdf12aed",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 14,
+    "layout": 3,
+    "main": 3,
+    "shared": 8,
+    "behaviors": 7,
+    "chargedAttempts": 17
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubWorkDialog.json",
+    "artboards": [
+      {
+        "name": "Work in progress: desktop",
+        "path": "designs/hub-work-dialog/Desktop.html",
+        "blob": "4cdf1f590dd773ff85e32f5f3d47ee40abba0525"
+      },
+      {
+        "name": "Work in progress: phone",
+        "path": "designs/hub-work-dialog/Phone.html",
+        "blob": "5392381af3f8660cb64c1e16359ccddde96cf2e3"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Work items data source",
+          "description": "Supplies the work items for this dialog, each with title, project, owner, status, due time, and done flag. Includes done items so they can be revealed on request.",
+          "usedBy": [
+            "HubWorkDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Work list view state",
+          "description": "Holds the ordering mode (soonest first or by project) and the show-done flag, and updates the list when either changes.",
+          "usedBy": [
+            "Sort mode control",
+            "Show done toggle",
+            "Work in progress list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Work item ordering",
+          "description": "Builds the displayed list from the work items and view state: hides done items unless shown, orders by soonest due time, or groups items under their project in by-project mode.",
+          "usedBy": [
+            "Work in progress list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Due time formatter",
+          "description": "Turns each item's due time into a short relative phrase measured against the current time, covering past-due, minutes, hours, and next-day clock times.",
+          "usedBy": [
+            "Due badge"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Current time source",
+          "description": "Supplies the current time that due phrases are measured against, kept up to date while the dialog is open so relative times stay accurate.",
+          "usedBy": [
+            "Due time formatter"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Work item status presenter",
+          "description": "Maps each work item status value to its display label and a tone category (such as in progress versus blocked) so every row shows consistent status text and emphasis.",
+          "usedBy": [
+            "Work item row"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Work item subtitle formatter",
+          "description": "Builds the secondary line for a work item from its source name, agent name, and status label, joined with the middle-dot separator and skipping any empty parts.",
+          "usedBy": [
+            "Work item row"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Work list toolbar",
+          "description": "The top row of the dialog body, placed directly above the work list. It holds the ordering choices 'Soonest first' and 'By project', followed by a 'Show done' option."
+        },
+        {
+          "name": "Work list",
+          "description": "The main content area below the toolbar. It groups five repeated work items, each showing a title, a 'project · owner · status' line, and a due label. The due labels currently read 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', and 'tomorrow 07:00'."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "TextButton",
+          "description": "Text option buttons for the work list sort order, Soonest first and By project, shown side by side as a two-option group.",
+          "usedBy": [
+            "Work list toolbar"
+          ],
+          "decision": "adapt",
+          "library": "TextButton"
+        },
+        {
+          "name": "StatusFilterChip",
+          "description": "Show done chip in the toolbar that toggles whether completed work items are shown.",
+          "usedBy": [
+            "Work list toolbar"
+          ],
+          "decision": "reuse",
+          "library": "StatusFilterChip"
+        },
+        {
+          "name": "ItemList",
+          "description": "Container that stacks the work item rows in the work list.",
+          "usedBy": [
+            "Work list",
+            "HubWorkDialog"
+          ],
+          "decision": "reuse",
+          "library": "ItemList"
+        },
+        {
+          "name": "CanvasListRow",
+          "description": "Work item row with a title, a project · owner · status line, and a trailing due-time badge; repeated for each work item.",
+          "usedBy": [
+            "Work list",
+            "HubWorkDialog"
+          ],
+          "decision": "reuse",
+          "library": "CanvasListRow"
+        },
+        {
+          "name": "StatusBadge",
+          "description": "Trailing due-time badge on each work item row, such as overdue 20m, in 25m, in 1h, in 6h, or tomorrow 07:00.",
+          "usedBy": [
+            "Work list"
+          ],
+          "decision": "reuse",
+          "library": "StatusBadge"
+        },
+        {
+          "name": "DayChip",
+          "description": "Small chip at the trailing edge of each work row showing a short day label such as tomorrow, Mon, Tue, Wed, or Thu.",
+          "usedBy": [
+            "HubWorkDialog",
+            "Work list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "HubWorkDialog button",
+          "description": "The button inside HubWorkDialog, reading \"×\".",
+          "usedBy": [
+            "HubWorkDialog"
+          ],
+          "decision": "adapt",
+          "library": "IconOnlyCloseButton"
+        },
+        {
+          "name": "TextButton button",
+          "description": "The button inside TextButton, reading \"Soonest first\". Also covers \"By project\".",
+          "usedBy": [
+            "TextButton"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "sizeVariants": [
+            {
+              "size": "88x27",
+              "width": 88,
+              "height": 27,
+              "elementId": "e201",
+              "usedBy": [
+                "TextButton"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "plain",
+              "label": "By project",
+              "elementId": "e201",
+              "usedBy": [
+                "TextButton"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubWorkDialog",
+      "file": "artboard-0.png",
+      "sha256": "a58ba2a75cb831d3c24fbfad17b0f3197e77b5cf4dd35776aa189837d706445d",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "e7c79407d54d0c708154a3838f7d6d35c951c8c49f710726d3331ff0fcec75f0",
+      "width": 680,
+      "height": 732,
+      "x": 380,
+      "y": 114
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "8442eabe5c1a3bda8437ba822b2607928d3d5799bd6c970bf0d3ca1b3bbb8b86",
+      "width": 678,
+      "height": 71,
+      "x": 381,
+      "y": 115
+    },
+    {
+      "name": "Work list toolbar",
+      "file": "main-0.png",
+      "sha256": "deaded5a438adff50c5e39bd290b38bab99cdb5bc32b5a1bdf04f8c151c3fcd2",
+      "width": 678,
+      "height": 49,
+      "x": 381,
+      "y": 181
+    },
+    {
+      "name": "Work list",
+      "file": "main-1.png",
+      "sha256": "75fe92c682cf343121b70deaa85c490b71f94a52c53aa9a4bed9064ebdf799a7",
+      "width": 636,
+      "height": 270,
+      "x": 402,
+      "y": 230
+    },
+    {
+      "name": "TextButton",
+      "file": "shared-0.png",
+      "sha256": "d52d5a513935a37c4017ccc9c521ca2eeec7fbaae1ef53c538501ddb8eca5394",
+      "width": 195,
+      "height": 29,
+      "x": 403,
+      "y": 187
+    },
+    {
+      "name": "StatusFilterChip",
+      "file": "shared-1.png",
+      "sha256": "a298d3e316000b7933d1a060bdc884842f21af525119a8067bc329a908993403",
+      "width": 99,
+      "height": 37,
+      "x": 944,
+      "y": 183
+    },
+    {
+      "name": "ItemList",
+      "file": "shared-2.png",
+      "sha256": "b1fb1e3a0e30360322961c7894fe150629b70c96c9eb7e9c4e10da030ffd99d1",
+      "width": 646,
+      "height": 604,
+      "x": 397,
+      "y": 225
+    },
+    {
+      "name": "CanvasListRow",
+      "file": "shared-3.png",
+      "sha256": "5673a72e2f0d8ca1768116a8548396a63eae0b027f75237f5313fb573e8f51c4",
+      "width": 636,
+      "height": 54,
+      "x": 402,
+      "y": 230
+    },
+    {
+      "name": "StatusBadge",
+      "file": "shared-4.png",
+      "sha256": "1aa652e69606a75e6393eead5681eeab2da5392e4042bc4e3bb312110c0054f5",
+      "width": 97,
+      "height": 28,
+      "x": 931,
+      "y": 243
+    },
+    {
+      "name": "DayChip",
+      "file": "shared-5.png",
+      "sha256": "8b56eeb4a915acbbdd9ec7e4c78cae0355ff9860fe7b90c70228c8163b24109a",
+      "width": 50,
+      "height": 28,
+      "x": 978,
+      "y": 567
+    },
+    {
+      "name": "HubWorkDialog button",
+      "file": "shared-6.png",
+      "sha256": "c800387feff7293744a66b239bfc45dde0559b0370940b84b7aa12895f2c99a6",
+      "width": 40,
+      "height": 41,
+      "x": 1003,
+      "y": 129
+    },
+    {
+      "name": "TextButton button",
+      "file": "shared-7.png",
+      "sha256": "f3d9dfa7fb1713c91775f938a790084e227caf6363b28c0dc0ab8ee0cdf12aed",
+      "width": 106,
+      "height": 29,
+      "x": 403,
+      "y": 187
+    }
+  ]
+}

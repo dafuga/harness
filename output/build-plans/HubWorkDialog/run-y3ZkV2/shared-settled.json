@@ -1,0 +1,62 @@
+{
+  "components": [
+    {
+      "name": "TextButton",
+      "description": "Text option buttons for the work list sort order, Soonest first and By project, shown side by side as a two-option group.",
+      "usedBy": [
+        "Work list toolbar"
+      ],
+      "decision": "adapt",
+      "library": "TextButton"
+    },
+    {
+      "name": "StatusFilterChip",
+      "description": "Show done chip in the toolbar that toggles whether completed work items are shown.",
+      "usedBy": [
+        "Work list toolbar"
+      ],
+      "decision": "reuse",
+      "library": "StatusFilterChip"
+    },
+    {
+      "name": "ItemList",
+      "description": "Container that stacks the work item rows in the work list.",
+      "usedBy": [
+        "Work list",
+        "HubWorkDialog"
+      ],
+      "decision": "reuse",
+      "library": "ItemList"
+    },
+    {
+      "name": "CanvasListRow",
+      "description": "Work item row with a title, a project · owner · status line, and a trailing due-time badge; repeated for each work item.",
+      "usedBy": [
+        "Work list",
+        "HubWorkDialog"
+      ],
+      "decision": "reuse",
+      "library": "CanvasListRow"
+    },
+    {
+      "name": "StatusBadge",
+      "description": "Trailing due-time badge on each work item row, such as overdue 20m, in 25m, in 1h, in 6h, or tomorrow 07:00.",
+      "usedBy": [
+        "Work list"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "DayChip",
+      "description": "Small chip at the trailing edge of each work row showing a short day label such as tomorrow, Mon, Tue, Wed, or Thu.",
+      "usedBy": [
+        "HubWorkDialog",
+        "Work list"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
