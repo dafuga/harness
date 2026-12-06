@@ -1,0 +1,68 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubWorkDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Work list toolbar\",\"Work item list\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/2 (div):\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|Work in progress||680x720\ne198|e190|div||||680x48\ne199|e198|div||||200x32\ne200|e199|button|||Soonest first|104x24\ne201|e199|button|||By project|88x24\ne202|e198|span|||Show done|88x32\ne203|e190|div||||640x584\ne204|e203|div||||640x56\ne205|e204|div||||248x32\ne206|e205|div|||Approve the Nudge production window|248x16\ne207|e205|div|||Nudge · Chief of Staff · Needs you|248x16\ne208|e204|span|||overdue 20m|88x24\ne209|e203|div||||640x56\ne210|e209|div||||200x32\ne211|e210|div|||Nudge real-call tests on staging|200x16\ne212|e210|div|||Nudge · Grok Bot · In progress|200x16\ne213|e209|span|||in 25m|56x24\ne214|e203|div||||640x56\ne215|e214|div||||240x32\ne216|e215|div|||Replay spoke queues after hub restart|240x16\ne217|e215|div|||Tracker · Tracker keeper · In progress|240x16\ne218|e214|span|||in 1h|48x24\ne219|e203|div||||640x56\ne220|e219|div||||208x32\ne221|e220|div|||Hub home redesign mockups|208x16\ne222|e220|div|||Harness · Harness builder · In progress|208x16\ne223|e219|span|||in 6h|48x24\ne224|e203|div||||640x56\ne225|e224|div||||216x32\ne226|e225|div|||Morning brief template refresh|216x16\ne227|e225|div|||Chief of Staff · Chief of Staff · In progress|216x16\ne228|e224|span|||tomorrow 07:00|104x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0171871,
+    "minutes": 6.060082127783333,
+    "queuedMinutes": 3.651997172916665,
+    "usage": {
+      "input_tokens": 2936,
+      "output_tokens": 33787,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "WorkItemRow",
+        "description": "Repeated work item row with a title, a project · owner · status meta line, and a trailing due badge. Five rows appear in this region.",
+        "usedBy": [
+          "Work item list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "StatusBadge",
+        "description": "Trailing due-time badge on each work item row, showing states such as 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', and 'tomorrow 07:00'.",
+        "usedBy": [
+          "WorkItemRow"
+        ],
+        "decision": "reuse",
+        "library": "StatusBadge"
+      },
+      {
+        "name": "StatusFilterChip",
+        "description": "'Show done' toggle chip in the work list toolbar that shows or hides completed work items.",
+        "usedBy": [
+          "Work list toolbar"
+        ],
+        "decision": "reuse",
+        "library": "StatusFilterChip"
+      },
+      {
+        "name": "TextButton",
+        "description": "Text-only sort option buttons 'Soonest first' and 'By project' in the work list toolbar, forming a two-option sort selector.",
+        "usedBy": [
+          "Work list toolbar"
+        ],
+        "decision": "adapt",
+        "library": "TextButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}
