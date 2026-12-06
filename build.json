@@ -4150,7 +4150,14 @@
         ],
         "module": "hub.component.planning-collaboration-private-browser-viewer-remote-page-viewer",
         "registered": "0700387cad7c07e3f1c0152dd2d92e4f85dd745a",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
+        }
       },
       {
         "name": "Session status line",
