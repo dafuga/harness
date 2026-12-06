@@ -853,6 +853,13 @@
           "branch": "build/integration-4dec",
           "commit": "b3a11073687c6f0154b9b384fcbeb91cff36d1c1",
           "state": "differs"
+        },
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
         }
       },
       {
