@@ -138,6 +138,8 @@ test('routeSharedCheck executes on the top eligible peer and avoids recursive ro
 test('builds valid remote check scripts', () => {
 	const script = remoteCheckScript(request, true);
 	expect(script).toContain('HARNESS_SHARED_CHECK_ROUTED=1');
+	expect(script).toContain('ln -s "$repo/node_modules" node_modules');
+	expect(script).not.toMatch(/\nexec /);
 	expect(spawnSync('/bin/sh', ['-n'], { input: script }).status).toBe(0);
 	expect(remoteCheckScript({ ...request, commit: 'bad; value' }, false)).toBe('exit 75');
 });

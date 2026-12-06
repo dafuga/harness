@@ -53,6 +53,7 @@ describe('shared release unit workers', () => {
 		const checkout = command.indexOf('worktree add');
 		expect(command.indexOf('merge-base --is-ancestor')).toBeLessThan(checkout);
 		expect(command.indexOf(`${commit}^{tree}`)).toBeLessThan(checkout);
+		expect(command).toContain('ln -s "$repo/node_modules" node_modules');
 		expect(spawnSync('/bin/sh', ['-n'], { input: command }).status).toBe(0);
 		expect(primaryShardBootstrap({ repo: '', base: commit, commit: 'bad; value', tree })).toBe(
 			'exit 75'
