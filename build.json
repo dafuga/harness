@@ -3828,7 +3828,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 1.1380308,
+  "costUsd": 2.4526559,
   "inventoryMinutes": 0.03989025991666667,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
@@ -4387,10 +4387,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.11092258215000038
+          },
+          {
+            "stage": "code",
+            "actor": "claude-sonnet-5-5",
+            "detail": "worker failed: Declared task check failed after 2 rounds.",
+            "costUsd": 1.3146250999999998,
+            "turns": 2,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 10.74365857365
           }
         ],
         "module": "hub.page.projects-sessions-reminders",
-        "registered": "7789a022b588aaa26bf444cb92371c29566b6448"
+        "registered": "7789a022b588aaa26bf444cb92371c29566b6448",
+        "checkpoint": "6cf6c6e0bda9e2db77221dd23f1e44bcfd91bc75"
       }
     ],
     "concurrency": 12,
