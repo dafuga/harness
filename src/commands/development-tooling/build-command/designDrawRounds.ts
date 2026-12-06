@@ -25,7 +25,8 @@ function correction(drawn: Drawn, layout: keyof Drawn, problems: DesignProblem[]
 }
 
 /** With no non-rework reference pictures, later layouts take their content and tokens from desktop. */
-export function layoutBrief({ sources, drawn }: RoundsState, layout: keyof Drawn) {
+export function layoutBrief(state: RoundsState, layout: keyof Drawn) {
+	const { sources, drawn } = state;
 	if ((sources.pictures.length && !sources.hasRework) || layout === 'desktop' || !drawn.desktop)
 		return sources.brief;
 	const same =

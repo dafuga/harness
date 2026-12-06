@@ -6,6 +6,7 @@ export const designCanvasGuide: Guide = {
 	summary:
 		'Design canvases: folders of fixed-size HTML artboards under designs/, authored by any agent with harness design and reviewed in pull requests.',
 	steps: [
+		'Run harness design pages to list unapproved pages (one per user flow, flagging near-duplicates and forbidden pairing names).',
 		'Run harness design list, then harness design new <canvas> --title "<title>" if the screens have no canvas yet.',
 		'Add each screen and state: harness design add <canvas> <Name> --size desktop|tablet|mobile|WIDTHxHEIGHT --title "<title>" [--from page.html, or - for standard input].',
 		'Change one with harness design update <canvas> <Name> [--from page.html] [--title ...] [--order n] [--at x,y|row]. Editing the files by hand is fine too; harness design list <canvas> reports any problem.',

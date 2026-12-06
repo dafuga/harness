@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { planTarget, designTarget } from './build-command/designPlanModes';
-import { designPage } from './build-command/designPageCommand';
+import { designPage, registerDesignPages } from './build-command/designPageCommand';
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
 import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
@@ -170,6 +170,7 @@ export class BuildCommand {
 				)
 			);
 		}
+		if (mode === 'design') registerDesignPages(command);
 	}
 
 	private async start(kind: BuildKind, name: string, options: BuildOptions) {

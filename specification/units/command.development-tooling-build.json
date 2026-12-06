@@ -178,6 +178,9 @@
 			"src/commands/development-tooling/build-command/designPageCommand.ts",
 			"src/commands/development-tooling/build-command/designPageDraw.ts",
 			"src/commands/development-tooling/build-command/designPageDraw.types.ts",
+			"src/commands/development-tooling/build-command/designPageInventory.ts",
+			"src/commands/development-tooling/build-command/designPageInventory.types.ts",
+			"src/commands/development-tooling/build-command/designPageSimilarity.ts",
 			"src/commands/development-tooling/build-command/designPhone.ts",
 			"src/commands/development-tooling/build-command/designPhone.types.ts",
 			"src/commands/development-tooling/build-command/designPhoneShares.ts",
@@ -960,6 +963,7 @@
 			"SavedRender",
 			"formatDesignOnlyPlan",
 			"designPage",
+			"registerDesignPages",
 			"drawPageDesign",
 			"PageDrawOptions",
 			"DesignRework",
@@ -968,6 +972,21 @@
 			"DrawnPage",
 			"DrawnBoard",
 			"PageDesignReceipt",
+			"auditDesignPageEntries",
+			"discoverDesignPages",
+			"checkPageBeforeDraw",
+			"formatDesignPages",
+			"DiscoveredPageEntry",
+			"FlaggedPageEntry",
+			"DesignPageInventory",
+			"DiscoverPagesOptions",
+			"PageSummary",
+			"splitWords",
+			"hasPairingNaming",
+			"inferUserFlow",
+			"extractPageSummary",
+			"canonicalRank",
+			"findDuplicateReason",
 			"phoneSize",
 			"readPhoneDesign",
 			"phoneRows",
@@ -5424,13 +5443,8 @@
 				"default": []
 			},
 			{
-				"name": "layoutBrief.sources",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "layoutBrief.drawn",
-				"type": "unknown",
+				"name": "layoutBrief.state",
+				"type": "RoundsState",
 				"required": true
 			},
 			{
@@ -5608,6 +5622,11 @@
 				"required": true
 			},
 			{
+				"name": "registerDesignPages.command",
+				"type": "Command",
+				"required": true
+			},
+			{
 				"name": "drawPageDesign.root",
 				"type": "string",
 				"required": true
@@ -5625,6 +5644,105 @@
 			{
 				"name": "drawPageDesign.adapters",
 				"type": "DrawAdapters",
+				"required": true
+			},
+			{
+				"name": "auditDesignPageEntries.entries",
+				"type": "DiscoveredPageEntry[]",
+				"required": true
+			},
+			{
+				"name": "auditDesignPageEntries.approvedNames",
+				"type": "string[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "auditDesignPageEntries.options",
+				"type": "DiscoverPagesOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "discoverDesignPages.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverDesignPages.options",
+				"type": "DiscoverPagesOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "checkPageBeforeDraw.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkPageBeforeDraw.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkPageBeforeDraw.options",
+				"type": "{ goal?: string }",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "formatDesignPages.inventory",
+				"type": "DesignPageInventory",
+				"required": true
+			},
+			{
+				"name": "splitWords.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasPairingNaming.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasPairingNaming.extraText",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "inferUserFlow.entry",
+				"type": "Pick<DiscoveredPageEntry, 'page' | 'flow' | 'purpose' | 'keyElements'>",
+				"required": true
+			},
+			{
+				"name": "extractPageSummary.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractPageSummary.canvasTitle",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractPageSummary.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "canonicalRank.entry",
+				"type": "DiscoveredPageEntry",
+				"required": true
+			},
+			{
+				"name": "findDuplicateReason.kept",
+				"type": "DiscoveredPageEntry",
+				"required": true
+			},
+			{
+				"name": "findDuplicateReason.candidate",
+				"type": "DiscoveredPageEntry",
 				"required": true
 			},
 			{
@@ -19426,13 +19544,8 @@
 				"name": "layoutBrief",
 				"inputs": [
 					{
-						"name": "layoutBrief.sources",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "layoutBrief.drawn",
-						"type": "unknown",
+						"name": "layoutBrief.state",
+						"type": "RoundsState",
 						"required": true
 					},
 					{
@@ -19805,6 +19918,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "registerDesignPages",
+				"inputs": [
+					{
+						"name": "registerDesignPages.command",
+						"type": "Command",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerDesignPages",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "drawPageDesign",
 				"inputs": [
 					{
@@ -19832,6 +19963,235 @@
 					{
 						"name": "drawPageDesign",
 						"type": "Promise<PageDesignReceipt>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "auditDesignPageEntries",
+				"inputs": [
+					{
+						"name": "auditDesignPageEntries.entries",
+						"type": "DiscoveredPageEntry[]",
+						"required": true
+					},
+					{
+						"name": "auditDesignPageEntries.approvedNames",
+						"type": "string[]",
+						"required": false,
+						"default": []
+					},
+					{
+						"name": "auditDesignPageEntries.options",
+						"type": "DiscoverPagesOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "auditDesignPageEntries",
+						"type": "DesignPageInventory"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "discoverDesignPages",
+				"inputs": [
+					{
+						"name": "discoverDesignPages.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverDesignPages.options",
+						"type": "DiscoverPagesOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverDesignPages",
+						"type": "Promise<DesignPageInventory>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkPageBeforeDraw",
+				"inputs": [
+					{
+						"name": "checkPageBeforeDraw.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "checkPageBeforeDraw.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "checkPageBeforeDraw.options",
+						"type": "{ goal?: string }",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkPageBeforeDraw",
+						"type": "Promise<FlaggedPageEntry | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatDesignPages",
+				"inputs": [
+					{
+						"name": "formatDesignPages.inventory",
+						"type": "DesignPageInventory",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatDesignPages",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "splitWords",
+				"inputs": [
+					{
+						"name": "splitWords.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "splitWords",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasPairingNaming",
+				"inputs": [
+					{
+						"name": "hasPairingNaming.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hasPairingNaming.extraText",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasPairingNaming",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inferUserFlow",
+				"inputs": [
+					{
+						"name": "inferUserFlow.entry",
+						"type": "Pick<DiscoveredPageEntry, 'page' | 'flow' | 'purpose' | 'keyElements'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "inferUserFlow",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractPageSummary",
+				"inputs": [
+					{
+						"name": "extractPageSummary.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "extractPageSummary.canvasTitle",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "extractPageSummary.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractPageSummary",
+						"type": "PageSummary"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "canonicalRank",
+				"inputs": [
+					{
+						"name": "canonicalRank.entry",
+						"type": "DiscoveredPageEntry",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "canonicalRank",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "findDuplicateReason",
+				"inputs": [
+					{
+						"name": "findDuplicateReason.kept",
+						"type": "DiscoveredPageEntry",
+						"required": true
+					},
+					{
+						"name": "findDuplicateReason.candidate",
+						"type": "DiscoveredPageEntry",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findDuplicateReason",
+						"type": "string | undefined"
 					}
 				],
 				"errors": [],
