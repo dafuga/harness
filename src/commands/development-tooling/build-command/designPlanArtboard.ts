@@ -1,10 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import { readdir, writeFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { captureLaunch } from './part-tester/captureText';
 import type { RenderedItem } from './designCropCandidates.types';
+import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/EvidenceTreeAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
@@ -99,7 +100,28 @@ export const planWorkflow = [
 	}
 ];
 
-/** Publishes the generated plan directory onto refs/harness/build-plans/<commit>. */
+/** A remote this computer holds as files, so a push to it reaches nobody else. */
+const onThisComputer = (url: string) => isAbsolute(url) || /^(file:\/\/|\.\.?\/)/.test(url);
+
+/** Pushes `refs/harness/build-plans/<commit>` to origin so other hosts can fetch the reviewed plan. */
+export async function pushPlanRef(root: string, commit: string) {
+	const git = new GitAdapter(root);
+	const url = await git.attempt(['remote', 'get-url', '--push', 'origin']);
+	if (!url) return;
+	const ref = 'refs/harness/build-plans/' + commit;
+	if (process.env.HARNESS_BUILD_MOCK_RUNNER === '1' && !onThisComputer(url.trim())) {
+		console.error(`MOCK: plan ref ${ref} is not pushed to origin.`);
+		return;
+	}
+	if ((await git.exec(['cat-file', '-e', `${commit}^{commit}`])).code !== 0) return;
+	const pushed = await git.exec(['push', '--no-verify', '--quiet', 'origin', `${commit}:${ref}`]);
+	if (pushed.code !== 0)
+		throw new ExpectedCliError(
+			`Could not push ${ref} to origin: ${pushed.stderr.trim() || 'git push failed'}.`
+		);
+}
+
+/** Publishes the generated plan directory onto refs/harness/build-plans/<commit> and pushes it to origin. */
 export async function publishRun(root: string, run: string, imageFolder: string) {
 	const store = new EvidenceTreeAdapter(root);
 	const source = await store.git.run(['rev-parse', 'HEAD']);
@@ -120,4 +142,5 @@ export async function publishRun(root: string, run: string, imageFolder: string)
 		join(run, 'publication.json'),
 		JSON.stringify({ source, commit, ref, imageFolder }, null, 2) + '\n'
 	);
+	await pushPlanRef(root, commit);
 }
