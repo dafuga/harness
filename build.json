@@ -3905,10 +3905,24 @@
           "commit": "3889a020710992737182921072541e68e3bba41b",
           "state": "reuse"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PhoneTabBar.svelte (the packages/hub/src/components/shared-primitives/PhoneTabBar.svelte layout): e60 [look] expected: the icon beside \"Home\" (e60) drawn in rgb(59,70,80), as the design has it; seen: drawn in rgb(13,26,38) | e94 [look] expected: the icon beside \"More\" (e94) drawn in rgb(13,26,38), as the design has it; seen: drawn in rgb(59,70,80) | e63 [style] expected: text colour rgb(59,70,80), font-weight 600, as the design draws \"Home\"; seen: text colour rgb(13,26,38), font-weight 700 | e71 [style] expected: text colour rgb(13,26,38), as the design draws \"3\"; seen: text colour rgb(255,255,255) | e98 [style] expected: text colour rgb(13,26,38), font-weight 700, as the design draws \"More\"; seen: text colour rgb(59,70,80), font-weight 600 (captured on dcnuc3, handed over from Mac)",
+            "cause": "differs",
+            "minutes": 3.0524432645833333
+          }
+        ],
         "existing": {
           "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Status badge",
