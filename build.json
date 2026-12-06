@@ -3874,7 +3874,7 @@
         "image": "shared-0.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/labeled-icon-button.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/labeled-icon-button.hub-members-page.test.ts",
         "task": "build-gk9rranpv9-labeled-icon-button",
         "uses": [],
         "reused": false,
@@ -3900,9 +3900,20 @@
             "minutes": 2.585189407366667
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubMembersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabeledIconButton.svelte: e43 [example] expected: text \"Invite someone\" visible to a person; seen: not in the page (DOM text: \"Open viewer\") | e43 [example] expected: button \"Invite someone\" reachable by role and name; seen: no control with that name; controls here: button \"Open viewer\" | e43 [style] expected: width ~159px, as the design draws Labeled icon button; seen: 131px | e43 [look] expected: something painted rgb(243,195,59), as the design paints this element; seen: painted here: rgb(242,239,227) | e44 [look] expected: the icon (e44) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>; seen: another icon: <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4z\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/></svg> | e43 [style] expected: background rgb(243,195,59), no border, 159x40px, as the design draws this part (e43); seen: background rgb(242,239,227), border 1px solid rgb(178,184,191), 131x34px | shared-0.png [picture] expected: the part 159x40 px, the size the design crop draws it (each side within 2px or 4%); seen: 131x34 px | shared-0.png [picture] expected: background rgb(243,195,59) (orange) behind the content, as the design crop draws it; seen: no background of its own: rgb(242,239,227) (light yellow) shows from behind the part | shared-0.png [picture] expected: rgb(243,195,59) (orange) over 89% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-0.png [picture] expected: no large area of rgb(178,184,191) (grey): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-0.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(178,184,191) (grey) on all four sides | shared-0.png [picture] expected: the content (text and icons) 124x12 px at 19,14 from its top left corner, as in the design crop; seen: 101x13 px at 15,12 from its top left corner | share",
+        "module": "hub.component.shared-primitives-labeled-icon-button",
+        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/labeled-icon-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/labeled-icon-button.hub-members-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Select field button",
