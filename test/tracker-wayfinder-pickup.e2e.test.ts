@@ -99,3 +99,31 @@ test('the plain GitHub intake leaves ticket issues to an enrolled Wayfinder sour
 		database.close();
 	}
 });
+
+test('non-BuildFlexity pickup holds app UI/screen tickets and harness-command markers', async () => {
+	const { database, feed, rows, poll } = wayfinderFixture();
+	try {
+		const uiScreen = wayfinderTicket(20, 'task', { title: 'Build settings screen UI' });
+		const marked = wayfinderTicket(21, 'task', {
+			title: 'Add workspace header',
+			body: 'Held: build via harness commands.'
+		});
+		const backend = wayfinderTicket(22, 'task', { title: 'Add webhook retry helper' });
+		const hitl = wayfinderTicket(23, 'prototype', { title: 'Sketch dashboard flow' });
+		feed.maps = [wayfinderMap([uiScreen, marked, backend, hitl])];
+		await expect(poll()).resolves.toMatchObject({
+			actions: [
+				{ action: 'held', reason: expect.stringMatching(/harness|ui|screen/i) },
+				{ action: 'held', reason: expect.stringMatching(/harness|held/i) },
+				{ action: 'create', title: 'widgets#22: Add webhook retry helper', auto_launch: true },
+				{ action: 'create', chief: true, auto_launch: false }
+			]
+		});
+		expect(rows().map(({ title }) => title)).toEqual([
+			'widgets#22: Add webhook retry helper',
+			'widgets#23: Sketch dashboard flow'
+		]);
+	} finally {
+		database.close();
+	}
+});
