@@ -64,9 +64,11 @@ export function readTrackerRunEndpoint(
 			});
 		case 'models':
 			if (parts[1] === 'report') {
+				const incidents = runs.incidents();
 				return {
 					ladder: ladderFrom(ladderConfig).map(({ id }) => id),
-					rows: trackerRunReport(runs.finished(), trackerRunCost)
+					rows: trackerRunReport(runs.finished(), trackerRunCost, incidents),
+					incidents
 				};
 			}
 			return undefined;
@@ -90,6 +92,7 @@ function pickOptions(
 	return {
 		cfg: api.ladderConfig,
 		evidence: trackerItemModelEvidence(runs.list({ itemId: item.id }), item.notes_log),
+		qualityIncidents: runs.incidents(),
 		claudePreferredUntil: api.claudePreferredUntil?.(),
 		geminiPreferredUntil: api.geminiPreferredUntil?.(),
 		claudePreferredSince: api.claudePreferredSince?.(),

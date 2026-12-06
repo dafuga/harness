@@ -1,6 +1,7 @@
 // @harness-uid u_lst54o5ptr
 import type { TaskApiCost } from '../../repositories/agents-providers/ModuleTaskRepository.types';
 import type { TrackerModelHistory } from './pickTrackerModel.types';
+import type { TrackerModelIncident } from './trackerModelIncident.types';
 import type { TrackerHistoryScope, TrackerRunRow } from './trackerRunReport.types';
 
 function reportOutcome(outcome: TrackerRunRow['outcome']) {
@@ -44,7 +45,8 @@ function summarizeOutcomes(rows: readonly TrackerRunRow[]) {
 /** Roll up one snapshot of local and replicated attempts, keyed at source by node and run ID. */
 export function trackerRunReport(
 	rows: readonly TrackerRunRow[],
-	costFor: (row: TrackerRunRow) => TaskApiCost
+	costFor: (row: TrackerRunRow) => TaskApiCost,
+	incidents: readonly TrackerModelIncident[] = []
 ) {
 	const groups = new Map<string, ReturnType<typeof reportGroup>>();
 	for (const row of rows) {
@@ -52,6 +54,10 @@ export function trackerRunReport(
 		const metrics = { quote: costFor(row), duration: measuredDuration(row) };
 		accumulate(groups, row, row.kind ?? '?', metrics);
 		accumulate(groups, row, '*', metrics);
+	}
+	for (const incident of incidents) {
+		accumulateIncident(groups, incident.rung, incident.kind || '?');
+		accumulateIncident(groups, incident.rung, '*');
 	}
 	return [...groups.values()].sort(compareGroups).map(withAverages);
 }
@@ -65,6 +71,7 @@ function reportGroup(rung: string, kind: string) {
 		failed: 0,
 		blocked: 0,
 		other: 0,
+		incidents: 0,
 		redone: 0,
 		idle_nudges: 0,
 		cost: 0,
@@ -76,6 +83,17 @@ function reportGroup(rung: string, kind: string) {
 		tokens: 0,
 		ms: 0
 	};
+}
+
+function accumulateIncident(
+	groups: Map<string, ReturnType<typeof reportGroup>>,
+	rung: string,
+	kind: string
+) {
+	const key = JSON.stringify([rung, kind]);
+	const group = groups.get(key) ?? reportGroup(rung, kind);
+	group.incidents++;
+	groups.set(key, group);
 }
 
 function accumulate(

@@ -134,6 +134,7 @@ function verifyPricedReport(report: ReturnType<typeof trackerRunReport>) {
 		failed: 1,
 		blocked: 1,
 		other: 1,
+		incidents: 0,
 		redone: 1,
 		idle_nudges: 2,
 		cost: 0.25,
