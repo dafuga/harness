@@ -9,30 +9,53 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-new-reminder-button",
+			"hub.component.shared-primitives-status-chip",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubRemindersRemindersToolbar.svelte"
 		],
-		"symbols": ["HubRemindersRemindersToolbar"]
+		"symbols": ["HubRemindersRemindersToolbar", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubRemindersRemindersToolbar.label",
+				"name": "HubRemindersRemindersToolbar.summary",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubRemindersRemindersToolbar.newReminderLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubRemindersRemindersToolbar.chip",
+				"type": "{ text: string; tone?: 'default' | 'warning' }",
 				"required": false,
-				"default": "HubRemindersRemindersToolbar"
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubRemindersRemindersToolbar.onnew",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubRemindersRemindersToolbar",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +65,27 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-new-reminder-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-status-chip",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
