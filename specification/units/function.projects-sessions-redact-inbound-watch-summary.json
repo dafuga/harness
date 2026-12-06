@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-redact-inbound-watch-summary",
+	"uid": "u_pt7qqzvveg",
+	"kind": "function",
+	"title": "redactInboundWatchSummary",
+	"responsibility": "Strips secrets, tokens, OTPs, signed URL params, HTML, and raw attachment blobs from inbound watch replies and caps summaries to 500 characters.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/projects-sessions/redactInboundWatchSummary.ts",
+			"src/utils/projects-sessions/redactInboundWatchSummary.types.ts"
+		],
+		"symbols": [
+			"redactInboundWatchSummary",
+			"TrackerWatchChannel",
+			"InboundWatchRedactionInput",
+			"InboundWatchRedactionResult"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "redactInboundWatchSummary.input",
+				"type": "InboundWatchRedactionInput",
+				"required": true,
+				"description": "Inbound message metadata (channel, optional account, sender, receivedAt, optional subject) and raw body text to redact and summarize."
+			}
+		],
+		"outputs": [
+			{
+				"name": "redactInboundWatchSummary",
+				"type": "InboundWatchRedactionResult",
+				"description": "Redacted summary bounded to at most 500 characters, redacted snippet, redaction hit count, and truncation flag."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "redactInboundWatchSummary",
+				"inputs": [
+					{
+						"name": "redactInboundWatchSummary.input",
+						"type": "InboundWatchRedactionInput",
+						"required": true,
+						"description": "Inbound message metadata (channel, optional account, sender, receivedAt, optional subject) and raw body text to redact and summarize."
+					}
+				],
+				"outputs": [
+					{
+						"name": "redactInboundWatchSummary",
+						"type": "InboundWatchRedactionResult",
+						"description": "Redacted summary bounded to at most 500 characters, redacted snippet, redaction hit count, and truncation flag."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/redactInboundWatchSummary.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/redactInboundWatchSummary.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

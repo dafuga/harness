@@ -1,0 +1,129 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-messenger-watch",
+	"uid": "u_b57gqlbs5n",
+	"kind": "adapter",
+	"title": "TrackerMessengerWatchAdapter",
+	"responsibility": "Owns the TrackerMessengerWatchAdapter integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/TrackerMessengerWatchAdapter.ts",
+			"src/adapters/projects-sessions/TrackerMessengerWatchAdapter.types.ts"
+		],
+		"symbols": [
+			"TrackerMessengerWatchAdapter",
+			"TrackerMessengerWatchAdapter.constructor",
+			"TrackerMessengerWatchAdapter.poll",
+			"MessengerNotificationRecord",
+			"TrackerMessengerWatchAdapterConfig"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerMessengerWatchAdapter.constructor.config",
+				"type": "TrackerMessengerWatchAdapterConfig",
+				"required": true
+			},
+			{
+				"name": "TrackerMessengerWatchAdapter.poll.watches",
+				"type": "readonly TrackerWatch[]",
+				"required": true
+			},
+			{
+				"name": "TrackerMessengerWatchAdapter.poll.signal",
+				"type": "AbortSignal",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerMessengerWatchAdapter.poll",
+				"type": "Promise<InboundWatchPollResult>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "TrackerMessengerWatchAdapter.poll",
+				"inputs": [
+					{
+						"name": "TrackerMessengerWatchAdapter.poll.watches",
+						"type": "readonly TrackerWatch[]",
+						"required": true
+					},
+					{
+						"name": "TrackerMessengerWatchAdapter.poll.signal",
+						"type": "AbortSignal",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerMessengerWatchAdapter.poll",
+						"type": "Promise<InboundWatchPollResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerMessengerWatchAdapter.constructor",
+				"inputs": [
+					{
+						"name": "TrackerMessengerWatchAdapter.constructor.config",
+						"type": "TrackerMessengerWatchAdapterConfig",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerMessengerWatchAdapter.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-mock-inbound-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-redact-inbound-watch-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-watch",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/TrackerMessengerWatchAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/TrackerMessengerWatchAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

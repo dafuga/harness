@@ -1,16 +1,19 @@
 // @harness-uid u_r7qgepnoax
 import type { NativeTrackerRequest } from './nativeTrackerCli.types';
+import { nativeTrackerWatchRequest } from './nativeTrackerWatchRequest';
 
 export function nativeTrackerTimedItemRequest(
 	command: string,
-	[id, ...words]: string[],
+	words: string[],
 	values: Record<string, string | boolean | undefined>
 ): NativeTrackerRequest | undefined {
-	if (command === 'priority') return priorityRequest(id, words);
-	if (command === 'remind') return reminderRequest(id, words, values.at, values.reminder === true);
+	if (command === 'watch') return nativeTrackerWatchRequest(words, values);
+	const [id, ...rest] = words;
+	if (command === 'priority') return priorityRequest(id, rest);
+	if (command === 'remind') return reminderRequest(id, rest, values.at, values.reminder === true);
 	if (command === 'park' || command === 'move-on')
-		return decisionRequest(command, id, words, values.until);
-	return ignoreRequest(command, id, words, values);
+		return decisionRequest(command, id, rest, values.until);
+	return ignoreRequest(command, id, rest, values);
 }
 
 function ignoreRequest(
