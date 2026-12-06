@@ -31,7 +31,9 @@ beforeAll(async () => {
 	out = join(workspace.root, '.cache/out');
 	const fixed = realLookRows() as { parts: { part: string }[] };
 	// The dark rows of the toggle are the light ones: the part is judged a second time in the dark.
-	const parts = fixed.parts.map((part) => (part.part === 'Toggle switch' ? { ...part, dark: part } : part));
+	const parts = fixed.parts.map((part) =>
+		part.part === 'Toggle switch' ? { ...part, dark: part } : part
+	);
 	writeFileSync(
 		join(workspace.root, `${realPlanFolder}/part-rows.json`),
 		JSON.stringify({ ...fixed, parts })
@@ -52,8 +54,12 @@ describe('a built toggle, clicked, hovered and focused in the browser', () => {
 		const stuck = await judged('toggle-stuck', 'stuck');
 		expect(stuck.exit).toBe(1);
 		expect(interacted(stuck.failures)).toMatchObject([row, { ...row, theme: 'dark' }]);
-		expect(stuck.failures[0].expected).toBe('switch "Show on Home" changes its state when it is clicked');
-		expect(stuck.failures[0].seen).toBe('its state stays "true" and its picture is the same after a click');
+		expect(stuck.failures[0].expected).toBe(
+			'switch "Show on Home" changes its state when it is clicked'
+		);
+		expect(stuck.failures[0].seen).toBe(
+			'its state stays "true" and its picture is the same after a click'
+		);
 		expect(stuck.failures).toHaveLength(2);
 	}, 240_000);
 
@@ -63,13 +69,20 @@ describe('a built toggle, clicked, hovered and focused in the browser', () => {
 		expect(ring.failures[0].seen).toBe('it looks the same focused as not focused');
 		const jumps = await judged('toggle-jumps', 'jumps');
 		expect(jumps.failures).toMatchObject([row, { ...row, theme: 'dark' }]);
-		expect(jumps.failures[0].expected).toBe('switch "Show on Home" stays where it is when it is hovered');
+		expect(jumps.failures[0].expected).toBe(
+			'switch "Show on Home" stays where it is when it is hovered'
+		);
 	}, 240_000);
 
 	test('a disabled toggle that still toggles fails; one that is disabled for real passes', async () => {
 		const leaky = await judged('toggle-leaky', 'off leaky');
-		expect(leaky.failures[0]).toMatchObject({ ...row, seen: expect.stringContaining('went from "true" to "false"') });
-		expect(leaky.failures[0].expected).toBe('disabled switch "Show on Home" stays as it is when it is clicked');
+		expect(leaky.failures[0]).toMatchObject({
+			...row,
+			seen: expect.stringContaining('went from "true" to "false"')
+		});
+		expect(leaky.failures[0].expected).toBe(
+			'disabled switch "Show on Home" stays as it is when it is clicked'
+		);
 		const off = await judged('toggle-off', 'off');
 		expect(off.failures).toEqual([]);
 	}, 240_000);

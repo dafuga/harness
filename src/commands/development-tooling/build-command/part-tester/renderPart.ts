@@ -9,7 +9,7 @@ import type {
 	ViteDevServer
 } from 'vite';
 import { loadBuildTool } from './loadBuildTool';
-import { bundleClient } from './partInteractClient';
+import { clientBundles } from './partInteractClient';
 import type { PartProps, PartRenderer, RenderedPart, TesterProject } from './partTester.types';
 
 /** The package's own import aliases: `$lib`, and whatever its svelte.config.js declares. */
@@ -95,7 +95,6 @@ export async function openPartRenderer(
 		createRawSnippet: (markup: () => { render: () => string }) => unknown;
 	};
 	let styles: Promise<string> | undefined;
-	const clients = new Map<string, Promise<string>>();
 	return {
 		project,
 		snippet: (html) => createRawSnippet(() => ({ render: () => html })),
@@ -118,14 +117,7 @@ export async function openPartRenderer(
 			};
 		},
 		/** The part bundled for the browser, to mount it and take clicks; built once for each part. */
-		client(target: string) {
-			const found = clients.get(target);
-			if (found) return found;
-			const component = join(repo, target);
-			const bundled = bundleClient({ build, svelte }, { root, alias, component });
-			clients.set(target, bundled);
-			return bundled;
-		},
+		client: clientBundles({ build, svelte }, { repo, root, alias }),
 		/** The project's global stylesheets as one text, imports resolved. */
 		styles: () =>
 			(styles ??= Promise.all(

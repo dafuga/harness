@@ -31,7 +31,8 @@ const call = <T>(page: Page, method: string, ...asked: unknown[]) =>
 		[pageGlobal, method, asked] as const
 	) as Promise<T>;
 
-const centre = ([left, top, right, bottom]: Edges) => [(left + right) / 2, (top + bottom) / 2] as const;
+const centre = ([left, top, right, bottom]: Edges) =>
+	[(left + right) / 2, (top + bottom) / 2] as const;
 const park = (page: Page, { width, height }: InteractInput['viewport']) =>
 	page.mouse.move(width - 1, height - 1);
 

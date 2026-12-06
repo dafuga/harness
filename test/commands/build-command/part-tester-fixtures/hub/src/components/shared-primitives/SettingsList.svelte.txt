@@ -7,6 +7,10 @@
 		/** The wrong build the tester must refuse: the switch under its label, as run 113 built it. */
 		switchBelow?: boolean;
 	} = $props();
+	type Row = (typeof rows)[number];
+	let flipped = $state<Record<string, boolean>>({});
+	const checkedOf = (row: Row) => flipped[row.label] ?? row.checked;
+	const flip = (row: Row) => (flipped[row.label] = !checkedOf(row));
 </script>
 
 <ul class="settings-list">
@@ -24,8 +28,9 @@
 					type="button"
 					class="settings-row-switch"
 					role="switch"
-					aria-checked={row.checked}
+					aria-checked={checkedOf(row)}
 					aria-label={row.label}
+					onclick={() => flip(row)}
 				></button>
 			{/if}
 		</li>

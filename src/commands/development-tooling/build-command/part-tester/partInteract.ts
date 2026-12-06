@@ -2,7 +2,13 @@
 import { themedAttributes } from '../designSizes';
 import { containerStyle } from './partContainer';
 import { interactChecks, interactFailures, interactNote } from './partInteractChecks';
-import type { PartJudgeInput, PartProps, PartReport, PartTools, Viewport } from './partTester.types';
+import type {
+	PartJudgeInput,
+	PartProps,
+	PartReport,
+	PartTools,
+	Viewport
+} from './partTester.types';
 
 /** The roles of a row a person clicks, taps or tabs to. */
 const handled = /^(button|link|checkbox|switch|radio|tab)$/;

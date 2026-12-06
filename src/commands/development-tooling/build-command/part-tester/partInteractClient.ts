@@ -24,6 +24,21 @@ export function mountPart(target, props) {
 }
 `;
 
+/** The client script of a part, bundled on the first ask and kept for the light and dark judgements. */
+export function clientBundles(
+	tools: ClientTools,
+	{ repo, root, alias }: { repo: string; root: string; alias: Record<string, string> }
+) {
+	const kept = new Map<string, Promise<string>>();
+	return (target: string) => {
+		const found = kept.get(target);
+		if (found) return found;
+		const bundled = bundleClient(tools, { root, alias, component: join(repo, target) });
+		kept.set(target, bundled);
+		return bundled;
+	};
+}
+
 /**
  * Bundle one part's component for the browser as a plain script that defines `partClient`, so a
  * page can mount it and take clicks. Its style sheets come from the page's head, as the static

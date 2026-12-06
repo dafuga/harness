@@ -3,6 +3,12 @@ import {
 	interactFailures,
 	interactNote
 } from '../../../src/commands/development-tooling/build-command/part-tester/partInteractChecks';
+import { hasClickable } from '../../../src/commands/development-tooling/build-command/part-tester/partInteract';
+import { bothThemes } from '../../../src/commands/development-tooling/build-command/part-tester/partThemes';
+import type {
+	PartJudgeInput,
+	PartReport
+} from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import type { ControlTrial } from '../../../src/commands/development-tooling/build-command/part-tester/partInteract.types';
 
 const rows = [{ id: 'e216' }, { id: 'e217' }];
@@ -61,7 +67,9 @@ describe('a disabled control', () => {
 
 describe('the keyboard focus and the pointer on a control', () => {
 	test('a control that looks the same focused as not focused fails', () => {
-		const [row] = judge(trial({ index: 1, role: 'button', name: 'Add', focus: { changed: false } }));
+		const [row] = judge(
+			trial({ index: 1, role: 'button', name: 'Add', focus: { changed: false } })
+		);
 		expect(row).toMatchObject({ row: 'e217', check: 'interact' });
 		expect(row.expected).toBe('button "Add" shows where the keyboard focus is');
 		expect(row.seen).toBe('it looks the same focused as not focused');
@@ -83,5 +91,32 @@ describe('the note on what was clicked', () => {
 	test('counts the controls and the checks made', () => {
 		const steps = [trial({ click: on, focus: { changed: true } }), trial({ disabled: true })];
 		expect(interactNote(steps)).toBe('Interaction: 2 controls tried, 2 checks made');
+	});
+});
+
+describe('the interaction of both themes in one report', () => {
+	const report = (interacted: number, note: string) =>
+		({
+			...{ part: 'Toggle switch', kind: 'component', target: 'T.svelte', verdict: 'pass', rows: 1 },
+			...{ failures: [], notes: [note], screenshots: [], interacted }
+		}) as PartReport;
+
+	test('the checks of the light and the dark theme are summed, and the dark note says dark', () => {
+		const both = bothThemes(report(3, 'Interaction: a'), report(2, 'Interaction: b'));
+		expect(both.interacted).toBe(5);
+		expect(both.notes).toEqual(['Interaction: a', 'dark: Interaction: b']);
+		expect(bothThemes(report(3, 'x')).interacted).toBe(3);
+	});
+});
+
+describe('which parts are tried in the browser', () => {
+	const input = (...rows: { kind: 'text' | 'control'; role?: string }[]) =>
+		({ rows: { rows } }) as unknown as PartJudgeInput;
+
+	test('only a part with a row for a control a person clicks', () => {
+		expect(hasClickable(input({ kind: 'control', role: 'switch' }))).toBe(true);
+		expect(hasClickable(input({ kind: 'control', role: 'link' }))).toBe(true);
+		expect(hasClickable(input({ kind: 'control', role: 'textbox' }, { kind: 'text' }))).toBe(false);
+		expect(hasClickable(input())).toBe(false);
 	});
 });
