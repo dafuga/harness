@@ -1,9 +1,21 @@
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+	chmodSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { trackerLandingGit } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingGit';
+import {
+	remoteCheckInvocation,
+	verifyCheckReceipt
+} from '../../../src/commands/projects-sessions/tracker-command/trackerLandingRemoteCheck';
 
 function git(cwd: string, ...args: string[]) {
 	return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
@@ -114,6 +126,85 @@ test('trackerLandingGit rejects routed remote receipt when tree or base does not
 		);
 	} finally {
 		process.env.PATH = previousPath;
+		if (previousRunId !== undefined) process.env.TRACKER_RUN_ID = previousRunId;
+		rmSync(fx.folder, { recursive: true, force: true });
+	}
+});
+
+function remoteWorktreeFixture() {
+	const folder = mkdtempSync(join(tmpdir(), 'harness-land-remote-deps-'));
+	const depDir = join(folder, 'local-dep');
+	const home = join(folder, 'home');
+	const tmp = join(folder, 'tmp');
+	const origin = join(folder, 'origin.git');
+	const repo = join(home, 'projects', 'harness');
+	for (const dir of [depDir, tmp, origin, join(repo, 'scripts')])
+		mkdirSync(dir, { recursive: true });
+	writeFileSync(
+		join(depDir, 'package.json'),
+		JSON.stringify({ name: 'test-check-dep', version: '1.0.0', main: 'index.cjs' })
+	);
+	writeFileSync(join(depDir, 'index.cjs'), "module.exports = { marker: 'ok' };\n");
+	git(origin, 'init', '-q', '--bare');
+	git(repo, 'init', '-q', '-b', 'main');
+	git(repo, 'config', 'user.name', 'Test');
+	git(repo, 'config', 'user.email', 'test@example.invalid');
+	git(repo, 'remote', 'add', 'origin', origin);
+	writeFileSync(
+		join(repo, 'package.json'),
+		JSON.stringify({
+			name: 'fixture-harness',
+			private: true,
+			scripts: { check: 'bun scripts/shared-checks.ts' },
+			dependencies: { 'test-check-dep': `file:${depDir}` }
+		})
+	);
+	execFileSync('bun', ['install'], { cwd: repo, stdio: 'ignore' });
+	writeFileSync(join(repo, 'scripts/shared-checks.ts'), '// base\n');
+	git(repo, 'add', 'package.json', 'bun.lock', 'scripts/shared-checks.ts');
+	git(repo, 'commit', '-qm', 'base');
+	const base = git(repo, 'rev-parse', 'HEAD');
+	writeFileSync(
+		join(repo, 'scripts/shared-checks.ts'),
+		[
+			"import { execFileSync } from 'node:child_process';",
+			"execFileSync('node', ['-e', \"if (require('test-check-dep').marker !== 'ok') process.exit(2)\"], { stdio: 'inherit' });",
+			"const head = process.argv[process.argv.indexOf('--commit') + 1];",
+			"const tree = execFileSync('git', ['rev-parse', head + '^{tree}'], { encoding: 'utf8' }).trim();",
+			`console.log(JSON.stringify({ schemaVersion: 1, status: 'passed', mode: 'focused', checks: [{ id: 'test/e2e.spec.ts' }], base: '${base}', commit: head, testedCommit: head, tree }));`
+		].join('\n')
+	);
+	git(repo, 'add', 'scripts/shared-checks.ts');
+	git(repo, 'commit', '-qm', 'feature');
+	const head = git(repo, 'rev-parse', 'HEAD');
+	const tree = git(repo, 'rev-parse', `${head}^{tree}`);
+	git(repo, 'push', '-q', 'origin', 'main');
+	git(repo, 'reset', '-q', '--hard', base);
+	return { folder, home, tmp, base, head, tree };
+}
+
+test('remoteCheckInvocation installs lockfile dependencies in detached worktree before running check', () => {
+	const fx = remoteWorktreeFixture();
+	const previousRunId = process.env.TRACKER_RUN_ID;
+	delete process.env.TRACKER_RUN_ID;
+	try {
+		const remote = remoteCheckInvocation('harbor-mbp-2', {
+			id: 'pjs7cg',
+			head: fx.head,
+			tree: fx.tree,
+			repoName: 'harness'
+		});
+		const script = remote.args.at(-1)!;
+		const stdout = execFileSync('/bin/sh', ['-c', script], {
+			env: { ...process.env, HOME: fx.home, TMPDIR: fx.tmp },
+			encoding: 'utf8'
+		});
+		expect(verifyCheckReceipt(stdout, fx.head, fx.base, fx.tree)).toMatchObject({
+			mode: 'focused',
+			tree: fx.tree
+		});
+		expect(readdirSync(fx.tmp)).toEqual([]);
+	} finally {
 		if (previousRunId !== undefined) process.env.TRACKER_RUN_ID = previousRunId;
 		rmSync(fx.folder, { recursive: true, force: true });
 	}
