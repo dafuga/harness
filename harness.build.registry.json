@@ -488,16 +488,17 @@
 			"target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+				"packages/hub/test/components/shared-primitives/phone-tab-bar.hub-reminders-page.test.ts",
 				"packages/hub/test/components/shared-primitives/phone-tab-bar.private-browsers-page.test.ts",
 				"packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts",
-				"packages/hub/test/components/shared-primitives/phone-tab-bar.hub-reminders-page.test.ts"
+				"packages/hub/test/components/shared-primitives/phone-tab-bar.vault-settings-page.test.ts"
 			],
-			"owner": "HubRemindersPage",
+			"owner": "VaultSettingsPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "3889a020710992737182921072541e68e3bba41b",
-			"receipt": "695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7",
-			"at": "2026-12-06T10:17:34.235Z",
+			"commit": "1d685a3a76131f7b3caa66de61741cb06780aa4d",
+			"receipt": "c086bb7385595bcd966e046e31576746ea3c76fb132c76b8ffa69bcf2d37632b",
+			"at": "2026-12-06T18:31:00.446Z",
 			"note": "REGISTRY v1 layout"
 		},
 		{
