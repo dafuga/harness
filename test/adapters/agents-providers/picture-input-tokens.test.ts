@@ -51,8 +51,45 @@ test('data that is not a readable picture stays counted as the text it was sent 
 	const unreadable = { type: 'base64', media_type: 'image/png', data: filler.toString('base64') };
 	const document = { type: 'base64', media_type: 'application/pdf', data: formats.png };
 	const empty = { type: 'base64', media_type: 'image/gif', data: formats.gif.slice(0, 8) };
-	for (const value of [unreadable, document, empty, { data: formats.png }, 'plain text'])
+	const plainSignature = { type: 'text', text: 'hi', signature: filler.toString('base64') };
+	for (const value of [
+		unreadable,
+		document,
+		empty,
+		{ data: formats.png },
+		plainSignature,
+		'plain text'
+	])
 		expect(inputTokens(value, characters)).toBe(characters(JSON.stringify(value)));
+});
+
+test('encrypted thinking signatures, redacted thinking, reasoning content and cache_control do not inflate token counts', () => {
+	const signature = Buffer.alloc(48_582, 0x61).toString('base64');
+	const omitted = { type: 'thinking', thinking: '', signature };
+	expect(inputTokens(omitted, characters)).toBe(
+		characters(JSON.stringify({ ...omitted, signature: '' })) + Math.ceil(signature.length / 3)
+	);
+	const plaintext = { type: 'thinking', thinking: 'Check box size.', signature };
+	expect(inputTokens(plaintext, characters)).toBe(
+		characters(JSON.stringify({ ...plaintext, signature: '' }))
+	);
+	const redacted = { type: 'redacted_thinking', data: signature };
+	expect(inputTokens(redacted, characters)).toBe(
+		characters(JSON.stringify({ ...redacted, data: '' })) + Math.ceil(signature.length / 3)
+	);
+	const reasoning = { type: 'reasoning', encrypted_content: signature };
+	expect(inputTokens(reasoning, characters)).toBe(
+		characters(JSON.stringify({ ...reasoning, encrypted_content: '' })) +
+			Math.ceil(signature.length / 3)
+	);
+	const cached = {
+		type: 'text',
+		text: 'hello',
+		cache_control: { type: 'ephemeral', ttl: '1h' }
+	};
+	expect(inputTokens(cached, characters)).toBe(
+		characters(JSON.stringify({ type: 'text', text: 'hello' }))
+	);
 });
 
 test('a request of twenty artboard pictures is estimated in well under a second', () => {

@@ -4,7 +4,8 @@ import { hardContextTokens } from './sessionPolicy';
 import {
 	inputTokenCounter,
 	pendingInputTokens,
-	requestContext
+	requestContext,
+	resetsContext
 } from './provider-request-gate/requestContext';
 import type {
 	CountInputTokens,
@@ -97,8 +98,9 @@ export class ProviderRequestGate {
 		if (this.blockedEstimate !== undefined) return false;
 		const next = requestContext(body, this.last, count);
 		if (!next) return false;
-		const measured =
-			this.lastMeasured ?? (this.last ? this.lastEstimate : (this.observation() ?? 0));
+		const measured = resetsContext(next, this.last)
+			? 0
+			: (this.lastMeasured ?? (this.last ? this.lastEstimate : (this.observation() ?? 0)));
 		const pending = Math.ceil(pendingInputTokens(next, this.last) * 1.15);
 		const estimate = measured + pending + framingTokens;
 		if (estimate >= hardContextTokens) {

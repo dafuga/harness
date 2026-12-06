@@ -101,12 +101,13 @@ test('Claude measures cache-inclusive context at message start and counts a stre
 
 const relayed = { admitted: 200, refused: 400, otherRoute: 404, forwarded: 2, scoped: true };
 const pictures = { pictures: 200, unreadablePicture: 400, vastPicture: 400 };
+const sessions = { cacheShift: 200, compacted: 200, oversizedCompacted: 400 };
 
 test('pre-request refusal sends no upstream call and preserves scoped authentication', async () => {
 	const operation = await runCommand(['bun', '-e', relayProbe], process.cwd());
 	expect(JSON.parse(operation.stdout.trim())).toEqual([
-		{ provider: 'codex', ...relayed, ...pictures },
-		{ provider: 'claude', ...relayed, ...pictures }
+		{ provider: 'codex', ...relayed, ...pictures, ...sessions },
+		{ provider: 'claude', ...relayed, ...pictures, ...sessions }
 	]);
 });
 
@@ -158,9 +159,18 @@ for (const provider of ['codex','claude']) {
   const main = await relay([[first,shown(desktop,phone)],[first,{role:'user',content:'aA9!+'.repeat(12000)}]]);
   const unreadable = await relay([[first,shown(filler(113604).toString('base64'))]]);
   const vast = await relay([[first,shown(png(12000,12000,2048))]]);
+  const cc = {type:'ephemeral',ttl:'1h'};
+  const think = (bytes, cached) => codex
+    ? {type:'reasoning',encrypted_content:filler(bytes).toString('base64')}
+    : {role:'assistant',content:[{type:'thinking',thinking:'',signature:filler(bytes).toString('base64')},{type:'text',text:'Checked.',...(cached?{cache_control:cc}:{})} ]};
+  const turnA = think(48582, true), turnAPlain = think(48582, false), turnB = think(17433, true);
+  const shifted = await relay([[first,turnA],[first,turnAPlain,turnB]]);
+  const compacted = await relay([[{role:'user',content:'Compacted summary: '+'aA9!+'.repeat(12000)}]]);
+  const oversizedCompacted = await relay([[{role:'user',content:'aA9!+'.repeat(45000)}]]);
   results.push({provider,admitted:main.statuses[0],pictures:main.statuses[1],refused:main.statuses[2],
     otherRoute:main.otherRoute,forwarded:main.forwarded,scoped:main.scoped,
-    unreadablePicture:unreadable.statuses[1],vastPicture:vast.statuses[1]});
+    unreadablePicture:unreadable.statuses[1],vastPicture:vast.statuses[1],
+    cacheShift:shifted.statuses[2],compacted:compacted.statuses[1],oversizedCompacted:oversizedCompacted.statuses[1]});
 }
 console.log(JSON.stringify(results));
 `;

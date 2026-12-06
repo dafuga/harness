@@ -27,11 +27,17 @@ export function requestContext(
 	};
 }
 
+export function resetsContext(next: RequestContext, prior?: RequestContext): boolean {
+	return Boolean(prior && !next.incremental && sharedPrefix(next, prior) === 0);
+}
+
 export function pendingInputTokens(next: RequestContext, prior?: RequestContext): number {
 	if (!prior || next.incremental) return next.tokens;
-	let shared = 0;
-	while (shared < next.items.length && next.items[shared].hash === prior.items[shared]?.hash)
-		shared++;
+	const shared = sharedPrefix(next, prior);
+	if (shared === 0) {
+		const parts = [...next.items, ...next.fields.values()];
+		return parts.reduce((tokens, part) => tokens + part.tokens + 1, 0);
+	}
 	const changed = Array.from(next.fields).filter(
 		([key, part]) => prior.fields.get(key)?.hash !== part.hash
 	);
@@ -39,13 +45,22 @@ export function pendingInputTokens(next: RequestContext, prior?: RequestContext)
 	return parts.reduce((tokens, part) => tokens + part.tokens + 1, 0);
 }
 
+function sharedPrefix(next: RequestContext, prior: RequestContext): number {
+	let shared = 0;
+	while (shared < next.items.length && next.items[shared].hash === prior.items[shared]?.hash)
+		shared++;
+	return shared;
+}
+
 function fingerprint(
 	value: unknown,
 	prior: InputPart | undefined,
 	count: CountInputTokens
 ): InputPart {
-	const text = JSON.stringify(value);
-	const hash = createHash('sha256').update(text).digest('hex');
+	const text = JSON.stringify(value, (key, item) => (key === 'cache_control' ? undefined : item));
+	const hash = createHash('sha256')
+		.update(text ?? '')
+		.digest('hex');
 	return prior?.hash === hash ? prior : { hash, tokens: inputTokens(value, count) };
 }
 
