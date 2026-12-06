@@ -94,7 +94,7 @@ test(
 				designRoute: {
 					item: 'designchild',
 					model: 'claude-haiku-5-5',
-					effort: 'medium',
+					effort: 'max',
 					cli: 'claude'
 				}
 			});
@@ -122,9 +122,9 @@ async function expectHaikuLaunch(bin: string, item: string, noteCount: number) {
 	expect(state.notes_log).toHaveLength(noteCount);
 	const addCall = state.calls.find((c: string[]) => c[0] === 'add');
 	expect(addCall).toContain('--model');
-	expect(addCall).toContain('claude-haiku-5-5:medium');
+	expect(addCall).toContain('claude-haiku-5-5:max');
 	expect(addCall).not.toContain('--later');
-	expect(state.calls).toContainEqual(['launch', item, '--model', 'claude-haiku-5-5:medium']);
+	expect(state.calls).toContainEqual(['launch', item, '--model', 'claude-haiku-5-5:max']);
 	expect(state.calls.some((c: string[]) => c[0] === 'unlaunch')).toBe(false);
 	expect(state.calls.some((c: string[]) => c[0] === 'pick')).toBe(false);
 }

@@ -16,7 +16,7 @@ test('preserves canonical model identities and allows only matching rung customi
 		}
 	});
 	expect(ladder.map(({ id, model, cli, effort }) => [id, model, cli, effort])).toEqual([
-		['haiku', 'claude-haiku-5-5', 'claude', 'high'],
+		['haiku', 'claude-haiku-5-5', 'claude', 'max'],
 		['sonnet', 'claude-sonnet-5-5', 'claude', 'medium'],
 		['terra', 'gpt-6.1-terra', 'codex', 'high'],
 		['sol', 'gpt-6.2-sol', 'codex', 'medium'],

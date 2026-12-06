@@ -18,11 +18,11 @@ test('routes work by task type to the cheapest Claude rung until the Codex reset
 		['Record a QA video of the checkout flow', 'claude-sonnet-5-5', 'high'],
 		['Design a dashboard mockup', 'claude-fable-5-2', 'high'],
 		['Review screenshots', 'claude-sonnet-5-5', 'medium'],
-		['Update the README', 'claude-haiku-5-5', 'high'],
-		['Add tests for the parser', 'claude-haiku-5-5', 'high'],
-		['Watch the pull request for CI failures', 'claude-haiku-5-5', 'high'],
-		['Remind Daniel about the renewal', 'claude-haiku-5-5', 'high'],
-		['Rename the helper', 'claude-haiku-5-5', 'high'],
+		['Update the README', 'claude-haiku-5-5', 'max'],
+		['Add tests for the parser', 'claude-haiku-5-5', 'max'],
+		['Watch the pull request for CI failures', 'claude-haiku-5-5', 'max'],
+		['Remind Daniel about the renewal', 'claude-haiku-5-5', 'max'],
+		['Rename the helper', 'claude-haiku-5-5', 'max'],
 		['Update the README for the payments API', 'claude-sonnet-5-5', 'medium'],
 		['Deploy to preprod', 'claude-sonnet-5-5', 'high'],
 		['Promote preprod to production', 'claude-sonnet-5-5', 'high'],
@@ -106,7 +106,7 @@ test('keeps explicit pins, and still floors Haiku for risky work', () => {
 
 test('escalates a failed attempt up its own Claude route', () => {
 	const run = (rung: string, model: string, effort: string) => ({ rung, model, effort });
-	const haiku = run('haiku', 'claude-haiku-5-5', 'high');
+	const haiku = run('haiku', 'claude-haiku-5-5', 'max');
 	const sonnet = run('sonnet', 'claude-sonnet-5-5', 'medium');
 	const sonnetHigh = run('sonnet', 'claude-sonnet-5-5', 'high');
 	const opus = run('opus', 'claude-opus-5-5', 'high');
@@ -123,7 +123,7 @@ test('escalates a failed attempt up its own Claude route', () => {
 	expect(next({ title: 'Add CSV export' }, sonnetHigh)).toBe('opus high');
 	expect(next({ title: 'Record a QA video' }, sonnetHigh)).toBe('opus high');
 	expect(next({ title: 'Deploy to preprod' }, opus)).toBe('opus high');
-	expect(next(docs, run('sol', 'gpt-6.2-sol', 'medium'))).toBe('haiku high');
+	expect(next(docs, run('sol', 'gpt-6.2-sol', 'medium'))).toBe('haiku max');
 	expect(next({ title: 'Add CSV export' }, run('sol', 'gpt-6.2-sol', 'high'))).toBe(
 		'sonnet medium'
 	);

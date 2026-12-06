@@ -6,7 +6,7 @@ import { withTempRepo } from '../../support/temporary';
 
 const haikuRoute = (item: string) => ({
 	status: 'design-routed',
-	designRoute: { item, model: 'claude-haiku-5-5', effort: 'medium', cli: 'claude' }
+	designRoute: { item, model: 'claude-haiku-5-5', effort: 'max', cli: 'claude' }
 });
 
 async function runDesignRoute(
@@ -101,7 +101,7 @@ test(
 			const { receipt, calls } = await runDesignRoute(root, git, item, [openUnlaunched]);
 			expect(receipt).toMatchObject(haikuRoute('bz5vx2zjq7'));
 			expect(calls.some((c) => c[0] === 'add')).toBe(false);
-			expect(calls).toContainEqual(['launch', 'bz5vx2zjq7', '--model', 'claude-haiku-5-5:medium']);
+			expect(calls).toContainEqual(['launch', 'bz5vx2zjq7', '--model', 'claude-haiku-5-5:max']);
 			expect(calls.some((c) => c[0] === 'unlaunch' || c[0] === 'pick')).toBe(false);
 		}),
 	60_000
@@ -142,9 +142,9 @@ test(
 			expect(receipt).toMatchObject(haikuRoute('newdesign1'));
 			const addCall = calls.find((c) => c[0] === 'add');
 			expect(addCall).toContain('--model');
-			expect(addCall).toContain('claude-haiku-5-5:medium');
+			expect(addCall).toContain('claude-haiku-5-5:max');
 			expect(addCall).not.toContain('--later');
-			expect(calls).toContainEqual(['launch', 'newdesign1', '--model', 'claude-haiku-5-5:medium']);
+			expect(calls).toContainEqual(['launch', 'newdesign1', '--model', 'claude-haiku-5-5:max']);
 			expect(calls.some((c) => c[0] === 'unlaunch' || c[0] === 'pick')).toBe(false);
 		}),
 	60_000

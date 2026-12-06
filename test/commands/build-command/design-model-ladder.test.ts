@@ -7,7 +7,7 @@ import {
 const stages = ['desktop', 'tablet', 'phone', 'review'] as const;
 
 describe('the page drawing model ladder', () => {
-	test('uses Haiku and Antigravity Sonnet by default, never Opus', () => {
+	test('stays on Haiku by default for all stages, never Opus or Sonnet escalation', () => {
 		expect([...referenceRungs]).toEqual(['haiku', 'antigravity-claude-sonnet-5-5']);
 		for (const stage of stages) expect(rungsFrom(undefined, stage)).not.toContain('opus');
 		for (const stage of stages) expect(rungsFrom(undefined, stage)).not.toContain('sonnet');
@@ -16,15 +16,12 @@ describe('the page drawing model ladder', () => {
 		);
 	});
 
-	test('draws with Haiku first and escalates to Antigravity Sonnet on failure', () => {
-		expect(rungsFrom(undefined, 'desktop')).toEqual(['haiku', 'antigravity-claude-sonnet-5-5']);
-		expect(rungsFrom(undefined, 'tablet')).toEqual(['haiku', 'antigravity-claude-sonnet-5-5']);
-		expect(rungsFrom(undefined, 'phone')).toEqual(['haiku', 'antigravity-claude-sonnet-5-5']);
-		expect(rungsFrom(undefined, 'review')).toEqual([
-			'antigravity-claude-sonnet-5-5',
-			'antigravity-claude-sonnet-5-5'
-		]);
-		expect(rungsFrom('haiku', 'desktop')).toEqual(['haiku', 'antigravity-claude-sonnet-5-5']);
+	test('retries on Haiku (max 2 retries) without escalating to Antigravity Sonnet', () => {
+		expect(rungsFrom(undefined, 'desktop')).toEqual(['haiku', 'haiku', 'haiku']);
+		expect(rungsFrom(undefined, 'tablet')).toEqual(['haiku', 'haiku', 'haiku']);
+		expect(rungsFrom(undefined, 'phone')).toEqual(['haiku', 'haiku', 'haiku']);
+		expect(rungsFrom(undefined, 'review')).toEqual(['haiku', 'haiku', 'haiku']);
+		expect(rungsFrom('haiku', 'desktop')).toEqual(['haiku', 'haiku', 'haiku']);
 		expect(rungsFrom('antigravity-claude-sonnet-5-5', 'phone')).toEqual([
 			'antigravity-claude-sonnet-5-5',
 			'antigravity-claude-sonnet-5-5'

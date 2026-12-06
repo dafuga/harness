@@ -85,7 +85,7 @@ test('notes a due request and says why each request is still waiting', async () 
 	fixture.add('due0000001', { auto: undefined, due: '2026-11-20' });
 	await fixture.tick();
 	expect(fixture.notes('due0000001')).toContain(
-		'due scheduler requested launch on daniel-primary-mbp (claude-haiku-5-5:high)'
+		'due scheduler requested launch on daniel-primary-mbp (claude-haiku-5-5:max)'
 	);
 	fixture.add('held000001');
 	fixture.add('asked00001', { needs_daniel: 1, question: 'Hold?' });

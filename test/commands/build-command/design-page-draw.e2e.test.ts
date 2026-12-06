@@ -125,29 +125,29 @@ test(
 );
 
 test(
-	'harness design page --mock draws with Haiku first and escalates to Antigravity Sonnet on self-check failure',
+	'harness design page --mock stays on Haiku max for draw, vision review, and fix rounds without escalating',
 	() =>
-		withTempDir('design-draw-haiku-escalate-', async (root) => {
-			const pass = await mockDraw(root, ['Pilot', '--model', 'haiku'], 'success');
+		withTempDir('design-draw-haiku-no-escalate-', async (root) => {
+			const pass = await mockDraw(root, ['Pilot'], 'success');
 			expect(pass.exitCode).toBe(0);
-			expect(pass.receipt.attempts.map((a) => [a.stage, a.model])).toEqual([
-				['desktop', 'claude-haiku-5-5'],
-				['tablet', 'claude-haiku-5-5'],
-				['phone', 'claude-haiku-5-5'],
-				['review', 'claude-haiku-5-5']
+			expect(pass.receipt.attempts.map((a) => [a.stage, a.model, a.effort])).toEqual([
+				['desktop', 'claude-haiku-5-5', 'max'],
+				['tablet', 'claude-haiku-5-5', 'max'],
+				['phone', 'claude-haiku-5-5', 'max'],
+				['review', 'claude-haiku-5-5', 'max']
 			]);
 			expect(pass.paid).toBe('');
 
-			const fixed = await mockDraw(root, ['Pilot', '--model', 'haiku'], 'design-fix');
+			const fixed = await mockDraw(root, ['Pilot'], 'design-fix');
 			expect(fixed.exitCode).toBe(0);
 			expect(fixed.receipt.fixRounds).toBe(1);
-			expect(fixed.receipt.attempts.map((a) => [a.stage, a.model])).toEqual([
-				['desktop', 'claude-haiku-5-5'],
-				['tablet', 'claude-haiku-5-5'],
-				['phone', 'claude-haiku-5-5'],
-				['review', 'claude-haiku-5-5'],
-				['phone', 'antigravity-claude-sonnet-5-5'],
-				['review', 'antigravity-claude-sonnet-5-5']
+			expect(fixed.receipt.attempts.map((a) => [a.stage, a.model, a.effort])).toEqual([
+				['desktop', 'claude-haiku-5-5', 'max'],
+				['tablet', 'claude-haiku-5-5', 'max'],
+				['phone', 'claude-haiku-5-5', 'max'],
+				['review', 'claude-haiku-5-5', 'max'],
+				['phone', 'claude-haiku-5-5', 'max'],
+				['review', 'claude-haiku-5-5', 'max']
 			]);
 			expect(fixed.paid).toBe('');
 		}),
