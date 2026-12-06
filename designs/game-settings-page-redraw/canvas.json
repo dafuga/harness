@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "GameSettingsPage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Game settings: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Game settings: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Game settings: phone"
+		}
+	]
+}
