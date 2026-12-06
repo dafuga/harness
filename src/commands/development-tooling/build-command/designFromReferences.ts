@@ -5,6 +5,12 @@ import { join, relative } from 'node:path';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { hubIcons } from '../../../../packages/reports/src/utils/shared-primitives/hubIcons';
 import { drawArtboard } from './designReferenceDrawing';
+import {
+	drawSplitLayout,
+	isDesignCallLimitMessage,
+	shouldSplitDesignDraw
+} from './designSectionDraw';
+import { extractEmbeddedHtml } from './designSectionSplit';
 import { largestFills, pictureFills } from './designReferenceFills';
 import { referenceFailure, renderedCheck, shrunkPictures } from './designReferenceRender';
 import {
@@ -96,6 +102,44 @@ const shellComposer =
 		};
 	};
 
+const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+async function drawSingleOrSplit(
+	ask: LayoutAsk,
+	tools: DrawTools,
+	ctx: {
+		size: ReturnType<typeof layoutSize>;
+		prompt: string;
+		images: Buffer[];
+		compare?: (page: unknown, picture: Buffer) => Promise<string | undefined>;
+	}
+) {
+	const { session, browser } = tools;
+	const compose = shellComposer(ask, ctx.size, !session.call);
+	const fullPrompt = layoutStepPrompt(ctx.prompt, ask.layout, ask, ctx.size);
+	const sourceHtml = ask.fix ?? ask.existingHtml ?? extractEmbeddedHtml(ask.brief).html;
+	const allowedTokens = ask.sharedShell
+		? definedTokenNames(`${ask.sharedShell.lightTokensCss}\n${ask.sharedShell.darkTokensCss}`)
+		: [];
+	const splitCtx = { size: ctx.size, allowedTokens, images: ctx.images, compose, compare: ctx.compare };
+	if (shouldSplitDesignDraw(session, fullPrompt.length, sourceHtml))
+		return drawSplitLayout(ask, tools, splitCtx);
+	const step = { stage: ask.layout, ...(ask.model ? { model: ask.model } : {}), prompt: fullPrompt, images: ctx.images };
+	try {
+		const artboard = await drawArtboard(session, step, async (made) => {
+			const full = compose(made);
+			checkArtboard(ask.layout, ctx.size)(full);
+			const file = 'step-' + (session.attempts.length + 1) + '-' + ask.layout + '.png';
+			await renderedCheck(browser, full, { size: ctx.size, run: session.run, file, compare: ctx.compare });
+		});
+		return { ...compose(artboard), size: ctx.size };
+	} catch (error) {
+		if ((session.splitSections ?? !session.call) && isDesignCallLimitMessage(errorText(error)))
+			return drawSplitLayout(ask, tools, splitCtx);
+		throw error;
+	}
+}
+
 /**
  * Draw one layout from its own pictures, or from the request when there are none, then check it as
  * a canvas file and as a picture. `fix` carries what a self-check found in the last drawing.
@@ -103,7 +147,6 @@ const shellComposer =
 export async function drawLayout(ask: LayoutAsk, tools: DrawTools) {
 	const { root, target, layout, pictures, brief } = ask;
 	const { session, browser } = tools;
-	const { run } = session;
 	const size = layoutSize(pictures, layout);
 	const shown = layoutPictures(pictures, layout);
 	const own = ask.compare ? layoutReference(pictures, layout) : undefined;
@@ -117,24 +160,11 @@ export async function drawLayout(ask: LayoutAsk, tools: DrawTools) {
 		written: ask.sharedShell ? sharedShellTokenPrompt(ask.sharedShell) : undefined
 	};
 	const prompt = await referencePrompt(root, target, shown, asked);
-	const images = await shrunkPictures(browser, shown, { run, prefix: 'reference-' + layout });
+	const images = await shrunkPictures(browser, shown, { run: session.run, prefix: 'reference-' + layout });
 	const compare = reference
 		? (_: unknown, picture: Buffer) => referenceFailure(browser, picture, size, reference)
 		: undefined;
-	const compose = shellComposer(ask, size, !tools.session.call);
-	const step = {
-		stage: layout,
-		...(ask.model ? { model: ask.model } : {}),
-		prompt: layoutStepPrompt(prompt, layout, ask, size),
-		images
-	};
-	const artboard = await drawArtboard(session, step, async (made) => {
-		const full = compose(made);
-		checkArtboard(layout, size)(full);
-		const file = 'step-' + (session.attempts.length + 1) + '-' + layout + '.png';
-		await renderedCheck(browser, full, { size, run, file, compare });
-	});
-	return { ...compose(artboard), size };
+	return drawSingleOrSplit(ask, tools, { size, prompt, images, compare });
 }
 
 /** The canvas names its boards Desktop, Tablet and Phone. */

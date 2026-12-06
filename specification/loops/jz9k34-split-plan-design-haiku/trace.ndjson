@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-06T15:36:43.800Z","name":"jz9k34-split-plan-design-haiku","goal":"Split oversized plan (data/main/shared/elements/vision-check) and design (desktop/tablet/phone/review) stages into bounded per-section/per-part Haiku max calls with deterministic merge","template":"bug-fix","templateLineage":["bug-fix"]}

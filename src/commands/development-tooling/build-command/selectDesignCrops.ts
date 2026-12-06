@@ -7,6 +7,10 @@ import { elementBoxes, elementText } from './designCropCandidates';
 import { selectionFault, selectionPrompt, wrapperFault } from './designCropFacts';
 import { oneInstance, sharedPickFault } from './sharedPartCrop';
 import { paddedCropBoxes } from './paddedCropBoxes';
+import { elementsOutsideLayouts } from './designPlanStages';
+import { hasRecordedStage } from './planReplay';
+import { chunkArray } from './planStageMerge';
+import { planSplitBudgets } from './planStageSplit';
 import type { Context, Pass, Row } from './reviewDesignCrops.types';
 import type { Pick } from './selectDesignCrops.types';
 const selection = z.strictObject({
@@ -64,9 +68,14 @@ function pickFaults(c: Context, rows: Row[], picks: Pick[], last: boolean) {
 	});
 	return { held, text: faults.filter(Boolean).join(' ') };
 }
-/** Asks a text model which rendered elements make up each part, then cuts exactly those boxes. */
-export async function selectElements(c: Context, rows: Row[], pass: Pass) {
-	if (!rows.length) return;
+function promptInventory(c: Context, rows: Row[]) {
+	const outside = elementsOutsideLayouts(c.elements, c.layouts ?? []);
+	const outsideIds = new Set(outside.map((e) => e.id));
+	const needsLayout = rows.some((r) => r.ids.some((id) => !outsideIds.has(id)));
+	return elementText(needsLayout ? c.elements : outside);
+}
+
+async function selectBatch(c: Context, rows: Row[], pass: Pass, stage: string) {
 	let held = new Set<number>();
 	const parts = rows.map((r) => ({
 		name: r.name,
@@ -76,16 +85,10 @@ export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 		priorIds: r.ids,
 		failed: r.priorFailures
 	}));
-	const prompt = [selectionPrompt, 'Parts: ' + JSON.stringify(parts), elementText(c.elements)];
+	const prompt = [selectionPrompt, 'Parts: ' + JSON.stringify(parts), promptInventory(c, rows)];
 	const answer = await proposeDesignPlan(
 		c.session,
-		{
-			stage: 'elements-' + pass.index,
-			rung: pass.rung,
-			schema: selection,
-			images: [],
-			prompt: prompt.join('\n')
-		},
+		{ stage, rung: pass.rung, schema: selection, images: [], prompt: prompt.join('\n') },
 		(r, last) => {
 			// The last model's answer is used row by row: an incomplete one must not discard the review.
 			if (!last) allNames(r.items, rows);
@@ -106,4 +109,27 @@ export async function selectElements(c: Context, rows: Row[], pass: Pass) {
 		const part = { name: row.name, file: row.file, boxes };
 		row.picture = await replaceCrop(c.page, c.board, part, c.session.run);
 	}
+}
+
+/** Asks a text model which rendered elements make up each part, splitting large sets into bounded batches. */
+export async function selectElements(c: Context, rows: Row[], pass: Pass) {
+	if (!rows.length) return;
+	const baseStage = 'elements-' + pass.index;
+	const legacy =
+		(await hasRecordedStage(c.session.input.replies, baseStage)) &&
+		!(await hasRecordedStage(c.session.input.replies, baseStage + '-0'));
+	const estPrompt = selectionPrompt.length + JSON.stringify(rows.map((r) => r.name)).length + promptInventory(c, rows).length;
+	const fitsSingle = legacy || (rows.length <= 5 && estPrompt <= planSplitBudgets.maxSingleStagePromptChars);
+	if (fitsSingle) {
+		await selectBatch(c, rows, pass, baseStage);
+		return;
+	}
+	const mainRows = rows.filter((r) => r.file.startsWith('main-'));
+	const otherRows = rows.filter((r) => !r.file.startsWith('main-'));
+	const batches = [
+		...chunkArray(mainRows, planSplitBudgets.maxPartsPerElementCall),
+		...chunkArray(otherRows, planSplitBudgets.maxPartsPerElementCall)
+	];
+	for (const [idx, batch] of batches.entries())
+		await selectBatch(c, batch, pass, `${baseStage}-${idx}`);
 }

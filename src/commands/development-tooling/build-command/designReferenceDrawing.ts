@@ -61,6 +61,9 @@ export const drawArtboard = (
 const stepRungs = <T>(session: DrawSession, step: DrawStep<T>) =>
 	rungsFrom(step.model ?? session.model, step.stage);
 
+const stepFileName = (n: number, step: Pick<DrawStep, 'stage' | 'part'>) =>
+	`step-${n}-${step.stage}${step.part ? '-' + step.part : ''}.json`;
+
 /** Ask for one answer, climbing a rung when a call fails or the answer fails a measured check. */
 export async function climb<T>(
 	session: DrawSession,
@@ -84,7 +87,7 @@ export async function climb<T>(
 		session.attempts.push(receipt);
 		console.error('Design model receipt: ' + JSON.stringify(receipt));
 		await writeFile(
-			join(session.run, 'step-' + session.attempts.length + '-' + step.stage + '.json'),
+			join(session.run, stepFileName(session.attempts.length, step)),
 			JSON.stringify({ inputs: inputsOf(asked), measurement: receipt, output: data }, null, 2) +
 				'\n'
 		);
@@ -158,11 +161,13 @@ async function measuredDraw<T>(
 		);
 	const selected = commandModelRoute();
 	const started = performance.now();
+	const partLabel = step.part ? '/' + step.part : '';
 	console.error(
-		'Design model: ' + step.stage + ' ' + selected.model + ' (' + selected.effort + ')'
+		'Design model: ' + step.stage + partLabel + ' ' + selected.model + ' (' + selected.effort + ')'
 	);
 	const receipt: DrawAttempt = {
 		stage: step.stage,
+		...(step.part ? { part: step.part } : {}),
 		attempt: n,
 		model: selected.model,
 		effort: selected.effort,

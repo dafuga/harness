@@ -22,6 +22,8 @@ export type PictureCheck = (page: Page, picture: Buffer) => Promise<string | und
 /** One model call: what ran, what it cost and why it did not pass. */
 export interface DrawAttempt {
 	stage: ReferenceStage;
+	/** Optional sub-part label when a layout or review stage is split into per-section calls. */
+	part?: string;
 	attempt: number;
 	model: string;
 	effort: string;
@@ -45,6 +47,8 @@ export interface DrawSession {
 	attempts: DrawAttempt[];
 	/** Stands in for the provider call when recorded answers are replayed in mock mode. */
 	call?: (cwd: string, request: { prompt: string }) => Promise<DesignAnswer>;
+	/** Overrides automatic per-section splitting (defaults to true on real model runs). */
+	splitSections?: boolean;
 }
 
 /** What a design call returns that a drawing reads. */
@@ -57,6 +61,7 @@ export interface DesignAnswer {
 /** One structured answer to ask for: a drawn layout, or what a review of the renders found. */
 export interface DrawStep<T = DrawnArtboard> {
 	stage: ReferenceStage;
+	part?: string;
 	model?: string;
 	prompt: string;
 	images: Buffer[];
