@@ -3835,7 +3835,7 @@
         "image": "shared-0.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-only-close-button.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-import-dialog.test.ts",
         "task": "build-d1y7tvnxhb-icon-only-close-button",
         "uses": [],
         "reused": false,
@@ -3861,9 +3861,20 @@
             "minutes": 2.5980884825999992
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "VaultImportDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte: e6 [style] expected: width ~32px, as the design draws Icon button; seen: 40px (overflows design box by 8px) | e6 [look] expected: button \"Close\" drawn as a 32x32px box, as the design has it; seen: a 40x40px box | e6 [style] expected: background rgb(250,252,254), border 1px solid rgb(207,214,224), 32x32px, as the design draws this part (e6); seen: background rgb(242,245,250), border 1px solid rgb(182,200,219), 40x40px | shared-0.png [picture] expected: the part 32x32 px, the size the design crop draws it (each side within 2px or 4%); seen: 40x40 px | shared-0.png [picture] expected: rgb(207,214,224) (light grey tinted blue) over 11% of the part, as in the design crop; seen: that colour over 2% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-0.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-0.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on all four sides, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-0.png [picture] expected: the content (text and icons) 12x12 px at 10,10 from its top left corner, as in the design crop; seen: 10x10 px at 15,15 from its top left corner | shared-0.png [picture] expected: text and icons as heavy as in the design crop: 50.4 pixels of full contrast against the background (within 15%); seen: 31.7 pixels: 37% lighter (thinner, smaller or paler) | shared-0.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 37% without one, mostly within 40x40 px at 0,0 of the part: another shape, size, weight, colour or place",
+        "module": "hub.component.shared-primitives-icon-only-close-button",
+        "registered": "dac84046a4ccd796ec013c755db926ecdf508c57",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/icon-only-close-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/icon-only-close-button.vault-import-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Card frame",
