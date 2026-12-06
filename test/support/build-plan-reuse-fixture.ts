@@ -156,28 +156,56 @@ function privateBrowserReplies() {
 	};
 }
 
+function newDeviceCodePairingAttempts() {
+	const base = newDeviceCodeReplies();
+	const cleanShared = base.shared.components.map((c) =>
+		c.name === 'Code display panel'
+			? { ...c, name: 'Device code card', description: 'CardFrame displaying one device code value.' }
+			: c
+	);
+	const cleanItems = base['elements-0'].items.map((item) =>
+		item.name === 'Code display panel' ? { ...item, name: 'Device code card' } : item
+	);
+	const cleanAll = ['ExamplePage', ...base.main.sections.map((s) => s.name), ...cleanShared.map((s) => s.name)];
+	return [
+		['data-1', { data: [{ name: 'Pairing session store', description: 'Stores session.', usedBy: ['Pairing code'] }, { name: 'Pairing code generator', description: 'Generates code.', usedBy: ['Pairing code'] }] }],
+		['data-2', { data: [{ name: 'Device code session store', description: 'Stores session.', usedBy: ['Sign-in code block'] }, { name: 'Device code generator', description: 'Generates code.', usedBy: ['Sign-in code block'] }] }],
+		['main-1', { sections: base.main.sections.map((s) => (s.name === 'Sign-in code block' ? { ...s, name: 'Pairing code' } : s)) }],
+		['main-2', base.main],
+		['shared-1', { components: cleanShared.map((c) => (c.name === 'Device code card' ? { ...c, name: 'Pairing code card' } : c)) }],
+		['shared-2', { components: cleanShared }],
+		['elements-0-1', { items: cleanItems }],
+		...Object.entries(visionStepsFor(cleanAll)).map(([k, v]) => [`${k}-1`, v] as [string, unknown])
+	] as [string, unknown][];
+}
+
 export async function runReuseFixturePlan(
 	root: string,
 	git: (...args: string[]) => string,
-	fixture: 'new-device-code' | 'private-browser-viewer'
+	fixture: 'new-device-code' | 'private-browser-viewer' | 'new-device-code-pairing'
 ) {
 	const htmlPath =
-		fixture === 'new-device-code'
-			? join(repoRoot, 'designs/new-device-code-page/Desktop.html')
-			: join(repoRoot, 'designs/private-browser-viewer-page/Desktop.html');
+		fixture === 'private-browser-viewer'
+			? join(repoRoot, 'designs/private-browser-viewer-page/Desktop.html')
+			: join(repoRoot, 'designs/new-device-code-page/Desktop.html');
 	const html = await readFile(htmlPath, 'utf8');
 	await seedSharedLibrary(root);
 	const env = await approvedScreen(root, git, html);
 	const folder = join(root, 'fixture-replies-' + fixture);
 	await mkdir(folder, { recursive: true });
-	const replies = fixture === 'new-device-code' ? newDeviceCodeReplies() : privateBrowserReplies();
-	for (const [stage, output] of Object.entries(replies)) {
+	const entries: [string, unknown][] =
+		fixture === 'new-device-code-pairing'
+			? newDeviceCodePairingAttempts()
+			: Object.entries(fixture === 'new-device-code' ? newDeviceCodeReplies() : privateBrowserReplies()).map(
+					([stage, output]) => [`${stage}-1`, output]
+				);
+	for (const [key, output] of entries) {
 		const step = {
 			inputs: { prompt: 'recorded' },
 			measurement: { model: 'claude-haiku-5-5', costUsd: 0 },
 			output
 		};
-		await writeFile(join(folder, 'step-' + stage + '-1.json'), JSON.stringify(step));
+		await writeFile(join(folder, 'step-' + key + '.json'), JSON.stringify(step));
 	}
 	return runHarness(['plan', 'page', 'ExamplePage', '--mock', '--replies', folder, '--json'], root, false, env);
 }
