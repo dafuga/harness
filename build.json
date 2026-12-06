@@ -4057,7 +4057,16 @@
           "owner": "HubMembersPage",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-gk9rranpv9-member-list-row for hub.component.shared-primitives-member-list-row at ad117a7fc37e80f308a9fa41f8e17b69135a485d",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.11840418571666621
+          }
+        ],
         "module": "hub.component.shared-primitives-member-list-row",
         "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
         "scaffold": "atomic"
