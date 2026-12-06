@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x960">
+<title>HubWorkDialog: desktop</title>
+<style>
+:root {
+	color-scheme: light;
+	--hx-color-primary: #755200;
+	--hx-color-primary-fill: #f3c33b;
+	--hx-color-primary-soft: #f3c33b38;
+	--hx-color-primary-line: #6e612f73;
+	--hx-color-on-accent: #ffffff;
+	--hx-color-warning: #8f4300;
+	--hx-color-warning-fill: #f3ad41;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
+	--hx-color-warning-ink: #6e4c12;
+	--hx-color-error: #ad434b;
+	--hx-color-error-fill: #d9373f;
+	--hx-color-error-soft: #f2545b1f;
+	--hx-color-error-line: #ad434b66;
+	--hx-color-error-ink: #a1181f;
+	--hx-color-on-error: #ffffff;
+	--hx-color-success: #0c6645;
+	--hx-color-success-soft: #34d3992e;
+	--hx-color-success-ink: #0c6645;
+	--hx-color-chip-run: #d4eee2;
+	--hx-color-info: #1b5a99;
+	--hx-color-info-soft: #73b7ff29;
+	--hx-color-info-line: #4875a466;
+	--hx-color-info-ink: #1b5a99;
+	--hx-color-chip-need: #f3dde1;
+	--hx-color-chip-need-text: #2a1a20;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-surface-card: #fafcfe;
+	--hx-color-surface-card-line: #cfd6e0;
+	--hx-color-control: #ffffff;
+	--hx-color-hover: #0d1a260d;
+	--hx-color-selected: #0d1a2614;
+	--hx-color-chip-grey: #e3e6eb;
+	--hx-color-chip-grey-text: #33414f;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
+	--hx-color-border: #d2d6dc;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-shadow: #0d1a2629;
+	/* dimmed page behind the open dialog */
+	--hx-dim-page: #85837d;
+	--hx-dim-panel: #858689;
+	--hx-dim-line: #7a7b7f;
+	--hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-radius: 10px;
+	--hx-radius-small: 8px;
+	--hx-radius-pill: 999px;
+	--hx-shadow-dialog: 0 24px 80px var(--hx-color-shadow);
+}
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-fill: #f3c33b;
+	--hx-color-primary-soft: color-mix(in srgb, #f3c33b 12%, transparent);
+	--hx-color-primary-line: color-mix(in srgb, #f3c33b 45%, transparent);
+	--hx-color-on-accent: #0d1a26;
+	--hx-color-warning: #f3ad41;
+	--hx-color-warning-fill: #f3ad41;
+	--hx-color-warning-soft: color-mix(in srgb, #f3ad41 14%, transparent);
+	--hx-color-warning-line: color-mix(in srgb, #f3ad41 40%, transparent);
+	--hx-color-warning-ink: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-error-fill: #f2545b;
+	--hx-color-error-soft: color-mix(in srgb, #f2545b 14%, transparent);
+	--hx-color-error-line: color-mix(in srgb, #f2545b 40%, transparent);
+	--hx-color-error-ink: #f2545b;
+	--hx-color-on-error: #0d1a26;
+	--hx-color-success: #34d399;
+	--hx-color-success-soft: color-mix(in srgb, #34d399 14%, transparent);
+	--hx-color-success-ink: #34d399;
+	--hx-color-chip-run: color-mix(in srgb, #34d399 14%, transparent);
+	--hx-color-info: #73b7ff;
+	--hx-color-info-soft: color-mix(in srgb, #73b7ff 14%, transparent);
+	--hx-color-info-line: color-mix(in srgb, #73b7ff 40%, transparent);
+	--hx-color-info-ink: #73b7ff;
+	--hx-color-chip-need: color-mix(in srgb, #f2545b 14%, transparent);
+	--hx-color-chip-need-text: #f2f5fa;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-surface-card: #14273a;
+	--hx-color-surface-card-line: #2c4259;
+	--hx-color-control: #14273a;
+	--hx-color-hover: color-mix(in srgb, #f2f5fa 5%, transparent);
+	--hx-color-selected: color-mix(in srgb, #f2f5fa 8%, transparent);
+	--hx-color-chip-grey: #1f3144;
+	--hx-color-chip-grey-text: #cbd5e1;
+	--hx-color-text: #f2f5fa;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-border: #1f3144;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-shadow: color-mix(in srgb, #0d1a26 90%, transparent);
+	--hx-dim-page: #070e15;
+	--hx-dim-panel: #0a141d;
+	--hx-dim-line: #14212f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+	width: 1440px;
+	height: 960px;
+	overflow: hidden;
+	font-family: var(--hx-font-family-body);
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--hx-color-text);
+	background: var(--hx-dim-page);
+}
+svg { flex: none; display: block; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.shell { position: relative; display: flex; width: 1440px; height: 960px; background: var(--hx-dim-page); }
+
+/* sidebar */
+.side { width: 218px; height: 100%; display: flex; flex-direction: column; padding: 20px 12px 16px; background: var(--hx-dim-panel); border-right: 1px solid var(--hx-dim-line); }
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 12px; height: 40px; font-weight: 700; font-size: 15px; margin-bottom: 18px; }
+.mark { width: 14px; height: 14px; border-radius: 3px; background: var(--hx-color-primary-fill); }
+.nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.nav a, .settings { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--hx-radius-small); color: var(--hx-color-text); text-decoration: none; font-size: 14px; }
+.nav a.on { background: var(--hx-color-selected); font-weight: 500; }
+.nav a span.t { flex: 1; }
+.cnt { min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--hx-radius-pill); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+.cnt.red { background: var(--hx-color-error-fill); color: var(--hx-color-on-error); }
+.cnt.gold { background: var(--hx-color-primary-fill); color: var(--hx-color-text); }
+
+/* main */
+.main { flex: 1; min-width: 0; padding: 0 36px 0 35px; }
+.top { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+h1 { margin: 0; font-size: 18px; font-weight: 700; }
+.chips { display: flex; gap: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px; border-radius: var(--hx-radius-pill); font-size: 12px; font-weight: 500; border: 1px solid var(--hx-color-border-strong); background: var(--hx-dim-panel); }
+.chip.warn { border-color: var(--hx-color-warning-line); background: var(--hx-color-warning-soft); }
+.chip.err { border-color: var(--hx-color-error-line); background: var(--hx-color-error-soft); }
+.chip.info { border-color: var(--hx-color-info-line); background: var(--hx-color-info-soft); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip.err .dot { color: var(--hx-color-error-fill); }
+
+.tiles { display: grid; grid-template-columns: 187px 187px 187px 187px 1fr 1fr; gap: 12px; margin-top: 0; }
+.tile { height: 108px; padding: 10px 16px; border-radius: var(--hx-radius); background: var(--hx-dim-panel); border: 1px solid var(--hx-dim-line); min-width: 0; overflow: hidden; }
+.tile .lab { display: flex; align-items: center; gap: 8px; height: 16px; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
+.tile .lab i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+.tile .num { font-size: 30px; font-weight: 700; line-height: 1.2; margin-top: 8px; }
+.tile .sub { font-size: 11px; color: var(--hx-color-text-muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile.short .sub { max-width: 100px; }
+.w { color: var(--hx-color-warning-fill); }
+.g { color: var(--hx-color-success); }
+
+.card { margin-top: 32px; border-radius: var(--hx-radius); background: var(--hx-dim-panel); border: 1px solid var(--hx-dim-line); overflow: hidden; }
+.card + .card { margin-top: 24px; }
+.ch { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 16px; font-size: 13px; font-weight: 700; }
+.ch .n { font-weight: 500; color: var(--hx-color-text-muted); margin-left: 6px; }
+.ch a { font-size: 12px; font-weight: 400; color: var(--hx-color-text-supporting); text-decoration: underline; }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-top: 1px solid var(--hx-dim-line); }
+.crow .l { width: 106px; min-width: 0; }
+.crow .l b, .crow .l small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crow .l b { font-size: 13px; font-weight: 600; }
+.crow .l small { font-size: 11px; color: var(--hx-color-text-muted); }
+.crow .sp { flex: 1; }
+.badge { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--hx-radius-small); font-size: 11px; font-weight: 600; }
+.badge.warn { background: var(--hx-color-warning-fill); color: var(--hx-color-text); }
+.badge.ok { background: var(--hx-color-success-soft); color: var(--hx-color-success-ink); }
+.quiet { margin-top: 24px; display: flex; align-items: center; gap: 8px; border-left: 3px solid var(--hx-color-primary-fill); padding-left: 8px; min-height: 20px; font-size: 12px; color: var(--hx-color-text-muted); }
+.quiet span { display: block; max-width: 98px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* dialog */
+.overlay { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 112px; }
+.dialog { width: 680px; padding: 20px; border-radius: 14px; background: var(--hx-color-surface); box-shadow: var(--hx-shadow-dialog); color: var(--hx-color-text); }
+.dh { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dh h2 { margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; }
+.dh p { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: var(--hx-color-text-muted); }
+.x { width: 44px; height: 44px; margin: -2px -2px 0 0; border-radius: 50%; border: 1px solid var(--hx-color-border-strong); background: var(--hx-color-control); display: inline-flex; align-items: center; justify-content: center; }
+.bar { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+.seg { display: inline-flex; padding: 2px; border-radius: var(--hx-radius-small); background: var(--hx-color-chip-grey); gap: 2px; }
+.seg button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; font-size: 12px; font-weight: 600; color: var(--hx-color-text-supporting); }
+.seg button[aria-selected="true"] { background: var(--hx-color-surface-card); color: var(--hx-color-text); box-shadow: 0 0 0 1px var(--hx-color-border); }
+.sec { min-height: 44px; padding: 0 16px; border-radius: var(--hx-radius-small); border: 1px solid var(--hx-color-border-strong); background: var(--hx-color-surface-card); font-size: 12px; font-weight: 600; }
+.list { list-style: none; margin: 12px 0 0; padding: 0; border-radius: var(--hx-radius); background: var(--hx-color-surface-card); border: 1px solid var(--hx-color-surface-card-line); overflow: hidden; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 6px 16px 6px 12px; border-top: 1px solid var(--hx-color-border); }
+.list li:first-child { border-top: 0; }
+.list .nm { min-width: 0; }
+.list b { display: block; font-size: 13px; font-weight: 700; line-height: 18px; }
+.list small { display: block; font-size: 11px; line-height: 16px; color: var(--hx-color-text-muted); }
+.pill { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--hx-radius-small); font-size: 11px; font-weight: 600; background: var(--hx-color-chip-grey); color: var(--hx-color-chip-grey-text); white-space: nowrap; }
+.pill.late { background: var(--hx-color-error-soft); color: var(--hx-color-error-ink); border: 1px solid var(--hx-color-error-line); }
+.pill.soon { background: var(--hx-color-warning-soft); color: var(--hx-color-warning-ink); border: 1px solid var(--hx-color-warning-line); }
+</style>
+</head>
+<body>
+<!-- @harness-view overview -->
+<div class="shell">
+	<aside class="side">
+		<div class="brand"><span class="mark"></span><span>Harness Hub</span></div>
+		<nav class="nav" aria-label="Harness Hub">
+			<a class="on" href="#home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span class="t">Home</span></a>
+			<a href="#tasks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="10" rx="1"/></svg><span class="t">Tasks</span><span class="cnt red">3</span></a>
+			<a href="#reminders"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21h4"/></svg><span class="t">Reminders</span><span class="cnt gold">2</span></a>
+			<a href="#agents"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg><span class="t">Agents</span></a>
+			<a href="#projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span class="t">Projects</span></a>
+			<a href="#scheduled"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="t">Scheduled</span></a>
+			<a href="#plans"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span class="t">Plans</span></a>
+		</nav>
+		<a class="settings" href="#settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></a>
+	</aside>
+
+	<main class="main">
+		<header class="top">
+			<h1>Home</h1>
+			<div class="chips">
+				<span class="chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/></svg>Laptop overloaded</span>
+				<span class="chip err"><span class="dot"></span>3 need you</span>
+				<span class="chip warn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21h4"/></svg>2 reminders due</span>
+				<span class="chip info"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/></svg>1 login needed</span>
+			</div>
+		</header>
+
+		<section class="tiles" aria-label="Summary">
+			<div class="tile short"><div class="lab">Needs you</div><div class="num">3</div><div class="sub">Oldest waiting 40 min</div></div>
+			<div class="tile"><div class="lab"><i class="w"></i>Blocked</div></div>
+			<div class="tile"><div class="lab"><i class="g"></i>In progress</div></div>
+			<div class="tile"><div class="lab">Running sessions</div></div>
+			<div class="tile"><div class="lab"><i class="w"></i>Computers</div><div class="num">3</div><div class="sub">1 overloaded</div></div>
+			<div class="tile"><div class="lab">Quota</div><div class="num">95%</div><div class="sub">Resets 21:00</div></div>
+		</section>
+
+		<section class="card" aria-label="Needs you">
+			<div class="ch"><span>Needs you<span class="n">3</span></span><a href="#tasks">Open Tasks</a></div>
+			<div class="crow"><div class="l"><b>Approve the Atlas deploy plan</b><small>Atlas · asked 40 min ago</small></div><span class="sp"></span><span class="badge warn">Blocked</span></div>
+			<div class="crow"><div class="l"><b>Pick a name for the new agent</b><small>Birch · asked 12 min ago</small></div><span class="sp"></span><span class="badge warn">Blocked</span></div>
+			<div class="crow"><div class="l"><b>Sign in to the Codex login</b><small>Cedar · asked 5 min ago</small></div><span class="sp"></span><span class="badge warn">Blocked</span></div>
+		</section>
+
+		<section class="card" aria-label="Reminders due">
+			<div class="ch"><span>Reminders due<span class="n">2</span></span><a href="#computers">Open Computers</a></div>
+			<div class="crow"><div class="l"><b>Run the weekly app check</b><small>Work · Atlas · Weekly</small></div><span class="sp"></span><span class="badge warn">Overloaded</span></div>
+			<div class="crow"><div class="l"><b>Check the Birch plan</b><small>Work · Birch · Daily</small></div><span class="sp"></span><span class="badge ok">Fine</span></div>
+		</section>
+
+		<div class="quiet"><span>Home is the dashboard for your work.</span></div>
+	</main>
+
+	<div class="overlay">
+		<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="wip-title">
+			<div class="dh">
+				<div>
+					<h2 id="wip-title">Work in progress</h2>
+					<p>12 tasks across 6 projects</p>
+				</div>
+				<button class="x" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+			</div>
+			<div class="bar">
+				<div class="seg" role="tablist" aria-label="Order">
+					<button type="button" role="tab" aria-selected="true">Soonest first</button>
+					<button type="button" role="tab" aria-selected="false">By project</button>
+				</div>
+				<button class="sec" type="button">Show done</button>
+			</div>
+			<ul class="list">
+				<li><div class="nm"><b>Approve the Nudge production window</b><small>Nudge · Chief of Staff · Needs you</small></div><span class="pill late">overdue 20m</span></li>
+				<li><div class="nm"><b>Nudge real-call tests on staging</b><small>Nudge · Grok Bot · In progress</small></div><span class="pill soon">in 25m</span></li>
+				<li><div class="nm"><b>Replay spoke queues after hub restart</b><small>Tracker · Tracker keeper · In progress</small></div><span class="pill soon">in 1h</span></li>
+				<li><div class="nm"><b>Hub home redesign mockups</b><small>Harness · Harness builder · In progress</small></div><span class="pill">in 6h</span></li>
+				<li><div class="nm"><b>Morning brief template refresh</b><small>Chief of Staff · Chief of Staff · In progress</small></div><span class="pill">tomorrow 07:00</span></li>
+				<li><div class="nm"><b>Tunnel health check</b><small>Grok box · Grok Bot · In progress</small></div><span class="pill">tomorrow</span></li>
+				<li><div class="nm"><b>Signed desktop release pipeline</b><small>Harness · Release bot · Blocked</small></div><span class="pill">Mon</span></li>
+				<li><div class="nm"><b>Pricing FAQ copy review</b><small>Website · Research · In progress</small></div><span class="pill">Mon</span></li>
+				<li><div class="nm"><b>Carrier busy retry</b><small>Nudge · Grok Bot · In progress</small></div><span class="pill">Tue</span></li>
+				<li><div class="nm"><b>Tracker check command</b><small>Tracker · Tracker keeper · In progress</small></div><span class="pill">Wed</span></li>
+				<li><div class="nm"><b>iOS paired overview checks</b><small>Harness · Harness builder · In progress</small></div><span class="pill">Thu</span></li>
+			</ul>
+		</div>
+	</div>
+</div>
+</body>
+</html>
