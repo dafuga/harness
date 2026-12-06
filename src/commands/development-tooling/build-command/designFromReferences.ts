@@ -26,12 +26,19 @@ export async function runFolders(root: string, name: string) {
 	};
 }
 
+function layoutStepPrompt(prompt: string, layout: string, ask: LayoutAsk) {
+	if (ask.fix) return `${prompt}\n\n${ask.fix}`;
+	if (ask.existingHtml)
+		return `${prompt}\n\nExisting ${layout} artboard to rework:\n${ask.existingHtml}`;
+	return prompt;
+}
+
 /**
  * Draw one layout from its own pictures, or from the request when there are none, then check it as
  * a canvas file and as a picture. `fix` carries what a self-check found in the last drawing.
  */
 export async function drawLayout(ask: LayoutAsk, tools: DrawTools) {
-	const { root, target, layout, pictures, brief, fix } = ask;
+	const { root, target, layout, pictures, brief } = ask;
 	const { session, browser } = tools;
 	const { run } = session;
 	const size = layoutSize(pictures, layout);
@@ -48,7 +55,7 @@ export async function drawLayout(ask: LayoutAsk, tools: DrawTools) {
 	const step = {
 		stage: layout,
 		...(ask.model ? { model: ask.model } : {}),
-		prompt: fix ? prompt + '\n\n' + fix : prompt,
+		prompt: layoutStepPrompt(prompt, layout, ask),
 		images
 	};
 	const artboard = await drawArtboard(session, step, async (made) => {

@@ -14,6 +14,15 @@ export interface PageDrawOptions {
 	reference?: string[];
 	/** Draw an approved page again; its approved artboards are the references. */
 	redraw?: boolean;
+	/** Review comments fed back into design rework. */
+	feedback?: string;
+}
+
+export interface DesignRework {
+	item?: string;
+	canvas?: string;
+	previousCommit?: string;
+	feedback: string;
 }
 
 /** What a drawing reaches outside itself: the model, the tracker and where the canvas goes. */
@@ -35,6 +44,7 @@ export interface PageRun {
 	options: PageDrawOptions;
 	adapters: DrawAdapters;
 	session: DrawSession;
+	rework?: DesignRework;
 }
 
 export interface DrawnPage extends DrawRounds {

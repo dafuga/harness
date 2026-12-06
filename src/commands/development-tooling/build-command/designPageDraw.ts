@@ -13,8 +13,10 @@ import { runFolders } from './designFromReferences';
 import { rungsFrom } from './designReferenceDrawing';
 import { openFailureItem, postBudgetStop, postDesignReview } from './designReviewPost';
 import { drawnCanvasName } from './drawnDesignApproval';
+import { findReviewFeedback } from './reviewFeedback';
 import type { DrawSession } from './designReferenceDrawing.types';
 import type {
+	DesignRework,
 	DrawAdapters,
 	DrawnPage,
 	PageDesignReceipt,
@@ -32,19 +34,37 @@ function designBudget(given: string | undefined) {
 	return budget;
 }
 
-/** A redraw of a page whose own canvas is committed goes beside it, never over it. */
-function canvasFor(root: string, name: string) {
+/** A redraw of a page whose own canvas is committed goes beside it; a rework stays on its canvas. */
+function canvasFor(root: string, name: string, reviewedCanvas?: string) {
 	const own = drawnCanvasName(name);
-	const canvas = existsSync(join(root, designsRoot, own)) ? own + '-redraw' : own;
+	const canvas =
+		reviewedCanvas ?? (existsSync(join(root, designsRoot, own)) ? own + '-redraw' : own);
 	// A pinned design is read back by a canvas name that starts with a letter.
 	if (!/^[A-Za-z][A-Za-z0-9 _-]*$/.test(name) || !isCanvasName(canvas))
 		throw new ExpectedCliError('A page to draw is a short name of letters, digits and dashes.');
 	return canvas;
 }
 
+async function resolveRework(
+	name: string,
+	options: PageDrawOptions,
+	call: DrawAdapters['call']
+): Promise<DesignRework | undefined> {
+	const review = await findReviewFeedback(call, { kind: 'design', name, itemId: options.from });
+	if (options.feedback !== undefined) {
+		return {
+			...(review
+				? { item: review.item, canvas: review.canvas, previousCommit: review.previousCommit }
+				: {}),
+			feedback: options.feedback
+		};
+	}
+	return review;
+}
+
 /** Draw and self-check in a run folder, whose own `designs/` holds the canvas until published. */
 async function drawn(run: PageRun): Promise<DrawnPage> {
-	const { root, name, options, adapters, session, canvas } = run;
+	const { root, name, options, adapters, session, canvas, rework } = run;
 	const rounds = await drawRounds({
 		root,
 		canvasRoot: session.run,
@@ -53,7 +73,7 @@ async function drawn(run: PageRun): Promise<DrawnPage> {
 		target: 'the page ' + name,
 		compare: adapters.compareReferences ?? true,
 		session,
-		sources: { root, name, options, call: adapters.call }
+		sources: { root, name, options, call: adapters.call, rework }
 	});
 	return { ...rounds, costUsd: session.attempts.reduce((sum, a) => sum + a.costUsd, 0) };
 }
@@ -80,10 +100,12 @@ async function conclude(run: PageRun, made: DrawnPage) {
 		const note = `design page ${name} did not pass: ${made.reason.slice(0, 1500)} | ${spent(run, made)}`;
 		return { failure: await openFailureItem(adapters.call, name, note) };
 	}
-	const source = await adapters.publisher.publish(session.run, canvas);
+	const source = await adapters.publisher.publish(session.run, canvas, {
+		parent: run.rework?.previousCommit
+	});
 	const note = `design page ${name} passed its self-check | branch ${source.branch} | ${spent(run, made)}`;
 	const shown = new DesignCanvasService(session.run).read(canvas);
-	const ask = { name, item: options.from, canvas: shown, source, note };
+	const ask = { name, item: run.rework?.item ?? options.from, canvas: shown, source, note };
 	return { review: await postDesignReview(adapters.call, ask) };
 }
 
@@ -124,7 +146,8 @@ export async function drawPageDesign(
 ): Promise<PageDesignReceipt> {
 	const budget = designBudget(options.budgetUsd);
 	if (options.model) rungsFrom(options.model, 'desktop');
-	const canvas = canvasFor(root, name);
+	const rework = await resolveRework(name, options, adapters.call);
+	const canvas = canvasFor(root, name, rework?.canvas);
 	await adapters.publisher.preflight();
 	const folders = await runFolders(root, name);
 	const session: DrawSession = {
@@ -134,7 +157,7 @@ export async function drawPageDesign(
 		attempts: [],
 		call: adapters.model
 	};
-	const run = { root, name, options, adapters, session, canvas };
+	const run = { root, name, options, adapters, session, canvas, rework };
 	try {
 		const made = await drawn(run);
 		const kept = receipt(run, made);
