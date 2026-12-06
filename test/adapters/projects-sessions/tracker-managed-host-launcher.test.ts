@@ -22,6 +22,12 @@ import {
 	verifyTrackerCliUpgrade
 } from '../../support/trackerNativeInvocationAssertions';
 import { withTempRepo } from '../../support/temporary';
+import {
+	advanceFixtureOrigin,
+	startManagedWorkers,
+	verifyManagedWorktreeRevisions,
+	verifyUnavailableManagedOrigin
+} from '../../support/trackerManagedGitFixture';
 import type { TemporaryRepo } from '../../support/temporary.types';
 import { measureWorkload } from '../../support/measureWorkload';
 
@@ -41,8 +47,9 @@ test(
 		)
 );
 
-async function proveManagedWorker({ root, git }: TemporaryRepo) {
-	git('commit', '--allow-empty', '-m', 'Fixture source');
+async function proveManagedWorker(repo: TemporaryRepo) {
+	const { root } = repo;
+	const revision = advanceFixtureOrigin(repo);
 	const paths = managedFixtureBindings(root);
 	const trackerBinDirectory = managedTrackerTools(root);
 	const managed = loadManagedFixture(root, { ...paths.config, trackerBinDirectory });
@@ -68,12 +75,8 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 	vi.stubEnv('USER', 'untrusted-fixture-user');
 	vi.stubEnv('LOGNAME', 'untrusted-fixture-login');
 	try {
-		for (const input of [docker, native, claude]) {
-			expect(await launcher.start(input, signal)).toMatchObject({
-				status: 'started',
-				session: { key: input.key, state: 'exited', exitCode: 0 }
-			});
-		}
+		const worktrees = await startManagedWorkers(launcher, [docker, native, claude], signal);
+		verifyManagedWorktreeRevisions(repo, worktrees, revision);
 		await verifyClaudeRefusals(launcher, claude, paths.profiles.accountHome);
 		await verifyUnusableWorktree(launcher, native);
 	} finally {
@@ -95,6 +98,7 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 		trackerManagedHostLauncher(managed, { client, platform: 'linux' }),
 		native
 	);
+	await verifyUnavailableManagedOrigin(repo, launcher, native, signal);
 }
 
 async function verifyNativeLinux(

@@ -10,6 +10,7 @@ import type { TrackerHostStartRequest } from '../../../src/services/projects-ses
 import type { TrackerRunReceipt } from '../../../src/services/agents-providers/TrackerDispatcherService.types';
 import { managedFixtureBindings } from '../../support/trackerManagedProcessFixture';
 import { withTempRepo } from '../../support/temporary';
+import { seedManagedFixtureOrigin } from '../../support/trackerManagedGitFixture';
 
 const node = 'daniel-primary-mbp';
 const itemId = 'resume1234';
@@ -53,8 +54,9 @@ const session = (input: TrackerHostStartRequest) =>
 	trackerClaudeSessionId(trackerManagedToken(node, input.key))!;
 
 test('a restarted Claude attempt resumes the crashed conversation in the same checkout', () =>
-	withTempRepo(async ({ root, git }) => {
-		git('commit', '--allow-empty', '-m', 'Fixture source');
+	withTempRepo(async (repo) => {
+		const { root } = repo;
+		seedManagedFixtureOrigin(repo);
 		const { launcher, attempt, last, home } = fixture(root);
 		vi.stubEnv('HOME', home);
 		try {
@@ -87,8 +89,9 @@ test('a restarted Claude attempt resumes the crashed conversation in the same ch
 	}));
 
 test('a missing transcript, checkout or matching attempt falls back to a fresh session', () =>
-	withTempRepo(async ({ root, git }) => {
-		git('commit', '--allow-empty', '-m', 'Fixture source');
+	withTempRepo(async (repo) => {
+		const { root } = repo;
+		seedManagedFixtureOrigin(repo);
 		const { launcher, attempt, last, projects, home } = fixture(root);
 		vi.stubEnv('HOME', home);
 		const fresh = async (input: TrackerHostStartRequest) => {
