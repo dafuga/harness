@@ -1,0 +1,70 @@
+{
+  "components": [
+    {
+      "name": "Status badge",
+      "description": "Bounded badge with a small dot and short status text, such as \"Connected\" or \"Idle\" on the trusted computer cards and the \"3 computers trusted\" count.",
+      "usedBy": [
+        "Trusted computer count",
+        "Trusted computer card"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "Action button",
+      "description": "Button that shows a text label together with a small icon. Covers primary, secondary and plain variants. Shown as \"Backup\" and \"Notifications\".",
+      "usedBy": [
+        "Backup button",
+        "Notifications button"
+      ],
+      "decision": "adapt",
+      "library": "LabeledIconButton"
+    },
+    {
+      "name": "Card list",
+      "description": "List whose items are trusted computer cards, one card per list item.",
+      "usedBy": [
+        "Trusted computers list"
+      ],
+      "decision": "adapt",
+      "library": "ItemList"
+    },
+    {
+      "name": "Trusted computer card",
+      "description": "Card for one trusted computer. It holds an icon tile, a label and value pair giving the computer name and its activity text (such as \"Active now\" or \"Synced 2 min ago\"), and a status badge (such as \"Connected\" or \"Idle\"). It is built on a card frame.",
+      "usedBy": [
+        "Card list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Box surface that wraps a card's content, drawn around each trusted computer card.",
+      "usedBy": [
+        "Trusted computer card"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Icon tile",
+      "description": "Square tile holding one icon glyph, shown inside each trusted computer card.",
+      "usedBy": [
+        "Trusted computer card"
+      ],
+      "decision": "reuse",
+      "library": "IconTile"
+    },
+    {
+      "name": "Label and value pair",
+      "description": "Pair of a label text and a value text. In the trusted computer card, the computer name is the label and its activity text is the value.",
+      "usedBy": [
+        "Trusted computer card"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    }
+  ],
+  "notes": []
+}

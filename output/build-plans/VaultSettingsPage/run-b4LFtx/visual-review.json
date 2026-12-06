@@ -1,0 +1,236 @@
+[
+  {
+    "name": "VaultSettingsPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full page shows the sidebar nav, top bar heading and count chip, Backup and Notifications buttons, device cards and caption; nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "14debd60f7f06d8e0eef8392046ab9afda26a947d5e593981cffd1dd7abb20f2",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "adc54407590039eed13afbac91e742d94fbf172eb271df0b730d435d75da1870"
+  },
+  {
+    "name": "Phone tab bar",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e56"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e56.",
+    "sha256": "b4d996421840ae1c9869da37133a6469ac5f606e323cdafa3d633d64cb94b078"
+  },
+  {
+    "name": "Vault settings title",
+    "image": "main-0.png",
+    "elementIds": [
+      "e54"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop holds only the complete 'Vault settings' heading with ascenders and descender intact; no chip or buttons beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "945d8b7be7a3b53a7b3d93c96a8d20f7b25dd596313ead93c3a5d92370ce6831",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Trusted computer count",
+    "image": "main-1.png",
+    "elementIds": [
+      "e55"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the full pill with its status dot and '3 computers trusted' text, both rounded ends visible; nothing else included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e0efa346b45b07c9722d038a7628e79c5ae0f5dfb406ebfb36ce09e890b8fb84",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Backup button",
+    "image": "main-2.png",
+    "elementIds": [
+      "e63"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole yellow button with download icon and 'Backup' label, all four rounded corners visible; no other control included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "21aea0fc9f72ef6c37bd866d67fd72d5d6accbabf2968bb94514f88580e69596",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Notifications button",
+    "image": "main-3.png",
+    "elementIds": [
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole grey button with bell icon and 'Notifications' label, all four corners visible; no other control included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "32a11831a1ff9b8e96a8b03c89daeb2b13b101a6fd230ef1007e1efd8dbedca3",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Trusted computers list",
+    "image": "main-4.png",
+    "elementIds": [
+      "e70"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all three trusted-computer rows (Studio Mac, Atlas Book, Birch Mini) with card borders intact; only plain background lies beyond the cards, and no heading or other part appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2d17ae09cb11d27aad55e46e269afef07289fb390596a241bb72bfd5487c2b5c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Trust and backup footnote",
+    "image": "main-5.png",
+    "elementIds": [
+      "e101"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full line 'Trusted via your Google account · Last backup not recorded' is visible with its end intact, and nothing else appears beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "68639565603744bed6c461f2661f45c94339dcbb6fdd999d4b04800f4e252b4a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e79"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged pill shows the whole Connected badge with its dot and rounded outline on all sides, with no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "35830b7f9fa70b1bcbe00473edb4127632c8d628cb77c6280ba475237fed6a85",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Action button",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e63"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged Backup button shows its download icon and label with rounded edges intact; one representative instance suffices for a non-section part.",
+    "model": "claude-haiku-5-5",
+    "sha256": "21aea0fc9f72ef6c37bd866d67fd72d5d6accbabf2968bb94514f88580e69596",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card list",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e70"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole list of three trusted-computer cards is visible with borders intact; each card is one list item and only plain background lies beyond them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2d17ae09cb11d27aad55e46e269afef07289fb390596a241bb72bfd5487c2b5c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Trusted computer card",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e71"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole card: icon tile, Studio Mac label, Active now value and Connected badge, with the card frame edges visible on all sides.",
+    "model": "claude-haiku-5-5",
+    "sha256": "05e74d582b8a6aef84ca5ddf0857604c96672579e84483a86a54a8b336b28a2d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e71"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the card's box surface with its own contents inside, and all four edges and corners of the frame are visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "05e74d582b8a6aef84ca5ddf0857604c96672579e84483a86a54a8b336b28a2d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Icon tile",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e72"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete rounded square tile with the monitor glyph centred inside, all corners visible and only a small margin around it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6892601104363a6ee0e4f5ef66b73ecc1063ebcf27c285f18b2fe40a83b225a8",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Label and value pair",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e76"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows only the Studio Mac label and the Active now value, both complete and unclipped, with nothing else beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "cd9b7a1edb74c09cd517687dc8777beb901c920130b43574deb630749fd5fa73",
+    "priorFailures": [],
+    "retries": []
+  }
+]

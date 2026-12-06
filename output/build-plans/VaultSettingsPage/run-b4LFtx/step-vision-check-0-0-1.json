@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"VaultSettingsPage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Harness Hub\",\"span: Home\",\"span: Tasks\",\"span: 3\",\"span: Reminders\",\"span: 2\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h1: Vault settings\",\"span: 3 computers trusted\"],\"holdsWhole\":[]},{\"name\":\"Vault settings title\",\"description\":\"Main page heading 'Vault settings' at the start of the top bar.\",\"contains\":[\"h1: Vault settings\"],\"holdsWhole\":[\"h1\"],\"section\":true,\"enlarged\":4},{\"name\":\"Trusted computer count\",\"description\":\"Count line '3 computers trusted' with a small status dot in the top bar. Shows how many computers are trusted through the account.\",\"contains\":[\"span: 3 computers trusted\"],\"holdsWhole\":[\"span\"],\"section\":true,\"enlarged\":4},{\"name\":\"Backup button\",\"description\":\"Button labeled 'Backup' with a 16px icon, first control in the Vault actions group. Pressing it starts a vault backup.\",\"contains\":[\"button: Backup\",\"svg\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":3},{\"name\":\"Notifications button\",\"description\":\"Button labeled 'Notifications' with a 16px icon, second control in the Vault actions group. Pressing it opens the owner's notification settings.\",\"contains\":[\"button: Notifications\",\"svg\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":3}]",
+    "images": [
+      "1d20b0fe5c348426034da57480a5f0df2cdb1341c4072c892619e1370e1664c4",
+      "b57d0a0197ff4af11823b7e88068e6070c79df4c73a29a88b102930712ff79ab",
+      "78d8890e15d95bc663437ec3b88d56a7bc6c63a967d7fe6910bf4e6c71cb9d1c",
+      "4c8db6da9fe75538c27a3528bc289a3bd35087c6eebdc48b837e023409d2c9b5",
+      "e96cb5b3034c86012336539836885a4acfb493a189b182ed621a63f0475ae3f9"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0047393,
+    "minutes": 3.7838827208333337,
+    "usage": {
+      "input_tokens": 3898,
+      "output_tokens": 8699,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "VaultSettingsPage",
+        "problem": "none",
+        "reason": "Full page shows the sidebar nav, top bar heading and count chip, Backup and Notifications buttons, device cards and caption; nothing is cut off."
+      },
+      {
+        "name": "Vault settings title",
+        "problem": "none",
+        "reason": "Crop holds only the complete 'Vault settings' heading with ascenders and descender intact; no chip or buttons beside it."
+      },
+      {
+        "name": "Trusted computer count",
+        "problem": "none",
+        "reason": "Crop shows the full pill with its status dot and '3 computers trusted' text, both rounded ends visible; nothing else included."
+      },
+      {
+        "name": "Backup button",
+        "problem": "none",
+        "reason": "Crop shows the whole yellow button with download icon and 'Backup' label, all four rounded corners visible; no other control included."
+      },
+      {
+        "name": "Notifications button",
+        "problem": "none",
+        "reason": "Crop shows the whole grey button with bell icon and 'Notifications' label, all four corners visible; no other control included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

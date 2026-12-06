@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Trusted computers list\",\"description\":\"Labeled list 'Your computers trusted via your account' with one repeated row per trusted computer. Each row shows a 24px icon in a 48px tile, the computer name, a last seen or last synced line, and a connection status label with a dot. The design shows Studio Mac (Active now, Connected), Atlas Book (Synced 2 min ago, Connected), and Birch Mini (Seen 1 hour ago, Idle).\",\"contains\":[\"svg\",\"div: Studio Mac\",\"div: Active now\",\"span: Connected\",\"div: Atlas Book\",\"div: Synced 2 min ago\",\"div: Birch Mini\",\"div: Seen 1 hour ago\",\"span: Idle\"],\"holdsWhole\":[\"ul\"],\"section\":true},{\"name\":\"Trust and backup footnote\",\"description\":\"Single line of helper text below the list: 'Trusted via your Google account · Last backup not recorded'.\",\"contains\":[\"p: Trusted via your Google account · Last backup no\"],\"holdsWhole\":[\"p\"],\"section\":true},{\"name\":\"Status badge\",\"description\":\"Bounded badge with a small dot and short status text, such as \\\"Connected\\\" or \\\"Idle\\\" on the trusted computer cards and the \\\"3 computers trusted\\\" count.\",\"contains\":[\"span: Connected\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Action button\",\"description\":\"Button that shows a text label together with a small icon. Covers primary, secondary and plain variants. Shown as \\\"Backup\\\" and \\\"Notifications\\\".\",\"contains\":[\"button: Backup\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Card list\",\"description\":\"List whose items are trusted computer cards, one card per list item.\",\"contains\":[\"svg\",\"div: Studio Mac\",\"div: Active now\",\"span: Connected\",\"div: Atlas Book\",\"div: Synced 2 min ago\",\"div: Birch Mini\",\"div: Seen 1 hour ago\",\"span: Idle\"],\"holdsWhole\":[\"ul\"]}]",
+    "images": [
+      "b59d92ef9da2568d7bc17993bacdf474672217b5decb4f3e01024c2e3e996466",
+      "b61255d28632da1189512012160db0e75382aa7e3c5c7a94b0c9b1d6c232ed30",
+      "e39af696d47a20c9e768298a0b230359fd94982c03573842bbf24745b97b455b",
+      "4c8db6da9fe75538c27a3528bc289a3bd35087c6eebdc48b837e023409d2c9b5",
+      "b59d92ef9da2568d7bc17993bacdf474672217b5decb4f3e01024c2e3e996466"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0130621,
+    "minutes": 4.9759815361,
+    "usage": {
+      "input_tokens": 3406,
+      "output_tokens": 25443,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Trusted computers list",
+        "problem": "none",
+        "reason": "Shows all three trusted-computer rows (Studio Mac, Atlas Book, Birch Mini) with card borders intact; only plain background lies beyond the cards, and no heading or other part appears."
+      },
+      {
+        "name": "Trust and backup footnote",
+        "problem": "none",
+        "reason": "The full line 'Trusted via your Google account · Last backup not recorded' is visible with its end intact, and nothing else appears beside it."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "The enlarged pill shows the whole Connected badge with its dot and rounded outline on all sides, with no other content."
+      },
+      {
+        "name": "Action button",
+        "problem": "none",
+        "reason": "The enlarged Backup button shows its download icon and label with rounded edges intact; one representative instance suffices for a non-section part."
+      },
+      {
+        "name": "Card list",
+        "problem": "none",
+        "reason": "The whole list of three trusted-computer cards is visible with borders intact; each card is one list item and only plain background lies beyond them."
+      }
+    ]
+  },
+  "validation": "passed"
+}
