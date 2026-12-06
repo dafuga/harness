@@ -147,7 +147,9 @@ function boardParityProblems(desktop: BoardSnapshot, board: BoardSnapshot): Desi
 
 function isLockedContradiction(board: BoardSnapshot): boolean {
 	const lockedStatus =
-		/\b(?:vault\s+locked|currently\s+locked|is\s+locked)\b/i.test(board.bodyText) ||
+		/\b(?:vault\s+locked|currently\s+locked)\b|(?<!\bscreen\s+)\bis\s+locked\b/i.test(
+			board.bodyText
+		) ||
 		board.statusChips.some((c) => norm(c.text) === 'locked') ||
 		board.statusBlocks.some((b) => /\blocked\b/i.test(b.text));
 	const nonEntryCard = /\b(?:brokers?|unlock|methods?|devices?|sessions?|status)\b/i;
@@ -157,12 +159,12 @@ function isLockedContradiction(board: BoardSnapshot): boolean {
 function contentRuleProblems(board: BoardSnapshot): DesignProblem[] {
 	const problems: DesignProblem[] = [];
 	const hasTypedCodeInput = (board.codeInputs ?? []).some((label) =>
-		/\b(?:pairing|device|link|setup|verification|one-time|pass|pin|\d+-digit)\s*code\b|\b(?:enter|type|input|paste)\b.*\bcode\b/i.test(
+		/\b(?:pairing|device|link|setup|verification|one-time|pass|pin|\d+-digit)\s*code\b|\bcode\b.*\b(?:device|pairing|link|setup|verification|shown)\b|\b(?:enter|type|input|paste)\b.*\bcode\b|\bone-time-code\b/i.test(
 			label
 		)
 	);
 	const hasTypedCodeCopy =
-		/\b(?:type|enter|input|paste)\s+(?:the\s+|your\s+)?(?:\d+-digit\s+)?(?:pairing|setup|link|device|verification)?\s*code\b/i.test(
+		/(?<!\b(?:never|don'?t|do\s+not)\s+)\b(?:type|enter|input|paste)\s+(?:the\s+|this\s+|that\s+|a\s+|an\s+|your\s+)?(?:\d+-digit\s+)?(?:pairing|setup|link|device|verification)?\s*code\b/i.test(
 			board.bodyText
 		);
 	if (hasTypedCodeInput || hasTypedCodeCopy)
@@ -173,7 +175,7 @@ function contentRuleProblems(board: BoardSnapshot): DesignProblem[] {
 			)
 		);
 	if (
-		/\b(?:scan\s+(?:the\s+|a\s+|this\s+|your\s+)?qr(?:\s+code)?|pair\s+(?:with|via|by|using)\s+qr(?:\s+code)?|qr\s+code\s+to\s+pair)\b/i.test(
+		/\b(?:scan\s+(?:the\s+|a\s+|an\s+|this\s+|that\s+|your\s+|another\s+|any\s+)?qr(?:\s+code)?|pair\s+(?:with|via|by|using)\s+qr(?:\s+code)?|qr\s+code\s+to\s+pair)\b/i.test(
 			board.bodyText
 		)
 	)

@@ -134,7 +134,7 @@ test(
 				mutate: (layout) =>
 					hubDeviceApprovalBoard(
 						layout,
-						`<section class="panel"><p>New device signed in with your Google account — tap the matching number on your phone, then approve with Face ID.</p><p>Studio Mac · Requested just now · Near San Francisco</p><div class="nums"><button class="num-btn" type="button">18</button><button class="num-btn" type="button">42</button><button class="num-btn" type="button">73</button></div></section>`
+						`<section class="panel"><p>New device signed in with your Google account — tap the matching number on your phone, then approve with Face ID. Never type a code someone sent you.</p><p>Studio Mac · Requested just now · Near San Francisco</p><div class="nums"><button class="num-btn" type="button">18</button><button class="num-btn" type="button">42</button><button class="num-btn" type="button">73</button></div></section>`
 					)
 			});
 			expect(receipt.status).toBe('review');
@@ -147,35 +147,38 @@ test(
 	'self-check fails type-the-code pairing form and scan-QR pairing flow',
 	() =>
 		withTempDir('design-type-code-fail-', async (root) => {
-			const typed = await pageFixtureDraw(root, {
-				page: 'HubConnectDevicePage',
-				subdir: 'hub-connect-device',
-				withReferences: false,
-				mutate: (layout) =>
-					hubDeviceApprovalBoard(
-						layout,
-						`<section class="panel"><label for="code">Pairing code</label><input id="code" class="field" type="text" placeholder="Enter 6-digit code" /><button type="button">Pair device</button></section>`
-					)
-			});
-			expect(typed.receipt.status).toBe('blocked');
-			expect(
-				typed.receipt.checks[0]?.problems.some((p) =>
-					/type|enter.*code|pairing code/i.test(p.problem)
-				)
-			).toBe(true);
-
-			const qr = await pageFixtureDraw(root, {
-				page: 'HubConnectDevicePage',
-				subdir: 'hub-connect-device',
-				withReferences: false,
-				mutate: (layout) =>
-					hubDeviceApprovalBoard(
-						layout,
-						`<section class="panel"><p>Scan this QR code with your phone camera to pair your device.</p></section>`
-					)
-			});
-			expect(qr.receipt.status).toBe('blocked');
-			expect(qr.receipt.checks[0]?.problems.some((p) => /qr/i.test(p.problem))).toBe(true);
+			const cases: [string, RegExp][] = [
+				[
+					`<section class="panel"><label for="code">Pairing code</label><input id="code" class="field" type="text" placeholder="Enter 6-digit code" /><button type="button">Pair device</button></section>`,
+					/type|enter.*code|pairing code/i
+				],
+				[
+					`<section class="panel"><label for="device-code">Code shown on your Harness device</label><input id="device-code" class="field" type="text" placeholder="ABCD-EFGH" autocomplete="off" /><button type="button">Approve this device</button></section>`,
+					/type-the-code|pairing/i
+				],
+				[
+					`<section class="panel"><p>Enter this code on your iPhone or Mac: 482 913. Open Harness on a device you already use; it will ask you to type this code.</p></section>`,
+					/type-the-code|pairing/i
+				],
+				[
+					`<section class="panel"><p>Scan this QR code with your phone camera to pair your device.</p></section>`,
+					/qr/i
+				],
+				[
+					`<section class="panel"><button type="button">Scan another QR code</button></section>`,
+					/qr/i
+				]
+			];
+			for (const [panelHtml, match] of cases) {
+				const res = await pageFixtureDraw(root, {
+					page: 'HubConnectDevicePage',
+					subdir: 'hub-connect-device',
+					withReferences: false,
+					mutate: (layout) => hubDeviceApprovalBoard(layout, panelHtml)
+				});
+				expect(res.receipt.status).toBe('blocked');
+				expect(res.receipt.checks[0]?.problems.some((p) => match.test(p.problem))).toBe(true);
+			}
 		}),
 	90_000
 );

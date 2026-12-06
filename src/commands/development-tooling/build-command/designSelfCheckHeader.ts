@@ -117,6 +117,7 @@ export function findCodeInputs(page: Page): Promise<string[]> {
 					[
 						el.getAttribute('aria-label') ?? '',
 						el.getAttribute('placeholder') ?? '',
+						el.getAttribute('autocomplete') ?? '',
 						labelFor?.textContent ?? '',
 						wrapLabel?.textContent ?? ''
 					]
