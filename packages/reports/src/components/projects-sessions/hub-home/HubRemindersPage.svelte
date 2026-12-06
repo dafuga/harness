@@ -28,7 +28,7 @@
 	const summary = $derived(
 		reminders === null
 			? 'Waiting for your Mac…'
-			: `${reminders.length} in the next 14 days${dueNow ? ` · ${dueNow} due now` : ''}`
+			: dueNow ? `${dueNow} due now` : 'Nothing due now'
 	);
 </script>
 

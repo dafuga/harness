@@ -23,19 +23,19 @@ test('the page waits for the Mac before it lists anything', () => {
 	expect(body).not.toContain('Reminder ');
 });
 
-test('the status line counts reminders and those due now', () => {
+test('the status line counts reminders due now', () => {
 	const reminders = [
 		reminder('a', '2026-11-26T11:00:00Z', 'work'),
 		reminder('b', '2026-11-28T11:00:00Z', 'personal')
 	];
 	const body = render(HubRemindersPage, { props: { ...props, reminders } }).body;
-	expect(body).toContain('2 in the next 14 days');
+	expect(body).toContain('1 due now');
 	expect(body).toContain('Reminder a');
 	expect(body).toContain('Reminder b');
 });
 
 test('an empty list reads zero and still renders the page', () => {
 	const body = render(HubRemindersPage, { props: { ...props, reminders: [] } }).body;
-	expect(body).toContain('0 in the next 14 days');
+	expect(body).toContain('Nothing due now');
 	expect(body).toContain('data-harness-component="hub-reminders-page"');
 });
