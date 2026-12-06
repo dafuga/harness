@@ -8,6 +8,7 @@ import type { TrackerWatch } from '../../repositories/projects-sessions/TrackerW
 import type { TrackerWatchChannel } from '../../utils/projects-sessions/redactInboundWatchSummary.types';
 import type { TrackerWatchService } from './TrackerWatchService';
 import type {
+	TrackerWatchBackoffState,
 	TrackerWatchChannelError,
 	TrackerWatchNotification,
 	TrackerWatchPollOptions,
@@ -17,15 +18,10 @@ import type {
 const DEFAULT_BASE_BACKOFF_MS = 15_000;
 const DEFAULT_MAX_BACKOFF_MS = 15 * 60_000;
 
-interface BackoffState {
-	failures: number;
-	nextAllowedAt: number;
-}
-
 /** Polls active inbound watches on the hub under an exclusive lease with per-channel backoff. */
 export class TrackerWatchPollService {
 	private readonly now: () => number;
-	private readonly backoff = new Map<TrackerWatchChannel, BackoffState>();
+	private readonly backoff = new Map<TrackerWatchChannel, TrackerWatchBackoffState>();
 
 	constructor(
 		private readonly repository: TrackerWatchRepository,
@@ -72,10 +68,10 @@ export class TrackerWatchPollService {
 			return;
 		}
 		this.backoff.delete(adapter.channel);
+		for (const match of polled.events) await this.deliverMatch(match, run);
 		const at = this.now();
 		for (const [watchId, cursor] of Object.entries(polled.cursors))
 			this.repository.updateCursor(watchId, cursor, at);
-		for (const match of polled.events) await this.deliverMatch(match, run);
 	}
 
 	private async safePoll(
@@ -110,8 +106,12 @@ export class TrackerWatchPollService {
 	}
 
 	private async sendNotification(alert: TrackerWatchNotification): Promise<void> {
-		if (this.options.notify) await this.options.notify(alert);
-		if (this.options.notifications) await this.options.notifications.tick([alert.itemId]);
+		try {
+			if (this.options.notify) await this.options.notify(alert);
+			if (this.options.notifications) await this.options.notifications.tick([alert.itemId]);
+		} catch {
+			// Delivery already persisted note and unblock; notification errors must not abort remaining matches.
+		}
 	}
 
 	private isBackedOff(channel: TrackerWatchChannel): boolean {

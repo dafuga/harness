@@ -40,6 +40,10 @@ function toMessengerEvent(
 	if (!isMessengerRecord(record)) return undefined;
 	const sender = resolveSender(record);
 	if (!sender) return undefined;
+	const receivedAt =
+		Number.isFinite(record.deliveredAtMs) && Math.abs(record.deliveredAtMs) <= 8.64e15
+			? record.deliveredAtMs
+			: Date.now();
 	return {
 		externalEventId: `usernoted:${record.recId}`,
 		channel: 'messenger',
@@ -47,7 +51,7 @@ function toMessengerEvent(
 		threadId: record.threadId,
 		sender,
 		body: record.body,
-		receivedAt: record.deliveredAtMs
+		receivedAt
 	};
 }
 
@@ -85,7 +89,10 @@ export class TrackerMessengerWatchAdapter implements InboundWatchAdapter {
 	): InboundWatchPollResult {
 		const events: InboundWatchMatch[] = [];
 		const cursors: Record<string, string> = {};
-		const maxSeen = records.reduce((max, r) => Math.max(max, r.recId), 0);
+		const maxSeen = records.reduce(
+			(max, r) => (Number.isSafeInteger(r.recId) && r.recId > max ? r.recId : max),
+			0
+		);
 		for (const watch of watches) {
 			const after = parseRecId(watch.cursor);
 			this.collectForWatch(watch, records, after, events);
@@ -101,7 +108,7 @@ export class TrackerMessengerWatchAdapter implements InboundWatchAdapter {
 		events: InboundWatchMatch[]
 	): void {
 		for (const record of records) {
-			if (record.recId <= after) continue;
+			if (!Number.isSafeInteger(record.recId) || record.recId <= after) continue;
 			const event = toMessengerEvent(record, this.config.account);
 			if (!event || !matchesInboundWatch(watch, event)) continue;
 			const redacted = redactInboundWatchSummary({

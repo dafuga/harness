@@ -93,12 +93,7 @@
 				"type": "TrackerWatchApplyResult"
 			}
 		],
-		"errors": [
-			{
-				"name": "RangeError",
-				"type": "thrown"
-			}
-		],
+		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
 			{
@@ -153,12 +148,7 @@
 						"type": "TrackerWatch"
 					}
 				],
-				"errors": [
-					{
-						"name": "RangeError",
-						"type": "thrown"
-					}
-				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -181,12 +171,7 @@
 						"type": "TrackerWatchApplyResult"
 					}
 				],
-				"errors": [
-					{
-						"name": "RangeError",
-						"type": "thrown"
-					}
-				],
+				"errors": [],
 				"errorStatus": "unknown"
 			}
 		],
