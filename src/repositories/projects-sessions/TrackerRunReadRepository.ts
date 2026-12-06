@@ -7,6 +7,7 @@ import {
 	localTrackerRunHistory,
 	relayedTrackerRunHistory
 } from './tracker-run-read-repository/trackerRunReplication';
+import { readTrackerModelIncidents } from './tracker-run-read-repository/trackerModelIncidents';
 import type {
 	TrackerListedRun,
 	TrackerRunFilters,
@@ -46,6 +47,14 @@ export class TrackerRunReadRepository {
 
 	finished(): TrackerListedRun[] {
 		return this.rows("WHERE state = 'finished'");
+	}
+
+	incidents() {
+		return readTrackerModelIncidents(this.database);
+	}
+
+	runsById(id: number, node?: string): TrackerListedRun[] {
+		return this.rows('WHERE id = ?', id).filter((run) => !node || run.node === node);
 	}
 
 	latestLocalRunId() {

@@ -19,9 +19,7 @@ export function nativeTrackerRunRequest(
 				path: '/runs' + nativeTrackerQuery({ item: values.item, limit: values.limit })
 			};
 		case 'models':
-			if (words.length !== 1 || words[0] !== 'report')
-				throw new TypeError('usage: tracker models report');
-			return { method: 'GET', path: '/models/report' };
+			return modelsRequest(words, values);
 		case 'pick':
 			if (words.length !== 1) throw new TypeError('usage: tracker pick <id>');
 			return { method: 'GET', path: '/items/' + encodeURIComponent(words[0]) + '/pick' };
@@ -33,6 +31,25 @@ export function nativeTrackerRunRequest(
 function stopRequest(words: string[]): NativeTrackerRequest {
 	if (words.length !== 1) throw new TypeError('usage: tracker stop <run|item>');
 	return { method: 'POST', path: '/stop?target=' + encodeURIComponent(words[0]) };
+}
+
+function modelsRequest(
+	words: string[],
+	values: Record<string, string | boolean | undefined>
+): NativeTrackerRequest {
+	if (words.length === 1 && words[0] === 'report') return { method: 'GET', path: '/models/report' };
+	if (words[0] === 'incident' && words.length >= 3) {
+		const [, target, ...rest] = words;
+		const summary = rest.join(' ').trim();
+		if (target && summary) {
+			return {
+				method: 'POST',
+				path: '/models/incident',
+				body: { target, summary, ...(values.by ? { by: String(values.by) } : {}) }
+			};
+		}
+	}
+	throw new TypeError('usage: tracker models report | incident <run|item> "<what went wrong>"');
 }
 
 function watchdogRequest(
