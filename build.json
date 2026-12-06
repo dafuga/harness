@@ -3811,7 +3811,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.25810217,
   "inventoryMinutes": 0.055057074983333336,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
@@ -4183,6 +4183,15 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.08082522828333312
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 79cac280a5ef8f49f1679cd99ef3c9f10aac1bec",
+            "costUsd": 0.25810217,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 14.213158336883334
           }
         ],
         "action": "edit",
@@ -4197,8 +4206,21 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/reminder-row-action-button.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/reminder-row-action-button.hub-reminders-page.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
-        }
+        },
+        "checkpoint": "79cac280a5ef8f49f1679cd99ef3c9f10aac1bec"
       },
       {
         "name": "ReminderRow",
