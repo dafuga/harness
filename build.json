@@ -3827,7 +3827,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.06131703636666667,
   "taskBuild": {
@@ -4106,7 +4106,9 @@
           "NewReminderButton"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
+        "registered": "935ee0356f181ce7fe73713551eb793b2465542b"
       },
       {
         "name": "Work reminders section",
@@ -4122,7 +4124,9 @@
           "ReminderList"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-reminders-work-reminders-section",
+        "registered": "935ee0356f181ce7fe73713551eb793b2465542b"
       },
       {
         "name": "Personal reminders section",
@@ -4139,7 +4143,9 @@
           "ReminderRow"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-reminders-personal-reminders-section",
+        "registered": "935ee0356f181ce7fe73713551eb793b2465542b"
       },
       {
         "name": "HubRemindersPage",
@@ -4160,8 +4166,13 @@
           "Personal reminders section"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.projects-sessions-reminders",
+        "registered": "935ee0356f181ce7fe73713551eb793b2465542b"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
