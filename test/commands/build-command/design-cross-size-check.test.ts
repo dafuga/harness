@@ -42,6 +42,18 @@ describe('cross-size design parity checks and rework brief', () => {
 		]);
 	});
 
+	test('normalizes multiline, repeated, and literal escaped whitespace in action parity checks', () => {
+		const desktop = { ...board('Desktop', ['Step 1']), actions: ['Copy code', 'Close'] };
+		const tablet = { ...board('Tablet', ['Step 1']), actions: ['\n  \n  Copy   code\n', '  Close\t'] };
+		const phone = { ...board('Phone', ['Step 1']), actions: ['\\n \\n copy code\\n', 'Close', '  \\n  '] };
+		expect(crossSizeContentProblems([desktop, tablet, phone])).toEqual([]);
+
+		const missingActionPhone = { ...board('Phone', ['Step 1']), actions: ['\\n \\n Close\\n'] };
+		expect(crossSizeContentProblems([desktop, missingActionPhone]).map((p) => p.problem)).toEqual([
+			'Phone is missing action "copy code" shown on desktop.'
+		]);
+	});
+
 	test('includes desktop html in tablet and phone briefs during rework even with reviewed pictures', () => {
 		const state = {
 			sources: {

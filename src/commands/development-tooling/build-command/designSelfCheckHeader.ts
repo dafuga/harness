@@ -11,7 +11,7 @@ import type {
 export function findHeaderMeta(page: Page): Promise<{ heading?: string; actions: string[] }> {
 	return page.evaluate(() => {
 		const doc = globalThis.document;
-		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+		const clean = (s: string) => s.replace(/(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g, ' ').trim();
 		const h1 = doc.body.querySelector('h1');
 		const heading = h1 ? clean(h1.textContent ?? '') : undefined;
 		const inShell = (el: Element) =>
@@ -45,7 +45,7 @@ export function findHeaderMeta(page: Page): Promise<{ heading?: string; actions:
 export function findStatusChips(page: Page): Promise<StatusChipSnapshot[]> {
 	return page.evaluate(() => {
 		const doc = globalThis.document;
-		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+		const clean = (s: string) => s.replace(/(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g, ' ').trim();
 		const h1 = doc.body.querySelector('h1');
 		const topWrap = h1?.closest('header,.top,[role="banner"]');
 		const topBottom = topWrap
@@ -76,7 +76,7 @@ export function findStatusChips(page: Page): Promise<StatusChipSnapshot[]> {
 export function findTopIconBadges(page: Page): Promise<IconBadgeSnapshot[]> {
 	return page.evaluate(() => {
 		const doc = globalThis.document;
-		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+		const clean = (s: string) => s.replace(/(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g, ' ').trim();
 		const h1 = doc.body.querySelector('h1');
 		const topWrap = h1?.closest('header,.top,[role="banner"]');
 		const topBottom = topWrap
@@ -109,7 +109,7 @@ export function findTopIconBadges(page: Page): Promise<IconBadgeSnapshot[]> {
 export function findCodeInputs(page: Page): Promise<string[]> {
 	return page.evaluate(() => {
 		const doc = globalThis.document;
-		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+		const clean = (s: string) => s.replace(/(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g, ' ').trim();
 		const sel =
 			'input:not([type="search"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]),textarea,[role="textbox"]';
 		return [...doc.body.querySelectorAll(sel)]
@@ -153,7 +153,7 @@ export async function findBrandMeta(page: Page): Promise<{
 }> {
 	const raw = await page.evaluate((): RawBrandLogo | null => {
 		const doc = globalThis.document;
-		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+		const clean = (s: string) => s.replace(/(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g, ' ').trim();
 		const sel = 'aside [class*="brand"],header [class*="brand"],.brand,.sidebar-brand,.bh-brand';
 		const candidates = [...doc.body.querySelectorAll(sel)];
 		const el =
