@@ -4018,7 +4018,14 @@
             "packages/hub/test/components/shared-primitives/status-badge.private-browsers-page.test.ts"
           ]
         },
-        "checkpoint": "5b094ef3cad2e76229dba6a7c923034c818081e6"
+        "checkpoint": "5b094ef3cad2e76229dba6a7c923034c818081e6",
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
+        }
       },
       {
         "name": "LabeledIconButton",
