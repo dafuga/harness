@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"title": "Project overview: one card per project, five states",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Project overview on desktop (dark and light)"
+		},
+		{
+			"file": "ItemDesktop.html",
+			"title": "Item detail on desktop, read only"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Project overview on iPhone (dark and light)"
+		},
+		{
+			"file": "ItemPhone.html",
+			"title": "Item detail on iPhone, read only"
+		},
+		{
+			"file": "States.html",
+			"title": "The five card states"
+		}
+	]
+}
