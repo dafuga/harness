@@ -51,21 +51,18 @@ const isRowList = (
 			l.avgWidth >= Math.max(480, Math.round(artboardWidth * 0.48)) &&
 			l.avgWidth / l.avgHeight >= 2.2);
 
+function allowsDetailRows(board: BoardSnapshot, desktop?: BoardSnapshot): boolean {
+	if (board.artboard === 'Desktop' || !desktop) return false;
+	const hasRows = desktop.lists.some((l) => isRowList(l, desktop.width, false, false));
+	if (hasRows) return false;
+	const hasDetail = desktop.lists.some((l) => l.columns === 1 && l.itemCount >= 3);
+	const hasGrid = desktop.lists.some((l) => l.columns >= 2);
+	return desktop.cards.length >= 2 || (hasDetail && !hasGrid);
+}
+
 function rowListGridProblems(board: BoardSnapshot, desktop?: BoardSnapshot): DesignProblem[] {
+	if (allowsDetailRows(board, desktop)) return [];
 	const desktopHasGrid = Boolean(desktop?.lists.some((l) => l.columns >= 2));
-	const desktopHasRows = Boolean(
-		desktop?.lists.some((l) => isRowList(l, desktop.width, false, false))
-	);
-	const desktopHasDetailRows = Boolean(
-		desktop?.lists.some((l) => l.columns === 1 && l.itemCount >= 3)
-	);
-	if (
-		board.artboard !== 'Desktop' &&
-		desktop &&
-		(desktop.cards.length >= 2 || (desktopHasDetailRows && !desktopHasGrid)) &&
-		!desktopHasRows
-	)
-		return [];
 	const rowList = board.lists.find((l) =>
 		isRowList(l, board.width, board.artboard === 'Phone', desktopHasGrid)
 	);
