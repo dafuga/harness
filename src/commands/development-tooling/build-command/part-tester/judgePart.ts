@@ -41,6 +41,9 @@ import {
 const wide: Viewport = { width: 1440, height: 900 };
 const desk = (input: PartJudgeInput) => input.rows.view ?? input.viewport ?? wide;
 const size = (view: Viewport) => `${view.width}x${view.height}`;
+const recordSlots = (report: PartReport, slots: PartRows['slots']) => {
+	if (slots?.length) report.slots = slots;
+};
 const box = (edges: Edges | null): DesignBox | null =>
 	edges && {
 		x: Math.round(edges[0]),
@@ -78,6 +81,7 @@ export async function judgePart(given: PartJudgeInput, tools: PartTools): Promis
 		const { input, notes } = ownRows(given, part.examples);
 		const wanted = input.rows;
 		report.rows = wanted.rows.length;
+		recordSlots(report, wanted.slots);
 		report.notes.push(...notes);
 		const example = input.props ?? pageExample(part, input.pageName);
 		if (!example && kind !== 'page' && wanted.rows.length)

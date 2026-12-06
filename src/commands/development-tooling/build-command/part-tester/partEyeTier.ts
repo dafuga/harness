@@ -50,6 +50,11 @@ async function viewPair(report: PartReport, view: EyeView, ports: EyePorts): Pro
 	return { design, built, rows: view.rows };
 }
 
+function coveredMeta(pair: EyePair): Pick<EyeBy, 'slot' | 'slots'> {
+	if (pair.slots?.length) return { slots: pair.slots };
+	return pair.slot ? { slot: pair.slot } : {};
+}
+
 /** The answer on a pair: the one kept for exactly this pair, rows and model, else a paid one. */
 async function answered(
 	pair: EyePair,
@@ -57,7 +62,7 @@ async function answered(
 	cache?: string
 ): Promise<{ answer: EyeAnswer; by: EyeBy }> {
 	const { model, effort, mock, rows } = reviewer;
-	const told = { ...(rows ? { rows } : {}), ...(pair.slot ? { slot: pair.slot } : {}) };
+	const told = { ...(rows ? { rows } : {}), ...coveredMeta(pair) };
 	const who = { model, effort, ...(mock ? { mock } : {}), ...told };
 	const key = eyeReviewKey(pair, reviewer);
 	// Only a reviewer that was shown the rows may number them.

@@ -49,10 +49,11 @@ export async function keptEyeAnswer(
 /** Keep a sound answer under its key, with who gave it and what it cost, so it is paid once. */
 export async function keepEyeAnswer(folder: string | undefined, answer: EyeAnswer, by: EyeBy) {
 	if (!folder) return;
-	const { key, model, effort, mock, rows, slot, costUsd } = by;
+	const { key, model, effort, mock, rows, slot, slots, costUsd } = by;
 	const said = { verdict: answer.verdict, reason: answer.reason, realRows: answer.real };
 	const who = { model, effort, ...(mock ? { mock } : {}), ...(rows ? { rows } : {}) };
-	const kept = { key, ...who, ...(slot ? { slot } : {}), costUsd, answer: said };
+	const covered = { ...(slot ? { slot } : {}), ...(slots?.length ? { slots } : {}) };
+	const kept = { key, ...who, ...covered, costUsd, answer: said };
 	await mkdir(folder, { recursive: true });
 	await writeFile(file(folder, key), JSON.stringify(kept, null, '\t') + '\n');
 }

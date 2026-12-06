@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { JudgedOn } from '../judge-host/judgeHost.types';
-import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
+import type { ContractRow, DesignBox, PartRows, PartSlot } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
 import type { EyeReview } from './partEyeReview.types';
 import type { LayoutMark } from './partLayout.types';
@@ -74,6 +74,8 @@ export interface PartReport extends JudgedOn, SizedReport {
 	picture?: PictureMeasure;
 	/** A layout part with a content slot: the slot, and where its placeholder child was seen. */
 	shell?: ShellSeen;
+	/** A container or frame part's plan slots: filled by the tester and covered in eye review. */
+	slots?: PartSlot[];
 	screenshots: string[];
 }
 
