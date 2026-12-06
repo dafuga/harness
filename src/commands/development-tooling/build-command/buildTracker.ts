@@ -42,7 +42,7 @@ export async function resolveBuildItem(kind: string, name: string, from?: string
 		buildBranch(from);
 		return trackerItem(['show', from]);
 	}
-	return resolveTitledItem(`Build ${kind}: ${name}`);
+	return resolveTitledItem(`Build ${kind}: ${name}`, trackerBuildCall, { later: true });
 }
 
 /** The Harness items among `rows` with exactly this title; `check` rows carry no project. */
@@ -74,7 +74,14 @@ export async function resolveTitledItem(
 	if (matches.length > 1)
 		throw new ExpectedCliError('Multiple open build requests match. Select one using --from.');
 	if (matches.length) return matches[0];
-	const add = ['add', title, '--project', 'harness', '--force', ...(options.later ? ['--later'] : [])];
+	const add = [
+		'add',
+		title,
+		'--project',
+		'harness',
+		'--force',
+		...(options.later ? ['--later'] : [])
+	];
 	const created = await trackerItem(add, call);
 	if (options.later) await call(['unlaunch', created.id, '--never']);
 	return created;

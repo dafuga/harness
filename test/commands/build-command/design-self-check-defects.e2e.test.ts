@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { withTempDir } from '../../support/temporary';
-import { remindersFixtureDraw } from './designPageDrawFixture';
+import { pageFixtureDraw, remindersFixtureDraw } from './designPageDrawFixture';
 
 test(
 	'self-check avoids false positives on quiet summary copy and card-body wrappers',
@@ -151,6 +151,31 @@ test(
 			const { receipt } = await remindersFixtureDraw(root, 'approved');
 			expect(receipt).toMatchObject({ status: 'review', fixRounds: 0, costUsd: 0 });
 			expect(receipt.checks[0]?.problems).toEqual([]);
+		}),
+	90_000
+);
+
+test(
+	'HubWorkDialog redraw self-check ignores host-page cards behind modal and adjusts overlay review prompt',
+	() =>
+		withTempDir('design-draw-workdialog-wxp5wq-', async (root) => {
+			const { receipt, asked } = await pageFixtureDraw(root, {
+				page: 'HubWorkDialog',
+				subdir: 'hub-work-dialog-wxp5wq',
+				withReferences: true,
+				mutate: (layout, html) => (layout === 'phone' ? html.replace('390x1060', '390x844') : html)
+			});
+			expect(receipt.status).toBe('review');
+			expect(receipt.checks[0]?.problems).toEqual([]);
+			const review = asked.find((a) => a.stage === 'review')?.prompt ?? '';
+			expect(review).not.toMatch(
+				/phone uses compact icon badges with counts in the top header bar/i
+			);
+			expect(review).toMatch(/phone dialog\/sheet|host-page/i);
+			expect(review).toMatch(/approved reference/i);
+			expect(review).toMatch(/same rows as desktop/i);
+			expect(review).toMatch(/dimmed host-page/i);
+			expect(review).toMatch(/one finding per affected artboard/i);
 		}),
 	90_000
 );

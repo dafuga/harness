@@ -1,4 +1,4 @@
-import { chmod, writeFile } from 'node:fs/promises';
+import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { resolveBuildItem } from '../../../src/commands/development-tooling/build-command/buildTracker';
@@ -44,11 +44,13 @@ function asksForReview(refuse: (args: string[], answers: number[]) => void) {
 }
 
 describe('tracker check with an ignored look-alike', () => {
-	test('a build request is still resolved', () =>
+	test('a build request is still resolved and created with auto-launch disabled', () =>
 		withTempDir('tracker-check-', async (bin) => {
+			const log = join(bin, 'calls.log');
 			const listed = JSON.stringify({ ignored: [unrelated], open: [] });
 			const script = [
 				'#!/bin/sh',
+				`printf '%s\\n' "$*" >> '${log}'`,
 				`if [ "$1" = check ]; then echo '${listed}'; exit 4; fi`,
 				`echo '${JSON.stringify(item)}'`
 			];
@@ -56,6 +58,9 @@ describe('tracker check with an ignored look-alike', () => {
 			await chmod(join(bin, 'tracker'), 0o755);
 			vi.stubEnv('PATH', bin + delimiter + process.env.PATH);
 			expect(await resolveBuildItem('page', 'Pilot')).toMatchObject({ id: item.id });
+			const logged = (await readFile(log, 'utf8')).trim().split('\n');
+			expect(logged.some((line) => line.startsWith('add ') && line.includes('--later'))).toBe(true);
+			expect(logged).toContain(`unlaunch ${item.id} --never`);
 		}));
 
 	test(

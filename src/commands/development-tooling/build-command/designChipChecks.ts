@@ -27,8 +27,8 @@ export function chipConsistencyProblems(snapshots: BoardSnapshot[]): DesignProbl
 	if (!want.length) return outsideProblems;
 	return [
 		...outsideProblems,
-		...(tablet ? tabletChipProblems(tablet, want) : []),
-		...(phone ? phoneChipProblems(phone, want) : [])
+		...(tablet && !tablet.isOverlay ? tabletChipProblems(tablet, want) : []),
+		...(phone && !phone.isOverlay ? phoneChipProblems(phone, want) : [])
 	];
 }
 

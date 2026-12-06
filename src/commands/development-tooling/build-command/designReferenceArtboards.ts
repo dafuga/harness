@@ -162,14 +162,14 @@ export async function artboardRules(
 		'Make the outer layout shell and any desktop or tablet sidebar fill 100% of the artboard height (' +
 			height +
 			'px), never a shorter fixed height.',
-		'Keep status/attention chips in the top header bar beside the page title on desktop and tablet (never at the bottom), and represent them as compact icon badges with counts in the phone top header bar. Keep every section, item and action consistent across all three sizes, and never hide phone list items without a visible "Show N more" control matching the omitted count.',
+		'Keep status/attention chips in the top header bar beside the page title on desktop and tablet (never at the bottom), and represent them as compact icon badges with counts in the phone top header bar. Keep every section, item and action consistent across all three sizes, and never hide phone list items that are shown on desktop without a visible "Show N more" control matching the omitted count.',
 		'Draw every icon as an inline SVG shape, never as an empty box. Leave at least 6px between a chip or badge and the text beside it. Lay rows out in normal flow or flex, never at fixed top offsets or heights, so no text is drawn over another or cut off.',
 		'The artboard is one complete HTML document with <meta name="artboard-size" content="' +
 			box +
 			'"> in its head, every style in one inline <style>, system fonts, and pictures as inline SVG.',
 		'Forbidden: script, link, frame, iframe, object, embed, form, meta refresh, on* handler attributes and any external URL. Keep it under 200 KB.',
 		written ??
-			'Define the LIGHT colour tokens on :root (color-scheme: light), override DARK colour tokens under :root[data-theme="dark"] (color-scheme: dark), and use var(--token) for every colour so light renders light and dark renders dark.',
+			'Define the LIGHT colour tokens on :root (color-scheme: light), override DARK colour tokens under :root[data-theme="dark"] (color-scheme: dark), and use var(--token) for every colour so light renders light and dark renders dark (ensure selected tabs and active controls stay clearly distinct in both light and dark).',
 		...(tokens
 			? [
 					'Project design tokens; reuse these names and keep light on :root and dark under :root[data-theme="dark"]:\n' +
