@@ -4406,6 +4406,15 @@
             "costUsd": 0,
             "cause": "contract",
             "minutes": 1.4521666647245486e-7
+          },
+          {
+            "stage": "tester",
+            "actor": "harness build adopt",
+            "minutes": 2.390376488783331,
+            "costUsd": 0,
+            "result": "fail",
+            "cause": "contract",
+            "detail": "kept candidate 6cf6c6e0bd still fails: e6 expected the icon beside \"Home Home\" (e6) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M3 11l9-8 9 8v10H3z\"/></svg>; seen another icon: <svg viewBox=\"0 0 14 14\"><rect width=\"14\" height=\"14\" rx=\"4\"/></svg> (+4 more)"
           }
         ],
         "module": "hub.page.projects-sessions-reminders",
