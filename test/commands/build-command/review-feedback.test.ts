@@ -61,3 +61,27 @@ test('parseReviewFeedback ignores pilot/Approve plan reviews and preserves Danie
 		feedback: 'Split header'
 	});
 });
+
+test('parseReviewFeedback prefers the latest pinned design over older attachments', () => {
+	const oldUrl = `https://github.com/dafuga/harness/tree/${'a'.repeat(40)}/designs/pilot`;
+	const latestUrl = `https://github.com/dafuga/harness/tree/${'b'.repeat(40)}/designs/pilot`;
+	const item = {
+		id: 'rev2',
+		project: 'harness',
+		question: 'Review the design (0123456789ab)?',
+		resolved: true,
+		needs_daniel: false,
+		answered_by: 'Daniel',
+		answer: 'Request changes\nTighten padding',
+		attachments: [
+			{ kind: 'design', url: oldUrl },
+			{ kind: 'design', url: latestUrl }
+		],
+		planning: { artifacts: { design: { links: [{ url: latestUrl }] } } }
+	};
+	expect(parseReviewFeedback(item, 'design')).toMatchObject({
+		canvas: 'pilot',
+		previousCommit: 'b'.repeat(40),
+		feedback: 'Tighten padding'
+	});
+});
