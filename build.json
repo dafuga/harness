@@ -4029,7 +4029,7 @@
         "image": "shared-0.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/select-field-button.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/select-field-button.vault-backup-dialog.test.ts",
         "task": "build-1xen70ntt2-select-field-button",
         "uses": [],
         "reused": false,
@@ -4055,9 +4055,20 @@
             "minutes": 2.5787689579166706
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "VaultBackupDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/SelectFieldButton.svelte: e72 [example] expected: text \"Studio Mac\" visible to a person; seen: not in the page (DOM text: \"Choose a repository\") | e69 [look] expected: the icon (e69) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M2 20h20\"/></svg>; seen: no icon: the part draws 1 icon where the design draws 2 | e73 [look] expected: the icon (e73) drawn in rgb(13,26,38), at 18x18px, as the design has it; seen: drawn in rgb(86,96,106), at 12x12px | e68 [style] expected: border 1px solid rgb(178,184,191), as the design draws this part (e68); seen: border 1px solid rgb(207,214,224) | shared-0.png [picture] expected: the part 472x45 px, the size the design crop draws it (each side within 2px or 4%); seen: 470x42 px | shared-0.png [picture] expected: rgb(178,184,191) (grey) over 5% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-0.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 6% of the built part | shared-0.png [picture] expected: a border rgb(178,184,191) (grey) on all four sides, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-0.png [picture] expected: text and icons as heavy as in the design crop: 334.3 pixels of full contrast against the background (within 15%); seen: 236.1 pixels: 29% lighter (thinner, smaller or paler) | shared-0.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 13% without one, mostly within 436x14 px at 16,16 of the part: another shape, size, weight, colour or place",
+        "module": "hub.component.shared-primitives-select-field-button",
+        "registered": "6fa620f4d27f60f2ecaf95aeb8d6a7b8e1750dd3",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/select-field-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/select-field-button.vault-backup-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Labeled form row",
