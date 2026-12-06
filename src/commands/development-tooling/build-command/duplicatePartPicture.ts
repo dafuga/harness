@@ -16,8 +16,8 @@ const boxKey = (p: PicturedPart) => [p.x, p.y, p.width, p.height].join(',');
 const wraps = (wrapper: PicturedPart, concrete: PicturedPart) =>
 	wrapperName.test(wrapper.name) && Boolean(wrapper.usedBy?.includes(concrete.name));
 
-function isAncestor(elements: Elements, ancestorId: string, childId: string): boolean {
-	if (ancestorId === childId) return true;
+function isStrictAncestor(elements: Elements, ancestorId: string, childId: string): boolean {
+	if (ancestorId === childId) return false;
 	const parent = new Map(elements.map((e) => [e.id, e.parent]));
 	for (let up = parent.get(childId); up && up !== '-'; up = parent.get(up)) {
 		if (up === ancestorId) return true;
@@ -34,7 +34,7 @@ function singleItemPair(
 	if (!elements || container.ids?.length !== 1 || item.ids?.length !== 1) return false;
 	const [containerId, itemId] = [container.ids[0], item.ids[0]];
 	return (
-		isAncestor(elements, containerId, itemId) && likeSiblings(elements, itemId).length === 0
+		isStrictAncestor(elements, containerId, itemId) && likeSiblings(elements, itemId).length === 0
 	);
 }
 
