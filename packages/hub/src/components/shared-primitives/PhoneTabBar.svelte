@@ -32,6 +32,16 @@
 				{ label: 'Agents' },
 				{ label: 'More' }
 			]
+		},
+		VaultSettingsPage: {
+			variant: 'dark-counts',
+			items: [
+				{ label: 'Home' },
+				{ label: 'Tasks', count: '3', tone: 'error' },
+				{ label: 'Reminders', count: '2', tone: 'primary' },
+				{ label: 'Agents' },
+				{ label: 'More', active: true }
+			]
 		}
 	};
 </script>
@@ -42,10 +52,12 @@
 		variant
 	}: {
 		items: { label: string; count?: string; tone?: 'error' | 'primary'; active?: boolean }[];
-		variant?: 'default' | 'private-browsers' | 'counted-tabs';
+		variant?: 'default' | 'private-browsers' | 'counted-tabs' | 'dark-counts';
 	} = $props();
 	const designed = $derived(variant === 'private-browsers');
 	const counted = $derived(variant === 'counted-tabs');
+	// Count text takes the dark page text colour on its fill, as the Vault settings design draws it.
+	const darkCounts = $derived(variant === 'dark-counts');
 </script>
 
 <!-- Tab icons are fixed design markup, chosen by tab position and by the page's variant. -->
@@ -129,7 +141,7 @@
 {/snippet}
 
 <hx-nav
-	class={`phone-tab-bar-bar${designed ? ' phone-tab-bar-bar-pb' : ''}${counted ? ' phone-tab-bar-bar-counted' : ''}`}
+	class={`phone-tab-bar-bar${designed ? ' phone-tab-bar-bar-pb' : ''}${counted ? ' phone-tab-bar-bar-counted' : ''}${darkCounts ? ' phone-tab-bar-bar-dark-counts' : ''}`}
 	aria-label="Primary"
 	data-harness-component="phone-tab-bar"
 >
@@ -277,6 +289,18 @@
 	}
 	.phone-tab-bar-bar-counted .phone-tab-bar-count-primary {
 		background: var(--hx-color-warning-fill);
+		color: var(--hx-color-text);
+	}
+	.phone-tab-bar-bar-dark-counts {
+		height: 81px;
+	}
+	.phone-tab-bar-bar-dark-counts .phone-tab-bar-count {
+		color: var(--hx-color-text);
+	}
+	.phone-tab-bar-bar-dark-counts .phone-tab-bar-ink-muted > .phone-tab-bar-icon {
+		color: var(--hx-color-text-supporting);
+	}
+	.phone-tab-bar-bar-dark-counts .phone-tab-bar-ink-current > .phone-tab-bar-icon {
 		color: var(--hx-color-text);
 	}
 </style>
