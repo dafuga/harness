@@ -22,6 +22,8 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/ModuleTaskRunError.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/ProviderRequestGate.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/TaskOutputOverflowError.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/antigravityDesignCall.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/claudeLaunchAuth.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess.ts",
@@ -60,6 +62,15 @@
 			"ProviderRequestGate.origin",
 			"ProviderRequestGate.close",
 			"TaskOutputOverflowError",
+			"antigravityModel",
+			"prepareAntigravityPrompt",
+			"antigravityCommand",
+			"knownDesignFailureReason",
+			"readAntigravityResult",
+			"systemAccountName",
+			"claudeUserIdentity",
+			"applyClaudeAuthEnvironment",
+			"resolveClaudeExecutable",
 			"codexTaskCommand",
 			"codexWritableRoots",
 			"CodexTaskSelection",
@@ -67,8 +78,10 @@
 			"collectTaskProcess",
 			"CollectTaskOptions",
 			"TaskSettlement",
+			"agyModelSlug",
 			"geminiTaskCommand",
 			"completeGeminiTask",
+			"resolveAgyExecutable",
 			"managedTaskSessions",
 			"LaunchGeneration",
 			"CompleteGeneration",
@@ -156,6 +169,91 @@
 				"required": false
 			},
 			{
+				"name": "antigravityModel.request",
+				"type": "DesignCall",
+				"required": true
+			},
+			{
+				"name": "prepareAntigravityPrompt.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "prepareAntigravityPrompt.prompt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "prepareAntigravityPrompt.images",
+				"type": "Buffer[]",
+				"required": false
+			},
+			{
+				"name": "antigravityCommand.request",
+				"type": "DesignCall",
+				"required": true
+			},
+			{
+				"name": "antigravityCommand.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "knownDesignFailureReason.message",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readAntigravityResult.stdout",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readAntigravityResult.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readAntigravityResult.code",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readAntigravityResult.matchesModel",
+				"type": "(reported: string | undefined, expected: string) => boolean",
+				"required": true
+			},
+			{
+				"name": "claudeUserIdentity.env",
+				"type": "Environment",
+				"required": true
+			},
+			{
+				"name": "claudeUserIdentity.account",
+				"type": "() => string | undefined",
+				"required": false
+			},
+			{
+				"name": "applyClaudeAuthEnvironment.source",
+				"type": "Environment",
+				"required": true
+			},
+			{
+				"name": "applyClaudeAuthEnvironment.target",
+				"type": "Environment",
+				"required": true
+			},
+			{
+				"name": "resolveClaudeExecutable.executable",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveClaudeExecutable.env",
+				"type": "Environment",
+				"required": true
+			},
+			{
 				"name": "codexTaskCommand.selection",
 				"type": "CodexTaskSelection",
 				"required": true
@@ -194,6 +292,16 @@
 				"required": false,
 				"default": {},
 				"description": "Request gate and the grace periods after exit and after a Claude result event. Defaults to none, with a 5 second result grace."
+			},
+			{
+				"name": "agyModelSlug.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "agyModelSlug.effort",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "geminiTaskCommand.selection",
@@ -814,6 +922,207 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "antigravityModel",
+				"inputs": [
+					{
+						"name": "antigravityModel.request",
+						"type": "DesignCall",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "antigravityModel",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "prepareAntigravityPrompt",
+				"inputs": [
+					{
+						"name": "prepareAntigravityPrompt.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "prepareAntigravityPrompt.prompt",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "prepareAntigravityPrompt.images",
+						"type": "Buffer[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "prepareAntigravityPrompt",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "antigravityCommand",
+				"inputs": [
+					{
+						"name": "antigravityCommand.request",
+						"type": "DesignCall",
+						"required": true
+					},
+					{
+						"name": "antigravityCommand.model",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "antigravityCommand",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "knownDesignFailureReason",
+				"inputs": [
+					{
+						"name": "knownDesignFailureReason.message",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "knownDesignFailureReason",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readAntigravityResult",
+				"inputs": [
+					{
+						"name": "readAntigravityResult.stdout",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readAntigravityResult.model",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readAntigravityResult.code",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "readAntigravityResult.matchesModel",
+						"type": "(reported: string | undefined, expected: string) => boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readAntigravityResult",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "systemAccountName",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "systemAccountName",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "claudeUserIdentity",
+				"inputs": [
+					{
+						"name": "claudeUserIdentity.env",
+						"type": "Environment",
+						"required": true
+					},
+					{
+						"name": "claudeUserIdentity.account",
+						"type": "() => string | undefined",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeUserIdentity",
+						"type": "{ USER?: string; LOGNAME?: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "applyClaudeAuthEnvironment",
+				"inputs": [
+					{
+						"name": "applyClaudeAuthEnvironment.source",
+						"type": "Environment",
+						"required": true
+					},
+					{
+						"name": "applyClaudeAuthEnvironment.target",
+						"type": "Environment",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "applyClaudeAuthEnvironment",
+						"type": "Environment"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveClaudeExecutable",
+				"inputs": [
+					{
+						"name": "resolveClaudeExecutable.executable",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveClaudeExecutable.env",
+						"type": "Environment",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveClaudeExecutable",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "codexTaskCommand",
 				"inputs": [
 					{
@@ -905,6 +1214,29 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "agyModelSlug",
+				"inputs": [
+					{
+						"name": "agyModelSlug.model",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "agyModelSlug.effort",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "agyModelSlug",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "geminiTaskCommand",
 				"inputs": [
 					{
@@ -945,6 +1277,18 @@
 					{
 						"name": "completeGeminiTask",
 						"type": "TaskRunResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveAgyExecutable",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "resolveAgyExecutable",
+						"type": "string"
 					}
 				],
 				"errors": [],

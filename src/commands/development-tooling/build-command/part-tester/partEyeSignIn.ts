@@ -1,29 +1,13 @@
 // @harness-uid u_kw7hf3onif
-import { spawn, spawnSync } from 'node:child_process';
-import { userInfo } from 'node:os';
+import { spawn } from 'node:child_process';
+import {
+	applyClaudeAuthEnvironment,
+	claudeUserIdentity,
+	resolveClaudeExecutable,
+	systemAccountName
+} from '../../../../adapters/agents-providers/module-task-runner-adapter/claudeLaunchAuth';
 
 type Environment = Record<string, string | undefined>;
-
-/**
- * The account this process runs as, asked of the operating system itself: `id` names the user
- * of this process from the system's own records. `os.userInfo()` is asked only outside Bun:
- * Bun answers it from USER and calls a user it is not told "unknown", which is a guess. None
- * when the system names none.
- */
-function accountName(): string | undefined {
-	const options = { encoding: 'utf8' as const, timeout: 5000, env: { PATH: '/usr/bin:/bin' } };
-	const asked = spawnSync('id', ['-un'], options);
-	const name = asked.status === 0 ? asked.stdout.trim() : '';
-	if (name || process.versions.bun) return name || undefined;
-	try {
-		return userInfo().username || undefined;
-	} catch {
-		return undefined;
-	}
-}
-
-/** A variable that is set to nothing names nobody. */
-const named = (value?: string) => (value === '' ? undefined : value);
 
 /**
  * The sign-in a reviewer's process is given: USER and LOGNAME, and nothing else. On a Mac the
@@ -34,10 +18,9 @@ const named = (value?: string) => (value === '' ? undefined : value);
  */
 export function reviewerSignIn(
 	env: Environment,
-	account: () => string | undefined = accountName
+	account: () => string | undefined = systemAccountName
 ): { USER?: string; LOGNAME?: string } {
-	const user = named(env.USER) ?? named(env.LOGNAME) ?? account();
-	return user ? { USER: user, LOGNAME: named(env.LOGNAME) ?? user } : {};
+	return claudeUserIdentity(env, account);
 }
 
 /**
@@ -57,9 +40,10 @@ const askMs = 20_000;
  */
 export function claudeSignedIn(env: Environment = process.env): Promise<boolean | undefined> {
 	const { PATH, HOME, TMPDIR } = env;
-	const given = { PATH, HOME, TMPDIR, ...reviewerSignIn(env) };
+	const given = applyClaudeAuthEnvironment(env, { PATH, HOME, TMPDIR });
+	const executable = resolveClaudeExecutable('claude', given);
 	return new Promise((resolve) => {
-		const child = spawn('claude', ['auth', 'status'], {
+		const child = spawn(executable, ['auth', 'status'], {
 			...{ env: given, timeout: askMs },
 			stdio: ['ignore', 'pipe', 'ignore']
 		});

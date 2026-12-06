@@ -21,6 +21,7 @@ import { ModuleTaskRunError } from './ModuleTaskRunError';
 import { collectTaskProcess } from './collectTaskProcess';
 import { hardContextTokens, providerCompactionTokens } from './sessionPolicy';
 import { paidCallRefusal } from '../../../utils/agents-providers/buildMockSwitch';
+import { applyClaudeAuthEnvironment, resolveClaudeExecutable } from './claudeLaunchAuth';
 
 /**
  * Keep native subscription auth on this host. The Docker pilot runs offline. `admitted` is given
@@ -108,9 +109,16 @@ async function runNativeTaskProcess(
 	const meter = new ProviderSessionAdapter(input.provider, join(env.HOME ?? homedir(), '.codex'));
 	const gate = new ProviderRequestGate(input.provider, () => meter.sample().peakContextTokens);
 	try {
-		if (input.provider === 'claude') env.ANTHROPIC_BASE_URL = gate.origin;
+		if (input.provider === 'claude') {
+			applyClaudeAuthEnvironment(process.env, env);
+			env.ANTHROPIC_BASE_URL = gate.origin;
+		}
 		const guarded = guardedProviderCommand(command, input.provider, gate.origin);
-		const argv = input.provider === 'gemini' ? [...guarded, '--print', input.prompt] : guarded;
+		const resolved =
+			input.provider === 'claude' && guarded.length > 0
+				? [resolveClaudeExecutable(guarded[0], env), ...guarded.slice(1)]
+				: guarded;
+		const argv = input.provider === 'gemini' ? [...resolved, '--print', input.prompt] : resolved;
 		const child = spawn(argv[0], argv.slice(1), {
 			cwd: input.cwd,
 			env,
