@@ -4136,6 +4136,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabelValuePair.svelte: e77 [example] expected: text \"Device ID\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e78 [example] expected: text \"HX-7K2Q-4M9P-0D15\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | shared-3.png [picture] expected: text and icons as heavy as in the design crop: 374.9 pixels of full contrast against the background (within 15%); seen: 474.5 pixels: 27% heavier (bolder, larger or darker) | shared-3.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 16% without one, mostly within 132x34 px at 0,5 of the part: another shape, size, weight, colour or place",
             "cause": "differs",
             "minutes": 1.3259335340166698
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-1xen70ntt2-label-value-pair for hub.component.shared-primitives-label-value-pair at 6fa620f4d27f60f2ecaf95aeb8d6a7b8e1750dd3",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.07662021623332985
           }
         ],
         "action": "edit",
