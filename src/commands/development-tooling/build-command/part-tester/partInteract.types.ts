@@ -1,0 +1,40 @@
+// @harness-uid u_kw7hf3onif
+import type { Edges } from './partVisibility.types';
+
+/**
+ * What one control did when a person hovered, focused and clicked it in the mounted part. A
+ * step the control could not take, such as focusing a disabled one, is left out.
+ */
+export interface ControlTrial {
+	/** The place of the control's row among the part's rows. */
+	index: number;
+	role: string;
+	name: string;
+	/** Disabled by the `disabled` attribute or `aria-disabled`, before it was clicked. */
+	disabled: boolean;
+	/** It carries a state a click is to change: checked, pressed, selected or expanded. */
+	stateful: boolean;
+	hover?: { from: Edges; to: Edges; hidden: boolean };
+	/** `changed`: its picture differs when the keyboard focus is on it. */
+	focus?: { changed: boolean };
+	/** Its state before and after a click, and whether its picture changed. */
+	click?: { before: string | null; after: string | null; changed: boolean };
+}
+
+/** The controls a part's rows name that a person can click, in the page the part is mounted in. */
+export interface InteractInput {
+	html: string;
+	viewport: { width: number; height: number };
+	/** The script that mounts the part: `partClient.mount(target, props)`. */
+	client: string;
+	props: Record<string, unknown>;
+	rows: { kind: 'text' | 'control'; role?: string; value: string }[];
+	/** Where to save the picture of each control before its click and after it. */
+	shot: string;
+}
+
+/** What the interaction render saw: a trial for each control, and why it could not run. */
+export interface InteractSight {
+	trials: ControlTrial[];
+	skipped?: string;
+}
