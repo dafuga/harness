@@ -4346,6 +4346,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 4.1947686192
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7: e171 expected text colour rgb(86,96,106), text size 10px, line-height 14px (1.4), as the design draws \"Today 17:30 Car\"; seen text colour rgb(13,26,38), text size 16px, line-height normal (+4 more)",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 3.064666680681209e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-personal-reminders-section",
