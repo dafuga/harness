@@ -290,6 +290,13 @@
           "branch": "build/integration-4dec",
           "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
           "state": "reuse"
+        },
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
         }
       },
       {
