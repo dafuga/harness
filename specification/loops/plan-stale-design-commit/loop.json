@@ -2,7 +2,7 @@
 	"name": "plan-stale-design-commit",
 	"goal": "Mark a plan stale only when its approved design commit changes, keeping 1px render drift current (#949)",
 	"createdAt": "2026-12-05T23:57:47.861Z",
-	"updatedAt": "2026-12-06T00:22:34.132Z",
+	"updatedAt": "2026-12-06T00:29:17.342Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -55,7 +55,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T00:29:17.342Z",
+			"evidence": "13 build-command test files (74/74 tests) passed, tsc --noEmit and eslint 0 errors, loop red/green recorded (e319044e99 / cf2e166a12 / b906995ee3). No app UI changed."
 		}
 	],
 	"evaluators": [
