@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubWorkDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: Work in progress\",\"div: 12 tasks across 6 projects\",\"svg\",\"button: Soonest first\",\"button: By project\",\"span: Show done\",\"div: Approve the Nudge production window\",\"div: Nudge · Chief of Staff · Needs you\",\"span: overdue 20m\",\"div: Nudge real-call tests on staging\",\"div: Nudge · Grok Bot · In progress\",\"span: in 25m\",\"div: Replay spoke queues after hub restart\",\"div: Tracker · Tracker keeper · In progress\"],\"holdsWhole\":[]},{\"name\":\"Sort control\",\"description\":\"Two buttons, 'Soonest first' and 'By project' (about 200x32 group), in the top row. Chooses the order of the work list.\",\"contains\":[\"button: Soonest first\",\"button: By project\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":3},{\"name\":\"Show done toggle\",\"description\":\"'Show done' control (about 88x32) in the top row, after the sort control. Shows or hides completed tasks in the work list.\",\"contains\":[\"span: Show done\"],\"holdsWhole\":[\"span\"],\"section\":true,\"enlarged\":4},{\"name\":\"Work list\",\"description\":\"Container (about 640x600) of 11 stacked task rows, grouped as one section. Each row has a task title, a meta line of project · agent · status (Needs you, In progress, Blocked), and a due label on the right (for example overdue 20m, in 25m, in 1h, tomorrow 07:00, tomorrow, or a weekday).\",\"contains\":[\"div: Approve the Nudge production window\",\"div: Nudge · Chief of Staff · Needs you\",\"span: overdue 20m\",\"div: Nudge real-call tests on staging\",\"div: Nudge · Grok Bot · In progress\",\"span: in 25m\",\"div: Replay spoke queues after hub restart\",\"div: Tracker · Tracker keeper · In progress\",\"span: in 1h\",\"div: Hub home redesign mockups\",\"div: Harness · Harness builder · In progress\",\"span: in 6h\",\"div: Morning brief template refresh\",\"div: Chief of Staff · Chief of Staff · In progress\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Action button\",\"description\":\"Text-only button (no icon) used for the sort options in the sort control. Visible labels: 'Soonest first' and 'By project'. Only the plain variant appears on this design; primary and secondary variants are not visible.\",\"contains\":[\"button: Soonest first\"],\"holdsWhole\":[\"button\"],\"enlarged\":5}]",
+    "images": [
+      "c39f919e92b1c430610eb8c9ec79753b9ab746f1277859afc402f51ca089dc4f",
+      "43dbabc1f34147b2095c2a169f5ddfffb89488ef424f27b077df20f195081113",
+      "375c415a37c7f5549565dcd32202feecf29fdf4d55b501b567351275f78e4026",
+      "b19d450f6bad6a16be69615a2e0d83e54c526b11ef276e1b6585f096631f71ec",
+      "661ab13a5d0e903bf4f231b53f17dcc082fdbb0488ebc770d32aa1fd19f7eea2"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.009600399999999999,
+    "minutes": 4.058060279366669,
+    "usage": {
+      "input_tokens": 4634,
+      "output_tokens": 18274,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubWorkDialog",
+        "problem": "none",
+        "reason": "The full page is shown with sidebar, header chips, dashboard cards, dialog and footer text, and nothing is cut off at any edge."
+      },
+      {
+        "name": "Sort control",
+        "problem": "none",
+        "reason": "Both 'Soonest first' and 'By project' sit inside the complete grey segmented group, whose rounded corners are intact, with no other content in the crop."
+      },
+      {
+        "name": "Show done toggle",
+        "problem": "none",
+        "reason": "The whole 'Show done' pill is visible with both rounded ends and its label, and no sort buttons or other content appear beside it."
+      },
+      {
+        "name": "Work list",
+        "problem": "none",
+        "reason": "The full container is shown with its rounded corners on all sides and all 11 task rows, including meta lines and due labels, with nothing beside it."
+      },
+      {
+        "name": "Action button",
+        "problem": "none",
+        "reason": "A single plain 'Soonest first' button is fully visible with rounded edges and its label, and no neighbouring button appears in the crop."
+      }
+    ]
+  },
+  "validation": "passed"
+}

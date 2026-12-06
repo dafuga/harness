@@ -1,0 +1,50 @@
+{
+  "components": [
+    {
+      "name": "Action button",
+      "description": "Text-only button (no icon) used for the sort options in the sort control. Visible labels: 'Soonest first' and 'By project'. Only the plain variant appears on this design; primary and secondary variants are not visible.",
+      "usedBy": [
+        "Sort control"
+      ],
+      "decision": "adapt",
+      "library": "TextButton"
+    },
+    {
+      "name": "Toggle",
+      "description": "On/off toggle with the visible label 'Show done', placed in the same toolbar as the sort control.",
+      "usedBy": [
+        "Show done toggle"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Task list",
+      "description": "List container that holds the task rows shown in the work list, with one task row per visible task.",
+      "usedBy": [
+        "Work list"
+      ],
+      "decision": "adapt",
+      "library": "ItemList"
+    },
+    {
+      "name": "Task row",
+      "description": "Wide row for a single task. Shows the task title (for example 'Approve the Nudge production window'), a second text line with project, owner and status (for example 'Nudge · Chief of Staff · Needs you'), and one due badge alongside the title block.",
+      "usedBy": [
+        "Task list"
+      ],
+      "decision": "adapt",
+      "library": "ReminderRow"
+    },
+    {
+      "name": "Due badge",
+      "description": "Small label showing when a task is due, for example 'overdue 20m', 'in 25m', 'in 1h', 'in 6h', 'tomorrow 07:00', 'tomorrow', or a weekday such as 'Mon', 'Tue', 'Wed' or 'Thu'. The 'overdue 20m' label is the only overdue one.",
+      "usedBy": [
+        "Task row"
+      ],
+      "decision": "adapt",
+      "library": "StatusBadge"
+    }
+  ],
+  "notes": []
+}

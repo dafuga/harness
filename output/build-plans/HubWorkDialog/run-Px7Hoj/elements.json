@@ -1,0 +1,1226 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "Work in progress",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(242, 245, 250);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "680x736",
+    "rect": {
+      "x": 380,
+      "y": 114,
+      "width": 680,
+      "height": 732
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "680x72",
+    "rect": {
+      "x": 381,
+      "y": 115,
+      "width": 678,
+      "height": 71
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 401,
+      "y": 133,
+      "width": 150,
+      "height": 41
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e192",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Work in progress",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "152x24",
+    "rect": {
+      "x": 401,
+      "y": 133,
+      "width": 150,
+      "height": 22
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e192",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "12 tasks across 6 projects",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 401,
+      "y": 158,
+      "width": 150,
+      "height": 16
+    }
+  },
+  {
+    "id": "e195",
+    "parent": "e191",
+    "tag": "button",
+    "role": "",
+    "label": "×",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1007,
+      "y": 133,
+      "width": 32,
+      "height": 33
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e195",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1016,
+      "y": 142,
+      "width": 14,
+      "height": 15
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "680x48",
+    "rect": {
+      "x": 381,
+      "y": 185,
+      "width": 678,
+      "height": 45
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e198",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(227, 230, 234);fg:rgb(26, 35, 48);border:none",
+    "trimmed": false,
+    "size": "200x32",
+    "rect": {
+      "x": 401,
+      "y": 185,
+      "width": 199,
+      "height": 33
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e199",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Soonest first",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:none",
+    "trimmed": false,
+    "size": "104x24",
+    "rect": {
+      "x": 404,
+      "y": 188,
+      "width": 102,
+      "height": 27
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e199",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "By project",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "88x24",
+    "rect": {
+      "x": 509,
+      "y": 188,
+      "width": 88,
+      "height": 27
+    }
+  },
+  {
+    "id": "e202",
+    "parent": "e198",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Show done",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(111, 118, 131);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "88x32",
+    "rect": {
+      "x": 948,
+      "y": 187,
+      "width": 91,
+      "height": 29
+    }
+  },
+  {
+    "id": "e203",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x600",
+    "rect": {
+      "x": 401,
+      "y": 229,
+      "width": 638,
+      "height": 596
+    }
+  },
+  {
+    "id": "e204",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 230,
+      "width": 636,
+      "height": 54
+    }
+  },
+  {
+    "id": "e205",
+    "parent": "e204",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "248x32",
+    "rect": {
+      "x": 416,
+      "y": 240,
+      "width": 246,
+      "height": 34
+    }
+  },
+  {
+    "id": "e206",
+    "parent": "e205",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Approve the Nudge production window",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "248x16",
+    "rect": {
+      "x": 416,
+      "y": 240,
+      "width": 246,
+      "height": 17
+    }
+  },
+  {
+    "id": "e207",
+    "parent": "e205",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Nudge · Chief of Staff · Needs you",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "248x16",
+    "rect": {
+      "x": 416,
+      "y": 259,
+      "width": 246,
+      "height": 15
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e204",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "overdue 20m",
+    "painted": true,
+    "style": "bg:rgb(246, 217, 220);fg:rgb(163, 34, 46);border:none",
+    "trimmed": false,
+    "size": "88x24",
+    "rect": {
+      "x": 935,
+      "y": 247,
+      "width": 89,
+      "height": 20
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 283,
+      "width": 636,
+      "height": 55
+    }
+  },
+  {
+    "id": "e210",
+    "parent": "e209",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x32",
+    "rect": {
+      "x": 416,
+      "y": 294,
+      "width": 201,
+      "height": 34
+    }
+  },
+  {
+    "id": "e211",
+    "parent": "e210",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Nudge real-call tests on staging",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 294,
+      "width": 201,
+      "height": 17
+    }
+  },
+  {
+    "id": "e212",
+    "parent": "e210",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Nudge · Grok Bot · In progress",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 313,
+      "width": 201,
+      "height": 15
+    }
+  },
+  {
+    "id": "e213",
+    "parent": "e209",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "in 25m",
+    "painted": true,
+    "style": "bg:rgb(241, 233, 207);fg:rgb(138, 106, 16);border:none",
+    "trimmed": false,
+    "size": "56x24",
+    "rect": {
+      "x": 970,
+      "y": 301,
+      "width": 54,
+      "height": 20
+    }
+  },
+  {
+    "id": "e214",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 337,
+      "width": 636,
+      "height": 55
+    }
+  },
+  {
+    "id": "e215",
+    "parent": "e214",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "240x32",
+    "rect": {
+      "x": 416,
+      "y": 348,
+      "width": 239,
+      "height": 34
+    }
+  },
+  {
+    "id": "e216",
+    "parent": "e215",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Replay spoke queues after hub restart",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "240x16",
+    "rect": {
+      "x": 416,
+      "y": 348,
+      "width": 239,
+      "height": 17
+    }
+  },
+  {
+    "id": "e217",
+    "parent": "e215",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Tracker · Tracker keeper · In progress",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "240x16",
+    "rect": {
+      "x": 416,
+      "y": 367,
+      "width": 239,
+      "height": 15
+    }
+  },
+  {
+    "id": "e218",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "in 1h",
+    "painted": true,
+    "style": "bg:rgb(241, 233, 207);fg:rgb(138, 106, 16);border:none",
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 982,
+      "y": 355,
+      "width": 42,
+      "height": 20
+    }
+  },
+  {
+    "id": "e219",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 391,
+      "width": 636,
+      "height": 55
+    }
+  },
+  {
+    "id": "e220",
+    "parent": "e219",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x32",
+    "rect": {
+      "x": 416,
+      "y": 402,
+      "width": 203,
+      "height": 34
+    }
+  },
+  {
+    "id": "e221",
+    "parent": "e220",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Hub home redesign mockups",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 402,
+      "width": 203,
+      "height": 17
+    }
+  },
+  {
+    "id": "e222",
+    "parent": "e220",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Harness · Harness builder · In progress",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 421,
+      "width": 203,
+      "height": 15
+    }
+  },
+  {
+    "id": "e223",
+    "parent": "e219",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "in 6h",
+    "painted": true,
+    "style": "bg:rgb(227, 230, 234);fg:rgb(68, 77, 88);border:none",
+    "trimmed": false,
+    "size": "48x24",
+    "rect": {
+      "x": 979,
+      "y": 409,
+      "width": 45,
+      "height": 20
+    }
+  },
+  {
+    "id": "e224",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 445,
+      "width": 636,
+      "height": 55
+    }
+  },
+  {
+    "id": "e225",
+    "parent": "e224",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "216x32",
+    "rect": {
+      "x": 416,
+      "y": 456,
+      "width": 216,
+      "height": 34
+    }
+  },
+  {
+    "id": "e226",
+    "parent": "e225",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Morning brief template refresh",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 416,
+      "y": 456,
+      "width": 216,
+      "height": 17
+    }
+  },
+  {
+    "id": "e227",
+    "parent": "e225",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Chief of Staff · Chief of Staff · In progress",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 416,
+      "y": 475,
+      "width": 216,
+      "height": 15
+    }
+  },
+  {
+    "id": "e228",
+    "parent": "e224",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "tomorrow 07:00",
+    "painted": true,
+    "style": "bg:rgb(227, 230, 234);fg:rgb(68, 77, 88);border:none",
+    "trimmed": false,
+    "size": "104x24",
+    "rect": {
+      "x": 920,
+      "y": 463,
+      "width": 104,
+      "height": 20
+    }
+  },
+  {
+    "id": "e229",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 499,
+      "width": 636,
+      "height": 55
+    }
+  },
+  {
+    "id": "e230",
+    "parent": "e229",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "168x32",
+    "rect": {
+      "x": 416,
+      "y": 510,
+      "width": 170,
+      "height": 34
+    }
+  },
+  {
+    "id": "e231",
+    "parent": "e230",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Tunnel health check",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "168x16",
+    "rect": {
+      "x": 416,
+      "y": 510,
+      "width": 170,
+      "height": 17
+    }
+  },
+  {
+    "id": "e232",
+    "parent": "e230",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Grok box · Grok Bot · In progress",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "168x16",
+    "rect": {
+      "x": 416,
+      "y": 529,
+      "width": 170,
+      "height": 15
+    }
+  },
+  {
+    "id": "e233",
+    "parent": "e229",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "tomorrow",
+    "painted": true,
+    "style": "bg:rgb(227, 230, 234);fg:rgb(68, 77, 88);border:none",
+    "trimmed": false,
+    "size": "72x24",
+    "rect": {
+      "x": 954,
+      "y": 517,
+      "width": 70,
+      "height": 20
+    }
+  },
+  {
+    "id": "e234",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 553,
+      "width": 636,
+      "height": 55
+    }
+  },
+  {
+    "id": "e235",
+    "parent": "e234",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x32",
+    "rect": {
+      "x": 416,
+      "y": 564,
+      "width": 201,
+      "height": 34
+    }
+  },
+  {
+    "id": "e236",
+    "parent": "e235",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Signed desktop release pipeline",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 564,
+      "width": 201,
+      "height": 17
+    }
+  },
+  {
+    "id": "e237",
+    "parent": "e235",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Harness · Release bot · Blocked",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 583,
+      "width": 201,
+      "height": 15
+    }
+  },
+  {
+    "id": "e238",
+    "parent": "e234",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Mon",
+    "painted": true,
+    "style": "bg:rgb(227, 230, 234);fg:rgb(68, 77, 88);border:none",
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 982,
+      "y": 571,
+      "width": 42,
+      "height": 20
+    }
+  },
+  {
+    "id": "e239",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 607,
+      "width": 636,
+      "height": 55
+    }
+  },
+  {
+    "id": "e240",
+    "parent": "e239",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "168x32",
+    "rect": {
+      "x": 416,
+      "y": 618,
+      "width": 168,
+      "height": 34
+    }
+  },
+  {
+    "id": "e241",
+    "parent": "e240",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Pricing FAQ copy review",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "168x16",
+    "rect": {
+      "x": 416,
+      "y": 618,
+      "width": 168,
+      "height": 17
+    }
+  },
+  {
+    "id": "e242",
+    "parent": "e240",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Website · Research · In progress",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "168x16",
+    "rect": {
+      "x": 416,
+      "y": 637,
+      "width": 168,
+      "height": 15
+    }
+  },
+  {
+    "id": "e243",
+    "parent": "e239",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Mon",
+    "painted": true,
+    "style": "bg:rgb(227, 230, 234);fg:rgb(68, 77, 88);border:none",
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 982,
+      "y": 625,
+      "width": 42,
+      "height": 20
+    }
+  },
+  {
+    "id": "e244",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 661,
+      "width": 636,
+      "height": 55
+    }
+  },
+  {
+    "id": "e245",
+    "parent": "e244",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "160x32",
+    "rect": {
+      "x": 416,
+      "y": 672,
+      "width": 158,
+      "height": 34
+    }
+  },
+  {
+    "id": "e246",
+    "parent": "e245",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Carrier busy retry",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "160x16",
+    "rect": {
+      "x": 416,
+      "y": 672,
+      "width": 158,
+      "height": 17
+    }
+  },
+  {
+    "id": "e247",
+    "parent": "e245",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Nudge · Grok Bot · In progress",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "160x16",
+    "rect": {
+      "x": 416,
+      "y": 691,
+      "width": 158,
+      "height": 15
+    }
+  },
+  {
+    "id": "e248",
+    "parent": "e244",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Tue",
+    "painted": true,
+    "style": "bg:rgb(227, 230, 234);fg:rgb(68, 77, 88);border:none",
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 986,
+      "y": 679,
+      "width": 38,
+      "height": 20
+    }
+  },
+  {
+    "id": "e249",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 715,
+      "width": 636,
+      "height": 55
+    }
+  },
+  {
+    "id": "e250",
+    "parent": "e249",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x32",
+    "rect": {
+      "x": 416,
+      "y": 726,
+      "width": 196,
+      "height": 34
+    }
+  },
+  {
+    "id": "e251",
+    "parent": "e250",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Tracker check command",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 726,
+      "width": 196,
+      "height": 17
+    }
+  },
+  {
+    "id": "e252",
+    "parent": "e250",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Tracker · Tracker keeper · In progress",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 745,
+      "width": 196,
+      "height": 15
+    }
+  },
+  {
+    "id": "e253",
+    "parent": "e249",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Wed",
+    "painted": true,
+    "style": "bg:rgb(227, 230, 234);fg:rgb(68, 77, 88);border:none",
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 981,
+      "y": 733,
+      "width": 43,
+      "height": 20
+    }
+  },
+  {
+    "id": "e254",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 769,
+      "width": 636,
+      "height": 55
+    }
+  },
+  {
+    "id": "e255",
+    "parent": "e254",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x32",
+    "rect": {
+      "x": 416,
+      "y": 780,
+      "width": 203,
+      "height": 34
+    }
+  },
+  {
+    "id": "e256",
+    "parent": "e255",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "iOS paired overview checks",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 780,
+      "width": 203,
+      "height": 17
+    }
+  },
+  {
+    "id": "e257",
+    "parent": "e255",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Harness · Harness builder · In progress",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 799,
+      "width": 203,
+      "height": 15
+    }
+  },
+  {
+    "id": "e258",
+    "parent": "e254",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Thu",
+    "painted": true,
+    "style": "bg:rgb(227, 230, 234);fg:rgb(68, 77, 88);border:none",
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 985,
+      "y": 787,
+      "width": 39,
+      "height": 20
+    }
+  }
+]
