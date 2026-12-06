@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"title": "Deploy dialog: promote preprod to production",
+	"artboards": [
+		{
+			"file": "DeployReadyDesktop.html",
+			"title": "Ready to promote on desktop"
+		},
+		{
+			"file": "DeployBlockedDesktop.html",
+			"title": "Blocked on desktop"
+		},
+		{
+			"file": "DeployRunningDesktop.html",
+			"title": "Promotion under way on desktop"
+		},
+		{
+			"file": "DeployReadyPhone.html",
+			"title": "Ready to promote on iPhone"
+		}
+	]
+}
