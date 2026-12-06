@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { BoardDesign, Session } from './designPlanStages.types';
+import type { BoardDesign, Session, StageContext } from './designPlanStages.types';
 import type { DesignPicture } from './designPlanPictures';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -34,7 +34,6 @@ import {
 	partitionElementRegions,
 	planSplitBudgets
 } from './planStageSplit';
-import type { ElementRegion } from './planStageSplit.types';
 import { runSplitDataStage, runSplitMainStage, runSplitSharedStage } from './planStageSplitRunners';
 import type { RepoModuleCatalog } from './moduleCatalog.types';
 import { withReviewFeedback } from './reviewFeedback';
@@ -86,19 +85,6 @@ function boardInventory(name: string, boards: BoardDesign[], primaryElements?: E
 async function isLegacyReplay(replies: string | undefined, stage: string) {
 	if (!replies) return false;
 	return (await hasRecordedStage(replies, stage)) && !(await hasRecordedStage(replies, `${stage}-part-0`));
-}
-
-interface StageContext {
-	name: string;
-	layouts: PlannedLayout[];
-	guidance: string;
-	inventory: string;
-	sectionInventory: string;
-	outline: string;
-	regions: ElementRegion[];
-	alternates: string;
-	repoModules: RepoModuleCatalog;
-	feedback?: string;
 }
 
 async function proposeDataStage(session: Session, ctx: StageContext) {

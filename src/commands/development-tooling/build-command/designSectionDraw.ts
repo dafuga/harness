@@ -14,7 +14,12 @@ import {
 	extractEmbeddedHtml,
 	matchFailingSectionIds
 } from './designSectionSplit';
-import type { ArtboardOutline, DesignSectionSpec, SectionDrawResult } from './designSectionSplit.types';
+import type {
+	ArtboardOutline,
+	DesignSectionSpec,
+	SectionDrawResult,
+	SplitDrawContext
+} from './designSectionSplit.types';
 import type { DrawTools, LayoutAsk } from './designFromReferences.types';
 import type { DrawSession } from './designReferenceDrawing.types';
 
@@ -36,14 +41,6 @@ export const sectionDrawSchema = z.object({
 	css: z.string(),
 	html: z.string().trim().min(1)
 });
-
-interface SplitDrawContext {
-	size: ArtboardSize;
-	allowedTokens: string[];
-	images: Buffer[];
-	compose: <T extends { title: string; html: string }>(made: T) => T;
-	compare?: Parameters<typeof renderedCheck>[2]['compare'];
-}
 
 const clampDesignPrompt = (parts: string[]) =>
 	parts.filter(Boolean).join('\n\n').slice(0, designSplitBudgets.maxSectionCallPromptChars);

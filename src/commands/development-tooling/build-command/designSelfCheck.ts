@@ -4,30 +4,17 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { uiDesignGuide } from '../../../guides/development-tooling/uiDesign';
-import type {
-	ArtboardSize,
-	CanvasBoard
-} from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
+import type { ArtboardSize, CanvasBoard } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { listDesigns } from '../../planning-collaboration/design-command/listDesigns';
 import { chipConsistencyProblems } from './designChipChecks';
-import {
-	crossSizeContentProblems,
-	noteProblems,
-	phoneListProblems,
-	sidebarProblems
-} from './designCrossSizeCheck';
+import { crossSizeContentProblems, noteProblems, phoneListProblems, sidebarProblems } from './designCrossSizeCheck';
 import { designProductRules, hubShellContract } from './designProductRules';
 import type { HubShellContract } from './designProductRules.types';
 import { climb } from './designReferenceDrawing';
 import { designSplitBudgets } from './designSectionSplit';
 import { shrunkPictures, withArtboardPage } from './designReferenceRender';
 import { findCards, findDesignerNotes, findSidebar } from './designSelfCheckDefects';
-import {
-	findCodeInputs,
-	findHeaderMeta,
-	findStatusChips,
-	findTopIconBadges
-} from './designSelfCheckHeader';
+import { findCodeInputs, findHeaderMeta, findStatusChips, findTopIconBadges } from './designSelfCheckHeader';
 import { findContentParityExtras } from './designSelfCheckContent';
 import { findShellMeta, measureRenderLuma } from './designSelfCheckShell';
 import { themeProblems } from './designRenderTheme';

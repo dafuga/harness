@@ -6,7 +6,6 @@ import { ExpectedCliError } from '../../../core/errors';
 import { dataStage, mainStage, proposeDesignPlan, sharedStage } from './designPlanProposal';
 import type { Session } from './designPlanStages.types';
 import type { PlannedLayout } from './layoutParts.types';
-import type { RepoModuleCatalog } from './moduleCatalog.types';
 import { validateStep1Modules } from './modulePlanFault';
 import { assertNoForbiddenPlanNames } from './planForbiddenTerms';
 import {
@@ -23,7 +22,16 @@ import {
 	rankRepoModulesForBatch
 } from './planStageMerge';
 import { planSplitBudgets } from './planStageSplit';
-import type { DataModule, DataNeed, ElementRegion, MainSection, SharedComponent } from './planStageSplit.types';
+import type {
+	DataModule,
+	DataNeed,
+	MainSection,
+	SharedComponent,
+	SplitDataContext,
+	SplitDataDiscoveryContext,
+	SplitMainContext,
+	SplitSharedContext
+} from './planStageSplit.types';
 import { redrawnLayoutNameFault } from './layoutPlanFault';
 import { withReviewFeedback } from './reviewFeedback';
 import { settleSharedParts } from './settleSharedParts';
@@ -51,14 +59,7 @@ function checkNotRedrawn(names: string[], layouts: PlannedLayout[]) {
 
 async function discoverDataRegions(
 	session: Session,
-	ctx: {
-		name: string;
-		guidance: string;
-		outline: string;
-		regions: ElementRegion[];
-		alternates: string;
-		feedback?: string;
-	}
+	ctx: SplitDataDiscoveryContext
 ): Promise<DataNeed[]> {
 	const priorNames: string[] = [];
 	const batches: DataNeed[][] = [];
@@ -93,15 +94,7 @@ async function discoverDataRegions(
 /** Splits Step 1 data/module planning into bounded per-region discovery + <=3-module repo matching. */
 export async function runSplitDataStage(
 	session: Session,
-	ctx: {
-		name: string;
-		guidance: string;
-		outline: string;
-		regions: ElementRegion[];
-		alternates: string;
-		repoModules: RepoModuleCatalog;
-		feedback?: string;
-	}
+	ctx: SplitDataContext
 ): Promise<{ data: DataModule[] }> {
 	const discovered = await discoverDataRegions(session, ctx);
 	if (!ctx.repoModules.allPaths.size) return { data: discovered };
@@ -133,15 +126,7 @@ export async function runSplitDataStage(
 /** Splits Step 2 main-section planning into bounded per-region calls and merges deterministically. */
 export async function runSplitMainStage(
 	session: Session,
-	ctx: {
-		name: string;
-		layouts: PlannedLayout[];
-		guidance: string;
-		outline: string;
-		regions: ElementRegion[];
-		dataNames: string[];
-		feedback?: string;
-	}
+	ctx: SplitMainContext
 ): Promise<{ sections: MainSection[] }> {
 	const priorSections: string[] = [];
 	const batches: MainSection[][] = [];
@@ -183,14 +168,7 @@ export async function runSplitMainStage(
 /** Splits Step 3 shared-component planning into bounded per-region calls and merges deterministically. */
 export async function runSplitSharedStage(
 	session: Session,
-	ctx: {
-		regions: ElementRegion[];
-		owners: string[];
-		layouts: PlannedLayout[];
-		guidance: string;
-		known: string[];
-		feedback?: string;
-	}
+	ctx: SplitSharedContext
 ): Promise<{ components: SharedComponent[] }> {
 	const priorParts: string[] = [];
 	const batches: SharedComponent[][] = [];

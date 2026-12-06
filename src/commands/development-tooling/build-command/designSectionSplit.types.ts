@@ -1,4 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
+import type { renderedCheck } from './designReferenceRender';
+
 export type DesignSectionKind =
 	| 'header'
 	| 'actions'
@@ -34,4 +37,12 @@ export interface ExtractedDesignDoc {
 	pageClass: string;
 	sharedCss: string;
 	sections: DesignSectionSpec[];
+}
+
+export interface SplitDrawContext {
+	size: ArtboardSize;
+	allowedTokens: string[];
+	images: Buffer[];
+	compose: <T extends { title: string; html: string }>(made: T) => T;
+	compare?: Parameters<typeof renderedCheck>[2]['compare'];
 }

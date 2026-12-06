@@ -1,7 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import type { RepoModule } from './moduleCatalog.types';
+import { hasRecordedStage } from './planReplay';
 import { planSplitBudgets } from './planStageSplit';
-import type { DataNeed, MainSection, SharedComponent } from './planStageSplit.types';
+import type { DataNeed, MainSection, SharedComponent, VisionRowShape } from './planStageSplit.types';
 
 const normKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
 const decisionRank: Record<SharedComponent['decision'], number> = { reuse: 3, adapt: 2, new: 1 };
@@ -81,12 +82,6 @@ export function chunkArray<T>(items: T[], size: number): T[][] {
 	return out;
 }
 
-interface VisionRowShape {
-	picture: { width: number; height: number };
-	name: string;
-	description: string;
-}
-
 function batchOverflow(
 	curLen: number,
 	nextLarge: boolean,
@@ -132,4 +127,22 @@ export function partitionVisionBatches<T extends VisionRowShape>(
 	}
 	if (cur.length) batches.push({ offset, rows: cur });
 	return batches;
+}
+
+/** Resolves vision-check batches, preserving 5-row grouping only for legacy single-batch replay fixtures. */
+export async function resolveVisionBatches<T extends VisionRowShape>(
+	rows: T[],
+	replies: string | undefined,
+	passIndex: number
+): Promise<{ offset: number; rows: T[] }[]> {
+	const legacyFive =
+		Boolean(replies) &&
+		(await hasRecordedStage(replies, `vision-check-${passIndex}-0`)) &&
+		!(await hasRecordedStage(replies, `vision-check-${passIndex}-1`)) &&
+		!(await hasRecordedStage(replies, `vision-check-${passIndex}-2`));
+	if (!legacyFive) return partitionVisionBatches(rows);
+	return rows
+		.map((_, i) => i)
+		.filter((i) => i % 5 === 0)
+		.map((offset) => ({ offset, rows: rows.slice(offset, offset + 5) }));
 }

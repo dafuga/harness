@@ -3,7 +3,7 @@ import { elementText } from './designCropCandidates';
 import type { Elements, RenderedItem } from './designCropCandidates.types';
 import type { BoardDesign } from './designPlanStages.types';
 import { collapseOpaqueElements } from './sharedPartFilters';
-import type { ElementRegion } from './planStageSplit.types';
+import type { ElementRegion, ElementTree, RawSlice } from './planStageSplit.types';
 
 /** Explicit prompt and slice budgets keeping every Haiku max plan call small and well under 5 min. */
 export const planSplitBudgets = {
@@ -23,12 +23,6 @@ export const planSplitBudgets = {
 } as const;
 
 const wrapperTags = new Set(['div', 'main', 'body', 'section']);
-
-interface ElementTree {
-	byId: Map<string, RenderedItem>;
-	children: Map<string, RenderedItem[]>;
-	roots: RenderedItem[];
-}
 
 function buildTree(elements: Elements): ElementTree {
 	const byId = new Map(elements.map((el) => [el.id, el]));
@@ -68,12 +62,6 @@ function descendWrappers(tree: ElementTree) {
 		nodes = kids;
 	}
 	return { ancestors, nodes };
-}
-
-interface RawSlice {
-	label: string;
-	ancestors: RenderedItem[];
-	items: RenderedItem[];
 }
 
 function fitsRegion(ancestors: RenderedItem[], items: RenderedItem[]) {
