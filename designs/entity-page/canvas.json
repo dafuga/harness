@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"title": "Entity page: Uses and Used In",
+	"artboards": [
+		{ "file": "EntityPageDesktop.html", "title": "Entity page on desktop" },
+		{ "file": "EntityPageTablet.html", "title": "Entity page on tablet" },
+		{ "file": "EntityPagePhone.html", "title": "Entity page on phone" }
+	]
+}
