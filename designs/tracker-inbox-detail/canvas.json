@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"title": "Tracker inbox item dialog",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Needs you list, desktop"
+		},
+		{
+			"file": "DesktopDialog.html",
+			"title": "Item dialog open, desktop"
+		},
+		{
+			"file": "Mobile.html",
+			"title": "Needs you list, phone"
+		},
+		{
+			"file": "MobileDialog.html",
+			"title": "Item sheet open, phone"
+		}
+	]
+}
