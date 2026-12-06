@@ -4374,7 +4374,7 @@
         "image": "shared-4.png",
         "decision": "adapt",
         "target": "packages/hub/src/components/shared-primitives/ReminderList.svelte",
-        "test": "packages/hub/test/components/shared-primitives/reminder-list.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/reminder-list.hub-reminders-page.test.ts",
         "task": "build-c33x8nxtpy-reminder-list",
         "uses": [
           "ReminderRow"
@@ -4402,9 +4402,20 @@
             "minutes": 2.59600576543333
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubRemindersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderList.svelte: shared-4.png [picture] expected: a border rgb(210,214,220) (light grey) on the top, as the design crop draws it; seen: a border rgb(210,214,220) (light grey) on the top and bottom",
+        "module": "hub.component.shared-primitives-reminder-list",
+        "registered": "f1e665216dc5b71bc43640cdd8b3a6170848b0d9",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/reminder-list.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/reminder-list.hub-reminders-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Reminders toolbar",
