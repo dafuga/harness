@@ -3973,7 +3973,7 @@
         "image": "layout-2.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/phone-tab-bar.hub-reminders-page.test.ts",
         "task": "build-cn480b4p1z-phone-tab-bar",
         "uses": [],
         "reused": false,
@@ -3999,11 +3999,21 @@
             "minutes": 0.1389221438333334
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubRemindersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PhoneTabBar.svelte (the packages/hub/src/components/shared-primitives/PhoneTabBar.svelte layout): e139 [example] expected: button \"Home\" reachable by role and name; seen: no control with that name; controls here: none | e144 [example] expected: button \"3 Tasks\" reachable by role and name; seen: no control with that name; controls here: none | e152 [example] expected: button \"2 Reminders\" reachable by role and name; seen: no control with that name; controls here: none | e159 [example] expected: button \"Agents\" reachable by role and name; seen: no control with that name; controls here: none | e165 [example] expected: button \"More\" reachable by role and name; seen: no control with that name; controls here: none | e150 [look] expected: \"3\" on a background of --hx-color-error-fill, as the design has it; seen: its background is rgb(173, 67, 75) | e157 [look] expected: \"2\" on a background of --hx-color-warning-fill, as the design has it; seen: its background is rgb(243, 195, 59) | e141 [look] expected: the icon beside \"Home\" (e141) drawn as the design has it: <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z\"/></svg>; seen: another icon: <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><!--[5--><path d=\"M3.5 11L12 4l8.5 7\"/><path d=\"M6 9.8V20h4.5v-5.5h3V20H18V9.8\"/><!--]--></svg> | e161 [look] expected: the icon beside \"Agents\" (e161) drawn as the design has it: <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"8\" width=\"14\" height=\"11\" rx=\"2\"/><path d=\"M12 4v4M9 13h.01M15 13h.01M9 17h6\"/></svg>; seen: another icon | e154 [look] expected: the icon beside \"2\" (e154) drawn in rgb(13,26,38), as the design has it; seen: drawn in rgb(59,70,80) | e138 [style] expected: padding 6px 8px 0px 8px, as the design draws this part (e138); seen: padding 11px 6px 32px 6px | e143 [style | Reused as it is, but judged in full here: no part that composes it and is judged in full holds e139 button \"Home\", e143 text \"Home\", e144 button \"3 Tasks\", e150 text \"3\", e151 text \"Tasks\", e152 button \"2 Reminders\", e157 text \"2\", e158 text \"Reminders\", and 4 more.",
+        "module": "hub.component.shared-primitives-phone-tab-bar",
+        "registered": "e25046843126fd96610ecc4ad9ab2017ecc84841",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/phone-tab-bar.private-browsers-page.test.ts",
+            "packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/phone-tab-bar.hub-reminders-page.test.ts"
+          ]
+        }
       },
       {
         "name": "PageTitleHeading",
