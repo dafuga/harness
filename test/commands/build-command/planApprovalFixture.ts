@@ -104,3 +104,26 @@ export const answer = (question: string, answer = 'Approve', by = 'Daniel', reso
 	question
 });
 export const pilot = 'approved for Daniel (pilot rule)';
+
+export const draftOp = (question: string) => ({
+	needs_daniel: 0,
+	resolved: 0,
+	question: null,
+	chief_review: JSON.stringify({ mode: 'review', fields: { question, needs_daniel: 1 } })
+});
+
+export const releaseOp = (question: string) => ({
+	needs_daniel: 1,
+	resolved: 0,
+	question,
+	chief_review: null,
+	chief_answer: null
+});
+
+export const answerOp = (text = 'Approve', by = 'Daniel', chiefAnswer?: string) => ({
+	resolved: 1,
+	needs_daniel: 0,
+	answered_by: by,
+	answer: text,
+	...(chiefAnswer ? { chief_review: null, chief_answer: chiefAnswer } : {})
+});
