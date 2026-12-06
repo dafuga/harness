@@ -4418,7 +4418,7 @@
         "image": "shared-3.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
-        "test": "packages/hub/test/components/shared-primitives/section-heading.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/section-heading.hub-reminders-page.test.ts",
         "task": "build-cn480b4p1z-section-heading",
         "uses": [],
         "reused": false,
@@ -4444,9 +4444,20 @@
             "minutes": 0.05798039988333282
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubRemindersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/SectionHeading.svelte: e58 [style] expected: background rgb(242,245,250), border-bottom 1px solid rgb(210,214,220), line-height 16.8px (1.4), as the design draws this part (e58); seen: no background, no border, line-height normal | Reused as it is from the shared component list, so judged on its own rows only: the style of e58 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Work reminders section, HubRemindersPage): 2 content rows (e58 text \"Work 7 · 2 due now\", e59 text \"7 · 2 due now\"), the size that follows from them (578x42 in the design) and the picture against shared-3.png.",
+        "module": "hub.component.shared-primitives-section-heading",
+        "registered": "ba2e2a92a52983139f28607dd1fe5b8dc84f613a",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/section-heading.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/section-heading.hub-reminders-page.test.ts"
+          ]
+        }
       },
       {
         "name": "ReminderRowActionButton",
