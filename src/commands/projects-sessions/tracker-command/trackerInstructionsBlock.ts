@@ -23,6 +23,7 @@ ${trackerQuestionRoutingRule}
 - **When finished:** \`tracker done <id> --note "<result, PR link, tests run, deploy and rollback IDs>"\`.
 - **Before raising something new,** check it isn't already tracked or ignored: \`tracker check "<topic>"\` (and \`tracker list --agent <project>\`). If Daniel has ignored it, don't raise it again.
 - **Handing a task to a new session:** \`tracker launch <id>\` runs it through the tracker (\`tracker pick <id>\` shows the model choice). Don't start a session by hand for a tracker task unless Daniel named the model or computer.
+- **No artifact pages or browser tabs:** Never publish claude.ai artifact pages, Claude Docs, or Project Reports (Project Reports are OFF), and never open tabs in Daniel's browser.
 - Never put secrets in tracker text. Never start a second tracker service. \`tracker ensure\` only checks that the service is ready; if \`tracker status\` fails, check the computer's service manager. Before promoting a replacement hub, verify the previous hub is stopped and cannot restart as hub, and preserve its final database and spoke queues.
 ${end}`;
 

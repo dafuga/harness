@@ -18,11 +18,13 @@ export const designCanvasGuide: Guide = {
 		'No script, link, frame, object, form, refresh, event handler or external file: the CLI refuses them, and viewers show artboards in a sandbox that runs nothing and loads nothing.',
 		'Support both themes: define colour tokens on :root and override them under :root[data-theme="dark"]. The viewer and render set data-theme.',
 		'canvas.json holds the title and the artboards in canvas order, each with file and title, and optional x and y. Unplaced artboards form a row.',
-		'Renders are proof, not source: they stay out of Git.'
+		'Renders are proof, not source: they stay out of Git.',
+		'Never publish claude.ai artifact pages, Claude Docs, Project Reports, or any external page, and never open tabs in Daniel’s browser.'
 	],
 	antiPatterns: [
 		'Do not describe a screen only in prose when a plan needs its design.',
-		'Do not load a CDN stylesheet, web font or remote image into an artboard.'
+		'Do not load a CDN stylesheet, web font or remote image into an artboard.',
+		'Do not publish claude.ai artifact pages or open tabs in Daniel’s browser.'
 	],
 	contains: [
 		'designs/<canvas>/canvas.json',
