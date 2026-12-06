@@ -1,0 +1,1192 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "VaultAddLoginDialog",
+    "designRevision": "3d71a605622755b385380191585e42c52c68ab42",
+    "approvalItem": "bh1tqeq907",
+    "imageFolder": "output/build-plans/VaultAddLoginDialog/run-ierNNY",
+    "pictures": [
+      {
+        "name": "VaultAddLoginDialog",
+        "file": "artboard-0.png",
+        "sha256": "dbe8dc39d2af1c7898345620ed970d98a591256e7269e5cd7251a32a6f2aa299",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Header",
+        "file": "main-0.png",
+        "sha256": "10a0cde39b0a31f6604f976c98557c6cbbd337e4e28defc7cb599a40c8f59064",
+        "width": 639,
+        "height": 81,
+        "x": 801,
+        "y": 0
+      },
+      {
+        "name": "Login details",
+        "file": "main-1.png",
+        "sha256": "31702c78b1075fa7ab3ef62bcd4dd968cd9859c61d31181c1f36ebae2add5167",
+        "width": 591,
+        "height": 244,
+        "x": 825,
+        "y": 101
+      },
+      {
+        "name": "Actions",
+        "file": "main-2.png",
+        "sha256": "9384db9ff569f40599ac9867607453a660a8b7ce7c458d3cf0ef66b3dea02ae2",
+        "width": 591,
+        "height": 170,
+        "x": 825,
+        "y": 361
+      },
+      {
+        "name": "Dialog frame",
+        "file": "shared-0.png",
+        "sha256": "792cb7fd0b2523e81383c74355d41bfd72d42cbe853aedbf706561e2beea205a",
+        "width": 640,
+        "height": 800,
+        "x": 800,
+        "y": 0
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-2.png",
+        "sha256": "64e6be341d91c8fc16395640f07d0d1d24c65c141783fe42fd121e6867aecb93",
+        "width": 44,
+        "height": 44,
+        "x": 1372,
+        "y": 16
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-3.png",
+        "sha256": "21ed5fe43a67df48a1f02e8d7baebab6780245956d317caede0950752d8e325a",
+        "width": 591,
+        "height": 219,
+        "x": 825,
+        "y": 126
+      },
+      {
+        "name": "Detail row",
+        "file": "shared-5.png",
+        "sha256": "753f17099d57197d0c3e8b8dc9f04aab6bd3f8efe9d64f02f61004b92f34dec0",
+        "width": 549,
+        "height": 46,
+        "x": 846,
+        "y": 189
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-6.png",
+        "sha256": "d569a6cc975c62e48ac8690cf732d93777de14f44245a13ee43f4a53d7134b2b",
+        "width": 549,
+        "height": 25,
+        "x": 846,
+        "y": 199
+      },
+      {
+        "name": "Action button",
+        "file": "shared-7.png",
+        "sha256": "f2bb5c7b827b3ed9c081cbc542ae2b17a95868e543ad99455b23178bdd79dffe",
+        "width": 591,
+        "height": 54,
+        "x": 825,
+        "y": 361
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0046777,
+          "minutes": 0.73236813245,
+          "queuedMinutes": 0.03466216993333333,
+          "usage": {
+            "input_tokens": 2037,
+            "output_tokens": 8948,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0018545,
+          "minutes": 1.2330130094500003,
+          "queuedMinutes": 1.0030937337166665,
+          "usage": {
+            "input_tokens": 2630,
+            "output_tokens": 3183,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0019058,
+          "minutes": 1.5551874588833334,
+          "queuedMinutes": 1.3022667875999998,
+          "usage": {
+            "input_tokens": 2573,
+            "output_tokens": 3297,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0079746,
+          "minutes": 1.4470296765999995,
+          "queuedMinutes": 0.35409429308333346,
+          "usage": {
+            "input_tokens": 2986,
+            "output_tokens": 15352,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0220145,
+          "minutes": 4.432102732016667,
+          "queuedMinutes": 1.4481234687,
+          "usage": {
+            "input_tokens": 2635,
+            "output_tokens": 43502,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0015842,
+          "minutes": 6.821237290316667,
+          "queuedMinutes": 6.615669980383334,
+          "usage": {
+            "input_tokens": 2532,
+            "output_tokens": 2662,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0012708,
+          "minutes": 3.8800813075166682,
+          "queuedMinutes": 3.722396218350002,
+          "usage": {
+            "input_tokens": 2458,
+            "output_tokens": 2050,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0038766,
+          "minutes": 5.14502093211667,
+          "queuedMinutes": 4.61193412225,
+          "usage": {
+            "input_tokens": 2436,
+            "output_tokens": 7266,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0037279,
+          "minutes": 19.447720633016665,
+          "queuedMinutes": 18.9394185678,
+          "usage": {
+            "input_tokens": 2454,
+            "output_tokens": 6965,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0022225,
+          "minutes": 21.522803469483335,
+          "queuedMinutes": 21.22849773421667,
+          "usage": {
+            "input_tokens": 2960,
+            "output_tokens": 3853,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-4",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0019864,
+          "minutes": 22.81628771166667,
+          "queuedMinutes": 22.54815851145,
+          "usage": {
+            "input_tokens": 3124,
+            "output_tokens": 3348,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0025823,
+          "minutes": 24.477659899716663,
+          "queuedMinutes": 24.151488469649998,
+          "usage": {
+            "input_tokens": 2818,
+            "output_tokens": 4601,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-6",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.013411000000000001,
+          "minutes": 26.712120599200002,
+          "queuedMinutes": 24.708050154883328,
+          "usage": {
+            "input_tokens": 2815,
+            "output_tokens": 26259,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-11",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0007790000000000001,
+          "minutes": 7.504984567716671,
+          "queuedMinutes": 7.4068527205833385,
+          "usage": {
+            "input_tokens": 2265,
+            "output_tokens": 1105,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 147.72761742015,
+      "costUsd": 0.06986780000000001,
+      "artboard": "designs/vault-add-login-dialog/Desktop.html",
+      "artboardBlob": "54e1987b8aaf73b036d2ff00385b4c14f615864c"
+    },
+    "main": [
+      {
+        "name": "VaultAddLoginDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Header",
+        "description": "Dialog header with the 'Add login' heading and a Close button. Elements e2–e5.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Login details",
+        "description": "The 'Login' heading, the summary 'Add a login for npm', and three label-and-value rows: Site 'npmjs.com', Computer 'Studio Mac', and Time left '45s'. Elements e8–e20.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Actions",
+        "description": "Three buttons, each with an icon and label: 'Review with Face ID', 'Add with Face ID', and 'Deny'. Elements e21–e29.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Dialog frame",
+        "description": "Root container of the add login dialog that holds the header, login details block and action area.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "DialogFrame",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only close control with the accessible label 'Close' in the dialog header.",
+        "usedBy": [
+          "Header"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Card container for the login details, holding the 'Add a login for npm' title and the detail rows.",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "reuse",
+        "designMatch": "CardFrame",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Detail row",
+        "description": "Repeated row showing one label and its value (Site, Computer, Time left).",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "reuse",
+        "designMatch": "DetailRow",
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Label and value text inside each detail row, such as Site and npmjs.com.",
+        "usedBy": [
+          "Detail row"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabelValuePair",
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Action button",
+        "description": "Full-width action button with a leading icon and a text label. Shared by 'Review with Face ID' and 'Add with Face ID'. Also covers \"Deny\".",
+        "usedBy": [
+          "Actions"
+        ],
+        "decision": "reuse",
+        "designMatch": "DenyButton",
+        "image": "shared-7.png",
+        "styleVariants": [
+          {
+            "style": "bg:rgb(246, 217, 220);fg:rgb(163, 34, 46);border:rgb(246, 217, 220)",
+            "label": "Deny",
+            "elementId": "e28",
+            "usedBy": [
+              "Actions"
+            ]
+          },
+          {
+            "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+            "label": "Add with Face ID",
+            "elementId": "e25",
+            "usedBy": [
+              "Actions"
+            ]
+          }
+        ]
+      }
+    ],
+    "data": [
+      {
+        "name": "Login request store",
+        "description": "Holds the pending login request shown in this dialog: the login name, site, requesting computer name, expiry time, current status (pending, deciding, approved, denied, or expired), and any error from the last decision.",
+        "usedBy": [
+          "VaultAddLoginDialog",
+          "Login request action controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Login request API client",
+        "description": "Fetches the details of the pending login request by its identifier and submits the add and deny decisions for it, returning the resulting status or a failure the store can show.",
+        "usedBy": [
+          "Login request store",
+          "Login request action controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Request expiry countdown",
+        "description": "Works out the seconds left until the pending login request expires and counts down once per second. When the time reaches zero, it tells the store the request has expired so the decision actions stop being available.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Biometric verification helper",
+        "description": "Asks the user for Face ID verification before a review or add decision goes ahead. Reports whether the user verified, cancelled, or the check failed, so the controller can continue or stop without sending a decision.",
+        "usedBy": [
+          "Login request action controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Login request action controller",
+        "description": "Handles the review, add, deny, and close actions for the login request. Runs Face ID verification before review and add, sends the add and deny decisions through the API client, updates the store with progress and results, opens the review step after verification, and closes the dialog without a decision when it is dismissed.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [],
+    "sizes": {
+      "views": [
+        {
+          "size": "desktop",
+          "theme": "light",
+          "artboard": "designs/vault-add-login-dialog/Desktop.html",
+          "viewport": "1440x800",
+          "image": "artboard-0.png"
+        },
+        {
+          "size": "desktop",
+          "theme": "dark",
+          "artboard": "designs/vault-add-login-dialog/Desktop.html",
+          "viewport": "1440x800",
+          "image": "artboard-0.dark.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "light",
+          "why": "the approved design has no tablet artboard"
+        },
+        {
+          "size": "tablet",
+          "theme": "dark",
+          "why": "the approved design has no tablet artboard"
+        },
+        {
+          "size": "phone",
+          "theme": "light",
+          "artboard": "designs/vault-add-login-dialog/Phone.html",
+          "viewport": "390x760",
+          "image": "artboard-1.png"
+        },
+        {
+          "size": "phone",
+          "theme": "dark",
+          "artboard": "designs/vault-add-login-dialog/Phone.html",
+          "viewport": "390x760",
+          "image": "artboard-1.dark.png"
+        }
+      ],
+      "parts": [
+        {
+          "part": "VaultAddLoginDialog",
+          "images": {
+            "desktop": {
+              "light": "artboard-0.png",
+              "dark": "artboard-0.dark.png"
+            },
+            "phone": {
+              "light": "artboard-1.png",
+              "dark": "artboard-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Header",
+          "images": {
+            "desktop": {
+              "light": "main-0.png",
+              "dark": "main-0.dark.png"
+            },
+            "phone": {
+              "light": "main-0.phone.png",
+              "dark": "main-0.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Login details",
+          "images": {
+            "desktop": {
+              "light": "main-1.png",
+              "dark": "main-1.dark.png"
+            },
+            "phone": {
+              "light": "main-1.phone.png",
+              "dark": "main-1.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Actions",
+          "images": {
+            "desktop": {
+              "light": "main-2.png",
+              "dark": "main-2.dark.png"
+            },
+            "phone": {
+              "light": "main-2.phone.png",
+              "dark": "main-2.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Dialog frame",
+          "images": {
+            "desktop": {
+              "light": "shared-0.png",
+              "dark": "shared-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Close icon button",
+          "images": {
+            "desktop": {
+              "light": "shared-2.png",
+              "dark": "shared-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Card frame",
+          "images": {
+            "desktop": {
+              "light": "shared-3.png",
+              "dark": "shared-3.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Detail row",
+          "images": {
+            "desktop": {
+              "light": "shared-5.png",
+              "dark": "shared-5.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Label value pair",
+          "images": {
+            "desktop": {
+              "light": "shared-6.png",
+              "dark": "shared-6.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Action button",
+          "images": {
+            "desktop": {
+              "light": "shared-7.png",
+              "dark": "shared-7.dark.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "VaultAddLoginDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full page: the beige backdrop on the left and the complete Add login side panel on the right, including the header with close icon, the LOGIN label, the npm login card with its Site, Computer and Time left rows, and all three action buttons. Nothing is cut off at the edges and no other part sits beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dbe8dc39d2af1c7898345620ed970d98a591256e7269e5cd7251a32a6f2aa299",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Header",
+        "image": "main-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Add login' heading and the Close (X) button in the header bar, with the bottom divider. Nothing beyond the header appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "10a0cde39b0a31f6604f976c98557c6cbbd337e4e28defc7cb599a40c8f59064",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Login details",
+        "image": "main-1.png",
+        "elementIds": [
+          "e8"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Login' label, the 'Add a login for npm' summary, and the Site, Computer and Time left rows (45s pill) inside the complete card. No buttons or other sections appear.",
+        "model": "claude-haiku-5-5",
+        "sha256": "31702c78b1075fa7ab3ef62bcd4dd968cd9859c61d31181c1f36ebae2add5167",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Actions",
+        "image": "main-2.png",
+        "elementIds": [
+          "e21"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all three full buttons: 'Review with Face ID' (scan icon), 'Add with Face ID' (check icon) and 'Deny' (ban icon), with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9384db9ff569f40599ac9867607453a660a8b7ce7c458d3cf0ef66b3dea02ae2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Dialog frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e1"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole add login dialog: header with the Add login title and close icon, the LOGIN block with the npm card (Site, Computer, Time left), and the three action buttons. Nothing is cut off at the edges and nothing beside the dialog is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "792cb7fd0b2523e81383c74355d41bfd72d42cbe853aedbf706561e2beea205a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e4"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole rounded button is visible with its light border on all four corners and the X svg centred inside, with only a small margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "64e6be341d91c8fc16395640f07d0d1d24c65c141783fe42fd121e6867aecb93",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e10"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full card border with rounded corners is visible, holding the 'Add a login for npm' title and the Site, Computer and Time left rows; the title belongs to the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "21ed5fe43a67df48a1f02e8d7baebab6780245956d317caede0950752d8e325a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Detail row",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e12"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Site row is shown whole with its label, its npmjs.com value and the row's bottom divider; no neighbouring title or other row content appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "753f17099d57197d0c3e8b8dc9f04aab6bd3f8efe9d64f02f61004b92f34dec0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e13",
+          "e14"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both the 'Site' label and the 'npmjs.com' value are fully visible, with a plain gap between them where other content was left out; nothing else is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d569a6cc975c62e48ac8690cf732d93777de14f44245a13ee43f4a53d7134b2b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Action button",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e22"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full-width beige button with a scan-style leading icon and the label 'Review with Face ID'. The whole button, including its rounded corners and edges, is inside the crop, with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f2bb5c7b827b3ed9c081cbc542ae2b17a95868e543ad99455b23178bdd79dffe",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 0,
+    "main": 4,
+    "shared": 6,
+    "behaviors": 5,
+    "chargedAttempts": 14
+  },
+  "inputs": {
+    "manifest": "designs/pages/VaultAddLoginDialog.json",
+    "artboards": [
+      {
+        "name": "Add login: desktop",
+        "path": "designs/vault-add-login-dialog/Desktop.html",
+        "blob": "54e1987b8aaf73b036d2ff00385b4c14f615864c"
+      },
+      {
+        "name": "Add login: phone",
+        "path": "designs/vault-add-login-dialog/Phone.html",
+        "blob": "91b02a5a8f816fc73da9fd664565bc7f8bd2d239"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Login request store",
+          "description": "Holds the pending login request shown in this dialog: the login name, site, requesting computer name, expiry time, current status (pending, deciding, approved, denied, or expired), and any error from the last decision.",
+          "usedBy": [
+            "VaultAddLoginDialog",
+            "Login request action controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Login request API client",
+          "description": "Fetches the details of the pending login request by its identifier and submits the add and deny decisions for it, returning the resulting status or a failure the store can show.",
+          "usedBy": [
+            "Login request store",
+            "Login request action controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Request expiry countdown",
+          "description": "Works out the seconds left until the pending login request expires and counts down once per second. When the time reaches zero, it tells the store the request has expired so the decision actions stop being available.",
+          "usedBy": [
+            "VaultAddLoginDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Biometric verification helper",
+          "description": "Asks the user for Face ID verification before a review or add decision goes ahead. Reports whether the user verified, cancelled, or the check failed, so the controller can continue or stop without sending a decision.",
+          "usedBy": [
+            "Login request action controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Login request action controller",
+          "description": "Handles the review, add, deny, and close actions for the login request. Runs Face ID verification before review and add, sends the add and deny decisions through the API client, updates the store with progress and results, opens the review step after verification, and closes the dialog without a decision when it is dismissed.",
+          "usedBy": [
+            "VaultAddLoginDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Header",
+          "description": "Dialog header with the 'Add login' heading and a Close button. Elements e2–e5."
+        },
+        {
+          "name": "Login details",
+          "description": "The 'Login' heading, the summary 'Add a login for npm', and three label-and-value rows: Site 'npmjs.com', Computer 'Studio Mac', and Time left '45s'. Elements e8–e20."
+        },
+        {
+          "name": "Actions",
+          "description": "Three buttons, each with an icon and label: 'Review with Face ID', 'Add with Face ID', and 'Deny'. Elements e21–e29."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Dialog frame",
+          "description": "Root container of the add login dialog that holds the header, login details block and action area.",
+          "usedBy": [
+            "VaultAddLoginDialog"
+          ],
+          "decision": "reuse",
+          "library": "DialogFrame"
+        },
+        {
+          "name": "Close icon button",
+          "description": "Icon-only close control with the accessible label 'Close' in the dialog header.",
+          "usedBy": [
+            "Header"
+          ],
+          "decision": "reuse",
+          "library": "IconOnlyCloseButton"
+        },
+        {
+          "name": "Card frame",
+          "description": "Card container for the login details, holding the 'Add a login for npm' title and the detail rows.",
+          "usedBy": [
+            "Login details"
+          ],
+          "decision": "reuse",
+          "library": "CardFrame"
+        },
+        {
+          "name": "Detail row",
+          "description": "Repeated row showing one label and its value (Site, Computer, Time left).",
+          "usedBy": [
+            "Login details"
+          ],
+          "decision": "reuse",
+          "library": "DetailRow"
+        },
+        {
+          "name": "Label value pair",
+          "description": "Label and value text inside each detail row, such as Site and npmjs.com.",
+          "usedBy": [
+            "Detail row"
+          ],
+          "decision": "reuse",
+          "library": "LabelValuePair"
+        },
+        {
+          "name": "Action button",
+          "description": "Full-width action button with a leading icon and a text label. Shared by 'Review with Face ID' and 'Add with Face ID'. Also covers \"Deny\".",
+          "usedBy": [
+            "Actions"
+          ],
+          "decision": "reuse",
+          "library": "DenyButton",
+          "styleVariants": [
+            {
+              "style": "bg:rgb(246, 217, 220);fg:rgb(163, 34, 46);border:rgb(246, 217, 220)",
+              "label": "Deny",
+              "elementId": "e28",
+              "usedBy": [
+                "Actions"
+              ]
+            },
+            {
+              "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+              "label": "Add with Face ID",
+              "elementId": "e25",
+              "usedBy": [
+                "Actions"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "VaultAddLoginDialog",
+      "file": "artboard-0.png",
+      "sha256": "dbe8dc39d2af1c7898345620ed970d98a591256e7269e5cd7251a32a6f2aa299",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Header",
+      "file": "main-0.png",
+      "sha256": "10a0cde39b0a31f6604f976c98557c6cbbd337e4e28defc7cb599a40c8f59064",
+      "width": 639,
+      "height": 81,
+      "x": 801,
+      "y": 0
+    },
+    {
+      "name": "Login details",
+      "file": "main-1.png",
+      "sha256": "31702c78b1075fa7ab3ef62bcd4dd968cd9859c61d31181c1f36ebae2add5167",
+      "width": 591,
+      "height": 244,
+      "x": 825,
+      "y": 101
+    },
+    {
+      "name": "Actions",
+      "file": "main-2.png",
+      "sha256": "9384db9ff569f40599ac9867607453a660a8b7ce7c458d3cf0ef66b3dea02ae2",
+      "width": 591,
+      "height": 170,
+      "x": 825,
+      "y": 361
+    },
+    {
+      "name": "Dialog frame",
+      "file": "shared-0.png",
+      "sha256": "792cb7fd0b2523e81383c74355d41bfd72d42cbe853aedbf706561e2beea205a",
+      "width": 640,
+      "height": 800,
+      "x": 800,
+      "y": 0
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-2.png",
+      "sha256": "64e6be341d91c8fc16395640f07d0d1d24c65c141783fe42fd121e6867aecb93",
+      "width": 44,
+      "height": 44,
+      "x": 1372,
+      "y": 16
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-3.png",
+      "sha256": "21ed5fe43a67df48a1f02e8d7baebab6780245956d317caede0950752d8e325a",
+      "width": 591,
+      "height": 219,
+      "x": 825,
+      "y": 126
+    },
+    {
+      "name": "Detail row",
+      "file": "shared-5.png",
+      "sha256": "753f17099d57197d0c3e8b8dc9f04aab6bd3f8efe9d64f02f61004b92f34dec0",
+      "width": 549,
+      "height": 46,
+      "x": 846,
+      "y": 189
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-6.png",
+      "sha256": "d569a6cc975c62e48ac8690cf732d93777de14f44245a13ee43f4a53d7134b2b",
+      "width": 549,
+      "height": 25,
+      "x": 846,
+      "y": 199
+    },
+    {
+      "name": "Action button",
+      "file": "shared-7.png",
+      "sha256": "f2bb5c7b827b3ed9c081cbc542ae2b17a95868e543ad99455b23178bdd79dffe",
+      "width": 591,
+      "height": 54,
+      "x": 825,
+      "y": 361
+    }
+  ]
+}

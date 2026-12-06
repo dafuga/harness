@@ -1,0 +1,160 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "VaultAddLoginDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full page: the beige backdrop on the left and the complete Add login side panel on the right, including the header with close icon, the LOGIN label, the npm login card with its Site, Computer and Time left rows, and all three action buttons. Nothing is cut off at the edges and no other part sits beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "dbe8dc39d2af1c7898345620ed970d98a591256e7269e5cd7251a32a6f2aa299",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Header",
+      "image": "main-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the 'Add login' heading and the Close (X) button in the header bar, with the bottom divider. Nothing beyond the header appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "10a0cde39b0a31f6604f976c98557c6cbbd337e4e28defc7cb599a40c8f59064",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Login details",
+      "image": "main-1.png",
+      "elementIds": [
+        "e8"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the 'Login' label, the 'Add a login for npm' summary, and the Site, Computer and Time left rows (45s pill) inside the complete card. No buttons or other sections appear.",
+      "model": "claude-haiku-5-5",
+      "sha256": "31702c78b1075fa7ab3ef62bcd4dd968cd9859c61d31181c1f36ebae2add5167",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Actions",
+      "image": "main-2.png",
+      "elementIds": [
+        "e21"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all three full buttons: 'Review with Face ID' (scan icon), 'Add with Face ID' (check icon) and 'Deny' (ban icon), with no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9384db9ff569f40599ac9867607453a660a8b7ce7c458d3cf0ef66b3dea02ae2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Dialog frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e1"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole add login dialog: header with the Add login title and close icon, the LOGIN block with the npm card (Site, Computer, Time left), and the three action buttons. Nothing is cut off at the edges and nothing beside the dialog is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "792cb7fd0b2523e81383c74355d41bfd72d42cbe853aedbf706561e2beea205a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Close icon button",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e4"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole rounded button is visible with its light border on all four corners and the X svg centred inside, with only a small margin around it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "64e6be341d91c8fc16395640f07d0d1d24c65c141783fe42fd121e6867aecb93",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e10"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full card border with rounded corners is visible, holding the 'Add a login for npm' title and the Site, Computer and Time left rows; the title belongs to the card.",
+      "model": "claude-haiku-5-5",
+      "sha256": "21ed5fe43a67df48a1f02e8d7baebab6780245956d317caede0950752d8e325a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Detail row",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e12"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The Site row is shown whole with its label, its npmjs.com value and the row's bottom divider; no neighbouring title or other row content appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "753f17099d57197d0c3e8b8dc9f04aab6bd3f8efe9d64f02f61004b92f34dec0",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label value pair",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e13",
+        "e14"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both the 'Site' label and the 'npmjs.com' value are fully visible, with a plain gap between them where other content was left out; nothing else is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d569a6cc975c62e48ac8690cf732d93777de14f44245a13ee43f4a53d7134b2b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Action button",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e22"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full-width beige button with a scan-style leading icon and the label 'Review with Face ID'. The whole button, including its rounded corners and edges, is inside the crop, with no other content beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f2bb5c7b827b3ed9c081cbc542ae2b17a95868e543ad99455b23178bdd79dffe",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 10,
+  "layout": 0,
+  "main": 4,
+  "shared": 6,
+  "behaviors": 5,
+  "chargedAttempts": 14
+}

@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Action button\",\"description\":\"Full-width action button with a leading icon and a text label. Shared by 'Review with Face ID' and 'Add with Face ID'.\",\"contains\":[\"button: Review with Face ID\",\"svg\"],\"holdsWhole\":[\"button\"]},{\"name\":\"Deny button\",\"description\":\"Full-width Deny button with a leading icon in the actions area.\",\"contains\":[\"button: Deny\",\"svg\"],\"holdsWhole\":[\"button\"]}]",
+    "images": [
+      "b914df86ba83cf3fd05674e53464afe303f4cb8f00784e588556bc3e80356125",
+      "00a376989b6f9fda4726b902afc63270121d8e646a13b7fce65ba5fc8adf6b85"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-11",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0007790000000000001,
+    "minutes": 7.504984567716671,
+    "queuedMinutes": 7.4068527205833385,
+    "usage": {
+      "input_tokens": 2265,
+      "output_tokens": 1105,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Action button",
+        "problem": "none",
+        "reason": "Full-width beige button with a scan-style leading icon and the label 'Review with Face ID'. The whole button, including its rounded corners and edges, is inside the crop, with no other content beside it."
+      },
+      {
+        "name": "Deny button",
+        "problem": "none",
+        "reason": "Full-width pink button with a circle-slash leading icon and the label 'Deny'. The whole button, including its rounded corners and edges, is inside the crop, with no other content beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

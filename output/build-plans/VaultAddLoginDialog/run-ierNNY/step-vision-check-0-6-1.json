@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Close icon button\",\"description\":\"Icon-only close control with the accessible label 'Close' in the dialog header.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Card frame\",\"description\":\"Card container for the login details, holding the 'Add a login for npm' title and the detail rows.\",\"contains\":[\"div: Add a login for npm\",\"span: Site\",\"span: npmjs.com\",\"span: Computer\",\"span: Studio Mac\",\"span: Time left\",\"span: 45s\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Section heading\",\"description\":\"Heading 'Login' that labels the login details block.\",\"contains\":[\"h2: Login\"],\"holdsWhole\":[\"h2\"]},{\"name\":\"Detail row\",\"description\":\"Repeated row showing one label and its value (Site, Computer, Time left).\",\"contains\":[\"span: Site\",\"span: npmjs.com\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Label value pair\",\"description\":\"Label and value text inside each detail row, such as Site and npmjs.com.\",\"contains\":[\"span: Site\",\"span: npmjs.com\"],\"holdsWhole\":[\"span\",\"span\"]}]",
+    "images": [
+      "9124d8da4d2c1e6976009874376648f8d7ed2a97f1e2f6ab2325b82f65eaebd6",
+      "dc4fd48cc85dcfd2b67d3971897eb2ae8602f1559e373ce74d7baaa8c312cbfc",
+      "3a702edcb057adb3966695b4320a91fba12f73e199ed763c089dd6773bd9c625",
+      "f443d6aa13800455a64f77637851586cef3a77604e35990657a13d2bdb91438a",
+      "fd9b11a6489767b259e67b3c197099530adc114f0758b84be82f2f570159d889"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-6",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.013411000000000001,
+    "minutes": 26.712120599200002,
+    "queuedMinutes": 24.708050154883328,
+    "usage": {
+      "input_tokens": 2815,
+      "output_tokens": 26259,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "The whole rounded button is visible with its light border on all four corners and the X svg centred inside, with only a small margin around it."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The full card border with rounded corners is visible, holding the 'Add a login for npm' title and the Site, Computer and Time left rows; the title belongs to the card."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Only the 'LOGIN' heading text is shown, fully inside its light bar, with no other content beside it."
+      },
+      {
+        "name": "Detail row",
+        "problem": "none",
+        "reason": "The Site row is shown whole with its label, its npmjs.com value and the row's bottom divider; no neighbouring title or other row content appears."
+      },
+      {
+        "name": "Label value pair",
+        "problem": "none",
+        "reason": "Both the 'Site' label and the 'npmjs.com' value are fully visible, with a plain gap between them where other content was left out; nothing else is shown."
+      }
+    ]
+  },
+  "validation": "passed"
+}

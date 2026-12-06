@@ -1,0 +1,69 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage VaultAddLoginDialog outline: div (2 h1 items); div (2 div items)\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|section||||640x800\ne2|e1|div||||640x80\ne3|e2|h1|||Add login|96x24\ne4|e2|button||Close||40x40\ne5|e4|svg||||16x16\ne7|e1|div||||640x480\ne8|e7|div||||584x240\ne9|e8|h2|||Login|584x16\ne10|e8|div||||584x208\ne11|e10|div|||Add a login for npm|544x40\ne12|e10|div||||544x48\ne13|e12|span|||Site|24x16\ne14|e12|span|||npmjs.com|80x16\ne15|e10|div||||544x48\ne16|e15|span|||Computer|64x16\ne17|e15|span|||Studio Mac|80x16\ne18|e10|div||||544x40\ne19|e18|span|||Time left|56x16\ne20|e18|span|||45s|56x24\ne21|e7|div||||584x160\ne22|e21|button|||Review with Face ID|584x48\nt21|e22|text|||Review with Face ID|584x48\ne23|e22|svg||||16x16\ne25|e21|button|||Add with Face ID|584x48\nt24|e25|text|||Add with Face ID|584x48\ne26|e25|svg||||16x16\ne28|e21|button|||Deny|584x48\nt27|e28|text|||Deny|584x48\ne29|e28|svg||||16x16\nAlternate layouts summary: Add login: phone: h1:Add login, button:Close, h2:Login, p:Add a login for npm, button:Review with Face ID, button:Add with Face ID, button:Deny",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0046777,
+    "minutes": 0.73236813245,
+    "queuedMinutes": 0.03466216993333333,
+    "usage": {
+      "input_tokens": 2037,
+      "output_tokens": 8948,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Login request store",
+        "description": "Holds the pending login request shown in this dialog: the login name, site, requesting computer name, expiry time, current status (pending, deciding, approved, denied, or expired), and any error from the last decision.",
+        "usedBy": [
+          "VaultAddLoginDialog",
+          "Login request action controller"
+        ]
+      },
+      {
+        "name": "Login request API client",
+        "description": "Fetches the details of the pending login request by its identifier and submits the add and deny decisions for it, returning the resulting status or a failure the store can show.",
+        "usedBy": [
+          "Login request store",
+          "Login request action controller"
+        ]
+      },
+      {
+        "name": "Request expiry countdown",
+        "description": "Works out the seconds left until the pending login request expires and counts down once per second. When the time reaches zero, it tells the store the request has expired so the decision actions stop being available.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ]
+      },
+      {
+        "name": "Biometric verification helper",
+        "description": "Asks the user for Face ID verification before a review or add decision goes ahead. Reports whether the user verified, cancelled, or the check failed, so the controller can continue or stop without sending a decision.",
+        "usedBy": [
+          "Login request action controller"
+        ]
+      },
+      {
+        "name": "Login request action controller",
+        "description": "Handles the review, add, deny, and close actions for the login request. Runs Face ID verification before review and add, sends the add and deny decisions through the API client, updates the store with progress and results, opens the review step after verification, and closes the dialog without a decision when it is dismissed.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

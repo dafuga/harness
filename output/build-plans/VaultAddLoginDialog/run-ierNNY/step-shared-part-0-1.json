@@ -1,0 +1,113 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"VaultAddLoginDialog\",\"Header\",\"Login details\",\"Actions\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|section||||640x800\ne2|e1|div||||640x80\ne3|e2|h1|||Add login|96x24\ne4|e2|button||Close||40x40\ne5|e4|svg||||16x16\ne7|e1|div||||640x480\ne8|e7|div||||584x240\ne9|e8|h2|||Login|584x16\ne10|e8|div||||584x208\ne11|e10|div|||Add a login for npm|544x40\ne12|e10|div||||544x48\ne13|e12|span|||Site|24x16\ne14|e12|span|||npmjs.com|80x16\ne15|e10|div||||544x48\ne16|e15|span|||Computer|64x16\ne17|e15|span|||Studio Mac|80x16\ne18|e10|div||||544x40\ne19|e18|span|||Time left|56x16\ne20|e18|span|||45s|56x24\ne21|e7|div||||584x160\ne22|e21|button|||Review with Face ID|584x48\nt21|e22|text|||Review with Face ID|584x48\ne23|e22|svg||||16x16\ne25|e21|button|||Add with Face ID|584x48\nt24|e25|text|||Add with Face ID|584x48\ne26|e25|svg||||16x16\ne28|e21|button|||Deny|584x48\nt27|e28|text|||Deny|584x48\ne29|e28|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0220145,
+    "minutes": 4.432102732016667,
+    "queuedMinutes": 1.4481234687,
+    "usage": {
+      "input_tokens": 2635,
+      "output_tokens": 43502,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Dialog frame",
+        "description": "Root container of the add login dialog that holds the header, login details block and action area.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "decision": "reuse",
+        "library": "DialogFrame"
+      },
+      {
+        "name": "Dialog title",
+        "description": "Title heading 'Add login' in the dialog header. Closest title heading primitive, adapted from page use to dialog use.",
+        "usedBy": [
+          "Header"
+        ],
+        "decision": "adapt",
+        "library": "PageTitleHeading"
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only close control with the accessible label 'Close' in the dialog header.",
+        "usedBy": [
+          "Header"
+        ],
+        "decision": "reuse",
+        "library": "IconOnlyCloseButton"
+      },
+      {
+        "name": "Card frame",
+        "description": "Card container for the login details, holding the 'Add a login for npm' title and the detail rows.",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading 'Login' that labels the login details block.",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "reuse",
+        "library": "SectionHeading"
+      },
+      {
+        "name": "Detail row",
+        "description": "Repeated row showing one label and its value (Site, Computer, Time left).",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "reuse",
+        "library": "DetailRow"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Label and value text inside each detail row, such as Site and npmjs.com.",
+        "usedBy": [
+          "Detail row"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      },
+      {
+        "name": "Action button",
+        "description": "Full-width action button with a leading icon and a text label. Shared by 'Review with Face ID' and 'Add with Face ID'.",
+        "usedBy": [
+          "Actions"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Deny button",
+        "description": "Full-width Deny button with a leading icon in the actions area.",
+        "usedBy": [
+          "Actions"
+        ],
+        "decision": "reuse",
+        "library": "DenyButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}

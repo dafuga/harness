@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Login request store\",\"description\":\"Holds the pending login request shown in this dialog: the login name, site, requesting computer name, expiry time, current status (pending, deciding, approved, denied, or expired), and any error from the last decision.\",\"usedBy\":[\"VaultAddLoginDialog\",\"Login request action controller\"]},{\"name\":\"Login request API client\",\"description\":\"Fetches the details of the pending login request by its identifier and submits the add and deny decisions for it, returning the resulting status or a failure the store can show.\",\"usedBy\":[\"Login request store\",\"Login request action controller\"]},{\"name\":\"Request expiry countdown\",\"description\":\"Works out the seconds left until the pending login request expires and counts down once per second. When the time reaches zero, it tells the store the request has expired so the decision actions stop being available.\",\"usedBy\":[\"VaultAddLoginDialog\"]}]\nExisting repo modules:\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native hand\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native hand\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and \n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultAddLoginDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultAddLoginDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubComputerDetailDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultRequestReviewDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubComputerDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0018545,
+    "minutes": 1.2330130094500003,
+    "queuedMinutes": 1.0030937337166665,
+    "usage": {
+      "input_tokens": 2630,
+      "output_tokens": 3183,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Login request store",
+        "description": "Holds the pending login request shown in this dialog: the login name, site, requesting computer name, expiry time, current status (pending, deciding, approved, denied, or expired), and any error from the last decision.",
+        "usedBy": [
+          "VaultAddLoginDialog",
+          "Login request action controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Login request API client",
+        "description": "Fetches the details of the pending login request by its identifier and submits the add and deny decisions for it, returning the resulting status or a failure the store can show.",
+        "usedBy": [
+          "Login request store",
+          "Login request action controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Request expiry countdown",
+        "description": "Works out the seconds left until the pending login request expires and counts down once per second. When the time reaches zero, it tells the store the request has expired so the decision actions stop being available.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}
