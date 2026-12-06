@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { elementBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
@@ -7,6 +7,7 @@ import { planReviewTable } from '../../../src/commands/development-tooling/build
 import { oneInstance } from '../../../src/commands/development-tooling/build-command/sharedPartCrop';
 import type { Elements } from '../../../src/commands/development-tooling/build-command/designCropCandidates.types';
 import { withTempRepo } from '../../support/temporary';
+import { mockUnionPillPlan } from '../../support/build-plan-union-fixture';
 import { mockSizeVariantPlan } from '../../support/build-plan-variant-fixture';
 import { marks, planResult } from './planApprovalFixture';
 import { framedList, listBoard, spacedCards } from './sharedRowFixture';
@@ -166,4 +167,28 @@ describe('one control drawn at several sizes becomes one shared part with a size
 		expect(table.markdown).toContain('Reuse Pill (existing) (size variant: 80x28)');
 		expect(table.markdown.match(/\| Pill \|/g)?.length).toBe(1);
 	});
+});
+
+describe('repeated instances of a shared part inside other parts', () => {
+	test(
+		'drops a page section spanning repeated StatusPills inside ComputerCards and removes it from StatusPill usedBy',
+		() =>
+			withTempRepo(async ({ root, git }) => {
+				const run = await mockUnionPillPlan(root, git);
+				expect(run.stderr).toContain('MOCK');
+				const result = JSON.parse(run.stdout);
+				expect(result.generation.costUsd).toBe(0);
+				const mainNames: string[] = result.main.map((p: { name: string }) => p.name);
+				expect(mainNames).toEqual(['ExamplePage', 'Vault header', 'Trusted computers list']);
+				const statusPill = result.shared.find((p: PlannedShared) => p.name === 'Status pill');
+				expect(statusPill?.usedBy).toEqual(['Computer card', 'Vault header']);
+				const file = (name: string) => join(root, result.imageFolder, name);
+				const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
+				expect(check).toMatchObject({ passed: true, main: 3, shared: 4, pictures: 7 });
+				const planMd = await readFile(file('plan.md'), 'utf8');
+				expect(planMd).not.toContain('Connection status badge');
+				await expect(access(file('main-2.png'))).rejects.toThrow();
+			}),
+		90000
+	);
 });
