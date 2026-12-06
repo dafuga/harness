@@ -1366,6 +1366,7 @@
 			"LayoutCopy",
 			"layoutCopies",
 			"askedLayouts",
+			"layoutsAt",
 			"layoutMarks",
 			"copyFailures",
 			"colourParts",
@@ -5646,11 +5647,11 @@
 				"description": "The phone artboard as read, or the reason it was not."
 			},
 			{
-				"name": "withPhone.sections",
+				"name": "withPhone.parts",
 				"type": "PlanPart[]",
 				"required": false,
 				"default": [],
-				"description": "The plan's sections, which share the phone rows. Defaults to none."
+				"description": "The plan's sections or layout parts, which share the phone rows. Defaults to none."
 			},
 			{
 				"name": "phoneClaim.desk",
@@ -7680,11 +7681,6 @@
 				"default": "component"
 			},
 			{
-				"name": "containerStyle.kind",
-				"type": "BuildPartKind",
-				"required": true
-			},
-			{
 				"name": "containerStyle.rows",
 				"type": "PartRows",
 				"required": true
@@ -8414,6 +8410,25 @@
 				"name": "askedLayouts.fixed",
 				"type": "BuildRows",
 				"required": true
+			},
+			{
+				"name": "layoutsAt.layouts",
+				"type": "LayoutMark[]",
+				"required": false,
+				"default": [],
+				"description": "Marked layout parts loaded for the page."
+			},
+			{
+				"name": "layoutsAt.viewport",
+				"type": "Viewport",
+				"required": true,
+				"description": "Active render viewport being judged."
+			},
+			{
+				"name": "layoutsAt.desktop",
+				"type": "Viewport",
+				"required": true,
+				"description": "Default desktop viewport used when a layout part omits view."
 			},
 			{
 				"name": "layoutMarks.layouts",
@@ -19841,11 +19856,11 @@
 						"description": "The phone artboard as read, or the reason it was not."
 					},
 					{
-						"name": "withPhone.sections",
+						"name": "withPhone.parts",
 						"type": "PlanPart[]",
 						"required": false,
 						"default": [],
-						"description": "The plan's sections, which share the phone rows. Defaults to none."
+						"description": "The plan's sections or layout parts, which share the phone rows. Defaults to none."
 					}
 				],
 				"outputs": [
@@ -24475,11 +24490,6 @@
 				"name": "containerStyle",
 				"inputs": [
 					{
-						"name": "containerStyle.kind",
-						"type": "BuildPartKind",
-						"required": true
-					},
-					{
 						"name": "containerStyle.rows",
 						"type": "PartRows",
 						"required": true
@@ -26121,6 +26131,39 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "layoutsAt",
+				"inputs": [
+					{
+						"name": "layoutsAt.layouts",
+						"type": "LayoutMark[]",
+						"required": false,
+						"default": [],
+						"description": "Marked layout parts loaded for the page."
+					},
+					{
+						"name": "layoutsAt.viewport",
+						"type": "Viewport",
+						"required": true,
+						"description": "Active render viewport being judged."
+					},
+					{
+						"name": "layoutsAt.desktop",
+						"type": "Viewport",
+						"required": true,
+						"description": "Default desktop viewport used when a layout part omits view."
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutsAt",
+						"type": "LayoutMark[]",
+						"description": "Layouts keeping own marks across all parts while clearing expected rows outside matching viewports."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "layoutMarks",

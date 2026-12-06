@@ -1,0 +1,123 @@
+{
+	"schemaVersion": 1,
+	"revision": "19c5967cf78c9538d9eeb959050d4dd88fef6da9",
+	"bugClass": {
+		"id": "layout-viewport-contract-drift",
+		"title": "Layout and component contracts diverge across viewports",
+		"cause": "Layout-specific checks and composition rules are applied inconsistently: desktop dimensions or sibling marks are used to judge layouts, phone-specific facts and controls are omitted, reusable components bypass verification, and shared parts fail when composition depends on slots or props being top-level. Similar failures occur when a brief’s allowed prop shape does not match the shape accepted by composition.",
+		"criteria": "Classify another site when its layout validation or composition path applies different rules by viewport or layout type, omits phone-specific state or controls, skips validation for components marked as reusable, rejects shared components confined to non-slotted layouts, or accepts a nested prop shape where composition expects top-level keys. Any one of these mechanisms is sufficient.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "layoutCopies",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "judgePhone",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "PhoneTabBar",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "page compose@source",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "<slot",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "{@render",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "export let",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "$$props",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:window",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "compose",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "render",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"layout",
+			"viewport",
+			"phone",
+			"judgephone",
+			"reuse",
+			"component",
+			"slot",
+			"props",
+			"compose",
+			"pageheader",
+			"phonetabbar"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/reports/src/",
+				"weight": 3
+			},
+			{
+				"contains": "src/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/designs/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			}
+		]
+	}
+}
