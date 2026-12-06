@@ -60,7 +60,9 @@ describe('the blind look at a part tier 1 passed', () => {
 		expect(report.eyeReview).toMatchObject({ verdict: 'real', look: 'pass' });
 		expect(report.tolerated).toBeUndefined();
 	});
+});
 
+describe('the blind look at a part tier 1 passed: its cap and fallbacks', () => {
 	test('is capped: the looks left are counted down and none is taken at zero', async () => {
 		const pass = { left: 1 };
 		const first = await looked(tooStrict, pass);

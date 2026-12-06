@@ -26,7 +26,8 @@ describe('the design crop of a part goes to its coder as a picture', () => {
 	test('the queue accepts it, and the contract hash does not depend on it', () => {
 		const { task } = input('Pill');
 		expect(taskInputSchema.parse(task).designImages).toEqual(task.designImages);
-		const { designImages: _unused, ...without } = task;
+		const without: Partial<typeof task> = { ...task };
+		delete without.designImages;
 		expect(taskInputSchema.parse(without).wantedContract).toEqual(task.wantedContract);
 	});
 
