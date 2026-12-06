@@ -4313,7 +4313,16 @@
         "task": "build-1xen70ntt2-vault-backup-dialog-encryption-and-export-status",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-1xen70ntt2-vault-backup-dialog-encryption-and-export-status for hub.component.planning-collaboration-vault-backup-dialog-encryption-and-export-status at bf88de8ced89c01068a0557d61999822db38a4d7",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.12804158331666451
+          }
+        ],
         "module": "hub.component.planning-collaboration-vault-backup-dialog-encryption-and-export-status",
         "registered": "bf88de8ced89c01068a0557d61999822db38a4d7",
         "scaffold": "atomic"
