@@ -100,7 +100,7 @@ export async function seedEntitySplitCanvas(root: string, canvas: string) {
 		{ name: 'Phone', layout: 'phone' as const, width: 390, height: 844 }
 	];
 	const body =
-		'<style>.ep{padding:24px;display:flex;flex-direction:column;gap:16px}.ep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ep-card{aspect-ratio:1/1;padding:12px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface-card)}</style>' +
+		'<style>.ep{padding:24px;display:flex;flex-direction:column;gap:16px}.ep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ep-card{padding:12px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface-card)}</style>' +
 		'<div class="ep"><h1>Entity overview</h1><section class="ep-grid"><article class="ep-card"><strong>Atlas</strong></article><article class="ep-card"><strong>Birch</strong></article></section><p>Verified on main</p></div>';
 	for (const s of specs) {
 		const composed = composeSharedShellArtboard(shell, 'EntityPage', { layout: s.layout, size: s }, body);
