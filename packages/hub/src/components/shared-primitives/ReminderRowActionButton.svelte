@@ -2,13 +2,22 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script module lang="ts">
 	export const example = { label: 'Mark done' };
+
+	export const examples = {
+		HubRemindersPage: { label: 'Mark done', size: 'compact' as const }
+	};
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let { label, size = 'default' }: { label: string; size?: 'default' | 'compact' } = $props();
 </script>
 
-<hx-button type="button" class="reminder-row-action-button" aria-label={label}>
+<hx-button
+	type="button"
+	class="reminder-row-action-button"
+	class:compact={size === 'compact'}
+	aria-label={label}
+>
 	<hx-span class="reminder-row-action-button-tile">
 		<hx-svg
 			class="reminder-row-action-button-icon"
@@ -62,6 +71,14 @@
 		height: 16px;
 		margin: 0;
 		padding: 0;
+		color: var(--hx-color-chip-grey-text);
+	}
+
+	.reminder-row-action-button.compact {
+		width: 44px;
+		height: 45px;
+		min-width: 44px;
+		min-height: 45px;
 		color: var(--hx-color-chip-grey-text);
 	}
 </style>

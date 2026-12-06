@@ -17,7 +17,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte"],
-		"symbols": ["ReminderRowActionButton", "example"]
+		"symbols": ["ReminderRowActionButton", "example", "examples"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -26,6 +26,12 @@
 				"name": "ReminderRowActionButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "ReminderRowActionButton.size",
+				"type": "'default' | 'compact'",
+				"required": false,
+				"default": "default"
 			}
 		],
 		"outputs": [
@@ -35,6 +41,10 @@
 			},
 			{
 				"name": "example",
+				"type": "unknown"
+			},
+			{
+				"name": "examples",
 				"type": "unknown"
 			}
 		],
