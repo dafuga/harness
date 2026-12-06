@@ -8,9 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/lib/execution-runtimes/mythos.ts"
-		],
+		"source": ["src/lib/execution-runtimes/mythos.ts"],
 		"symbols": [
 			"MythosSecretStoreAdapter",
 			"MythosRunnerAdapter",

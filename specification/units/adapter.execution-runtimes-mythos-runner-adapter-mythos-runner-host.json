@@ -8,9 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerHost.ts"
-		],
+		"source": ["src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerHost.ts"],
 		"symbols": [
 			"isFullHost",
 			"wrapDockerHost",

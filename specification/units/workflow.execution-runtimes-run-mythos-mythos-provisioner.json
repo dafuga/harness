@@ -13,8 +13,10 @@
 			"src/workflows/execution-runtimes/run-mythos/mythosProvisioner.types.ts"
 		],
 		"symbols": [
+			"DEFAULT_MYTHOS_CDP_URL",
 			"mythosDeployDir",
 			"provisionConsoleKey",
+			"ensureAutomationChromePacProxy",
 			"revokeOldKey",
 			"ProvisionerConfig"
 		]
@@ -38,6 +40,21 @@
 				"required": true
 			},
 			{
+				"name": "ensureAutomationChromePacProxy.proxyUrl",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ensureAutomationChromePacProxy.home",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "ensureAutomationChromePacProxy.reloadLaunchd",
+				"type": "boolean",
+				"required": false
+			},
+			{
 				"name": "revokeOldKey.config",
 				"type": "ProvisionerConfig",
 				"required": true
@@ -50,12 +67,20 @@
 		],
 		"outputs": [
 			{
+				"name": "DEFAULT_MYTHOS_CDP_URL",
+				"type": "unknown"
+			},
+			{
 				"name": "mythosDeployDir",
 				"type": "string"
 			},
 			{
 				"name": "provisionConsoleKey",
 				"type": "Promise<MythosProvisionedKey>"
+			},
+			{
+				"name": "ensureAutomationChromePacProxy",
+				"type": "Promise<{ updated: boolean; plistPath: string }>"
 			},
 			{
 				"name": "revokeOldKey",
@@ -119,6 +144,34 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ensureAutomationChromePacProxy",
+				"inputs": [
+					{
+						"name": "ensureAutomationChromePacProxy.proxyUrl",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "ensureAutomationChromePacProxy.home",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "ensureAutomationChromePacProxy.reloadLaunchd",
+						"type": "boolean",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureAutomationChromePacProxy",
+						"type": "Promise<{ updated: boolean; plistPath: string }>"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{

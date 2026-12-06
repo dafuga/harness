@@ -1,3 +1,5 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Duplex } from 'node:stream';
 import { Command } from 'commander';
 import { expect, test } from 'vitest';
@@ -5,6 +7,7 @@ import { MythosRunnerAdapter } from '../../../src/adapters/execution-runtimes/My
 import type { MythosRunnerHost } from '../../../src/adapters/execution-runtimes/MythosRunnerAdapter.types';
 import { MythosSecretStoreAdapter } from '../../../src/adapters/execution-runtimes/MythosSecretStoreAdapter';
 import { MythosCommand } from '../../../src/commands/execution-runtimes/MythosCommand';
+import { ensureAutomationChromePacProxy } from '../../../src/workflows/execution-runtimes/run-mythos/mythosProvisioner';
 import { runMythos } from '../../../src/workflows/execution-runtimes/runMythos';
 import {
 	mythosPlistPath,
@@ -111,4 +114,22 @@ test('renderMythosRotatePlist configures LaunchAgent with core dumps disabled', 
 	expect(mythosPlistPath('/Users/example')).toBe(
 		'/Users/example/Library/LaunchAgents/com.danielfugere.harness-mythos-rotate.plist'
 	);
+});
+
+test('ensureAutomationChromePacProxy installs fail-closed Claude/Anthropic PAC routing idempotently', async () => {
+	await withTempDir('mythos-pac-', async (homeDir) => {
+		const agentsDir = join(homeDir, 'Library', 'LaunchAgents');
+		mkdirSync(agentsDir, { recursive: true });
+		const plistFile = join(agentsDir, 'com.daniel.automation-chrome.plist');
+		writeFileSync(
+			plistFile,
+			'<?xml version="1.0"?><plist version="1.0"><dict><key>ProgramArguments</key><array>\n<string>/bin/chrome</string>\n</array></dict></plist>\n'
+		);
+		const first = await ensureAutomationChromePacProxy('http://127.0.0.1:18888', homeDir, false);
+		expect(first.updated).toBe(true);
+		const written = readFileSync(plistFile, 'utf8');
+		expect(written).toContain('--proxy-pac-url=data:application/x-ns-proxy-autoconfig;base64,');
+		const second = await ensureAutomationChromePacProxy('http://127.0.0.1:18888', homeDir, false);
+		expect(second.updated).toBe(false);
+	});
 });

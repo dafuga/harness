@@ -11,7 +11,13 @@ import {
 } from '../../adapters/execution-runtimes/MythosSecretStoreAdapter';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { MythosKeyRotationService } from '../../services/execution-runtimes/MythosKeyRotationService';
-import { mythosDeployDir, provisionConsoleKey, revokeOldKey } from './run-mythos/mythosProvisioner';
+import {
+	DEFAULT_MYTHOS_CDP_URL,
+	ensureAutomationChromePacProxy,
+	mythosDeployDir,
+	provisionConsoleKey,
+	revokeOldKey
+} from './run-mythos/mythosProvisioner';
 import { manageMythosSchedule } from './run-mythos/mythosSchedule';
 import type { MythosRunInput } from './runMythos.types';
 
@@ -56,6 +62,9 @@ async function setupRunner(
 		downloadKbps: input.downloadKbps,
 		diskImage: input.diskImage
 	});
+	if (!input.runner) {
+		await ensureAutomationChromePacProxy(status.proxyUrl);
+	}
 	printResult(status);
 	return 0;
 }
@@ -86,7 +95,7 @@ async function rotateKey(
 	const provConfig = {
 		proxyUrl: status.proxyUrl,
 		profileDir: input.profileDir ?? join(store.stateDir, 'console-profile'),
-		cdpUrl: input.cdpUrl
+		cdpUrl: input.cdpUrl ?? (input.profileDir ? undefined : DEFAULT_MYTHOS_CDP_URL)
 	};
 	const service = new MythosKeyRotationService({
 		store,
