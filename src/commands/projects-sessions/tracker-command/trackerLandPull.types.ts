@@ -3,5 +3,21 @@ import type {
 	LandingRequest,
 	LandingDecision
 } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
+import type { trackerLandingGit } from './trackerLandingGit';
 export type LandingPort = (request: LandingRequest) => Promise<LandingDecision>;
 export type Checkout = { sha: string; branch: string; repo: string };
+export type LandingGit = ReturnType<typeof trackerLandingGit>;
+export type CommonTicket = { repo: string; id: string; pr: number; ticket: string };
+export interface PullSummary {
+	baseRefName: string;
+	state: string;
+	headRefOid: string;
+	headRefName: string;
+	isDraft: boolean;
+	closingIssuesReferences: unknown[];
+}
+export interface CheckedReceipt {
+	mode: 'focused' | 'release';
+	checkCount: number;
+	tree: string;
+}

@@ -8,12 +8,18 @@ import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsola
 import type { CheckSnapshot } from './checkExecution.types';
 import { runUnitAcrossHosts } from './checkPrimaryDispatch';
 import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
-import { isRootUnitCheck, preferredUnitWorkers, unitWorkerArguments } from './checkUnitWorkers';
+import {
+	isRootUnitCheck,
+	isVitestBatchCheck,
+	preferredUnitWorkers,
+	unitWorkerArguments
+} from './checkUnitWorkers';
 import type { SharedCheck } from './sharedCheck.types';
 
 export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 	const { resources, env, signal } = snapshot;
-	const usesWorkers = isRootUnitCheck(check) || check.id === 'test:e2e';
+	const usesWorkers =
+		isRootUnitCheck(check) || isVitestBatchCheck(check) || check.id === 'test:e2e';
 	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env) : 1;
 	let started = false;
 	const reserve = (workers: number, waitTimeoutMs?: number) =>

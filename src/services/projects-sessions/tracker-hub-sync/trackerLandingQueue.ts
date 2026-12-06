@@ -3,24 +3,55 @@ import type { LandingDecision, LandingRequest, Entry } from './trackerLandingQue
 import { z } from 'zod';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { TrackerHubInputError } from './TrackerHubInputError';
+import {
+	lookupLandingReceipt,
+	receiptSchema,
+	recordLandingReceipt
+} from './trackerLandingReceipts';
 
 const sha = z.string().regex(/^[a-f0-9]{40}$/);
+export const checkReceipt = z.object({
+	base: sha,
+	tree: sha,
+	head: sha,
+	mode: z.enum(['focused', 'release']),
+	host: z.string().min(1),
+	checkCount: z.int().positive(),
+	requestId: z.string().max(120).optional(),
+	recordedAt: z.int().nonnegative()
+});
 export const landingRequest = z.strictObject({
-	action: z.enum(['wait', 'renew', 'authorize', 'release', 'inspect']),
+	action: z.enum([
+		'wait',
+		'renew',
+		'authorize',
+		'release',
+		'inspect',
+		'lookup-receipt',
+		'record-receipt'
+	]),
 	ticket: z.uuid(),
-	id: z.string().regex(/^[a-z0-9-]{1,80}$/i),
+	id: z
+		.string()
+		.regex(/^[a-z0-9-]{1,80}$/i)
+		.optional(),
 	repo: z
 		.string()
 		.regex(/^[\w.-]+\/[\w.-]+$/)
 		.max(200),
-	pr: z.int().positive(),
+	pr: z.int().positive().optional(),
 	base: sha.optional(),
-	head: sha.optional()
+	head: sha.optional(),
+	tree: sha.optional(),
+	mode: z.enum(['focused', 'release']).optional(),
+	checkCount: z.int().positive().optional(),
+	requestId: z.string().max(120).optional()
 });
 export const landingDecision = z.object({
 	allowed: z.boolean(),
 	reason: z.string(),
-	pinned: z.object({ ticket: z.uuid(), base: sha, head: sha }).nullish()
+	pinned: z.object({ ticket: z.uuid(), base: sha, head: sha }).nullish(),
+	receipt: checkReceipt.nullish()
 });
 const schema = `CREATE TABLE IF NOT EXISTS tracker_landing_queue (
 position INTEGER PRIMARY KEY AUTOINCREMENT, ticket TEXT NOT NULL UNIQUE, id TEXT NOT NULL,
@@ -35,20 +66,29 @@ export function trackerLandingAuthority(
 	now: () => number = Date.now
 ) {
 	store.database.exec(schema);
+	store.database.exec(receiptSchema);
 	return (input: unknown, node: string): LandingDecision => {
 		const parsed = landingRequest.safeParse(input);
-		if (!parsed.success || !/^[\w.-]{1,80}$/.test(node))
+		if (!parsed.success || !/^[\w.-]{1,80}$/.test(node) || !validActionFields(parsed.data))
 			throw new TrackerHubInputError(400, 'invalid Tracker landing request');
 		const req = { ...parsed.data, repo: parsed.data.repo.toLowerCase() };
 		return store.commitLocal<LandingDecision>(() => advance(store.database, req, node, now()));
 	};
 }
+
+function validActionFields(req: LandingRequest): boolean {
+	if (req.action === 'lookup-receipt' || req.action === 'record-receipt') return true;
+	return Boolean(req.id && req.pr);
+}
+
 function advance(
 	db: TrackerPersistenceService['database'],
 	req: LandingRequest,
 	node: string,
 	time: number
 ) {
+	if (req.action === 'lookup-receipt') return lookupLandingReceipt(db, req);
+	if (req.action === 'record-receipt') return recordLandingReceipt(db, req, node, time);
 	db.prepare("DELETE FROM tracker_landing_queue WHERE phase != 'merging' AND touched < ?").run(
 		time - ticketLifetime
 	);
@@ -72,15 +112,20 @@ function takePosition(
 	entry?: Entry
 ) {
 	if (!entry && req.action !== 'wait') return verdict(false, 'landing ticket expired');
-	if (!db.prepare('SELECT 1 FROM items WHERE id = ? AND deleted = 0').get(req.id))
+	if (!db.prepare('SELECT 1 FROM items WHERE id = ? AND deleted = 0').get(req.id!))
 		return verdict(false, 'waiting for the item on the Tracker hub');
-	if (!entry)
+	if (!entry) {
+		db.prepare(
+			"DELETE FROM tracker_landing_queue WHERE phase = 'waiting' AND repo = ? AND pr = ?"
+		).run(req.repo, req.pr!);
 		db.prepare(
 			"INSERT INTO tracker_landing_queue(ticket,id,node,repo,pr,phase,touched) VALUES(?,?,?,?,?,'waiting',?)"
-		).run(req.ticket, req.id, node, req.repo, req.pr, time);
+		).run(req.ticket, req.id!, node, req.repo, req.pr!, time);
+	}
 	db.prepare('UPDATE tracker_landing_queue SET touched = ? WHERE ticket = ?').run(time, req.ticket);
 	return grantFirst(db, req, node);
 }
+
 function grantFirst(db: TrackerPersistenceService['database'], req: LandingRequest, node: string) {
 	const first = db
 		.prepare('SELECT * FROM tracker_landing_queue WHERE repo = ? ORDER BY position LIMIT 1')
@@ -103,13 +148,14 @@ function grantFirst(db: TrackerPersistenceService['database'], req: LandingReque
 	return {
 		result,
 		operation: {
-			itemId: req.id,
+			itemId: req.id!,
 			fields: {
 				'note+': `Landing ${req.repo}#${req.pr} on ${req.base} at checked head ${req.head} (${node})`
 			}
 		}
 	};
 }
+
 function verdict(allowed: boolean, reason: string) {
 	return { result: { allowed, reason } };
 }
@@ -125,7 +171,7 @@ function inspectSlot(db: TrackerPersistenceService['database'], req: LandingRequ
 		.prepare(
 			"SELECT ticket,base,head FROM tracker_landing_queue WHERE phase='merging' AND repo=? AND pr=? AND node=? AND id=?"
 		)
-		.get(req.repo, req.pr, node, req.id) as LandingDecision['pinned'];
+		.get(req.repo, req.pr!, node, req.id!) as LandingDecision['pinned'];
 	return {
 		result: {
 			allowed: Boolean(pinned),

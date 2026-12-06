@@ -138,15 +138,21 @@ export class CheckQueue {
 }
 
 function pendingExactRequest(db: Database, request: CheckRequest): string | undefined {
-	return db
-		.query<{ id: string }, [string, string, string, string | null]>(
-			`SELECT id FROM requests WHERE result IS NULL
+	const rows = db
+		.query<{ id: string; item: string | null }, [string, string, string | null]>(
+			`SELECT id, json_extract(request, '$.item') AS item FROM requests WHERE result IS NULL
 				AND json_extract(request, '$.exact') = 1 AND json_extract(request, '$.release') = 0
 				AND json_extract(request, '$.repo') = ? AND json_extract(request, '$.commit') = ?
-				AND json_extract(request, '$.item') = ? AND json_extract(request, '$.base') IS ?
-				ORDER BY rowid LIMIT 1`
+				AND json_extract(request, '$.base') IS ?
+				ORDER BY rowid`
 		)
-		.get(request.repo, request.commit, request.item!, request.base ?? null)?.id;
+		.all(request.repo, request.commit, request.base ?? null);
+	return rows.find(({ item }) => sameTrackerItem(item, request.item))?.id;
+}
+
+function sameTrackerItem(left: string | null, right: string | undefined): boolean {
+	if (!left || !right) return left === (right ?? null);
+	return left === right || left.slice(0, 6) === right.slice(0, 6);
 }
 
 async function withWorkerLatch(home: string, action: () => Promise<void>): Promise<boolean> {
