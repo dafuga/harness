@@ -2,7 +2,33 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_hfjbd7lkr5 -->
 <script module lang="ts">
-	export { example, examples } from './Sidebar.examples';
+	import { example, examples as baseExamples } from './Sidebar.examples';
+	export { example };
+
+	/** The HubRemindersPage design: a 220x960 rail with 45px rows and the Settings footer pinned at the bottom. */
+	export const examples = {
+		...baseExamples,
+		HubRemindersPage: {
+			brand: 'Harness Hub',
+			items: [
+				{ label: 'Home', href: '/' },
+				{ label: 'Tasks', href: '/tracker-overview', count: '3', tone: 'error' as const },
+				{
+					label: 'Reminders',
+					href: '/tracker-overview',
+					count: '2',
+					tone: 'primary' as const,
+					active: true
+				},
+				{ label: 'Agents', href: '/devices' },
+				{ label: 'Projects', href: '/projects' },
+				{ label: 'Scheduled', href: '/tracker-overview' },
+				{ label: 'Plans', href: '/projects' }
+			],
+			settings: { label: 'Settings', href: '/settings' },
+			variant: 'full-height-rail' as const
+		}
+	};
 </script>
 
 <script lang="ts">
@@ -25,19 +51,20 @@
 		brand: string;
 		items: SidebarItem[];
 		settings: SidebarItem | string;
-		variant?: SidebarVariant;
+		variant?: SidebarVariant | 'full-height-rail';
 		children?: Snippet;
 	} = $props();
 
 	/** The root classes for each variant; the variant's layout rules are keyed by these classes. */
-	const rootClasses: Record<SidebarVariant, string> = {
+	const rootClasses: Record<SidebarVariant | 'full-height-rail', string> = {
 		default: 'sidebar',
 		'vault-requests': 'sidebar sidebar-vault',
 		'vault-request-review-dialog': 'sidebar sidebar-review',
 		'hub-members-page': 'sidebar sidebar-members',
 		'private-browsers-page': 'sidebar sidebar-private',
 		'private-browser-viewer-page': 'sidebar sidebar-private sidebar-viewer',
-		'hub-browser-viewer-dialog': 'sidebar sidebar-private sidebar-hub-browser-viewer-dialog'
+		'hub-browser-viewer-dialog': 'sidebar sidebar-private sidebar-hub-browser-viewer-dialog',
+		'full-height-rail': 'sidebar sidebar-rail'
 	};
 
 	const settingsLink = $derived(
@@ -103,3 +130,75 @@
 
 	<hx-div class="sidebar-slot">{@render children?.()}</hx-div>
 </hx-aside>
+
+<style>
+	/* The full-height-rail variant: a 220x960 rail with 45px rows, 3px gaps and 18px count pills.
+	   Selectors name two classes so they outrank the base rules in sidebar-base.css. Under 600px the
+	   rail steps aside and the page content takes the full width; the bottom tab bar replaces the nav. */
+	.sidebar.sidebar-rail {
+		height: 960px;
+		padding: 16px 12px;
+	}
+	.sidebar-rail .sidebar-brand {
+		gap: 10px;
+		height: 26px;
+		padding: 0 10px;
+		font-size: 13px;
+	}
+	.sidebar-rail .sidebar-logo {
+		width: 12px;
+		height: 12px;
+	}
+	.sidebar-rail .sidebar-nav {
+		gap: 3px;
+		margin-top: 18px;
+	}
+	.sidebar-rail .sidebar-item {
+		gap: 10px;
+		height: 45px;
+		padding: 0 10px;
+		border-radius: 6px;
+		font-size: 12px;
+		font-weight: 400;
+		line-height: 1.4;
+	}
+	.sidebar-rail .sidebar-item-current {
+		background: var(--hx-color-border);
+	}
+	.sidebar-rail .sidebar-count {
+		min-width: 18px;
+		height: 14px;
+		padding: 0;
+		font-size: 10px;
+		font-weight: 700;
+		line-height: 14px;
+	}
+	.sidebar-rail .sidebar-count-error {
+		color: var(--hx-color-primary-contrast);
+	}
+	.sidebar-rail .sidebar-slot {
+		left: 220px;
+		width: 1220px;
+		height: 960px;
+	}
+	@media (max-width: 600px) {
+		.sidebar.sidebar-rail {
+			flex: 1 1 auto;
+			width: 100%;
+			height: auto;
+			padding: 0;
+			border-right: 0;
+		}
+		.sidebar-rail .sidebar-brand,
+		.sidebar-rail .sidebar-nav,
+		.sidebar-rail .sidebar-foot {
+			display: none;
+		}
+		.sidebar-rail .sidebar-slot {
+			position: static;
+			width: auto;
+			height: auto;
+			overflow: visible;
+		}
+	}
+</style>

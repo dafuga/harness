@@ -22,6 +22,16 @@
 				{ label: 'Agents' },
 				{ label: 'More', active: true }
 			]
+		},
+		HubRemindersPage: {
+			variant: 'counted-tabs',
+			items: [
+				{ label: 'Home' },
+				{ label: 'Tasks', count: '3', tone: 'error' },
+				{ label: 'Reminders', count: '2', tone: 'primary', active: true },
+				{ label: 'Agents' },
+				{ label: 'More' }
+			]
 		}
 	};
 </script>
@@ -32,9 +42,10 @@
 		variant
 	}: {
 		items: { label: string; count?: string; tone?: 'error' | 'primary'; active?: boolean }[];
-		variant?: 'default' | 'private-browsers';
+		variant?: 'default' | 'private-browsers' | 'counted-tabs';
 	} = $props();
 	const designed = $derived(variant === 'private-browsers');
+	const counted = $derived(variant === 'counted-tabs');
 </script>
 
 <!-- Tab icons are fixed design markup, chosen by tab position and by the page's variant. -->
@@ -53,6 +64,18 @@
 			<hx-svg-circle cx="5" cy="12" r={designed ? 2 : 1.8} fill="currentColor" stroke="none" />
 			<hx-svg-circle cx="12" cy="12" r={designed ? 2 : 1.8} fill="currentColor" stroke="none" />
 			<hx-svg-circle cx="19" cy="12" r={designed ? 2 : 1.8} fill="currentColor" stroke="none" />
+		{:else if counted && index === 0}
+			<hx-svg-path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />
+		{:else if counted && index === 1}
+			<hx-svg-rect x="3" y="4" width="5" height="16" rx="1" />
+			<hx-svg-rect x="10" y="4" width="5" height="10" rx="1" />
+			<hx-svg-rect x="17" y="4" width="4" height="13" rx="1" />
+		{:else if counted && index === 2}
+			<hx-svg-path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+			<hx-svg-path d="M10 20a2 2 0 0 0 4 0" />
+		{:else if counted}
+			<hx-svg-rect x="5" y="8" width="14" height="11" rx="2" />
+			<hx-svg-path d="M12 4v4M9 13h.01M15 13h.01M9 17h6" />
 		{:else if designed && index === 0}
 			<hx-svg-path d="M3 11l9-7 9 7v9H3z" />
 		{:else if designed && index === 1}
@@ -83,36 +106,51 @@
 	</hx-svg>
 {/snippet}
 
+{#snippet tabBody(item: (typeof items)[number], index: number)}
+	<hx-span class="phone-tab-bar-icon-wrap">
+		<hx-span
+			class={item.active
+				? 'phone-tab-bar-ink phone-tab-bar-ink-current'
+				: 'phone-tab-bar-ink phone-tab-bar-ink-muted'}>{@render tabIcon(index)}</hx-span
+		>
+		{#if item.count}
+			<hx-span
+				class={item.tone === 'error'
+					? 'phone-tab-bar-count phone-tab-bar-count-error'
+					: 'phone-tab-bar-count phone-tab-bar-count-primary'}>{item.count}</hx-span
+			>
+		{/if}
+	</hx-span>
+	<hx-span
+		class={item.active
+			? 'phone-tab-bar-label phone-tab-bar-ink phone-tab-bar-ink-current'
+			: 'phone-tab-bar-label phone-tab-bar-ink phone-tab-bar-ink-muted'}>{item.label}</hx-span
+	>
+{/snippet}
+
 <hx-nav
-	class={designed ? 'phone-tab-bar-bar phone-tab-bar-bar-pb' : 'phone-tab-bar-bar'}
+	class={`phone-tab-bar-bar${designed ? ' phone-tab-bar-bar-pb' : ''}${counted ? ' phone-tab-bar-bar-counted' : ''}`}
 	aria-label="Primary"
 	data-harness-component="phone-tab-bar"
 >
 	{#each items as item, index (index)}
-		<hx-div
-			class={item.active ? 'phone-tab-bar-tab phone-tab-bar-tab-current' : 'phone-tab-bar-tab'}
-			aria-current={item.active ? 'page' : undefined}
-		>
-			<hx-span class="phone-tab-bar-icon-wrap">
-				<hx-span
-					class={item.active
-						? 'phone-tab-bar-ink phone-tab-bar-ink-current'
-						: 'phone-tab-bar-ink phone-tab-bar-ink-muted'}>{@render tabIcon(index)}</hx-span
-				>
-				{#if item.count}
-					<hx-span
-						class={item.tone === 'error'
-							? 'phone-tab-bar-count phone-tab-bar-count-error'
-							: 'phone-tab-bar-count phone-tab-bar-count-primary'}>{item.count}</hx-span
-					>
-				{/if}
-			</hx-span>
-			<hx-span
-				class={item.active
-					? 'phone-tab-bar-label phone-tab-bar-ink phone-tab-bar-ink-current'
-					: 'phone-tab-bar-label phone-tab-bar-ink phone-tab-bar-ink-muted'}>{item.label}</hx-span
+		{#if counted}
+			<hx-button
+				type="button"
+				class={item.active ? 'phone-tab-bar-tab phone-tab-bar-tab-current' : 'phone-tab-bar-tab'}
+				aria-label={item.count ? `${item.count} ${item.label}` : item.label}
+				aria-current={item.active ? 'page' : undefined}
 			>
-		</hx-div>
+				{@render tabBody(item, index)}
+			</hx-button>
+		{:else}
+			<hx-div
+				class={item.active ? 'phone-tab-bar-tab phone-tab-bar-tab-current' : 'phone-tab-bar-tab'}
+				aria-current={item.active ? 'page' : undefined}
+			>
+				{@render tabBody(item, index)}
+			</hx-div>
+		{/if}
 	{/each}
 </hx-nav>
 
@@ -126,7 +164,6 @@
 		border-top: 1px solid var(--hx-color-border);
 		background: var(--hx-color-background);
 	}
-
 	.phone-tab-bar-tab {
 		flex: 1 1 0;
 		min-width: 0;
@@ -139,41 +176,34 @@
 		line-height: 14px;
 		color: var(--hx-color-text-supporting);
 	}
-
 	.phone-tab-bar-tab-current {
 		color: var(--hx-color-text);
 	}
-
 	.phone-tab-bar-ink-muted {
 		display: flex;
 		color: var(--hx-color-text-supporting);
 		font-weight: 600;
 	}
-
 	.phone-tab-bar-ink-current {
 		display: flex;
 		color: var(--hx-color-text);
 		font-weight: 700;
 	}
-
 	.phone-tab-bar-icon-wrap {
 		position: relative;
 		display: flex;
 	}
-
 	.phone-tab-bar-icon {
 		flex: none;
 		display: block;
 		width: var(--phone-tab-bar-icon-size, 20px);
 		height: var(--phone-tab-bar-icon-size, 20px);
 	}
-
 	.phone-tab-bar-label {
 		font-size: 11px;
 		line-height: 14px;
 		white-space: nowrap;
 	}
-
 	.phone-tab-bar-count {
 		position: absolute;
 		top: -8px;
@@ -191,28 +221,62 @@
 		line-height: 1;
 		white-space: nowrap;
 	}
-
 	.phone-tab-bar-count-error {
 		background: var(--hx-color-error);
 		color: var(--hx-color-primary-contrast);
 	}
-
 	.phone-tab-bar-count-primary {
 		background: var(--hx-color-primary-fill);
 		color: var(--hx-color-text);
 	}
-
 	.phone-tab-bar-bar-pb {
 		padding: 8px 0 10px;
 		height: 63px;
 		--phone-tab-bar-icon-size: 22px;
 	}
-
 	.phone-tab-bar-bar-pb .phone-tab-bar-ink-muted {
 		color: var(--hx-color-text-muted);
 	}
-
 	.phone-tab-bar-bar-pb .phone-tab-bar-label {
 		font-size: 10px;
+	}
+	.phone-tab-bar-bar-counted {
+		height: 81px;
+		padding: 6px 8px 0;
+		--phone-tab-bar-icon-size: 22px;
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-tab {
+		min-height: 44px;
+		gap: 2px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		font-family: inherit;
+		color: var(--hx-color-text-muted);
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-ink-muted {
+		color: var(--hx-color-text-muted);
+		font-weight: 400;
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-label {
+		line-height: 1.2;
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-count {
+		top: -6px;
+		right: -10px;
+		min-width: 18px;
+		height: 18px;
+		padding: 0 5px;
+		font-size: 11px;
+		line-height: 18px;
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-count-error {
+		background: var(--hx-color-error-fill);
+		color: var(--hx-color-primary-contrast);
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-count-primary {
+		background: var(--hx-color-warning-fill);
+		color: var(--hx-color-text);
 	}
 </style>
