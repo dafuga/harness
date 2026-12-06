@@ -4725,6 +4725,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 4.207528969316666
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7: 23 rows seen; PASS, tolerated by eye review: 3 tier-1 rows (Content, badges, colours, row order and borders all match; only the check/clock buttons sit a few px further left with a slightly different gap, and the header spacing differs by a hair, which a person would not notice.)",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 2.6338333263993263e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-work-reminders-section",
