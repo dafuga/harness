@@ -2,6 +2,7 @@
 import { requeueBlamedChildren } from './buildChildRequeue';
 import { settleExisting } from './buildExistingExtend';
 import { settleFailures } from './buildFailureAct';
+import { judgePageSizes } from './buildJudge';
 import { codePart, contracts, failure, nextRerunId, refuse, withRerunId } from './buildTaskPart';
 import { buildBudget, pooled } from './buildTaskPool';
 import { activeParts } from './buildTaskSelect';
@@ -13,11 +14,7 @@ import type { LiveReceipt } from './liveReceipt.types';
 
 export { newTaskBuild } from './buildTaskOrder';
 
-/**
- * Bottom-up build in dependency waves: every part whose parts below are built runs at the same
- * time, each as its own module task (contracts → code → tester), and a wave lands on the build
- * branch before the parts that compose it start.
- */
+/** Bottom-up build in dependency waves: contracts → code → tester, landing each wave on the build branch. */
 export async function runTaskBuild(
 	receipt: LiveReceipt,
 	plan: PublishedPlan,
@@ -34,16 +31,22 @@ export async function runTaskBuild(
 		if (prepared) await runWavesWithRequeue(run, scope, waves, held);
 	});
 	receipt.status = buildOutcome(run.build.parts, scope);
+	const judgment = await pageJudgment(run);
+	if (judgment) receipt.pageJudgment = judgment;
 	const sheet = await buildSheet(run);
 	if (sheet) run.build.sheet = sheet;
 	await run.save();
 	return receipt;
 }
 
-/**
- * One picture of every part's design crop beside what was built, on a pass and on a blocked
- * build alike. It is a report: failing to draw it records why and never changes the verdict.
- */
+/** Whole-page viewport/theme judgment summary from the page part's tester report, when present. */
+function pageJudgment({ build, ports }: TaskRun) {
+	const page = build.parts.find((part) => part.kind === 'page');
+	if (!build.judge || !page) return undefined;
+	return (ports.pageJudgment ?? judgePageSizes)(build.judge, page).catch(() => undefined);
+}
+
+/** One picture of every part's design crop beside what was built, on a pass and on a blocked build. */
 async function buildSheet({ build, plan, ports }: TaskRun): Promise<BuildSheetRecord | undefined> {
 	if (!ports.sheet) return undefined;
 	try {
@@ -114,7 +117,6 @@ function newRun(
 /** Before the first wave: the feature, every unregistered target in one commit, unlanded parts. */
 async function prepare(run: TaskRun, scope: BuildPart[]) {
 	const { receipt, build, plan, ports } = run;
-	// An existing layout component, or one this build may not make, is no target: nothing is written.
 	const held = (part: BuildPart) => part.existing ?? (part.kind === 'layout' && part.refusal);
 	const pending = scope.filter((part) => !part.reused && !part.module && !held(part));
 	const started = ports.now();
@@ -125,16 +127,12 @@ async function prepare(run: TaskRun, scope: BuildPart[]) {
 			await withRerunId(
 				() => ports.feature({ id: build.feature, goal: receipt.goal, tldr }),
 				'Feature context is immutable',
-				() => {
-					build.feature = nextRerunId(build.feature);
-				}
+				() => void (build.feature = nextRerunId(build.feature))
 			);
 			build.featureAdded = true;
 		}
 		if (pending.length) await register(run, pending, started);
 		await ports.prepareSvelteKit?.([build.target, ...scope.map((part) => part.target)]);
-		// Rows and tester are fixed here, before any worker starts; a resumed build keeps them.
-		// A build of selected parts is gated on them and on what they use, not on the whole page.
 		build.judge ??= await ports.judge(plan, { target: build.target, parts: build.selected });
 		build.reuse ??= await reusable(run);
 		await land(run, scope.filter(built));

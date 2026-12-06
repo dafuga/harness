@@ -19,6 +19,7 @@ import type { BuildReuse, ReuseCandidate } from './buildReuse.types';
 import type { ListedPart, ListPort, MarkedPart } from './componentRegistry.types';
 import type { SizeVariant, StyleVariant } from './settleSharedParts.types';
 import type { SheetedBuild, SheetPort } from './buildSheet.types';
+import type { PageJudgment } from './liveReceipt.types';
 export type { BuildCause, BuildPartKind } from './buildPartKind.types';
 export type { WorkerOutcome } from './buildRetry.types';
 export interface PlanPart extends PlanChange, PlanLayout, MarkedPart {
@@ -213,6 +214,8 @@ export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort, List
 	forget(judge: BuildJudge, part: BuildPart): Promise<void>;
 	/** The shared tester's latest verdict on a part, in one line; undefined when it left none. */
 	verdict(judge: BuildJudge, part: BuildPart): Promise<string | undefined>;
+	/** Whole-page viewport/theme judgment summary from the tester report; undefined when absent. */
+	pageJudgment?(judge: BuildJudge, part: BuildPart): Promise<PageJudgment | undefined>;
 	/** The change check's latest report on an edited part; undefined when it left none. */
 	change?(build: TaskBuild, part: BuildPart): Promise<ChangeVerdict | undefined>;
 	/** Commit the passed parts' files on the build branch; returns that commit. */

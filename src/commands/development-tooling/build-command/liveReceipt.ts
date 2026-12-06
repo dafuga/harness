@@ -29,6 +29,22 @@ const blob = z.object({
 	path: projectPath,
 	hash: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)
 });
+const sizeVerdictSchema = z.object({
+	size: z.enum(['desktop', 'tablet', 'phone']),
+	theme: z.enum(['light', 'dark']),
+	verdict: z.enum(['pass', 'fail', 'not judged']),
+	viewport: z.string().optional(),
+	failures: z.number().int().nonnegative(),
+	why: z.string().optional()
+});
+const pageJudgmentSchema = z.object({
+	part: z.string().min(1),
+	verdict: z.enum(['pass', 'fail']),
+	sizes: z.array(sizeVerdictSchema),
+	judged: z.number().int().nonnegative(),
+	passed: z.number().int().nonnegative(),
+	failed: z.number().int().nonnegative()
+});
 const receiptSchema = z.object({
 	schemaVersion: z.literal(1),
 	mode: z.literal('live'),
@@ -52,6 +68,7 @@ const receiptSchema = z.object({
 		'cancelled'
 	]),
 	taskBuild: listedTaskBuild.optional(),
+	pageJudgment: pageJudgmentSchema.optional(),
 	designRoute: z
 		.object({ item: z.string(), model: z.string(), cli: z.string(), effort: z.string() })
 		.optional(),

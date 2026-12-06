@@ -33,7 +33,7 @@ const fields = (value: unknown) =>
 	(value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
 
 /** Failures in reading order: picture, look, a look that was not judged, then every other check. */
-function failureLines(failures: unknown[], unjudged: string[]): string[] {
+export function failureLines(failures: unknown[], unjudged: string[]): string[] {
 	const place = (failure: unknown) => {
 		const at = firstChecks.indexOf(text(fields(failure).check) ?? '');
 		return at < 0 ? firstChecks.length + 1 : at;
@@ -78,16 +78,20 @@ const area = (band: SheetBand) =>
 /** A kind the sheet does not know is read last. */
 const rank = (band: SheetBand) => (kinds.indexOf(band.kind) + 1 || kinds.length + 1) - 1;
 
+const byArea = (one: SheetBand, other: SheetBand) =>
+	one.kind === 'page' && other.kind === 'page' ? 0 : area(one) - area(other);
+
 /**
  * Pure: bottom-up reading order. Components, then sections, then the page; inside each the
- * smallest design crop first, and a part without a crop after those that have one.
+ * smallest design crop first (except page viewport/theme bands, which keep their reading order),
+ * and a part without a crop after those that have one.
  */
 export function orderBands(bands: SheetBand[]): SheetBand[] {
 	return bands
 		.map((band, at) => ({ band, at }))
 		.sort(
 			(one, other) =>
-				rank(one.band) - rank(other.band) || area(one.band) - area(other.band) || one.at - other.at
+				rank(one.band) - rank(other.band) || byArea(one.band, other.band) || one.at - other.at
 		)
 		.map(({ band }) => band);
 }

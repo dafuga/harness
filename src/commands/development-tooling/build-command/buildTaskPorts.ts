@@ -12,7 +12,7 @@ import { adoptEffects } from './buildAdoptEffects';
 import { handOffPart } from './buildFailureHandoff';
 import type { HandoffInput } from './buildFailureHandoff.types';
 import { judgeExistingFile } from './buildExistingJudge';
-import { fixBuildJudge, forgetVerdict, judgeVerdict } from './buildJudge';
+import { fixBuildJudge, forgetVerdict, judgePageSizes, judgeVerdict } from './buildJudge';
 import { judgedTurns } from './buildRetry';
 import type { Worked } from './buildRetry.types';
 import { buildSheetRequest, writeBuildSheet } from './buildSheet';
@@ -75,6 +75,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		judge: (plan, scope) => fixBuildJudge(root, plan, process.env, scope),
 		forget: forgetVerdict,
 		verdict: judgeVerdict,
+		pageJudgment: judgePageSizes,
 		judgeExisting: (build, part) => judgeExistingFile(root, build, part),
 		testsOf: (source) => testsNaming(root, source),
 		change: changeVerdict,
