@@ -27,6 +27,10 @@ export class TrackerCommand {
 	run(args: string[]): number | Promise<number> {
 		if (args[0] === 'verify-cutover') return new TrackerCutoverCommand().run(args.slice(1));
 		if (args[0] === 'cos-supervise') return new TrackerCosSupervisorCommand().run(args.slice(1));
+		if (args[0] === 'modules')
+			return import('./ModulesStatusCommand').then(({ ModulesStatusCommand }) =>
+				new ModulesStatusCommand().run(args.slice(1))
+			);
 		if (args[0] === 'serve') return new TrackerServeCommand().run(args.slice(1));
 		if (args[0] === 'rehearse') return new TrackerRehearsalCommand().run(args.slice(1));
 		if (args[0] === 'health') return new TrackerHealthCommand().run(args.slice(1));

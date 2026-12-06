@@ -2,6 +2,7 @@
 import type { RemoteAccountComputer } from '../../../../remote/src/models/networking-security/RemoteControl.types';
 import type { TrackerAttachmentDocument } from '../../../../../src/utils/projects-sessions/trackerAttachment.types';
 import { trackerAttachmentDocumentSchema } from '../../../../../src/utils/projects-sessions/trackerAttachmentDocumentBytes';
+import { moduleStatusSchema } from '../../../../../src/services/projects-sessions/module-status-service/moduleStatusSchema';
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
@@ -137,7 +138,13 @@ export class LinkedHomeService {
 				link.home(hostId, () => this.drop(hostId, link)),
 				readMs
 			);
-			return this.closed ? null : (parseLinkedHome(value) as OwnerHomeSnapshot);
+			if (this.closed) return null;
+			const snapshot = parseLinkedHome(value) as OwnerHomeSnapshot;
+			const response = value as { liveOverview?: { moduleStatus?: unknown } } | null;
+			const moduleStatus = moduleStatusSchema.safeParse(response?.liveOverview?.moduleStatus);
+			if (snapshot.liveOverview && moduleStatus.success)
+				snapshot.liveOverview.moduleStatus = moduleStatus.data;
+			return snapshot;
 		} catch {
 			this.drop(hostId, link);
 			return null;

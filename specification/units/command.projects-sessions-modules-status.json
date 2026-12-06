@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "command.projects-sessions-modules-status",
+	"uid": "u_sa3mw6rgd3",
+	"kind": "command",
+	"title": "ModulesStatusCommand",
+	"responsibility": "Registers the Harness module progress command and runs the equivalent Tracker subcommand.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/projects-sessions/ModulesStatusCommand.ts"],
+		"symbols": ["ModulesStatusCommand", "ModulesStatusCommand.register", "ModulesStatusCommand.run"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ModulesStatusCommand.register.program",
+				"type": "Command",
+				"required": true,
+				"description": "Root Commander program that owns the modules command."
+			},
+			{
+				"name": "ModulesStatusCommand.run.args",
+				"type": "string[]",
+				"required": true,
+				"description": "Arguments following tracker modules, including source overrides and output format."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ModulesStatusCommand.register",
+				"type": "void",
+				"description": "Adds the modules status action to the supplied program."
+			},
+			{
+				"name": "ModulesStatusCommand.run",
+				"type": "Promise<number>",
+				"description": "Resolves to the command exit code after printing status or help."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "ModulesStatusCommand.register",
+				"inputs": [
+					{
+						"name": "ModulesStatusCommand.register.program",
+						"type": "Command",
+						"required": true,
+						"description": "Root Commander program that owns the modules command."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ModulesStatusCommand.register",
+						"type": "void",
+						"description": "Adds the modules status action to the supplied program."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ModulesStatusCommand.run",
+				"inputs": [
+					{
+						"name": "ModulesStatusCommand.run.args",
+						"type": "string[]",
+						"required": true,
+						"description": "Arguments following tracker modules, including source overrides and output format."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ModulesStatusCommand.run",
+						"type": "Promise<number>",
+						"description": "Resolves to the command exit code after printing status or help."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-module-status",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-format-module-status",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-module-status-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/projects-sessions/ModulesStatusCommand.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/projects-sessions/ModulesStatusCommand.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

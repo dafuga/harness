@@ -127,6 +127,8 @@ export interface PersonalWorkspaceProps {
 	receipt: (id: string) => Promise<HomeChatReceipt>;
 	initialPage?: HubPageId;
 	accountPanel?: Snippet;
+	/** Extra Home section a surface adds below the computers line. */
+	homePanel?: Snippet;
 	onOpenVault?: () => void;
 	vaultPending?: number;
 	vaultError?: string;

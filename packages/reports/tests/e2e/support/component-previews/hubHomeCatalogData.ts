@@ -11,7 +11,7 @@ import type {
 import { previewAnswerOptions } from './shared';
 
 export function isHubHomePreview(id: string) {
-	return /^(hub\.component\.projects-sessions-hub-(home|quota-subscription$)|reports\.component\.projects-sessions-hub-home-hub-)/.test(
+	return /^(hub\.component\.projects-sessions-(hub-(home|quota-subscription$)|module-progress$)|reports\.component\.projects-sessions-hub-home-hub-)/.test(
 		id
 	);
 }

@@ -11,6 +11,7 @@
 	import { catalogReminders } from './hubHomeReminderData';
 	import { hubHomeSurfaceFixtures } from './hubHomeSurfaceFixtures';
 	import { previewAnswerOptions } from './shared';
+	import { moduleStatusProjectionFixture } from '../../../../../../test/support/moduleStatusProjectionFixture';
 	import '../../../../src/lib/styles/home-scheme.css';
 	import '../../../../src/lib/styles/hub-home/index.css';
 
@@ -183,6 +184,9 @@
 		'home-skeleton': { rows: 3 },
 		'home-work': { overview: view.overview, work: view.work, pastDue: view.pastDue, now: view.now },
 		'home-work-cards': { view, open: noop },
+		'hub.component.projects-sessions-module-progress': {
+			status: moduleStatusProjectionFixture(new Date(view.now).toISOString())
+		},
 		'quota-subscription': {
 			subscription: view.quota?.[0],
 			now: view.now,

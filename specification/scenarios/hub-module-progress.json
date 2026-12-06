@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"id": "hub-module-progress",
+	"title": "Harness and Harbor module progress on Hub Home",
+	"kind": "ui",
+	"units": ["hub.component.projects-sessions-module-progress"],
+	"states": [
+		{
+			"id": "available",
+			"title": "Linked Mac supplies both project reports",
+			"coverage": "required"
+		},
+		{
+			"id": "unavailable",
+			"title": "An older linked Mac omits module data",
+			"coverage": "required"
+		}
+	],
+	"viewports": [
+		{ "id": "phone", "width": 390, "height": 844 },
+		{ "id": "tablet", "width": 834, "height": 1194 },
+		{ "id": "laptop", "width": 1440, "height": 900 }
+	],
+	"tests": [
+		{
+			"id": "hub-module-progress",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test tests/e2e/hub-module-progress.spec.ts --workers=1",
+			"cwd": "packages/hub"
+		}
+	],
+	"evidence": [
+		{
+			"id": "module-progress-screen",
+			"kind": "screenshot",
+			"states": ["available", "unavailable"],
+			"viewports": ["phone", "tablet", "laptop"],
+			"provenance": "actual-capture",
+			"build": "hub",
+			"required": true
+		}
+	]
+}

@@ -156,6 +156,7 @@
 		"hub.component.projects-sessions-hub-home-work",
 		"hub.component.projects-sessions-hub-home-work-cards",
 		"hub.component.projects-sessions-hub-quota-subscription",
+		"hub.component.projects-sessions-module-progress",
 		"hub.component.public-site-home-download",
 		"hub.component.public-site-home-features",
 		"hub.component.public-site-home-hero",
@@ -2491,6 +2492,12 @@
 			"title": "HubQuotaSubscription",
 			"coverage": "required",
 			"units": ["hub.component.projects-sessions-hub-quota-subscription"]
+		},
+		{
+			"id": "hub-component-projects-sessions-module-progress",
+			"title": "Module progress",
+			"coverage": "required",
+			"units": ["hub.component.projects-sessions-module-progress"]
 		},
 		{
 			"id": "hub-component-public-site-home-download",
@@ -9550,6 +9557,7 @@
 				"hub-component-projects-sessions-hub-home-work",
 				"hub-component-projects-sessions-hub-home-work-cards",
 				"hub-component-projects-sessions-hub-quota-subscription",
+				"hub-component-projects-sessions-module-progress",
 				"hub-component-public-site-home-download",
 				"hub-component-public-site-home-features",
 				"hub-component-public-site-home-hero",

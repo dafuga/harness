@@ -136,6 +136,7 @@ export const commandHelp = [
 		term: 'deploy [options] [project] [environment]',
 		aliases: []
 	},
+	plainHelp('modules', 'Inspect fleet module progress.'),
 	{
 		name: 'module',
 		signature: 'module',

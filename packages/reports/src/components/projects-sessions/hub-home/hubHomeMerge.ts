@@ -138,6 +138,18 @@ function mergeLiveOverview(snapshots: OwnerHomeSnapshot[]): HomeLiveOverview | u
 		)[0];
 }
 
+/** Prefer the report with both repositories and the largest set of queue replicas. */
+function chooseModuleStatus(snapshots: OwnerHomeSnapshot[]) {
+	const readings = snapshots.flatMap((entry) => entry.liveOverview?.moduleStatus ?? []);
+	const sources = (report: (typeof readings)[number]) =>
+		report.projects.reduce((total, row) => total + Number(row.main !== null), 0);
+	const queues = (report: (typeof readings)[number]) =>
+		report.projects.reduce((total, row) => total + row.queueRevisions.length, 0);
+	return readings.sort(
+		(a, b) => sources(b) - sources(a) || queues(b) - queues(a) || b.asOf.localeCompare(a.asOf)
+	)[0];
+}
+
 /**
  * One Home view from what each linked computer reported. Work the Tracker syncs between
  * computers appears once: the most urgent, then the most recent, entry of each id wins.
@@ -150,6 +162,7 @@ export function mergeHomeSnapshots(snapshots: OwnerHomeSnapshot[]): OwnerHomeSna
 		.reduce((a, b) => (betterOverview(b, a) ? b : a));
 	const providers = snapshots.map((entry) => entry.providers);
 	const liveOverview = mergeLiveOverview(snapshots);
+	const moduleStatus = chooseModuleStatus(snapshots);
 	const directory =
 		snapshots.find((entry) => entry.liveOverview === liveOverview && entry.projectDirectory)
 			?.projectDirectory ?? snapshots.find((entry) => entry.projectDirectory)?.projectDirectory;
@@ -178,7 +191,7 @@ export function mergeHomeSnapshots(snapshots: OwnerHomeSnapshot[]): OwnerHomeSna
 			quota: mergeQuota(providers.map((entry) => entry.quota)),
 			...mergeRoutines(providers)
 		},
-		liveOverview,
+		liveOverview: liveOverview && { ...liveOverview, moduleStatus },
 		...mergeQuotaUsage(snapshots)
 	};
 }
