@@ -3877,7 +3877,7 @@
         "image": "layout-1.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/page-header.hub-reminders-page.test.ts",
         "task": "build-krqtcjfpqw-page-header",
         "uses": [],
         "reused": false,
@@ -3903,11 +3903,45 @@
             "minutes": 0.05025090648333329
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubRemindersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): e37 [style] expected: no background fill, padding 0px 25px 0px 25px, as the design draws this part (e37); seen: background rgb(242,245,250), padding 22px 24px 18px 24px | Reused as it is from the shared component list, so judged on its own rows only: the style of e37 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (HubRemindersPage): 5 content rows (e38 text \"Reminders\", e40 text \"Laptop overloaded\", e44 text \"3 need you\", e46 text \"2 reminders due\", e49 text \"1 login needed\"), the size that follows from them (1220x64 in the design) and the picture against layout-1.png.",
+        "module": "hub.component.shared-primitives-page-header",
+        "registered": "070d628590fff45f6cc0d6eb0cb7556f6ed95bd9",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/page-header.deploy-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.filter-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.game-settings-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-account-menu-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-agents-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-computer-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-new-project-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-notification-settings-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-other-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plan-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-view-spec-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.model-picker-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.phone-connection-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.private-takeover-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.thread-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.tracker-inbox-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-add-login-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-import-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-request-review-dialog.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/page-header.hub-reminders-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Phone tab bar",
