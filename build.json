@@ -4389,8 +4389,22 @@
           "branch": "build/integration-4dec",
           "commit": "b3a11073687c6f0154b9b384fcbeb91cff36d1c1"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderList.svelte: shared-4.png [picture] expected: a border rgb(210,214,220) (light grey) on the top, as the design crop draws it; seen: a border rgb(210,214,220) (light grey) on the top and bottom",
+            "cause": "differs",
+            "minutes": 2.59600576543333
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Reminders toolbar",
