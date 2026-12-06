@@ -4169,8 +4169,9 @@
           "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
           "owner": "HubRemindersPage",
           "branch": "build/integration-4dec",
-          "commit": "5f7052c0cee3ab9811c2d86186888f169900843d",
-          "state": "reuse"
+          "commit": "546191e95704025de8f7cc7c34c51953940fa41a",
+          "state": "reuse",
+          "published": true
         },
         "stages": [
           {
@@ -4242,7 +4243,8 @@
             }
           ]
         },
-        "checkpoint": "c96ed2bdf1a313bb5da6465b603b03febaca7ca7"
+        "checkpoint": "c96ed2bdf1a313bb5da6465b603b03febaca7ca7",
+        "landed": "9d9a1d3902899c85bd6fcece4214f052203d9297"
       },
       {
         "name": "Status badge",
