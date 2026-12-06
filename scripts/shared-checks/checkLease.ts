@@ -80,11 +80,15 @@ export async function withSharedCheckLease<T>(
 	}
 }
 
-/** Delay before the next renewal try: 5 s doubling to the 45 s cadence, never past expiry. */
+/**
+ * Delay before the next renewal try: 5 s doubling to the 45 s cadence, never past expiry.
+ * Once the lease has expired no retry is scheduled, so the floor only keeps the value sane.
+ */
 export function leaseRetryDelayMs(failures: number, msUntilExpiry: number): number {
 	if (failures === 0) return renewalMs;
 	const backoff = Math.min(renewalMs, retryBaseMs * 2 ** (failures - 1));
-	return Math.max(retryFloorMs, Math.min(backoff, msUntilExpiry));
+	if (msUntilExpiry <= 0) return retryFloorMs;
+	return Math.min(backoff, msUntilExpiry);
 }
 
 export function attemptLeaseRenewal(

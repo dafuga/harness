@@ -123,7 +123,8 @@ test('leaseRetryDelayMs backs off from 5 s to the 45 s cadence and never oversho
 		45_000, 5_000, 10_000, 20_000, 40_000, 45_000, 45_000
 	]);
 	expect(leaseRetryDelayMs(3, 12_000)).toBe(12_000);
-	expect(leaseRetryDelayMs(3, 400)).toBe(1_000);
+	expect(leaseRetryDelayMs(3, 400)).toBe(400);
+	expect(leaseRetryDelayMs(3, 1)).toBe(1);
 	expect(leaseRetryDelayMs(3, -5)).toBe(1_000);
 });
 
