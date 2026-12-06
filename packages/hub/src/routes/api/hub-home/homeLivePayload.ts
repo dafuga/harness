@@ -123,6 +123,35 @@ const liveOverview = z.object({
 	omittedRows: count
 });
 
+const scorecardRowSchema = z.object({
+	arm: short,
+	model: short,
+	effort: short.nullable(),
+	label: text(160),
+	taskKind: short,
+	runs: count,
+	tasks: count,
+	doneTasks: count,
+	donePct: z.number().nullable(),
+	firstTryPct: z.number().nullable(),
+	medianTimeToDoneMs: z.number().nullable(),
+	medianActiveMs: z.number().nullable(),
+	medianWaitingMs: z.number().nullable(),
+	medianTokensPerDoneTask: z.number().nullable(),
+	estWeeklyPctPerDoneTask: z.number().nullable(),
+	medianCostUsdPerDoneTask: z.number().nullable(),
+	confidence: z.enum(['low', 'medium', 'high'])
+});
+
+const modelScorecardSchema = z.object({
+	generatedAt: short,
+	mock: z.boolean(),
+	groupedByKind: z.boolean(),
+	rows: z.array(scorecardRowSchema).max(60),
+	dataSources: z.array(text(200)).max(20),
+	limitations: z.array(text(300)).max(20)
+});
+
 /**
  * What a linked computer answered over the encrypted connection. Only this path reads the live
  * overview: the stored Home is parsed without it, so a copy on the Hub can never hold one. An
@@ -131,8 +160,12 @@ const liveOverview = z.object({
 export function parseLinkedHome(value: unknown) {
 	const snapshot = parseHomePayload(value);
 	const live = z.object({ liveOverview }).safeParse(value);
-	// Usage counts this Hub cannot read are dropped the same way.
+	// Usage counts and model scorecard this Hub cannot read are dropped the same way.
 	const usage = z.object({ quotaUsage: trackerFleetQuotaUsage }).safeParse(value);
-	const home = live.success ? { ...snapshot, liveOverview: live.data.liveOverview } : snapshot;
-	return usage.success ? { ...home, quotaUsage: usage.data.quotaUsage } : home;
+	const scorecard = z.object({ modelScorecard: modelScorecardSchema }).safeParse(value);
+	const withLive = live.success ? { ...snapshot, liveOverview: live.data.liveOverview } : snapshot;
+	const withUsage = usage.success ? { ...withLive, quotaUsage: usage.data.quotaUsage } : withLive;
+	return scorecard.success
+		? { ...withUsage, modelScorecard: scorecard.data.modelScorecard }
+		: withUsage;
 }

@@ -32,6 +32,7 @@ import type { TrackerModelItem } from './classifyTrackerTask.types';
 import { climbedStep, geminiOverflowPick, trackerEscalation } from './trackerEscalation';
 import { trackerExplicitModel } from './trackerExplicitModel';
 import { geminiTaskHold, trackerModelRoute } from './trackerModelRoute';
+import { pickAbRoute } from './trackerAbRouting';
 import { trackerTaskType } from './trackerTaskType';
 
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
@@ -68,14 +69,32 @@ export function pickTrackerModel(
 	const ladder = ladderFrom(options.cfg);
 	const context = trackerSelectionContext(item, options);
 	const taskType = trackerTaskType(item);
-	const selection =
-		trackerExplicitModel(item, ladder, context.kind) ??
-		(item.model
-			? pinnedSelection(item, ladder, context)
-			: automaticSelection(item, ladder, context, options));
+	const selection = selectModelForItem(item, ladder, context, options);
 	const hold = selection.rung.cli === 'gemini' ? geminiTaskHold(item) : null;
 	if (hold) throw new RangeError(hold);
 	return { ...selection, taskType };
+}
+
+function selectModelForItem(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	context: SelectionContext,
+	options: TrackerModelSelectionOptions
+) {
+	const explicit = trackerExplicitModel(item, ladder, context.kind);
+	if (explicit) return explicit;
+	if (item.model) return pinnedSelection(item, ladder, context);
+	const abPick = pickAbRoute(item, ladder, options.cfg?.autolaunch?.abRouting, options.abArmCounts);
+	if (abPick) {
+		return {
+			rung: abPick.rung,
+			kind: context.kind,
+			reason: abPick.reason,
+			abArm: abPick.arm,
+			taskDifficulty: abPick.difficulty
+		};
+	}
+	return automaticSelection(item, ladder, context, options);
 }
 
 // A model saved on the item before --model choices were recorded.

@@ -6,11 +6,12 @@ describe('Hub Home modelScorecard payload', () => {
 	it('preserves valid modelScorecard in parseLinkedHome and drops malformed scorecard safely', () => {
 		const base = {
 			at: '2026-12-06T11:00:00.000Z',
-			overview: { status: 'ready', projects: [], work: [] },
+			overview: { status: 'unavailable' },
 			agents: [],
 			openAsks: [],
 			plans: [],
-			providers: { quota: [] }
+			scheduled: [],
+			providers: { quota: [], routines: [] }
 		};
 		const scorecard = mockModelScorecard(Date.parse('2026-12-06T11:00:00.000Z'));
 		const parsed = parseLinkedHome({ ...base, modelScorecard: scorecard }) as Record<

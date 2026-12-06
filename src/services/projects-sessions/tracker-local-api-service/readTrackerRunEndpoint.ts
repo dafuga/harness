@@ -10,6 +10,8 @@ import { ladderFrom } from '../../../utils/agents-providers/parseTrackerModelSpe
 import type { TrackerRetryOptions } from '../../../utils/agents-providers/pickTrackerModel.types';
 import { pickTrackerModelFromRuns } from '../../../utils/agents-providers/pickTrackerModelFromRuns';
 import { trackerRunReport } from '../../../utils/agents-providers/trackerRunReport';
+import { collectRunSignals } from '../../../utils/agents-providers/modelRunSignals';
+import { buildModelScorecard } from '../../../utils/agents-providers/modelScorecard';
 import { trackerBrief } from '../../../utils/projects-sessions/trackerBrief';
 import { trackerItemModelEvidence } from '../tracker-native-runtime-service/trackerItemModelEvidence';
 import type { TrackerLocalApiOptions } from '../TrackerLocalApiService.types';
@@ -68,6 +70,19 @@ export function readTrackerRunEndpoint(
 					ladder: ladderFrom(ladderConfig).map(({ id }) => id),
 					rows: trackerRunReport(runs.finished(), trackerRunCost)
 				};
+			}
+			if (parts[1] === 'scorecard') {
+				const signals = collectRunSignals({ runs: runs.list({ includeActive: true }) });
+				return buildModelScorecard(
+					signals,
+					{
+						weights: {},
+						intervalsUsed: 0,
+						r2: null,
+						limitations: ['Live endpoint without quota-log file.']
+					},
+					{ byKind: query.by_kind === '1', dataSources: ['tracker local api'] }
+				);
 			}
 			return undefined;
 		case 'items':

@@ -4,6 +4,7 @@ import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelS
 import type { TrackerTaskKind, TrackerTaskType } from './classifyTrackerTask.types';
 import type { TrackerModelEvidence } from './trackerEscalation.types';
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
+import type { TrackerTaskDifficulty } from './trackerAbRouting.types';
 
 export type TrackerModelHistory = Partial<Record<string, { ok: number; fail: number }>>;
 
@@ -30,6 +31,8 @@ export interface TrackerModelSelectionOptions {
 	geminiClaudeFallback?: boolean;
 	/** When that preference began. A model named on an item since then is kept. */
 	claudePreferredSince?: number;
+	/** Recorded arm assignment counts used to balance hard A/B routing. */
+	abArmCounts?: Readonly<Record<string, number>>;
 }
 
 export type TrackerRetryOptions = Omit<TrackerModelSelectionOptions, 'history'>;
@@ -39,6 +42,8 @@ export interface TrackerModelSelection {
 	kind: TrackerTaskKind;
 	reason: string;
 	taskType: TrackerTaskType;
+	abArm?: string;
+	taskDifficulty?: TrackerTaskDifficulty;
 }
 
 export interface TrackerRetryRun {

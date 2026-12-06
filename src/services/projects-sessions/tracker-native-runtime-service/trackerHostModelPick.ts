@@ -55,9 +55,11 @@ export function trackerHostModelPolicy(
 	) => {
 		const saved = history.list({ itemId: item.id });
 		const notes = items.getStored(item.id).notes_log;
+		const abArmCounts = countAbArms(history.list({}));
 		return {
 			...selection(target ?? item.launch?.target ?? ''),
-			evidence: trackerRetryEvidence(saved, notes, failing)
+			evidence: trackerRetryEvidence(saved, notes, failing),
+			abArmCounts
 		};
 	};
 	return {
@@ -174,4 +176,23 @@ function redirectHostPick(
 	if (!options.geminiPlacement && rung.cli !== 'gemini') return null;
 	const localPick = pickTrackerModel(item, options);
 	return localPick.rung.cli === rung.cli ? null : localPick;
+}
+
+function inferArmFromRun(run: { ab_arm?: string | null; model: string; effort?: string | null }) {
+	if (run.ab_arm) return run.ab_arm;
+	if (!run.effort) return null;
+	if (run.model.includes('neon')) return `neon-${run.effort}`;
+	if (run.model.includes('hydrogen')) return `hydrogen-${run.effort}`;
+	return null;
+}
+
+function countAbArms(
+	runs: readonly { ab_arm?: string | null; model: string; effort?: string | null }[]
+) {
+	const counts: Record<string, number> = {};
+	for (const run of runs) {
+		const arm = inferArmFromRun(run);
+		if (arm) counts[arm] = (counts[arm] ?? 0) + 1;
+	}
+	return counts;
 }

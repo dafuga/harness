@@ -1,5 +1,6 @@
 // @harness-uid u_b5x7mlx577
 import type { TrackerTaskType } from './classifyTrackerTask.types';
+import type { TrackerAbRoutingConfig } from './trackerAbRouting.types';
 
 export interface TrackerFlatPrice {
 	input: number;
@@ -37,6 +38,8 @@ export interface TrackerLadderConfig {
 		modelStatusFile?: string;
 		/** Gemini joins hard escalation only when enabled and a launch route exists. */
 		gemini?: { enabled?: boolean; model?: string };
+		/** Config-driven A/B routing for easy vs hard tasks (alternates hard arms by count). */
+		abRouting?: TrackerAbRoutingConfig;
 	};
 }
 

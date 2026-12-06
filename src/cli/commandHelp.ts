@@ -15,6 +15,7 @@ export const commandHelp = [
 	plainHelp('resources', 'Shared CPU and memory admission for managed work.'),
 	plainHelp('jobs', 'Record job durations and estimate queued work.'),
 	plainHelp('analytics', 'Query durable local cross-project Harness history.'),
+	plainHelp('models', 'Model scorecard and routing analytics.'),
 	{
 		name: 'activity',
 		signature: 'activity',

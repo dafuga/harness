@@ -21,6 +21,8 @@
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
+	import HubHomeScorecard from './HubHomeScorecard.svelte';
+	import type { ModelScorecard } from '../../../../../src/utils/agents-providers/modelScorecard.types';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
@@ -63,6 +65,9 @@
 		workOverview(snapshot?.overview ?? (settled ? unavailable : null), pastDue)
 	);
 	const linkedComputers = $derived(live?.linked ?? 0);
+	const modelScorecard = $derived(
+		(snapshot as (typeof snapshot & { modelScorecard?: ModelScorecard }) | null)?.modelScorecard
+	);
 	const projectsFailed = $derived(projectError && !list?.length);
 	const view: Home.HomeView = $derived({
 		overview,
@@ -194,7 +199,10 @@
 					{initialPage}
 				>
 					{#snippet accountPanel()}<AccountMenu />{/snippet}
-				</HubPersonalWorkspace>{/if}
+				</HubPersonalWorkspace>
+				{#if modelScorecard}
+					<HubHomeScorecard scorecard={modelScorecard} />
+				{/if}{/if}
 		</hx-main>
 		{#if selected}
 			<HubHomeDialogs
