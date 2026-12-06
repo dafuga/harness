@@ -61,22 +61,22 @@ export class SharedCheckCache {
 		}
 	}
 
-	hasCandidateReceipt(): boolean {
+	hasCandidateReceipt(mode: 'focused' | 'release' = 'focused'): boolean {
 		if (!this.remote || !this.candidate.base) return false;
 		try {
-			const ref = this.candidateRef();
+			const ref = this.candidateRef(mode);
 			const listed = checkGit(this.candidate.repo, ['ls-remote', '--refs', this.remote, ref]);
 			const [oid] = listed.split('\t');
-			return Boolean(oid && oid === this.candidateReceipt(false));
+			return Boolean(oid && oid === this.candidateReceipt(mode, false));
 		} catch {
 			return false;
 		}
 	}
 
-	publishCandidateReceipt(): void {
+	publishCandidateReceipt(mode: 'focused' | 'release' = 'focused'): void {
 		if (!this.remote || !this.candidate.base) return;
 		try {
-			const spec = `${this.candidateReceipt(true)}:${this.candidateRef()}`;
+			const spec = `${this.candidateReceipt(mode, true)}:${this.candidateRef(mode)}`;
 			checkGit(this.candidate.repo, ['push', '--quiet', '--no-verify', this.remote, spec]);
 		} catch {
 			// Local proof remains available when the shared Git remote cannot accept writes.
@@ -124,14 +124,14 @@ export class SharedCheckCache {
 		);
 	}
 
-	private candidateRef(): string {
-		return `refs/harness/check-receipt/v1/${this.candidate.base}/${this.candidate.tree}`;
+	private candidateRef(mode: 'focused' | 'release'): string {
+		return `refs/harness/check-receipt/v1/${mode}/${this.candidate.base}/${this.candidate.tree}`;
 	}
 
-	private candidateReceipt(write: boolean): string {
+	private candidateReceipt(mode: 'focused' | 'release', write: boolean): string {
 		return emptyCheckCommit(
 			this.candidate.repo,
-			`Harness passing candidate\n${this.candidateRef()}\n`,
+			`Harness passing candidate\n${this.candidateRef(mode)}\n`,
 			write
 		);
 	}

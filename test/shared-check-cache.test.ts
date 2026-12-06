@@ -101,3 +101,65 @@ test('checkKey is stable across enrolled hosts with different Bun versions on th
 	expect(parsed.actual).not.toBe(parsed.versionPinned);
 	expect(parsed.actual).toBe(parsed.portable);
 });
+
+const candidateReceiptScript = `
+	import { CheckQueue } from ${JSON.stringify(resolve('scripts/shared-checks/checkQueue.ts'))};
+	import { SharedCheckCache } from ${JSON.stringify(resolve('scripts/shared-checks/checkCache.ts'))};
+	import { checkGit } from ${JSON.stringify(resolve('scripts/shared-checks/checkGit.ts'))};
+	const [repo, folder, remote] = process.argv.slice(1);
+	const firstHost = new CheckQueue(folder + '/first-host');
+	const secondHost = new CheckQueue(folder + '/second-host');
+	const tree = checkGit(repo, ['hash-object', '-t', 'tree', '--stdin'], '');
+	const base = '1'.repeat(40);
+	const candidate = { repo, tree, base, commit: '2'.repeat(40) };
+	const writer = new SharedCheckCache(firstHost, candidate, remote);
+	const reader = new SharedCheckCache(secondHost, candidate, remote);
+	const diffBase = new SharedCheckCache(secondHost, { ...candidate, base: '9'.repeat(40) }, remote);
+	const diffTree = new SharedCheckCache(secondHost, { ...candidate, tree: 'a'.repeat(40) }, remote);
+	writer.publishCandidateReceipt('focused');
+	const afterFocused = {
+		focusedSame: reader.hasCandidateReceipt('focused'),
+		releaseSame: reader.hasCandidateReceipt('release'),
+		focusedDiffBase: diffBase.hasCandidateReceipt('focused'),
+		focusedDiffTree: diffTree.hasCandidateReceipt('focused')
+	};
+	writer.publishCandidateReceipt('release');
+	const afterRelease = {
+		releaseSame: reader.hasCandidateReceipt('release'),
+		releaseDiffBase: diffBase.hasCandidateReceipt('release'),
+		releaseDiffTree: diffTree.hasCandidateReceipt('release')
+	};
+	console.log(JSON.stringify({ afterFocused, afterRelease }));
+	firstHost.close();
+	secondHost.close();
+`;
+
+test('focused candidate receipts do not satisfy release checks or different base/tree', () => {
+	const folder = mkdtempSync(join(tmpdir(), 'harness-candidate-receipt-'));
+	try {
+		const repo = join(folder, 'repo');
+		const remote = join(folder, 'remote');
+		mkdirSync(repo);
+		execFileSync('git', ['init', '-q', '--bare', remote]);
+		execFileSync('git', ['-C', repo, 'init', '-q']);
+		const out = execFileSync('bun', ['-e', candidateReceiptScript, repo, folder, remote], {
+			encoding: 'utf8',
+			timeout: 30_000
+		});
+		expect(JSON.parse(out)).toEqual({
+			afterFocused: {
+				focusedSame: true,
+				releaseSame: false,
+				focusedDiffBase: false,
+				focusedDiffTree: false
+			},
+			afterRelease: {
+				releaseSame: true,
+				releaseDiffBase: false,
+				releaseDiffTree: false
+			}
+		});
+	} finally {
+		rmSync(folder, { recursive: true, force: true });
+	}
+}, 35_000);

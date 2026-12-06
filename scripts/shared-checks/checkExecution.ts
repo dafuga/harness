@@ -35,7 +35,10 @@ export async function executeCandidate(
 	const satisfied = existingProof(cache, candidate, plan);
 
 	if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
-	if (plan.mode !== 'unknown' && cache.hasCandidateReceipt()) {
+	if (
+		(plan.mode === 'focused' || plan.mode === 'release') &&
+		cache.hasCandidateReceipt(plan.mode)
+	) {
 		return finish(
 			'passed',
 			plan.checks.map((check) => ({
@@ -187,6 +190,11 @@ async function runPlan(
 			observed.filter(({ source }) => source === 'executed').map(({ id }) => id)
 		);
 		cache.publish(plan.checks.filter((check) => executed.has(check.id) && cache.source(check)));
-		if (!failed && observed.length === plan.checks.length) cache.publishCandidateReceipt();
+		if (
+			!failed &&
+			observed.length === plan.checks.length &&
+			(plan.mode === 'focused' || plan.mode === 'release')
+		)
+			cache.publishCandidateReceipt(plan.mode);
 	}
 }
