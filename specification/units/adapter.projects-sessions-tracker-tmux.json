@@ -30,10 +30,12 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerPaneMessage.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerResumeTranscripts.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxCapture.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxCapture.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxClose.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxPane.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerWorkerClient.ts",
-			"src/adapters/projects-sessions/tracker-tmux-adapter/verifyTrackerTmuxSubmission.ts"
+			"src/adapters/projects-sessions/tracker-tmux-adapter/verifyTrackerTmuxSubmission.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/verifyTrackerTmuxSubmission.types.ts"
 		],
 		"symbols": [
 			"TrackerTmuxAdapter",
@@ -104,6 +106,7 @@
 			"findCodexConversation",
 			"listTrackerTmuxPanes",
 			"captureTrackerTmuxPane",
+			"PaneCommand",
 			"closePaneNames",
 			"closePaneCandidate",
 			"killUnchangedPane",
@@ -124,7 +127,9 @@
 			"codexAccepted",
 			"sendTrackerTmuxNudge",
 			"guardTrackerPaneKeys",
-			"trackerTmuxCwd"
+			"trackerTmuxCwd",
+			"DraftEffects",
+			"CodexDraftObservation"
 		]
 	},
 	"contract": {
@@ -227,7 +232,7 @@
 			},
 			{
 				"name": "submitClaudeTrackerDraft.effects",
-				"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; confirmed?: (pane: TrackerTmuxPane['pane']) => boolean; gemini?: boolean; }",
+				"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; confirmed?: (pane: TrackerTmuxPane['pane']) => boolean; allowCollapsed?: boolean; gemini?: boolean; }",
 				"required": true
 			},
 			{
@@ -1176,7 +1181,7 @@
 					},
 					{
 						"name": "submitClaudeTrackerDraft.effects",
-						"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; confirmed?: (pane: TrackerTmuxPane['pane']) => boolean; gemini?: boolean; }",
+						"type": "{ capture: () => Promise<TrackerTmuxPane | undefined>; submit: (draft: TrackerTmuxPane) => Promise<boolean>; working: (pane: TrackerTmuxPane['pane']) => boolean; confirmed?: (pane: TrackerTmuxPane['pane']) => boolean; allowCollapsed?: boolean; gemini?: boolean; }",
 						"required": true
 					},
 					{

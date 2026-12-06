@@ -118,6 +118,7 @@
 			"prepareRetry",
 			"retireUnstartedRun",
 			"declinedHostLaunch",
+			"failedRunOutcome",
 			"retryRung",
 			"giveUp",
 			"continuesStartedRun",
@@ -668,6 +669,11 @@
 				"name": "declinedHostLaunch.reason",
 				"type": "string | null",
 				"required": false
+			},
+			{
+				"name": "failedRunOutcome.failure",
+				"type": "{ startup?: boolean; outcome: NonNullable<TrackerRunReceipt['outcome']>; reason: string; }",
+				"required": true
 			},
 			{
 				"name": "retryRung.item",
@@ -2083,6 +2089,24 @@
 					{
 						"name": "declinedHostLaunch",
 						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "failedRunOutcome",
+				"inputs": [
+					{
+						"name": "failedRunOutcome.failure",
+						"type": "{ startup?: boolean; outcome: NonNullable<TrackerRunReceipt['outcome']>; reason: string; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "failedRunOutcome",
+						"type": "NonNullable<TrackerRunReceipt['outcome']>"
 					}
 				],
 				"errors": [],
