@@ -182,6 +182,19 @@ describe('ej7yym self-check guards for HubWorkDialog plan and design copy rules'
 });
 
 describe('ej7yym design copy check (design-patterns rule 5)', () => {
+	test('ej7yym (1b): allows a main section inside a PascalCase CardFrame wrapper', () =>
+		withTempRepo(async ({ root }) => {
+			const ctx = await writeCheckRun({
+				root,
+				name: 'run-main-inside-cardframe',
+				elements: workElements,
+				sharedParts: [{ name: 'CardFrame', ids: ['e203'], decision: 'reuse', designMatch: 'CardFrame', usedBy: ['ExamplePage'], box: { x: 397, y: 225, width: 646, height: 604 } }],
+				mainExtra: [{ name: 'Work list', ids: ['e204', 'e209'], description: 'Work items.', box: { x: 402, y: 230, width: 636, height: 112 } }]
+			});
+			const checked = await checkDesignPlan(ctx.run, ctx.plan, ctx.tableText, ctx.visual);
+			expect(checked.passed).toBe(true);
+		}));
+
 	test('ej7yym (4): design copy check rejects "overdue 20m" / "overdue 2h" and accepts "Due now"', () => {
 		const bad = productRuleProblems([boardWithText('Approve the Nudge production window overdue 20m')], false, 'HubWorkDialog');
 		expect(bad.some((p) => /Due now/i.test(p.problem) && /overdue 20m/i.test(p.problem))).toBe(true);

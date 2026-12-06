@@ -16,6 +16,8 @@ export type { MainSharedCleanup } from './mainSharedHygiene.types';
 const reusableControlLabel = /\breusable\s+control\b/i;
 const leadingReusableLabel = /^\s*reusable\s+control[\s,.:;-]*/i;
 const wrapperFrameName = /\b(card|frame|panel|box|surface|container|wrapper)\b/i;
+const isWrapperFrame = (name: string) =>
+	wrapperFrameName.test(name.replace(/([a-z])([A-Z])/g, '$1 $2'));
 
 function freeSharedFile(pictures: Review['pictures']): string {
 	const taken = new Set(pictures.map((p) => p.file));
@@ -52,9 +54,9 @@ function findMatchingShared(
 	const isReusableMain = reusableControlLabel.test(sec.description ?? '');
 	return shared.find((part) => {
 		if (sameIds(sec.ids, part.ids)) {
-			return isReusableMain || !wrapperFrameName.test(part.name) || !part.usedBy?.includes(sec.name);
+			return isReusableMain || !isWrapperFrame(part.name) || !part.usedBy?.includes(sec.name);
 		}
-		return !wrapperFrameName.test(part.name) && insideShared(elements, sec.ids, part.ids);
+		return !isWrapperFrame(part.name) && insideShared(elements, sec.ids, part.ids);
 	});
 }
 
