@@ -38,5 +38,7 @@ export function nearestInHue(
 	);
 	const turns = near.map(({ name }) => (wanted === undefined ? 0 : turn(wanted, colourOf(name))));
 	const least = Math.min(...turns);
+	if (wanted !== undefined && least === 180)
+		return near.filter(({ distance }) => distance === best).map(({ name }) => name);
 	return near.filter((_, at) => turns[at] === least).map(({ name }) => name);
 }
