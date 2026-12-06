@@ -1,0 +1,41 @@
+{
+  "components": [
+    {
+      "name": "Select field button",
+      "description": "Button showing the currently chosen recovery device name, Studio Mac, with two small icons. Used to pick the recovery device.",
+      "usedBy": [
+        "Recovery device picker"
+      ],
+      "decision": "reuse",
+      "library": "SelectFieldButton"
+    },
+    {
+      "name": "Device details list",
+      "description": "List of details for the chosen recovery device, holding two entries: Device ID and Backup public-key fingerprint.",
+      "usedBy": [
+        "Recovery device details"
+      ],
+      "decision": "reuse",
+      "library": "DetailsList"
+    },
+    {
+      "name": "Label value pair",
+      "description": "Repeated entry pairing a label, such as Device ID or Backup public-key fingerprint, with its value text, such as the device ID or the spaced hex fingerprint.",
+      "usedBy": [
+        "Device details list"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "Action button",
+      "description": "Text-labeled dialog action button covering primary, secondary and plain variants. Shown as Cancel and Export backup.",
+      "usedBy": [
+        "Footer actions"
+      ],
+      "decision": "adapt",
+      "library": "TextButton"
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,91 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNotificationSettingsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/NewDeviceAccessDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultAddLoginDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultImportDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultRequestReviewDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubNotificationSettingsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultAddLoginDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultImportDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestReviewDialog.ts: Renders shared Hub navigation links, the active location, and optional count badges beside page content.\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSize.ts: Summarize the sizes recorded in the source tree without reading file content.\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/components/shared-primitives/DialogFrame.dimensions.ts: Provides DialogFrame's fixed box sizes per variant, its header variant lookup, which headers draw their own ac\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubBrowserViewerDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubComputerDetailDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubInviteDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewProjectDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewReminderDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlanDetailDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlansDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlansPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubScheduledPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubTaskDetailPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubViewSpecDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubWorkDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/PrivateTakeoverDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/PageHeader.examples/DeployDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/FilterDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubBrowserViewerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubComputerDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubConfirmAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubInviteDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubNewProjectDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlanDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\nApproved primary design for VaultBackupDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne57|-|section|dialog|||520x472\ne58|e57|header||||520x72\ne59|e58|div||||416x48\ne60|e59|h2|||Export vault backup|416x24\ne61|e59|p|||Atlas vault, encrypted to the recovery device you choose.|416x24\ne62|e58|button||Close||48x48\ne63|e62|svg||||16x16\ne65|e57|div||||520x328\ne66|e65|div||||472x72\ne67|e66|span|||Recovery device|472x24\ne68|e66|button||||472x48\ne69|e68|svg||||16x16\ne72|e68|span|||Studio Mac|472x48\ne73|e68|svg||||16x16\ne75|e65|dl||||472x128\ne76|e75|div||||440x40\ne77|e76|dt|||Device ID|440x16\ne78|e76|dd|||HX-7K2Q-4M9P-0D15|440x24\ne79|e75|div||||440x40\ne80|e79|dt|||Backup public-key fingerprint|440x16\ne81|e79|dd|||9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18|440x24\ne82|e65|p||||472x40\ne83|e82|svg||||16x16\ne86|e82|span|||Encrypted to this device's key before it is saved. Last export: not recorded.|448x40\ne87|e57|footer||||520x72\ne88|e87|button|||Cancel|88x48\ne89|e87|button|||Export backup|144x48\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"VaultBackupDialog: tablet\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne57|-|section|dialog|||520x472\\ne58|e57|header||||520x72\\ne59|e58|div||||416x48\\ne60|e59|h2|||Export vault backup|416x24\\ne61|e59|p|||Atlas vault, encrypted to the recovery device you choose.|416x24\\ne62|e58|button||Close||48x48\\ne63|e62|svg||||16x16\\ne65|e57|div||||520x328\\ne66|e65|div||||472x72\\ne67|e66|span|||Recovery device|472x24\\ne68|e66|button||||472x48\\ne69|e68|svg||||16x16\\ne72|e68|span|||Studio Mac|472x48\\ne73|e68|svg||||16x16\\ne75|e65|dl||||472x128\\ne76|e75|div||||440x40\\ne77|e76|dt|||Device ID|440x16\\ne78|e76|dd|||HX-7K2Q-4M9P-0D15|440x24\\ne79|e75|div||||440x40\\ne80|e79|dt|||Backup public-key fingerprint|440x16\\ne81|e79|dd|||9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18|440x24\\ne82|e65|p||||472x40\\ne83|e82|svg||||16x16\\ne86|e82|span|||Encrypted to this device's key before it is saved. Last export: not recorded.|448x40\\ne87|e57|footer||||520x72\\ne88|e87|button|||Cancel|88x48\\ne89|e87|button|||Export backup|144x48\"},{\"name\":\"VaultBackupDialog: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne15|-|section|dialog|||392x464\\ne16|e15|header||||392x88\\ne17|e16|div||||304x72\\ne18|e17|h2|||Export vault backup|304x24\\ne19|e17|p|||Atlas vault, encrypted to the recovery device you choose.|304x40\\ne20|e16|button||Close||48x48\\ne21|e20|svg||||16x16\\ne23|e15|div||||392x312\\ne24|e23|div||||352x72\\ne25|e24|span|||Recovery device|352x24\\ne26|e24|button||||352x48\\ne27|e26|svg||||16x16\\ne30|e26|span|||Studio Mac|352x48\\ne31|e26|svg||||16x16\\ne33|e23|dl||||352x128\\ne34|e33|div||||320x40\\ne35|e34|dt|||Device ID|320x16\\ne36|e34|dd|||HX-7K2Q-4M9P-0D15|320x24\\ne37|e33|div||||320x40\\ne38|e37|dt|||Backup public-key fingerprint|320x16\\ne39|e37|dd|||9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18|320x24\\ne40|e23|p||||352x40\\ne41|e40|svg||||16x16\\ne44|e40|span|||Encrypted to this device's key before it is saved. Last export: not recorded.|328x40\\ne45|e15|footer||||392x64\\ne46|e45|button|||Cancel|168x48\\ne47|e45|button|||Export backup|168x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0083261,
+    "minutes": 1.6021155014000001,
+    "usage": {
+      "input_tokens": 7176,
+      "output_tokens": 15217,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Recovery device options source",
+        "description": "Supplies the computers linked to the signed-in account as recovery-device choices, each with its device ID and backup public-key fingerprint.",
+        "usedBy": [
+          "Recovery device picker",
+          "Recovery device details"
+        ],
+        "repoPath": "packages/hub/src/services/networking-security/LinkedHomeService.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Vault backup API",
+        "description": "Client for the vault backup endpoints: reads the vault's last recorded export and submits the encrypted export to the chosen recovery device.",
+        "usedBy": [
+          "Last export note",
+          "Export backup button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Browser device key for backup encryption",
+        "description": "Supplies this browser's device key pair so the backup is encrypted to this device's key before it is saved.",
+        "usedBy": [
+          "Export backup button"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Export backup action",
+        "description": "Runs the export for the chosen recovery device: encrypts the vault with this device's key, submits it through the backup API, and reports success or failure to the dialog state.",
+        "usedBy": [
+          "Export backup button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Export dialog state controller",
+        "description": "Holds the chosen recovery device and the export's pending and error state, and opens, resets, and closes the dialog on Close, Cancel, or a successful export.",
+        "usedBy": [
+          "Recovery device picker",
+          "Close button",
+          "Cancel button",
+          "Export backup button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Backup fingerprint and last-export formatter",
+        "description": "Pure helper that groups the backup public-key fingerprint into four-character blocks and words the last-export line, falling back to not recorded when no export exists.",
+        "usedBy": [
+          "Backup public-key fingerprint",
+          "Last export note"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

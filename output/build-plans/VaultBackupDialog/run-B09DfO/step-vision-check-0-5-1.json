@@ -1,0 +1,56 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Select field button\",\"description\":\"Button showing the currently chosen recovery device name, Studio Mac, with two small icons. Used to pick the recovery device.\",\"contains\":[\"svg\",\"span: Studio Mac\"],\"holdsWhole\":[\"button\"]},{\"name\":\"Device details list\",\"description\":\"List of details for the chosen recovery device, holding two entries: Device ID and Backup public-key fingerprint.\",\"contains\":[\"dt: Device ID\",\"dd: HX-7K2Q-4M9P-0D15\",\"dt: Backup public-key fingerprint\",\"dd: 9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18\"],\"holdsWhole\":[\"dl\"]},{\"name\":\"Label value pair\",\"description\":\"Repeated entry pairing a label, such as Device ID or Backup public-key fingerprint, with its value text, such as the device ID or the spaced hex fingerprint.\",\"contains\":[\"dt: Device ID\",\"dd: HX-7K2Q-4M9P-0D15\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Action button\",\"description\":\"Text-labeled dialog action button covering primary, secondary and plain variants. Shown as Cancel and Export backup.\",\"contains\":[\"button: Cancel\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "12c07eaba3c9443e151e3181243d935ea0bbd898dbe1ea46224c5c08f0ad3afd",
+      "eee48f100904f1afcfddd5e3f0be3d74d28c0b396102b1200e98b552980c53f6",
+      "b979204ad9e2a497d46efd55d0dc1c51164fdd417ad54bf0a9f64e65566cc76f",
+      "80b22ad940b2def6bb4ec83570bb843a12ca1e09f337440d0d2eda76b7d5972e"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0020019,
+    "minutes": 0.7676927333333335,
+    "usage": {
+      "input_tokens": 2814,
+      "output_tokens": 3441,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Select field button",
+        "problem": "none",
+        "reason": "Whole button is shown: laptop icon, Studio Mac label and chevron, with its border intact on all sides and no neighbouring content."
+      },
+      {
+        "name": "Device details list",
+        "problem": "none",
+        "reason": "Card shows both entries, Device ID and Backup public-key fingerprint, each with its value, and its edges are intact with nothing beyond the list."
+      },
+      {
+        "name": "Label value pair",
+        "problem": "none",
+        "reason": "Shows one complete label and value pair, Device ID with HX-7K2Q-4M9P-0D15, with no other entry beside it."
+      },
+      {
+        "name": "Action button",
+        "problem": "none",
+        "reason": "Whole Cancel button is visible with its rounded border on all sides, and no other button or label is included."
+      }
+    ]
+  },
+  "validation": "passed"
+}
