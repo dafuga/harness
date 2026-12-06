@@ -4738,7 +4738,8 @@
         "module": "hub.component.planning-collaboration-hub-reminders-work-reminders-section",
         "registered": "83bc33275e78b3e2ed05a0f0ce51c57f986265e1",
         "scaffold": "atomic",
-        "checkpoint": "57c35ace441ddfc2b781c64bf31b24c61a4cddf6"
+        "checkpoint": "57c35ace441ddfc2b781c64bf31b24c61a4cddf6",
+        "landed": "b6d57e047660dc2cf57d46d48e63e57f2486e112"
       },
       {
         "name": "Personal reminders section",
