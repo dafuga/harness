@@ -639,13 +639,15 @@
 			"target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/StatusChip.svelte",
-				"packages/hub/test/components/shared-primitives/status-chip.test.ts"
+				"packages/hub/test/components/shared-primitives/status-chip.test.ts",
+				"packages/hub/test/components/shared-primitives/status-chip.hub-reminders-page.test.ts"
 			],
-			"owner": "xy6k6y",
+			"owner": "HubRemindersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "6944d85aaa5a90860430588cf0384b5c011be2ec",
-			"at": "2026-12-04T16:15:00.000Z",
+			"commit": "5f7052c0cee3ab9811c2d86186888f169900843d",
+			"receipt": "695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7",
+			"at": "2026-12-06T10:24:55.727Z",
 			"note": "REGISTRY v1; text-only; brought unchanged from build/s7weq1-status-chip-handoff@d3ad9d43fe47eee7c6998a8e59687bcc64c89195"
 		},
 		{
