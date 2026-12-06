@@ -4346,7 +4346,14 @@
             "packages/hub/test/components/shared-primitives/reminder-row.hub-reminders-page.test.ts"
           ]
         },
-        "checkpoint": "1f03e6ece14a667c83491d706519e5fade4298ef"
+        "checkpoint": "1f03e6ece14a667c83491d706519e5fade4298ef",
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
+        }
       },
       {
         "name": "ReminderList",
