@@ -20,6 +20,7 @@ import { ensureSvelteKitSync } from './buildSvelteKitSync';
 import { atomsLookup, listReuse, seedTarget } from './buildTargetSeed';
 import { commitPaths, indexBuiltUnits, landBuiltParts } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
+import { planAdmissionWaitMs } from './planCallDeadline';
 import { trackerBuildCall } from './buildTracker';
 import type { BuildTargetInput, BuiltPartInput, TaskBuildPorts } from './buildTask.types';
 
@@ -30,13 +31,17 @@ import type { BuildTargetInput, BuiltPartInput, TaskBuildPorts } from './buildTa
  */
 const partLimitMinutes = 17;
 
-/** Aborts as a timeout, like the signal it replaces, so the task still records that cause. */
-function partLimit() {
+/** Aborts as a timeout once resource admission starts it, so queue waits never burn the part limit. */
+export function partLimit(limitMs: number = partLimitMinutes * 60_000) {
 	const limit = new AbortController();
 	const reason = `stopped at the ${partLimitMinutes} min part limit`;
 	const stop = () => limit.abort(new DOMException(reason, 'TimeoutError'));
-	const timer = setTimeout(stop, partLimitMinutes * 60_000);
-	return { signal: limit.signal, reason, clear: () => clearTimeout(timer) };
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const start = () => {
+		if (!timer && !limit.signal.aborted) timer = setTimeout(stop, limitMs);
+	};
+	const clear = () => clearTimeout(timer);
+	return { signal: limit.signal, reason, start, clear };
 }
 
 /** Live effects: committed target units, the task queue and one foreground worker turn per call. */
@@ -64,9 +69,14 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		handoff: async (input) => handOff(root, service, input),
 		kept: adoptEffects(root),
 		work: async (worker, module, files, checkRounds) => {
-			const options = { allowTaskChecks: true, checkRounds };
-			const workers = new ModuleTaskWorkerService(root, mockTaskRunner(files), tracker, options);
 			const limit = partLimit();
+			const options = {
+				allowTaskChecks: true,
+				checkRounds,
+				onAdmitted: limit.start,
+				waitTimeoutMs: planAdmissionWaitMs
+			};
+			const workers = new ModuleTaskWorkerService(root, mockTaskRunner(files), tracker, options);
 			const outcome = await workers.once(worker, [module], limit.signal).finally(limit.clear);
 			return workerOutcome(outcome, limit);
 		},

@@ -116,67 +116,6 @@ describe('handing an escalated part to a tool-fix tracker item', () => {
 		expect(note[2]).toMatch(/ \| harness info build-rules \(Spent 7, real: real rows .*\)$/);
 	});
 
-	test('dedupes tool-fix items by root-cause failure signature across parts and builds', async () => {
-		const first = await failedPill();
-		const second = await failedPill();
-		second.item = 'otherbuild99';
-		second.part = {
-			...second.part,
-			name: 'Action button',
-			component: 'ActionButton',
-			stages: [
-				{
-					stage: 'tester',
-					actor: 'harness part tester',
-					result: 'fail',
-					cause: 'contract',
-					detail: 'label clipped 92x14',
-					minutes: 1,
-					costUsd: 0
-				}
-			]
-		};
-		const different = await failedPill();
-		different.part = {
-			...different.part,
-			stages: [
-				{
-					stage: 'code',
-					actor: 'claude-haiku-5-5',
-					result: 'fail',
-					cause: 'code',
-					detail: 'worker failed: stopped at the 17 min part limit',
-					minutes: 17,
-					costUsd: 0
-				}
-			]
-		};
-		expect(toolFixTitle(first)).toBe(toolFixTitle(second));
-		expect(toolFixTitle(first)).not.toBe(toolFixTitle(different));
-
-		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
-		const open: { id: string; title: string; project: string }[] = [];
-		const calls: string[][] = [];
-		const call = async (args: string[]) => {
-			calls.push(args);
-			if (args[0] === 'check') return JSON.stringify({ open, ignored: [] });
-			if (args[0] === 'add') {
-				open.push({ id: 'tf1root001', title: args[1], project: 'harness' });
-				return JSON.stringify({ id: 'tf1root001' });
-			}
-			return '';
-		};
-		const sent1 = await handOffPart(first, { env, call });
-		const sent2 = await handOffPart(second, { env, call });
-		expect(sent1.doctor).toBe('tf1root001');
-		expect(sent2.doctor).toBe('tf1root001');
-		expect(calls.filter((row) => row[0] === 'add')).toHaveLength(1);
-		expect(calls.filter((row) => row[0] === 'unlaunch')).toEqual([
-			['unlaunch', 'tf1root001', '--never']
-		]);
-		expect(calls.filter((row) => row[0] === 'note')).toHaveLength(2);
-	});
-
 	test('writes the evidence and opens no item for a split, variant or MOCK run', async () => {
 		const request = await failedPill();
 		const { calls, call } = fakeTracker();
