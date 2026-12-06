@@ -2,6 +2,7 @@
 import { WatchdogPaneService } from './WatchdogPaneService';
 import type {
 	StartupDialog,
+	WatchdogCli,
 	WatchdogItem,
 	WatchdogPane,
 	WatchdogRun
@@ -27,6 +28,12 @@ function eligibleItem(row: WatchdogItem, itemId: string | undefined, managed: bo
 	);
 }
 
+const providerLabel: Record<WatchdogCli, string> = {
+	codex: 'Codex',
+	claude: 'Claude Code',
+	gemini: 'Antigravity'
+};
+
 function alertDecision(
 	pane: WatchdogPane,
 	row: WatchdogItem,
@@ -35,7 +42,7 @@ function alertDecision(
 ): StartupDecision {
 	const { cli, kind } = prompt;
 	const { host, prior } = context;
-	const provider = cli === 'codex' ? 'Codex' : 'Claude Code';
+	const provider = providerLabel[cli];
 	const reason = `${provider} is waiting at its ${kind} prompt in ${pane.name}. Chief of Staff, please inspect the pane and resolve the prompt.`;
 	const identity = `${pane.key}:${cli}:${kind}`;
 	const question = `${host}: ${reason}`;

@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { trackerManagedHostLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
@@ -10,8 +10,7 @@ import { managedFixtureBindings } from '../../support/trackerManagedProcessFixtu
 import { withTempRepo } from '../../support/temporary';
 
 test('runs the mock Antigravity executable in a managed tmux attempt and seals its receipt', () =>
-	withTempRepo(async ({ root, git }) => {
-		git('commit', '--allow-empty', '-m', 'Gemini fixture source');
+	withTempHome(async (root) => {
 		const { config } = managedFixtureBindings(root);
 		const agy = join(root, 'agy');
 		const proof = join(root, 'gemini-proof.json');
@@ -48,6 +47,7 @@ test('runs the mock Antigravity executable in a managed tmux attempt and seals i
 		const result = JSON.parse(readFileSync(proof, 'utf8'));
 		expect(result).toMatchObject({ itemId, runId: '1', inheritedSecret: false });
 		expect(result.cwd).toMatch(/\/effects\/[a-f\d]{64}\/worktree$/);
+		expect(result.trustedWorkspaces).toContain(result.cwd);
 		expect(result.args.slice(0, 6)).toEqual([
 			'--dangerously-skip-permissions',
 			'--model',
@@ -91,6 +91,51 @@ async function expectPartnerModelStarted(
 	]);
 }
 
+test('pre-trusts git worktrees and ops-workdir in Antigravity settings before launching agy', () =>
+	withTempHome(async (root, fakeHome) => {
+		const settingsDir = join(fakeHome, '.gemini', 'antigravity-cli');
+		mkdirSync(settingsDir, { recursive: true });
+		const settingsPath = join(settingsDir, 'settings.json');
+		writeFileSync(
+			settingsPath,
+			JSON.stringify({ theme: 'dark', trustedWorkspaces: ['/tmp/existing'] })
+		);
+		const { config } = managedFixtureBindings(root);
+		const agy = join(root, 'agy');
+		const proof = join(root, 'gemini-pretrust-proof.json');
+		writeFileSync(agy, `#!${process.execPath}\n${mockProgram(proof)}`, { mode: 0o700 });
+		const opsWorkdir = join(root, 'ops-workdir');
+		mkdirSync(opsWorkdir);
+		const node = 'daniel-primary-mbp';
+		const client = { node, role: 'hub' as const, apiPort: 49281 };
+		const launcher = trackerManagedHostLauncher(
+			{ ...config, opsWorkdir, native: { ...config.native, agy } },
+			{ client, platform: 'darwin' }
+		);
+		const signal = new AbortController().signal;
+		const opsInput = {
+			node,
+			itemId: 'ha986a',
+			key: JSON.stringify(['ha986a', 'mock-ops', 1]),
+			runId: 628,
+			workdir: opsWorkdir,
+			platform: 'macos',
+			backend: 'native',
+			brief: 'MOCK Fluora ops-workdir fixture. Do not use the network.',
+			queuedAt: Date.now(),
+			selection: { provider: 'gemini', model: 'gemini-4-hydrogen', intelligence: 'low' }
+		} as const;
+		expect(await launcher.start(opsInput, signal)).toMatchObject({ status: 'started' });
+		await expect(launcher.inspect({ node, keys: [opsInput.key] }, signal)).resolves.toMatchObject([
+			{ key: opsInput.key, itemId: 'ha986a', state: 'exited', exitCode: 0 }
+		]);
+		const opsResult = JSON.parse(readFileSync(proof, 'utf8'));
+		expect(opsResult.cwd).toBe(realpathSync(opsWorkdir));
+		expect(opsResult.trustedWorkspaces).toContain('/tmp/existing');
+		expect(opsResult.trustedWorkspaces).toContain(realpathSync(opsWorkdir));
+		expect(JSON.parse(readFileSync(settingsPath, 'utf8')).theme).toBe('dark');
+	}));
+
 async function expectUnavailableModelRejected(
 	launcher: TrackerHostLaunchPort,
 	input: TrackerHostStartRequest,
@@ -111,11 +156,34 @@ async function expectUnavailableModelRejected(
 	).resolves.toEqual([]);
 }
 
+function withTempHome(run: (root: string, fakeHome: string) => Promise<void>) {
+	return withTempRepo(async ({ root, git }) => {
+		git('commit', '--allow-empty', '-m', 'Gemini fixture source');
+		const fakeHome = join(root, 'home');
+		mkdirSync(fakeHome, { recursive: true });
+		const previousHome = process.env.HOME;
+		process.env.HOME = fakeHome;
+		try {
+			await run(root, fakeHome);
+		} finally {
+			if (previousHome === undefined) delete process.env.HOME;
+			else process.env.HOME = previousHome;
+		}
+	});
+}
+
 function mockProgram(proof: string) {
-	return `const { writeFileSync } = require('node:fs');
+	return `const { readFileSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
 if (process.argv[2] === 'models') { process.stdout.write('gemini-4-hydrogen-low Gemini 4 Hydrogen (Low)\\nclaude-sonnet-5-5-low Claude Sonnet 5.5 (Low)\\n'); process.exit(0); }
+let trustedWorkspaces = [];
+try {
+  const s = JSON.parse(readFileSync(join(process.env.HOME, '.gemini', 'antigravity-cli', 'settings.json'), 'utf8'));
+  if (Array.isArray(s.trustedWorkspaces)) trustedWorkspaces = s.trustedWorkspaces;
+} catch {}
 writeFileSync(${JSON.stringify(proof)}, JSON.stringify({
   itemId: process.env.TRACKER_ITEM_ID, runId: process.env.TRACKER_RUN_ID, cwd: process.cwd(),
-  args: process.argv.slice(2), inheritedSecret: Boolean(process.env.FIXTURE_SECRET)
+  args: process.argv.slice(2), inheritedSecret: Boolean(process.env.FIXTURE_SECRET),
+  trustedWorkspaces
 }));`;
 }
