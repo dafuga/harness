@@ -11,8 +11,8 @@ export function isolateDesktopFixture(
 		const child = require('node:child_process');
 		const util = require('node:util');
 		const { execFile, spawn } = child;
-		const isAgy = (file) => String(file) === 'agy' || String(file).endsWith('/agy');
-		const blocked = (file) => file === '/usr/bin/security' || isAgy(file);
+		const isTool = (file, name) => String(file) === name || String(file).endsWith('/' + name);
+		const blocked = (file) => file === '/usr/bin/security' || isTool(file, 'agy');
 		const wrapExecFile = (file, args, ...rest) =>
 			blocked(file) ? execFile('/usr/bin/false', [], ...rest) : execFile(file, args, ...rest);
 		wrapExecFile[util.promisify.custom] = (file, args, ...rest) =>
@@ -23,19 +23,20 @@ export function isolateDesktopFixture(
 			);
 		child.execFile = wrapExecFile;
 		child.spawn = (command, ...args) =>
-			spawn(command === 'codex' ? '/usr/bin/false' : command, ...args);
+			spawn(isTool(command, 'codex') ? '/usr/bin/false' : command, ...args);
 		delete process.env.HARNESS_HUB_HOME_PROVIDER_FILE;
 		const original = globalThis.fetch;
 		const trackerPort = ${JSON.stringify(trackerPort)};
 		const imagePng = ${JSON.stringify(imagePng)};
 		globalThis.fetch = async (input, init) => {
-			if (imagePng && String(input) === 'https://api.openai.com/v1/images/generations') {
+			const rawUrl = input instanceof Request ? input.url : String(input);
+			if (imagePng && rawUrl === 'https://api.openai.com/v1/images/generations') {
 				const body = JSON.parse(String(init && init.body));
 				if (body.model !== 'gpt-image-2' || !body.prompt.includes('Consequences:'))
 					throw new Error('Incorrect image request');
 				return new Response(JSON.stringify({ data: [{ b64_json: imagePng }] }));
 			}
-			const url = new URL(input instanceof Request ? input.url : String(input));
+			const url = new URL(rawUrl);
 			if (url.hostname !== '127.0.0.1')
 				throw new Error('Fixture fetch must use loopback.');
 			if (url.port !== '7701') return original(input, init);
