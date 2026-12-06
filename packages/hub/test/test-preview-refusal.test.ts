@@ -95,3 +95,14 @@ test('with no port named the preview has a port of its own, apart from developme
 	});
 	expect(use.baseURL).toBe(webServer.url);
 }, 30_000);
+
+test('unnamed preview reads pick a free port when the first chosen port is held', async () => {
+	const first = JSON.parse((await read()).out) as Preview;
+	const firstPort = Number(new URL(first.webServer.url).port);
+	const holder = createServer((_, response) => response.writeHead(200).end('held'));
+	servers.push(holder);
+	await new Promise<void>((listening) => holder.listen(firstPort, '127.0.0.1', listening));
+	const second = JSON.parse((await read()).out) as Preview;
+	expect(new URL(second.webServer.url).port).not.toBe(String(firstPort));
+	expect(second.webServer.reuseExistingServer).toBe(false);
+}, 30_000);
