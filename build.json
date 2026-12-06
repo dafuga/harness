@@ -4788,7 +4788,19 @@
         "module": "hub.component.planning-collaboration-hub-reminders-personal-reminders-section",
         "registered": "83bc33275e78b3e2ed05a0f0ce51c57f986265e1",
         "scaffold": "atomic",
-        "checkpoint": "5bd905e2c89e3afac7cab90e9d25cdfc5b49e649"
+        "checkpoint": "5bd905e2c89e3afac7cab90e9d25cdfc5b49e649",
+        "sorted": {
+          "rule": "Spent 7",
+          "kind": "real",
+          "action": "escalate",
+          "why": "real rows still fail after both coder turns",
+          "rows": 3
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/cn480b4p1z/main-2",
+          "doctor": "3yevmaz87g",
+          "rows": 3
+        }
       },
       {
         "name": "HubRemindersPage",
