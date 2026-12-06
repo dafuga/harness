@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
-import type { ReferencePicture } from './designReferenceArtboards.types';
-import type { PageDrawOptions } from './designPageDraw.types';
+import type { ReferenceLayout, ReferencePicture } from './designReferenceArtboards.types';
+import type { DesignRework, PageDrawOptions } from './designPageDraw.types';
 import type { DesignTrackerCall } from './designReviewPost.types';
 
 export interface SourceAsk {
@@ -8,9 +8,12 @@ export interface SourceAsk {
 	name: string;
 	options: PageDrawOptions;
 	call: DesignTrackerCall;
+	rework?: DesignRework;
 }
 
 export interface DrawSources {
 	brief: string;
 	pictures: ReferencePicture[];
+	reworkHtml?: Partial<Record<ReferenceLayout, string>>;
+	hasRework?: boolean;
 }

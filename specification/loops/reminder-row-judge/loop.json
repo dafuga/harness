@@ -1,0 +1,69 @@
+{
+	"name": "reminder-row-judge",
+	"goal": "Part tester judges ReminderRow's design truly: no false four-sided frame from straight separator lines, and the Due now badge names the orange token",
+	"createdAt": "2026-12-06T00:33:56.691Z",
+	"updatedAt": "2026-12-06T00:38:00.021Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:34:38.130Z",
+			"evidence": "Build 7xrmt52eqv ReminderRow failed: tester read the design crop's straight separator lines as a 4-sided radius-10.4 frame, and buildColourTokens named the orange Due now badge fill --hx-color-primary-wash (gold, dE 3.88) over --hx-color-warning-soft (dE 4.12). Evidence on dcnuc3 build-failures/7xrmt52eqv/shared-5."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:34:39.092Z",
+			"evidence": "Picture tests drew only rings, pills and icons cut with room; none held two full-width straight lines with fill == outside, nor a neighbour line pulled in by box rounding; token tests used exact or single-candidate colours. Added real crop fixture plus hue case."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:34:40.826Z",
+			"evidence": "At 05c82b085749 the focused command failed 3 of 6: expected [ 'top', 'right', 'bottom', 'left' ] to deeply equal [ 'top', 'bottom' ], the ReminderRow failure list, and the badge token name."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:34:42.879Z",
+			"evidence": "f6a109156fdc: straight lines no longer pair into a ring; ownBorder drops the neighbour's side using the part's recorded style; nearestInHue keeps a chromatic fill's hue among near-equal tokens."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:34:45.674Z",
+			"evidence": "Same unchanged tests passed 6 of 6 at f6a109156fdc."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:37:49.718Z",
+			"evidence": "siblings-7ba826fa-3947-4b0c-bf7d-d2471db59e00.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:38:00.021Z",
+			"evidence": "At f6a109156fdc: tsc --noEmit clean; 42 picture/token/tester files 239/240, the one failure (part-tester-stage.e2e unreadable design look) also fails on base bde86f30; unit-index test passes. Probe on the real 7xrmt52eqv rows and crops: judgePicture returns no failures for ReminderRow and the badge names --hx-color-warning-soft. Harness audit findings are pre-existing. No UI browser flow is affected. Real build rejudge on dcnuc3 not yet run."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

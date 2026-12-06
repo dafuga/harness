@@ -1,0 +1,28 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+
+	let {
+		proofBadge,
+		tall = false
+	}: {
+		proofBadge?: Snippet;
+		/** The wrong build the tester must refuse: taller padding than the crop draws. */
+		tall?: boolean;
+	} = $props();
+</script>
+
+<!-- A container: the design draws the Proof badge in it, which its composer passes. -->
+<div class="proof-tab" class:proof-tall={tall}>{@render proofBadge?.()}</div>
+
+<style>
+	/* The design's own values: the tester holds the picture, not the tokens, against the crop. */
+	.proof-tab {
+		display: flex;
+		padding: 8px 12px;
+		background: #e0e6ef;
+	}
+
+	.proof-tall {
+		padding: 16px 12px;
+	}
+</style>

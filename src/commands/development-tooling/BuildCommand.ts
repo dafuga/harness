@@ -54,12 +54,32 @@ function codeOptions(command: Command) {
 /** `harness design page` alone draws a page that has no approved design. */
 function pageDrawOptions(command: Command) {
 	command
+		.option(
+			'--model <id>',
+			'First drawing model (haiku, antigravity-claude-sonnet-5-5, or sonnet).'
+		)
 		.option('--redraw', 'Draw an approved page again, from its approved artboards.')
 		.option(
 			'--reference <png>',
 			'Picture to draw from; repeat for more.',
 			(path: string, given: string[] = []) => [...given, path]
 		);
+}
+
+function registerModeOptions(target: Command, mode: 'design' | 'plan') {
+	if (mode === 'plan') {
+		target
+			.option('--shared-only', 'Mark the published plan against the shared list; no model.')
+			.option('--replies <folder>', 'Recorded plan run whose model replies --mock replays.')
+			.option('--target <path>', 'Route file of a page that has none yet: names its package.')
+			.option('--from <item>', 'Use an existing plan review item.')
+			.option('--feedback <text>', 'Review comments fed back into plan rework.');
+		return;
+	}
+	target
+		.option('--goal <text>', 'Design request.')
+		.option('--from <item>', 'Use an existing design request.')
+		.option('--feedback <text>', 'Review comments fed back into design rework.');
 }
 
 export class BuildCommand {
@@ -139,15 +159,7 @@ export class BuildCommand {
 				.option('--verbose', 'Include the run directory, model, routing and cost receipts.')
 				.option('--budget-usd <amount>', 'Maximum model spend.')
 				.option('--mock', mockHelp[mode]);
-			if (mode === 'plan')
-				target
-					.option('--shared-only', 'Mark the published plan against the shared list; no model.')
-					.option('--replies <folder>', 'Recorded plan run whose model replies --mock replays.')
-					.option('--target <path>', 'Route file of a page that has none yet: names its package.');
-			if (mode === 'design')
-				target
-					.option('--goal <text>', 'Design request.')
-					.option('--from <item>', 'Use an existing design request.');
+			registerModeOptions(target, mode);
 			const draws = mode === 'design' && kind === 'page';
 			if (draws) pageDrawOptions(target);
 			target.action(async (name: string, options: BuildOptions) =>

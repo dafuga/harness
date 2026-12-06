@@ -53,6 +53,12 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
 	return parsed?.success ? parsed.data : undefined;
 }
 
+const designLooksOf = (root: string, plan: PublishedPlan, tree: z.infer<typeof elements>) =>
+	readDesignLooks(root, plan.name, tree, {
+		folder: plan.folder,
+		designRevision: plan.designRevision
+	});
+
 /** The plan's crops and design tree; none without them, or in a project without the tester. */
 async function judgedTree(root: string, plan: PublishedPlan) {
 	// The tester's files live in the built project; a project without them keeps its own tests.
@@ -100,7 +106,7 @@ export async function fixBuildJudge(
 	const read = { main, shared, data, visual: crops.visual, elements: tree, boards };
 	const base = withUnshownUses(buildPartRows(read), read);
 	// The plan holds rectangles only: how each element looks is read again from the artboard.
-	const design = await readDesignLooks(root, plan.name, tree, plan.folder);
+	const design = await designLooksOf(root, plan, tree);
 	// Each colour is named as the app theme's token of that value: a worker writes no literal.
 	const tokens = 'tokens' in design ? design.tokens : undefined;
 	const named = await withThemeColours(

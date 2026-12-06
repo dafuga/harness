@@ -42,12 +42,28 @@ async function canvasTree(git: GitAdapter, folder: string, from: string) {
 	}
 }
 
-/** Commit the canvas on top of HEAD and push it on a branch of its own; the checkout stays as is. */
-async function publish(git: GitAdapter, canvasRoot: string, canvas: string): Promise<Publication> {
+async function publishParent(git: GitAdapter, canvas: string, parent?: string) {
+	if (!parent || !/^[0-9a-f]{40,64}$/.test(parent)) return 'HEAD';
+	const exists =
+		(await git.attempt(['cat-file', '-t', parent])) === 'commit' ||
+		(await git.attempt(['fetch', '--quiet', 'origin', `design/${canvas}-${parent}`])) !== undefined;
+	if (!exists) return 'HEAD';
+	const ancestor = await git.attempt(['merge-base', '--is-ancestor', 'HEAD', parent]);
+	return ancestor !== undefined ? parent : 'HEAD';
+}
+
+/** Commit the canvas on top of HEAD (or its reviewed parent) and push it on a branch of its own. */
+async function publish(
+	git: GitAdapter,
+	canvasRoot: string,
+	canvas: string,
+	options?: { parent?: string }
+): Promise<Publication> {
 	const folder = designsRoot + '/' + canvas;
 	const tree = await canvasTree(git, folder, join(canvasRoot, folder));
+	const parent = await publishParent(git, canvas, options?.parent);
 	const message = 'chore: draw the ' + canvas + ' design for review';
-	const commit = await git.run(['commit-tree', tree, '-p', 'HEAD', '-m', message]);
+	const commit = await git.run(['commit-tree', tree, '-p', parent, '-m', message]);
 	const branch = 'design/' + canvas + '-' + commit;
 	await git.run(['push', 'origin', commit + ':refs/heads/' + branch]);
 	return { commit, branch, repository: reviewed };
@@ -57,6 +73,6 @@ export function designCanvasPublisher(root: string): DesignPublisher {
 	const git = new GitAdapter(root);
 	return {
 		preflight: () => preflight(git),
-		publish: (canvasRoot, canvas) => publish(git, canvasRoot, canvas)
+		publish: (canvasRoot, canvas, options) => publish(git, canvasRoot, canvas, options)
 	};
 }

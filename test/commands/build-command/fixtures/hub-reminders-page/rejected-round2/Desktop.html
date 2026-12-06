@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="artboard-size" content="1440x960" />
+		<title>Reminders</title>
+		<style>
+			:root {
+				--bg: #f2efe3;
+				--surf: #f2f5fa;
+				--text: #0d1a26;
+				--sup: #3b4650;
+				--mut: #56606a;
+				--bd: #d2d6dc;
+				--bds: #b2b8bf;
+				--gold: #f3c33b;
+				--goldsoft: #f3c33b57;
+				--goldtxt: #6b4a00;
+				--err: #d9373f;
+				--onerr: #ffffff;
+				--errsoft: #f2545b1f;
+				--errtxt: #a1181f;
+				--info: #73b7ff29;
+				--infotxt: #1b5a99;
+				--warnsoft: #f3ad4124;
+				--warnline: #f3ad4166;
+				--grey: #e3e6eb;
+				--greytxt: #33414f;
+				--sel: #0d1a2614;
+				--ctl: #ffffff;
+			}
+			:root[data-theme='dark'] {
+				--bg: #0d1a26;
+				--surf: #101f2d;
+				--text: #f2f5fa;
+				--sup: #cbd5e1;
+				--mut: #8fa1b8;
+				--bd: #1f3144;
+				--bds: #2c4259;
+				--gold: #f3c33b;
+				--goldsoft: #f3c33b38;
+				--goldtxt: #f3c33b;
+				--err: #f2545b;
+				--onerr: #0d1a26;
+				--errsoft: #f2545b24;
+				--errtxt: #f2f5fa;
+				--info: #73b7ff24;
+				--infotxt: #73b7ff;
+				--warnsoft: #f3ad4124;
+				--warnline: #f3ad4166;
+				--grey: #1f3144;
+				--greytxt: #cbd5e1;
+				--sel: #f2f5fa14;
+				--ctl: #14273a;
+			}
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+			html,
+			body {
+				width: 1440px;
+				height: 960px;
+				overflow: hidden;
+			}
+			body {
+				display: flex;
+				background: var(--bg);
+				color: var(--text);
+				font:
+					13px/1.4 Inter,
+					system-ui,
+					sans-serif;
+			}
+			aside {
+				width: 220px;
+				height: 960px;
+				background: var(--surf);
+				border-right: 1px solid var(--bd);
+				display: flex;
+				flex-direction: column;
+				padding: 16px 12px;
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				font-weight: 600;
+				padding: 4px 6px 20px;
+				font-size: 13px;
+			}
+			.sq {
+				width: 11px;
+				height: 11px;
+				border-radius: 3px;
+				background: var(--gold);
+			}
+			nav {
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+			}
+			.it {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				min-height: 44px;
+				padding: 0 10px;
+				border-radius: 6px;
+				font-size: 12px;
+			}
+			.it.on {
+				background: var(--sel);
+			}
+			.it svg {
+				width: 14px;
+				height: 14px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 1.5;
+			}
+			.cnt {
+				margin-left: auto;
+				min-width: 20px;
+				height: 16px;
+				border-radius: 999px;
+				font-size: 10px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-weight: 600;
+			}
+			.r {
+				background: var(--err);
+				color: var(--onerr);
+			}
+			.y {
+				background: var(--gold);
+				color: #0d1a26;
+			}
+			.sp {
+				flex: 1;
+			}
+			main {
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+				min-width: 0;
+			}
+			header {
+				height: 60px;
+				background: var(--surf);
+				border-bottom: 1px solid var(--bd);
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 0 24px;
+			}
+			h1 {
+				font-size: 15px;
+				font-weight: 600;
+			}
+			.chips {
+				display: flex;
+				gap: 8px;
+			}
+			.chip {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				height: 24px;
+				padding: 0 10px;
+				border-radius: 999px;
+				font-size: 10px;
+				border: 1px solid var(--bd);
+			}
+			.chip svg {
+				width: 10px;
+				height: 10px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 1.5;
+			}
+			.c1 {
+				background: var(--warnsoft);
+				border-color: var(--warnline);
+			}
+			.c2 {
+				background: var(--errsoft);
+			}
+			.c3 {
+				background: var(--warnsoft);
+				border-color: var(--warnline);
+			}
+			.c4 {
+				background: var(--info);
+			}
+			.body {
+				padding: 16px 24px;
+				flex: 1;
+			}
+			.top {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				min-height: 44px;
+				margin-bottom: 12px;
+			}
+			.mut {
+				color: var(--mut);
+				font-size: 11px;
+			}
+			.btn {
+				min-height: 44px;
+				padding: 0 16px;
+				border-radius: 6px;
+				border: 1px solid var(--bds);
+				background: var(--ctl);
+				color: var(--text);
+				font:
+					600 12px Inter,
+					system-ui,
+					sans-serif;
+			}
+			.cols {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 10px;
+			}
+			.card {
+				background: var(--surf);
+				border: 1px solid var(--bd);
+				border-radius: 6px;
+				align-self: start;
+			}
+			.ch {
+				padding: 10px 12px;
+				border-bottom: 1px solid var(--bd);
+				font-size: 11px;
+				font-weight: 600;
+			}
+			.ch span {
+				font-weight: 400;
+				color: var(--mut);
+				margin-left: 4px;
+			}
+			.row {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 8px 12px;
+				border-bottom: 1px solid var(--bd);
+				min-height: 50px;
+			}
+			.row:last-child {
+				border: 0;
+			}
+			.t {
+				font-weight: 600;
+				font-size: 11px;
+			}
+			.m {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				margin-top: 4px;
+				font-size: 9px;
+				color: var(--mut);
+			}
+			.b {
+				padding: 1px 6px;
+				border-radius: 3px;
+				background: var(--grey);
+				color: var(--greytxt);
+				font-size: 9px;
+				font-weight: 500;
+			}
+			.b.d {
+				background: var(--goldsoft);
+				color: var(--goldtxt);
+			}
+			.b.i {
+				background: var(--info);
+				color: var(--infotxt);
+			}
+			.ac {
+				display: flex;
+				gap: 8px;
+			}
+			.ic {
+				width: 44px;
+				height: 44px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+			.ic i {
+				width: 18px;
+				height: 18px;
+				border: 1px solid var(--bds);
+				border-radius: 50%;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+			.ic svg {
+				width: 9px;
+				height: 9px;
+				fill: none;
+				stroke: var(--mut);
+				stroke-width: 1.3;
+			}
+			.row {
+				padding-right: 0;
+			}
+			.ac {
+				margin-right: -8px;
+			}
+			.note {
+				margin-top: 14px;
+				border-left: 2px solid var(--gold);
+				padding: 2px 8px;
+				color: var(--sup);
+				font-size: 10px;
+				max-width: 780px;
+			}
+		</style>
+	</head>
+	<body>
+		<aside>
+			<div class="brand"><span class="sq"></span>Harness Hub</div>
+			<nav>
+				<div class="it">
+					<svg viewBox="0 0 16 16"><path d="M2 7l6-5 6 5v7H2z" /></svg>Home
+				</div>
+				<div class="it">
+					<svg viewBox="0 0 16 16">
+						<rect x="2" y="2" width="12" height="12" rx="1" />
+						<path d="M6 2v12" /></svg
+					>Tasks<span class="cnt r">3</span>
+				</div>
+				<div class="it on">
+					<svg viewBox="0 0 16 16"><path d="M4 12V7a4 4 0 018 0v5l1 1H3zM7 15h2" /></svg
+					>Reminders<span class="cnt y">2</span>
+				</div>
+				<div class="it">
+					<svg viewBox="0 0 16 16">
+						<rect x="3" y="5" width="10" height="8" rx="2" />
+						<path d="M8 2v3" /></svg
+					>Agents
+				</div>
+				<div class="it">
+					<svg viewBox="0 0 16 16"><path d="M2 3h5l1 2h6v8H2z" /></svg>Projects
+				</div>
+				<div class="it">
+					<svg viewBox="0 0 16 16">
+						<rect x="2" y="3" width="12" height="11" rx="1" />
+						<path d="M2 7h12M5 1v3M11 1v3" /></svg
+					>Scheduled
+				</div>
+				<div class="it">
+					<svg viewBox="0 0 16 16"><path d="M3 1h7l3 3v11H3zM6 8h4M6 11h4" /></svg>Plans
+				</div>
+			</nav>
+			<div class="sp"></div>
+			<div class="it">
+				<svg viewBox="0 0 16 16"><path d="M2 5h12M2 11h12M10 3v4M6 9v4" /></svg>Settings
+			</div>
+		</aside>
+		<main>
+			<header>
+				<h1>Reminders</h1>
+				<div class="chips">
+					<span class="chip c1"
+						><svg viewBox="0 0 10 10">
+							<rect x="1" y="1" width="8" height="6" />
+							<path d="M3 9h4" /></svg
+						>Laptop overloaded</span
+					>
+					<span class="chip c2"
+						><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="2" fill="currentColor" /></svg>3 need
+						you</span
+					>
+					<span class="chip c3"
+						><svg viewBox="0 0 10 10"><path d="M2 8V5a3 3 0 016 0v3z" /></svg>2 reminders due</span
+					>
+					<span class="chip c4"
+						><svg viewBox="0 0 10 10"><path d="M5 1h4v8H5M1 5h6M5 3l2 2-2 2" /></svg>1 login
+						needed</span
+					>
+				</div>
+			</header>
+			<div class="body">
+				<div class="top">
+					<span class="mut">11 in the next 14 days · 2 due now</span
+					><button class="btn">New reminder</button>
+				</div>
+				<div class="cols">
+					<div class="card">
+						<div class="ch">Work <span>7 · 2 due now</span></div>
+						<div class="row">
+							<div>
+								<div class="t">Run the weekly approvals</div>
+								<div class="m"><span class="b d">Due now</span>Atlas · Weekly</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="row">
+							<div>
+								<div class="t">Check the Birch payment balance</div>
+								<div class="m"><span class="b d">Due now</span>Birch · Daily</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="row">
+							<div>
+								<div class="t">Renew the Cedar test build</div>
+								<div class="m"><span class="b i">Today 18:00</span>Cedar</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="row">
+							<div>
+								<div class="t">Review the Delta store listing</div>
+								<div class="m"><span class="b i">Tomorrow 09:00</span>Delta</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="row">
+							<div>
+								<div class="t">Send the Atlas invoice</div>
+								<div class="m"><span class="b">Wed 2 Dec</span>Atlas · Monthly</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="row">
+							<div>
+								<div class="t">Rotate the Birch signing key</div>
+								<div class="m"><span class="b">Fri 4 Dec</span>Birch · Due Mon 7 Dec</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="row">
+							<div>
+								<div class="t">Plan the Cedar January release</div>
+								<div class="m"><span class="b">Mon 7 Dec</span>Cedar</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+					</div>
+					<div class="card">
+						<div class="ch">Personal <span style="color: var(--infotxt)">4</span></div>
+						<div class="row">
+							<div>
+								<div class="t">Call the garage about the service</div>
+								<div class="m"><span class="b i">Today 17:30</span>Car</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="row">
+							<div>
+								<div class="t">Pay the home insurance</div>
+								<div class="m"><span class="b i">Tomorrow</span>Due Thu 3 Dec</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="row">
+							<div>
+								<div class="t">Book the dentist</div>
+								<div class="m"><span class="b">Wed 2 Dec</span>Health</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+						<div class="row">
+							<div>
+								<div class="t">Order a birthday present</div>
+								<div class="m"><span class="b">Mon 7 Dec</span>Family</div>
+							</div>
+							<div class="ac">
+								<span class="ic"
+									><i
+										><svg viewBox="0 0 10 10"><path d="M2 5l2 2 4-4" /></svg></i></span
+								><span class="ic"
+									><i
+										><svg viewBox="0 0 10 10">
+											<circle cx="5" cy="5" r="4" />
+											<path d="M5 3v2l1 1" /></svg></i
+								></span>
+							</div>
+						</div>
+					</div>
+				</div>
+				<p class="note">
+					Due first, then by time. A title opens the detail dialog (full text, Done, Snooze until).
+					New reminder opens the Chief of Staff chat with "Remind me to" ready. Each list scrolls
+					when it is longer than the page.
+				</p>
+			</div>
+		</main>
+	</body>
+</html>

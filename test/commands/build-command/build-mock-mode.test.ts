@@ -35,6 +35,15 @@ test('mock mode refuses a paid model call before the provider CLI starts', () =>
 		await expect(structuredDesignCall(root, call)).rejects.toThrow(
 			/MOCK mode refused a paid claude call/
 		);
+		const agyCall = {
+			...call,
+			cli: 'gemini' as const,
+			model: 'antigravity-claude-sonnet-5-5',
+			effort: 'high'
+		};
+		await expect(structuredDesignCall(root, agyCall)).rejects.toThrow(
+			/MOCK mode refused a paid agy call/
+		);
 		expect(await spies.paid()).toBe('');
 	}));
 

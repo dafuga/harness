@@ -7,17 +7,20 @@ import type { DrawSession } from './designReferenceDrawing.types';
 import type { DesignPublisher } from './designCanvasPublish.types';
 import type { MockDesignItem, MockDesignTracker } from './designDrawMock.types';
 
-const scenarios = ['success', 'design-fix', 'design-fail'];
+const scenarios = ['success', 'design-fix', 'design-fail', 'design-over-budget'];
 const finding = { artboard: 'Phone', theme: 'dark', problem: 'MOCK: dark text is hard to read.' };
 
 function mockArtboard(prompt: string) {
 	const [, layout] = /Draw the (\w+) layout/.exec(prompt)!;
 	const [, size] = /design artboard of (\d+x\d+)/.exec(prompt)!;
+	const rework = prompt.includes('Review comments from Daniel')
+		? `<!-- rework:${createHash('sha256').update(prompt).digest('hex').slice(0, 8)} -->`
+		: '';
 	const html =
 		`<!doctype html><meta name="artboard-size" content="${size}"><style>` +
 		':root{--bg:#fff;--ink:#111}:root[data-theme="dark"]{--bg:#111;--ink:#eee}' +
 		'body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font-family:sans-serif}' +
-		`</style><h1>MOCK ${layout}</h1><p>A fixture drawing with one list as its main piece.</p>`;
+		`</style>${rework}<h1>MOCK ${layout}</h1><p>A fixture drawing with one list as its main piece.</p>`;
 	return { title: 'MOCK ' + layout, html };
 }
 
@@ -29,26 +32,51 @@ export function mockDesignModel(scenario: string): NonNullable<DrawSession['call
 	if (!scenarios.includes(scenario)) throw new ExpectedCliError('Unknown mock scenario.');
 	let reviews = 0;
 	return async (_cwd, { prompt }) => {
+		const costUsd = scenario === 'design-over-budget' ? 0.75 : 0;
 		if (!prompt.startsWith('Check the rendered artboards'))
-			return { costUsd: 0, data: mockArtboard(prompt) };
+			return { costUsd, data: mockArtboard(prompt) };
 		reviews += 1;
 		const fails = scenario === 'design-fail' || (scenario === 'design-fix' && reviews === 1);
-		return { costUsd: 0, data: { findings: fails ? [finding] : [] } };
+		return { costUsd, data: { findings: fails ? [finding] : [] } };
 	};
 }
 
-function answer(items: Map<string, MockDesignItem>, [command, id, stage, file]: string[]) {
+function applyFlag(held: MockDesignItem, args: string[], question: string) {
+	const designAt = args.indexOf('--design');
+	held.question = question;
+	held.needs_daniel = true;
+	held.resolved = false;
+	held.answer = undefined;
+	held.answered_by = undefined;
+	if (designAt !== -1 && args[designAt + 1])
+		held.attachments = [{ kind: 'design', url: args[designAt + 1] }];
+	return '';
+}
+
+function applyAnswer(held: MockDesignItem, args: string[], text: string) {
+	const byAt = args.indexOf('--by');
+	held.resolved = true;
+	held.needs_daniel = false;
+	held.answer = text;
+	held.answered_by = byAt !== -1 && args[byAt + 1] ? args[byAt + 1] : 'Daniel';
+	return '';
+}
+
+function answer(items: Map<string, MockDesignItem>, args: string[]) {
+	const [command, id, stage, file] = args;
 	if (command === 'check') {
 		const open = [...items.values()].filter((item) => item.title === id);
 		return JSON.stringify({ open, ignored: [] });
 	}
 	if (command === 'add') {
-		const added = { id: 'mock' + (items.size + 1), title: id, project: 'harness' };
+		const added: MockDesignItem = { id: 'mock' + (items.size + 1), title: id, project: 'harness' };
 		items.set(added.id, added);
 		return JSON.stringify(added);
 	}
 	const held = items.get(id) ?? { id, title: id, project: 'harness' };
 	items.set(id, held);
+	if (command === 'flag') return applyFlag(held, args, stage);
+	if (command === 'answer') return applyAnswer(held, args, stage);
 	if (command === 'artifact')
 		return readFile(file, 'utf8').then((text) => {
 			held.planning = { artifacts: { [stage]: JSON.parse(text) } };

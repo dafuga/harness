@@ -1,7 +1,15 @@
 import { spawnSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import {
+	chmodSync,
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	writeFileSync
+} from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { handOffPart } from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
 import { taskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 import {
 	newTaskBuild,
@@ -50,9 +58,19 @@ function fixturePorts(root: string): TaskBuildPorts {
 			return { status: 'review', checkpoint: 'beef', costUsd: 0, checkPassed: ran.get(module)! };
 		},
 		land: async () => 'f00d',
-		note: async () => undefined
+		note: async () => undefined,
+		// The real hand-over, but its tracker calls are kept here: a fixture failure never opens
+		// or alerts a live item (e1mf9y: this file filed "Fix the build tool: ItemRow").
+		handoff: (input) => handOffPart({ ...input, root }, { env: process.env, call: trackerCall })
 	};
 }
+
+/** Every tracker call a hand-over made; the live tracker is never run from this file. */
+const trackerCalls: string[][] = [];
+const trackerCall = async (args: string[]) => (
+	trackerCalls.push(args),
+	JSON.stringify({ id: 'f1x' })
+);
 
 function receipt(): LiveReceipt {
 	const plan = itemRowPlan();
@@ -139,6 +157,23 @@ describe('the tester stage of a part, on the real Item row of build 9b01f29ba', 
 	});
 });
 
+/**
+ * A doctor named as the real `harness.build.json` names one, and a `tracker` first on PATH that
+ * only records it ran: the hand-over path runs, and any call that escaped to the live tracker shows.
+ */
+function liveTrackerStandIn(root: string) {
+	const settings = join(root, 'harness.build.json');
+	const named = { ...JSON.parse(readFileSync(settings, 'utf8')), failureDoctor: 'f1xd0ct0r0' };
+	writeFileSync(settings, JSON.stringify(named));
+	const bin = join(root, '.cache/live-tracker');
+	mkdirSync(bin, { recursive: true });
+	const log = join(bin, 'called.log');
+	writeFileSync(join(bin, 'tracker'), `#!/bin/sh\necho "$*" >> '${log}'\necho '{"id":"live"}'\n`);
+	chmodSync(join(bin, 'tracker'), 0o755);
+	vi.stubEnv('PATH', `${bin}:${process.env.PATH}`);
+	return log;
+}
+
 describe('a build whose design look cannot be read', () => {
 	afterAll(() => vi.unstubAllEnvs());
 
@@ -146,6 +181,7 @@ describe('a build whose design look cannot be read', () => {
 		// Build #1 (HubScheduledDialog, plan run-Gg8bGp): no look was read, every worker was paid
 		// and 12 of 14 parts passed. This workspace records no approved design to read.
 		const bare = await partTesterWorkspace();
+		const live = liveTrackerStandIn(bare.root);
 		const refusal =
 			/^The design's look could not be read for any part of HubListDetailPage: No approved design is available for HubListDetailPage\..* no part work was started\. Re-plan the page \(harness plan page HubListDetailPage\) and build again\.$/;
 		try {
@@ -171,6 +207,9 @@ describe('a build whose design look cannot be read', () => {
 				const inside = join(bare.root, evidenceFolder, 'sbk6zejn71');
 				expect(handedOver(blocked).map((folder) => folder.startsWith(inside))).toEqual([true]);
 			}
+			// The real build escalated the part, once: the kept caller saw it, the live tracker not.
+			expect(existsSync(live) ? readFileSync(live, 'utf8') : 'not run').toBe('not run');
+			expect(trackerCalls.filter((args) => args.includes('f1xd0ct0r0'))).toHaveLength(1);
 		} finally {
 			bare.remove();
 		}

@@ -1,0 +1,67 @@
+// @harness-uid u_kw7hf3onif
+import type { DesignProblem } from './designSelfCheck.types';
+
+export interface SidebarBox {
+	top: number;
+	bottom: number;
+	height: number;
+}
+
+export interface CardSnapshot {
+	title: string;
+	declaredTotal?: number;
+	rows: string[];
+	moreCount?: number;
+}
+
+export interface StatusChipSnapshot {
+	text: string;
+	inTopBar: boolean;
+}
+
+export interface IconBadgeSnapshot {
+	count?: number;
+	label: string;
+}
+
+export interface SearchBoxSnapshot {
+	inCard: boolean;
+	top: number;
+}
+
+export interface StatusBlockSnapshot {
+	text: string;
+	top: number;
+	bottom: number;
+}
+
+export interface ListGeometrySnapshot {
+	itemCount: number;
+	columns: number;
+	avgWidth: number;
+	avgHeight: number;
+	hasActionButtons: boolean;
+}
+
+export interface BoardSnapshot {
+	artboard: string;
+	width: number;
+	height: number;
+	notes: string[];
+	sidebar?: SidebarBox;
+	cards: CardSnapshot[];
+	heading?: string;
+	actions: string[];
+	statusChips: StatusChipSnapshot[];
+	topIconBadges: IconBadgeSnapshot[];
+	brand?: string;
+	navItems: string[];
+	topNavItems: string[];
+	tabItems: string[];
+	searchBoxes: SearchBoxSnapshot[];
+	statusBlocks: StatusBlockSnapshot[];
+	lists: ListGeometrySnapshot[];
+	bodyText: string;
+}
+
+export type DefectCheck = (snapshots: BoardSnapshot[]) => DesignProblem[];

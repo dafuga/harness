@@ -11,8 +11,11 @@ export const changeCheckEntry =
 const fallbackOut = '.cache/harness/build-change';
 const list = (flag: string, files: string[]) => (files.length ? [flag, files.join(',')] : []);
 
-/** A layout part extended to draw one more page: a shared unit, checked with that page named. */
-const pageFlags = (part: BuildPart) => (part.extended ? ['--shared', '--page', part.extended] : []);
+/** A layout or leaf part extended for one more page needs `--shared --page <Page>`; a shared component needs `--shared`. */
+const pageFlags = (part: BuildPart) => {
+	if (part.extended) return ['--shared', '--page', part.extended];
+	return part.kind === 'component' ? ['--shared'] : [];
+};
 
 /** Where the change check leaves its report on a part, outside every task folder. */
 export const changeReportFile = (build: Pick<TaskBuild, 'changeOut'>, component: string) =>
@@ -26,13 +29,15 @@ export const changeReportFile = (build: Pick<TaskBuild, 'changeOut'>, component:
  */
 export function changeCheckArgv(build: TaskBuild, part: BuildPart, then?: string[]) {
 	const tests = part.tests ?? { existing: [], users: [], added: [] };
+	// An extended shared part may have been fetched after build.base; registered holds its tree.
+	const base = part.extended ? (part.registered ?? build.base ?? 'HEAD') : (build.base ?? 'HEAD');
 	return [
-		...['bun', 'run', changeCheckEntry, '--base', build.base ?? 'HEAD'],
+		...['bun', 'run', changeCheckEntry, '--base', base],
 		...['--target', part.target, '--added', part.test],
 		...list('--existing', tests.existing),
 		...list('--users', tests.users),
 		...['--report', changeReportFile(build, part.component)],
-		...(part.kind === 'component' ? ['--shared'] : pageFlags(part)),
+		...pageFlags(part),
 		...(then ? ['--then', JSON.stringify(then)] : [])
 	];
 }

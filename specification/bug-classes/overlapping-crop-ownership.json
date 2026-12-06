@@ -1,0 +1,131 @@
+{
+	"schemaVersion": 1,
+	"revision": "26adc820f19434c8d71a4edc264f0e349251f667",
+	"bugClass": {
+		"id": "overlapping-crop-ownership",
+		"title": "Overlapping regions are double-processed",
+		"cause": "Ownership is inferred by checking only the gaps between a host's regions, without checking whether a candidate region overlaps any whole region owned by another named part. Cropping across multiple whole regions can therefore leave an overlap incorrectly assigned to the host and processed twice.",
+		"criteria": "A site exhibits this cause when it determines whether a region belongs to a host by examining only the intervals between the host's pieces, and fails to test the candidate against the pieces themselves; each candidate can then be treated as host content despite overlapping a region owned by another named part. Count this cause when that overlap leads to duplicate processing by a worker. Either omitted overlap checks or a crop spanning multiple whole regions qualifies.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "intersects(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "overlaps(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "crop(",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "clip(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "partition(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "Interval",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "Region",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "worker",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "intersects",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "overlaps",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "crop",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "clip",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "partition",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "filter",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["region", "host", "part", "crop", "worker"],
+		"pathHints": [
+			{
+				"contains": "src/utils/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			}
+		]
+	}
+}

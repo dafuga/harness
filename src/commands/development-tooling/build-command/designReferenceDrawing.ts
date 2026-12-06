@@ -21,26 +21,48 @@ import type {
 	ReferenceStage
 } from './designReferenceDrawing.types';
 
-export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'sonnet'];
+export class DesignBudgetExceededError extends ExpectedCliError {}
+const budgetEpsilon = 1e-9;
+
+export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'antigravity-claude-sonnet-5-5'];
 /**
  * The first model per stage; --model overrides it. A failed call or check climbs a rung, so a
  * cheaper first model costs one cheap attempt on the stages it cannot do. A call that never
  * started says nothing about its model: it ends the run instead.
  */
 export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
-	desktop: 'sonnet',
+	desktop: 'haiku',
 	tablet: 'haiku',
 	phone: 'haiku',
-	review: 'sonnet'
+	review: 'antigravity-claude-sonnet-5-5'
 };
 /** The limit of one model call: eight minutes, or HARNESS_DESIGN_CALL_MS milliseconds. */
 const callMs = () =>
 	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_DESIGN_CALL_MS, 480_000);
 
+const modelAliases: Record<string, ReferenceRung> = {
+	haiku: 'haiku',
+	'claude-haiku-5-5': 'haiku',
+	'antigravity-claude-sonnet-5-5': 'antigravity-claude-sonnet-5-5',
+	'antigravity-claude-sonnet-5-5:high': 'antigravity-claude-sonnet-5-5',
+	agy: 'antigravity-claude-sonnet-5-5',
+	sonnet: 'sonnet',
+	'claude-sonnet-5-5': 'sonnet'
+};
+
+/** Whether `model` asks to start on Haiku (including omitted `--model`). */
+export function startsWithHaiku(model: string | undefined): boolean {
+	return model === undefined || modelAliases[model.trim().toLowerCase()] === 'haiku';
+}
+
 /** The rungs a stage may use, from its first model upwards; the top model gets a second try. */
-export function rungsFrom(model: string | undefined, stage: ReferenceStage) {
-	const first = referenceRungs.indexOf((model ?? referenceStartRung[stage]) as ReferenceRung);
-	if (first < 0) throw new ExpectedCliError('--model takes haiku or sonnet.');
+export function rungsFrom(model: string | undefined, stage: ReferenceStage): ReferenceRung[] {
+	const raw =
+		model === undefined ? referenceStartRung[stage] : modelAliases[model.trim().toLowerCase()];
+	if (!raw)
+		throw new ExpectedCliError('--model takes haiku, antigravity-claude-sonnet-5-5, or sonnet.');
+	if (raw === 'sonnet') return ['sonnet', 'sonnet'];
+	const first = referenceRungs.indexOf(raw);
 	const rungs = referenceRungs.slice(first);
 	return rungs.length > 1 ? rungs : [...rungs, ...rungs];
 }
@@ -55,6 +77,9 @@ export const drawArtboard = (
 	check: DrawCheck
 ) => climb(session, { ...step, schema: referenceArtboard }, check);
 
+const stepRungs = <T>(session: DrawSession, step: DrawStep<T>) =>
+	rungsFrom(step.model ?? session.model, step.stage);
+
 /** Ask for one answer, climbing a rung when a call fails or the answer fails a measured check. */
 export async function climb<T>(
 	session: DrawSession,
@@ -63,9 +88,9 @@ export async function climb<T>(
 ): Promise<T> {
 	const failures: string[] = [];
 	let feedback = '';
-	for (const [i, rung] of rungsFrom(session.model, step.stage).entries()) {
+	for (const [i, rung] of stepRungs(session, step).entries()) {
 		const asked = { ...step, prompt: step.prompt + feedback };
-		const { receipt, data } = await measuredDraw(session, asked, rung, i + 1);
+		const { receipt, data, budgetExhausted } = await measuredDraw(session, asked, rung, i + 1);
 		const made =
 			receipt.outcome === 'passed'
 				? await checked(step.schema, data, (answer) => check(answer, i + 1))
@@ -82,6 +107,8 @@ export async function climb<T>(
 			JSON.stringify({ inputs: inputsOf(asked), measurement: receipt, output: data }, null, 2) +
 				'\n'
 		);
+		if (budgetExhausted || spentUsd(session) > session.budget + budgetEpsilon)
+			throwOverBudget(session, budgetExhausted);
 		if (made && 'answer' in made) return made.answer;
 		if (receipt.outcome === 'not started')
 			throw new ExpectedCliError(
@@ -112,6 +139,27 @@ async function checked<T>(
 	}
 }
 
+const spentUsd = (session: DrawSession) => session.attempts.reduce((sum, a) => sum + a.costUsd, 0);
+
+function throwOverBudget(session: DrawSession, budgetExhausted: boolean): never {
+	const spent = spentUsd(session);
+	const verb = budgetExhausted && spent <= session.budget + budgetEpsilon ? 'reached' : 'crossed';
+	throw new DesignBudgetExceededError(
+		`Design budget exhausted: $${spent.toFixed(2)} ${verb} the $${session.budget} per-page cap.`
+	);
+}
+
+function recordDrawFailure(receipt: DrawAttempt, error: unknown) {
+	receipt.outcome = receipt.queuedMinutes === undefined ? 'not started' : 'call failed';
+	receipt.reason = error instanceof Error ? error.message : String(error);
+	const spend = (error as { costUsd?: unknown } | null)?.costUsd;
+	if (typeof spend === 'number' && Number.isFinite(spend)) receipt.costUsd = spend;
+	return (
+		(error as { budgetExhausted?: unknown } | null)?.budgetExhausted === true ||
+		receipt.reason.includes('error_max_budget_usd')
+	);
+}
+
 /**
  * One model call with its receipt. A call that stops early reports no cost, so none is counted.
  * The call limit starts when the model does: the wait for a resource reservation is not counted.
@@ -122,9 +170,11 @@ async function measuredDraw<T>(
 	rung: ReferenceRung,
 	n: number
 ) {
-	const budget = session.budget - session.attempts.reduce((sum, a) => sum + a.costUsd, 0);
-	if (budget <= 0)
-		throw new ExpectedCliError('Design budget exhausted before the ' + named(step.stage) + '.');
+	const budget = session.budget - spentUsd(session);
+	if (budget <= budgetEpsilon)
+		throw new DesignBudgetExceededError(
+			'Design budget exhausted before the ' + named(step.stage) + '.'
+		);
 	const selected = parseTrackerModelSpec(rung, ladderFrom());
 	const started = performance.now();
 	console.error(
@@ -140,6 +190,7 @@ async function measuredDraw<T>(
 		outcome: 'passed'
 	};
 	let data: unknown;
+	let budgetExhausted = false;
 	try {
 		const result: DesignAnswer = await (session.call ?? structuredDesignCall)(session.cwd, {
 			...selected,
@@ -153,9 +204,8 @@ async function measuredDraw<T>(
 		Object.assign(receipt, { costUsd: result.costUsd, usage: result.usage });
 		data = result.data;
 	} catch (error) {
-		receipt.outcome = receipt.queuedMinutes === undefined ? 'not started' : 'call failed';
-		receipt.reason = error instanceof Error ? error.message : String(error);
+		budgetExhausted = recordDrawFailure(receipt, error);
 	}
 	receipt.minutes = (performance.now() - started) / 60000;
-	return { receipt, data };
+	return { receipt, data, budgetExhausted };
 }

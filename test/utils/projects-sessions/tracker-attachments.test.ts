@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { nativeTrackerArgs } from '../../../src/commands/projects-sessions/tracker-command/nativeTrackerRequest';
 import { collectTrackerAttachments } from '../../../src/services/projects-sessions/tracker-ask-attachments/collectTrackerAttachments';
@@ -11,6 +13,7 @@ import {
 	trackerMarkdownImages,
 	trackerRepositoryImage
 } from '../../../src/utils/projects-sessions/trackerMarkdownImages';
+import { withTempDir } from '../../support/temporary';
 
 const spec = 'acme/widgets#7:specifications/service.md';
 const flag = (question: string, ...extra: string[]) =>
@@ -67,6 +70,19 @@ test('the snapshot pins the pull request head and inlines only repository images
 	expect(attachment).toMatchObject({ kind: 'spec', pr: 7, ref: 'abcdef1234567890', markdown });
 	expect(Object.keys(attachment.images ?? {})).toEqual(['../docs/flow.png']);
 });
+
+test('a local document takes the pictures beside it and none from outside its folder', () =>
+	withTempDir('tracker-local-doc-', async (root) => {
+		await mkdir(join(root, 'review'));
+		await writeFile(join(root, 'review/crop.png'), 'png');
+		await writeFile(join(root, 'secret.png'), 'png');
+		const markdown =
+			'| Part | Image |\n| --- | --- |\n| Pill | ![Pill](crop.png) |\n![x](../secret.png)\n';
+		await writeFile(join(root, 'review/plan.md'), markdown);
+		const [attachment] = await collectTrackerAttachments({ doc: [join(root, 'review/plan.md')] });
+		expect(attachment).toMatchObject({ kind: 'doc', title: 'plan.md', markdown });
+		expect(attachment.images).toEqual({ 'crop.png': 'data:image/png;base64,cG5n' });
+	}));
 
 test('image names never leave the repository', () => {
 	expect(trackerMarkdownImages('<img src="a.svg"> ![b](<b.png> "t")')).toEqual(['b.png', 'a.svg']);

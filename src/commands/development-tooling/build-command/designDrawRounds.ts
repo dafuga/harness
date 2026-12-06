@@ -5,6 +5,7 @@ import { loadChromium } from '../../../services/planning-collaboration/design-ca
 import { drawSources } from './designDrawSources';
 import { boardName, drawLayout, saveArtboards } from './designFromReferences';
 import { referenceLayouts } from './designReferenceArtboards';
+import { DesignBudgetExceededError, startsWithHaiku } from './designReferenceDrawing';
 import { selfCheck } from './designSelfCheck';
 import type { Drawn, DrawTools } from './designFromReferences.types';
 import type { DrawRounds, RoundsAsk, RoundsState } from './designDrawRounds.types';
@@ -26,9 +27,15 @@ function correction(drawn: Drawn, layout: keyof Drawn, problems: DesignProblem[]
 /** With no reference pictures, the later layouts take their look from the drawn desktop. */
 function layoutBrief({ sources, drawn }: RoundsState, layout: keyof Drawn) {
 	if (sources.pictures.length || layout === 'desktop' || !drawn.desktop) return sources.brief;
-	const same = 'Keep the content, colour tokens and type of this desktop artboard:';
+	const same =
+		layout === 'tablet'
+			? 'Keep the content, colour tokens, type, full-height sidebar and top-bar status chips of this desktop artboard (never move chips to the bottom or draw designer/explanatory notes):'
+			: 'Keep the content, colour tokens and type of this desktop artboard; show desktop top-bar status chips as compact icon badges in the top header bar, never hide list items without a visible "Show N more" control, and never draw designer/explanatory notes:';
 	return [sources.brief, same, drawn.desktop.html].join('\n\n');
 }
+
+const escalatedModel = (fix: string | undefined, model: string | undefined) =>
+	fix && startsWithHaiku(model) ? 'antigravity-claude-sonnet-5-5' : undefined;
 
 /** Draw every layout, or only those the last check found a problem in. */
 async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
@@ -37,11 +44,23 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 		const own = problems?.filter((p) => p.artboard === boardName(layout));
 		if (own && !own.length) continue;
 		const fix = own && correction(state.drawn, layout, own);
+		const model = escalatedModel(fix, tools.session.model);
 		const { root, target, compare } = ask;
 		const brief = layoutBrief(state, layout);
-		const { pictures } = state.sources;
+		const { pictures, reworkHtml, hasRework } = state.sources;
+		const existingHtml = own ? undefined : reworkHtml?.[layout];
 		state.drawn[layout] = await drawLayout(
-			{ root, target, layout, pictures, brief, compare, fix },
+			{
+				root,
+				target,
+				layout,
+				pictures,
+				brief,
+				compare: compare && !hasRework,
+				fix,
+				existingHtml,
+				model
+			},
 			tools
 		);
 	}
@@ -53,7 +72,16 @@ async function checkedRounds(ask: RoundsAsk, tools: DrawTools, state: RoundsStat
 		await draw(ask, tools, state);
 		state.artboards = saveArtboards({ root, canvasRoot }, { canvas, name }, state.drawn);
 		const service = new DesignCanvasService(canvasRoot);
-		const check = await selfCheck({ ...tools, service, canvas, target, round });
+		const check = await selfCheck({
+			...tools,
+			root,
+			service,
+			canvas,
+			target,
+			round,
+			hasReferences:
+				(ask.sources.options.reference?.length ?? 0) > 0 || Boolean(ask.sources.options.redraw)
+		});
 		state.checks.push(check);
 		if (!check.problems.length || round === maxFixRounds) return;
 	}
@@ -69,10 +97,14 @@ export async function drawRounds(ask: RoundsAsk): Promise<DrawRounds> {
 	try {
 		const sources = await drawSources(ask.sources, browser, ask.session.run);
 		const state: RoundsState = { sources, drawn: {}, artboards: [], checks: [] };
-		const reason = await refusal(() =>
+		const stopped = await refusal(() =>
 			checkedRounds(ask, { session: ask.session, browser }, state)
 		);
-		return { ...state, reason: reason ?? unmet(state) };
+		return {
+			...state,
+			reason: stopped?.reason ?? unmet(state),
+			...(stopped?.budgetExceeded ? { budgetExceeded: true } : {})
+		};
 	} finally {
 		await browser.close();
 	}
@@ -84,7 +116,10 @@ async function refusal(run: () => Promise<void>) {
 		return undefined;
 	} catch (error) {
 		if (!(error instanceof ExpectedCliError)) throw error;
-		return error.message;
+		return {
+			reason: error.message,
+			budgetExceeded: error instanceof DesignBudgetExceededError
+		};
 	}
 }
 

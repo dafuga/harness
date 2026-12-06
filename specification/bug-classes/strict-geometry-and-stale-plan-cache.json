@@ -1,0 +1,162 @@
+{
+	"schemaVersion": 1,
+	"revision": "cf2e166a1206f8e74e122733fe5534d1c0d0da46",
+	"bugClass": {
+		"id": "strict-geometry-and-stale-plan-cache",
+		"title": "Pixel drift causes false layout invalidation and cached plans ignore approved updates",
+		"cause": "Two independent stale-decision failures: geometry comparisons use exact equality where rendered dimensions can vary by a pixel, causing false mismatch and unnecessary replanning; and build-plan retrieval reuses a cached plan without invalidating it when a newly approved design commit changes its inputs.",
+		"criteria": "Match a site if either mechanism is present: (1) rendered box dimensions or bounds are compared with strict equality and a 1px difference triggers a mismatch, unread state, or replan; or (2) a published/build plan is cached or reused across an approved design/input revision without checking or updating its version, commit, or freshness. Both mechanisms need not occur together.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "=== 1",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "width ===",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "height ===",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "\\.width ===",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "\\.height ===",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "unreadLookBlock",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "artboardDrift",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "publishedBuildPlan",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "approvedCommit",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "designRevision",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "commitSha",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "isEqual",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "deepEqual",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "invalidate",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "revalidate",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "useMemo",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "derived",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "writable",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"artboard",
+			"drift",
+			"unreadlookblock",
+			"buildplan",
+			"approved",
+			"design",
+			"commit",
+			"width",
+			"height",
+			"svelte",
+			"derived"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/src/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "output/build-plans/",
+				"weight": -1
+			}
+		]
+	}
+}

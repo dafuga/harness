@@ -2,6 +2,7 @@
 import { readdir, readFile, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import type { DesignBox, PartRows } from '../buildPartRows.types';
+import { ownBorder } from './partPictureBorder';
 import { designDrift } from './partPictureBoard';
 import { picturePalette } from './partPicturePalette';
 import { placesNotes, proofPieces } from './partPicturePieces';
@@ -13,6 +14,7 @@ import { ownPicture } from './pictureFacts';
 import { innerMeasure } from './pictureInner';
 import { backdropColour } from './pictureFrame';
 import { maskSlot, shellOf } from './partShell';
+import { slotMasks } from './partSlotFill';
 import { pngPixels } from './pngPixels';
 import type { CropCut, DesignProof, PartPicture, Picture, ProofShot } from './partPicture.types';
 import type { PartJudgeInput, PartPage, PartReport, RowFailure } from './partTester.types';
@@ -129,7 +131,9 @@ export async function readDesignProof(
 		const pieces = await proofPieces(asked.crop, place, { ...rows, viewport: input.viewport });
 		const proof = {
 			...{ crop: asked.crop, picture: part, room, shot, whole: !rows.box, own, mask },
-			...{ board: rows.board, mustFill: needsOwnFill(input), inner: rows.inner, pieces }
+			...{ board: rows.board, mustFill: needsOwnFill(input), inner: rows.inner, pieces },
+			slots: slotMasks(rows.slots, rows.box),
+			border: rows.style?.border
 		};
 		return { ...proof, ...(place ? { place } : {}), ...(backdrop ? { backdrop } : {}) };
 	} catch (error) {
@@ -196,12 +200,16 @@ export async function judgePicture(
 	const design = drift ? { ...proof, crop: drift.shot, picture: drift.picture } : proof;
 	const [wanted, seen] = design.whole
 		? [ownPicture(design.picture), ownPicture(built)]
-		: maskSlot(design.mask, [design.picture, built]);
+		: [design.mask, ...(design.slots ?? [])].reduce<PartPicture[]>(
+				(pictures, mask) => maskSlot(mask, pictures),
+				[design.picture, built]
+			);
 	const measure = comparePictures(picturePalette(wanted, colours), seen);
 	const inner = innerMeasure(design.inner, seen, measure.seen);
-	report.picture = { crop: design.crop, built: sized, ...measure, ...inner };
+	const own = ownBorder(measure.design, design.border);
+	report.picture = { crop: design.crop, built: sized, ...measure, ...inner, design: own };
 	const failures = pictureFailures(report.picture, row.row, viewport);
 	report.notes.push(...placesNotes(failures.length, row.row, proof.pieces));
 	if (failures.some((failure) => failure.expected.startsWith('background '))) return failures;
-	return [...failures, ...(await standaloneFill(design, report.picture.design, row.row, viewport))];
+	return [...failures, ...(await standaloneFill(design, own, row.row, viewport))];
 }

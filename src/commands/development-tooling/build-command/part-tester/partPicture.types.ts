@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { StyleBorder } from './partStyle.types';
 import type { DesignBox } from '../buildPartRows.types';
 
 /** Red, green and blue, each 0 to 255. */
@@ -143,6 +144,8 @@ export interface DesignProof {
 	picture: PartPicture;
 	/** The room the crop shows around the part: left, top, right, bottom, in pixels. */
 	room: [number, number, number, number];
+	/** The border the part's own style draws, as the plan read it from the artboard. */
+	border?: StyleBorder;
 	/** The colour the crop shows around the part: the built part is pictured on it too. */
 	backdrop?: Rgb;
 	/** Where the plan cut the crop from its artboard, when its run folder records it. */
@@ -159,6 +162,8 @@ export interface DesignProof {
 	board?: { html: string; viewport: { width: number; height: number } };
 	/** A layout with a slot inside it: that slot in its own box, left out of the comparison. */
 	mask?: DesignBox;
+	/** The places a container leaves open, in its own box: filled by the tester, left out. */
+	slots?: DesignBox[];
 	/** The standalone example screenshot on the real app background, before backdrop override. */
 	example?: string;
 	/** True when the part must paint its own surface rather than showing the page behind it. */

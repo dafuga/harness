@@ -27,6 +27,8 @@ export interface BuildOptions {
 	reference?: string[];
 	/** Draw an approved page design again. */
 	redraw?: boolean;
+	/** Review comments fed back into design or plan rework. */
+	feedback?: string;
 	model?: string;
 	intelligence?: string;
 	target?: string;

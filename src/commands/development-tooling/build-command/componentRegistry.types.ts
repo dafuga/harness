@@ -94,6 +94,8 @@ export interface RegistryPort {
 	failed(claim: RegistryClaim): Promise<void>;
 	/** Remove a PLANNED or failed component's ref if it is still the object that was read. */
 	release(seen: RegistryRow): Promise<boolean>;
+	/** Whether `owner` currently has a live build run; omitted treats the owner as live. */
+	ownerLive?(owner: string): Promise<boolean>;
 }
 
 /** What a plan says of one part against the list. */

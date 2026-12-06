@@ -28,6 +28,7 @@
 			"src/commands/development-tooling/build-command/buildChildRequeue.ts",
 			"src/commands/development-tooling/build-command/buildColourFacts.ts",
 			"src/commands/development-tooling/build-command/buildColourFacts.types.ts",
+			"src/commands/development-tooling/build-command/buildColourHue.ts",
 			"src/commands/development-tooling/build-command/buildColourTokens.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.types.ts",
@@ -119,6 +120,7 @@
 			"src/commands/development-tooling/build-command/buildTaskWaves.ts",
 			"src/commands/development-tooling/build-command/buildThemeTokens.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
+			"src/commands/development-tooling/build-command/buildTracker.types.ts",
 			"src/commands/development-tooling/build-command/buildTypeBrief.ts",
 			"src/commands/development-tooling/build-command/buildWireBrief.ts",
 			"src/commands/development-tooling/build-command/change-check/changeCheckEntry.ts",
@@ -151,12 +153,14 @@
 			"src/commands/development-tooling/build-command/designCanvasPublish.ts",
 			"src/commands/development-tooling/build-command/designCanvasPublish.types.ts",
 			"src/commands/development-tooling/build-command/designChangeRegions.ts",
+			"src/commands/development-tooling/build-command/designChipChecks.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.types.ts",
 			"src/commands/development-tooling/build-command/designCropSheet.ts",
 			"src/commands/development-tooling/build-command/designCropUnion.ts",
+			"src/commands/development-tooling/build-command/designCrossSizeCheck.ts",
 			"src/commands/development-tooling/build-command/designDrawMock.ts",
 			"src/commands/development-tooling/build-command/designDrawMock.types.ts",
 			"src/commands/development-tooling/build-command/designDrawRounds.ts",
@@ -186,6 +190,8 @@
 			"src/commands/development-tooling/build-command/designPlanProposal.types.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.types.ts",
+			"src/commands/development-tooling/build-command/designProductRules.ts",
+			"src/commands/development-tooling/build-command/designProductRules.types.ts",
 			"src/commands/development-tooling/build-command/designReferenceArtboards.ts",
 			"src/commands/development-tooling/build-command/designReferenceArtboards.types.ts",
 			"src/commands/development-tooling/build-command/designReferenceDefects.ts",
@@ -197,10 +203,16 @@
 			"src/commands/development-tooling/build-command/designReferenceOverlaps.ts",
 			"src/commands/development-tooling/build-command/designReferenceRender.ts",
 			"src/commands/development-tooling/build-command/designRender.ts",
+			"src/commands/development-tooling/build-command/designRenderTheme.ts",
 			"src/commands/development-tooling/build-command/designReviewPost.ts",
 			"src/commands/development-tooling/build-command/designReviewPost.types.ts",
 			"src/commands/development-tooling/build-command/designSelfCheck.ts",
 			"src/commands/development-tooling/build-command/designSelfCheck.types.ts",
+			"src/commands/development-tooling/build-command/designSelfCheckDefects.ts",
+			"src/commands/development-tooling/build-command/designSelfCheckDefects.types.ts",
+			"src/commands/development-tooling/build-command/designSelfCheckHeader.ts",
+			"src/commands/development-tooling/build-command/designSelfCheckShell.ts",
+			"src/commands/development-tooling/build-command/designShellAndRuleChecks.ts",
 			"src/commands/development-tooling/build-command/designViewport.ts",
 			"src/commands/development-tooling/build-command/drawnDesignApproval.ts",
 			"src/commands/development-tooling/build-command/duplicatePartPicture.ts",
@@ -296,6 +308,7 @@
 			"src/commands/development-tooling/build-command/part-tester/partPicture.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPicture.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPictureBoard.ts",
+			"src/commands/development-tooling/build-command/part-tester/partPictureBorder.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPictureChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPicturePalette.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPicturePieces.ts",
@@ -308,6 +321,7 @@
 			"src/commands/development-tooling/build-command/part-tester/partShell.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSideways.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSightScript.ts",
+			"src/commands/development-tooling/build-command/part-tester/partSlotFill.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSlots.ts",
 			"src/commands/development-tooling/build-command/part-tester/partStyle.ts",
 			"src/commands/development-tooling/build-command/part-tester/partStyle.types.ts",
@@ -343,6 +357,8 @@
 			"src/commands/development-tooling/build-command/partPictureFault.ts",
 			"src/commands/development-tooling/build-command/partPictureFault.types.ts",
 			"src/commands/development-tooling/build-command/partProps.ts",
+			"src/commands/development-tooling/build-command/planApprovalGate.ts",
+			"src/commands/development-tooling/build-command/planApprovalGate.types.ts",
 			"src/commands/development-tooling/build-command/planCallDeadline.ts",
 			"src/commands/development-tooling/build-command/planCallDeadline.types.ts",
 			"src/commands/development-tooling/build-command/planChange.ts",
@@ -351,11 +367,20 @@
 			"src/commands/development-tooling/build-command/planChangeFit.ts",
 			"src/commands/development-tooling/build-command/planChangeRows.ts",
 			"src/commands/development-tooling/build-command/planReplay.ts",
+			"src/commands/development-tooling/build-command/planReviewColours.ts",
+			"src/commands/development-tooling/build-command/planReviewPost.ts",
+			"src/commands/development-tooling/build-command/planReviewPost.types.ts",
+			"src/commands/development-tooling/build-command/planReviewRecord.ts",
+			"src/commands/development-tooling/build-command/planReviewTable.ts",
+			"src/commands/development-tooling/build-command/planReviewTable.types.ts",
+			"src/commands/development-tooling/build-command/planReviewThumbnail.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
+			"src/commands/development-tooling/build-command/reviewFeedback.ts",
+			"src/commands/development-tooling/build-command/reviewFeedback.types.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.ts",
@@ -422,6 +447,7 @@
 			"applyColourFacts",
 			"Colours",
 			"Drawn",
+			"nearestInHue",
 			"hex",
 			"partColours",
 			"withColourTokens",
@@ -432,6 +458,7 @@
 			"elementRole",
 			"designTree",
 			"extendTest",
+			"extendExistingPart",
 			"settleExisting",
 			"judgeExistingFile",
 			"differsSeen",
@@ -730,6 +757,8 @@
 			"trackerCheckAnswers",
 			"trackerBuildCall",
 			"resolveBuildItem",
+			"resolveTitledItem",
+			"TrackerCall",
 			"typeAsked",
 			"typeFails",
 			"typeRule",
@@ -789,6 +818,7 @@
 			"gitRegistry",
 			"importSpecifiers",
 			"importCandidates",
+			"isOwnerPageLive",
 			"buildRegistry",
 			"markPlanRun",
 			"sharedListIn",
@@ -839,6 +869,7 @@
 			"regionsOfCells",
 			"overlaps",
 			"changedRegions",
+			"chipConsistencyProblems",
 			"renderedCropBoxes",
 			"elementText",
 			"rectUnion",
@@ -863,6 +894,10 @@
 			"CropProblem",
 			"hasVisibleDetail",
 			"elementUnion",
+			"noteProblems",
+			"sidebarProblems",
+			"phoneListProblems",
+			"crossSizeContentProblems",
 			"mockDesignModel",
 			"mockDesignTracker",
 			"mockDesignPublisher",
@@ -907,6 +942,7 @@
 			"designPage",
 			"drawPageDesign",
 			"PageDrawOptions",
+			"DesignRework",
 			"DrawAdapters",
 			"PageRun",
 			"DrawnPage",
@@ -955,6 +991,9 @@
 			"BoardDesign",
 			"Session",
 			"BoardDesign",
+			"hubShellContract",
+			"designProductRules",
+			"HubShellContract",
 			"referenceArtboard",
 			"referenceLayouts",
 			"presetSizes",
@@ -976,8 +1015,10 @@
 			"TextBox",
 			"ChipLabel",
 			"ChipNeighbours",
+			"DesignBudgetExceededError",
 			"referenceRungs",
 			"referenceStartRung",
+			"startsWithHaiku",
 			"rungsFrom",
 			"drawArtboard",
 			"climb",
@@ -1011,8 +1052,10 @@
 			"planRenderFile",
 			"savedPlanRender",
 			"artboardPicture",
+			"themeProblems",
 			"postDesignReview",
 			"openFailureItem",
+			"postBudgetStop",
 			"DesignTrackerCall",
 			"TrackerRow",
 			"ReviewAsk",
@@ -1021,6 +1064,26 @@
 			"Rendered",
 			"DesignProblem",
 			"CheckRound",
+			"findDesignerNotes",
+			"findSidebar",
+			"findCards",
+			"SidebarBox",
+			"CardSnapshot",
+			"StatusChipSnapshot",
+			"IconBadgeSnapshot",
+			"SearchBoxSnapshot",
+			"StatusBlockSnapshot",
+			"ListGeometrySnapshot",
+			"BoardSnapshot",
+			"DefectCheck",
+			"findHeaderMeta",
+			"findStatusChips",
+			"findTopIconBadges",
+			"measureRenderLuma",
+			"findShellMeta",
+			"findContentParityExtras",
+			"shellConsistencyProblems",
+			"productRuleProblems",
 			"declaredSize",
 			"readDesignViewport",
 			"drawnCanvasName",
@@ -1369,6 +1432,7 @@
 			"driftSeen",
 			"DesignDrift",
 			"designDrift",
+			"ownBorder",
 			"backgroundFailures",
 			"areaFailures",
 			"frameFailures",
@@ -1410,6 +1474,10 @@
 			"sideways",
 			"partSightGlobal",
 			"partSightScript",
+			"slotFillMark",
+			"slotPlaceholder",
+			"slotFillHtml",
+			"slotMasks",
 			"slotMarker",
 			"slotFailures",
 			"slotLook",
@@ -1577,6 +1645,8 @@
 			"PartPicture",
 			"PictureFinding",
 			"declaredProps",
+			"checkPlanApproval",
+			"GatedPlan",
 			"planAdmissionWaitMs",
 			"planCallLimits",
 			"withCallDeadline",
@@ -1613,6 +1683,25 @@
 			"newPlanRun",
 			"planReplies",
 			"replayReply",
+			"newColourRoles",
+			"planNewColourRoles",
+			"postPlanReview",
+			"PostedPlan",
+			"PlanColourReader",
+			"PlanReviewOptions",
+			"planReviewPath",
+			"planReviewQuestion",
+			"readPlanReview",
+			"writePlanReview",
+			"planMarksDigest",
+			"planPublication",
+			"planReviewTable",
+			"ReviewPart",
+			"ReviewablePlan",
+			"PlanColourRole",
+			"PlanColourRoles",
+			"PlanReviewTable",
+			"planReviewThumbnail",
 			"previewBuild",
 			"publishedBuildPlan",
 			"likeSiblings",
@@ -1623,6 +1712,17 @@
 			"Pass",
 			"Label",
 			"Row",
+			"extractReviewWords",
+			"parseReviewFeedback",
+			"findReviewFeedback",
+			"latestPlanReviewItem",
+			"withReviewFeedback",
+			"readReviewedArtboards",
+			"ReviewKind",
+			"ReviewQuery",
+			"ReviewFeedback",
+			"ReviewedBoard",
+			"ReviewItemSnapshot",
 			"allNames",
 			"named",
 			"selectElements",
@@ -2025,6 +2125,21 @@
 				"required": true
 			},
 			{
+				"name": "nearestInHue.close",
+				"type": "{ name: string; distance: number }[]",
+				"required": true
+			},
+			{
+				"name": "nearestInHue.board",
+				"type": "Rgb",
+				"required": true
+			},
+			{
+				"name": "nearestInHue.colourOf",
+				"type": "(name: string) => Rgb",
+				"required": true
+			},
+			{
 				"name": "hex.colour",
 				"type": "string",
 				"required": true
@@ -2139,6 +2254,16 @@
 			{
 				"name": "extendTest.page",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extendExistingPart.run",
+				"type": "TaskRun",
+				"required": true
+			},
+			{
+				"name": "extendExistingPart.part",
+				"type": "BuildPart",
 				"required": true
 			},
 			{
@@ -3969,6 +4094,22 @@
 				"description": "Existing tracker item ID. If omitted, match an open build request or create one."
 			},
 			{
+				"name": "resolveTitledItem.title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveTitledItem.call",
+				"type": "TrackerCall",
+				"required": false
+			},
+			{
+				"name": "resolveTitledItem.options",
+				"type": "{ later?: boolean }",
+				"required": false,
+				"default": {}
+			},
+			{
 				"name": "wireBrief.crop",
 				"type": "string | undefined",
 				"required": true
@@ -4325,6 +4466,21 @@
 				"type": "Record<string, string>",
 				"required": true,
 				"description": "Aliases of the importer's package, as its svelte.config.js declares them."
+			},
+			{
+				"name": "isOwnerPageLive.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isOwnerPageLive.owner",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isOwnerPageLive.exec",
+				"type": "(args: string[]) => Promise<{ code: number; stdout: string }>",
+				"required": false
 			},
 			{
 				"name": "buildRegistry.root",
@@ -4814,6 +4970,11 @@
 				"required": true
 			},
 			{
+				"name": "chipConsistencyProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
 				"name": "renderedCropBoxes.page",
 				"type": "Page",
 				"required": true,
@@ -4996,6 +5157,26 @@
 				"description": "Distinct element ids selected for one crop."
 			},
 			{
+				"name": "noteProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
+				"name": "sidebarProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
+				"name": "phoneListProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
+				"name": "crossSizeContentProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
 				"name": "mockDesignModel.scenario",
 				"type": "string",
 				"required": true
@@ -5147,9 +5328,10 @@
 				"description": "The plan's design elements, used to prove the render is the same artboard."
 			},
 			{
-				"name": "readDesignLooks.folder",
-				"type": "string",
-				"required": false
+				"name": "readDesignLooks.source",
+				"type": "string | { folder?: string; designRevision?: string }",
+				"required": false,
+				"description": "Plan run folder or folder and pinned design revision to verify against the approved design."
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
@@ -5601,6 +5783,16 @@
 				"description": "Rendered library sheets offered as reusable components."
 			},
 			{
+				"name": "hubShellContract.root",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "designProductRules.root",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "readReferences.root",
 				"type": "string",
 				"required": true
@@ -5719,6 +5911,11 @@
 			{
 				"name": "defectFailure.page",
 				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "startsWithHaiku.model",
+				"type": "string | undefined",
 				"required": true
 			},
 			{
@@ -5949,6 +6146,11 @@
 				"required": true
 			},
 			{
+				"name": "themeProblems.made",
+				"type": "Rendered[]",
+				"required": true
+			},
+			{
 				"name": "postDesignReview.call",
 				"type": "DesignTrackerCall",
 				"required": true
@@ -5974,8 +6176,98 @@
 				"required": true
 			},
 			{
+				"name": "postBudgetStop.call",
+				"type": "DesignTrackerCall",
+				"required": true
+			},
+			{
+				"name": "postBudgetStop.ask",
+				"type": "{ name: string; item?: string; budgetUsd: number; costUsd: number; note: string }",
+				"required": true
+			},
+			{
 				"name": "selfCheck.ask",
 				"type": "SelfCheckAsk",
+				"required": true
+			},
+			{
+				"name": "findDesignerNotes.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findSidebar.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findCards.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findHeaderMeta.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findStatusChips.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findTopIconBadges.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "measureRenderLuma.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "measureRenderLuma.pngBytes",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "findShellMeta.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "findShellMeta.height",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "findContentParityExtras.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "shellConsistencyProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
+				"name": "shellConsistencyProblems.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "shellConsistencyProblems.shell",
+				"type": "HubShellContract",
+				"required": true
+			},
+			{
+				"name": "productRuleProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
+				"name": "productRuleProblems.hasReferences",
+				"type": "boolean",
 				"required": true
 			},
 			{
@@ -6139,6 +6431,11 @@
 			},
 			{
 				"name": "generateDesignPlan.replies",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "generateDesignPlan.feedback",
 				"type": "string",
 				"required": false
 			},
@@ -8543,6 +8840,16 @@
 				"required": true
 			},
 			{
+				"name": "ownBorder.design",
+				"type": "PictureFacts",
+				"required": true
+			},
+			{
+				"name": "ownBorder.border",
+				"type": "StyleBorder",
+				"required": false
+			},
+			{
 				"name": "backgroundFailures.design",
 				"type": "PictureFacts",
 				"required": true
@@ -8923,6 +9230,36 @@
 				"type": "Element",
 				"required": true,
 				"description": "Root element of the rendered part."
+			},
+			{
+				"name": "slotPlaceholder.slot",
+				"type": "PartSlot",
+				"required": true
+			},
+			{
+				"name": "slotFillHtml.slots",
+				"type": "PartSlot[] | undefined",
+				"required": true
+			},
+			{
+				"name": "slotFillHtml.html",
+				"type": "PartHtml",
+				"required": true
+			},
+			{
+				"name": "slotFillHtml.snippet",
+				"type": "PartRenderer['snippet']",
+				"required": true
+			},
+			{
+				"name": "slotMasks.slots",
+				"type": "PartSlot[] | undefined",
+				"required": true
+			},
+			{
+				"name": "slotMasks.box",
+				"type": "DesignBox | undefined",
+				"required": true
 			},
 			{
 				"name": "slotMarker.slot",
@@ -10106,6 +10443,21 @@
 				"description": "Source of a built Svelte part, or undefined when its file is not on the build branch."
 			},
 			{
+				"name": "checkPlanApproval.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkPlanApproval.plan",
+				"type": "GatedPlan",
+				"required": true
+			},
+			{
+				"name": "checkPlanApproval.readTrackerItem",
+				"type": "PlanTrackerReader",
+				"required": false
+			},
+			{
 				"name": "planCallLimits.env",
 				"type": "Record<string, string | undefined>",
 				"required": false
@@ -10226,6 +10578,133 @@
 				"required": true
 			},
 			{
+				"name": "newColourRoles.parts",
+				"type": "{ part: string; colours?: (Pick<ColourToken, 'colour' | 'token' | 'design' | 'nearest'> & { use: string })[]; }[]",
+				"required": true
+			},
+			{
+				"name": "planNewColourRoles.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planNewColourRoles.plan",
+				"type": "PostedPlan",
+				"required": true
+			},
+			{
+				"name": "planNewColourRoles.target",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "postPlanReview.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "postPlanReview.plan",
+				"type": "PostedPlan",
+				"required": true
+			},
+			{
+				"name": "postPlanReview.options",
+				"type": "PlanReviewOptions",
+				"required": true
+			},
+			{
+				"name": "planReviewPath.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planReviewQuestion.commit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planReviewQuestion.marks",
+				"type": "string | null",
+				"required": true
+			},
+			{
+				"name": "readPlanReview.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readPlanReview.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "writePlanReview.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "writePlanReview.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "writePlanReview.record",
+				"type": "z.infer<typeof review>",
+				"required": true
+			},
+			{
+				"name": "planMarksDigest.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planMarksDigest.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planPublication.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planPublication.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planReviewTable.plan",
+				"type": "ReviewablePlan",
+				"required": true
+			},
+			{
+				"name": "planReviewTable.marks",
+				"type": "PlanMarks",
+				"required": false
+			},
+			{
+				"name": "planReviewTable.colourRoles",
+				"type": "PlanColourRoles",
+				"required": false
+			},
+			{
+				"name": "planReviewThumbnail.png",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "planReviewThumbnail.width",
+				"type": "number",
+				"required": false,
+				"default": 240
+			},
+			{
+				"name": "planReviewThumbnail.height",
+				"type": "number",
+				"required": false,
+				"default": 160
+			},
+			{
 				"name": "previewBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -10254,6 +10733,13 @@
 				"type": "string",
 				"required": true,
 				"description": "Page name of the approved design."
+			},
+			{
+				"name": "publishedBuildPlan.options",
+				"type": "{ includeStale?: boolean }",
+				"required": false,
+				"default": {},
+				"description": "Set includeStale to return a plan whose designRevision differs from the approved design."
 			},
 			{
 				"name": "likeSiblings.elements",
@@ -10301,6 +10787,71 @@
 				"type": "Label[]",
 				"required": true,
 				"description": "Component names and visual descriptions in matching row order."
+			},
+			{
+				"name": "extractReviewWords.answer",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseReviewFeedback.raw",
+				"type": "ReviewItemSnapshot",
+				"required": true
+			},
+			{
+				"name": "parseReviewFeedback.kind",
+				"type": "ReviewKind",
+				"required": true
+			},
+			{
+				"name": "findReviewFeedback.call",
+				"type": "DesignTrackerCall",
+				"required": true
+			},
+			{
+				"name": "findReviewFeedback.query",
+				"type": "ReviewQuery",
+				"required": true
+			},
+			{
+				"name": "latestPlanReviewItem.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "latestPlanReviewItem.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withReviewFeedback.prompt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withReviewFeedback.feedback",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "readReviewedArtboards.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readReviewedArtboards.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readReviewedArtboards.canvas",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readReviewedArtboards.commit",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "allNames.items",
@@ -11411,6 +11962,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "nearestInHue",
+				"inputs": [
+					{
+						"name": "nearestInHue.close",
+						"type": "{ name: string; distance: number }[]",
+						"required": true
+					},
+					{
+						"name": "nearestInHue.board",
+						"type": "Rgb",
+						"required": true
+					},
+					{
+						"name": "nearestInHue.colourOf",
+						"type": "(name: string) => Rgb",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nearestInHue",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "hex",
 				"inputs": [
 					{
@@ -11659,6 +12238,29 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "extendExistingPart",
+				"inputs": [
+					{
+						"name": "extendExistingPart.run",
+						"type": "TaskRun",
+						"required": true
+					},
+					{
+						"name": "extendExistingPart.part",
+						"type": "BuildPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extendExistingPart",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "settleExisting",
@@ -15708,6 +16310,40 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "resolveTitledItem",
+				"inputs": [
+					{
+						"name": "resolveTitledItem.title",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveTitledItem.call",
+						"type": "TrackerCall",
+						"required": false
+					},
+					{
+						"name": "resolveTitledItem.options",
+						"type": "{ later?: boolean }",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveTitledItem",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "wireBrief",
 				"inputs": [
 					{
@@ -16494,6 +17130,34 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "isOwnerPageLive",
+				"inputs": [
+					{
+						"name": "isOwnerPageLive.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "isOwnerPageLive.owner",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "isOwnerPageLive.exec",
+						"type": "(args: string[]) => Promise<{ code: number; stdout: string }>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "isOwnerPageLive",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "buildRegistry",
@@ -17528,6 +18192,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "chipConsistencyProblems",
+				"inputs": [
+					{
+						"name": "chipConsistencyProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "chipConsistencyProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for status chips placed outside the top bar on tablet or mismatched phone icon badges."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "renderedCropBoxes",
 				"inputs": [
 					{
@@ -17916,6 +18600,86 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "noteProblems",
+				"inputs": [
+					{
+						"name": "noteProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "noteProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for designer or explanatory notes drawn inside the page frame."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sidebarProblems",
+				"inputs": [
+					{
+						"name": "sidebarProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sidebarProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for sidebars shorter than the artboard height."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneListProblems",
+				"inputs": [
+					{
+						"name": "phoneListProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneListProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for list cards omitting items without a matching Show N more control."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "crossSizeContentProblems",
+				"inputs": [
+					{
+						"name": "crossSizeContentProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Rendered artboard snapshots across sizes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "crossSizeContentProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for heading, action, section or item drift across Desktop, Tablet and Phone."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "mockDesignModel",
 				"inputs": [
 					{
@@ -18245,9 +19009,10 @@
 						"description": "The plan's design elements, used to prove the render is the same artboard."
 					},
 					{
-						"name": "readDesignLooks.folder",
-						"type": "string",
-						"required": false
+						"name": "readDesignLooks.source",
+						"type": "string | { folder?: string; designRevision?: string }",
+						"required": false,
+						"description": "Plan run folder or folder and pinned design revision to verify against the approved design."
 					}
 				],
 				"outputs": [
@@ -19171,6 +19936,46 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "hubShellContract",
+				"inputs": [
+					{
+						"name": "hubShellContract.root",
+						"type": "string",
+						"required": false,
+						"description": "Repository root containing packages/hub Sidebar examples; falls back to the canonical Harness Hub shell when omitted."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hubShellContract",
+						"type": "Promise<HubShellContract>",
+						"description": "Canonical brand label, left sidebar navigation items, and phone bottom tab labels."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "designProductRules",
+				"inputs": [
+					{
+						"name": "designProductRules.root",
+						"type": "string",
+						"required": false,
+						"description": "Repository root used to load the shared Harness Hub shell contract."
+					}
+				],
+				"outputs": [
+					{
+						"name": "designProductRules",
+						"type": "Promise<string[]>",
+						"description": "Harness product and layout rules injected into design drawer and self-check prompts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "readReferences",
 				"inputs": [
 					{
@@ -19453,6 +20258,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "startsWithHaiku",
+				"inputs": [
+					{
+						"name": "startsWithHaiku.model",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "startsWithHaiku",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "rungsFrom",
 				"inputs": [
 					{
@@ -19469,7 +20292,7 @@
 				"outputs": [
 					{
 						"name": "rungsFrom",
-						"type": "unknown"
+						"type": "ReferenceRung[]"
 					}
 				],
 				"errors": [
@@ -19924,6 +20747,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "themeProblems",
+				"inputs": [
+					{
+						"name": "themeProblems.made",
+						"type": "Rendered[]",
+						"required": true,
+						"description": "Rendered artboard images across light and dark themes with measured background and screenshot luminance."
+					}
+				],
+				"outputs": [
+					{
+						"name": "themeProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for light renders drawn dark, dark renders drawn light, or identical light and dark screenshots."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "postDesignReview",
 				"inputs": [
 					{
@@ -19975,6 +20818,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "postBudgetStop",
+				"inputs": [
+					{
+						"name": "postBudgetStop.call",
+						"type": "DesignTrackerCall",
+						"required": true
+					},
+					{
+						"name": "postBudgetStop.ask",
+						"type": "{ name: string; item?: string; budgetUsd: number; costUsd: number; note: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "postBudgetStop",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "selfCheck",
 				"inputs": [
 					{
@@ -19991,6 +20857,256 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "findDesignerNotes",
+				"inputs": [
+					{
+						"name": "findDesignerNotes.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findDesignerNotes",
+						"type": "Promise<string[]>",
+						"description": "Visible designer or explanatory note texts inside the page frame."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findSidebar",
+				"inputs": [
+					{
+						"name": "findSidebar.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findSidebar",
+						"type": "Promise<SidebarBox | undefined>",
+						"description": "Measured bounds of the outermost painted left-edge navigation sidebar."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findCards",
+				"inputs": [
+					{
+						"name": "findCards.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findCards",
+						"type": "Promise<CardSnapshot[]>",
+						"description": "Measured list cards with headings, declared counts, row titles and Show N more counts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findHeaderMeta",
+				"inputs": [
+					{
+						"name": "findHeaderMeta.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findHeaderMeta",
+						"type": "Promise<{ heading?: string; actions: string[] }>",
+						"description": "Normalized page heading and non-icon action button labels."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findStatusChips",
+				"inputs": [
+					{
+						"name": "findStatusChips.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findStatusChips",
+						"type": "Promise<StatusChipSnapshot[]>",
+						"description": "Status/attention pill chips and whether each sits in the top header bar."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findTopIconBadges",
+				"inputs": [
+					{
+						"name": "findTopIconBadges.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page holding the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findTopIconBadges",
+						"type": "Promise<IconBadgeSnapshot[]>",
+						"description": "Compact top-bar status icon buttons with numeric count badges."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "measureRenderLuma",
+				"inputs": [
+					{
+						"name": "measureRenderLuma.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page rendering an artboard in light or dark theme."
+					},
+					{
+						"name": "measureRenderLuma.pngBytes",
+						"type": "Buffer",
+						"required": true,
+						"description": "Captured screenshot PNG bytes of the rendered artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "measureRenderLuma",
+						"type": "Promise<{ bgLuma: number; imgLuma: number }>",
+						"description": "Computed background luminance and average PNG pixel luminance on a 0-255 scale."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findShellMeta",
+				"inputs": [
+					{
+						"name": "findShellMeta.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page rendering an artboard."
+					},
+					{
+						"name": "findShellMeta.height",
+						"type": "number",
+						"required": true,
+						"description": "Artboard height in pixels used to locate the bottom phone tab bar."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findShellMeta",
+						"type": "Promise<{ brand?: string; navItems: string[]; topNavItems: string[]; tabItems: string[] }>",
+						"description": "Extracted brand label, sidebar items, header top-nav items, and bottom tab items."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findContentParityExtras",
+				"inputs": [
+					{
+						"name": "findContentParityExtras.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page rendering an artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findContentParityExtras",
+						"type": "Promise<{ searchBoxes: SearchBoxSnapshot[]; statusBlocks: StatusBlockSnapshot[]; lists: ListGeometrySnapshot[]; bodyText: string; }>",
+						"description": "Search input placement, non-header status blocks, repeating list geometry, and visible text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shellConsistencyProblems",
+				"inputs": [
+					{
+						"name": "shellConsistencyProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Artboard snapshots across Desktop, Tablet, and Phone."
+					},
+					{
+						"name": "shellConsistencyProblems.target",
+						"type": "string",
+						"required": true,
+						"description": "Design target name used to identify Hub, Vault, or Tracker app pages."
+					},
+					{
+						"name": "shellConsistencyProblems.shell",
+						"type": "HubShellContract",
+						"required": true,
+						"description": "Expected Harness Hub sidebar and phone tab bar contract."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shellConsistencyProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for brand, sidebar, top-nav, or phone tab bar drift from the shared Harness Hub shell."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "productRuleProblems",
+				"inputs": [
+					{
+						"name": "productRuleProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Artboard snapshots across Desktop, Tablet, and Phone."
+					},
+					{
+						"name": "productRuleProblems.hasReferences",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether reference PNGs were supplied for an existing approved row layout."
+					}
+				],
+				"outputs": [
+					{
+						"name": "productRuleProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for rule 7 row lists, locked state entry leaks, search/status drift, pairing codes, sign-in locations, or personal handles."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "declaredSize",
@@ -20353,6 +21469,11 @@
 					},
 					{
 						"name": "generateDesignPlan.replies",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "generateDesignPlan.feedback",
 						"type": "string",
 						"required": false
 					}
@@ -25657,6 +26778,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "ownBorder",
+				"inputs": [
+					{
+						"name": "ownBorder.design",
+						"type": "PictureFacts",
+						"required": true
+					},
+					{
+						"name": "ownBorder.border",
+						"type": "StyleBorder",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownBorder",
+						"type": "PictureFacts"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "backgroundFailures",
 				"inputs": [
 					{
@@ -26523,6 +27667,75 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "slotPlaceholder",
+				"inputs": [
+					{
+						"name": "slotPlaceholder.slot",
+						"type": "PartSlot",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotPlaceholder",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "slotFillHtml",
+				"inputs": [
+					{
+						"name": "slotFillHtml.slots",
+						"type": "PartSlot[] | undefined",
+						"required": true
+					},
+					{
+						"name": "slotFillHtml.html",
+						"type": "PartHtml",
+						"required": true
+					},
+					{
+						"name": "slotFillHtml.snippet",
+						"type": "PartRenderer['snippet']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotFillHtml",
+						"type": "PartHtml"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "slotMasks",
+				"inputs": [
+					{
+						"name": "slotMasks.slots",
+						"type": "PartSlot[] | undefined",
+						"required": true
+					},
+					{
+						"name": "slotMasks.box",
+						"type": "DesignBox | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotMasks",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "slotMarker",
@@ -29186,6 +30399,39 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "checkPlanApproval",
+				"inputs": [
+					{
+						"name": "checkPlanApproval.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "checkPlanApproval.plan",
+						"type": "GatedPlan",
+						"required": true
+					},
+					{
+						"name": "checkPlanApproval.readTrackerItem",
+						"type": "PlanTrackerReader",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkPlanApproval",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "planCallLimits",
 				"inputs": [
 					{
@@ -29451,6 +30697,281 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "newColourRoles",
+				"inputs": [
+					{
+						"name": "newColourRoles.parts",
+						"type": "{ part: string; colours?: (Pick<ColourToken, 'colour' | 'token' | 'design' | 'nearest'> & { use: string })[]; }[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "newColourRoles",
+						"type": "PlanColourRole[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planNewColourRoles",
+				"inputs": [
+					{
+						"name": "planNewColourRoles.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planNewColourRoles.plan",
+						"type": "PostedPlan",
+						"required": true
+					},
+					{
+						"name": "planNewColourRoles.target",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planNewColourRoles",
+						"type": "Promise<PlanColourRoles>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "postPlanReview",
+				"inputs": [
+					{
+						"name": "postPlanReview.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "postPlanReview.plan",
+						"type": "PostedPlan",
+						"required": true
+					},
+					{
+						"name": "postPlanReview.options",
+						"type": "PlanReviewOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "postPlanReview",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReviewPath",
+				"inputs": [
+					{
+						"name": "planReviewPath.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReviewPath",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReviewQuestion",
+				"inputs": [
+					{
+						"name": "planReviewQuestion.commit",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planReviewQuestion.marks",
+						"type": "string | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReviewQuestion",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readPlanReview",
+				"inputs": [
+					{
+						"name": "readPlanReview.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readPlanReview.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPlanReview",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "writePlanReview",
+				"inputs": [
+					{
+						"name": "writePlanReview.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "writePlanReview.folder",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "writePlanReview.record",
+						"type": "z.infer<typeof review>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "writePlanReview",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planMarksDigest",
+				"inputs": [
+					{
+						"name": "planMarksDigest.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planMarksDigest.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planMarksDigest",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planPublication",
+				"inputs": [
+					{
+						"name": "planPublication.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planPublication.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planPublication",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReviewTable",
+				"inputs": [
+					{
+						"name": "planReviewTable.plan",
+						"type": "ReviewablePlan",
+						"required": true
+					},
+					{
+						"name": "planReviewTable.marks",
+						"type": "PlanMarks",
+						"required": false
+					},
+					{
+						"name": "planReviewTable.colourRoles",
+						"type": "PlanColourRoles",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReviewTable",
+						"type": "PlanReviewTable"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReviewThumbnail",
+				"inputs": [
+					{
+						"name": "planReviewThumbnail.png",
+						"type": "Buffer",
+						"required": true
+					},
+					{
+						"name": "planReviewThumbnail.width",
+						"type": "number",
+						"required": false,
+						"default": 240
+					},
+					{
+						"name": "planReviewThumbnail.height",
+						"type": "number",
+						"required": false,
+						"default": 160
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReviewThumbnail",
+						"type": "Buffer"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "previewBuild",
 				"inputs": [
 					{
@@ -29502,6 +31023,13 @@
 						"type": "string",
 						"required": true,
 						"description": "Page name of the approved design."
+					},
+					{
+						"name": "publishedBuildPlan.options",
+						"type": "{ includeStale?: boolean }",
+						"required": false,
+						"default": {},
+						"description": "Set includeStale to return a plan whose designRevision differs from the approved design."
 					}
 				],
 				"outputs": [
@@ -29625,6 +31153,149 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "extractReviewWords",
+				"inputs": [
+					{
+						"name": "extractReviewWords.answer",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractReviewWords",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseReviewFeedback",
+				"inputs": [
+					{
+						"name": "parseReviewFeedback.raw",
+						"type": "ReviewItemSnapshot",
+						"required": true
+					},
+					{
+						"name": "parseReviewFeedback.kind",
+						"type": "ReviewKind",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseReviewFeedback",
+						"type": "ReviewFeedback | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "findReviewFeedback",
+				"inputs": [
+					{
+						"name": "findReviewFeedback.call",
+						"type": "DesignTrackerCall",
+						"required": true
+					},
+					{
+						"name": "findReviewFeedback.query",
+						"type": "ReviewQuery",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findReviewFeedback",
+						"type": "Promise<ReviewFeedback | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "latestPlanReviewItem",
+				"inputs": [
+					{
+						"name": "latestPlanReviewItem.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "latestPlanReviewItem.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "latestPlanReviewItem",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withReviewFeedback",
+				"inputs": [
+					{
+						"name": "withReviewFeedback.prompt",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withReviewFeedback.feedback",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "withReviewFeedback",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "readReviewedArtboards",
+				"inputs": [
+					{
+						"name": "readReviewedArtboards.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readReviewedArtboards.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readReviewedArtboards.canvas",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readReviewedArtboards.commit",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "readReviewedArtboards",
+						"type": "Promise<ReviewedBoard[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "allNames",
@@ -29969,6 +31640,11 @@
 		},
 		{
 			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-attachment-limits",
 			"via": "import",
 			"origin": "derived"
 		},

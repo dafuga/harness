@@ -2,7 +2,15 @@
 import type { DesignCall } from './structuredDesignCall.types';
 // Structured call and measured usage parsing from cej0t1, commit 1deeff9a1. The caller supplies the design route.
 import { z } from 'zod';
+import {
+	antigravityCommand,
+	antigravityModel,
+	knownDesignFailureReason,
+	prepareAntigravityPrompt,
+	readAntigravityResult
+} from './antigravityDesignCall';
 import { taskProcess } from './taskProcess';
+
 const tokenCount = z.number().int().nonnegative();
 const claudeEvent = z.object({
 	type: z.string(),
@@ -39,35 +47,67 @@ export function matchesModel(reported: string | undefined, expected: string): bo
 	);
 }
 
+const usesAntigravity = (request: DesignCall) =>
+	request.cli === 'gemini' || /^antigravity-/i.test(request.model);
+
+async function prepareDesignRequest(cwd: string, request: DesignCall) {
+	if (!usesAntigravity(request)) {
+		return {
+			isAntigravity: false,
+			label: 'Claude',
+			provider: 'claude' as const,
+			model: request.model,
+			command: designCommand(request),
+			prompt: designPrompt(request),
+			cleanup: async () => {}
+		};
+	}
+	const model = antigravityModel(request);
+	const prepared = await prepareAntigravityPrompt(cwd, request.prompt, request.images);
+	return {
+		isAntigravity: true,
+		label: 'Antigravity',
+		provider: 'gemini' as const,
+		model,
+		command: antigravityCommand(request, model),
+		...prepared
+	};
+}
+
 /**
- * One structured answer from Claude. The call first waits for a resource reservation; its limit
- * starts when the model does, so a busy host delays a call without ending it.
+ * One structured answer from Claude or Antigravity (`agy`). The call first waits for a resource
+ * reservation; its limit starts when the model does, so a busy host delays a call without ending it.
  */
 export async function structuredDesignCall(cwd: string, request: DesignCall) {
-	const model = request.model;
 	const asked = performance.now();
 	let limit: AbortSignal | undefined;
-	const input = {
-		provider: 'claude' as const,
-		model,
-		intelligence: request.effort,
-		cwd,
-		prompt: designPrompt(request),
-		signal: request.signal ?? new AbortController().signal
-	};
-	const response = await taskProcess(designCommand(request), input, (queued) => {
-		request.onAdmitted?.(performance.now() - asked);
-		if (request.limitMs === undefined) return queued;
-		limit = AbortSignal.timeout(request.limitMs);
-		return { ...queued, signal: AbortSignal.any([queued.signal, limit]) };
-	});
-	if (response.stop === 'interrupted' && limit?.aborted)
-		throw new Error(
-			'Claude ran past the call limit (' + Math.round((request.limitMs ?? 0) / 1000) + ' s).'
-		);
-	if (response.stop) throw new Error('Claude session stopped (' + response.stop + ').');
-	const result = readClaudeResult(response.stdout, model, response.code);
-	return result;
+	const spec = await prepareDesignRequest(cwd, request);
+	try {
+		const input = {
+			provider: spec.provider,
+			model: spec.model,
+			intelligence: request.effort,
+			cwd,
+			prompt: spec.prompt,
+			signal: request.signal ?? new AbortController().signal
+		};
+		const response = await taskProcess(spec.command, input, (queued) => {
+			request.onAdmitted?.(performance.now() - asked);
+			if (request.limitMs === undefined) return queued;
+			limit = AbortSignal.timeout(request.limitMs);
+			return { ...queued, signal: AbortSignal.any([queued.signal, limit]) };
+		});
+		if (response.stop === 'interrupted' && limit?.aborted)
+			throw new Error(
+				`${spec.label} ran past the call limit (${Math.round((request.limitMs ?? 0) / 1000)} s).`
+			);
+		if (response.stop) throw new Error(`${spec.label} session stopped (${response.stop}).`);
+		return spec.isAntigravity
+			? readAntigravityResult(response.stdout, spec.model, response.code, matchesModel)
+			: readClaudeResult(response.stdout, spec.model, response.code);
+	} finally {
+		await spec.cleanup();
+	}
 }
 
 function designPrompt(request: DesignCall) {
@@ -84,14 +124,23 @@ function designPrompt(request: DesignCall) {
 	return JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n';
 }
 
+function claudeResultError(code: number, event?: z.infer<typeof claudeEvent>) {
+	const spend = event?.total_cost_usd;
+	return Object.assign(
+		new Error('Claude did not produce a structured result (' + failureReason(code, event) + ').'),
+		{
+			...(typeof spend === 'number' && Number.isFinite(spend) ? { costUsd: spend } : {}),
+			...(event?.subtype === 'error_max_budget_usd' ? { budgetExhausted: true } : {})
+		}
+	);
+}
+
 function readClaudeResult(stdout: string, model: string, code: number) {
 	const events = stdout.trim().split('\n').flatMap(parseEvent);
 	const init = events.find(({ type, subtype }) => type === 'system' && subtype === 'init');
 	const result = events.reverse().find(({ type }) => type === 'result');
 	if (code !== 0 || !result || result.is_error || result.structured_output === undefined)
-		throw new Error(
-			'Claude did not produce a structured result (' + failureReason(code, result) + ').'
-		);
+		throw claudeResultError(code, result);
 	const reported = confirmedModel(init?.model, result.modelUsage, model);
 	if (result.total_cost_usd === undefined) throw new Error('Claude did not report session cost.');
 	return {
@@ -114,13 +163,7 @@ function parseEvent(line: string) {
 
 function failureReason(code: number, event?: z.infer<typeof claudeEvent>): string {
 	const message = [event?.result, ...(event?.errors ?? [])].join('\n');
-	const known = [
-		[/not logged in|authentication|oauth token/i, 'authentication'],
-		[/rate limit|usage limit|out of credits/i, 'provider limit'],
-		[/invalid.*schema|schema.*invalid|schema.*too/i, 'invalid structured schema'],
-		[/model.*not found|does not exist|not have access/i, 'model unavailable']
-	] as const;
-	const category = known.find(([pattern]) => pattern.test(message))?.[1];
+	const category = knownDesignFailureReason(message);
 	const subtype = event?.subtype;
 	return category ?? (subtype && /^error_[a-z_]{1,40}$/.test(subtype) ? subtype : 'exit ' + code);
 }
