@@ -4708,7 +4708,16 @@
           "ReminderList"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-cn480b4p1z-hub-reminders-work-reminders-section for hub.component.planning-collaboration-hub-reminders-work-reminders-section at 83bc33275e78b3e2ed05a0f0ce51c57f986265e1",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.13476127745000024
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-reminders-work-reminders-section",
         "registered": "83bc33275e78b3e2ed05a0f0ce51c57f986265e1",
         "scaffold": "atomic"
