@@ -12,6 +12,8 @@
 			"scripts/run-checks.ts",
 			"scripts/run-checks.types.ts",
 			"scripts/shared-checks.ts",
+			"scripts/shared-checks/checkBatching.ts",
+			"scripts/shared-checks/checkBatching.types.ts",
 			"scripts/shared-checks/checkCache.ts",
 			"scripts/shared-checks/checkExecution.ts",
 			"scripts/shared-checks/checkExecution.types.ts",
@@ -34,6 +36,7 @@
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
 			"scripts/shared-checks/checkStaticFiles.ts",
+			"scripts/shared-checks/checkTrackerCli.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
@@ -45,11 +48,16 @@
 			"planCheck",
 			"CheckPart",
 			"runSharedChecks",
+			"runBatchedChecks",
+			"BatchDescriptor",
+			"CheckGroup",
 			"trustedCheckRemote",
 			"checkKey",
 			"SharedCheckCache",
 			"SharedCheckCache.constructor",
 			"SharedCheckCache.readShared",
+			"SharedCheckCache.hasCandidateReceipt",
+			"SharedCheckCache.publishCandidateReceipt",
 			"SharedCheckCache.source",
 			"SharedCheckCache.save",
 			"SharedCheckCache.publish",
@@ -120,8 +128,11 @@
 			"checkEnvironment",
 			"checkTypeConfig",
 			"changedStaticFiles",
+			"trackerNote",
+			"trackerRecordReceipt",
 			"unitTestCommand",
 			"isRootUnitCheck",
+			"isVitestBatchCheck",
 			"unitWorkerArguments",
 			"preferredUnitWorkers",
 			"unitWorkerBudget",
@@ -178,6 +189,31 @@
 				"name": "runSharedChecks.deps",
 				"type": "CheckCliDependencies",
 				"required": false
+			},
+			{
+				"name": "runBatchedChecks.checks",
+				"type": "SharedCheck[]",
+				"required": true
+			},
+			{
+				"name": "runBatchedChecks.satisfied",
+				"type": "ReadonlyMap<string, CheckObservation>",
+				"required": true
+			},
+			{
+				"name": "runBatchedChecks.snapshot",
+				"type": "CheckSnapshot",
+				"required": true
+			},
+			{
+				"name": "runBatchedChecks.cache",
+				"type": "SharedCheckCache",
+				"required": true
+			},
+			{
+				"name": "runBatchedChecks.observed",
+				"type": "CheckObservation[]",
+				"required": true
 			},
 			{
 				"name": "trustedCheckRemote.repo",
@@ -659,7 +695,32 @@
 				"required": true
 			},
 			{
+				"name": "trackerNote.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerNote.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerRecordReceipt.request",
+				"type": "CheckRequest",
+				"required": true
+			},
+			{
+				"name": "trackerRecordReceipt.result",
+				"type": "Pick<CheckResult, 'base' | 'tree' | 'testedCommit' | 'mode' | 'checks'>",
+				"required": true
+			},
+			{
 				"name": "isRootUnitCheck.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "isVitestBatchCheck.check",
 				"type": "SharedCheck",
 				"required": true
 			},
@@ -715,7 +776,7 @@
 			},
 			{
 				"name": "reportCompleted.deps",
-				"type": "Pick<CheckWorkerDependencies, 'note'>",
+				"type": "Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>",
 				"required": true
 			}
 		],
@@ -897,6 +958,44 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "runBatchedChecks",
+				"inputs": [
+					{
+						"name": "runBatchedChecks.checks",
+						"type": "SharedCheck[]",
+						"required": true
+					},
+					{
+						"name": "runBatchedChecks.satisfied",
+						"type": "ReadonlyMap<string, CheckObservation>",
+						"required": true
+					},
+					{
+						"name": "runBatchedChecks.snapshot",
+						"type": "CheckSnapshot",
+						"required": true
+					},
+					{
+						"name": "runBatchedChecks.cache",
+						"type": "SharedCheckCache",
+						"required": true
+					},
+					{
+						"name": "runBatchedChecks.observed",
+						"type": "CheckObservation[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runBatchedChecks",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trustedCheckRemote",
 				"inputs": [
 					{
@@ -944,6 +1043,30 @@
 				"outputs": [
 					{
 						"name": "SharedCheckCache.readShared",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "SharedCheckCache.hasCandidateReceipt",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "SharedCheckCache.hasCandidateReceipt",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "SharedCheckCache.publishCandidateReceipt",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "SharedCheckCache.publishCandidateReceipt",
 						"type": "void"
 					}
 				],
@@ -2059,6 +2182,52 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerNote",
+				"inputs": [
+					{
+						"name": "trackerNote.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerNote.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNote",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerRecordReceipt",
+				"inputs": [
+					{
+						"name": "trackerRecordReceipt.request",
+						"type": "CheckRequest",
+						"required": true
+					},
+					{
+						"name": "trackerRecordReceipt.result",
+						"type": "Pick<CheckResult, 'base' | 'tree' | 'testedCommit' | 'mode' | 'checks'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerRecordReceipt",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "isRootUnitCheck",
 				"inputs": [
 					{
@@ -2075,6 +2244,24 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "isVitestBatchCheck",
+				"inputs": [
+					{
+						"name": "isVitestBatchCheck.check",
+						"type": "SharedCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isVitestBatchCheck",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "unitWorkerArguments",
@@ -2183,7 +2370,7 @@
 					},
 					{
 						"name": "reportCompleted.deps",
-						"type": "Pick<CheckWorkerDependencies, 'note'>",
+						"type": "Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>",
 						"required": true
 					}
 				],

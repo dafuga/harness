@@ -53,6 +53,7 @@
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.types.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandingGit.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingRemoteCheck.ts",
 			"src/commands/projects-sessions/tracker-command/trackerRequestTimeout.ts"
 		],
 		"symbols": [
@@ -154,7 +155,16 @@
 			"reconcileLanding",
 			"LandingPort",
 			"Checkout",
+			"LandingGit",
+			"CommonTicket",
+			"PullSummary",
+			"CheckedReceipt",
 			"trackerLandingGit",
+			"verifyCheckReceipt",
+			"e2eRequiredHost",
+			"remoteCheckInvocation",
+			"sameCheckout",
+			"assertPull",
 			"trackerRequestTimeout"
 		]
 	},
@@ -744,7 +754,7 @@
 			},
 			{
 				"name": "trackerLandPull.git",
-				"type": "ReturnType<typeof trackerLandingGit>",
+				"type": "LandingGit",
 				"required": true
 			},
 			{
@@ -764,7 +774,7 @@
 			},
 			{
 				"name": "reconcileLanding.git",
-				"type": "ReturnType<typeof trackerLandingGit>",
+				"type": "LandingGit",
 				"required": true
 			},
 			{
@@ -775,6 +785,66 @@
 			{
 				"name": "trackerLandingGit.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "verifyCheckReceipt.output",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifyCheckReceipt.head",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifyCheckReceipt.base",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifyCheckReceipt.expectedTree",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "e2eRequiredHost.stdout",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "remoteCheckInvocation.host",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "remoteCheckInvocation.target",
+				"type": "{ id: string; head: string; tree: string; repoName: string }",
+				"required": true
+			},
+			{
+				"name": "sameCheckout.a",
+				"type": "Checkout",
+				"required": true
+			},
+			{
+				"name": "sameCheckout.b",
+				"type": "Checkout",
+				"required": true
+			},
+			{
+				"name": "assertPull.pr",
+				"type": "PullSummary",
+				"required": true
+			},
+			{
+				"name": "assertPull.checkout",
+				"type": "Checkout",
+				"required": true
+			},
+			{
+				"name": "assertPull.baseBranch",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -1070,6 +1140,26 @@
 			},
 			{
 				"name": "trackerLandingGit",
+				"type": "unknown"
+			},
+			{
+				"name": "verifyCheckReceipt",
+				"type": "CheckedReceipt"
+			},
+			{
+				"name": "e2eRequiredHost",
+				"type": "string | undefined"
+			},
+			{
+				"name": "remoteCheckInvocation",
+				"type": "{ bin: string; args: string[] }"
+			},
+			{
+				"name": "sameCheckout",
+				"type": "unknown"
+			},
+			{
+				"name": "assertPull",
 				"type": "unknown"
 			},
 			{
@@ -2525,7 +2615,7 @@
 					},
 					{
 						"name": "trackerLandPull.git",
-						"type": "ReturnType<typeof trackerLandingGit>",
+						"type": "LandingGit",
 						"required": true
 					},
 					{
@@ -2563,7 +2653,7 @@
 					},
 					{
 						"name": "reconcileLanding.git",
-						"type": "ReturnType<typeof trackerLandingGit>",
+						"type": "LandingGit",
 						"required": true
 					}
 				],
@@ -2603,6 +2693,146 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifyCheckReceipt",
+				"inputs": [
+					{
+						"name": "verifyCheckReceipt.output",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "verifyCheckReceipt.head",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "verifyCheckReceipt.base",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "verifyCheckReceipt.expectedTree",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyCheckReceipt",
+						"type": "CheckedReceipt"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "e2eRequiredHost",
+				"inputs": [
+					{
+						"name": "e2eRequiredHost.stdout",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "e2eRequiredHost",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "remoteCheckInvocation",
+				"inputs": [
+					{
+						"name": "remoteCheckInvocation.host",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "remoteCheckInvocation.target",
+						"type": "{ id: string; head: string; tree: string; repoName: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "remoteCheckInvocation",
+						"type": "{ bin: string; args: string[] }"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sameCheckout",
+				"inputs": [
+					{
+						"name": "sameCheckout.a",
+						"type": "Checkout",
+						"required": true
+					},
+					{
+						"name": "sameCheckout.b",
+						"type": "Checkout",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sameCheckout",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "assertPull",
+				"inputs": [
+					{
+						"name": "assertPull.pr",
+						"type": "PullSummary",
+						"required": true
+					},
+					{
+						"name": "assertPull.checkout",
+						"type": "Checkout",
+						"required": true
+					},
+					{
+						"name": "assertPull.baseBranch",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertPull",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
 			},
 			{
 				"name": "trackerRequestTimeout",
