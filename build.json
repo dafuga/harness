@@ -4220,6 +4220,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextButton.svelte: e88 [example] expected: text \"Cancel\" visible to a person; seen: not in the page (DOM text: \"Get a new code\") | e88 [example] expected: button \"Cancel\" reachable by role and name; seen: no control with that name; controls here: button \"Get a new code\" | Text button [example] expected: text \"Get a new code\" rendered without horizontal truncation within 69px; seen: text truncated/overflows at 104px (35px past 69px) | e88 [style] expected: width ~90px, as the design draws Text button; seen: 147px (overflows design box by 57px) | e88 [style] expected: background rgb(255,255,255), border 1px solid rgb(178,184,191), padding 0px 20px 0px 20px, 89x44px, line-height 21px (1.5), as the design draws this part (e88); seen: background rgb(242,245,250), border 1px solid rgb(182,200,219), padding 12px 20px 12px 20px, 146x40px, line-height 14px (1) | shared-4.png [picture] expected: the part 90x45 px, the size the design crop draws it (each side within 2px or 4%); seen: 147x40 px | shared-4.png [picture] expected: rgb(178,184,191) (grey) over 6% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-4.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 6% of the built part | shared-4.png [picture] expected: a border rgb(178,184,191) (grey) on all four sides, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-4.png [picture] expected: the content (text and icons) 46x12 px at 22,17 from its top left corner, as in the design crop; seen: 104x11 px at 21,14 from its top left corner | shared-4.png [picture] expected: text and icons as heavy as in the design crop: 168.8 pixels of full contrast against the background (within 15%); seen: 318.2 pixels: 89% heavier (bolder, larger or darker) | shared-4.png [picture] expected: what the built part draws (text, icons, lines) matches the design cr",
             "cause": "differs",
             "minutes": 2.5527665941833284
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-1xen70ntt2-text-button for hub.component.shared-primitives-text-button at 6fa620f4d27f60f2ecaf95aeb8d6a7b8e1750dd3",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.07055198646666637
           }
         ],
         "action": "edit",
