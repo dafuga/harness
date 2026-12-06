@@ -3827,7 +3827,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.23730542000000002,
   "inventoryMinutes": 0.06282771805,
   "taskBuild": {
@@ -4578,6 +4578,9 @@
           "props": "{ label, variant = 'outlined', onclick }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/hridzp-rerun-22yraa/.cache/harness/part-tester/HubRemindersPage/run-HrIDzp/sheet.png"
     }
   }
 }
