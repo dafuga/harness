@@ -1,0 +1,1013 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubComputerDetailDialog",
+    "designRevision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+    "approvalItem": "mq9m5qejv1",
+    "imageFolder": "output/build-plans/HubComputerDetailDialog/run-0mJzer",
+    "pictures": [
+      {
+        "name": "HubComputerDetailDialog",
+        "file": "artboard-0.png",
+        "sha256": "77ec9c07662f09bca482ff116609d10427258c89e13de0820baeb320d1cefb2b",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "8ca5f95a270ad72ede6ec58faa01bdd4f5f84e848b53b1388bbb4665448b3c38",
+        "width": 640,
+        "height": 626,
+        "x": 400,
+        "y": 167
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "afb24067cbd4417a0f843f8ff08f16969048bdea099f8d4a059d0cd73340a9ff",
+        "width": 638,
+        "height": 105,
+        "x": 401,
+        "y": 168
+      },
+      {
+        "name": "Capacity status",
+        "file": "main-0.png",
+        "sha256": "8dec0ff56a63e04c4f8ad74331e8eadfb0b66218dec4561584cad3c6dbfcfc66",
+        "width": 594,
+        "height": 141,
+        "x": 423,
+        "y": 284
+      },
+      {
+        "name": "Resource usage",
+        "file": "main-1.png",
+        "sha256": "bcd8565191b219dd241b99d6b0e35c4ee6f27391b3c5a4ae854e11c6ba7da1da",
+        "width": 594,
+        "height": 182,
+        "x": 423,
+        "y": 434
+      },
+      {
+        "name": "Running sessions",
+        "file": "main-2.png",
+        "sha256": "c272c611a05e0c51b3197155d95d901a6d01856e050b53402201b64d1f50ea98",
+        "width": 594,
+        "height": 145,
+        "x": 423,
+        "y": 625
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "8dec0ff56a63e04c4f8ad74331e8eadfb0b66218dec4561584cad3c6dbfcfc66",
+        "width": 594,
+        "height": 141,
+        "x": 423,
+        "y": 284
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-1.png",
+        "sha256": "b299fc219e6797744f5f54c67fff92ed8834852c86d1b991750eed95fdb3edf2",
+        "width": 560,
+        "height": 50,
+        "x": 440,
+        "y": 449
+      },
+      {
+        "name": "Session card",
+        "file": "shared-2.png",
+        "sha256": "d37cf3bdcd6afa02855e5f5376edfc66dd757619482a4d7c83e7aea5da6b4529",
+        "width": 560,
+        "height": 52,
+        "x": 440,
+        "y": 672
+      },
+      {
+        "name": "Resource usage row",
+        "file": "shared-3.png",
+        "sha256": "8719828d91488bb85f4363227284138458bf5341262002f94ab8ae1d7ef97a0c",
+        "width": 560,
+        "height": 50,
+        "x": 440,
+        "y": 500
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0062456,
+          "minutes": 3.70900894985,
+          "queuedMinutes": 2.773454593816667,
+          "usage": {
+            "input_tokens": 2201,
+            "output_tokens": 12051,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0028951,
+          "minutes": 1.3643585740999997,
+          "queuedMinutes": 0.999263068966667,
+          "usage": {
+            "input_tokens": 2486,
+            "output_tokens": 5293,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0007429,
+          "minutes": 1.0818695218166667,
+          "queuedMinutes": 0.9681175492500004,
+          "usage": {
+            "input_tokens": 2269,
+            "output_tokens": 1032,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0039739,
+          "minutes": 1.0331240108166666,
+          "queuedMinutes": 0.49637865875000037,
+          "usage": {
+            "input_tokens": 3244,
+            "output_tokens": 7299,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.011088,
+          "minutes": 1.698954633266667,
+          "queuedMinutes": 0.1745500615999995,
+          "usage": {
+            "input_tokens": 2780,
+            "output_tokens": 21620,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0033818999999999998,
+          "minutes": 1.023739152616666,
+          "queuedMinutes": 0.5650446157833329,
+          "usage": {
+            "input_tokens": 2524,
+            "output_tokens": 6259,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0014083,
+          "minutes": 0.5507208049999996,
+          "queuedMinutes": 0.37575562435000126,
+          "usage": {
+            "input_tokens": 2508,
+            "output_tokens": 2315,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0004246,
+          "minutes": 0.8398581487833329,
+          "queuedMinutes": 0.7656321979499985,
+          "usage": {
+            "input_tokens": 2316,
+            "output_tokens": 386,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-6",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0010163,
+          "minutes": 0.8666038866500002,
+          "queuedMinutes": 0.7333914755833335,
+          "usage": {
+            "input_tokens": 2263,
+            "output_tokens": 1580,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0140279,
+          "minutes": 2.930980473950001,
+          "queuedMinutes": 0.9252577512499993,
+          "usage": {
+            "input_tokens": 3304,
+            "output_tokens": 27395,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0179941,
+          "minutes": 2.971863491866666,
+          "queuedMinutes": 0.3412580747333336,
+          "usage": {
+            "input_tokens": 3011,
+            "output_tokens": 35386,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 18.071081648716667,
+      "costUsd": 0.0631986,
+      "artboard": "designs/hub-computer-detail-dialog/Desktop.html",
+      "artboardBlob": "af73d80f3b0534c50d9772269e26fed5e4f202a3"
+    },
+    "main": [
+      {
+        "name": "HubComputerDetailDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Capacity status",
+        "description": "Opens the dialog body. Shows the pressure reasons, CPU and RAM usage each against its target value, and an icon with the overall pressure message.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Resource usage",
+        "description": "Lists RAM with free and total gigabytes, CPU · 1 minute with the 1-minute load against cores and estimated free cores, and startup disk with free gigabytes.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Running sessions",
+        "description": "Heading with a list of sessions running on the computer. Each entry shows a linked session title and its origin, followed by a line for running sessions without listed details.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Card surface that groups one dialog section's content. Three instances stack in the dialog body at matching width, one each for Capacity status, Resource usage, and Running sessions.",
+        "usedBy": [
+          "Capacity status",
+          "Resource usage",
+          "Running sessions"
+        ],
+        "decision": "reuse",
+        "designMatch": "CardFrame",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Single row showing a resource metric label beside its value (RAM, CPU · 1 minute, Startup disk). Three rows sit inside the Resource usage card.",
+        "usedBy": [
+          "Resource usage"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabelValuePair",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Session card",
+        "description": "Row item for one running session, showing the session title as a link and a 'From {origin}' source line. Sessions without listed details are summarized by a count line instead.",
+        "usedBy": [
+          "Running sessions"
+        ],
+        "decision": "reuse",
+        "designMatch": "SessionCard",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Resource usage row",
+        "description": "One row of the repeated group in Resource usage, which keeps the frame and composes the rows.",
+        "usedBy": [
+          "Resource usage"
+        ],
+        "decision": "reuse",
+        "designMatch": "DetailRow",
+        "image": "shared-3.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Computer detail data source",
+        "description": "Loads the detail record for the selected computer: its name, current CPU and RAM usage with their target values, free and total memory, free space on the startup disk, 1-minute CPU load, and core count.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Running sessions data source",
+        "description": "Loads the sessions running on the selected computer, giving each session's title, origin, and link target, plus the number of running sessions that have no listed details.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Capacity pressure helper",
+        "description": "Compares CPU and RAM usage against their targets to produce the pressure reasons and overall pressure message, and estimates free cores from the 1-minute load and core count.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Resource value formatter",
+        "description": "Formats percentages, gigabyte amounts (free and total), and load-versus-core values into display text for the dialog.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-computer-detail-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 400,
+          "y": 167,
+          "width": 640,
+          "height": 626
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-computer-detail-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 400,
+          "y": 269,
+          "width": 640,
+          "height": 524
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 401,
+          "y": 168,
+          "width": 638,
+          "height": 101
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-computer-detail-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubComputerDetailDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The description names the entire primary page, and the crop shows all of it: sidebar, header chips, stat cards, Needs you and Reminders due lists, and the footer note, with the computer detail dialog drawn over the middle. No element is cut at any edge, and nothing lies beyond the page.",
+        "model": "claude-haiku-5-5",
+        "sha256": "77ec9c07662f09bca482ff116609d10427258c89e13de0820baeb320d1cefb2b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "8ca5f95a270ad72ede6ec58faa01bdd4f5f84e848b53b1388bbb4665448b3c38"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "afb24067cbd4417a0f843f8ff08f16969048bdea099f8d4a059d0cd73340a9ff"
+      },
+      {
+        "name": "Capacity status",
+        "image": "main-0.png",
+        "elementIds": [
+          "e197"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Section crop shows the whole card: the red pressure-reasons line, the CPU and RAM line against their targets, and the warning icon with the pressure message. Card edges are intact and nothing lies beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8dec0ff56a63e04c4f8ad74331e8eadfb0b66218dec4561584cad3c6dbfcfc66",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Resource usage",
+        "image": "main-1.png",
+        "elementIds": [
+          "e205"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Section card shows all three rows: RAM with free of total GB, CPU · 1 minute with load, cores and estimated free cores, and Startup disk with free GB. Card borders are intact on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bcd8565191b219dd241b99d6b0e35c4ee6f27391b3c5a4ae854e11c6ba7da1da",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Running sessions",
+        "image": "main-2.png",
+        "elementIds": [
+          "e215"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Section shows the h2 heading, one linked session with its From origin chip, and the count without listed details line. The heading is the part's own name, so it is not extra, and the chip belongs to the entry.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c272c611a05e0c51b3197155d95d901a6d01856e050b53402201b64d1f50ea98",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e197"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one intact card surface with its borders and its contents. A representative instance suffices for a non-section frame, and a card's own contents belong to it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8dec0ff56a63e04c4f8ad74331e8eadfb0b66218dec4561584cad3c6dbfcfc66",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e206"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows a single RAM row with its label and the full free of total GB value. The wide plain gap between the two pieces is the allowed composition, and no other row is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b299fc219e6797744f5f54c67fff92ed8834852c86d1b991750eed95fdb3edf2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Session card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e217"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the underlined session title link on the left and the green 'From {origin}' source pill on the right, both fully visible within the row's beige background. Nothing of the row is cut off and no neighbouring part appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d37cf3bdcd6afa02855e5f5376edfc66dd757619482a4d7c83e7aea5da6b4529",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Resource usage row",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e209"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split Resource usage; whole and not blank.",
+        "model": "code",
+        "sha256": "8719828d91488bb85f4363227284138458bf5341262002f94ab8ae1d7ef97a0c",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 11,
+    "layout": 3,
+    "main": 4,
+    "shared": 4,
+    "behaviors": 4,
+    "chargedAttempts": 11
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubComputerDetailDialog.json",
+    "artboards": [
+      {
+        "name": "Hub computer detail: desktop",
+        "path": "designs/hub-computer-detail-dialog/Desktop.html",
+        "blob": "af73d80f3b0534c50d9772269e26fed5e4f202a3"
+      },
+      {
+        "name": "Computer detail: phone",
+        "path": "designs/hub-computer-detail-dialog/Phone.html",
+        "blob": "f85a3315e5d7a0743af13a9e48d263faa47c71c8"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Computer detail data source",
+          "description": "Loads the detail record for the selected computer: its name, current CPU and RAM usage with their target values, free and total memory, free space on the startup disk, 1-minute CPU load, and core count.",
+          "usedBy": [
+            "HubComputerDetailDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Running sessions data source",
+          "description": "Loads the sessions running on the selected computer, giving each session's title, origin, and link target, plus the number of running sessions that have no listed details.",
+          "usedBy": [
+            "HubComputerDetailDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Capacity pressure helper",
+          "description": "Compares CPU and RAM usage against their targets to produce the pressure reasons and overall pressure message, and estimates free cores from the 1-minute load and core count.",
+          "usedBy": [
+            "HubComputerDetailDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Resource value formatter",
+          "description": "Formats percentages, gigabyte amounts (free and total), and load-versus-core values into display text for the dialog.",
+          "usedBy": [
+            "HubComputerDetailDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Capacity status",
+          "description": "Opens the dialog body. Shows the pressure reasons, CPU and RAM usage each against its target value, and an icon with the overall pressure message."
+        },
+        {
+          "name": "Resource usage",
+          "description": "Lists RAM with free and total gigabytes, CPU · 1 minute with the 1-minute load against cores and estimated free cores, and startup disk with free gigabytes."
+        },
+        {
+          "name": "Running sessions",
+          "description": "Heading with a list of sessions running on the computer. Each entry shows a linked session title and its origin, followed by a line for running sessions without listed details."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Card surface that groups one dialog section's content. Three instances stack in the dialog body at matching width, one each for Capacity status, Resource usage, and Running sessions.",
+          "usedBy": [
+            "Capacity status",
+            "Resource usage",
+            "Running sessions"
+          ],
+          "decision": "reuse",
+          "library": "CardFrame"
+        },
+        {
+          "name": "Label value pair",
+          "description": "Single row showing a resource metric label beside its value (RAM, CPU · 1 minute, Startup disk). Three rows sit inside the Resource usage card.",
+          "usedBy": [
+            "Resource usage"
+          ],
+          "decision": "reuse",
+          "library": "LabelValuePair"
+        },
+        {
+          "name": "Session card",
+          "description": "Row item for one running session, showing the session title as a link and a 'From {origin}' source line. Sessions without listed details are summarized by a count line instead.",
+          "usedBy": [
+            "Running sessions"
+          ],
+          "decision": "reuse",
+          "library": "SessionCard"
+        },
+        {
+          "name": "Resource usage row",
+          "description": "One row of the repeated group in Resource usage, which keeps the frame and composes the rows.",
+          "usedBy": [
+            "Resource usage"
+          ],
+          "decision": "reuse",
+          "library": "DetailRow"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubComputerDetailDialog",
+      "file": "artboard-0.png",
+      "sha256": "77ec9c07662f09bca482ff116609d10427258c89e13de0820baeb320d1cefb2b",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "8ca5f95a270ad72ede6ec58faa01bdd4f5f84e848b53b1388bbb4665448b3c38",
+      "width": 640,
+      "height": 626,
+      "x": 400,
+      "y": 167
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "afb24067cbd4417a0f843f8ff08f16969048bdea099f8d4a059d0cd73340a9ff",
+      "width": 638,
+      "height": 105,
+      "x": 401,
+      "y": 168
+    },
+    {
+      "name": "Capacity status",
+      "file": "main-0.png",
+      "sha256": "8dec0ff56a63e04c4f8ad74331e8eadfb0b66218dec4561584cad3c6dbfcfc66",
+      "width": 594,
+      "height": 141,
+      "x": 423,
+      "y": 284
+    },
+    {
+      "name": "Resource usage",
+      "file": "main-1.png",
+      "sha256": "bcd8565191b219dd241b99d6b0e35c4ee6f27391b3c5a4ae854e11c6ba7da1da",
+      "width": 594,
+      "height": 182,
+      "x": 423,
+      "y": 434
+    },
+    {
+      "name": "Running sessions",
+      "file": "main-2.png",
+      "sha256": "c272c611a05e0c51b3197155d95d901a6d01856e050b53402201b64d1f50ea98",
+      "width": 594,
+      "height": 145,
+      "x": 423,
+      "y": 625
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "8dec0ff56a63e04c4f8ad74331e8eadfb0b66218dec4561584cad3c6dbfcfc66",
+      "width": 594,
+      "height": 141,
+      "x": 423,
+      "y": 284
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-1.png",
+      "sha256": "b299fc219e6797744f5f54c67fff92ed8834852c86d1b991750eed95fdb3edf2",
+      "width": 560,
+      "height": 50,
+      "x": 440,
+      "y": 449
+    },
+    {
+      "name": "Session card",
+      "file": "shared-2.png",
+      "sha256": "d37cf3bdcd6afa02855e5f5376edfc66dd757619482a4d7c83e7aea5da6b4529",
+      "width": 560,
+      "height": 52,
+      "x": 440,
+      "y": 672
+    },
+    {
+      "name": "Resource usage row",
+      "file": "shared-3.png",
+      "sha256": "8719828d91488bb85f4363227284138458bf5341262002f94ab8ae1d7ef97a0c",
+      "width": 560,
+      "height": 50,
+      "x": 440,
+      "y": 500
+    }
+  ]
+}

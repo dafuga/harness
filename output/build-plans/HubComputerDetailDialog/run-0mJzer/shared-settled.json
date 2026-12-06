@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Card surface that groups one dialog section's content. Three instances stack in the dialog body at matching width, one each for Capacity status, Resource usage, and Running sessions.",
+      "usedBy": [
+        "Capacity status",
+        "Resource usage",
+        "Running sessions"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Label value pair",
+      "description": "Single row showing a resource metric label beside its value (RAM, CPU · 1 minute, Startup disk). Three rows sit inside the Resource usage card.",
+      "usedBy": [
+        "Resource usage"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "Session card",
+      "description": "Row item for one running session, showing the session title as a link and a 'From {origin}' source line. Sessions without listed details are summarized by a count line instead.",
+      "usedBy": [
+        "Running sessions"
+      ],
+      "decision": "reuse",
+      "library": "SessionCard"
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading text that titles the Running sessions card at its top.",
+      "usedBy": [
+        "Running sessions"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    }
+  ],
+  "notes": []
+}

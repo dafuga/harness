@@ -1,0 +1,60 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubComputerDetailDialog outline: div (3 div items); div (3 div items); div (3 h2 items)\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||640x624\ne196|e190|div||||640x528\ne197|e196|div||||584x136\ne198|e197|div|||{reason} · {reason}|552x24\ne199|e197|div|||CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target|552x24\ne200|e197|div||||552x40\ne201|e200|svg||||16x16\ne204|e200|span|||{pressure message}|552x40\ne205|e196|div||||584x176\ne206|e205|div||||552x40\ne207|e206|span|||RAM|32x24\ne208|e206|span|||{free} GB free of {total} GB|176x24\ne209|e205|div||||552x40\ne210|e209|span|||CPU · 1 minute|96x24\ne211|e209|span|||{load} load / {cores} · {free} estimated free cores|328x24\ne212|e205|div||||552x40\ne213|e212|span|||Startup disk|80x24\ne214|e212|span|||{free} GB free|96x24\ne215|e196|div||||584x136\ne216|e215|h2|||Running sessions|552x24\ne217|e215|div||||552x48\ne218|e217|a|||{session title}|96x24\ne219|e217|span|||From {origin}|96x24\ne220|e215|div|||{count} without listed details|552x24\nAlternate layouts summary: Computer detail: phone: h1:{computer name}, p:{reason} · {reason}, p:CPU {cpu}% / {cpu target}% · RAM {ra, p:{pressure message}, h2:Running sessions, a:{session title}, p:{count} without listed details",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0062456,
+    "minutes": 3.70900894985,
+    "queuedMinutes": 2.773454593816667,
+    "usage": {
+      "input_tokens": 2201,
+      "output_tokens": 12051,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Computer detail data source",
+        "description": "Loads the detail record for the selected computer: its name, current CPU and RAM usage with their target values, free and total memory, free space on the startup disk, 1-minute CPU load, and core count.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ]
+      },
+      {
+        "name": "Running sessions data source",
+        "description": "Loads the sessions running on the selected computer, giving each session's title, origin, and link target, plus the number of running sessions that have no listed details.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ]
+      },
+      {
+        "name": "Capacity pressure helper",
+        "description": "Compares CPU and RAM usage against their targets to produce the pressure reasons and overall pressure message, and estimates free cores from the 1-minute load and core count.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ]
+      },
+      {
+        "name": "Resource value formatter",
+        "description": "Formats percentages, gigabyte amounts (free and total), and load-versus-core values into display text for the dialog.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

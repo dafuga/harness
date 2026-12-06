@@ -1,0 +1,70 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubComputerDetailDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Capacity status\",\"Resource usage\",\"Running sessions\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||640x624\ne196|e190|div||||640x528\ne197|e196|div||||584x136\ne198|e197|div|||{reason} · {reason}|552x24\ne199|e197|div|||CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target|552x24\ne200|e197|div||||552x40\ne201|e200|svg||||16x16\ne204|e200|span|||{pressure message}|552x40\ne205|e196|div||||584x176\ne206|e205|div||||552x40\ne207|e206|span|||RAM|32x24\ne208|e206|span|||{free} GB free of {total} GB|176x24\ne209|e205|div||||552x40\ne210|e209|span|||CPU · 1 minute|96x24\ne211|e209|span|||{load} load / {cores} · {free} estimated free cores|328x24\ne212|e205|div||||552x40\ne213|e212|span|||Startup disk|80x24\ne214|e212|span|||{free} GB free|96x24\ne215|e196|div||||584x136\ne216|e215|h2|||Running sessions|552x24\ne217|e215|div||||552x48\ne218|e217|a|||{session title}|96x24\ne219|e217|span|||From {origin}|96x24\ne220|e215|div|||{count} without listed details|552x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.011088,
+    "minutes": 1.698954633266667,
+    "queuedMinutes": 0.1745500615999995,
+    "usage": {
+      "input_tokens": 2780,
+      "output_tokens": 21620,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Card frame",
+        "description": "Card surface that groups one dialog section's content. Three instances stack in the dialog body at matching width, one each for Capacity status, Resource usage, and Running sessions.",
+        "usedBy": [
+          "Capacity status",
+          "Resource usage",
+          "Running sessions"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Single row showing a resource metric label beside its value (RAM, CPU · 1 minute, Startup disk). Three rows sit inside the Resource usage card.",
+        "usedBy": [
+          "Resource usage"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      },
+      {
+        "name": "Session card",
+        "description": "Row item for one running session, showing the session title as a link and a 'From {origin}' source line. Sessions without listed details are summarized by a count line instead.",
+        "usedBy": [
+          "Running sessions"
+        ],
+        "decision": "reuse",
+        "library": "SessionCard"
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading text that titles the Running sessions card at its top.",
+        "usedBy": [
+          "Running sessions"
+        ],
+        "decision": "reuse",
+        "library": "SectionHeading"
+      }
+    ]
+  },
+  "validation": "passed"
+}

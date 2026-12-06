@@ -1,0 +1,11 @@
+[
+  {
+    "parent": "Resource usage",
+    "reason": "holds a repeated group together with its frame",
+    "children": [
+      "Resource usage row"
+    ],
+    "reused": [],
+    "unsplit": []
+  }
+]
