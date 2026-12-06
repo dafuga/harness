@@ -3885,7 +3885,7 @@
         "image": "layout-2.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
-        "test": "packages/hub/test/components/shared-primitives/page-header.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/page-header.vault-backup-dialog.test.ts",
         "task": "build-1xen70ntt2-page-header",
         "uses": [],
         "reused": false,
@@ -3911,11 +3911,46 @@
             "minutes": 2.6518925836500005
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "VaultBackupDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): e60 [example] expected: text \"Export vault backup\" visible to a person; seen: not in the page (DOM text: \"Scheduled tasks | 6 upcoming · 5 routines | Schedule\") | e61 [example] expected: text \"Atlas vault, encrypted to the recovery device you choose.\" visible to a person; seen: not in the page (DOM text: \"Scheduled tasks | 6 upcoming · 5 routines | Schedule\") | e63 [look] expected: the icon (e63) at 18x18px, as the design has it; seen: at 14x14px | p1 [phone] expected: \"Export vault backup\" shown at the phone size, as the phone design has it; seen: not in the page | p2 [phone] expected: \"Atlas vault, encrypted to the recovery device you choose.\" shown at the phone size, as the phone design has it; seen: not in the page | layout-2.png [picture] expected: the part 520x75 px, the size the design crop draws it (each side within 2px or 4%); seen: 520x88 px | layout-2.png [picture] expected: no large area of rgb(242,234,208) (light yellow): the design crop has it over 0% of the part; seen: over 6% of the built part | layout-2.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(210,214,220) (light grey) on the bottom | layout-2.png [picture] expected: the content (text and icons) 455x44 px at 24,29 from its top left corner, as in the design crop; seen: 472x46 px at 24,22 from its top left corner | layout-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 49% without one, mostly within 455x44 px at 24,29 of the part: another shape, size, weight, colour or place",
+        "module": "hub.component.shared-primitives-page-header",
+        "registered": "6fa620f4d27f60f2ecaf95aeb8d6a7b8e1750dd3",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/page-header.deploy-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.filter-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.game-settings-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-account-menu-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-agents-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-computer-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-new-project-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-notification-settings-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-other-answer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plan-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-plans-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-reminders-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-view-spec-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.model-picker-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.phone-connection-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.private-takeover-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.thread-page.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.tracker-inbox-detail-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-add-login-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-import-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/page-header.vault-request-review-dialog.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/page-header.vault-backup-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Dialog frame",
