@@ -32,6 +32,7 @@ import { findShellMeta, measureRenderLuma } from './designSelfCheckShell';
 import { themeProblems } from './designRenderTheme';
 import { productRuleProblems } from './designShellAndRuleChecks';
 import { shellConsistencyProblems } from './designShellChecks';
+import { findTopHeaderBox, shellPixelProblems } from './designShellPixelCheck';
 import type { BoardSnapshot } from './designSelfCheckDefects.types';
 import type { CheckRound, DesignProblem, Rendered, SelfCheckAsk } from './designSelfCheck.types';
 
@@ -66,7 +67,7 @@ async function inspectArtboard(
 	artboard: string,
 	size: ArtboardSize
 ): Promise<BoardSnapshot> {
-	const [notes, sidebar, cards, header, statusChips, topIconBadges, shell, extras, codeInputs] =
+	const [notes, sidebar, cards, header, chips, badges, shell, extras, codeInputs, topHeader] =
 		await Promise.all([
 			findDesignerNotes(page),
 			findSidebar(page),
@@ -76,20 +77,21 @@ async function inspectArtboard(
 			findTopIconBadges(page),
 			findShellMeta(page, size.height),
 			findContentParityExtras(page),
-			findCodeInputs(page)
+			findCodeInputs(page),
+			findTopHeaderBox(page)
 		]);
 	return {
 		artboard,
-		width: size.width,
-		height: size.height,
+		...size,
 		notes,
 		sidebar,
 		cards,
 		...header,
-		statusChips,
-		topIconBadges,
+		statusChips: chips,
+		topIconBadges: badges,
 		...shell,
 		...extras,
+		...topHeader,
 		codeInputs
 	};
 }
@@ -155,7 +157,7 @@ async function reviewPrompt(ask: SelfCheckAsk, made: Rendered[], snapshots: Boar
 		: '(5) wrong light/dark theme polarity';
 	const shellItem = isOverlay
 		? '(6) dialog or sheet framing issues'
-		: '(6) app-shell drift from the shared Harness Hub shell (sidebar/logo/phone bottom tab bar)';
+		: '(6) app-shell drift from the shared Harness Hub shell (sidebar/logo/phone bottom tab bar, top header bar painted light-blue instead of the cream/dark page canvas, or wrong active nav item for the page)';
 	const listClause = hasReferences
 		? 'layout drift from the reference pictures'
 		: 'new collection lists drawn as full-width rows instead of square tiles unless shipped code or n79x63 overview cards use rows';
@@ -210,7 +212,11 @@ export async function selfCheck(ask: SelfCheckAsk): Promise<CheckRound> {
 		join(session.run, 'render-' + round)
 	);
 	const shell = await hubShellContract(root);
-	const deterministic = [...themeProblems(made), ...structuralProblems(snapshots, ask, shell)];
+	const deterministic = [
+		...themeProblems(made),
+		...structuralProblems(snapshots, ask, shell),
+		...(await shellPixelProblems(ask, made, snapshots))
+	];
 	const problems = deterministic.length
 		? deterministic
 		: await visionProblems(ask, made, snapshots);

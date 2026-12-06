@@ -1,4 +1,9 @@
 import { expect, test } from 'vitest';
+import {
+	composeSharedShellArtboard,
+	loadSharedShell
+} from '../../../src/commands/development-tooling/build-command/designSharedShell';
+import type { SharedHubShell } from '../../../src/commands/development-tooling/build-command/designSharedShell.types';
 import { withTempDir } from '../../support/temporary';
 import { pageFixtureDraw, remindersFixtureDraw } from './designPageDrawFixture';
 
@@ -98,41 +103,41 @@ test(
 	90_000
 );
 
-function hubDeviceApprovalBoard(layout: 'desktop' | 'tablet' | 'phone', bodyContent: string) {
-	const sizes = { desktop: '1440x900', tablet: '834x1194', phone: '390x844' };
-	const [w, h] = sizes[layout].split('x');
-	const sidebar =
-		layout === 'phone'
-			? ''
-			: `<aside class="sidebar"><div class="brand"><svg class="sidebar-logo" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="4"/></svg>Harness Hub</div><nav><a href="#">Home</a><a href="#">Tasks</a><a href="#">Reminders</a><a href="#" aria-current="page">Agents</a><a href="#">Projects</a><a href="#">Scheduled</a><a href="#">Plans</a><a href="#">Settings</a></nav></aside>`;
-	const tabbar =
-		layout === 'phone'
-			? `<nav class="tabbar"><a href="#">Home</a><a href="#">Tasks</a><a href="#">Reminders</a><a href="#" aria-current="page">Agents</a><a href="#">More</a></nav>`
-			: '';
-	return `<!doctype html><html><head><meta charset="utf-8"><meta name="artboard-size" content="${sizes[layout]}"><style>
-:root{color-scheme:light;--bg:#f2efe3;--sf:#f2f5fa;--tx:#0d1a26;--bd:#d2d6dc;--pri:#755200}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1a26;--sf:#101f2d;--tx:#f2f5fa;--bd:#1f3144;--pri:#f3c33b}
-*{box-sizing:border-box;margin:0}body{width:${w}px;height:${h}px;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui;display:flex;flex-direction:${layout === 'phone' ? 'column' : 'row'}}
-.sidebar{width:220px;height:${h}px;background:var(--sf);border-right:1px solid var(--bd);padding:16px;display:flex;flex-direction:column;gap:8px;flex:none}
-.sidebar a{display:block;padding:8px;color:var(--tx);text-decoration:none}
+function hubDeviceApprovalBoard(
+	shell: SharedHubShell,
+	layout: 'desktop' | 'tablet' | 'phone',
+	bodyContent: string
+) {
+	const sizes = {
+		desktop: { width: 1440, height: 900 },
+		tablet: { width: 834, height: 1194 },
+		phone: { width: 390, height: 844 }
+	};
+	const content = `<style>
 main{flex:1;padding:24px;display:flex;flex-direction:column;gap:16px}
-.nums{display:flex;gap:12px}.num-btn{min-width:56px;min-height:48px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);font-size:18px;font-weight:700}
-.field{display:block;min-height:44px;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx)}
-.tabbar{display:flex;margin-top:auto;background:var(--sf);border-top:1px solid var(--bd);height:64px;align-items:center}
-.tabbar a{flex:1;text-align:center;color:var(--tx);text-decoration:none;font-size:12px}
-</style></head><body>${sidebar}<main><h1>Approve device sign-in</h1>${bodyContent}</main>${tabbar}</body></html>`;
+.nums{display:flex;gap:12px}.num-btn{min-width:56px;min-height:48px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface-card);color:var(--hx-color-text);font-size:18px;font-weight:700}
+.field{display:block;min-height:44px;padding:8px 12px;border:1px solid var(--hx-color-border);border-radius:8px;background:var(--hx-color-surface-card);color:var(--hx-color-text)}
+</style><main><h1>Approve device sign-in</h1>${bodyContent}</main>`;
+	return composeSharedShellArtboard(
+		shell,
+		'HubConnectDevicePage',
+		{ layout, size: sizes[layout] },
+		content
+	).html;
 }
 
 test(
 	'self-check passes number-match approval sheet with rough sign-in location',
 	() =>
 		withTempDir('design-number-match-pass-', async (root) => {
+			const shell = await loadSharedShell(process.cwd());
 			const { receipt } = await pageFixtureDraw(root, {
 				page: 'HubConnectDevicePage',
 				subdir: 'hub-connect-device',
 				withReferences: false,
 				mutate: (layout) =>
 					hubDeviceApprovalBoard(
+						shell,
 						layout,
 						`<section class="panel"><p>New device signed in with your Google account — tap the matching number on your phone, then approve with Face ID. Never type a code someone sent you.</p><p>Studio Mac · Requested just now · Near San Francisco</p><div class="nums"><button class="num-btn" type="button">18</button><button class="num-btn" type="button">42</button><button class="num-btn" type="button">73</button></div></section>`
 					)
@@ -147,6 +152,7 @@ test(
 	'self-check fails type-the-code pairing form and scan-QR pairing flow',
 	() =>
 		withTempDir('design-type-code-fail-', async (root) => {
+			const shell = await loadSharedShell(process.cwd());
 			const cases: [string, RegExp][] = [
 				[
 					`<section class="panel"><label for="code">Pairing code</label><input id="code" class="field" type="text" placeholder="Enter 6-digit code" /><button type="button">Pair device</button></section>`,
@@ -174,7 +180,7 @@ test(
 					page: 'HubConnectDevicePage',
 					subdir: 'hub-connect-device',
 					withReferences: false,
-					mutate: (layout) => hubDeviceApprovalBoard(layout, panelHtml)
+					mutate: (layout) => hubDeviceApprovalBoard(shell, layout, panelHtml)
 				});
 				expect(res.receipt.status).toBe('blocked');
 				expect(res.receipt.checks[0]?.problems.some((p) => match.test(p.problem))).toBe(true);

@@ -1,0 +1,998 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="artboard-size" content="390x844"><title>the page VaultSettingsPage: phone</title><style>/* HARNESS_SHELL_TOKENS_START */
+/* @harness-uid u_glaadj3dvl */
+/* The one source of Harness design values for Reports, Desktop/iOS and Hub. Each family opens with
+   the purpose-named choices components read; its foundation scale follows. Colors: one assignment
+   per purpose, then the treatments mixed from it. Two roles may share a value yet change apart. */
+:root {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #2c4259;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #34d399;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-info: #73b7ff;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+	--hx-color-primary-tint: color-mix(in srgb, var(--hx-color-primary) 22%, transparent);
+	--hx-color-primary-wash: color-mix(in srgb, var(--hx-color-primary) 6%, transparent);
+	--hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 45%, transparent);
+	--hx-color-primary-line-strong: var(--hx-color-primary-line);
+	--hx-color-warning-line-strong: var(--hx-color-warning-line);
+	--hx-color-direct: color-mix(in srgb, var(--hx-color-primary) 35%, var(--hx-color-background));
+	--hx-color-primary-light: color-mix(in srgb, var(--hx-color-primary) 75%, var(--hx-color-text));
+	--hx-color-primary-contrast: var(--hx-color-background);
+	--hx-color-primary-ink: var(--hx-color-primary);
+	--hx-color-primary-fill: var(--hx-color-primary);
+	--hx-color-accent: var(--hx-color-primary);
+	--hx-color-on-accent: var(--hx-color-background);
+	--hx-color-chip-rec: var(--hx-color-primary-soft);
+	--hx-color-chip-rec-text: var(--hx-color-primary);
+	--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+	--hx-color-success-line: color-mix(in srgb, var(--hx-color-success) 40%, transparent);
+	--hx-color-added: color-mix(in srgb, var(--hx-color-success) 35%, var(--hx-color-background));
+	--hx-color-success-ink: var(--hx-color-success);
+	--hx-color-chip-run: var(--hx-color-success-soft);
+	--hx-color-chip-run-text: var(--hx-color-success);
+	--hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
+	--hx-color-warning-line: color-mix(in srgb, var(--hx-color-warning) 40%, transparent);
+	--hx-color-warning-ink: var(--hx-color-warning);
+	--hx-color-warning-fill: var(--hx-color-warning);
+	--hx-color-tertiary-fill: var(--hx-color-tertiary);
+	--hx-color-error-fill: var(--hx-color-error);
+	--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
+	--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
+	--hx-color-error-ink: var(--hx-color-error);
+	--hx-color-removed: color-mix(in srgb, var(--hx-color-error) 35%, var(--hx-color-background));
+	--hx-color-on-error: var(--hx-color-background);
+	--hx-color-chip-need: var(--hx-color-error-soft);
+	--hx-color-chip-need-text: var(--hx-color-text);
+	--hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);
+	--hx-color-info-line: color-mix(in srgb, var(--hx-color-info) 40%, transparent);
+	--hx-color-indirect: color-mix(in srgb, var(--hx-color-info) 35%, var(--hx-color-background));
+	--hx-color-info-ink: var(--hx-color-info);
+	--hx-color-scrim: color-mix(in srgb, var(--hx-color-background) 80%, transparent);
+	--hx-color-scrim-strong: color-mix(in srgb, var(--hx-color-background) 92%, transparent);
+	--hx-color-shadow: color-mix(in srgb, var(--hx-color-background) 90%, transparent);
+	--hx-color-shadow-ring: var(--hx-color-shadow);
+	--hx-color-surface-raised: #14273a;
+	--hx-color-surface-card: var(--hx-color-surface-raised);
+	--hx-color-surface-card-line: var(--hx-color-border-strong);
+	--hx-color-control: var(--hx-color-surface-raised);
+	--hx-color-option: var(--hx-color-surface-raised);
+	--hx-color-option-line: var(--hx-color-border-strong);
+	--hx-color-ask: var(--hx-color-surface-raised);
+	--hx-color-ask-line: var(--hx-color-border-strong);
+	--hx-color-ask-head: var(--hx-color-primary);
+	--hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
+	--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-text-dialog: var(--hx-color-text);
+	--hx-color-text-paused: var(--hx-color-text-supporting);
+	--hx-color-border-strong: #2c4259;
+	--hx-color-chip-grey: var(--hx-color-border);
+	--hx-color-chip-grey-text: var(--hx-color-text-supporting);
+	--hx-color-badge-slate: var(--hx-color-text-muted);
+	--hx-color-personal-accent-text: #14120e;
+	--hx-color-personal-primary-text: #fff;
+	--hx-color-personal-sheet-scrim: rgba(0, 0, 0, 0.35);
+	/* Typography and spacing: the choices to read, then the scale each one is drawn from. */
+	--hx-font-family-body:
+		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-font-family-heading: var(--hx-font-family-body);
+	--hx-font-family-code: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+	--hx-type-size-body: var(--hx-type-size-base);
+	--hx-type-size-heading: var(--hx-type-size-xl);
+	--hx-type-size-caption: var(--hx-type-size-xs);
+	--hx-type-size-2xs: 0.6875rem;
+	--hx-type-size-xs: 0.75rem;
+	--hx-type-size-compact: 0.8125rem;
+	--hx-type-size-sm: 0.875rem;
+	--hx-type-size-md: 0.9375rem;
+	--hx-type-size-base: 1rem;
+	--hx-type-size-lg: 1.125rem;
+	--hx-type-size-xl: 1.25rem;
+	--hx-type-size-2xl: 1.5rem;
+	--hx-type-size-stat: 1.75rem;
+	--hx-type-size-3xl: 2rem;
+	--hx-type-size-4xl: 2.5rem;
+	--hx-type-size-title: clamp(1.875rem, 3.6vw, 2.75rem);
+	--hx-type-size-display: clamp(2rem, 4vw, 3.5rem);
+	--hx-type-size-inline: 0.9em;
+	--hx-type-size-nav: clamp(var(--hx-type-size-sm), 2vw, var(--hx-type-size-base));
+	--hx-type-size-chess-heading: clamp(1.25rem, 3.4vw, 2.25rem);
+	--hx-type-size-chess-piece: clamp(1.25rem, 6vw, 2rem);
+	--hx-type-size-personal-caption: 0.8rem;
+	--hx-type-size-personal-row: 0.95rem;
+	--hx-type-size-tab-label: 10px;
+	--hx-style-weight-regular: 400;
+	--hx-style-weight-medium: 500;
+	--hx-style-weight-semibold: 600;
+	--hx-style-weight-bold: 700;
+	--hx-style-font-normal: normal;
+	--hx-style-font-italic: italic;
+	--hx-style-leading-none: 1;
+	--hx-style-leading-dense: 1.1;
+	--hx-style-leading-tight: 1.2;
+	--hx-style-leading-snug: 1.4;
+	--hx-style-leading-normal: 1.5;
+	--hx-style-leading-body-small: calc(var(--hx-type-size-sm) * var(--hx-style-leading-normal));
+	--hx-style-leading-relaxed: 1.75;
+	--hx-style-leading-compact: 1.25;
+	--hx-style-leading-copy: 1.45;
+	--hx-style-leading-label: 16px;
+	--hx-style-leading-tab: 20px;
+	--hx-style-tracking-tight: -0.02em;
+	--hx-style-tracking-normal: normal;
+	--hx-style-tracking-wide: 0.04em;
+	--hx-style-tracking-label: 0.08em;
+	--hx-style-tracking-caps: 0.1em;
+	--hx-style-tracking-code: 0.15em;
+	--hx-style-numeric-tabular: tabular-nums;
+	--hx-style-synthesis-none: none;
+	--hx-style-body-small: var(--hx-type-size-sm)/var(--hx-style-leading-normal)
+		var(--hx-font-family-body);
+	--hx-style-code: var(--hx-type-size-sm)/var(--hx-style-leading-normal) var(--hx-font-family-code);
+	--hx-style-code-compact: var(--hx-type-size-compact)/var(--hx-style-leading-normal)
+		var(--hx-font-family-code);
+	--hx-style-code-small: var(--hx-type-size-xs)/var(--hx-style-leading-normal)
+		var(--hx-font-family-code);
+	--hx-space-section: var(--hx-space-28);
+	--hx-space-control: var(--hx-space-14);
+	--hx-space-inline: var(--hx-space-12);
+	--hx-space-1: 1px;
+	--hx-space-2: 2px;
+	--hx-space-3: 3px;
+	--hx-space-4: 4px;
+	--hx-space-5: 5px;
+	--hx-space-6: 6px;
+	--hx-space-7: 7px;
+	--hx-space-8: 8px;
+	--hx-space-9: 9px;
+	--hx-space-10: 10px;
+	--hx-space-11: 11px;
+	--hx-space-12: 12px;
+	--hx-space-13: 13px;
+	--hx-space-14: 14px;
+	--hx-space-15: 15px;
+	--hx-space-16: 16px;
+	--hx-space-18: 18px;
+	--hx-space-20: 20px;
+	--hx-space-22: 22px;
+	--hx-space-24: 24px;
+	--hx-space-26: 26px;
+	--hx-space-28: 28px;
+	--hx-space-30: 30px;
+	--hx-space-32: 32px;
+	--hx-space-36: 36px;
+	--hx-space-38: 38px;
+	--hx-space-40: 40px;
+	--hx-space-42: 42px;
+	--hx-space-44: 44px;
+	--hx-space-48: 48px;
+	--hx-space-50: 50px;
+	--hx-space-64: 64px;
+	--hx-space-70: 70px;
+	--hx-space-76: 76px;
+	--hx-space-96: 96px;
+	--hx-border-thin: 1px;
+	--hx-border-medium: 1.5px;
+	--hx-border-thick: 2px;
+	--hx-border-heavy: 3px;
+	--hx-radius-control: var(--hx-radius-compact);
+	--hx-radius-panel: var(--hx-radius);
+	--hx-radius-hairline: 2px;
+	--hx-radius-xsmall: 4px;
+	--hx-radius-compact: 6px;
+	--hx-radius-small: 8px;
+	--hx-radius: 10px;
+	--hx-radius-large: 12px;
+	--hx-radius-sheet: 14px;
+	--hx-radius-xlarge: 16px;
+	--hx-radius-pill: 999px;
+	--hx-radius-round: 50%;
+	--hx-shadow-popover: 0 8px 24px var(--hx-color-shadow);
+	--hx-shadow-overlay: 0 16px 40px var(--hx-color-shadow);
+	--hx-shadow-dialog: 0 24px 80px var(--hx-color-shadow);
+	--hx-shadow-sheet: 0 -24px 64px var(--hx-color-shadow);
+	--hx-shadow-ring: 0 0 0 var(--hx-border-thin) var(--hx-color-border);
+	--hx-shadow-ring-strong: 0 0 0 var(--hx-border-thin) var(--hx-color-border-strong);
+	--hx-shadow-halo: 0 0 0 var(--hx-border-heavy) var(--hx-color-primary-tint);
+	--hx-shadow-selected: inset var(--hx-border-thick) 0 0 var(--hx-color-primary);
+	--hx-effect-blur-subtle: blur(3px);
+	--hx-effect-blur-strong: blur(5px);
+	--hx-effect-hover-dim: brightness(0.95);
+	--hx-effect-pressed: brightness(0.83);
+	--hx-effect-fade-out: opacity(0);
+	--hx-opacity-faint: 0.18;
+	--hx-opacity-disabled: 0.45;
+	--hx-opacity-half: 0.5;
+	--hx-opacity-dim: 0.55;
+	--hx-opacity-outgoing-muted: 0.56;
+	--hx-opacity-secondary: 0.75;
+	--hx-opacity-full: 1;
+	--hx-motion-fast: 0.15s;
+	--hx-motion-rise: 180ms;
+	--hx-motion-reveal: 0.2s;
+	--hx-motion-stagger: 0.3s;
+	--hx-motion-collapse: 320ms;
+	--hx-motion-spin: 0.9s;
+	--hx-motion-pulse: 1.6s;
+	--hx-motion-linear: linear;
+	--hx-motion-ease: ease;
+	--hx-motion-ease-out: ease-out;
+	--hx-motion-ease-in-out: ease-in-out;
+	--hx-layer-behind: -1;
+	--hx-layer-raised: 1;
+	--hx-layer-raised-top: 2;
+	--hx-layer-tabbar: 10;
+	--hx-layer-dropdown: 20;
+	--hx-layer-sticky: 30;
+	--hx-layer-floating: 35;
+	--hx-layer-popover: 40;
+	--hx-layer-remote-tabbar: 45;
+	--hx-layer-overlay: 50;
+	--hx-layer-sheet-scrim: 55;
+	--hx-layer-fullscreen: 60;
+	--hx-gutter: clamp(16px, 2.2vw, 28px);
+	--hx-nav-gap: clamp(10px, 1.1vw, 22px);
+	--hx-nav-gap-wide: clamp(10px, 2.2vw - 21px, 22px);
+	--hx-layout-contract-example: 16rem;
+	--hx-layout-dialog-offset: min(12vh, 96px);
+	--hx-layout-chat-bubble: 54px;
+	--hx-layout-personal-tabbar: 60px;
+	--hx-layout-remote-tabbar: 74px;
+	--hx-layout-personal-sheet-clearance: 84px;
+	--hx-layout-bar-clearance: 124px;
+	--hx-layout-bar-clearance-wrapped: 170px;
+	--hx-layout-bar-clearance-stacked: 220px;
+	--hx-layout-bar-clearance-phone: 96px;
+	--hx-layout-zoom-view: max(320px, calc(100dvh - 340px));
+	--hx-layout-zoom-view-compact: max(320px, calc(100dvh - 132px));
+	/* A media query cannot read a variable, so each threshold repeats its breakpoint literally. */
+	--hx-breakpoint-phone-small: 480px;
+	--hx-breakpoint-phone: 560px;
+	--hx-breakpoint-tablet-small: 720px;
+	--hx-breakpoint-tablet: 900px;
+	--hx-breakpoint-laptop: 1100px;
+	--hx-breakpoint-desktop: 1250px;
+	--hx-breakpoint-wide: 1420px;
+	--hx-breakpoint-width-360: 360px;
+	--hx-breakpoint-width-420: 420px;
+	--hx-breakpoint-width-520: 520px;
+	--hx-breakpoint-width-600: 600px;
+	--hx-breakpoint-width-640: 640px;
+	--hx-breakpoint-width-650: 650px;
+	--hx-breakpoint-width-680: 680px;
+	--hx-breakpoint-width-700: 700px;
+	--hx-breakpoint-width-760: 760px;
+	--hx-breakpoint-width-850: 850px;
+	--hx-breakpoint-width-920: 920px;
+	--hx-breakpoint-width-1000: 1000px;
+	--hx-breakpoint-width-1409: 1409px;
+	--hx-breakpoint-width-1650: 1650px;
+	--hx-breakpoint-width-1800: 1800px;
+	--hx-breakpoint-container-narrow: 400px;
+	--hx-breakpoint-container-wide: 800px;
+	--hx-breakpoint-short-height: 560px;
+	/* Compatibility: older names, each forwarded to the choice that replaced it. */
+	--hx-bg: var(--hx-color-background);
+	--hx-gold: var(--hx-color-primary);
+	--hx-muted: var(--hx-color-text-muted);
+	--hx-font-family-sans: var(--hx-font-family-body);
+	--gold: var(--hx-color-primary);
+	--muted: var(--hx-color-text-muted);
+	--line: var(--hx-color-border);
+	--panel: var(--hx-color-surface);
+	--ink: var(--hx-color-background);
+}
+/* @harness-uid u_54hxqc6nkm */
+/* The light theme, chosen per device on Settings. Dark is the default in app-tokens.css. It is the
+   one shared palette of the approved page designs: each colour name holds the value most boards
+   draw, so a built part matches its design by exact value. Primary, warning and tertiary stay
+   readable as app text and rings; their bright shades from the boards are -fill tokens that carry
+   dark text. Soft fills, lines, hover and selected are translucent (eight digit hex) and take the
+   tone of the paper under them. primary-line-strong is the solid gold line (#e2c262) that some
+   boards draw under the primary-line name; in dark it is the primary-line. warning-line-strong
+   is the solid amber outline (#e89a2c) of the Rechecking badge; in dark it is the warning-line. */
+:root {
+	color-scheme: light;
+	--hx-color-primary: #755200;
+	--hx-color-primary-contrast: #ffffff;
+	--hx-color-primary-fill: #f3c33b;
+	--hx-color-primary-soft: #f3c33b38;
+	--hx-color-primary-line: #6e612f73;
+	--hx-color-primary-line-strong: #e2c262;
+	--hx-color-primary-ink: #6b4a00;
+	--hx-color-primary-tint: #f3c33b57;
+	--hx-color-primary-wash: #f3c33b24;
+	--hx-color-primary-light: #ba9936;
+	--hx-color-direct: #f2e0a8;
+	--hx-color-accent: #6e612f;
+	--hx-color-on-accent: #ffffff;
+	--hx-color-chip-rec: #ecdfb4;
+	--hx-color-chip-rec-text: #5e4500;
+	--hx-color-secondary: #b2b8bf;
+	--hx-color-tertiary: #1b5a99;
+	--hx-color-tertiary-fill: #73b7ff;
+	--hx-color-success: #0c6645;
+	--hx-color-success-soft: #34d3992e;
+	--hx-color-success-line: #22806566;
+	--hx-color-success-ink: #0c6645;
+	--hx-color-added: #a9c8b7;
+	--hx-color-chip-run: #d4eee2;
+	--hx-color-chip-run-text: #0c6645;
+	--hx-color-warning: #8f4300;
+	--hx-color-warning-fill: #f3ad41;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
+	--hx-color-warning-line-strong: #e89a2c;
+	--hx-color-warning-ink: #6e4c12;
+	--hx-color-error: #ad434b;
+	--hx-color-error-fill: #d9373f;
+	--hx-color-error-soft: #f2545b1f;
+	--hx-color-error-line: #ad434b66;
+	--hx-color-error-ink: #a1181f;
+	--hx-color-on-error: #ffffff;
+	--hx-color-removed: #dab3ae;
+	--hx-color-chip-need: #f3dde1;
+	--hx-color-chip-need-text: #2a1a20;
+	--hx-color-info: #1b5a99;
+	--hx-color-info-soft: #73b7ff29;
+	--hx-color-info-line: #4875a466;
+	--hx-color-info-ink: #1b5a99;
+	--hx-color-indirect: #b7c4cd;
+	--hx-color-background: #f2efe3;
+	--hx-color-scrim: #f2efe3db;
+	--hx-color-scrim-strong: #f2efe3db;
+	--hx-color-shadow: #0d1a2629;
+	--hx-color-shadow-ring: #0d1a2629;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-surface-raised: #e4e8ed;
+	--hx-color-surface-card: #fafcfe;
+	--hx-color-surface-card-line: #cfd6e0;
+	--hx-color-control: #ffffff;
+	--hx-color-option: #f6f5ef;
+	--hx-color-option-line: #c9c4ac;
+	--hx-color-ask: #f1eede;
+	--hx-color-ask-line: #cdc6a2;
+	--hx-color-ask-head: #6e5a1f;
+	--hx-color-hover: #0d1a260d;
+	--hx-color-selected: #0d1a2614;
+	--hx-color-chip-grey: #e3e6eb;
+	--hx-color-chip-grey-text: #33414f;
+	--hx-color-badge-slate: #5d6f8c;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
+	--hx-color-text-dialog: #1a2330;
+	--hx-color-text-paused: #444d58;
+	--hx-color-border: #d2d6dc;
+	--hx-color-border-strong: #b2b8bf;
+}
+/* @harness-uid u_glaadj3dvl */
+/* The one source of Harness design values for Reports, Desktop/iOS and Hub. Each family opens with
+   the purpose-named choices components read; its foundation scale follows. Colors: one assignment
+   per purpose, then the treatments mixed from it. Two roles may share a value yet change apart. */
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #2c4259;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #34d399;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-info: #73b7ff;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+	--hx-color-primary-tint: color-mix(in srgb, var(--hx-color-primary) 22%, transparent);
+	--hx-color-primary-wash: color-mix(in srgb, var(--hx-color-primary) 6%, transparent);
+	--hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 45%, transparent);
+	--hx-color-primary-line-strong: var(--hx-color-primary-line);
+	--hx-color-warning-line-strong: var(--hx-color-warning-line);
+	--hx-color-direct: color-mix(in srgb, var(--hx-color-primary) 35%, var(--hx-color-background));
+	--hx-color-primary-light: color-mix(in srgb, var(--hx-color-primary) 75%, var(--hx-color-text));
+	--hx-color-primary-contrast: var(--hx-color-background);
+	--hx-color-primary-ink: var(--hx-color-primary);
+	--hx-color-primary-fill: var(--hx-color-primary);
+	--hx-color-accent: var(--hx-color-primary);
+	--hx-color-on-accent: var(--hx-color-background);
+	--hx-color-chip-rec: var(--hx-color-primary-soft);
+	--hx-color-chip-rec-text: var(--hx-color-primary);
+	--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+	--hx-color-success-line: color-mix(in srgb, var(--hx-color-success) 40%, transparent);
+	--hx-color-added: color-mix(in srgb, var(--hx-color-success) 35%, var(--hx-color-background));
+	--hx-color-success-ink: var(--hx-color-success);
+	--hx-color-chip-run: var(--hx-color-success-soft);
+	--hx-color-chip-run-text: var(--hx-color-success);
+	--hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
+	--hx-color-warning-line: color-mix(in srgb, var(--hx-color-warning) 40%, transparent);
+	--hx-color-warning-ink: var(--hx-color-warning);
+	--hx-color-warning-fill: var(--hx-color-warning);
+	--hx-color-tertiary-fill: var(--hx-color-tertiary);
+	--hx-color-error-fill: var(--hx-color-error);
+	--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
+	--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
+	--hx-color-error-ink: var(--hx-color-error);
+	--hx-color-removed: color-mix(in srgb, var(--hx-color-error) 35%, var(--hx-color-background));
+	--hx-color-on-error: var(--hx-color-background);
+	--hx-color-chip-need: var(--hx-color-error-soft);
+	--hx-color-chip-need-text: var(--hx-color-text);
+	--hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);
+	--hx-color-info-line: color-mix(in srgb, var(--hx-color-info) 40%, transparent);
+	--hx-color-indirect: color-mix(in srgb, var(--hx-color-info) 35%, var(--hx-color-background));
+	--hx-color-info-ink: var(--hx-color-info);
+	--hx-color-scrim: color-mix(in srgb, var(--hx-color-background) 80%, transparent);
+	--hx-color-scrim-strong: color-mix(in srgb, var(--hx-color-background) 92%, transparent);
+	--hx-color-shadow: color-mix(in srgb, var(--hx-color-background) 90%, transparent);
+	--hx-color-shadow-ring: var(--hx-color-shadow);
+	--hx-color-surface-raised: #14273a;
+	--hx-color-surface-card: var(--hx-color-surface-raised);
+	--hx-color-surface-card-line: var(--hx-color-border-strong);
+	--hx-color-control: var(--hx-color-surface-raised);
+	--hx-color-option: var(--hx-color-surface-raised);
+	--hx-color-option-line: var(--hx-color-border-strong);
+	--hx-color-ask: var(--hx-color-surface-raised);
+	--hx-color-ask-line: var(--hx-color-border-strong);
+	--hx-color-ask-head: var(--hx-color-primary);
+	--hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
+	--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-text-dialog: var(--hx-color-text);
+	--hx-color-text-paused: var(--hx-color-text-supporting);
+	--hx-color-border-strong: #2c4259;
+	--hx-color-chip-grey: var(--hx-color-border);
+	--hx-color-chip-grey-text: var(--hx-color-text-supporting);
+	--hx-color-badge-slate: var(--hx-color-text-muted);
+	--hx-color-personal-accent-text: #14120e;
+	--hx-color-personal-primary-text: #fff;
+	--hx-color-personal-sheet-scrim: rgba(0, 0, 0, 0.35);
+	/* Typography and spacing: the choices to read, then the scale each one is drawn from. */
+	--hx-font-family-body:
+		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-font-family-heading: var(--hx-font-family-body);
+	--hx-font-family-code: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+	--hx-type-size-body: var(--hx-type-size-base);
+	--hx-type-size-heading: var(--hx-type-size-xl);
+	--hx-type-size-caption: var(--hx-type-size-xs);
+	--hx-type-size-2xs: 0.6875rem;
+	--hx-type-size-xs: 0.75rem;
+	--hx-type-size-compact: 0.8125rem;
+	--hx-type-size-sm: 0.875rem;
+	--hx-type-size-md: 0.9375rem;
+	--hx-type-size-base: 1rem;
+	--hx-type-size-lg: 1.125rem;
+	--hx-type-size-xl: 1.25rem;
+	--hx-type-size-2xl: 1.5rem;
+	--hx-type-size-stat: 1.75rem;
+	--hx-type-size-3xl: 2rem;
+	--hx-type-size-4xl: 2.5rem;
+	--hx-type-size-title: clamp(1.875rem, 3.6vw, 2.75rem);
+	--hx-type-size-display: clamp(2rem, 4vw, 3.5rem);
+	--hx-type-size-inline: 0.9em;
+	--hx-type-size-nav: clamp(var(--hx-type-size-sm), 2vw, var(--hx-type-size-base));
+	--hx-type-size-chess-heading: clamp(1.25rem, 3.4vw, 2.25rem);
+	--hx-type-size-chess-piece: clamp(1.25rem, 6vw, 2rem);
+	--hx-type-size-personal-caption: 0.8rem;
+	--hx-type-size-personal-row: 0.95rem;
+	--hx-type-size-tab-label: 10px;
+	--hx-style-weight-regular: 400;
+	--hx-style-weight-medium: 500;
+	--hx-style-weight-semibold: 600;
+	--hx-style-weight-bold: 700;
+	--hx-style-font-normal: normal;
+	--hx-style-font-italic: italic;
+	--hx-style-leading-none: 1;
+	--hx-style-leading-dense: 1.1;
+	--hx-style-leading-tight: 1.2;
+	--hx-style-leading-snug: 1.4;
+	--hx-style-leading-normal: 1.5;
+	--hx-style-leading-body-small: calc(var(--hx-type-size-sm) * var(--hx-style-leading-normal));
+	--hx-style-leading-relaxed: 1.75;
+	--hx-style-leading-compact: 1.25;
+	--hx-style-leading-copy: 1.45;
+	--hx-style-leading-label: 16px;
+	--hx-style-leading-tab: 20px;
+	--hx-style-tracking-tight: -0.02em;
+	--hx-style-tracking-normal: normal;
+	--hx-style-tracking-wide: 0.04em;
+	--hx-style-tracking-label: 0.08em;
+	--hx-style-tracking-caps: 0.1em;
+	--hx-style-tracking-code: 0.15em;
+	--hx-style-numeric-tabular: tabular-nums;
+	--hx-style-synthesis-none: none;
+	--hx-style-body-small: var(--hx-type-size-sm)/var(--hx-style-leading-normal)
+		var(--hx-font-family-body);
+	--hx-style-code: var(--hx-type-size-sm)/var(--hx-style-leading-normal) var(--hx-font-family-code);
+	--hx-style-code-compact: var(--hx-type-size-compact)/var(--hx-style-leading-normal)
+		var(--hx-font-family-code);
+	--hx-style-code-small: var(--hx-type-size-xs)/var(--hx-style-leading-normal)
+		var(--hx-font-family-code);
+	--hx-space-section: var(--hx-space-28);
+	--hx-space-control: var(--hx-space-14);
+	--hx-space-inline: var(--hx-space-12);
+	--hx-space-1: 1px;
+	--hx-space-2: 2px;
+	--hx-space-3: 3px;
+	--hx-space-4: 4px;
+	--hx-space-5: 5px;
+	--hx-space-6: 6px;
+	--hx-space-7: 7px;
+	--hx-space-8: 8px;
+	--hx-space-9: 9px;
+	--hx-space-10: 10px;
+	--hx-space-11: 11px;
+	--hx-space-12: 12px;
+	--hx-space-13: 13px;
+	--hx-space-14: 14px;
+	--hx-space-15: 15px;
+	--hx-space-16: 16px;
+	--hx-space-18: 18px;
+	--hx-space-20: 20px;
+	--hx-space-22: 22px;
+	--hx-space-24: 24px;
+	--hx-space-26: 26px;
+	--hx-space-28: 28px;
+	--hx-space-30: 30px;
+	--hx-space-32: 32px;
+	--hx-space-36: 36px;
+	--hx-space-38: 38px;
+	--hx-space-40: 40px;
+	--hx-space-42: 42px;
+	--hx-space-44: 44px;
+	--hx-space-48: 48px;
+	--hx-space-50: 50px;
+	--hx-space-64: 64px;
+	--hx-space-70: 70px;
+	--hx-space-76: 76px;
+	--hx-space-96: 96px;
+	--hx-border-thin: 1px;
+	--hx-border-medium: 1.5px;
+	--hx-border-thick: 2px;
+	--hx-border-heavy: 3px;
+	--hx-radius-control: var(--hx-radius-compact);
+	--hx-radius-panel: var(--hx-radius);
+	--hx-radius-hairline: 2px;
+	--hx-radius-xsmall: 4px;
+	--hx-radius-compact: 6px;
+	--hx-radius-small: 8px;
+	--hx-radius: 10px;
+	--hx-radius-large: 12px;
+	--hx-radius-sheet: 14px;
+	--hx-radius-xlarge: 16px;
+	--hx-radius-pill: 999px;
+	--hx-radius-round: 50%;
+	--hx-shadow-popover: 0 8px 24px var(--hx-color-shadow);
+	--hx-shadow-overlay: 0 16px 40px var(--hx-color-shadow);
+	--hx-shadow-dialog: 0 24px 80px var(--hx-color-shadow);
+	--hx-shadow-sheet: 0 -24px 64px var(--hx-color-shadow);
+	--hx-shadow-ring: 0 0 0 var(--hx-border-thin) var(--hx-color-border);
+	--hx-shadow-ring-strong: 0 0 0 var(--hx-border-thin) var(--hx-color-border-strong);
+	--hx-shadow-halo: 0 0 0 var(--hx-border-heavy) var(--hx-color-primary-tint);
+	--hx-shadow-selected: inset var(--hx-border-thick) 0 0 var(--hx-color-primary);
+	--hx-effect-blur-subtle: blur(3px);
+	--hx-effect-blur-strong: blur(5px);
+	--hx-effect-hover-dim: brightness(0.95);
+	--hx-effect-pressed: brightness(0.83);
+	--hx-effect-fade-out: opacity(0);
+	--hx-opacity-faint: 0.18;
+	--hx-opacity-disabled: 0.45;
+	--hx-opacity-half: 0.5;
+	--hx-opacity-dim: 0.55;
+	--hx-opacity-outgoing-muted: 0.56;
+	--hx-opacity-secondary: 0.75;
+	--hx-opacity-full: 1;
+	--hx-motion-fast: 0.15s;
+	--hx-motion-rise: 180ms;
+	--hx-motion-reveal: 0.2s;
+	--hx-motion-stagger: 0.3s;
+	--hx-motion-collapse: 320ms;
+	--hx-motion-spin: 0.9s;
+	--hx-motion-pulse: 1.6s;
+	--hx-motion-linear: linear;
+	--hx-motion-ease: ease;
+	--hx-motion-ease-out: ease-out;
+	--hx-motion-ease-in-out: ease-in-out;
+	--hx-layer-behind: -1;
+	--hx-layer-raised: 1;
+	--hx-layer-raised-top: 2;
+	--hx-layer-tabbar: 10;
+	--hx-layer-dropdown: 20;
+	--hx-layer-sticky: 30;
+	--hx-layer-floating: 35;
+	--hx-layer-popover: 40;
+	--hx-layer-remote-tabbar: 45;
+	--hx-layer-overlay: 50;
+	--hx-layer-sheet-scrim: 55;
+	--hx-layer-fullscreen: 60;
+	--hx-gutter: clamp(16px, 2.2vw, 28px);
+	--hx-nav-gap: clamp(10px, 1.1vw, 22px);
+	--hx-nav-gap-wide: clamp(10px, 2.2vw - 21px, 22px);
+	--hx-layout-contract-example: 16rem;
+	--hx-layout-dialog-offset: min(12vh, 96px);
+	--hx-layout-chat-bubble: 54px;
+	--hx-layout-personal-tabbar: 60px;
+	--hx-layout-remote-tabbar: 74px;
+	--hx-layout-personal-sheet-clearance: 84px;
+	--hx-layout-bar-clearance: 124px;
+	--hx-layout-bar-clearance-wrapped: 170px;
+	--hx-layout-bar-clearance-stacked: 220px;
+	--hx-layout-bar-clearance-phone: 96px;
+	--hx-layout-zoom-view: max(320px, calc(100dvh - 340px));
+	--hx-layout-zoom-view-compact: max(320px, calc(100dvh - 132px));
+	/* A media query cannot read a variable, so each threshold repeats its breakpoint literally. */
+	--hx-breakpoint-phone-small: 480px;
+	--hx-breakpoint-phone: 560px;
+	--hx-breakpoint-tablet-small: 720px;
+	--hx-breakpoint-tablet: 900px;
+	--hx-breakpoint-laptop: 1100px;
+	--hx-breakpoint-desktop: 1250px;
+	--hx-breakpoint-wide: 1420px;
+	--hx-breakpoint-width-360: 360px;
+	--hx-breakpoint-width-420: 420px;
+	--hx-breakpoint-width-520: 520px;
+	--hx-breakpoint-width-600: 600px;
+	--hx-breakpoint-width-640: 640px;
+	--hx-breakpoint-width-650: 650px;
+	--hx-breakpoint-width-680: 680px;
+	--hx-breakpoint-width-700: 700px;
+	--hx-breakpoint-width-760: 760px;
+	--hx-breakpoint-width-850: 850px;
+	--hx-breakpoint-width-920: 920px;
+	--hx-breakpoint-width-1000: 1000px;
+	--hx-breakpoint-width-1409: 1409px;
+	--hx-breakpoint-width-1650: 1650px;
+	--hx-breakpoint-width-1800: 1800px;
+	--hx-breakpoint-container-narrow: 400px;
+	--hx-breakpoint-container-wide: 800px;
+	--hx-breakpoint-short-height: 560px;
+	/* Compatibility: older names, each forwarded to the choice that replaced it. */
+	--hx-bg: var(--hx-color-background);
+	--hx-gold: var(--hx-color-primary);
+	--hx-muted: var(--hx-color-text-muted);
+	--hx-font-family-sans: var(--hx-font-family-body);
+	--gold: var(--hx-color-primary);
+	--muted: var(--hx-color-text-muted);
+	--line: var(--hx-color-border);
+	--panel: var(--hx-color-surface);
+	--ink: var(--hx-color-background);
+}
+/* HARNESS_SHELL_TOKENS_END */
+:root {
+	color-scheme: light;
+	--hx-color-primary: #755200;
+	--hx-color-primary-fill: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-primary-soft: #f3c33b38;
+	--hx-color-success: #0c6645;
+	--hx-color-success-soft: #34d3992e;
+	--hx-color-success-line: #22806566;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-surface-raised: #e4e8ed;
+	--hx-color-surface-card: #fafcfe;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
+	--hx-color-border: #d2d6dc;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-chip-grey: #e3e6eb;
+	--hx-color-selected: #0d1a2614;
+	--hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-type-size-xs: 0.75rem;
+	--hx-type-size-compact: 0.8125rem;
+	--hx-type-size-sm: 0.875rem;
+	--hx-type-size-base: 1rem;
+	--hx-type-size-2xl: 1.5rem;
+	--hx-style-weight-medium: 500;
+	--hx-style-weight-semibold: 600;
+	--hx-style-leading-tight: 1.2;
+	--hx-style-leading-normal: 1.5;
+	--hx-space-4: 4px;
+	--hx-space-6: 6px;
+	--hx-space-8: 8px;
+	--hx-space-10: 10px;
+	--hx-space-12: 12px;
+	--hx-space-14: 14px;
+	--hx-space-16: 16px;
+	--hx-space-20: 20px;
+	--hx-space-44: 44px;
+	--hx-border-thin: 1px;
+	--hx-radius-compact: 6px;
+	--hx-radius: 10px;
+	--hx-radius-pill: 999px;
+	--hx-radius-round: 50%;
+}
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-fill: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-primary-soft: color-mix(in srgb, #f3c33b 12%, transparent);
+	--hx-color-success: #34d399;
+	--hx-color-success-soft: color-mix(in srgb, #34d399 14%, transparent);
+	--hx-color-success-line: color-mix(in srgb, #34d399 40%, transparent);
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-surface-raised: #14273a;
+	--hx-color-surface-card: #14273a;
+	--hx-color-text: #f2f5fa;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-border: #1f3144;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-chip-grey: #1f3144;
+	--hx-color-selected: color-mix(in srgb, #f2f5fa 8%, transparent);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+svg { flex: none; display: block; }
+.vault {
+	display: flex; flex-direction: column;
+	flex: 1 0 auto; width: 100%; height: 100%; min-height: 100%; min-width: 0; max-width: 100%;
+	background: var(--hx-color-background);
+	color: var(--hx-color-text);
+	font-family: var(--hx-font-family-body);
+	font-size: var(--hx-type-size-sm);
+	line-height: var(--hx-style-leading-normal);
+}
+.top {
+	flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--hx-space-12);
+	min-height: 56px; padding: var(--hx-space-6) var(--hx-space-16);
+	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+}
+.brand {
+	display: flex; align-items: center; gap: var(--hx-space-8); min-width: 0;
+	font-weight: var(--hx-style-weight-semibold); font-size: var(--hx-type-size-base);
+}
+.sidebar-logo { width: 20px; height: 20px; flex: none; fill: var(--hx-color-primary-fill); }
+.badge {
+	display: inline-flex; align-items: center; gap: var(--hx-space-6); flex: none;
+	min-height: 28px; padding: var(--hx-space-4) var(--hx-space-10);
+	border: var(--hx-border-thin) solid var(--hx-color-success-line);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-success-soft); color: var(--hx-color-success);
+	font-size: var(--hx-type-size-xs); font-weight: var(--hx-style-weight-semibold); line-height: 1.2;
+	white-space: nowrap;
+}
+.page {
+	flex: 1; min-height: 0; min-width: 0;
+	padding: var(--hx-space-16);
+	display: flex; flex-direction: column; gap: var(--hx-space-20);
+}
+.page h1 {
+	font-size: var(--hx-type-size-2xl); line-height: var(--hx-style-leading-tight);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hx-space-8); }
+.btn {
+	display: inline-flex; align-items: center; justify-content: center; gap: var(--hx-space-8);
+	flex: 1 1 auto; min-height: var(--hx-space-44); padding: 0 var(--hx-space-12);
+	border-radius: var(--hx-radius-compact);
+	font: inherit; font-size: var(--hx-type-size-sm); font-weight: var(--hx-style-weight-semibold);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	background: var(--hx-color-surface-raised); color: var(--hx-color-text);
+	white-space: nowrap; cursor: pointer;
+}
+.btn.primary {
+	background: var(--hx-color-primary-fill); border-color: var(--hx-color-primary-fill);
+	color: var(--hx-color-primary-contrast);
+}
+.tiles {
+	display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--hx-space-12); width: 100%; list-style: none;
+}
+.tile {
+	aspect-ratio: 1 / 1; min-width: 0;
+	background: var(--hx-color-surface-card);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius);
+	padding: var(--hx-space-14);
+	display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--hx-space-8);
+}
+.ico {
+	width: 44px; height: 44px; flex: none; border-radius: var(--hx-radius-compact);
+	background: var(--hx-color-surface-raised); border: var(--hx-border-thin) solid var(--hx-color-border);
+	display: flex; align-items: center; justify-content: center; color: var(--hx-color-text-supporting);
+}
+.meta { min-width: 0; max-width: 100%; }
+.name { font-weight: var(--hx-style-weight-semibold); font-size: var(--hx-type-size-base); line-height: 1.3; overflow-wrap: anywhere; }
+.sub { color: var(--hx-color-text-muted); font-size: var(--hx-type-size-xs); line-height: 1.4; }
+.chip {
+	display: inline-flex; align-items: center; gap: var(--hx-space-6);
+	padding: 2px var(--hx-space-12); border: var(--hx-border-thin) solid transparent;
+	border-radius: var(--hx-radius-pill);
+	font-size: var(--hx-type-size-xs); font-weight: var(--hx-style-weight-medium); line-height: 1.2;
+	background: var(--hx-color-chip-grey); color: var(--hx-color-text-supporting); white-space: nowrap;
+}
+.chip i { width: 6px; height: 6px; flex: none; border-radius: var(--hx-radius-round); background: var(--hx-color-text-muted); }
+.chip.ok { background: var(--hx-color-success-soft); color: var(--hx-color-success); border-color: var(--hx-color-success-line); }
+.chip.ok i { background: var(--hx-color-success); }
+.status {
+	display: flex; align-items: flex-start; gap: var(--hx-space-8);
+	color: var(--hx-color-text-muted); font-size: var(--hx-type-size-xs); line-height: 1.4;
+}
+.status i { width: 8px; height: 8px; margin-top: 4px; flex: none; border-radius: var(--hx-radius-round); background: var(--hx-color-success); }
+.status span { min-width: 0; }
+/* HARNESS_SHELL_FRAME_START */
+.phone-tab-bar-bar {
+		display: flex;
+		justify-content: space-between;
+		box-sizing: border-box;
+		width: 100%;
+		padding: 11px 6px 32px;
+		border-top: 1px solid var(--hx-color-border);
+		background: var(--hx-color-background);
+	}
+	.phone-tab-bar-tab {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 3px;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 14px;
+		color: var(--hx-color-text-supporting);
+	}
+	.phone-tab-bar-tab-current {
+		color: var(--hx-color-text);
+	}
+	.phone-tab-bar-ink-muted {
+		display: flex;
+		color: var(--hx-color-text-supporting);
+		font-weight: 600;
+	}
+	.phone-tab-bar-ink-current {
+		display: flex;
+		color: var(--hx-color-text);
+		font-weight: 700;
+	}
+	.phone-tab-bar-icon-wrap {
+		position: relative;
+		display: flex;
+	}
+	.phone-tab-bar-icon {
+		flex: none;
+		display: block;
+		width: var(--phone-tab-bar-icon-size, 20px);
+		height: var(--phone-tab-bar-icon-size, 20px);
+	}
+	.phone-tab-bar-label {
+		font-size: 11px;
+		line-height: 14px;
+		white-space: nowrap;
+	}
+	.phone-tab-bar-count {
+		position: absolute;
+		top: -8px;
+		right: -9px;
+		box-sizing: border-box;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 16px;
+		height: 16px;
+		padding: 0 4px;
+		border-radius: 999px;
+		font-size: 10px;
+		font-weight: 700;
+		line-height: 1;
+		white-space: nowrap;
+	}
+	.phone-tab-bar-count-error {
+		background: var(--hx-color-error);
+		color: var(--hx-color-primary-contrast);
+	}
+	.phone-tab-bar-count-primary {
+		background: var(--hx-color-primary-fill);
+		color: var(--hx-color-text);
+	}
+	.phone-tab-bar-bar-pb {
+		padding: 8px 0 10px;
+		height: 63px;
+		--phone-tab-bar-icon-size: 22px;
+	}
+	.phone-tab-bar-bar-pb .phone-tab-bar-ink-muted {
+		color: var(--hx-color-text-muted);
+	}
+	.phone-tab-bar-bar-pb .phone-tab-bar-label {
+		font-size: 10px;
+	}
+	.phone-tab-bar-bar-counted {
+		height: 81px;
+		padding: 6px 8px 0;
+		--phone-tab-bar-icon-size: 22px;
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-tab {
+		min-height: 44px;
+		gap: 2px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		font-family: inherit;
+		color: var(--hx-color-text-muted);
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-ink-muted {
+		color: var(--hx-color-text-muted);
+		font-weight: 400;
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-label {
+		line-height: 1.2;
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-count {
+		top: -6px;
+		right: -10px;
+		min-width: 18px;
+		height: 18px;
+		padding: 0 5px;
+		font-size: 11px;
+		line-height: 18px;
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-count-error {
+		background: var(--hx-color-error-fill);
+		color: var(--hx-color-primary-contrast);
+	}
+	.phone-tab-bar-bar-counted .phone-tab-bar-count-primary {
+		background: var(--hx-color-warning-fill);
+		color: var(--hx-color-text);
+	}
+html,body{width:390px;max-width:100%;height:844px;margin:0;padding:0;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body,Inter,ui-sans-serif,system-ui,sans-serif)}
+.hub-shell-frame{display:flex;width:390px;height:844px;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text)}
+.hub-shell-phone{flex-direction:column}
+.hub-shell-content{flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+[data-harness-component='sidebar'].sidebar{height:100%;min-height:844px}
+[data-harness-component='sidebar'] .sidebar-slot:empty{display:none}
+[data-harness-component='phone-tab-bar']{--phone-tab-bar-icon-size:20px}
+[data-harness-component='sidebar'] .sidebar-count-primary,.phone-tab-bar-count-primary{color:var(--hx-color-text)}
+[data-harness-component='sidebar'] .sidebar-brand::before,[data-harness-component='sidebar'] .sidebar-brand::after{content:none !important;display:none !important}
+[data-harness-component='sidebar'] .sidebar-logo{display:block !important;width:14px !important;height:14px !important;fill:var(--hx-color-primary-fill) !important}
+/* HARNESS_SHELL_FRAME_END */</style></head><body><div class="hub-frame hub-shell-frame hub-shell-phone"><div class="hub-shell-content"><!-- @harness-view overview -->
+<div class="vault">
+	<header class="top">
+		<div class="brand"><svg class="sidebar-logo" viewBox="0 0 14 14" aria-hidden="true" ><rect width="14" height="14" rx="4" /></svg>Harness Hub</div>
+		<span class="badge" role="img" aria-label="3 computers trusted"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>3</span>
+	</header>
+	<main class="page">
+		<h1>Vault settings</h1>
+
+		<div class="actions" role="group" aria-label="Vault actions">
+			<button class="btn primary" type="button">
+				<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				Backup
+			</button>
+			<button class="btn" type="button" aria-haspopup="dialog">
+				<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15L6 17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+				Notifications
+			</button>
+		</div>
+
+		<ul class="tiles" aria-label="Your computers trusted via your account">
+			<li class="tile">
+				<div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></div>
+				<div class="meta"><div class="name">Studio Mac</div><div class="sub">Active now</div></div>
+				<span class="chip ok"><i></i>Connected</span>
+			</li>
+			<li class="tile">
+				<div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a1 1 0 011 1v9H4V7a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 19h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+				<div class="meta"><div class="name">Atlas Book</div><div class="sub">Synced 2 min ago</div></div>
+				<span class="chip ok"><i></i>Connected</span>
+			</li>
+			<li class="tile">
+				<div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 13h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></div>
+				<div class="meta"><div class="name">Birch Mini</div><div class="sub">Seen 1 hour ago</div></div>
+				<span class="chip"><i></i>Idle</span>
+			</li>
+		</ul>
+
+		<p class="status"><i></i><span>Trusted via your Google account · Last backup not recorded</span></p>
+	</main>
+</div></div><nav class="phone-tab-bar-bar" aria-label="Primary" data-harness-component="phone-tab-bar"><div class="phone-tab-bar-tab"><span class="phone-tab-bar-icon-wrap"><span class="phone-tab-bar-ink phone-tab-bar-ink-muted"><svg class="phone-tab-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7" /> <path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8" /></svg></span></span><span class="phone-tab-bar-label phone-tab-bar-ink phone-tab-bar-ink-muted">Home</span></div><div class="phone-tab-bar-tab"><span class="phone-tab-bar-icon-wrap"><span class="phone-tab-bar-ink phone-tab-bar-ink-muted"><svg class="phone-tab-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="4" height="16" rx="1" /> <rect x="10" y="4" width="4" height="10" rx="1" /> <rect x="16.5" y="4" width="4" height="13" rx="1" /></svg></span><span class="phone-tab-bar-count phone-tab-bar-count-error">3</span></span><span class="phone-tab-bar-label phone-tab-bar-ink phone-tab-bar-ink-muted">Tasks</span></div><div class="phone-tab-bar-tab"><span class="phone-tab-bar-icon-wrap"><span class="phone-tab-bar-ink phone-tab-bar-ink-muted"><svg class="phone-tab-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /> <path d="M10 20.5a2 2 0 0 0 4 0" /></svg></span><span class="phone-tab-bar-count phone-tab-bar-count-primary">2</span></span><span class="phone-tab-bar-label phone-tab-bar-ink phone-tab-bar-ink-muted">Reminders</span></div><div class="phone-tab-bar-tab"><span class="phone-tab-bar-icon-wrap"><span class="phone-tab-bar-ink phone-tab-bar-ink-muted"><svg class="phone-tab-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="8" width="15" height="11" rx="2.5" /> <path d="M12 8V4.5M2.5 12v3M21.5 12v3" /> <circle cx="12" cy="3.5" r="1" fill="currentColor" stroke="none" /> <circle cx="9" cy="13" r="1.3" fill="currentColor" stroke="none" /> <circle cx="15" cy="13" r="1.3" fill="currentColor" stroke="none" /></svg></span></span><span class="phone-tab-bar-label phone-tab-bar-ink phone-tab-bar-ink-muted">Agents</span></div><div class="phone-tab-bar-tab phone-tab-bar-tab-current" aria-current="page"><span class="phone-tab-bar-icon-wrap"><span class="phone-tab-bar-ink phone-tab-bar-ink-current"><svg class="phone-tab-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor" stroke="none" /> <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none" /> <circle cx="19" cy="12" r="1.8" fill="currentColor" stroke="none" /></svg></span></span><span class="phone-tab-bar-label phone-tab-bar-ink phone-tab-bar-ink-current">More</span></div></nav></div></body></html>

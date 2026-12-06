@@ -9,6 +9,7 @@ import type {
 	ShellNavItem,
 	ShellTabItem
 } from './designSharedShell.types';
+import { requireShellSelection } from './designHubAppMap';
 import {
 	defaultPhoneTabCss,
 	defaultSidebarCss,
@@ -20,20 +21,10 @@ import {
 } from './designSharedShellExtract';
 import { escHtml } from './designSharedShellHtml';
 import { loadThemeTokens } from './designSharedShellTokens';
+export { expectedShellSelection, requireShellSelection } from './designHubAppMap';
 export { extractPageContent } from './designSharedShellHtml';
 
 const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
-
-const navTargets: [RegExp, { sidebar: string; phoneTab: string }][] = [
-	[/Settings/i, { sidebar: 'settings', phoneTab: 'more' }],
-	[/Reminders?/i, { sidebar: 'reminders', phoneTab: 'reminders' }],
-	[/Tasks?|TaskDetail/i, { sidebar: 'tasks', phoneTab: 'tasks' }],
-	[/Agents?/i, { sidebar: 'agents', phoneTab: 'agents' }],
-	[/Projects?/i, { sidebar: 'projects', phoneTab: 'more' }],
-	[/Scheduled/i, { sidebar: 'scheduled', phoneTab: 'more' }],
-	[/Plans?|PlanDetail/i, { sidebar: 'plans', phoneTab: 'more' }],
-	[/Home/i, { sidebar: 'home', phoneTab: 'home' }]
-];
 
 /** Whether a target explicitly names a standalone overlay, game, or non-Hub-shell screen. */
 export function isNonShellTarget(target: string): boolean {
@@ -48,18 +39,9 @@ export function isNonShellTarget(target: string): boolean {
 export function usesHubShell(target: string): boolean {
 	if (isNonShellTarget(target)) return false;
 	const clean = target.replace(/^the page\s+/i, '').trim();
-	return /^(?:Hub|Vault|Tracker|Private|Lists|Reminders|Tasks|Plans|Scheduled|ConnectDevice|Xfeed)/i.test(
+	return /^(?:Hub|Vault|Tracker|Private|Lists|Reminders|Tasks|Plans|Scheduled|ConnectDevice|NewDevice|Xfeed)/i.test(
 		clean
 	);
-}
-
-/** Expected active sidebar link and phone tab when the page target names a primary Hub route. */
-export function expectedShellSelection(target: string): { sidebar?: string; phoneTab?: string } {
-	const clean = target.replace(/^the page\s+/i, '').trim();
-	for (const [pattern, selection] of navTargets) {
-		if (pattern.test(clean)) return selection;
-	}
-	return {};
 }
 
 /** Load the canonical `Sidebar` and `PhoneTabBar` layout components from the project's registry. */
@@ -125,17 +107,24 @@ export function renderSharedShell(
 	layout: ReferenceLayout,
 	size: ArtboardSize
 ): SharedShellLayout {
-	const selected = expectedShellSelection(target);
-	const activeNav = selected.sidebar ?? 'home';
-	const activeTab = selected.phoneTab ?? 'home';
+	const { sidebar: activeNav, phoneTab: activeTab } = requireShellSelection(target);
+	const headerLockSel = [
+		'.hub-shell-content > header',
+		".hub-shell-content > :not(.card):not(article):not([role='dialog']):not([aria-modal='true']) > header",
+		'.hub-shell-content > .topbar',
+		".hub-shell-content > :not(.card):not(article):not([role='dialog']):not([aria-modal='true']) > .topbar",
+		".hub-shell-content > [data-harness-component='page-header']",
+		".hub-shell-content > :not(.card):not(article):not([role='dialog']):not([aria-modal='true']) > [data-harness-component='page-header']"
+	].join(',');
 	const frameCss = `
 html,body{width:${size.width}px;max-width:100%;height:${size.height}px;margin:0;padding:0;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body,Inter,ui-sans-serif,system-ui,sans-serif)}
-.hub-shell-frame{display:flex;width:${size.width}px;height:${size.height}px;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text)}
+.hub-shell-frame{display:flex;width:${size.width}px;height:${size.height}px;overflow:hidden;background:var(--hx-color-background) !important;color:var(--hx-color-text)}
 .hub-shell-phone{flex-direction:column}
-.hub-shell-content{flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
-[data-harness-component='sidebar'].sidebar{height:100%;min-height:${size.height}px}
+.hub-shell-content{flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:var(--hx-color-background)}
+${headerLockSel}{background:var(--hx-color-background) !important;background-color:var(--hx-color-background) !important}
+[data-harness-component='sidebar'].sidebar{width:220px !important;flex:0 0 220px !important;height:100% !important;min-height:${size.height}px !important;background:var(--hx-color-surface) !important;border-right:1px solid var(--hx-color-border) !important}
 [data-harness-component='sidebar'] .sidebar-slot:empty{display:none}
-[data-harness-component='phone-tab-bar']{--phone-tab-bar-icon-size:20px}
+[data-harness-component='phone-tab-bar']{--phone-tab-bar-icon-size:20px;background:var(--hx-color-background) !important;border-top:1px solid var(--hx-color-border) !important}
 [data-harness-component='sidebar'] .sidebar-count-primary,.phone-tab-bar-count-primary{color:var(--hx-color-text)}
 [data-harness-component='sidebar'] .sidebar-brand::before,[data-harness-component='sidebar'] .sidebar-brand::after{content:none !important;display:none !important}
 [data-harness-component='sidebar'] .sidebar-logo{display:block !important;width:14px !important;height:14px !important;fill:var(--hx-color-primary-fill) !important}`.trim();
@@ -184,11 +173,14 @@ export function composeSharedShellArtboard(
 		return '';
 	});
 	const bodyMatch = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(stripped);
-	const inner = (bodyMatch ? bodyMatch[1] : stripped).trim();
+	const inner = (bodyMatch ? bodyMatch[1] : stripped)
+		.replace(/<meta\b[^>]*name=["']artboard-size["'][^>]*>/gi, '')
+		.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
+		.trim();
 	const body = rendered.markup.replace('<!-- PAGE_CONTENT -->', inner);
 	const shellTokens = `/* HARNESS_SHELL_TOKENS_START */\n${shell.lightTokensCss}\n${shell.darkTokensCss}\n/* HARNESS_SHELL_TOKENS_END */`;
 	const shellFrame = `/* HARNESS_SHELL_FRAME_START */\n${rendered.css}\n/* HARNESS_SHELL_FRAME_END */`;
-	const allCss = [shellTokens, ...styles, shellFrame].join('\n');
+	const allCss = [...styles, shellTokens, shellFrame].join('\n');
 	const box = `${size.width}x${size.height}`;
 	const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="artboard-size" content="${box}"><title>${escHtml(target)}: ${layout}</title><style>${allCss}</style></head><body>${body}</body></html>`;
 	return { rendered, html };

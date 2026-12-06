@@ -4,6 +4,10 @@ import type { Browser } from '@playwright/test';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { designProductRules } from '../../../src/commands/development-tooling/build-command/designProductRules';
 import { selfCheck } from '../../../src/commands/development-tooling/build-command/designSelfCheck';
+import {
+	composeSharedShellArtboard,
+	loadSharedShell
+} from '../../../src/commands/development-tooling/build-command/designSharedShell';
 import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import { DesignCanvasService } from '../../../src/services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { withTempDir } from '../../support/temporary';
@@ -170,17 +174,25 @@ nav button{flex:1;min-height:44px}
 
 test('passes a 2-card grid on desktop and tablet without flagging row lists or collapsing nested/untitled cards', () =>
 	withTempDir('sc-two-card-grid-', async (root) => {
-		const boards = threeBoards(
-			(layout) => {
-				const sidebar =
-					layout === 'phone' ? '' : `<aside>${hubBrand}<nav>${hubLinks('Home')}</nav></aside>`;
-				const tabbar = layout === 'phone' ? `<nav class="tabbar">${hubTabs('Home')}</nav>` : '';
-				return `${sidebar}<main><h1>Overview</h1><section class="grid"><article class="card"><h4>Active</h4><ul class="rows"><li>Atlas build</li><li>Birch deploy</li><li>Cedar audit</li></ul></article><article class="card"><h4>Queued</h4><ul class="rows"><li>Delta sync</li><li>Echo backup</li><li>Foxtrot test</li></ul></article></section></main>${tabbar}`;
-			},
-			{
-				extraCss: `.grid{display:grid;grid-template-columns:${`repeat(2,minmax(0,1fr))`};gap:16px}@media (max-width:900px){.grid{grid-template-columns:1fr}}.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px}.rows{list-style:none;padding:0}.rows li{padding:10px 0;min-height:44px}`
-			}
-		);
+		const shell = await loadSharedShell(process.cwd());
+		const specs = [
+			{ name: 'Desktop', layout: 'desktop' as const, width: 1440, height: 900 },
+			{ name: 'Tablet', layout: 'tablet' as const, width: 834, height: 1194 },
+			{ name: 'Phone', layout: 'phone' as const, width: 390, height: 844 }
+		];
+		const css = `<style>main{flex:1;padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media (max-width:900px){.grid{grid-template-columns:1fr}}.card{background:var(--hx-color-surface-card);border:1px solid var(--hx-color-border);border-radius:10px;padding:12px}.rows{list-style:none;padding:0;margin:0}.rows li{padding:10px 0;min-height:44px}</style>`;
+		const content = `${css}<main><h1>Overview</h1><section class="grid"><article class="card"><h4>Active</h4><ul class="rows"><li>Atlas build</li><li>Birch deploy</li><li>Cedar audit</li></ul></article><article class="card"><h4>Queued</h4><ul class="rows"><li>Delta sync</li><li>Echo backup</li><li>Foxtrot test</li></ul></article></section></main>`;
+		const boards = specs.map(({ name, layout, width, height }) => ({
+			name,
+			title: name,
+			size: { width, height },
+			html: composeSharedShellArtboard(
+				shell,
+				'HubOverviewPage',
+				{ layout, size: { width, height } },
+				content
+			).html
+		}));
 		const check = await runSelfCheck(root, 'HubOverviewPage', boards, { hasReferences: false });
 		expect(check.problems).toEqual([]);
 	}));
