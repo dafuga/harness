@@ -113,8 +113,9 @@ test('native launches with a policy drop the Codex sandbox bypass and add the al
 	const egress = claudeEgressArguments(policy);
 	const allowlist = JSON.parse(egress[egress.indexOf('--settings') + 1]);
 	expect(claudeSettings(claude)).toEqual({ ...allowlist, ...modelLimit });
-	expect(claude?.argv).toEqual(
-		expect.arrayContaining(egress.filter((arg) => !arg.startsWith('{')))
+	expect(claude?.argv).toContain('--strict-mcp-config');
+	expect(claude?.argv[claude.argv.indexOf('--disallowedTools') + 1]).toBe(
+		'WebFetch,WebSearch,mcp__claude-artifacts__*,mcp__claude_ai_Claude_Docs__*'
 	);
 	expect(claude?.argv).not.toContain('--remote-control');
 });

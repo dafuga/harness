@@ -23,6 +23,7 @@ import { buildFlexityIssueHandling } from '../tracker-adapter-poll-service/githu
 
 const launchRules = [
 	'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
+	'Never publish claude.ai artifact pages, Claude Docs, or Project Reports (Project Reports are OFF), and never open tabs in Daniel’s browser.',
 	'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
 	'',
 	'## Tests',

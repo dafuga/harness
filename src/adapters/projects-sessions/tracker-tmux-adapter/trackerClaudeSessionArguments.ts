@@ -3,10 +3,12 @@ import { trackerEgressArguments } from '../../../utils/projects-sessions/tracker
 import type { TrackerEgressPolicy } from '../../../utils/projects-sessions/trackerEgressPolicy.types';
 import type { TrackerNativeLaunch } from './trackerManagedHostLauncher.types';
 
+const disallowedTools = ['mcp__claude-artifacts__*', 'mcp__claude_ai_Claude_Docs__*'];
+
 /**
- * Permission and session flags: skip prompts, name the session for Remote Control, fix its id so
- * its transcript can be found, and keep in-session model switches away from Fable unless the run
- * itself is on Fable.
+ * Permission and session flags: skip prompts, disable external MCP/artifact publishing connectors,
+ * name the session for Remote Control, fix its id so its transcript can be found, and keep
+ * in-session model switches away from Fable unless the run itself is on Fable.
  */
 export function claudeSessionArguments(
 	model: string,
@@ -19,6 +21,9 @@ export function claudeSessionArguments(
 	if (!egress)
 		return [
 			'--dangerously-skip-permissions',
+			'--strict-mcp-config',
+			'--disallowedTools',
+			disallowedTools.join(','),
 			...(sessionName ? ['--remote-control', sessionName] : []),
 			...session,
 			'--settings',
@@ -28,5 +33,9 @@ export function claudeSessionArguments(
 	const restricted = trackerEgressArguments('claude', egress);
 	const at = restricted.indexOf('--settings') + 1;
 	restricted[at] = JSON.stringify({ ...JSON.parse(restricted[at]), availableModels });
+	const disallowedAt = restricted.indexOf('--disallowedTools') + 1;
+	if (disallowedAt > 0)
+		restricted[disallowedAt] = [restricted[disallowedAt], ...disallowedTools].join(',');
+	else restricted.push('--disallowedTools', disallowedTools.join(','));
 	return [...restricted, '--dangerously-skip-permissions', ...session];
 }

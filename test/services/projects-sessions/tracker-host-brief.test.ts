@@ -59,6 +59,8 @@ test('every session brief points browser work at the automation Chrome, not the 
 	expect(brief).toContain('http://127.0.0.1:9333');
 	expect(brief).toContain('Do not turn on or ask for remote debugging');
 	expect(brief).toContain('~/.local/bin/automation-signin request github');
+	expect(brief).toContain('Never publish claude.ai artifact pages');
+	expect(brief).toContain('Project Reports are OFF');
 	expect(brief.indexOf('## Asking Daniel')).toBeLessThan(brief.indexOf('## Automation Chrome'));
 });
 
