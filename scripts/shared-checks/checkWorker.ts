@@ -1,12 +1,7 @@
 // @harness-uid u_sbz3zzk4fx
-import { hostname } from 'node:os';
-import {
-	CandidateConflict,
-	checkGit,
-	checkMain,
-	combineCandidates,
-	unpinCandidate
-} from './checkGit';
+import { dispatchExactCheck } from './checkExactDispatch';
+import { CandidateConflict, checkGit, checkMain, combineCandidates } from './checkGit';
+import { reportCompleted } from './checkNotifications';
 import type { CheckQueue } from './checkQueue';
 import type {
 	CheckBatch,
@@ -15,7 +10,7 @@ import type {
 	CheckWorkerDependencies
 } from './sharedCheck.types';
 
-/** Elect a worker, drain one compatible priority batch, and deliver durable results. */
+/** Elect one coordinator and drain compatible batches in priority order. */
 export async function workCheckQueue(
 	queue: CheckQueue,
 	deps: CheckWorkerDependencies
@@ -23,15 +18,72 @@ export async function workCheckQueue(
 	return await queue.work(async () => {
 		if (queue.pending().length) {
 			await Bun.sleep(750);
-			const waiting = queue.pending();
-			const first = waiting[0];
-			if (first) {
-				const batch = waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
-				await finishBatch(queue, batch, deps);
-			}
+			await drainBatches(queue, queue.pending(), deps);
 		}
 		await reportCompleted(queue, deps);
 	});
+}
+
+async function drainBatches(
+	queue: CheckQueue,
+	waiting: CheckRequest[],
+	deps: CheckWorkerDependencies
+) {
+	const first = waiting[0];
+	if (!first) return;
+	const second = waiting.find((request) => !batchCompatible(first, request));
+	const local = finishBatch(queue, takeBatch(waiting, first), deps);
+	if (
+		!first.exact ||
+		first.release ||
+		!second?.exact ||
+		second.release ||
+		second.repo !== first.repo ||
+		second.commit === first.commit
+	)
+		return await local;
+	return await workAlongsidePeer(queue, takeBatch(waiting, second), { first, local, deps });
+}
+
+async function workAlongsidePeer(
+	queue: CheckQueue,
+	batch: CheckRequest[],
+	{
+		first,
+		local,
+		deps
+	}: { first: CheckRequest; local: Promise<void>; deps: CheckWorkerDependencies }
+) {
+	const assigned = Promise.withResolvers<void>();
+	let running = true;
+	const remote = dispatchExactCheck(queue, batch, first, {
+		signal: deps.signal,
+		onClaim: assigned.resolve
+	}).finally(() => {
+		running = false;
+	});
+	try {
+		await local;
+		await Promise.race([remote, assigned.promise]);
+		while (running && !deps.signal.aborted) {
+			await reportCompleted(queue, deps);
+			const active = new Set(batch.map(({ id }) => id));
+			const waiting = queue.pending().filter(({ id }) => !active.has(id));
+			const next = waiting[0];
+			if (!next || sameCandidate(next, batch[0]!)) await Promise.race([remote, Bun.sleep(500)]);
+			else await finishBatch(queue, takeBatch(waiting, next), deps);
+		}
+	} finally {
+		await remote;
+	}
+}
+
+function sameCandidate(a: CheckRequest, b: CheckRequest): boolean {
+	return a.repo === b.repo && a.commit === b.commit;
+}
+
+function takeBatch(waiting: CheckRequest[], first: CheckRequest): CheckRequest[] {
+	return waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
 }
 
 async function finishBatch(
@@ -153,53 +205,4 @@ function remember(
 ): void {
 	const commits = batch.map(({ commit }) => commit);
 	for (const request of batch) results.set(request.id, { ...verdict, batch: commits });
-}
-
-export async function reportCompleted(
-	queue: CheckQueue,
-	deps: Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>
-): Promise<void> {
-	for (const { request, result } of queue.unreported()) {
-		try {
-			unpinCandidate(request);
-		} catch {
-			// A retained ref does not make an otherwise durable result disappear.
-		}
-		if (
-			result.status === 'passed' &&
-			(result.mode === 'focused' || result.mode === 'release') &&
-			result.base &&
-			result.tree &&
-			result.checks.length > 0
-		) {
-			await deps.recordReceipt?.(request, result).catch(() => {});
-		}
-		try {
-			if (request.item) await deps.note(request.item, trackerResult(request, result));
-			queue.reported(request.id);
-		} catch {
-			console.error(`Tracker delivery pending for check request ${request.id}.`);
-		}
-	}
-}
-
-function trackerResult(request: CheckRequest, result: CheckResult): string {
-	const { status, mode, base, tree, batch, elapsedMs, checks, detail } = result;
-	const executed = checks.filter(({ source }) => source === 'executed').length;
-	const reused = checks.length - executed;
-	const selection = checks.map(({ id }) => id).join(', ');
-	const ci = checks.find(({ source }) => source === 'github-ci')?.log;
-	return [
-		`Shared check ${status} on ${hostname()} for ${request.commit} (request ${request.id}).`,
-		mode ? `Mode ${mode}.` : '',
-		tree ? `Tree ${tree} against base ${base}.` : '',
-		status === 'cancelled'
-			? ''
-			: `Batch ${batch.map((commit) => commit.slice(0, 12)).join(', ')}. Elapsed ${elapsedMs} ms. ${executed} executed, ${reused} reused.`,
-		selection ? `Checks: ${selection.slice(0, 700)}.` : '',
-		ci ? `GitHub CI: ${ci}.` : '',
-		detail ?? ''
-	]
-		.filter(Boolean)
-		.join(' ');
 }

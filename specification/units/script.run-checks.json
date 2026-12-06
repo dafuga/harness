@@ -15,6 +15,12 @@
 			"scripts/shared-checks/checkBatching.ts",
 			"scripts/shared-checks/checkBatching.types.ts",
 			"scripts/shared-checks/checkCache.ts",
+			"scripts/shared-checks/checkClientWatch.ts",
+			"scripts/shared-checks/checkExactDispatch.ts",
+			"scripts/shared-checks/checkExactOffer.ts",
+			"scripts/shared-checks/checkExactPull.ts",
+			"scripts/shared-checks/checkExactReceipt.ts",
+			"scripts/shared-checks/checkExactWorker.ts",
 			"scripts/shared-checks/checkExecution.ts",
 			"scripts/shared-checks/checkExecution.types.ts",
 			"scripts/shared-checks/checkGit.ts",
@@ -22,12 +28,15 @@
 			"scripts/shared-checks/checkGitHub.types.ts",
 			"scripts/shared-checks/checkInvocation.ts",
 			"scripts/shared-checks/checkLease.ts",
+			"scripts/shared-checks/checkNotifications.ts",
+			"scripts/shared-checks/checkOutcome.ts",
 			"scripts/shared-checks/checkPlanning.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
 			"scripts/shared-checks/checkPrimaryShard.ts",
 			"scripts/shared-checks/checkProof.ts",
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
+			"scripts/shared-checks/checkToolchain.ts",
 			"scripts/shared-checks/checkTrackerCli.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
@@ -53,8 +62,21 @@
 			"SharedCheckCache.source",
 			"SharedCheckCache.save",
 			"SharedCheckCache.publish",
+			"verifiedEndedCheckRun",
+			"watchCheckClient",
+			"dispatchExactCheck",
+			"exactWorkerLifetime",
+			"exactOfferSocket",
+			"offerExactCheck",
+			"readProtocolLine",
+			"exactReceiptPrefix",
+			"exactPlanId",
+			"verifiedExactReceipt",
 			"executeCandidate",
+			"executePlannedCandidate",
 			"CheckOutcome",
+			"OutcomeFinish",
+			"CheckExecutionOptions",
 			"CheckSnapshot",
 			"CandidateConflict",
 			"checkGit",
@@ -74,6 +96,9 @@
 			"runCheck",
 			"invokeCheck",
 			"withSharedCheckLease",
+			"reportCompleted",
+			"candidateOutcome",
+			"earlyOutcome",
 			"installCheckDependencies",
 			"installCheckChromium",
 			"checkPlan",
@@ -104,6 +129,9 @@
 			"backgroundArguments",
 			"checkEnvironment",
 			"checkTypeConfig",
+			"allowsWorkerPlan",
+			"hasPendingBrowserWork",
+			"rustPreflight",
 			"trackerNote",
 			"trackerRecordReceipt",
 			"unitTestCommand",
@@ -114,8 +142,10 @@
 			"preferredUnitWorkers",
 			"unitWorkerBudget",
 			"workCheckQueue",
-			"reportCompleted",
 			"CheckPriority",
+			"CheckClientStop",
+			"ExactCheckClaim",
+			"PeerDispatch",
 			"CheckRequest",
 			"CandidateTree",
 			"SharedCheck",
@@ -214,13 +244,26 @@
 			},
 			{
 				"name": "SharedCheckCache.constructor.remote",
-				"type": "string | undefined",
-				"required": false
+				"type": "string | null | undefined",
+				"required": false,
+				"description": "The Git remote used for shared proof reads and publication. Defaults to the canonical remote when eligible. Pass null to use only the local cache."
 			},
 			{
 				"name": "SharedCheckCache.readShared.checks",
 				"type": "readonly SharedCheck[]",
 				"required": true
+			},
+			{
+				"name": "SharedCheckCache.hasCandidateReceipt.mode",
+				"type": "'focused' | 'release'",
+				"required": false,
+				"default": "focused"
+			},
+			{
+				"name": "SharedCheckCache.publishCandidateReceipt.mode",
+				"type": "'focused' | 'release'",
+				"required": false,
+				"default": "focused"
 			},
 			{
 				"name": "SharedCheckCache.source.check",
@@ -236,6 +279,142 @@
 				"name": "SharedCheckCache.publish.checks",
 				"type": "readonly SharedCheck[]",
 				"required": true
+			},
+			{
+				"name": "verifiedEndedCheckRun.output",
+				"type": "readonly object[]",
+				"required": true,
+				"description": "Decoded Tracker run rows. Malformed rows fail verification."
+			},
+			{
+				"name": "verifiedEndedCheckRun.item",
+				"type": "string",
+				"required": true,
+				"description": "The full Tracker item ID bound to the local check client."
+			},
+			{
+				"name": "verifiedEndedCheckRun.run",
+				"type": "number",
+				"required": true,
+				"description": "The positive run ID inherited by the local check client."
+			},
+			{
+				"name": "verifiedEndedCheckRun.node",
+				"type": "string",
+				"required": true,
+				"description": "The configured Tracker node of that client."
+			},
+			{
+				"name": "watchCheckClient.item",
+				"type": "string | undefined",
+				"required": true,
+				"description": "The Tracker item ID or its accepted prefix. Monitoring requires it to match the item inherited from the managed run."
+			},
+			{
+				"name": "watchCheckClient.stop",
+				"type": "CheckClientStop",
+				"required": true,
+				"description": "Aborts only this client after process adoption and Tracker run ownership have both been verified."
+			},
+			{
+				"name": "dispatchExactCheck.queue",
+				"type": "CheckQueue",
+				"required": true,
+				"description": "The authoritative local queue that owns pending and completed requests and transport logs."
+			},
+			{
+				"name": "dispatchExactCheck.batch",
+				"type": "CheckRequest[]",
+				"required": true,
+				"description": "The exact non-release requests for the same commit, base, and repository assigned to the peer."
+			},
+			{
+				"name": "dispatchExactCheck.primary",
+				"type": "CheckRequest",
+				"required": true,
+				"description": "The request being checked locally, used to avoid dispatching its tree to the peer."
+			},
+			{
+				"name": "dispatchExactCheck.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancels the transport when the queue owner is stopping. Cancellation of any assigned request also cancels the transport."
+			},
+			{
+				"name": "dispatchExactCheck.onClaim",
+				"type": "ExactCheckClaim",
+				"required": true,
+				"description": "Reserves the assignment after the peer accepts it so the local worker leaves it queued for that peer."
+			},
+			{
+				"name": "exactOfferSocket.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "offerExactCheck.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "offerExactCheck.job",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "offerExactCheck.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "offerExactCheck.onClaim",
+				"type": "() => void",
+				"required": false
+			},
+			{
+				"name": "readProtocolLine.stream",
+				"type": "Readable",
+				"required": true
+			},
+			{
+				"name": "readProtocolLine.limit",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readProtocolLine.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "exactPlanId.plan",
+				"type": "CheckPlan",
+				"required": true,
+				"description": "The locally derived checks and setup commands for an exact candidate."
+			},
+			{
+				"name": "verifiedExactReceipt.output",
+				"type": "string",
+				"required": true,
+				"description": "Bounded transport output containing exactly one versioned receipt line."
+			},
+			{
+				"name": "verifiedExactReceipt.candidate",
+				"type": "CandidateTree",
+				"required": true,
+				"description": "The base, commit, and tree the local queue assigned to the peer."
+			},
+			{
+				"name": "verifiedExactReceipt.plan",
+				"type": "CheckPlan",
+				"required": true,
+				"description": "The complete ordered focused check plan calculated by the local queue."
+			},
+			{
+				"name": "verifiedExactReceipt.planId",
+				"type": "string",
+				"required": true,
+				"description": "The digest of the assigned focused plan."
 			},
 			{
 				"name": "executeCandidate.queue",
@@ -256,6 +435,30 @@
 				"name": "executeCandidate.signal",
 				"type": "AbortSignal",
 				"required": true
+			},
+			{
+				"name": "executePlannedCandidate.queue",
+				"type": "CheckQueue",
+				"required": true,
+				"description": "Owns temporary snapshots and cached results for this execution host."
+			},
+			{
+				"name": "executePlannedCandidate.candidate",
+				"type": "CandidateTree",
+				"required": true,
+				"description": "The committed candidate and integration base for this execution."
+			},
+			{
+				"name": "executePlannedCandidate.plan",
+				"type": "CheckPlan",
+				"required": true,
+				"description": "The selected ordered checks and setup for that candidate."
+			},
+			{
+				"name": "executePlannedCandidate.options",
+				"type": "CheckExecutionOptions",
+				"required": true,
+				"description": "Supplies the cancellation signal. Set readOnly to reuse only the host cache and skip remote Git leases and proof writes. Defaults to ordinary execution with Git receipts enabled."
 			},
 			{
 				"name": "checkGit.repo",
@@ -400,6 +603,58 @@
 			{
 				"name": "withSharedCheckLease.check",
 				"type": "(signal: AbortSignal) => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "reportCompleted.queue",
+				"type": "CheckQueue",
+				"required": true,
+				"description": "The local durable queue containing finished requests with pending notifications."
+			},
+			{
+				"name": "reportCompleted.deps",
+				"type": "Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>",
+				"required": true,
+				"description": "The Tracker note writer. A delivery failure leaves the completion eligible for retry."
+			},
+			{
+				"name": "candidateOutcome.candidate",
+				"type": "CandidateTree",
+				"required": true
+			},
+			{
+				"name": "candidateOutcome.plan",
+				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "candidateOutcome.started",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "earlyOutcome.plan",
+				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "earlyOutcome.satisfied",
+				"type": "ReadonlyMap<string, CheckObservation>",
+				"required": true
+			},
+			{
+				"name": "earlyOutcome.cache",
+				"type": "SharedCheckCache",
+				"required": true
+			},
+			{
+				"name": "earlyOutcome.options",
+				"type": "CheckExecutionOptions",
+				"required": true
+			},
+			{
+				"name": "earlyOutcome.finish",
+				"type": "OutcomeFinish",
 				"required": true
 			},
 			{
@@ -605,6 +860,44 @@
 				"required": true
 			},
 			{
+				"name": "allowsWorkerPlan.plan",
+				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "allowsWorkerPlan.satisfied",
+				"type": "ReadonlyMap<string, CheckObservation>",
+				"required": true
+			},
+			{
+				"name": "allowsWorkerPlan.primaryWorker",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "hasPendingBrowserWork.plan",
+				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "hasPendingBrowserWork.satisfied",
+				"type": "ReadonlyMap<string, CheckObservation>",
+				"required": true
+			},
+			{
+				"name": "rustPreflight.directory",
+				"type": "string",
+				"required": true,
+				"description": "The materialized committed candidate directory where Rust commands will run."
+			},
+			{
+				"name": "rustPreflight.env",
+				"type": "CheckSnapshot['env']",
+				"required": true,
+				"description": "The effective host command environment, including its PATH and Rust toolchain locations."
+			},
+			{
 				"name": "trackerNote.item",
 				"type": "string",
 				"required": true
@@ -682,22 +975,14 @@
 			{
 				"name": "workCheckQueue.queue",
 				"type": "CheckQueue",
-				"required": true
+				"required": true,
+				"description": "The local durable queue and coordinator election lock."
 			},
 			{
 				"name": "workCheckQueue.deps",
 				"type": "CheckWorkerDependencies",
-				"required": true
-			},
-			{
-				"name": "reportCompleted.queue",
-				"type": "CheckQueue",
-				"required": true
-			},
-			{
-				"name": "reportCompleted.deps",
-				"type": "Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>",
-				"required": true
+				"required": true,
+				"description": "The local candidate runner, Tracker note writer and shutdown signal."
 			}
 		],
 		"outputs": [
@@ -971,7 +1256,14 @@
 			},
 			{
 				"name": "SharedCheckCache.hasCandidateReceipt",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "SharedCheckCache.hasCandidateReceipt.mode",
+						"type": "'focused' | 'release'",
+						"required": false,
+						"default": "focused"
+					}
+				],
 				"outputs": [
 					{
 						"name": "SharedCheckCache.hasCandidateReceipt",
@@ -983,7 +1275,14 @@
 			},
 			{
 				"name": "SharedCheckCache.publishCandidateReceipt",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "SharedCheckCache.publishCandidateReceipt.mode",
+						"type": "'focused' | 'release'",
+						"required": false,
+						"default": "focused"
+					}
+				],
 				"outputs": [
 					{
 						"name": "SharedCheckCache.publishCandidateReceipt",
@@ -1048,6 +1347,251 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "verifiedEndedCheckRun",
+				"inputs": [
+					{
+						"name": "verifiedEndedCheckRun.output",
+						"type": "readonly object[]",
+						"required": true,
+						"description": "Decoded Tracker run rows. Malformed rows fail verification."
+					},
+					{
+						"name": "verifiedEndedCheckRun.item",
+						"type": "string",
+						"required": true,
+						"description": "The full Tracker item ID bound to the local check client."
+					},
+					{
+						"name": "verifiedEndedCheckRun.run",
+						"type": "number",
+						"required": true,
+						"description": "The positive run ID inherited by the local check client."
+					},
+					{
+						"name": "verifiedEndedCheckRun.node",
+						"type": "string",
+						"required": true,
+						"description": "The configured Tracker node of that client."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifiedEndedCheckRun",
+						"type": "boolean",
+						"description": "True when the bound run is recorded as finished on the local node and every run for the item has a recorded end."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "watchCheckClient",
+				"inputs": [
+					{
+						"name": "watchCheckClient.item",
+						"type": "string | undefined",
+						"required": true,
+						"description": "The Tracker item ID or its accepted prefix. Monitoring requires it to match the item inherited from the managed run."
+					},
+					{
+						"name": "watchCheckClient.stop",
+						"type": "CheckClientStop",
+						"required": true,
+						"description": "Aborts only this client after process adoption and Tracker run ownership have both been verified."
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchCheckClient",
+						"type": "CheckClientStop",
+						"description": "Stops the periodic watch. Clients without a managed item and run receive a no-op callback."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dispatchExactCheck",
+				"inputs": [
+					{
+						"name": "dispatchExactCheck.queue",
+						"type": "CheckQueue",
+						"required": true,
+						"description": "The authoritative local queue that owns pending and completed requests and transport logs."
+					},
+					{
+						"name": "dispatchExactCheck.batch",
+						"type": "CheckRequest[]",
+						"required": true,
+						"description": "The exact non-release requests for the same commit, base, and repository assigned to the peer."
+					},
+					{
+						"name": "dispatchExactCheck.primary",
+						"type": "CheckRequest",
+						"required": true,
+						"description": "The request being checked locally, used to avoid dispatching its tree to the peer."
+					},
+					{
+						"name": "dispatchExactCheck.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancels the transport when the queue owner is stopping. Cancellation of any assigned request also cancels the transport."
+					},
+					{
+						"name": "dispatchExactCheck.onClaim",
+						"type": "ExactCheckClaim",
+						"required": true,
+						"description": "Reserves the assignment after the peer accepts it so the local worker leaves it queued for that peer."
+					}
+				],
+				"outputs": [
+					{
+						"name": "dispatchExactCheck",
+						"type": "Promise<void>",
+						"description": "Commits the verified focused outcome to the queue or leaves the requests pending for local execution."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "exactOfferSocket",
+				"inputs": [
+					{
+						"name": "exactOfferSocket.home",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "exactOfferSocket",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "offerExactCheck",
+				"inputs": [
+					{
+						"name": "offerExactCheck.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "offerExactCheck.job",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "offerExactCheck.signal",
+						"type": "AbortSignal",
+						"required": true
+					},
+					{
+						"name": "offerExactCheck.onClaim",
+						"type": "() => void",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "offerExactCheck",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readProtocolLine",
+				"inputs": [
+					{
+						"name": "readProtocolLine.stream",
+						"type": "Readable",
+						"required": true
+					},
+					{
+						"name": "readProtocolLine.limit",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "readProtocolLine.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readProtocolLine",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "exactPlanId",
+				"inputs": [
+					{
+						"name": "exactPlanId.plan",
+						"type": "CheckPlan",
+						"required": true,
+						"description": "The locally derived checks and setup commands for an exact candidate."
+					}
+				],
+				"outputs": [
+					{
+						"name": "exactPlanId",
+						"type": "string | undefined",
+						"description": "The SHA-256 of an eligible complete focused plan. Returns undefined for native, release or unresolved work."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifiedExactReceipt",
+				"inputs": [
+					{
+						"name": "verifiedExactReceipt.output",
+						"type": "string",
+						"required": true,
+						"description": "Bounded transport output containing exactly one versioned receipt line."
+					},
+					{
+						"name": "verifiedExactReceipt.candidate",
+						"type": "CandidateTree",
+						"required": true,
+						"description": "The base, commit, and tree the local queue assigned to the peer."
+					},
+					{
+						"name": "verifiedExactReceipt.plan",
+						"type": "CheckPlan",
+						"required": true,
+						"description": "The complete ordered focused check plan calculated by the local queue."
+					},
+					{
+						"name": "verifiedExactReceipt.planId",
+						"type": "string",
+						"required": true,
+						"description": "The digest of the assigned focused plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifiedExactReceipt",
+						"type": "CheckOutcome | undefined",
+						"description": "A passing receipt from the other host that matches the candidate and every focused check. Invalid receipts return undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "executeCandidate",
 				"inputs": [
 					{
@@ -1075,6 +1619,44 @@
 					{
 						"name": "executeCandidate",
 						"type": "Promise<CheckOutcome>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "executePlannedCandidate",
+				"inputs": [
+					{
+						"name": "executePlannedCandidate.queue",
+						"type": "CheckQueue",
+						"required": true,
+						"description": "Owns temporary snapshots and cached results for this execution host."
+					},
+					{
+						"name": "executePlannedCandidate.candidate",
+						"type": "CandidateTree",
+						"required": true,
+						"description": "The committed candidate and integration base for this execution."
+					},
+					{
+						"name": "executePlannedCandidate.plan",
+						"type": "CheckPlan",
+						"required": true,
+						"description": "The selected ordered checks and setup for that candidate."
+					},
+					{
+						"name": "executePlannedCandidate.options",
+						"type": "CheckExecutionOptions",
+						"required": true,
+						"description": "Supplies the cancellation signal. Set readOnly to reuse only the host cache and skip remote Git leases and proof writes. Defaults to ordinary execution with Git receipts enabled."
+					}
+				],
+				"outputs": [
+					{
+						"name": "executePlannedCandidate",
+						"type": "Promise<CheckOutcome>",
+						"description": "The focused, blocked or failing outcome and per-check observations for the exact candidate. The queue adds batch membership separately."
 					}
 				],
 				"errors": [],
@@ -1399,6 +1981,98 @@
 					{
 						"name": "withSharedCheckLease",
 						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reportCompleted",
+				"inputs": [
+					{
+						"name": "reportCompleted.queue",
+						"type": "CheckQueue",
+						"required": true,
+						"description": "The local durable queue containing finished requests with pending notifications."
+					},
+					{
+						"name": "reportCompleted.deps",
+						"type": "Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>",
+						"required": true,
+						"description": "The Tracker note writer. A delivery failure leaves the completion eligible for retry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reportCompleted",
+						"type": "Promise<void>",
+						"description": "Resolves after trying each pending notification and acknowledging those successfully delivered."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "candidateOutcome",
+				"inputs": [
+					{
+						"name": "candidateOutcome.candidate",
+						"type": "CandidateTree",
+						"required": true
+					},
+					{
+						"name": "candidateOutcome.plan",
+						"type": "CheckPlan",
+						"required": true
+					},
+					{
+						"name": "candidateOutcome.started",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "candidateOutcome",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "earlyOutcome",
+				"inputs": [
+					{
+						"name": "earlyOutcome.plan",
+						"type": "CheckPlan",
+						"required": true
+					},
+					{
+						"name": "earlyOutcome.satisfied",
+						"type": "ReadonlyMap<string, CheckObservation>",
+						"required": true
+					},
+					{
+						"name": "earlyOutcome.cache",
+						"type": "SharedCheckCache",
+						"required": true
+					},
+					{
+						"name": "earlyOutcome.options",
+						"type": "CheckExecutionOptions",
+						"required": true
+					},
+					{
+						"name": "earlyOutcome.finish",
+						"type": "OutcomeFinish",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "earlyOutcome",
+						"type": "CheckOutcome | undefined"
 					}
 				],
 				"errors": [],
@@ -1923,6 +2597,84 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "allowsWorkerPlan",
+				"inputs": [
+					{
+						"name": "allowsWorkerPlan.plan",
+						"type": "CheckPlan",
+						"required": true
+					},
+					{
+						"name": "allowsWorkerPlan.satisfied",
+						"type": "ReadonlyMap<string, CheckObservation>",
+						"required": true
+					},
+					{
+						"name": "allowsWorkerPlan.primaryWorker",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "allowsWorkerPlan",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasPendingBrowserWork",
+				"inputs": [
+					{
+						"name": "hasPendingBrowserWork.plan",
+						"type": "CheckPlan",
+						"required": true
+					},
+					{
+						"name": "hasPendingBrowserWork.satisfied",
+						"type": "ReadonlyMap<string, CheckObservation>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasPendingBrowserWork",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "rustPreflight",
+				"inputs": [
+					{
+						"name": "rustPreflight.directory",
+						"type": "string",
+						"required": true,
+						"description": "The materialized committed candidate directory where Rust commands will run."
+					},
+					{
+						"name": "rustPreflight.env",
+						"type": "CheckSnapshot['env']",
+						"required": true,
+						"description": "The effective host command environment, including its PATH and Rust toolchain locations."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rustPreflight",
+						"type": "string | undefined",
+						"description": "A diagnostic for unresolved pinned cargo or rustc. Returns undefined if both tools resolve or the candidate declares no pin."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerNote",
 				"inputs": [
 					{
@@ -2107,41 +2859,21 @@
 					{
 						"name": "workCheckQueue.queue",
 						"type": "CheckQueue",
-						"required": true
+						"required": true,
+						"description": "The local durable queue and coordinator election lock."
 					},
 					{
 						"name": "workCheckQueue.deps",
 						"type": "CheckWorkerDependencies",
-						"required": true
+						"required": true,
+						"description": "The local candidate runner, Tracker note writer and shutdown signal."
 					}
 				],
 				"outputs": [
 					{
 						"name": "workCheckQueue",
-						"type": "Promise<boolean>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "reportCompleted",
-				"inputs": [
-					{
-						"name": "reportCompleted.queue",
-						"type": "CheckQueue",
-						"required": true
-					},
-					{
-						"name": "reportCompleted.deps",
-						"type": "Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "reportCompleted",
-						"type": "Promise<void>"
+						"type": "Promise<boolean>",
+						"description": "True when this process held the election and drained eligible work. False when another process owns the election."
 					}
 				],
 				"errors": [],
@@ -2164,8 +2896,9 @@
 					},
 					{
 						"name": "SharedCheckCache.constructor.remote",
-						"type": "string | undefined",
-						"required": false
+						"type": "string | null | undefined",
+						"required": false,
+						"description": "The Git remote used for shared proof reads and publication. Defaults to the canonical remote when eligible. Pass null to use only the local cache."
 					}
 				],
 				"outputs": [
@@ -2220,6 +2953,11 @@
 		},
 		{
 			"unit": "function.impact-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.pinned-toolchain",
 			"via": "import",
 			"origin": "derived"
 		},

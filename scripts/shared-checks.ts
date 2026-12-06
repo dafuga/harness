@@ -12,8 +12,10 @@ import {
 	unpinCandidate
 } from './shared-checks/checkGit';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
+import { watchCheckClient } from './shared-checks/checkClientWatch';
+import { reportCompleted } from './shared-checks/checkNotifications';
 import { trackerNote, trackerRecordReceipt } from './shared-checks/checkTrackerCli';
-import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
+import { workCheckQueue } from './shared-checks/checkWorker';
 import type { CheckCliDependencies, CheckRequest } from './shared-checks/sharedCheck.types';
 
 const usage =
@@ -33,7 +35,8 @@ export async function runSharedChecks(
 		throw new ExpectedCliError('Only GitHub Actions can submit a hosted check base.');
 	if (values.help) {
 		console.log(
-			`${usage}\nCancel on the submission host with bun run check --cancel REQUEST_ID.\nRun the foreground host worker with bun run check --serve.`
+			`${usage}\nCancel on the submission host with bun run check --cancel REQUEST_ID.\nRun the foreground host worker with bun run check --serve.\n` +
+				'For the primary-Mac worker, enable exact-pull on MB2 and run scripts/shared-checks/checkExactPull.ts pull from the primary checkout. See README.md.'
 		);
 		return 0;
 	}
@@ -49,7 +52,26 @@ export async function runSharedChecks(
 		}
 		process.on('SIGTERM', stop);
 		process.on('SIGINT', stop);
-		const request = values.serve ? undefined : submit(queue, values);
+		return await serveChecks(queue, values, deps, abort);
+	} catch (error) {
+		if (abort.signal.aborted) return 130;
+		throw error;
+	} finally {
+		process.off('SIGTERM', stop);
+		process.off('SIGINT', stop);
+		queue.close();
+	}
+}
+
+async function serveChecks(
+	queue: CheckQueue,
+	values: ReturnType<typeof checkArguments>,
+	deps: CheckCliDependencies,
+	abort: AbortController
+): Promise<number> {
+	const request = values.serve ? undefined : submit(queue, values);
+	const stopWatching = request && watchCheckClient(request.item, () => abort.abort());
+	try {
 		const { executeCandidate } = await import('./shared-checks/checkExecution');
 		if (getPriority() < 10) setPriority(10);
 		while (!abort.signal.aborted) {
@@ -70,9 +92,7 @@ export async function runSharedChecks(
 		}
 		return 130;
 	} finally {
-		process.off('SIGTERM', stop);
-		process.off('SIGINT', stop);
-		queue.close();
+		stopWatching?.();
 	}
 }
 

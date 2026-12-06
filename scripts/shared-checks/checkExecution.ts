@@ -2,17 +2,19 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
-import { checkKey, SharedCheckCache } from './checkCache';
+import { SharedCheckCache } from './checkCache';
 import { runBatchedChecks } from './checkBatching';
 import { checkGit, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan, installCheckChromium, installCheckDependencies } from './checkPlanning';
 import type { CheckQueue } from './checkQueue';
-import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
+import type { CheckExecutionOptions, CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
-import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
+import { candidateOutcome, earlyOutcome } from './checkOutcome';
+import { checkNeedsHeavyLane, hasPendingBrowserWork } from './checkScheduling';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
+import { rustPreflight } from './checkToolchain';
 import type {
 	CandidateTree,
 	CheckObservation,
@@ -29,51 +31,35 @@ export async function executeCandidate(
 ): Promise<CheckOutcome> {
 	const started = performance.now();
 	const plan = await loadCandidatePlan(queue, candidate, release, signal);
-	const finish = candidateOutcome(candidate, plan, started);
+	const result = await executePlannedCandidate(queue, candidate, plan, { signal });
+	return { ...result, elapsedMs: Math.round(performance.now() - started) };
+}
+
+export async function executePlannedCandidate(
+	queue: CheckQueue,
+	candidate: CandidateTree,
+	plan: CheckPlan,
+	options: CheckExecutionOptions
+): Promise<CheckOutcome> {
+	const { readOnly, signal } = options;
+	const finish = candidateOutcome(candidate, plan, performance.now());
 	if (plan.mode === 'invalid') return finish('failed', []);
-	const cache = new SharedCheckCache(queue, candidate);
-	const satisfied = existingProof(cache, candidate, plan);
+	const cache = new SharedCheckCache(queue, candidate, readOnly ? null : undefined);
+	const satisfied = readOnly ? new Map() : existingProof(cache, candidate, plan);
+	if (readOnly) refreshSharedProof(cache, plan.checks, satisfied);
 
 	if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
-	if (
-		(plan.mode === 'focused' || plan.mode === 'release') &&
-		cache.hasCandidateReceipt(plan.mode)
-	) {
-		return finish(
-			'passed',
-			plan.checks.map((check) => ({
-				id: check.id,
-				key: checkKey(check),
-				source: 'shared-cache' as const
-			}))
-		);
-	}
-	if (plan.mode === 'unknown') {
-		return finish(
-			'blocked',
-			[...satisfied.values()],
-			`${plan.reason} Include this candidate in the combined release check.`
-		);
-	}
-	if (!allowsE2e() && hasPendingBrowserWork(plan, satisfied)) {
-		return {
-			...finish(
-				'blocked',
-				[...satisfied.values()],
-				'This batch needs automated E2E or a full check. Submit the exact candidates on harbor-mbp-2.'
-			),
-			requiredHost: 'harbor-mbp-2'
-		};
-	}
+	const early = earlyOutcome({ plan, satisfied, cache }, options, finish);
+	if (early) return early;
 	return await withSharedCheckLease(candidate, cache.remote, signal, async (leaseSignal) => {
 		refreshSharedProof(cache, plan.checks, satisfied);
 		if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
-		const { failed, observed } = await runCandidateChecks(
+		const { status, detail, observed } = await runCandidateChecks(
 			{ queue, candidate, plan, cache },
 			satisfied,
 			leaseSignal
 		);
-		return finish(failed ? 'failed' : 'passed', observed, failed ?? plan.reason);
+		return finish(status, observed, detail ?? plan.reason);
 	});
 }
 
@@ -91,16 +77,6 @@ async function loadCandidatePlan(
 	return plan;
 }
 
-function hasPendingBrowserWork(
-	plan: CheckPlan,
-	satisfied: ReadonlyMap<string, CheckObservation>
-): boolean {
-	return (
-		plan.checks.some((check) => check.browser && !satisfied.has(check.id)) ||
-		Boolean(plan.setup?.some((check) => check.browser))
-	);
-}
-
 async function runCandidateChecks(
 	{ queue, candidate, plan, cache }: CandidateRun,
 	satisfied: ReadonlyMap<string, CheckObservation>,
@@ -109,42 +85,30 @@ async function runCandidateChecks(
 	const observed: CheckObservation[] = [];
 	const resources = new ResourceQueueService();
 	try {
-		const failed = await withMacHeavyTestLane(
-			{ enabled: checkNeedsHeavyLane(plan), signal },
+		const outcome = await withMacHeavyTestLane(
+			{
+				enabled: checkNeedsHeavyLane(plan),
+				signal
+			},
 			async (env, beforeStart) => {
 				await beforeStart();
-				return await inCheckWorktree(candidate, queue.home, (directory) =>
-					runPlan(
+				return await inCheckWorktree(candidate, queue.home, async (directory) => {
+					const blocked = rustPreflight(directory, env);
+					if (blocked) return { status: 'blocked' as const, detail: blocked };
+					const failed = await runPlan(
 						{ plan, satisfied },
 						{ candidate, directory, queue, signal, env, resources, beforeStart },
 						cache,
 						observed
-					)
-				);
+					);
+					return { status: failed ? ('failed' as const) : ('passed' as const), detail: failed };
+				});
 			}
 		);
-		return { failed, observed };
+		return { ...outcome, observed };
 	} finally {
 		resources.close();
 	}
-}
-
-function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, started: number) {
-	return (
-		status: CheckOutcome['status'],
-		checks: CheckObservation[],
-		detail = plan.reason
-	): CheckOutcome => ({
-		status,
-		mode: plan.mode,
-		base: candidate.base,
-		testedCommit: candidate.commit,
-		workerRssBytes: process.memoryUsage().rss,
-		tree: candidate.tree,
-		checks,
-		detail,
-		elapsedMs: Math.round(performance.now() - started)
-	});
 }
 
 async function runPlan(
