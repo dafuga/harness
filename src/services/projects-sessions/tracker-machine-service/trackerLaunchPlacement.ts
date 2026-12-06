@@ -10,6 +10,7 @@ import {
 	trackerTaskRoute
 } from '../../../utils/agents-providers/classifyTrackerTask';
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
+import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
@@ -22,7 +23,10 @@ const desktopChrome = /\b(?:chrome|chromium|cdp)\b/i;
 
 /** Desktop computer-use requires the primary Mac's browser and session. */
 export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undefined {
+	const type = launchTaskType(item);
+	if (type === 'research') return undefined;
 	if (
+		type === 'computer-use' ||
 		trackerTaskRoute(item) === 'computer-use' ||
 		desktopChrome.test(`${item.title ?? ''} ${item.notes ?? ''}`)
 	)
@@ -30,9 +34,13 @@ export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undef
 	return undefined;
 }
 
+function launchTaskType(item: TrackerModelItem): string {
+	return item.task_type ?? trackerTaskType(item);
+}
+
 /**
- * The best computer for a task, among those whose launcher is polling, maps the task's project
- * and has a free slot. The score uses the work estimate and both host resources.
+ * The best polling launcher with a free slot and the task's project or general research workspace.
+ * The score uses the work estimate and both host resources.
  * Returns undefined when none is known to fit, or when the task names a local checkout.
  */
 export function trackerLaunchPlacement(
@@ -42,7 +50,7 @@ export function trackerLaunchPlacement(
 ): TrackerPlacedLaunch | undefined {
 	if (item.repo) return undefined;
 	const project = (item.project ?? item.agent)?.toLowerCase();
-	if (!project) return undefined;
+	if (!project && launchTaskType(item) !== 'research') return undefined;
 	const sessionSlots = launcherNodes(
 		view,
 		{ project, onlyNode: trackerDesktopLaunchHost(item) },
@@ -78,7 +86,7 @@ function pickedCli(item: TrackerModelItem, now: number): string | undefined {
 
 function launcherNodes(
 	view: TrackerFleetView,
-	{ project, onlyNode }: { project: string; onlyNode?: string },
+	{ project, onlyNode }: { project?: string; onlyNode?: string },
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): Map<string, number> {
 	const now = view.now();
@@ -89,9 +97,10 @@ function launcherNodes(
 			.map((value) => trackerMachineSample.safeParse(value).data)
 			.filter((sample) => sample !== undefined)
 			.filter(({ node, at }) => fresh(at) && (!onlyNode || node === onlyNode))
-			.flatMap(({ node, runner: { enabled, last_error, last_tick_at, capacity } }) => {
-				if (!capacity?.projects[project] || !enabled || last_error || !fresh(last_tick_at))
-					return [];
+			.filter(({ runner }) => runner.enabled && !runner.last_error && fresh(runner.last_tick_at))
+			.flatMap(({ node, runner: { capacity } }) => {
+				if (!capacity) return [];
+				if (!(project ? capacity.projects[project] : capacity.generalWorkspace)) return [];
 				const slots = capacity.freeSlots - (reserved?.get(node)?.sessions ?? 0);
 				return slots > 0 ? [[node, slots] as const] : [];
 			})
