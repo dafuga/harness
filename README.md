@@ -726,9 +726,10 @@ explained in full. A step without a reason is not covered by the steps around it
 
 To inspect repository metadata growth without changing its storage policy, run
 `bun scripts/report-specification-storage.ts`. It reports the unit JSON file count and bytes plus
-the budget ledger's line count and bytes; it never edits or rotates either store. Its 16 MiB unit
+the budget ledger's line count and bytes; it never edits or rotates either store. Its 32 MiB unit
 store and 2 MiB ledger thresholds are operator heads-ups to inspect growth, not blocking limits or
-retention rules.
+retention rules. The unit threshold sits at 32 MiB because the 13 Nov contract backfill brought
+real contract text to about 21 MB, which is expected size rather than runaway growth.
 
 **Budgets.** Source bytes, complexity and dependencies are frozen. Performance may be at most 5%
 worse than the baseline for the same workload, execution target and machine profile. A missing

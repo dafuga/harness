@@ -29,7 +29,7 @@ test('Reports unit and budget storage totals', async () => {
 		expect(output).toEqual({
 			units: { files: 2, bytes: 16 },
 			budgetLedger: { bytes: 24, lines: 2 },
-			operatorHeadsUpBytes: { units: 16777216, budgetLedger: 2097152 },
+			operatorHeadsUpBytes: { units: 33554432, budgetLedger: 2097152 },
 			warnings: []
 		});
 		recordExampleCases(

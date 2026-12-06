@@ -21,7 +21,7 @@ test('reports unit JSON count/bytes and ledger line/byte totals without mutation
 		expect(await specificationStorageReport(root)).toEqual({
 			units: { files: 2, bytes: Buffer.byteLength('{}\n{"id":"unit"}\n') },
 			budgetLedger: { lines: 2, bytes: Buffer.byteLength(ledger) },
-			operatorHeadsUpBytes: { units: 16 * 1024 * 1024, budgetLedger: 2 * 1024 * 1024 },
+			operatorHeadsUpBytes: { units: 32 * 1024 * 1024, budgetLedger: 2 * 1024 * 1024 },
 			warnings: []
 		});
 		expect(await readFile(ledgerPath, 'utf8')).toBe(before);
@@ -36,12 +36,12 @@ test('reports threshold crossings as operator heads-ups without blocking the rep
 		await mkdir(join(root, 'specification/budgets'), { recursive: true });
 		const largeUnit = join(units, 'large.json');
 		await writeFile(largeUnit, '');
-		await truncate(largeUnit, 16 * 1024 * 1024);
+		await truncate(largeUnit, 32 * 1024 * 1024);
 		await writeFile(ledgerPath, '');
 		await truncate(ledgerPath, 2 * 1024 * 1024);
 		const report = await specificationStorageReport(root);
 		expect(report.warnings).toEqual([
-			'Unit JSON store is at or above the 16777216-byte operator heads-up.',
+			'Unit JSON store is at or above the 33554432-byte operator heads-up.',
 			'Budget ledger is at or above the 2097152-byte operator heads-up.'
 		]);
 		expect(

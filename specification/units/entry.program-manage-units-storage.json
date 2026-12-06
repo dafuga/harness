@@ -38,7 +38,7 @@
 							"lines": 8
 						},
 						"operatorHeadsUpBytes": {
-							"units": 16777216,
+							"units": 33554432,
 							"budgetLedger": 2097152
 						},
 						"warnings": []
@@ -46,18 +46,18 @@
 					{
 						"units": {
 							"files": 140,
-							"bytes": 17000000
+							"bytes": 34000000
 						},
 						"budgetLedger": {
 							"bytes": 2200000,
 							"lines": 25
 						},
 						"operatorHeadsUpBytes": {
-							"units": 16777216,
+							"units": 33554432,
 							"budgetLedger": 2097152
 						},
 						"warnings": [
-							"Unit JSON store is at or above the 16777216-byte operator heads-up.",
+							"Unit JSON store is at or above the 33554432-byte operator heads-up.",
 							"Budget ledger is at or above the 2097152-byte operator heads-up."
 						]
 					}
@@ -100,7 +100,7 @@
 									"lines": 8
 								},
 								"operatorHeadsUpBytes": {
-									"units": 16777216,
+									"units": 33554432,
 									"budgetLedger": 2097152
 								},
 								"warnings": []
@@ -108,18 +108,18 @@
 							{
 								"units": {
 									"files": 140,
-									"bytes": 17000000
+									"bytes": 34000000
 								},
 								"budgetLedger": {
 									"bytes": 2200000,
 									"lines": 25
 								},
 								"operatorHeadsUpBytes": {
-									"units": 16777216,
+									"units": 33554432,
 									"budgetLedger": 2097152
 								},
 								"warnings": [
-									"Unit JSON store is at or above the 16777216-byte operator heads-up.",
+									"Unit JSON store is at or above the 33554432-byte operator heads-up.",
 									"Budget ledger is at or above the 2097152-byte operator heads-up."
 								]
 							}

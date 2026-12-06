@@ -1,3 +1,11 @@
+---
+status: planned
+shippedIn: null
+unitIds: []
+owner: null
+reviewedAt: null
+---
+
 # Multiple-choice card in Harness chats (designs only)
 
 Tracker v0nwyk. Daniel, 1 Dec: "we also need a card for multiple choices in the harness chats".
@@ -9,7 +17,7 @@ chat are simplified and the font is the system fallback.
 
 ## Images
 
-The images are in `chat-choice-card/`. Each name below has a `-light.png` and a `-dark.png` version.
+The images are in `specification/designs/chat-choice-card/`. Each name below has a `-light.png` and a `-dark.png` version.
 
 | Surface | In the chat        | Dialogs: multi-select, Other, three confirms | All card states   |
 | ------- | ------------------ | -------------------------------------------- | ----------------- |

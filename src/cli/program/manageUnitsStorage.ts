@@ -3,7 +3,7 @@ import { createReadStream, readdirSync, statSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { join } from 'node:path';
 
-const unitStoreHeadsUpBytes = 16 * 1024 * 1024;
+const unitStoreHeadsUpBytes = 32 * 1024 * 1024;
 const budgetLedgerHeadsUpBytes = 2 * 1024 * 1024;
 
 /** Measures the unit JSON store and append-only budget ledger without proposing a policy. */
