@@ -1,9 +1,26 @@
 // @harness-uid u_kw7hf3onif
 import { posix } from 'node:path';
+import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { shortCommit } from '../../../../packages/reports/src/helpers/strings/shortCommit';
 import { ExpectedCliError } from '../../../core/errors';
-import { componentKey, packageOf } from './componentRegistry';
-import type { RegistryPort, RegistryRow } from './componentRegistry.types';
+import {
+	componentKey,
+	findCropRow,
+	findRow,
+	mergeAliases,
+	mergeNotes,
+	normalizeName,
+	packageOf
+} from './componentRegistry';
+import type {
+	CropPicture,
+	CropPlanPart,
+	RegistryPort,
+	RegistryRow,
+	SharedListOptions
+} from './componentRegistry.types';
+import { sharedTarget, type MarkablePlan } from './componentRegistryPlan';
+import { hydrateOwnerCrops, partCropSha } from './componentRegistryRead';
 
 const pin = (row: RegistryRow) =>
 	`${row.branch ?? 'no branch'}@${row.commit ? shortCommit(row.commit) : 'no commit'}`;
@@ -17,9 +34,14 @@ export const aliasTargets = (file: string, aliases: string[]) =>
 
 /** Pure: the rows the list holds directly under these alias names, in the file's package. */
 export function aliasRows(rows: RegistryRow[], file: string, aliases: string[]): RegistryRow[] {
-	const keys = aliases.map((name) => `${packageOf(file)}:${name.toLowerCase()}`);
-	const named = keys.filter((key) => key !== componentKey(file));
-	return rows.filter((row) => named.includes(componentKey(row.target)));
+	const pkg = packageOf(file);
+	const names = new Set(aliases.map(normalizeName).filter(Boolean));
+	return rows.filter(
+		(row) =>
+			packageOf(row.target) === pkg &&
+			componentKey(row.target) !== componentKey(file) &&
+			names.has(normalizeName(row.target))
+	);
 }
 
 /**
@@ -72,4 +94,121 @@ export async function releaseReserved(port: RegistryPort, file: string, page: st
 			`Not released: ${component} changed while it was read. Run the command again.`
 		);
 	return `${component} is released: ${page} no longer reserves it. Mark the plans that name it again (harness plan page <Page> --shared-only).`;
+}
+
+async function applyCropAlias(
+	port: RegistryPort,
+	matched: RegistryRow,
+	info: { aliasName: string; page: string; crop: string }
+) {
+	if (!port.alias) return false;
+	const note = `aliased ${info.aliasName} from ${info.page} (matching crop ${info.crop.slice(0, 12)})`;
+	const ok = await port.alias(matched, info.aliasName, note);
+	if (ok) {
+		matched.aliases = mergeAliases(matched.aliases, [info.aliasName]);
+		matched.note = mergeNotes(matched.note, note);
+	}
+	return ok;
+}
+
+async function reconcileSelfReservation(
+	port: RegistryPort,
+	rows: RegistryRow[],
+	byName: RegistryRow,
+	info: { aliasName: string; page: string; crop: string; key: string }
+) {
+	if (byName.owner !== info.page || byName.status === 'EXISTING' || byName.commit) return;
+	const matched = findCropRow(rows, byName.target, info.crop, new Set([info.key]));
+	if (matched?.status !== 'EXISTING' || matched.target === byName.target) return;
+	if (await applyCropAlias(port, matched, info)) await port.release(byName);
+}
+
+async function reconcilePart(
+	port: RegistryPort,
+	rows: RegistryRow[],
+	part: { target: string; key: string; aliasName: string; crop?: string },
+	ctx: { page: string; ownKeys: Set<string> }
+) {
+	if (!part.crop) return;
+	const byName = findRow(rows, part.target);
+	const info = { aliasName: part.aliasName, page: ctx.page, crop: part.crop, key: part.key };
+	if (byName) {
+		await reconcileSelfReservation(port, rows, byName, info);
+		return;
+	}
+	const matched = findCropRow(rows, part.target, part.crop, ctx.ownKeys);
+	if (matched) await applyCropAlias(port, matched, info);
+}
+
+/**
+ * Reconcile plan parts whose crop matches an existing or planned component under another name,
+ * adding the part's name as an alias with a registry note and releasing empty self-reservations.
+ */
+export async function reconcileMatchingCrops(
+	root: string,
+	port: RegistryPort,
+	plan: MarkablePlan & { folder: string; pictures?: CropPicture[] },
+	at: { page: string; package: string }
+): Promise<Map<string, string>> {
+	const layout = (plan.layout ?? [])
+		.filter((part) => part.layoutRole !== 'top-bar')
+		.map((part) => ({ ...part, kind: 'layout' }));
+	const parts = [...layout, ...plan.shared].map((part: CropPlanPart) => {
+		const target = sharedTarget(at.package, part);
+		const aliasName = posix.basename(target).replace(/\.[^.]+$/, '');
+		const crop = partCropSha(root, plan.folder, part, plan.pictures);
+		return { target, key: componentKey(target), aliasName, crop };
+	});
+	const crops = new Map(parts.flatMap((p) => (p.crop ? [[p.key, p.crop]] : [])));
+	if (!crops.size || !port.alias) return crops;
+	const rows = await port.view(parts.map((p) => p.target));
+	hydrateOwnerCrops(root, rows);
+	const ownKeys = new Set(parts.map((p) => p.key));
+	for (const part of parts) await reconcilePart(port, rows, part, { page: at.page, ownKeys });
+	return crops;
+}
+
+/** What a list command says of the component a file is: its name and the names plans also give it. */
+export function fileClaim(file: string, options: SharedListOptions) {
+	const component = posix.basename(file).replace(/\.[^.]+$/, '');
+	const aliases = (options.alias ?? '')
+		.split(',')
+		.map((name) => name.trim())
+		.filter(Boolean);
+	return { component, target: file, files: [file], ...(aliases.length ? { aliases } : {}) };
+}
+
+/** Add a component a commit already holds to the list as EXISTING, pinned to that commit. */
+export async function addExisting(
+	root: string,
+	port: RegistryPort,
+	file: string,
+	options: SharedListOptions
+) {
+	const claim = fileClaim(file, options);
+	const names = claim.aliases ?? [];
+	// A name a plan reserved is given back only by its own page, and only while it is empty.
+	const seen = names.length ? await port.view(aliasTargets(file, names)) : [];
+	const reserved = aliasRows(seen, file, names);
+	const refusal = reserved.map((row) => aliasRefusal(row, options.page)).find(Boolean);
+	if (refusal) throw new ExpectedCliError(refusal);
+	const commit = options.commit ?? (await new GitAdapter(root).run(['rev-parse', 'HEAD']));
+	const crop = reserved.find((row) => row.crop)?.crop;
+	const shared = await port.passed({ ...claim, commit, ...(crop ? { crop } : {}) });
+	const where = `${shared.branch}@${shortCommit(shared.commit)}`;
+	const rest = shared.published ? '' : ' (not on the shared branch yet: push that branch)';
+	const back = await giveBack(port, reserved);
+	return [`${claim.component} is EXISTING at ${where}${rest}`, ...back].join('; ');
+}
+
+/** Wrap `port` so `plan()` records each part's crop hash alongside its reservation. */
+export function withCropClaims(port: RegistryPort, crops: Map<string, string>): RegistryPort {
+	if (!crops.size) return port;
+	return {
+		...port,
+		plan: (claim, seen) => {
+			const crop = claim.crop ?? crops.get(componentKey(claim.target));
+			return port.plan(crop ? { ...claim, crop } : claim, seen);
+		}
+	};
 }

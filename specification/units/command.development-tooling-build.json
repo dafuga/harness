@@ -782,9 +782,14 @@
 			"CheckInput",
 			"Visual",
 			"packageOf",
+			"normalizeName",
+			"singularName",
 			"componentKey",
 			"registryRef",
 			"findRow",
+			"findCropRow",
+			"mergeAliases",
+			"mergeNotes",
 			"registryEntry",
 			"parseRegistryFile",
 			"registryFileText",
@@ -805,6 +810,9 @@
 			"MarkedPart",
 			"ListedPart",
 			"ListPort",
+			"CropPicture",
+			"CropPlanPart",
+			"SharedListOptions",
 			"ListedRun",
 			"followPlan",
 			"flipPassed",
@@ -836,13 +844,20 @@
 			"readPlanMarks",
 			"withPlanMarks",
 			"publishComponent",
+			"aliasPublishedComponent",
 			"refRows",
 			"viewRegistry",
+			"partCropSha",
+			"hydrateOwnerCrops",
 			"aliasTargets",
 			"aliasRows",
 			"aliasRefusal",
 			"giveBack",
 			"releaseReserved",
+			"reconcileMatchingCrops",
+			"fileClaim",
+			"addExisting",
+			"withCropClaims",
 			"listedTaskBuild",
 			"runListedBuild",
 			"registryTable",
@@ -4259,6 +4274,16 @@
 				"description": "Repository path of a component file."
 			},
 			{
+				"name": "normalizeName.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "singularName.name",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "componentKey.target",
 				"type": "string",
 				"required": true,
@@ -4287,6 +4312,46 @@
 				"type": "string",
 				"required": true,
 				"description": "Repository path of the component looked for; its file name may be an alias of a row in the same package."
+			},
+			{
+				"name": "findCropRow.rows",
+				"type": "Row[]",
+				"required": true
+			},
+			{
+				"name": "findCropRow.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "findCropRow.crop",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "findCropRow.skipKeys",
+				"type": "Set<string>",
+				"required": false
+			},
+			{
+				"name": "mergeAliases.existing",
+				"type": "string[] | undefined",
+				"required": true
+			},
+			{
+				"name": "mergeAliases.added",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "mergeNotes.existing",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "mergeNotes.added",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "parseRegistryFile.text",
@@ -4469,7 +4534,7 @@
 			},
 			{
 				"name": "markPlanRun.plan",
-				"type": "MarkablePlan & { folder: string }",
+				"type": "MarkablePlan & { folder: string; pictures?: CropPicture[] }",
 				"required": true,
 				"description": "Published plan and its run folder."
 			},
@@ -4497,7 +4562,7 @@
 			},
 			{
 				"name": "sharedListIn.options",
-				"type": "ListOptions",
+				"type": "SharedListOptions",
 				"required": true
 			},
 			{
@@ -4514,7 +4579,7 @@
 			},
 			{
 				"name": "sharedList.options",
-				"type": "ListOptions",
+				"type": "SharedListOptions",
 				"required": true,
 				"description": "Page, aliases, pinning commit and JSON output."
 			},
@@ -4700,6 +4765,26 @@
 				"description": "Test hook called after a lost push race."
 			},
 			{
+				"name": "aliasPublishedComponent.git",
+				"type": "GitAdapter",
+				"required": true
+			},
+			{
+				"name": "aliasPublishedComponent.config",
+				"type": "RegistryConfig",
+				"required": true
+			},
+			{
+				"name": "aliasPublishedComponent.seen",
+				"type": "RegistryRow",
+				"required": true
+			},
+			{
+				"name": "aliasPublishedComponent.patch",
+				"type": "{ alias: string; note: string }",
+				"required": true
+			},
+			{
 				"name": "refRows.git",
 				"type": "GitAdapter",
 				"required": true,
@@ -4740,6 +4825,36 @@
 				"type": "string",
 				"required": true,
 				"description": "Time written on rows found as files."
+			},
+			{
+				"name": "partCropSha.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "partCropSha.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "partCropSha.part",
+				"type": "CropPlanPart",
+				"required": true
+			},
+			{
+				"name": "partCropSha.pictures",
+				"type": "CropPicture[]",
+				"required": false
+			},
+			{
+				"name": "hydrateOwnerCrops.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hydrateOwnerCrops.rows",
+				"type": "RegistryRow[]",
+				"required": true
 			},
 			{
 				"name": "aliasTargets.file",
@@ -4799,6 +4914,66 @@
 			{
 				"name": "releaseReserved.page",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reconcileMatchingCrops.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reconcileMatchingCrops.port",
+				"type": "RegistryPort",
+				"required": true
+			},
+			{
+				"name": "reconcileMatchingCrops.plan",
+				"type": "MarkablePlan & { folder: string; pictures?: CropPicture[] }",
+				"required": true
+			},
+			{
+				"name": "reconcileMatchingCrops.at",
+				"type": "{ page: string; package: string }",
+				"required": true
+			},
+			{
+				"name": "fileClaim.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "fileClaim.options",
+				"type": "SharedListOptions",
+				"required": true
+			},
+			{
+				"name": "addExisting.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "addExisting.port",
+				"type": "RegistryPort",
+				"required": true
+			},
+			{
+				"name": "addExisting.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "addExisting.options",
+				"type": "SharedListOptions",
+				"required": true
+			},
+			{
+				"name": "withCropClaims.port",
+				"type": "RegistryPort",
+				"required": true
+			},
+			{
+				"name": "withCropClaims.crops",
+				"type": "Map<string, string>",
 				"required": true
 			},
 			{
@@ -16611,6 +16786,42 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "normalizeName",
+				"inputs": [
+					{
+						"name": "normalizeName.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "normalizeName",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "singularName",
+				"inputs": [
+					{
+						"name": "singularName.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "singularName",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "componentKey",
 				"inputs": [
 					{
@@ -16681,6 +16892,85 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "findCropRow",
+				"inputs": [
+					{
+						"name": "findCropRow.rows",
+						"type": "Row[]",
+						"required": true
+					},
+					{
+						"name": "findCropRow.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "findCropRow.crop",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "findCropRow.skipKeys",
+						"type": "Set<string>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "findCropRow",
+						"type": "Row | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mergeAliases",
+				"inputs": [
+					{
+						"name": "mergeAliases.existing",
+						"type": "string[] | undefined",
+						"required": true
+					},
+					{
+						"name": "mergeAliases.added",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeAliases",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mergeNotes",
+				"inputs": [
+					{
+						"name": "mergeNotes.existing",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "mergeNotes.added",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeNotes",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "parseRegistryFile",
@@ -17047,7 +17337,7 @@
 					},
 					{
 						"name": "markPlanRun.plan",
-						"type": "MarkablePlan & { folder: string }",
+						"type": "MarkablePlan & { folder: string; pictures?: CropPicture[] }",
 						"required": true,
 						"description": "Published plan and its run folder."
 					},
@@ -17089,7 +17379,7 @@
 					},
 					{
 						"name": "sharedListIn.options",
-						"type": "ListOptions",
+						"type": "SharedListOptions",
 						"required": true
 					}
 				],
@@ -17124,7 +17414,7 @@
 					},
 					{
 						"name": "sharedList.options",
-						"type": "ListOptions",
+						"type": "SharedListOptions",
 						"required": true,
 						"description": "Page, aliases, pinning commit and JSON output."
 					}
@@ -17509,6 +17799,39 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "aliasPublishedComponent",
+				"inputs": [
+					{
+						"name": "aliasPublishedComponent.git",
+						"type": "GitAdapter",
+						"required": true
+					},
+					{
+						"name": "aliasPublishedComponent.config",
+						"type": "RegistryConfig",
+						"required": true
+					},
+					{
+						"name": "aliasPublishedComponent.seen",
+						"type": "RegistryRow",
+						"required": true
+					},
+					{
+						"name": "aliasPublishedComponent.patch",
+						"type": "{ alias: string; note: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "aliasPublishedComponent",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "refRows",
 				"inputs": [
 					{
@@ -17577,6 +17900,62 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "partCropSha",
+				"inputs": [
+					{
+						"name": "partCropSha.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "partCropSha.folder",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "partCropSha.part",
+						"type": "CropPlanPart",
+						"required": true
+					},
+					{
+						"name": "partCropSha.pictures",
+						"type": "CropPicture[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "partCropSha",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hydrateOwnerCrops",
+				"inputs": [
+					{
+						"name": "hydrateOwnerCrops.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hydrateOwnerCrops.rows",
+						"type": "RegistryRow[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hydrateOwnerCrops",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "aliasTargets",
@@ -17707,6 +18086,123 @@
 					}
 				],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "reconcileMatchingCrops",
+				"inputs": [
+					{
+						"name": "reconcileMatchingCrops.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "reconcileMatchingCrops.port",
+						"type": "RegistryPort",
+						"required": true
+					},
+					{
+						"name": "reconcileMatchingCrops.plan",
+						"type": "MarkablePlan & { folder: string; pictures?: CropPicture[] }",
+						"required": true
+					},
+					{
+						"name": "reconcileMatchingCrops.at",
+						"type": "{ page: string; package: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reconcileMatchingCrops",
+						"type": "Promise<Map<string, string>>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "fileClaim",
+				"inputs": [
+					{
+						"name": "fileClaim.file",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "fileClaim.options",
+						"type": "SharedListOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fileClaim",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "addExisting",
+				"inputs": [
+					{
+						"name": "addExisting.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "addExisting.port",
+						"type": "RegistryPort",
+						"required": true
+					},
+					{
+						"name": "addExisting.file",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "addExisting.options",
+						"type": "SharedListOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "addExisting",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withCropClaims",
+				"inputs": [
+					{
+						"name": "withCropClaims.port",
+						"type": "RegistryPort",
+						"required": true
+					},
+					{
+						"name": "withCropClaims.crops",
+						"type": "Map<string, string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withCropClaims",
+						"type": "RegistryPort"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "runListedBuild",

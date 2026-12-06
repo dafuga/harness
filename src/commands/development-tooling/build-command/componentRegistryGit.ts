@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
-import { registryEntry, registryRef } from './componentRegistry';
+import { mergeAliases, mergeNotes, registryEntry, registryRef } from './componentRegistry';
 import type {
 	RegistryClaim,
 	RegistryConfig,
@@ -9,7 +9,7 @@ import type {
 	RegistryPort,
 	RegistryRow
 } from './componentRegistry.types';
-import { publishComponent } from './componentRegistryPublish';
+import { aliasPublishedComponent, publishComponent } from './componentRegistryPublish';
 import { refRows, viewRegistry } from './componentRegistryRead';
 import { registryIdentity } from './componentRegistryTip';
 
@@ -18,6 +18,30 @@ const lost = /stale info|rejected|cannot lock|failed to (lock|update)|already ex
 
 /** The well-known empty tree: a ref's commit holds its entry as its message and no file. */
 const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+
+function mergeClaim(claim: RegistryClaim, prior?: RegistryRow): RegistryClaim {
+	if (!prior) return claim;
+	const aliases = mergeAliases(prior.aliases, claim.aliases ?? []);
+	const crop = claim.crop ?? prior.crop;
+	const note = mergeNotes(prior.note, claim.note);
+	return {
+		...claim,
+		...(aliases.length ? { aliases } : {}),
+		...(crop ? { crop } : {}),
+		...(note ? { note } : {})
+	};
+}
+
+function aliasedRefEntry(seen: RegistryRow, alias: string, note: string): RegistryEntry | undefined {
+	const aliases = mergeAliases(seen.aliases, [alias]);
+	if (aliases.length === (seen.aliases?.length ?? 0)) return undefined;
+	const mergedNote = mergeNotes(seen.note, note);
+	return {
+		...registryEntry.parse(seen),
+		aliases,
+		...(mergedNote ? { note: mergedNote } : {})
+	};
+}
 
 /**
  * The shared-component list in git, with no service of its own: EXISTING entries are a file on
@@ -61,7 +85,8 @@ class GitRegistry implements RegistryPort {
 	passed = async (claim: RegistryClaim) => {
 		const { commit } = claim;
 		if (!commit) throw new ExpectedCliError(`${claim.component} passed without a commit.`);
-		const entry = { ...(await this.entry(claim)), status: 'EXISTING' as const, commit };
+		const held = await this.mine(claim.target);
+		const entry = { ...(await this.entry(mergeClaim(claim, held.row))), status: 'EXISTING' as const, commit };
 		const { config, git } = this;
 		const done = config.publish
 			? await publishComponent(git, config, { entry, source: commit })
@@ -73,7 +98,6 @@ class GitRegistry implements RegistryPort {
 			return { published: true, branch: config.branch, commit: done.commit, tries: done.tries };
 		}
 		// Unpublished, the pass stands on the component's own ref, pinned to the build's branch.
-		const held = await this.mine(claim.target);
 		if (held.free) await this.write(entry, held.oid);
 		return { published: false, branch: entry.branch, commit };
 	};
@@ -83,6 +107,13 @@ class GitRegistry implements RegistryPort {
 		const evidence = claim.evidence ? { evidence: claim.evidence } : {};
 		const entry = { ...(await this.entry(claim)), status: 'FAIL' as const, ...evidence };
 		if (held.free) await this.write(entry, held.oid);
+	};
+
+	alias = async (seen: RegistryRow, alias: string, note: string) => {
+		if (seen.from !== 'ref')
+			return aliasPublishedComponent(this.git, this.config, seen, { alias, note });
+		const updated = aliasedRefEntry(seen, alias, note);
+		return updated ? this.write(updated, seen.oid ?? '') : true;
 	};
 
 	release = async (seen: RegistryRow) => {
@@ -108,14 +139,16 @@ class GitRegistry implements RegistryPort {
 			...{ component: claim.component, target: claim.target, files: claim.files },
 			...{ owner: this.owner, branch, at: this.at() },
 			...(claim.receipt ? { receipt: claim.receipt } : {}),
-			...(claim.aliases?.length ? { aliases: claim.aliases } : {})
+			...(claim.aliases?.length ? { aliases: claim.aliases } : {}),
+			...(claim.crop ? { crop: claim.crop } : {}),
+			...(claim.note ? { note: claim.note } : {})
 		};
 	}
 
 	/** The ref of a component as it is now, and whether this owner may write over it. */
 	private async mine(target: string) {
 		const [held] = await refRows(this.git, this.config, this.ref(target));
-		return { free: !held || held.owner === this.owner, oid: held?.oid };
+		return { free: !held || held.owner === this.owner, oid: held?.oid, row: held };
 	}
 
 	/** Write an entry to its ref if the ref is still what `expected` says: absent, or that object. */
