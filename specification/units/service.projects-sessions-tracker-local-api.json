@@ -18,6 +18,8 @@
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerChiefReviews.ts",
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerRunEndpoint.ts",
 			"src/services/projects-sessions/tracker-local-api-service/recordCosFlag.ts",
+			"src/services/projects-sessions/tracker-local-api-service/recordTrackerModelIncident.ts",
+			"src/services/projects-sessions/tracker-local-api-service/recordTrackerModelIncident.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerChiefReview.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerChiefReview.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalActor.ts",
@@ -52,6 +54,9 @@
 			"readTrackerItemDetail",
 			"readTrackerRunEndpoint",
 			"recordCosFlag",
+			"isModelIncidentRequest",
+			"recordTrackerModelIncident",
+			"ResolvedIncidentTarget",
 			"writeChiefReview",
 			"ChiefReviewRequest",
 			"readActor",
@@ -205,6 +210,26 @@
 			{
 				"name": "recordCosFlag.now",
 				"type": "number",
+				"required": true
+			},
+			{
+				"name": "isModelIncidentRequest.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "isModelIncidentRequest.parts",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "recordTrackerModelIncident.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "recordTrackerModelIncident.dependencies",
+				"type": "TrackerLocalApiDependencies",
 				"required": true
 			},
 			{
@@ -867,6 +892,52 @@
 					{
 						"name": "recordCosFlag",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isModelIncidentRequest",
+				"inputs": [
+					{
+						"name": "isModelIncidentRequest.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "isModelIncidentRequest.parts",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isModelIncidentRequest",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "recordTrackerModelIncident",
+				"inputs": [
+					{
+						"name": "recordTrackerModelIncident.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "recordTrackerModelIncident.dependencies",
+						"type": "TrackerLocalApiDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordTrackerModelIncident",
+						"type": "Promise<Response>"
 					}
 				],
 				"errors": [],
@@ -1587,6 +1658,11 @@
 		},
 		{
 			"unit": "function.projects-sessions-plan-tracker-item-mutation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-sanitize-tracker-text",
 			"via": "import",
 			"origin": "derived"
 		},
