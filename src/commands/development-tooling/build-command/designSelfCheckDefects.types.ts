@@ -54,6 +54,7 @@ export interface RawBrandLogo {
 	firstRectWidth: number;
 	hasImg: boolean;
 	hasCssMark: boolean;
+	hasPseudoGlyph?: boolean;
 }
 
 export interface BoardSnapshot {
