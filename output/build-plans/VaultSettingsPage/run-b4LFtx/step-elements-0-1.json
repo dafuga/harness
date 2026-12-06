@@ -1,0 +1,109 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Vault settings title\",\"description\":\"Main page heading 'Vault settings' at the start of the top bar.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Trusted computer count\",\"description\":\"Count line '3 computers trusted' with a small status dot in the top bar. Shows how many computers are trusted through the account.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Backup button\",\"description\":\"Button labeled 'Backup' with a 16px icon, first control in the Vault actions group. Pressing it starts a vault backup.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Notifications button\",\"description\":\"Button labeled 'Notifications' with a 16px icon, second control in the Vault actions group. Pressing it opens the owner's notification settings.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Trusted computers list\",\"description\":\"Labeled list 'Your computers trusted via your account' with one repeated row per trusted computer. Each row shows a 24px icon in a 48px tile, the computer name, a last seen or last synced line, and a connection status label with a dot. The design shows Studio Mac (Active now, Connected), Atlas Book (Synced 2 min ago, Connected), and Birch Mini (Seen 1 hour ago, Idle).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Trust and backup footnote\",\"description\":\"Single line of helper text below the list: 'Trusted via your Google account · Last backup not recorded'.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Bounded badge with a small dot and short status text, such as \\\"Connected\\\" or \\\"Idle\\\" on the trusted computer cards and the \\\"3 computers trusted\\\" count.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Action button\",\"description\":\"Button that shows a text label together with a small icon. Covers primary, secondary and plain variants. Shown as \\\"Backup\\\" and \\\"Notifications\\\".\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card list\",\"description\":\"List whose items are trusted computer cards, one card per list item.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Trusted computer card\",\"description\":\"Card for one trusted computer. It holds an icon tile, a label and value pair giving the computer name and its activity text (such as \\\"Active now\\\" or \\\"Synced 2 min ago\\\"), and a status badge (such as \\\"Connected\\\" or \\\"Idle\\\"). It is built on a card frame.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Box surface that wraps a card's content, drawn around each trusted computer card.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Icon tile\",\"description\":\"Square tile holding one icon glyph, shown inside each trusted computer card.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label and value pair\",\"description\":\"Pair of a label text and a value text. In the trusted computer card, the computer name is the label and its activity text is the value.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|aside||||224x904\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x16\ne7|e2|nav||Primary||192x328\ne8|e7|a||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x16\ne12|e7|a||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x16\ne18|e12|span|||3|24x24\ne19|e7|a||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x16\ne24|e19|span|||2|24x24\ne25|e7|a||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x16\ne30|e7|a||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|56x16\ne34|e7|a||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x16\ne39|e7|a||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x16\ne44|e2|div||||192x40\ne45|e44|a||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|192x40\ne51|e1|div||||1224x904\ne52|e51|div||||1224x904\ne53|e52|header||||1224x72\ne54|e53|h1|||Vault settings|152x32\ne55|e53|span|||3 computers trusted|152x32\nt38|e55|text|||3 computers trusted|152x32\ne56|e55|i||||8x8\ne61|e52|main||||1224x832\ne62|e61|div|group|Vault actions||1160x48\ne63|e62|button|||Backup|120x48\nt43|e63|text|||Backup|120x48\ne64|e63|svg||||16x16\ne66|e62|button|||Notifications|152x48\nt46|e66|text|||Notifications|152x48\ne67|e66|svg||||16x16\ne70|e61|ul||Your computers trusted via your account||720x160\ne71|e70|li||||168x160\ne72|e71|div||||48x48\ne73|e72|svg||||24x24\ne76|e71|div||||88x48\ne77|e76|div|||Studio Mac|88x24\ne78|e76|div|||Active now|88x24\ne79|e71|span|||Connected|96x32\nt56|e79|text|||Connected|96x32\ne80|e79|i||||8x8\ne81|e70|li||||168x160\ne82|e81|div||||48x48\ne83|e82|svg||||24x24\ne86|e81|div||||112x48\ne87|e86|div|||Atlas Book|112x24\ne88|e86|div|||Synced 2 min ago|112x24\ne89|e81|span|||Connected|96x32\nt65|e89|text|||Connected|96x32\ne90|e89|i||||8x8\ne91|e70|li||||168x160\ne92|e91|div||||48x48\ne93|e92|svg||||24x24\ne96|e91|div||||96x48\ne97|e96|div|||Birch Mini|96x24\ne98|e96|div|||Seen 1 hour ago|96x24\ne99|e91|span|||Idle|56x32\nt74|e99|text|||Idle|56x32\ne100|e99|i||||8x8\ne101|e61|p|||Trusted via your Google account · Last backup not recorded|1160x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0065784,
+    "minutes": 1.3165534062499995,
+    "usage": {
+      "input_tokens": 4079,
+      "output_tokens": 12341,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Vault settings title",
+        "ids": [
+          "e54"
+        ]
+      },
+      {
+        "name": "Trusted computer count",
+        "ids": [
+          "e55"
+        ]
+      },
+      {
+        "name": "Backup button",
+        "ids": [
+          "e63"
+        ]
+      },
+      {
+        "name": "Notifications button",
+        "ids": [
+          "e66"
+        ]
+      },
+      {
+        "name": "Trusted computers list",
+        "ids": [
+          "e70"
+        ]
+      },
+      {
+        "name": "Trust and backup footnote",
+        "ids": [
+          "e101"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e79"
+        ]
+      },
+      {
+        "name": "Action button",
+        "ids": [
+          "e63"
+        ]
+      },
+      {
+        "name": "Card list",
+        "ids": [
+          "e70"
+        ]
+      },
+      {
+        "name": "Trusted computer card",
+        "ids": [
+          "e71"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e71"
+        ]
+      },
+      {
+        "name": "Icon tile",
+        "ids": [
+          "e72"
+        ]
+      },
+      {
+        "name": "Label and value pair",
+        "ids": [
+          "e76"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

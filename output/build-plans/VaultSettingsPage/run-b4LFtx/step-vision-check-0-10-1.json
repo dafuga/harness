@@ -1,0 +1,56 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Trusted computer card\",\"description\":\"Card for one trusted computer. It holds an icon tile, a label and value pair giving the computer name and its activity text (such as \\\"Active now\\\" or \\\"Synced 2 min ago\\\"), and a status badge (such as \\\"Connected\\\" or \\\"Idle\\\"). It is built on a card frame.\",\"contains\":[\"svg\",\"div: Studio Mac\",\"div: Active now\",\"span: Connected\"],\"holdsWhole\":[\"li\"]},{\"name\":\"Card frame\",\"description\":\"Box surface that wraps a card's content, drawn around each trusted computer card.\",\"contains\":[\"svg\",\"div: Studio Mac\",\"div: Active now\",\"span: Connected\"],\"holdsWhole\":[\"li\"]},{\"name\":\"Icon tile\",\"description\":\"Square tile holding one icon glyph, shown inside each trusted computer card.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"div\"],\"enlarged\":3},{\"name\":\"Label and value pair\",\"description\":\"Pair of a label text and a value text. In the trusted computer card, the computer name is the label and its activity text is the value.\",\"contains\":[\"div: Studio Mac\",\"div: Active now\"],\"holdsWhole\":[\"div\"],\"enlarged\":3}]",
+    "images": [
+      "009b6256e6b602126bc653fd4187e8bef4216558ec1e0c4e186453979bd12c45",
+      "009b6256e6b602126bc653fd4187e8bef4216558ec1e0c4e186453979bd12c45",
+      "a7c120c8ac5e47f0984a8f0f9e1c90734062206e56e738c28e037dcc75fa0cc7",
+      "83bb6b1e38a6670fc5e40698496f3071bdcbc8fe454abe16e515bcd1d24e1d54"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0018605,
+    "minutes": 2.991939195833334,
+    "usage": {
+      "input_tokens": 2745,
+      "output_tokens": 3172,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Trusted computer card",
+        "problem": "none",
+        "reason": "Shows the whole card: icon tile, Studio Mac label, Active now value and Connected badge, with the card frame edges visible on all sides."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Shows the card's box surface with its own contents inside, and all four edges and corners of the frame are visible."
+      },
+      {
+        "name": "Icon tile",
+        "problem": "none",
+        "reason": "Shows the complete rounded square tile with the monitor glyph centred inside, all corners visible and only a small margin around it."
+      },
+      {
+        "name": "Label and value pair",
+        "problem": "none",
+        "reason": "Shows only the Studio Mac label and the Active now value, both complete and unclipped, with nothing else beside them."
+      }
+    ]
+  },
+  "validation": "passed"
+}
