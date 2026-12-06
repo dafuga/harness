@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
+import { refuseDesignRouteWhenApproved } from './approvedBuildDesign';
 import { changeLookup } from './buildChangeLookup';
 import { commandEffort, commandModel, commandModelSpec, isHaikuMaxSpec } from './commandModelRoute';
 import { readPlanMarks, withPlanMarks } from './componentRegistryPlan';
@@ -59,6 +60,28 @@ async function resolveBuildPlan(root: string, receipt: LiveReceipt, parts: strin
 	// Nothing is built from a plan Daniel has not approved as it stands now.
 	await checkPlanApproval(root, plan);
 	return plan;
+}
+
+/**
+ * Refuse to queue or create a `Build page: <Page>` tracker item without an approved plan.
+ * Checks any existing or stale published plan through `checkPlanApproval`; when none exists,
+ * surfaces the approved-design refusal if a design is approved, otherwise refuses outright.
+ */
+export async function requireApprovedPagePlan(root: string, name: string): Promise<void> {
+	const plan = await publishedBuildPlan(root, name);
+	if (plan) {
+		await checkPlanApproval(root, plan);
+		return;
+	}
+	const stale = await publishedBuildPlan(root, name, { includeStale: true });
+	if (stale) {
+		await checkPlanApproval(root, stale);
+		return;
+	}
+	await refuseDesignRouteWhenApproved('page', name, root);
+	throw new ExpectedCliError(
+		`${name} has no approved plan in this checkout, so no "Build page: ${name}" tracker item will be created. Run \`harness design page ${name}\` and \`harness plan page ${name}\` before building.`
+	);
 }
 
 /** The reviewer of a build's failed parts, as its receipt keeps it; a model no runner calls is refused. */

@@ -31,6 +31,34 @@ export function failure(
 const queuedBefore = (error: unknown) =>
 	error instanceof Error && error.message.startsWith('Task id already exists');
 
+const maxRerunIds = 20;
+
+/** Advance an immutable queue id (`build-item-part` -> `build-item-part-r2` -> `-r3`) on rerun. */
+export function nextRerunId(current: string): string {
+	const match = /^(.*)-r(\d+)$/.exec(current);
+	const base = match ? match[1] : current;
+	const next = match ? Number(match[2]) + 1 : 2;
+	return `${base}-r${next}`;
+}
+
+/** Run a queue-add action, advancing an immutable id with `-rN` when an earlier build already used it. */
+export async function withRerunId(
+	act: () => Promise<void>,
+	takenPrefix: string,
+	advance: () => void
+): Promise<void> {
+	for (let rerun = 0; ; rerun++) {
+		try {
+			await act();
+			return;
+		} catch (error) {
+			const taken = error instanceof Error && error.message.startsWith(takenPrefix);
+			if (!taken || rerun >= maxRerunIds) throw error;
+			advance();
+		}
+	}
+}
+
 /** Queue the part's module task; its source is the build branch with every earlier wave landed. */
 export async function contracts(run: TaskRun, part: BuildPart) {
 	const { build, plan, ports } = run;
@@ -44,8 +72,13 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 		const landed = await examplesByPath(targets, ports.source);
 		const rows = build.judge && (await fixedRows(run, build.judge.rows, part));
 		const judged = { rows, judge: build.judge };
-		const input = buildTaskInput(plan, build, part, { module: part.module!, landed, ...judged });
-		await relaunched(() => (tries++, ports.add(input)), queuedBefore);
+		const addPart = () => {
+			const input = buildTaskInput(plan, build, part, { module: part.module!, landed, ...judged });
+			return relaunched(() => (tries++, ports.add(input)), queuedBefore);
+		};
+		await withRerunId(addPart, 'Task id already exists', () => {
+			part.task = nextRerunId(part.task);
+		});
 		unshown = unshownNote(rows?.unshown);
 	} catch (error) {
 		return run.record(part, failure('contracts', 'harness task add', error, tries), started);

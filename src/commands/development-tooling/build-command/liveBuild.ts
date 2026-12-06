@@ -10,6 +10,7 @@ import {
 	continueTaskBuild,
 	positiveOption,
 	prepareTaskBuild,
+	requireApprovedPagePlan,
 	startTaskBuild
 } from './liveTaskBuild';
 import type { BuildKind, BuildOptions } from './buildStages.types';
@@ -19,6 +20,7 @@ export async function startLiveBuild(kind: BuildKind, name: string, options: Bui
 	const start = performance.now();
 	const request = buildRequest(kind, name, options, options.from ?? '(pending)');
 	const inventory = await buildInventory(kind, name);
+	if (kind === 'page' && !options.from) await requireApprovedPagePlan(process.cwd(), name);
 	const item = await resolveBuildItem(kind, name, options.from);
 	const existing = await readLiveReceipt(item.id);
 	if (existing)
