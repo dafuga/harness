@@ -3838,7 +3838,8 @@
           "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
           "owner": "HubRemindersPage",
           "branch": "build/integration-4dec",
-          "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb"
+          "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3861,7 +3862,8 @@
           "mark": "new-shared",
           "component": "IconButton",
           "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
-          "owner": "PrivateBrowserViewerPage"
+          "owner": "PrivateBrowserViewerPage",
+          "state": "build"
         },
         "stages": []
       },
@@ -3881,7 +3883,8 @@
           "mark": "new-shared",
           "component": "AddressField",
           "target": "packages/hub/src/components/shared-primitives/AddressField.svelte",
-          "owner": "PrivateBrowserViewerPage"
+          "owner": "PrivateBrowserViewerPage",
+          "state": "build"
         },
         "stages": []
       },
@@ -3903,9 +3906,11 @@
           "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
           "owner": "s7weq1",
           "branch": "share/s7weq1-textbutton-variants",
-          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863"
+          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Browser toolbar",
