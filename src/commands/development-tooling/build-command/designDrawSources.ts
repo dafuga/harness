@@ -91,12 +91,19 @@ async function sourcePictures(
 	ask: SourceAsk,
 	browser: Browser,
 	run: string
-): Promise<{ paths: string[]; reworkHtml?: Partial<Record<ReferenceLayout, string>> }> {
+): Promise<{
+	paths: string[];
+	reworkHtml?: Partial<Record<ReferenceLayout, string>>;
+	fromApprovedRedraw?: boolean;
+}> {
 	const given = ask.options.reference ?? [];
 	if (given.length) return { paths: given };
 	if (ask.rework?.canvas) return reworkSources(ask, browser, run);
 	if (ask.options.redraw)
-		return { paths: await approvedPictures(ask.root, ask.name, browser, run) };
+		return {
+			paths: await approvedPictures(ask.root, ask.name, browser, run),
+			fromApprovedRedraw: true
+		};
 	return { paths: [] as string[] };
 }
 
@@ -110,7 +117,7 @@ export async function drawSources(
 	run: string
 ): Promise<DrawSources> {
 	const { root, options, rework } = ask;
-	const { paths, reworkHtml } = await sourcePictures(ask, browser, run);
+	const { paths, reworkHtml, fromApprovedRedraw } = await sourcePictures(ask, browser, run);
 	const feedback = rework?.feedback ?? options.feedback;
 	const brief = [
 		'The request: ' + (await asked(ask)),
@@ -130,6 +137,7 @@ export async function drawSources(
 		pictures: await readReferences(root, paths),
 		...(reworkHtml ? { reworkHtml } : {}),
 		...(feedback ? { hasRework: true } : {}),
+		...(fromApprovedRedraw ? { fromApprovedRedraw: true } : {}),
 		...(sharedShell ? { sharedShell } : {})
 	};
 }
