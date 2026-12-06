@@ -3813,7 +3813,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "registering-target",
+  "status": "build-blocked",
   "costUsd": 0,
   "inventoryMinutes": 0.07786054566666667,
   "taskBuild": {
@@ -4075,6 +4075,9 @@
     ],
     "concurrency": 12,
     "reserveUsd": 0.25,
-    "featureAdded": true
+    "featureAdded": true,
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-NewDeviceCodePage/.cache/harness/part-tester/NewDeviceCodePage/run-s9Ibfh/sheet.png"
+    }
   }
 }
