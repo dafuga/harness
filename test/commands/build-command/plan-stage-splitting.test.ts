@@ -1,6 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { runDesignStages } from '../../../src/commands/development-tooling/build-command/designPlanStages';
+import { validateDataFieldDump } from '../../../src/commands/development-tooling/build-command/modulePlanFault';
 import { planCallLimits } from '../../../src/commands/development-tooling/build-command/planCallDeadline';
+import { runSplitDataStage } from '../../../src/commands/development-tooling/build-command/planStageSplitRunners';
 import { selectElements } from '../../../src/commands/development-tooling/build-command/selectDesignCrops';
 import { reviewDesignCrops } from '../../../src/commands/development-tooling/build-command/reviewDesignCrops';
 import { stageSession } from '../../../src/commands/development-tooling/build-command/designPlanProposal';
@@ -144,4 +146,64 @@ test('vision-check splits large 1440px page crops into bounded <=2 image calls p
 			expect(call.effort).toBe('max');
 			expect(call.images.length).toBeLessThanOrEqual(2);
 		}
+	}));
+
+const run2Ja2GoModules = [
+	{ name: 'computerDetailApi', description: 'Requests detail record for one computer.', usedBy: ['computerDetailStore'] },
+	{ name: 'computerDetailStore', description: 'Holds dialog state and loaded detail record.', usedBy: ['HubComputerDetailDialog'] },
+	{ name: 'runningSessionsSource', description: 'Normalizes running sessions for display.', usedBy: ['Running sessions section'] },
+	{ name: 'resourceMetrics', description: 'Derives and formats free-capacity figures.', usedBy: ['Resource breakdown section'] },
+	{ name: 'pressureAssessment', description: 'Compares CPU/RAM against targets for pressure summary.', usedBy: ['Pressure summary section'] }
+];
+
+test('HubComputerDetailDialog (run-2Ja2Go) split data-match accepts camelCase code modules and tail batches when whole page passes, while still rejecting UI field dumps', () =>
+	withTempDir('plan-split-run-2ja2go-', async (root) => {
+		const repoEntries = [
+			{ path: 'packages/hub/src/components/projects-sessions/hubHomeClient.ts', summary: 'Reads authenticated Hub Home projection.' },
+			{ path: 'packages/hub/src/services/networking-security/LinkedHomeService.ts', summary: 'Reads linked computer Home views.' }
+		];
+		const repoModules = { entries: repoEntries, allPaths: new Set(repoEntries.map((e) => e.path)) };
+		const calls: RecordedPlanCall[] = [];
+		let partCalls = 0;
+		runner.call.mockReset();
+		runner.call.mockImplementation(async (_cwd: string, req: RecordedPlanCall) => {
+			calls.push(req);
+			if (classifyPlanPrompt(req.prompt) === 'data-match') {
+				const raw = /Modules to match:\s*(\[[\s\S]*?\])\n/.exec(req.prompt)?.[1] ?? '[]';
+				const batch = JSON.parse(raw) as typeof run2Ja2GoModules;
+				return { model: req.model, costUsd: 0.003, data: { data: batch.map((m) => ({ ...m, repoPath: 'NEW', status: 'new' })) } };
+			}
+			partCalls += 1;
+			if (partCalls === 1) {
+				return {
+					model: req.model,
+					costUsd: 0.003,
+					data: {
+						data: [
+							{ name: 'cpuPercent', description: 'CPU percentage label.', usedBy: ['Pressure summary'] },
+							{ name: 'ramFreeGb', description: 'RAM free GB text.', usedBy: ['Resource breakdown'] }
+						]
+					}
+				};
+			}
+			return { model: req.model, costUsd: 0.008, data: { data: run2Ja2GoModules } };
+		});
+		const session = stageSession({ name: 'HubComputerDetailDialog', cwd: root, budget: 2 }, root);
+		const result = await runSplitDataStage(session, {
+			name: 'HubComputerDetailDialog',
+			guidance: 'Use plain names.',
+			outline: 'div (3 div items)',
+			regions: [{ index: 0, label: 'page', elements: [], inventory: 'e190|-|div|dialog|||640x624' }],
+			alternates: '',
+			repoModules
+		});
+		expect(partCalls).toBe(2);
+		expect(calls.filter((c) => classifyPlanPrompt(c.prompt) === 'data-match')).toHaveLength(2);
+		expect(result.data.map((m) => [m.name, m.repoPath, m.status])).toEqual(
+			run2Ja2GoModules.map((m) => [m.name, 'NEW', 'new'])
+		);
+		const fkuKok = ['add login request store', 'add login request client', 'login request countdown', 'biometric approval', 'add login draft builder', 'add login dialog controller'];
+		const j0gohh = ['Vault import decision actions', 'Biometric confirmation gateway', 'Import request countdown'];
+		expect(() => validateDataFieldDump(fkuKok.map((name) => ({ name })))).not.toThrow();
+		expect(() => validateDataFieldDump(j0gohh.map((name) => ({ name })))).not.toThrow();
 	}));
