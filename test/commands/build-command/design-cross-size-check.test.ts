@@ -3,6 +3,7 @@ import { crossSizeContentProblems } from '../../../src/commands/development-tool
 import { layoutBrief } from '../../../src/commands/development-tooling/build-command/designDrawRounds';
 import type { RoundsState } from '../../../src/commands/development-tooling/build-command/designDrawRounds.types';
 import type { BoardSnapshot } from '../../../src/commands/development-tooling/build-command/designSelfCheckDefects.types';
+import { productRuleProblems } from '../../../src/commands/development-tooling/build-command/designShellAndRuleChecks';
 
 const widths: Record<string, number> = { Desktop: 1440, Tablet: 834, Phone: 390 };
 
@@ -68,5 +69,30 @@ describe('cross-size design parity checks and rework brief', () => {
 		expect(layoutBrief(state, 'tablet')).toContain('<h1>Reworked Desktop</h1>');
 		expect(layoutBrief(state, 'phone')).toContain('<h1>Reworked Desktop</h1>');
 		expect(layoutBrief(state, 'desktop')).not.toContain('<h1>Reworked Desktop</h1>');
+	});
+});
+
+describe('tablet row-list product rule parity', () => {
+	test('allows tablet single-column detail rows when desktop passes with a single-column detail card, while still flagging collapsed multi-column grids', () => {
+		const rowList = { itemCount: 5, columns: 1, avgWidth: 488, avgHeight: 48, hasActionButtons: false };
+		const desktopDetail = {
+			...board('Desktop', ['Google sign-in', 'Number match', 'Face ID']),
+			lists: [rowList]
+		};
+		const tabletDetail = {
+			...board('Tablet', ['Google sign-in', 'Number match', 'Face ID']),
+			lists: [rowList]
+		};
+		expect(productRuleProblems([desktopDetail, tabletDetail], false)).toEqual([]);
+
+		const desktopGrid = {
+			...board('Desktop', ['Atlas', 'Birch', 'Cedar']),
+			lists: [{ itemCount: 5, columns: 3, avgWidth: 220, avgHeight: 160, hasActionButtons: false }]
+		};
+		expect(
+			productRuleProblems([desktopGrid, tabletDetail], false).some((p) =>
+				/full-width single-column rows/i.test(p.problem)
+			)
+		).toBe(true);
 	});
 });
