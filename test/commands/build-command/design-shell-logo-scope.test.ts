@@ -52,7 +52,16 @@ function sidebarSnapshot(
 		topIconBadges: [],
 		brand: 'Harness Hub',
 		brandLogo: 'missing',
-		navItems: ['home', 'tasks', 'reminders', 'agents', 'projects', 'scheduled', 'plans', 'settings'],
+		navItems: [
+			'home',
+			'tasks',
+			'reminders',
+			'agents',
+			'projects',
+			'scheduled',
+			'plans',
+			'settings'
+		],
 		activeNavItems: ['projects'],
 		topNavItems: [],
 		tabItems: [],
@@ -100,12 +109,12 @@ test('shellConsistencyProblems enforces shared Hub logo on ProjectOverviewPage a
 	const missingLogoBoards = [sidebarSnapshot('Desktop'), sidebarSnapshot('Tablet')];
 	for (const target of ['the page ProjectOverviewPage', 'the page EntityPage']) {
 		const problems = shellConsistencyProblems(missingLogoBoards, target, hubShell);
-		expect(problems.some((p) => p.artboard === 'Desktop' && /non-shared logo/i.test(p.problem))).toBe(
-			true
-		);
-		expect(problems.some((p) => p.artboard === 'Tablet' && /non-shared logo/i.test(p.problem))).toBe(
-			true
-		);
+		expect(
+			problems.some((p) => p.artboard === 'Desktop' && /non-shared logo/i.test(p.problem))
+		).toBe(true);
+		expect(
+			problems.some((p) => p.artboard === 'Tablet' && /non-shared logo/i.test(p.problem))
+		).toBe(true);
 	}
 
 	const nonHubBoards = [
@@ -138,7 +147,7 @@ function contentOnlyPageHtml(title: string, layout: string) {
 .top{display:flex;align-items:center;gap:12px}
 .p-ib{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:0;background:transparent;color:var(--hx-color-text)}
 .p-grid{display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:12px}
-.p-tile{aspect-ratio:1/1;padding:14px;border-radius:10px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface-card);display:flex;flex-direction:column;justify-content:space-between}
+.p-tile{padding:14px;border-radius:10px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface-card);display:flex;flex-direction:column;gap:8px}
 .p-btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-primary-fill);color:var(--hx-color-primary-contrast);font:inherit;font-weight:600}
 </style>
 <div class="p-wrap">

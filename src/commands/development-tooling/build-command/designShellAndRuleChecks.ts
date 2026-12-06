@@ -13,11 +13,13 @@ const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 /** Catch full-width row lists instead of rule 7 square tiles, search/status drift, locked contradiction, and product rule violations. */
 export function productRuleProblems(
 	snapshots: BoardSnapshot[],
-	hasReferences: boolean
+	hasReferences: boolean,
+	target = ''
 ): DesignProblem[] {
 	const desktop = snapshots.find((s) => s.artboard === 'Desktop');
 	const singleBoard = snapshots.flatMap((board) => [
 		...(!hasReferences ? rowListGridProblems(board, desktop) : []),
+		...tileGapProblems(board),
 		...(isLockedContradiction(board)
 			? [
 					issue(
@@ -26,7 +28,7 @@ export function productRuleProblems(
 					)
 				]
 			: []),
-		...contentRuleProblems(board)
+		...contentRuleProblems(board, target)
 	]);
 	const parity = desktop
 		? snapshots.filter((s) => s !== desktop).flatMap((b) => boardParityProblems(desktop, b))
@@ -103,8 +105,59 @@ function isLockedContradiction(board: BoardSnapshot): boolean {
 	return lockedStatus && board.cards.some((c) => c.rows.length >= 2 && !nonEntryCard.test(c.title));
 }
 
-function contentRuleProblems(board: BoardSnapshot): DesignProblem[] {
-	const problems: DesignProblem[] = [];
+const maxTileEmptyGapPx = 80;
+
+const alwaysBannedPhrases: [RegExp, string][] = [
+	[/\brun\s*time\s+not\s+measured\b/i, 'Run time not measured'],
+	[
+		/\b(?:render|load|build|response|exec(?:ution)?)\s*time\s+not\s+measured\b/i,
+		'internal timing not measured'
+	],
+	[
+		/\b(?:debug\s+(?:info|mode|output)|stack\s*trace|heap\s+size|memory\s+rss)\b/i,
+		'debug/telemetry jargon'
+	],
+	[/\b(?:lorem\s+ipsum|placeholder\s+text|todo\s*:|fixme\s*:)\b/i, 'placeholder/TODO text']
+];
+
+const nonExplorerBannedPhrases: [RegExp, string][] = [
+	[/\bnot\s+measured\b/i, 'not measured'],
+	[
+		/\b(?:sync|usage|reply\s+counts?|run\s*time)\s*:?\s*not\s+recorded\b/i,
+		'internal metric not recorded'
+	]
+];
+
+function tileGapProblems(board: BoardSnapshot): DesignProblem[] {
+	const worst = (board.tileGaps ?? [])
+		.filter((g) => g.emptyGap >= maxTileEmptyGapPx)
+		.sort((a, b) => b.emptyGap - a.emptyGap)[0];
+	if (!worst) return [];
+	return [
+		issue(
+			board.artboard,
+			`${board.artboard} tile has ${worst.emptyGap}px empty vertical gap inside a ${worst.tileWidth}x${worst.tileHeight}px tile; size tiles to content with content-height rows instead of forcing tall fixed/square heights.`
+		)
+	];
+}
+
+function internalJargonProblems(board: BoardSnapshot, target: string): DesignProblem[] {
+	const isExplorer = /^(?:the page\s+)?(?:Entity|Catalog|Explorer|Revision)/i.test(target);
+	const patterns = isExplorer
+		? alwaysBannedPhrases
+		: [...alwaysBannedPhrases, ...nonExplorerBannedPhrases];
+	const hit = patterns.find(([re]) => re.test(board.bodyText));
+	if (!hit) return [];
+	return [
+		issue(
+			board.artboard,
+			`${board.artboard} contains internal/debug jargon ("${hit[1]}"); replace with plain user-facing product copy.`
+		)
+	];
+}
+
+function contentRuleProblems(board: BoardSnapshot, target: string): DesignProblem[] {
+	const problems: DesignProblem[] = [...internalJargonProblems(board, target)];
 	const hasTypedCodeInput = (board.codeInputs ?? []).some((label) =>
 		/\b(?:pairing|device|link|setup|verification|one-time|pass|pin|\d+-digit)\s*code\b|\bcode\b.*\b(?:device|pairing|link|setup|verification|shown)\b|\b(?:enter|type|input|paste)\b.*\bcode\b|\bone-time-code\b/i.test(
 			label

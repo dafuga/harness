@@ -121,7 +121,7 @@ function structuralProblems(
 		...chipConsistencyProblems(snapshots),
 		...crossSizeContentProblems(snapshots),
 		...shellConsistencyProblems(snapshots, ask.target, shell),
-		...productRuleProblems(snapshots, Boolean(ask.hasReferences))
+		...productRuleProblems(snapshots, Boolean(ask.hasReferences), ask.target)
 	];
 	const seen = new Set<string>();
 	return all.filter((p) => {
@@ -152,7 +152,7 @@ async function reviewPrompt(ask: SelfCheckAsk, made: Rendered[], snapshots: Boar
 	return [
 		'Check the rendered artboards of ' + target + ' against the UI design and product rules below.',
 		'The attached pictures are, in this order: ' + order + '.',
-		`Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure. Report: (1) any designer or explanatory note drawn inside the page frame; (2) any desktop or tablet sidebar shorter than the artboard height; (3) any phone list hiding items without a visible "Show N more" control; (4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar); ${themeItem}; ${shellItem}; (7) ${listClause}, locked states that still display entry data, type-a-code pairing forms or scan-QR pairing flows (check-only number-match verification and rough sign-in location are fine), or search/title/status mismatches across sizes; (8) cut-off or overlapping text, contrast failures, horizontal overflow, or empty icon boxes. An empty findings list passes.`,
+		`Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure. Report: (1) any designer or explanatory note drawn inside the page frame; (2) any desktop or tablet sidebar shorter than the artboard height; (3) any phone list hiding items without a visible "Show N more" control; (4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar); ${themeItem}; ${shellItem}; (7) ${listClause}, tall tiles with large empty vertical gaps instead of content-height rows, internal/debug jargon (like "Run time not measured"), locked states that still display entry data, type-a-code pairing forms or scan-QR pairing flows (check-only number-match verification and rough sign-in location are fine), or search/title/status mismatches across sizes; (8) cut-off or overlapping text, contrast failures, horizontal overflow, or empty icon boxes. An empty findings list passes.`,
 		uiDesignGuide.summary,
 		'Rules:\n- ' + uiDesignGuide.rules.join('\n- '),
 		'Product rules:\n- ' + productRules.join('\n- '),

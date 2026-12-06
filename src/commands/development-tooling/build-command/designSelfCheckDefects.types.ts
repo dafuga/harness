@@ -43,6 +43,12 @@ export interface ListGeometrySnapshot {
 	hasActionButtons: boolean;
 }
 
+export interface TileGapSnapshot {
+	tileWidth: number;
+	tileHeight: number;
+	emptyGap: number;
+}
+
 export type BrandLogoStatus = 'shared' | 'custom' | 'empty' | 'missing';
 
 export interface RawBrandLogo {
@@ -87,6 +93,7 @@ export interface BoardSnapshot {
 	searchBoxes: SearchBoxSnapshot[];
 	statusBlocks: StatusBlockSnapshot[];
 	lists: ListGeometrySnapshot[];
+	tileGaps?: TileGapSnapshot[];
 	bodyText: string;
 	isOverlay?: boolean;
 	codeInputs?: string[];
