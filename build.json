@@ -4353,10 +4353,15 @@
         },
         "sorted": {
           "rule": "Spent 8",
-          "kind": "host",
-          "action": "rejudge",
-          "why": "the host lost the worker or browser",
-          "freeUsed": true
+          "kind": "reuse",
+          "action": "variant-request",
+          "why": "the differing shared component could not be extended additively",
+          "freeUsed": true,
+          "rows": 4
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/shared-4",
+          "rows": 4
         }
       },
       {
