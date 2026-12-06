@@ -1,0 +1,243 @@
+{
+	"schemaVersion": 1,
+	"revision": "e4888bdd469ad1189c25eb3797c28f6e72d5d9a6",
+	"bugClass": {
+		"id": "shared-component-extension-misclassification",
+		"title": "Shared component differences trigger failure escalation instead of extension",
+		"cause": "When a shared component is reused with differing requirements, the system classifies the differences as a component failure and escalates instead of recognizing them as additive extensions or variant requests. The same cause occurs when either reuse-difference detection or failure/escalation routing bypasses additive-extension handling.",
+		"criteria": "Classify another site under this cause when code handling reused shared components routes differing requirements or variants to failure diagnosis/escalation rather than allowing additive extensions or component variants. Either misclassifying reuse differences as failures or routing variant requests through failure escalation qualifies independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "failureDoctor",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "failure_doctor",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "sharedComponent",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "componentVariant",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "variantRequest",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "additiveExtension",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "escalate(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "shared_component",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "failureDoctor",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "escalate",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "requestVariant",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "addExtension",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "classifyFailure",
+				"weight": 3
+			}
+		],
+		"contextTerms": [
+			"shared",
+			"component",
+			"variant",
+			"extension",
+			"failure",
+			"escalation",
+			"reuse",
+			"additive"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 11868,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "87e4ebfd68ff9b0e6c43",
+			"path": "src/commands/development-tooling/build-command/designPlanModes.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "sharedComponent",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`designPlanModes.ts:38–48` carries shared marks into `planOutput` and optionally calls `planReview`, but the excerpt does not show how differing shared-component requirements are classified or whether review failure escalates. The triggering path and guard are incomplete."
+		},
+		{
+			"id": "e4409fc26deb1736c04c",
+			"path": "src/commands/development-tooling/build-command/designPlanStages.ts",
+			"line": 143,
+			"lastLine": 147,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "sharedComponent",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`designPlanStages.ts:143–147` gathers planned owners, calls `sharedComponents`, and returns its result. The excerpt does not show how that function classifies differences, handles variants, or routes failures, so the candidate cause is not established."
+		},
+		{
+			"id": "9b34c9d9eb27c33d6ae9",
+			"path": "test/commands/build-command/component-registry.test.ts",
+			"line": 130,
+			"lastLine": 130,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "failureDoctor",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This is test code for `registryConfig` (`test/commands/build-command/component-registry.test.ts:123–130`). The `failureDoctor` string is input used to verify an unrelated registry setting returns `undefined`; no shared-component difference or failure-escalation routing is shown."
+		},
+		{
+			"id": "e545cf59442f493c9f01",
+			"path": "packages/reports/tests/e2e/support/component-previews/reportVariants.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "componentVariant",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`reportVariants.ts:68–80` dispatches report preview fixture props among variant handlers and falls back to `audioVariant`. This is preview selection logic; the excerpt shows no shared-component reuse differences or failure/escalation handling."
+		},
+		{
+			"id": "9064f40393dbfb656d88",
+			"path": "test/commands/build-command/build-token-stop.e2e.test.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "failureDoctor",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`build-token-stop.e2e.test.ts:35–41` defines a test stand-in that writes a configured `failureDoctor` value and logs tracker invocations. It is test setup for hand-over behavior, not implementation routing shared-component variants to escalation."
+		},
+		{
+			"id": "a2f7aa3510f0b3b85d51",
+			"path": "test/commands/build-command/part-tester-stage.e2e.test.ts",
+			"line": 166,
+			"lastLine": 166,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "failureDoctor",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`part-tester-stage.e2e.test.ts:160–166` repeats test setup for a fake tracker and configured doctor. It provides no implementation evidence that shared-component differences or variant requests trigger failure escalation."
+		},
+		{
+			"id": "3b305fe77a8180b21048",
+			"path": "packages/reports/tests/e2e/support/component-previews/reportVariants.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "componentVariant",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`reportVariants.ts:38–50` maps component IDs to preview variant handlers. This fixture routing does not show shared-component reuse being classified as failure or sent through escalation."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/shared-component-extension-misclassification.json"
+}
