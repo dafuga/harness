@@ -1,0 +1,69 @@
+{
+	"name": "plan-stale-design-commit",
+	"goal": "Mark a plan stale only when its approved design commit changes, keeping 1px render drift current (#949)",
+	"createdAt": "2026-12-05T23:57:47.861Z",
+	"updatedAt": "2026-12-06T00:22:34.132Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T23:59:41.965Z",
+			"evidence": "1px artboard render drift (e196 471x305 vs 471x304) triggers unreadLookBlock in buildLookGate via artboardDrift exact equality; publishedBuildPlan ignores approved design revision. Expected: 1px drift keeps plan current; new approved design commit makes plan stale (#949)."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:00:15.745Z",
+			"evidence": "build-part-looks.test.ts tested >=2px moves only; build-judge-look.e2e.test.ts and build-judge-scope.e2e.test.ts mutated x+=1 as moved; build-plan-approval.test.ts did not check publishedBuildPlan after design revision changed."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:16:06.785Z",
+			"evidence": "e319044e99: 3 failed across build-part-looks, build-judge-look, build-plan-approval (loop record red)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:16:43.567Z",
+			"evidence": "cf2e166a12: designLook.ts tolerates 1px render drift and checks full OID designRevision; publishedBuildPlan skips runs with stale designRevision; liveTaskBuild surfaces stale design refusal."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:17:22.737Z",
+			"evidence": "cf2e166a12: same unchanged 4 test files 22/22 passed (loop record green); tsc and eslint 0 errors."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:22:34.132Z",
+			"evidence": "siblings-149601c3-11ea-4a6c-a058-e3df6bef1c80.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
