@@ -44,7 +44,8 @@ export interface RowFailure extends FailureScreen {
 		| 'slot'
 		| 'render'
 		| 'compose'
-		| 'scaffold';
+		| 'scaffold'
+		| 'eye';
 	viewport: string;
 	expected: string;
 	seen: string;

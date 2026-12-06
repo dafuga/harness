@@ -6,6 +6,7 @@ import { requiredUses } from './buildPartUses';
 import { shellInput } from './buildShellBrief';
 import { slotInput } from './buildSlotBrief';
 import { buildTaskBrief } from './buildTaskBrief';
+import { eyePassLooks } from './part-tester/partEyePass';
 import { partTesterEntry } from './part-tester/partTesterHash';
 import { workerTestArgv } from './part-tester/workerTestArgv';
 import type {
@@ -48,8 +49,8 @@ export function partJudgeArgv(build: TaskBuild, part: BuildPart, judge: BuildJud
 		...['--rows', judge.rows, '--hash', judge.hash],
 		...['--out', judge.out, '--stem', partStem(part)],
 		...(judge.libs ? ['--libs', judge.libs] : []),
-		// The eye reviewer of a tier-1 fail: a build that kept none has its parts judged by tier 1 alone.
-		...(build.eyeModel ? ['--eye-model', build.eyeModel] : []),
+		// The eye reviewer of a tier-1 fail, and of a few passes: a build that kept none is judged by tier 1 alone.
+		...(build.eyeModel ? ['--eye-model', build.eyeModel, '--eye-pass', String(eyePassLooks)] : []),
 		...(part.scaffold ? ['--scaffold', part.scaffold] : []),
 		// A component reused as it is from the shared list is judged on its own rows.
 		...reusedArgv(build, part),

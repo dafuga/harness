@@ -16,6 +16,8 @@ export interface EyePair {
 	slot?: string;
 	/** Multiple slots covered alike in both pictures: their names, which the reviewer is told. */
 	slots?: string[];
+	/** A blind look at a part tier 1 passed: no rows, and only a clear difference is real. */
+	look?: 'pass';
 }
 
 /** A reviewer's answer on one part, once it was read and found sound. */
@@ -53,6 +55,8 @@ export interface EyeBy extends EyeModel {
 	mock?: boolean;
 	/** The answer was kept from an earlier review of the same pictures, rows and model. */
 	cached?: boolean;
+	/** The review was a blind look at a part tier 1 passed, not a review of a tier-1 fail. */
+	look?: 'pass';
 	/** The single slot covered in both pictures before they were shown, when the part has one. */
 	slot?: string;
 	/** The slots covered in both pictures before they were shown, when the part has several. */
@@ -83,6 +87,11 @@ export interface EyePorts {
 	 * judged on them. Without them such rows are not in any picture and are never excused.
 	 */
 	phone?: { design: string; built: string };
+	/**
+	 * The blind looks a part check may still take at parts tier 1 passed, shared by its themes:
+	 * each look takes one. Left out, or at zero, a pass asks no reviewer.
+	 */
+	pass?: { left: number };
 }
 
 /**
@@ -112,6 +121,8 @@ export interface EyeLimits {
 export interface EyeFlags {
 	'eye-model'?: string;
 	'eye-disputed'?: string;
+	/** How many blind looks the check may take at passing parts; none when left out. */
+	'eye-pass'?: string;
 }
 
 /** A build's choice of reviewer for its part checks, as `model[:effort]`; always Claude Haiku at max effort, which is also what is kept when unset. */
