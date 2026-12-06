@@ -132,14 +132,18 @@ function rowParityProblems(
 ): DesignProblem[] {
 	const baseRows = base.rows.map(norm);
 	const gotRows = got.rows.map(norm);
-	const mismatchIdx = gotRows.findIndex((row, i) => i < baseRows.length && row !== baseRows[i]);
-	if (mismatchIdx !== -1)
-		return [
-			issue(
-				artboard,
-				`${artboard} list "${base.title}" item "${gotRows[mismatchIdx]}" differs from desktop "${baseRows[mismatchIdx]}".`
-			)
-		];
+	const problems: DesignProblem[] = [];
+	const shared = Math.min(baseRows.length, gotRows.length);
+	for (let i = 0; i < shared; i++) {
+		if (gotRows[i] !== baseRows[i])
+			problems.push(
+				issue(
+					artboard,
+					`${artboard} list "${base.title}" item "${gotRows[i]}" differs from desktop "${baseRows[i]}".`
+				)
+			);
+	}
+	if (problems.length) return problems;
 	if (
 		gotRows.length > baseRows.length ||
 		(artboard !== 'Phone' && gotRows.length !== baseRows.length)
