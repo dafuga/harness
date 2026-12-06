@@ -76,7 +76,7 @@ test(
 			await checkRetry(root, env);
 			expect(JSON.parse(await readFile(file('check.json'), 'utf8'))).toMatchObject({
 				passed: true,
-				pictures: 6,
+				pictures: 4,
 				chargedAttempts: expect.any(Number)
 			});
 			expect((await readFile(file(result.shared[0].image))).subarray(1, 4).toString()).toBe('PNG');
@@ -109,17 +109,10 @@ function checkSharedBookkeeping(
 ) {
 	expect(shared.map((s) => [s.name, s.decision, s.designMatch])).toEqual([
 		['Send button', 'reuse', 'Action button'],
-		['Page title', 'new', null],
-		['Unread count', 'new', null],
 		['Message actions component', 'new', null]
 	]);
-	// A user that names no listed part falls back to the page itself.
-	expect(shared.map((s) => s.usedBy.join())).toEqual([
-		'Message actions',
-		'Message actions',
-		'ExamplePage',
-		'Message actions'
-	]);
+	// Plain text fragments (Page title, Unread count) are dropped; kept parts retain settled owners.
+	expect(shared.map((s) => s.usedBy.join())).toEqual(['Message actions', 'Message actions']);
 }
 
 async function checkModelReceipts(file: (name: string) => string) {
@@ -174,8 +167,6 @@ async function checkVisualReview(file: (name: string) => string) {
 		'ExamplePage',
 		'Message actions',
 		'Send button',
-		'Page title',
-		'Unread count',
 		'Message actions component'
 	]);
 	expect(check.visual[2]).toMatchObject({

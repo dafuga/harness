@@ -13,10 +13,7 @@ import { replaceCrop, type DesignPicture } from './designPlanPictures';
 import { coveredInside, heldElements, oversizedPart, plannedAlike } from './oversizedParts';
 import { paddedCropBoxes } from './paddedCropBoxes';
 import { partPictureFinding } from './partPictureFault';
-import {
-	dropRepeatedInstanceUnions,
-	dropSingleUseNestedWrappers
-} from './repeatedInstanceUnion';
+import { dropRepeatedInstanceUnions, dropSingleUseNestedWrappers } from './repeatedInstanceUnion';
 import { reviewDesignCrops } from './reviewDesignCrops';
 import { sharedCropFault } from './sharedPartCrop';
 import {
@@ -24,6 +21,7 @@ import {
 	dropOpaqueEmbeddedParts,
 	dropPlainTextSharedParts
 } from './sharedPartFilters';
+import { collapseSingleUseLibraryWrappers } from './singleUseLibraryWrapper';
 import type { Context } from './reviewDesignCrops.types';
 import type { ChildNeed } from './oversizedParts.types';
 import type { Piece, PlanSections, Review, SplitReceipt, Splitting } from './splitPlanParts.types';
@@ -56,6 +54,12 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 		layouts: context.layouts
 	});
 	applySharedLibraryMatches(context.elements, stages, review, context.sharedLibrary ?? []);
+	await removeFiles(
+		collapseSingleUseLibraryWrappers(context.elements, stages, review, {
+			pageName: name,
+			catalog: context.sharedLibrary ?? []
+		})
+	);
 	return review;
 }
 /**

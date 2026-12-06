@@ -135,8 +135,11 @@ function matchByName(names: string[], catalog: SharedLibraryEntry[]): SharedLibr
 	});
 }
 
-function pickByRole(role: SharedPrimitiveRole, catalog: SharedLibraryEntry[]) {
-	const preferred = rolePreference[role] ?? [];
+function pickByRole(role: SharedPrimitiveRole, catalog: SharedLibraryEntry[], el?: RenderedItem) {
+	const isClose = role === 'icon-button' && Boolean(el && /close|dismiss/i.test(`${el.label} ${el.text}`));
+	const preferred = isClose
+		? ['IconOnlyCloseButton', 'CloseIconButton', 'IconButton']
+		: (rolePreference[role] ?? []);
 	for (const name of preferred) {
 		const hit = catalog.find((entry) => normalizeName(entry.name) === normalizeName(name));
 		if (hit) return hit;
@@ -166,7 +169,7 @@ export function matchSharedLibrary(
 	if (!el) return undefined;
 	const role = inferElementRole(part.name, el, elements);
 	if (!role) return undefined;
-	const entry = pickByRole(role, catalog);
+	const entry = pickByRole(role, catalog, el);
 	if (!entry) return undefined;
 	const decision = roleDecision(role, entry, el);
 	return { library: entry.name, decision, reason: `role ${role} -> ${entry.name}` };

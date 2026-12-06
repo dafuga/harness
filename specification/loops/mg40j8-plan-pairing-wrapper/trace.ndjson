@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-06T13:45:44.169Z","name":"mg40j8-plan-pairing-wrapper","goal":"Block forbidden pairing wording in plan part/module names and collapse single-use wrappers around library parts","template":"bug-fix","templateLineage":["bug-fix"]}

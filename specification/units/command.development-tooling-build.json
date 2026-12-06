@@ -195,6 +195,7 @@
 			"src/commands/development-tooling/build-command/designPlanPictures.types.ts",
 			"src/commands/development-tooling/build-command/designPlanProposal.ts",
 			"src/commands/development-tooling/build-command/designPlanProposal.types.ts",
+			"src/commands/development-tooling/build-command/designPlanStagePrompts.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.types.ts",
 			"src/commands/development-tooling/build-command/designProductRules.ts",
@@ -385,6 +386,7 @@
 			"src/commands/development-tooling/build-command/planChangeContext.ts",
 			"src/commands/development-tooling/build-command/planChangeFit.ts",
 			"src/commands/development-tooling/build-command/planChangeRows.ts",
+			"src/commands/development-tooling/build-command/planForbiddenTerms.ts",
 			"src/commands/development-tooling/build-command/planReplay.ts",
 			"src/commands/development-tooling/build-command/planReviewColours.ts",
 			"src/commands/development-tooling/build-command/planReviewPost.ts",
@@ -413,6 +415,8 @@
 			"src/commands/development-tooling/build-command/sharedPartCrop.types.ts",
 			"src/commands/development-tooling/build-command/sharedPartFilters.ts",
 			"src/commands/development-tooling/build-command/sharedPlanFault.ts",
+			"src/commands/development-tooling/build-command/singleUseLibraryWrapper.ts",
+			"src/commands/development-tooling/build-command/singleUseLibraryWrapper.types.ts",
 			"src/commands/development-tooling/build-command/splitPlanParts.ts",
 			"src/commands/development-tooling/build-command/splitPlanParts.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
@@ -1064,6 +1068,10 @@
 			"Receipt",
 			"Session",
 			"Step",
+			"dataPrompt",
+			"stageGuidance",
+			"mainStepPrompt",
+			"buildSharedPrompt",
 			"elementsOutsideLayouts",
 			"runDesignStages",
 			"BoardDesign",
@@ -1804,6 +1812,10 @@
 			"fitParts",
 			"partChange",
 			"decideChangeRows",
+			"forbiddenPlanTermsGuidance",
+			"forbiddenPlanNameFault",
+			"assertNoForbiddenPlanNames",
+			"planForbiddenTermsFault",
 			"newPlanRun",
 			"planReplies",
 			"replayReply",
@@ -1887,6 +1899,9 @@
 			"dropPlainTextSharedParts",
 			"applySharedLibraryMatches",
 			"sharedPlanFault",
+			"collapseSingleUseLibraryWrappers",
+			"singleUseLibraryWrapperFault",
+			"PlannedSharedLike",
 			"reviewPlanParts",
 			"PlanSections",
 			"Review",
@@ -6322,6 +6337,36 @@
 				"type": "(result: z.output<T>, last: boolean) => void",
 				"required": true,
 				"description": "Validate the parsed result before allowing the next step."
+			},
+			{
+				"name": "dataPrompt.guidance",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "dataPrompt.inventory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "dataPrompt.catalog",
+				"type": "RepoModuleCatalog",
+				"required": true
+			},
+			{
+				"name": "stageGuidance.layouts",
+				"type": "PlannedLayout[]",
+				"required": true
+			},
+			{
+				"name": "mainStepPrompt.layouts",
+				"type": "PlannedLayout[]",
+				"required": true
+			},
+			{
+				"name": "buildSharedPrompt.layouts",
+				"type": "PlannedLayout[]",
+				"required": true
 			},
 			{
 				"name": "elementsOutsideLayouts.elements",
@@ -11375,6 +11420,31 @@
 				"required": true
 			},
 			{
+				"name": "forbiddenPlanNameFault.kind",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "forbiddenPlanNameFault.names",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "assertNoForbiddenPlanNames.kind",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "assertNoForbiddenPlanNames.names",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "planForbiddenTermsFault.plan",
+				"type": "Pick<CheckInput, 'data' | 'main' | 'shared'>",
+				"required": true
+			},
+			{
 				"name": "newPlanRun.root",
 				"type": "string",
 				"required": true
@@ -12052,6 +12122,41 @@
 			{
 				"name": "sharedPlanFault.visual",
 				"type": "Visual[]",
+				"required": true
+			},
+			{
+				"name": "collapseSingleUseLibraryWrappers.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "collapseSingleUseLibraryWrappers.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "collapseSingleUseLibraryWrappers.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "collapseSingleUseLibraryWrappers.ctx",
+				"type": "{ pageName: string; catalog: SharedLibraryEntry[] }",
+				"required": true
+			},
+			{
+				"name": "singleUseLibraryWrapperFault.plan",
+				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "singleUseLibraryWrapperFault.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "singleUseLibraryWrapperFault.vis",
+				"type": "Map<string, string[]>",
 				"required": true
 			},
 			{
@@ -21901,6 +22006,88 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "dataPrompt",
+				"inputs": [
+					{
+						"name": "dataPrompt.guidance",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "dataPrompt.inventory",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "dataPrompt.catalog",
+						"type": "RepoModuleCatalog",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dataPrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stageGuidance",
+				"inputs": [
+					{
+						"name": "stageGuidance.layouts",
+						"type": "PlannedLayout[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stageGuidance",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mainStepPrompt",
+				"inputs": [
+					{
+						"name": "mainStepPrompt.layouts",
+						"type": "PlannedLayout[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mainStepPrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "buildSharedPrompt",
+				"inputs": [
+					{
+						"name": "buildSharedPrompt.layouts",
+						"type": "PlannedLayout[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildSharedPrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "elementsOutsideLayouts",
@@ -33280,6 +33467,75 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "forbiddenPlanNameFault",
+				"inputs": [
+					{
+						"name": "forbiddenPlanNameFault.kind",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "forbiddenPlanNameFault.names",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "forbiddenPlanNameFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "assertNoForbiddenPlanNames",
+				"inputs": [
+					{
+						"name": "assertNoForbiddenPlanNames.kind",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "assertNoForbiddenPlanNames.names",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertNoForbiddenPlanNames",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planForbiddenTermsFault",
+				"inputs": [
+					{
+						"name": "planForbiddenTermsFault.plan",
+						"type": "Pick<CheckInput, 'data' | 'main' | 'shared'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planForbiddenTermsFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "newPlanRun",
 				"inputs": [
 					{
@@ -34675,6 +34931,67 @@
 				"outputs": [
 					{
 						"name": "sharedPlanFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "collapseSingleUseLibraryWrappers",
+				"inputs": [
+					{
+						"name": "collapseSingleUseLibraryWrappers.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "collapseSingleUseLibraryWrappers.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "collapseSingleUseLibraryWrappers.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "collapseSingleUseLibraryWrappers.ctx",
+						"type": "{ pageName: string; catalog: SharedLibraryEntry[] }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "collapseSingleUseLibraryWrappers",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "singleUseLibraryWrapperFault",
+				"inputs": [
+					{
+						"name": "singleUseLibraryWrapperFault.plan",
+						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "singleUseLibraryWrapperFault.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "singleUseLibraryWrapperFault.vis",
+						"type": "Map<string, string[]>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "singleUseLibraryWrapperFault",
 						"type": "string | undefined"
 					}
 				],

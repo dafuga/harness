@@ -19,7 +19,7 @@ function tinyPng(width: number, height: number): Buffer {
 }
 
 function assertNewDeviceCodeResult(result: {
-	shared: { name: string; description: string; decision: string; designMatch: string | null }[];
+	shared: { name: string; description: string; decision: string; designMatch: string | null; usedBy?: string[] }[];
 	generation: { costUsd: number; steps: { model: string }[] };
 }) {
 	expect(result.generation.costUsd).toBe(0);
@@ -31,13 +31,16 @@ function assertNewDeviceCodeResult(result: {
 		'Six-digit code text',
 		'Waiting status message',
 		'Code expiry countdown',
-		'Centered helper text'
+		'Centered helper text',
+		'Code display panel'
 	])
 		expect(names).not.toContain(textPart);
-	expect(findPart(result.shared, 'Centered card frame')).toMatchObject({
+	const card = findPart(result.shared, 'Centered card frame');
+	expect(card).toMatchObject({
 		decision: 'reuse',
 		designMatch: 'CardFrame'
 	});
+	expect(card?.usedBy).toContain('Sign-in code block');
 	expect(findPart(result.shared, 'Secondary outlined button')?.designMatch).toBe('TextButton');
 	expect(findPart(result.shared, 'Device identity row')?.designMatch).toBe('DetailRow');
 }
@@ -147,4 +150,27 @@ describe('2dczsm: NewDeviceCodePage & PrivateBrowserViewerPage reuse fixtures', 
 			const { run, plan, tableText, visual } = await setupZeroMatchesRun(root);
 			await expect(checkDesignPlan(run, plan, tableText, visual)).rejects.toThrow(/library match/i);
 		}));
+
+	test('mg40j8: rejects forbidden pairing names across stages and collapses single-use card wrapper into CardFrame', () =>
+		withTempRepo(async ({ root, git }) => {
+			const run = await runReuseFixturePlan(root, git, 'new-device-code-pairing');
+			expect(run.stderr).toContain('MOCK');
+			expect(run.exitCode, run.stderr).toBe(0);
+			const result = JSON.parse(run.stdout) as {
+				imageFolder: string;
+				data: { name: string }[];
+				main: { name: string }[];
+				shared: { name: string; usedBy?: string[] }[];
+			};
+			const allNames = [
+				...result.data.map((d) => d.name),
+				...result.main.map((m) => m.name),
+				...result.shared.map((s) => s.name)
+			];
+			expect(allNames.some((n) => /pairing/i.test(n))).toBe(false);
+			expect(result.shared.map((s) => s.name)).not.toContain('Device code card');
+			expect(findPart(result.shared, 'Centered card frame')?.usedBy).toContain('Sign-in code block');
+			const check = JSON.parse(await readFile(join(root, result.imageFolder, 'check.json'), 'utf8'));
+			expect(check.passed).toBe(true);
+		}), 90000);
 });

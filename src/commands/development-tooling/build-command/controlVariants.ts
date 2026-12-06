@@ -16,7 +16,11 @@ function styleOf(el: RenderedItem) {
 	if (el.style) return el.style;
 	return el.painted ? 'painted' : 'plain';
 }
-const isButtonGroup = (shape: string) => shape === 'button:icon' || shape === 'button:action';
+const selectHint = /\b(select|dropdown|picker|combobox)\b/i;
+function partControlShape(part: SharedPart, el: RenderedItem, shapeOf: (item: RenderedItem) => string) {
+	if (selectHint.test(`${part.name} ${part.library}`)) return 'select';
+	return shapeOf(el);
+}
 
 function shapeReader(elements: Elements) {
 	const raw = treeReader(elements);
@@ -84,11 +88,10 @@ export function mergeControlVariants(elements: Elements, stages: PlanSections, r
 	for (const part of stages.shared.components) {
 		const el = controlOf(byId, visual, part.name);
 		if (!el) continue;
-		const shape = shapeOf(el);
+		const shape = partControlShape(part, el, shapeOf);
+		const isBtn = shape === 'button:icon' || shape === 'button:action';
 		const match = kept.find(
-			(k) =>
-				k.shape === shape &&
-				(isButtonGroup(shape) || !sameSize(k.el, el) || styleOf(k.el) !== styleOf(el))
+			(k) => k.shape === shape && (isBtn || !sameSize(k.el, el) || styleOf(k.el) !== styleOf(el))
 		);
 		if (!match) {
 			kept.push({ part, el, shape });
@@ -120,7 +123,7 @@ function heldByPart(elements: Elements, stages: PlanSections, review: Review) {
 }
 
 function recordVariantsFor(part: SharedPart, primary: RenderedItem, scan: VariantScan) {
-	const shape = scan.tree(primary);
+	const shape = partControlShape(part, primary, scan.tree);
 	for (const el of scan.pageElements) {
 		if (el.id === primary.id || scan.tree(el) !== shape) continue;
 		const owner =
@@ -132,9 +135,20 @@ function recordVariantsFor(part: SharedPart, primary: RenderedItem, scan: Varian
 	}
 }
 
+function dialogHeaderControls(elements: Elements, layouts: PlannedLayout[]): Set<string> {
+	if (!layouts.some((l) => l.layoutRole === 'dialog-frame')) return new Set();
+	const inHeader = new Set(layouts.filter((l) => l.artboardIndex === 0 && l.layoutRole === 'page-header').map((l) => l.elementId));
+	if (!inHeader.size) return new Set();
+	for (const el of elements) if (inHeader.has(el.parent)) inHeader.add(el.id);
+	const keep = new Set(elements.filter((el) => inHeader.has(el.id) && Boolean(controlKind(el))).map((el) => el.id));
+	for (const el of elements) if (keep.has(el.parent)) keep.add(el.id);
+	return keep;
+}
 function activePageElements(elements: Elements, stages: PlanSections, review: Review, layouts?: PlannedLayout[]) {
 	const opaque = opaqueDescendantIds(elements, stages.main.sections, review.visual);
-	return elementsOutsideLayouts(elements, layouts ?? []).filter((e) => !opaque.has(e.id));
+	const outside = new Set(elementsOutsideLayouts(elements, layouts ?? []).map((e) => e.id));
+	const keepDialog = dialogHeaderControls(elements, layouts ?? []);
+	return elements.filter((e) => !opaque.has(e.id) && (outside.has(e.id) || keepDialog.has(e.id)));
 }
 
 /**

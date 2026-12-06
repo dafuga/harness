@@ -133,3 +133,61 @@ describe('2dczsm self-check guards for defects (2), (3), and (4)', () => {
 			await expect(checkDesignPlan(ctx.run, ctx.plan, ctx.tableText, ctx.visual)).rejects.toThrow(/variant|merge|button/i);
 		}));
 });
+
+describe('mg40j8 self-check guards for pairing wording and single-use card wrapper', () => {
+	test('mg40j8 (1): self-check rejects forbidden pairing wording in module, section, and shared names', () =>
+		withTempRepo(async ({ root }) => {
+			const elements: Elements = [
+				{ id: 'e1', parent: '-', tag: 'main', role: '', label: '', text: '', size: '400x300', rect: { x: 0, y: 0, width: 400, height: 300 }, painted: false, trimmed: false },
+				{ id: 'e2', parent: 'e1', tag: 'button', role: '', label: '', text: 'Get a new code', size: '120x40', rect: { x: 20, y: 20, width: 120, height: 40 }, painted: true, trimmed: false }
+			];
+			const modCtx = await writeSelfCheckRun({ root, name: 'run-pair-mod', elements, sharedParts: [] });
+			modCtx.plan.data = [{ name: 'Pairing session store', description: 'Stores session.' } as never];
+			await expect(checkDesignPlan(modCtx.run, modCtx.plan, modCtx.tableText, modCtx.visual)).rejects.toThrow(/pairing/i);
+
+			const secCtx = await writeSelfCheckRun({
+				root,
+				name: 'run-pair-sec',
+				elements,
+				sharedParts: [],
+				mainExtra: [{ name: 'Pairing code', id: 'e2', box: { x: 16, y: 16, width: 128, height: 48 } }]
+			});
+			await expect(checkDesignPlan(secCtx.run, secCtx.plan, secCtx.tableText, secCtx.visual)).rejects.toThrow(/pairing/i);
+
+			const sharedCtx = await writeSelfCheckRun({
+				root,
+				name: 'run-pair-shared',
+				elements,
+				sharedParts: [{ name: 'Pairing code card', id: 'e2', box: { x: 16, y: 16, width: 128, height: 48 } }]
+			});
+			await expect(checkDesignPlan(sharedCtx.run, sharedCtx.plan, sharedCtx.tableText, sharedCtx.visual)).rejects.toThrow(/pairing/i);
+
+			const okCtx = await writeSelfCheckRun({
+				root,
+				name: 'run-label-pair-ok',
+				elements,
+				sharedParts: [{ name: 'Label and value pair', id: 'e2', box: { x: 16, y: 16, width: 128, height: 48 } }]
+			});
+			okCtx.plan.data = [{ name: 'Device code session store', description: 'Stores session.' } as never];
+			await expect(checkDesignPlan(okCtx.run, okCtx.plan, okCtx.tableText, okCtx.visual)).resolves.toMatchObject({ passed: true });
+		}));
+
+	test('mg40j8 (2): self-check rejects single-use NEW card wrapper around CardFrame with one value', () =>
+		withTempRepo(async ({ root }) => {
+			const elements: Elements = [
+				{ id: 'e1', parent: '-', tag: 'main', role: '', label: '', text: '', size: '400x300', rect: { x: 0, y: 0, width: 400, height: 300 }, painted: false, trimmed: false },
+				{ id: 'e2', parent: 'e1', tag: 'div', role: '', label: '', text: '', size: '320x100', rect: { x: 20, y: 20, width: 320, height: 100 }, painted: true, trimmed: false },
+				{ id: 'e3', parent: 'e2', tag: 'data', role: '', label: '', text: '482 913', size: '200x60', rect: { x: 80, y: 40, width: 200, height: 60 }, painted: false, trimmed: false }
+			];
+			const ctx = await writeSelfCheckRun({
+				root,
+				name: 'run-single-card-wrapper',
+				elements,
+				sharedParts: [{ name: 'Device code card', id: 'e2', box: { x: 16, y: 16, width: 328, height: 108 } }],
+				mainExtra: [{ name: 'Sign-in code block', id: 'e2', box: { x: 16, y: 16, width: 328, height: 108 } }]
+			});
+			ctx.plan.shared[0].usedBy = ['Sign-in code block'];
+			(ctx.plan as { sharedLibrary?: unknown }).sharedLibrary = [{ name: 'CardFrame', aliases: [], roles: ['card-frame'] }];
+			await expect(checkDesignPlan(ctx.run, ctx.plan, ctx.tableText, ctx.visual)).rejects.toThrow(/single-use.*wrapper|CardFrame/i);
+		}));
+});
