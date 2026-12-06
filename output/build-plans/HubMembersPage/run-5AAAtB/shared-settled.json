@@ -1,0 +1,53 @@
+{
+  "components": [
+    {
+      "name": "Action button",
+      "description": "Text button that shows a text label and a 16x16 icon. Covers primary, secondary and plain variants. The approved design shows it as the Invite someone button (160x40) and as the plain All projects control.",
+      "usedBy": [
+        "Members top bar",
+        "Invite someone button",
+        "All projects filter"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Member list",
+      "description": "List of member entries in the People list section. The approved design shows three member rows in it.",
+      "usedBy": [
+        "People list section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Member list row",
+      "description": "Repeated wide strip (1112x72 in the design) for one member. Holds an icon card, the member's name with a sub-caption line, and one or more role or status tags. The approved design shows three instances.",
+      "usedBy": [
+        "Member list",
+        "Member row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Role and status tag",
+      "description": "Short text tag, 24px tall in the design, that shows a member role (Owner, Maintainer, Viewer) or an invite status (Pending). Appears inside member rows.",
+      "usedBy": [
+        "Member row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon card",
+      "description": "Boxy card, 40x40 in the design, that holds a 24x24 icon. One per member row.",
+      "usedBy": [
+        "Member row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

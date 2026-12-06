@@ -1,0 +1,189 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubMembersPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full page is visible: sidebar with all nav items, the Members of Harness heading, the Invite someone button and the People card, with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c0115a0c4987331ed7d5e405a9b7828d1df9fa4e4bf0f0e5e061456827cf9a76",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e1"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e1.",
+      "sha256": "b0cfe11925117134eb25167f3da8107fb0c95c6d6ca4ba680a2759e9ae83b7a7"
+    },
+    {
+      "name": "Members top bar",
+      "image": "main-0.png",
+      "elementIds": [
+        "e41"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The 'Members of Harness' heading and the whole 'Invite someone' button with its plus icon sit inside the strip; no other content is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "83ee6465639ef10a907f61e4d040b5cf2beece7ecb4289bb54907529394da60f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Invite someone button",
+      "image": "main-1.png",
+      "elementIds": [
+        "e43"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The complete yellow button is shown with rounded corners, plus icon and 'Invite someone' label, with nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5daf3626b5e073a7ee6a31cc0f05d28520ecf27d5cbd6dcb07262c77c0403883",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "People list section",
+      "image": "main-2.png",
+      "elementIds": [
+        "e46"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole People card is shown with its heading, 'All projects' filter and all three member rows with their chips, and its border is intact on every side.",
+      "model": "claude-haiku-5-5",
+      "sha256": "484fd2a62a8a8adbf31abee3f2cfad50aedd3de37efa949fdba76a81e44f3261",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "All projects filter",
+      "image": "main-3.png",
+      "elementIds": [
+        "e49"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The 'All projects' label and its chevron icon are both fully visible, with no heading or other content beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "36ca70c64d8bf9ea9642abd6cf246a5819550b036e15058e798af706d295bba8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Member row",
+      "image": "main-4.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one whole member row: avatar icon, Daniel Fugere, Signed in with Google and the Owner tag. It is marked as a section, but the row data lists no left-out rows beside the crop.",
+      "model": "claude-haiku-5-5",
+      "sha256": "39c16f4c754d368c4bb26b41d9a3b0b94379fd90662c240b7384135068d40ea4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Action button",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e43"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full Invite someone button with its plus icon and label, enlarged 3x. Both rounded ends are intact and nothing else appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5daf3626b5e073a7ee6a31cc0f05d28520ecf27d5cbd6dcb07262c77c0403883",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Member list",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e52",
+        "e62",
+        "e72"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all three member rows (Daniel Fugere, Maya Chen, Luis Ortega) whole, with their detail lines, Pending tag and role labels. No heading or other part appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d0b5de99168cee4592f9a8cdc5da278efbd4dee3c4e04b3fe8e5df28e5b2b2ea",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Member list row",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete wide strip: icon card, Daniel Fugere, sign-in line and Owner tag. No neighbouring row or heading is beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "39c16f4c754d368c4bb26b41d9a3b0b94379fd90662c240b7384135068d40ea4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Role and status tag",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e61"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole Owner pill with both rounded ends and its label, enlarged 4x. Only a small margin surrounds it and nothing else appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a6c1983e1a7bf11bbc214e9a12123392fca22226f8a4512a7d63d0095bb8fea6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon card",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e53"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole circular card with the person svg centred inside. The circle sits fully within the crop with only a small margin, and no other content appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a622ccf1bbc0e92d57160b796c255517ad28de6cb930a9e0ca896e332b64870d",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 12,
+  "layout": 1,
+  "main": 6,
+  "shared": 5,
+  "behaviors": 6,
+  "chargedAttempts": 7
+}
