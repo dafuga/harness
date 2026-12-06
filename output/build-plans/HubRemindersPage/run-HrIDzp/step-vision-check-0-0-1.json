@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubRemindersPage\",\"description\":\"The entire primary page\",\"contains\":[\"div: Harness Hub\",\"div: Home\",\"svg\",\"div: Tasks\",\"b: 3\",\"div: Reminders\",\"b: 2\",\"div: Agents\",\"div: Projects\",\"div: Scheduled\",\"div: Plans\",\"div: Settings\",\"h1: Reminders\",\"span: Laptop overloaded\"],\"holdsWhole\":[]},{\"name\":\"Reminders toolbar\",\"description\":\"Top action row of the page. Shows the summary line \\\"11 in the next 14 days · 2 due now\\\" and a \\\"New reminder\\\" button that opens the create flow. On tablet and phone, this bar also carries the \\\"Reminders\\\" title and the status chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed). Chips route to the related item. On phone, the chips are compact icon buttons with count badges.\",\"contains\":[\"span: 11 in the next 14 days · 2 due now\",\"button: New reminder\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Work reminders section\",\"description\":\"Group card for work reminders. Its header shows the \\\"Work\\\" label and the count \\\"7 · 2 due now\\\". Each reminder row shows the title, a meta line with the group tag (for example, \\\"Atlas · Weekly\\\") and a due label (for example, \\\"Due now\\\", \\\"Today 18:00\\\", \\\"Tomorrow 09:00\\\"). Each row has two icon-only row controls: Mark done and Snooze. Desktop lists all 7 reminders. Tablet uses the same content in a narrower card. Phone shows the first 4 rows, with a \\\"Show 3 more\\\" button to reveal the rest. Phone rows use labeled \\\"Mark done\\\" and \\\"Snooze\\\" buttons.\",\"contains\":[\"div: Work\",\"span: 7 · 2 due now\",\"div: Run the weekly approvals\",\"div: Atlas · Weekly\",\"span: Due now\",\"svg\",\"div: Check the Birch payment balance\",\"div: Birch · Daily\",\"div: Renew the Cedar test build\",\"div: Cedar\",\"span: Today 18:00\",\"div: Review the Delta store listing\",\"div: Delta\",\"span: Tomorrow 09:00\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Personal reminders section\",\"description\":\"Group card for personal reminders. Its header shows the \\\"Personal\\\" label and a count of 4. Each reminder row shows the title, a meta line with the group tag (for example, \\\"Car\\\", \\\"Health\\\", \\\"Family\\\") and a due label (for example, \\\"Today 17:30\\\", \\\"Due Thu 3 Dec\\\", \\\"Wed 2 Dec\\\"). Each row has the same two row controls as the work group (Mark done and Snooze). Desktop lists all 4 reminders. Tablet uses the same content in a narrower card. Phone shows the first 2 rows, with a \\\"Show 2 more\\\" button to reveal the rest.\",\"contains\":[\"div: Personal\",\"span: 4\",\"div: Call the garage about the service\",\"div: Car\",\"span: Today 17:30\",\"svg\",\"div: Pay the home insurance\",\"div: Due Thu 3 Dec\",\"span: Tomorrow\",\"div: Book the dentist\",\"div: Health\",\"span: Wed 2 Dec\",\"div: Order a birthday present\",\"div: Family\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"PageTitleHeading\",\"description\":\"Top-bar heading that shows the page title 'Reminders'. Reused from the existing primitive, since it is a plain page title heading and the top bar is planned as ordinary page content.\",\"contains\":[\"h1: Reminders\"],\"holdsWhole\":[\"h1\"],\"enlarged\":4}]",
+    "images": [
+      "36be7f0cbdab5a4192909d0fdd94107730e39764e3b3fb71c2005c05455e8509",
+      "9401653e8465c976e8864808661eb64799398a5e95014c3fdf7101bce5ac7de9",
+      "7bdd698ccc4e806f854439e1d2db47e1761a04f71458b436e6b36dec7308c61a",
+      "fca0368a9c609c3dd16d3b2a1562b3f96dc7007cfaa967bb32aae2baefd62fb8",
+      "9c7ec56777f0487b049dd8864738184dc23cb1997f45d3b556d23695afdad8c9"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0012435,
+    "minutes": 0.12455418714999977,
+    "usage": {
+      "input_tokens": 5035,
+      "output_tokens": 1480,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubRemindersPage",
+        "problem": "none",
+        "reason": "The full page is shown with sidebar, top bar, toolbar, both reminder groups and the page heading. Nothing named is cut off."
+      },
+      {
+        "name": "Reminders toolbar",
+        "problem": "none",
+        "reason": "Shows the summary line \"11 in the next 14 days · 2 due now\" and the \"New reminder\" button. The desktop toolbar has only these two items, so the crop is complete with no extra content."
+      },
+      {
+        "name": "Work reminders section",
+        "problem": "none",
+        "reason": "Shows the header \"Work 7 · 2 due now\" and all 7 reminder rows, each with title, tag, due label and two icon controls. The card body and edges are intact."
+      },
+      {
+        "name": "Personal reminders section",
+        "problem": "none",
+        "reason": "Shows the header \"Personal 4\" and all 4 reminder rows, each with title, tag, due label and two icon controls. The card is complete."
+      },
+      {
+        "name": "PageTitleHeading",
+        "problem": "none",
+        "reason": "Shows the single heading text \"Reminders\" in full with no neighbouring elements."
+      }
+    ]
+  },
+  "validation": "passed"
+}

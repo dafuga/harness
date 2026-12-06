@@ -2,18 +2,23 @@
   "version": 1,
   "page": "HubRemindersPage",
   "decision": "approved",
-  "approvalItem": "ex5yh1g1nn",
-  "revision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+  "approvalItem": "wk607tz2yh",
+  "revision": "b3a94b6666593510bb7bef9354a8bfe614476ed9",
   "artboards": [
     {
       "name": "Reminders: desktop",
-      "path": "designs/hub-drawn-pages/RemindersDesktop.html",
-      "blob": "82e43d4a72dcccf70bb9fe94a16443c52ae15d26"
+      "path": "designs/hub-reminders-page/Desktop.html",
+      "blob": "a927b88a2c598951e3ca168b1b2ff5fd0dfac767"
     },
     {
-      "name": "Reminders: phone",
-      "path": "designs/hub-drawn-pages/RemindersPhone.html",
-      "blob": "1ff4bdae236c615988a95a99ded989cb0bb8b7ab"
+      "name": "Reminders: tablet",
+      "path": "designs/hub-reminders-page/Tablet.html",
+      "blob": "e93a742b6e66f7a17ad0b070dd114c083c08ce90"
+    },
+    {
+      "name": "HubRemindersPage: phone",
+      "path": "designs/hub-reminders-page/Phone.html",
+      "blob": "bba227202e7aa6c23a8315928c07e24edb50aa3e"
     }
   ],
   "library": []
