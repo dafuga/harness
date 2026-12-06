@@ -3813,7 +3813,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.06505160689999999,
   "taskBuild": {
@@ -3921,7 +3921,10 @@
           "owner": "VaultImportDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-detail-card",
+        "registered": "cea3f4626de3bac3fd5a726457a1d663262428fc",
+        "scaffold": "atomic"
       },
       {
         "name": "Action button",
@@ -3960,7 +3963,10 @@
           "Icon button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-import-dialog-header",
+        "registered": "cea3f4626de3bac3fd5a726457a1d663262428fc",
+        "scaffold": "atomic"
       },
       {
         "name": "Import summary",
@@ -3975,7 +3981,10 @@
           "Detail card"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-import-dialog-import-summary",
+        "registered": "cea3f4626de3bac3fd5a726457a1d663262428fc",
+        "scaffold": "atomic"
       },
       {
         "name": "Services",
@@ -3990,7 +3999,10 @@
           "Detail card"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-import-dialog-services",
+        "registered": "cea3f4626de3bac3fd5a726457a1d663262428fc",
+        "scaffold": "atomic"
       },
       {
         "name": "Action row",
@@ -4005,7 +4017,10 @@
           "Action button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-import-dialog-action-row",
+        "registered": "cea3f4626de3bac3fd5a726457a1d663262428fc",
+        "scaffold": "atomic"
       },
       {
         "name": "VaultImportDialog",
@@ -4023,8 +4038,14 @@
           "Action row"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.accounts-access-vault-import-dialog",
+        "registered": "cea3f4626de3bac3fd5a726457a1d663262428fc",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
