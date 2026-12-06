@@ -153,17 +153,14 @@ export async function launchTmux(
 	);
 	if (created.code !== 0)
 		return trackerStartupCause(`tmux could not start the session: ${created.stderr}`);
-	if (gemini)
+	if (gemini) {
+		const socket = trackerSocket(node, receipt.socket);
+		const dir = dirname(script);
 		await confirmGeminiWorktreeTrust(
-			{
-				tmux,
-				socket: trackerSocket(node, socket),
-				name: receipt.tmux,
-				token,
-				directory: dirname(script)
-			},
+			{ tmux, socket, name: receipt.tmux, token, directory: dir },
 			signal
 		);
+	}
 	return undefined;
 }
 

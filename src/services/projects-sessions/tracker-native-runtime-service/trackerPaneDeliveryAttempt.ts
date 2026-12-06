@@ -1,14 +1,12 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerAddressedCli } from '../../../adapters/projects-sessions/TrackerTmuxAdapter.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
+import type { Attempt, Deliver } from './trackerPaneDeliveryAttempt.types';
 
 const retryAfterMs = 2 * 60_000;
 const recoveryGraceMs = 15_000;
 const retainMs = 24 * 60 * 60_000;
 const metaKey = 'tracker_pane_delivery_attempts';
-type Attempt = { firstAt: number; session: string; retriedAt?: number };
-type Deliver = NonNullable<TrackerWatchdogPort['deliver']>;
 
 export function isAddressedTrackerCli(cli: string): cli is TrackerAddressedCli {
 	return cli === 'claude' || cli === 'codex' || cli === 'gemini';
@@ -69,7 +67,6 @@ export async function trackerPaneDeliveryAttempt(
 		return 'delivered';
 	}
 	if (exhausted) return 'failed';
-	if (!attempt) return 'pending';
-	if (!observeOnly || at - (attempt.retriedAt ?? Infinity) >= recoveryGraceMs) return 'failed';
-	return 'pending';
+	if (attempt?.retriedAt === undefined) return 'pending';
+	return at - attempt.retriedAt >= recoveryGraceMs ? 'failed' : 'pending';
 }

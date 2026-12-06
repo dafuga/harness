@@ -1,5 +1,4 @@
 // @harness-uid u_bl6xl2h4a3
-import type { TrackerAddressedCli } from '../../../adapters/projects-sessions/TrackerTmuxAdapter.types';
 import {
 	formatHubDeliveredNote,
 	formatHubRefusedNote,
@@ -9,17 +8,12 @@ import type { HubThreadMessage } from '../../../utils/projects-sessions/hubSessi
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { pendingHubMessages, recordHubReceipt } from './trackerHubMessageNotes';
-import type { HubMessageDelivery, LocalRun } from './trackerHubMessages.types';
+import type { Destination, HubMessageDelivery, LocalRun } from './trackerHubMessages.types';
 import {
 	isAddressedTrackerCli,
 	recordedPaneKey,
 	trackerPaneDeliveryAttempt
 } from './trackerPaneDeliveryAttempt';
-
-type Destination = {
-	name: string;
-	expected: { startedAt: number; cli: TrackerAddressedCli; key?: string };
-};
 
 /**
  * Types each stored session message of the last day into its run's pane, from the computer that

@@ -105,3 +105,32 @@ export function nativeTrackerBlockBody(reason: string, values: NativeTrackerAskV
 		);
 	return { reason, force: values.force };
 }
+
+const textVerbs = new Set(['note', 'progress', 'alert']);
+
+export function nativeTrackerActionBody(
+	command: string,
+	words: string[],
+	values: Record<string, unknown>
+) {
+	const text = words.join(' ');
+	if (textVerbs.has(command)) return command === 'alert' ? { text, peer: values.peer } : { text };
+	const ask = values as NativeTrackerAskValues;
+	const handlers: Record<string, () => Record<string, unknown>> = {
+		reject: () => ({ reason: text }),
+		flag: () => nativeTrackerFlagBody(text, ask),
+		release: () => nativeTrackerFlagBody(text, ask),
+		block: () => nativeTrackerBlockBody(text, ask),
+		answer: () => nativeTrackerAnswerBody(text, ask),
+		resolve: () => nativeTrackerAnswerBody(text, ask),
+		done: () => ({
+			note: values.note,
+			failed: values.failed,
+			occurrence: values.occurrence,
+			next_step: values['next-step'],
+			force: values.force
+		}),
+		unblock: () => ({ note: values.note })
+	};
+	return handlers[command]?.();
+}

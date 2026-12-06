@@ -1,6 +1,10 @@
 // @harness-uid u_4rnjtzp6cn
 import { randomUUID } from 'node:crypto';
-import { awaitStartEvidence, trackerStartError } from './trackerStartError';
+import {
+	awaitStartEvidence,
+	launchCompletionInstructions,
+	trackerStartError
+} from './trackerStartError';
 import {
 	automaticQueueHold,
 	transferDeclinedRetry,
@@ -207,14 +211,4 @@ async function startReservedRun(
 		clearTimeout(timer);
 		signal.throwIfAborted();
 	}
-}
-
-function launchCompletionInstructions(itemId: string): string {
-	return [
-		'## Completion and worktree cleanup',
-		'',
-		`After verification passes, run \`tracker done ${itemId.slice(0, 6)} --note "<result, PR link, tests run>"\` first and verify it succeeds.`,
-		'Remove a task-owned worktree only as the final step, after leaving it and only when authorized.',
-		'Never remove your current working directory. Leave cleanup to the launcher or a separate session if you are still in the worktree.'
-	].join('\n');
 }

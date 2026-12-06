@@ -32,3 +32,13 @@ export async function awaitStartEvidence(
 	if (thrown) await dispatcher.record(run.item_id, run, thrown);
 	return false;
 }
+
+export function launchCompletionInstructions(itemId: string): string {
+	return [
+		'## Completion and worktree cleanup',
+		'',
+		`After verification passes, run \`tracker done ${itemId.slice(0, 6)} --note "<result, PR link, tests run>"\` first and verify it succeeds.`,
+		'Remove a task-owned worktree only as the final step, after leaving it and only when authorized.',
+		'Never remove your current working directory. Leave cleanup to the launcher or a separate session if you are still in the worktree.'
+	].join('\n');
+}

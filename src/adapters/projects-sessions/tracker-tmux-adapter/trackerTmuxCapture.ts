@@ -1,10 +1,10 @@
 // @harness-uid u_fyf7e7kyi5
 import { TrackerHostProcessError } from '../tracker-host-process-adapter/TrackerHostProcessError';
 import type { TrackerTmuxPane } from '../TrackerTmuxAdapter.types';
+import type { PaneCommand } from './trackerTmuxCapture.types';
 import { trackerPaneFormat, trackerTmuxPane } from './trackerTmuxPane';
 import { trackerTmuxCwd } from './verifyTrackerTmuxSubmission';
 
-type PaneCommand = (args: string[]) => Promise<{ code: number; stdout: string; stderr: string }>;
 const noServer =
 	/^(?:no server running on |no sessions|error connecting to .+ \(No such file or directory\))/i;
 

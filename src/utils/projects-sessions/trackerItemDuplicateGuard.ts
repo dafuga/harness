@@ -7,6 +7,20 @@ import type {
 } from './planTrackerItemMutation.types';
 import { trackerItemValueOr } from './trackerItemValueOr';
 
+/** Build duplicate probes for an item add or new Daniel question, resolving any parent ID. */
+export function trackerItemDuplicateGuard(
+	fields: Record<string, TrackerItemValue>,
+	context: TrackerItemMutationContext,
+	force: boolean,
+	current?: TrackerItemSnapshot
+): { parent?: string; probes: TrackerDuplicateProbe[] } {
+	if (current) {
+		const probe = trackerQuestionDuplicateProbe(fields, current, force);
+		return { probes: probe ? [probe] : [] };
+	}
+	return trackerAddDuplicateProbes(fields, context, force);
+}
+
 /** Build duplicate probes for a title and its possible question, and resolve its parent ID. */
 export function trackerAddDuplicateProbes(
 	fields: TrackerItemInput,

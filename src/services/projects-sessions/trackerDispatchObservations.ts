@@ -6,6 +6,7 @@ import type {
 } from '../agents-providers/TrackerDispatcherService';
 import { liveOverdueSuffix } from '../agents-providers/tracker-dispatcher-service/runMonitor';
 import type { TrackerDispatchReconciliation } from './trackerDispatchObservations.types';
+import { TrackerDispatchFailures } from './trackerDispatchFailures';
 import { attemptKey } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { launchStartupGrace } from '../agents-providers/tracker-dispatcher-service/runClaim';
 import type {
@@ -105,16 +106,20 @@ export async function reconcileLegacyRuns(
 ): Promise<void> {
 	const runner = 'runner' in target ? target.runner : target;
 	if (!runner.legacySession && !runner.confirmLegacyNeverStarted) return;
+	const waits = 'waits' in target ? target.waits : new Map();
+	const failures =
+		'failures' in target
+			? target.failures
+			: new TrackerDispatchFailures(
+					(line) => console.error(line),
+					() => repository.rollbackInterruptedWrite()
+				);
 	for (const run of repository.legacyRuns()) {
 		signal.throwIfAborted();
-		if ('failures' in target) {
-			const attempt = { id: run.item_id, token: run.auto_token, waits: target.waits, signal };
-			await target.failures.isolate(attempt, (lifetime) =>
-				reconcileLegacyRun({ repository, runner }, run, lifetime)
-			);
-		} else {
-			await reconcileLegacyRun({ repository, runner }, run, signal, true);
-		}
+		const attempt = { id: run.item_id, token: run.auto_token, waits, signal };
+		await failures.isolate(attempt, (lifetime) =>
+			reconcileLegacyRun({ repository, runner }, run, lifetime, !('failures' in target))
+		);
 	}
 }
 

@@ -12,6 +12,14 @@ export function declinedHostLaunch(reason?: string | null): boolean {
 	return Boolean(reason?.startsWith('Tracker host declined the reserved launch'));
 }
 
+export function failedRunOutcome(failure: {
+	startup?: boolean;
+	outcome: NonNullable<TrackerRunReceipt['outcome']>;
+	reason: string;
+}): NonNullable<TrackerRunReceipt['outcome']> {
+	return failure.startup && declinedHostLaunch(failure.reason) ? 'rejected' : failure.outcome;
+}
+
 export function retryRung(
 	item: TrackerDispatchItem,
 	run: TrackerRunReceipt,

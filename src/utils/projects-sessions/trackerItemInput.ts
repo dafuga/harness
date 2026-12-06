@@ -1,9 +1,6 @@
 // @harness-uid u_4pgfvaopdt
 import { checkTrackerItem } from './checkTrackerItem';
-import {
-	trackerAddDuplicateProbes,
-	trackerQuestionDuplicateProbe
-} from './trackerItemDuplicateGuard';
+import { trackerItemDuplicateGuard } from './trackerItemDuplicateGuard';
 import { clearsTrackerRecurrence, requestsTrackerLaunch } from './normalizeTrackerItemFields';
 import type { TrackerItemInput, TrackerItemValue } from './normalizeTrackerItemFields.types';
 import type {
@@ -52,12 +49,7 @@ function checkItemInput(
 	force: boolean,
 	current?: TrackerItemSnapshot
 ): void {
-	if (current) {
-		const probe = trackerQuestionDuplicateProbe(fields, current, force);
-		if (probe) guardTrackerDuplicate(context, probe);
-		return;
-	}
-	const { parent, probes } = trackerAddDuplicateProbes(fields, context, force);
+	const { parent, probes } = trackerItemDuplicateGuard(fields, context, force, current);
 	if (parent) fields.parent = parent;
 	for (const probe of probes) guardTrackerDuplicate(context, probe);
 }
