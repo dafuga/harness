@@ -3845,7 +3845,8 @@
           "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
           "owner": "PrivateBrowserViewerPage",
           "branch": "build/integration-4dec",
-          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de"
+          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3870,9 +3871,11 @@
           "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
           "owner": "vsg883",
           "branch": "build/vsg883-r2772",
-          "commit": "101b3d165f77437464e3fa77176554a5b129cfb4"
+          "commit": "101b3d165f77437464e3fa77176554a5b129cfb4",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Select field button",
@@ -3892,9 +3895,11 @@
           "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
           "owner": "HubNewProjectDialog",
           "branch": "build/integration-4dec",
-          "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c"
+          "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Icon tile",
@@ -3914,9 +3919,11 @@
           "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
           "owner": "VaultSettingsPage",
           "branch": "build/integration-4dec",
-          "commit": "bfa2b1535f5cc9adfe4bbf74c1bd3e26be4f70f7"
+          "commit": "bfa2b1535f5cc9adfe4bbf74c1bd3e26be4f70f7",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Member row",
@@ -3934,7 +3941,8 @@
           "mark": "new-shared",
           "component": "MemberListRow",
           "target": "packages/hub/src/components/shared-primitives/MemberListRow.svelte",
-          "owner": "HubMembersPage"
+          "owner": "HubMembersPage",
+          "state": "build"
         },
         "stages": []
       },
@@ -3956,9 +3964,11 @@
           "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
           "owner": "HubRemindersPage",
           "branch": "build/integration-4dec",
-          "commit": "5f7052c0cee3ab9811c2d86186888f169900843d"
+          "commit": "5f7052c0cee3ab9811c2d86186888f169900843d",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Status badge",
@@ -3978,9 +3988,11 @@
           "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
           "owner": "xsfsb8",
           "branch": "share/xsfsb8-status-badge-metadata",
-          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Members title and invite",
