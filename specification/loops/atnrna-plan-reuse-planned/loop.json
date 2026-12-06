@@ -2,7 +2,7 @@
 	"name": "atnrna-plan-reuse-planned",
 	"goal": "Match new shared parts and non-visual modules against other pending/approved plans by role and structure (reuse-planned) using one canonical name",
 	"createdAt": "2026-12-06T17:03:59.680Z",
-	"updatedAt": "2026-12-06T17:03:59.680Z",
+	"updatedAt": "2026-12-06T17:08:42.324Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,12 +13,16 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T17:08:41.272Z",
+			"evidence": "VaultAddLoginDialog (run-ISWh5R) and VaultImportDialog (run-LlPj6J) independently marked identical card (heading + LabelValuePair in CardFrame), expiry countdown, and biometric gate as new."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T17:08:42.324Z",
+			"evidence": "Existing plan-shared-reuse and component-registry-plan tests only matched against committed library primitives or exact crop/name registry rows, never role+structure across other pending/approved plans."
 		},
 		{
 			"id": "red",
