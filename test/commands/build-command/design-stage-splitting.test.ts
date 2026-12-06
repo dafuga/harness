@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import type { Browser } from '@playwright/test';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { drawLayout } from '../../../src/commands/development-tooling/build-command/designFromReferences';
+import { matchFailingSectionIds } from '../../../src/commands/development-tooling/build-command/designSectionSplit';
+import { findHeaderMeta } from '../../../src/commands/development-tooling/build-command/designSelfCheckHeader';
 import { loadSharedShell } from '../../../src/commands/development-tooling/build-command/designSharedShell';
 import { selfCheck } from '../../../src/commands/development-tooling/build-command/designSelfCheck';
 import type { DrawSession } from '../../../src/commands/development-tooling/build-command/designReferenceDrawing.types';
@@ -127,3 +129,77 @@ test('selfCheck vision review splits multi-artboard renders into bounded <=2 ima
 			{ artboard: 'Phone', theme: 'dark', problem: 'Low contrast on secondary label.' }
 		]);
 	}), 60_000);
+
+test('split desktop draw forbids form/link/frame/object/base in section prompt and retries only the offending section', () =>
+	withTempDir('design-split-forbidden-tag-', async (root) => {
+		const calls: RecordedDesignCall[] = [];
+		let pickerCalls = 0;
+		runner.call.mockReset();
+		runner.call.mockImplementation(async (_cwd: string, req: RecordedDesignCall) => {
+			calls.push(req);
+			if (req.prompt.includes('Agent & host selection')) {
+				pickerCalls += 1;
+				if (pickerCalls === 1) {
+					return {
+						model: req.model,
+						costUsd: 0.01,
+						data: {
+							css: '.had-search{display:flex;flex-direction:column;gap:8px}',
+							html: '<form role="search" class="had-search"><input type="search" placeholder="Filter hosts"><p>Studio Mac ready · Atlas Node ready</p></form>'
+						}
+					};
+				}
+				return {
+					model: req.model,
+					costUsd: 0.01,
+					data: {
+						css: '.had-search{display:flex;flex-direction:column;gap:8px}',
+						html: '<div role="search" class="had-search"><input type="search" placeholder="Filter hosts"><p>Studio Mac ready · Atlas Node ready</p></div>'
+					}
+				};
+			}
+			return { model: req.model, costUsd: 0.01, data: answerDesktopSplitCall(req) };
+		});
+		const longSpec =
+			'The request: ProjectOverviewPage desktop view with search.\n' +
+			Array.from({ length: 24 }, (_, i) => `- Requirement ${i + 1}: keep layout crisp and well-spaced across sections.`).join('\n');
+		const session: DrawSession = { cwd: root, run: root, budget: 2, attempts: [] };
+		const drawn = await drawLayout(
+			{ root: process.cwd(), target: 'the page ProjectOverviewPage', layout: 'desktop', pictures: [], brief: longSpec, compare: false },
+			{ session, browser }
+		);
+		expect(session.attempts.map((a) => a.part)).toEqual(['outline', 'section-0', 'section-1', 'section-1', 'section-2']);
+		const sectionPrompts = calls.slice(1).map((c) => c.prompt);
+		for (const p of sectionPrompts) {
+			expect(p).toMatch(/<form>.*<link>.*<frame>.*<object>.*<base>/i);
+			expect(p).toContain('<div role="search">');
+		}
+		const retryPrompt = calls[3].prompt;
+		expect(retryPrompt).toContain('<form>');
+		expect(retryPrompt).toContain('<div role="search">');
+		expect(drawn.html).toContain('<div role="search"');
+		expect(drawn.html).not.toContain('<form');
+	}), 60_000);
+
+test('matchFailingSectionIds isolates only sections with forbidden tags and findHeaderMeta trims whitespace in button labels', async () => {
+	const sections = [
+		{ id: 'header', css: '', html: '<header><h1>Catalog</h1></header>' },
+		{ id: 'search', css: '', html: '<form role="search"><input type="search"></form>' },
+		{ id: 'styles', css: '', html: '<link rel="stylesheet" href="x.css"><div>Body</div>' },
+		{ id: 'footer', css: '', html: '<footer><p>Ready</p></footer>' }
+	];
+	expect(
+		matchFailingSectionIds(sections, 'desktop artboard: The artboard uses link, frame, object, base or form.')
+	).toEqual(['search', 'styles']);
+
+	const page = await browser.newPage();
+	try {
+		await page.setContent(
+			'<main><h1>Connect a phone</h1><button>\n  \n  Copy code\n</button><button>\\n \\n Done\\n</button></main>'
+		);
+		const meta = await findHeaderMeta(page);
+		expect(meta.actions).toEqual(['Copy code', 'Done']);
+	} finally {
+		await page.close();
+	}
+}, 60_000);
