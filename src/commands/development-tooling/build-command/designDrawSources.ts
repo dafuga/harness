@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import { uiDesignGuide } from '../../../guides/development-tooling/uiDesign';
 import { artboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
+import { fillArtboardPlaceholders } from './artboardPlaceholders';
 import { readReferences } from './designReferenceArtboards';
 import { designProductRules } from './designProductRules';
 import { withArtboardPage } from './designReferenceRender';
@@ -54,7 +55,9 @@ async function renderBoards(
 async function approvedPictures(root: string, name: string, browser: Browser, run: string) {
 	const design = await savedPageDesign(root, name);
 	const boards = await Promise.all(
-		(design?.artboards ?? []).map(async (b) => ({ html: await design!.tree.read(b.path) }))
+		(design?.artboards ?? []).map(async (b) => ({
+			html: fillArtboardPlaceholders(await design!.tree.read(b.path))
+		}))
 	);
 	return renderBoards(boards, browser, run, 'approved');
 }

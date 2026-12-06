@@ -3,7 +3,8 @@ import type { Elements } from './designCropCandidates.types';
 
 const placeholderPattern = /\{([a-zA-Z][a-zA-Z0-9 _-]{0,40})\}/g;
 const htmlSegmentPattern = /(<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<[^>]+>)/gi;
-const numericSuffixPattern = /^\s*(?:%|GB\b|MB\b|TB\b|ms\b|s\b)/i;
+const visibleAttrPattern = /\b(aria-label|title|placeholder|alt)=(["'])([\s\S]*?)\2/gi;
+const numericSuffixPattern = /^(?:%|\s+(?:GB|MB|TB|ms|sec|s)\b)/i;
 
 const sampleValues: Record<string, readonly string[]> = {
 	'computer name': ['Laptop', 'Studio Mac', 'Build Server'],
@@ -45,17 +46,29 @@ function nextSample(key: string, after: string, counts: Map<string, number>): st
 	return `Sample ${normalized}`;
 }
 
-/** Pure: replaces template `{word}` placeholders in visible HTML text nodes with deterministic sample data. */
+function replaceInText(text: string, counts: Map<string, number>): string {
+	return text.replace(placeholderPattern, (match, token: string, offset: number) =>
+		nextSample(token, text.slice(offset + match.length), counts)
+	);
+}
+
+function replaceInTag(tag: string, counts: Map<string, number>): string {
+	if (/^<(?:style|script)\b/i.test(tag)) return tag;
+	return tag.replace(
+		visibleAttrPattern,
+		(_, attr: string, quote: string, val: string) =>
+			`${attr}=${quote}${replaceInText(val, counts)}${quote}`
+	);
+}
+
+/** Pure: replaces template `{word}` placeholders in visible HTML text and label attributes with sample data. */
 export function fillArtboardPlaceholders(html: string): string {
 	const counts = new Map<string, number>();
 	return html
 		.split(htmlSegmentPattern)
-		.map((segment, index) => {
-			if (index % 2 === 1) return segment;
-			return segment.replace(placeholderPattern, (match, token: string, offset: number) =>
-				nextSample(token, segment.slice(offset + match.length), counts)
-			);
-		})
+		.map((segment, index) =>
+			index % 2 === 1 ? replaceInTag(segment, counts) : replaceInText(segment, counts)
+		)
 		.join('');
 }
 
@@ -81,7 +94,8 @@ function visibleHtmlText(html: string): string {
 export function placeholderTextFault(elements: Elements, html?: string): string | undefined {
 	const found = new Set<string>();
 	for (const el of elements) {
-		for (const token of findPlaceholderTokens(`${el.text} ${el.label}`)) found.add(token);
+		const raw = `${el.text} ${el.label} ${el.placeholder ?? ''}`;
+		for (const token of findPlaceholderTokens(raw)) found.add(token);
 	}
 	if (html) {
 		for (const token of findPlaceholderTokens(visibleHtmlText(html))) found.add(token);

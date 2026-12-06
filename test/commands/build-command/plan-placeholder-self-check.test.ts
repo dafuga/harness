@@ -2,6 +2,10 @@ import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import {
+	fillArtboardPlaceholders,
+	placeholderTextFault
+} from '../../../src/commands/development-tooling/build-command/artboardPlaceholders';
 import { checkDesignPlan } from '../../../src/commands/development-tooling/build-command/checkDesignPlan';
 import type { Visual } from '../../../src/commands/development-tooling/build-command/checkDesignPlan.types';
 import type { Elements } from '../../../src/commands/development-tooling/build-command/designCropCandidates.types';
@@ -123,13 +127,23 @@ describe('8tyghg: plan artboard placeholder guard and sample data rendering (run
 
 			const nonWrapperDup = await writeComputerDetailRun(root, 'run-0mJzer-dup', {
 				withPlaceholders: false,
-				sharedName: 'Capacity summary',
+				sharedName: 'Card frame',
 				sharedUsedBy: ['HubComputerDetailDialog']
 			});
 			await expect(
 				checkDesignPlan(nonWrapperDup.run, nonWrapperDup.plan, nonWrapperDup.tableText, nonWrapperDup.visual)
 			).rejects.toThrow(/duplicates shared/i);
 		}));
+
+	test('fillArtboardPlaceholders handles visible label attributes, preserves CSS, and avoids plural numeric false positives', () => {
+		const html = '<style>.a{color:red}</style><input aria-label="{computer name}" placeholder="Search {item}s"><p>{item}s in {count} s</p>';
+		const filled = fillArtboardPlaceholders(html);
+		expect(filled).toContain('.a{color:red}');
+		expect(filled).toContain('aria-label="Laptop"');
+		expect(filled).toContain('placeholder="Search Sample items"');
+		expect(filled).toContain('<p>Sample items in 2 s</p>');
+		expect(placeholderTextFault([], filled)).toBeUndefined();
+	});
 
 	test('capture replaces {word} placeholders in HubComputerDetailDialog artboards with sample values', () =>
 		withTempRepo(async ({ root }) => {
