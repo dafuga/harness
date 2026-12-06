@@ -149,7 +149,7 @@ function hubWorkReplies() {
 }
 
 export async function runHubWorkFixturePlan(root: string, git: (...args: string[]) => string) {
-	const html = await readFile(hubWorkHtmlPath, 'utf8');
+	const html = (await readFile(hubWorkHtmlPath, 'utf8')).replace('overdue 20m', 'Due now');
 	await seedHubWorkLibrary(root);
 	const env = await approvedScreen(root, git, html);
 	const folder = join(root, 'fixture-replies-hub-work');

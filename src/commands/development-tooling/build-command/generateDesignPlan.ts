@@ -28,6 +28,7 @@ import { capture } from './designPlanCapture';
 import { preparePageLayouts } from './layoutCrops';
 import { formatLayouts } from './layoutCatalog';
 import { settlePlannedModules } from './moduleCatalog';
+import { runPartsSheetReview } from './partsSheetReview';
 import { discoverOtherPlans } from './plannedPlanCatalog';
 import { applyPlannedSharedMatches } from './plannedReuseMatch';
 import { discoverSharedLibrary } from './sharedLibraryCatalog';
@@ -130,6 +131,7 @@ async function savePlan(
 	const tableText = formatDesignOnlyPlan(result);
 	await writeFile(join(run, 'plan.txt'), tableText + '\n');
 	await writeFile(join(run, 'plan.md'), formatDesignOnlyPlan(result, true) + '\n');
+	await runPartsSheetReview(run, name, { input, run, attempts: stages.steps }, result);
 	const hasRepoModules = repoModules.allPaths.size > 0;
 	const checked = await checkDesignPlan(
 		run,

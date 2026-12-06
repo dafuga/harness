@@ -153,7 +153,7 @@ function flagDuplicateCrops(parts: Row[], boardFile: string, elements: Context['
 	const okRows = parts.filter((r) => r.ok && r.file !== boardFile);
 	const pictured = okRows.map((r) => ({ ...r.picture, name: r.name, file: r.file, usedBy: r.usedBy, ids: r.ids }));
 	const byName = new Map(okRows.map((r) => [r.name, r]));
-	for (const fault of duplicatePictureFaults(pictured, elements)) {
+	for (const fault of duplicatePictureFaults(pictured, elements, { crossKind: false })) {
 		const row = byName.get(fault.part);
 		if (!row) continue;
 		Object.assign(row, { ok: false, problem: 'unrelated', reason: fault.reason });

@@ -115,7 +115,7 @@ describe('ej7yym CoS add: tablist segmented control, plan copy rules, and parts-
 				elements: trackerTabElements,
 				shared: [
 					{ name: 'Project filter tabs', ids: ['e10'], decision: 'new', designMatch: null, box: { x: 28, y: 72, width: 138, height: 46 } },
-					{ name: 'Project filter tabs tab', ids: ['e11'], decision: 'new', designMatch: null, box: { x: 32, y: 76, width: 58, height: 38 } }
+					{ name: 'Project filter tabs tab', ids: ['e11'], decision: 'new', designMatch: null, box: { x: 34, y: 78, width: 54, height: 34 } }
 				]
 			});
 			await expect(checkDesignPlan(splitTab.run, splitTab.plan, splitTab.tableText, splitTab.visual)).rejects.toThrow(/segmented/i);
