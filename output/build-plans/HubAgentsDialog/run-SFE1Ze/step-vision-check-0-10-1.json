@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Agent status row\",\"description\":\"Wide strip for one agent showing the agent name with a status badge, an activity line (for example 'Running Nudge real-call tests on staging') and a metadata line (for example 'primary Mac · Opus 5.5 · 4m').\",\"contains\":[\"span: Chief of Staff\",\"span: Needs you\",\"span: Asks: approve the Nudge production window, S...\",\"span: primary Mac · Opus 5.5 · 4m\"],\"holdsWhole\":[\"button\"],\"enlarged\":2},{\"name\":\"Status badge\",\"description\":\"Small status label reading Needs you, Working, Idle or Offline, shown on each agent row and in the chat header.\",\"contains\":[\"span: Needs you\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Message list\",\"description\":\"Chat list of messages in the message thread; each entry is a card frame holding one message's text and its timestamp.\",\"contains\":[\"p: Morning brief is out. One thing needs you before\",\"time: 22:04\",\"p: Grok Bot finished the staging call tests: 6 of 6\",\"time: 22:26\",\"p: What changed since the last production deploy?\",\"time: 22:27\",\"p: Two commits: carrier-busy retry and a copy fix. \",\"time: 22:28\"],\"holdsWhole\":[\"div\",\"div\",\"div\",\"div\"]},{\"name\":\"Card frame\",\"description\":\"Boxed container around one chat message's text and its timestamp.\",\"contains\":[\"p: Morning brief is out. One thing needs you before\",\"time: 22:04\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Action button\",\"description\":\"Text button for a decision, shown with the labels 'Approve Sat 09:00' and 'Not yet'; one kind covering primary, secondary and plain variants.\",\"contains\":[\"button: Approve Sat 09:00\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "7ec459db0f8d5daa01e3c81b73002e7665966df544cb0a46710d08d1bd70316f",
+      "894f055ce075b54cea74609612ff3215daaa77868f2d6b7348661fbe701441d2",
+      "45c3a1e849242bb236d80e1f8820a393f1d060618533a1e6eeb77e727f28ca93",
+      "f4d0b48551570ce70d4d3fd8c1ddc987e1c1aaad8393bfb4bb1be90d21a7c582",
+      "49f474456ef10b4024dbd182c5d3bb57777d0593d1eff2f0c232c619a4ca472f"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.007397600000000001,
+    "minutes": 3.021603104916665,
+    "queuedMinutes": 2.0364742609333324,
+    "usage": {
+      "input_tokens": 3531,
+      "output_tokens": 14089,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Agent status row",
+        "problem": "none",
+        "reason": "Whole strip visible: brown left accent, Chief of Staff name, Needs you badge, activity line and metadata line. The ellipsis is the design's own truncation, not a crop cut."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "Entire pill visible with both rounded ends and the Needs you label fully inside; only the badge is shown."
+      },
+      {
+        "name": "Message list",
+        "problem": "none",
+        "reason": "All four message frames are fully visible, each with its text and timestamp (22:04, 22:26, 22:27, 22:28). The list ends with clear space beneath and nothing is cut."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "One complete bubble holding the Morning brief text, with its 22:04 timestamp beneath as part of the frame. No other message or label appears."
+      },
+      {
+        "name": "Action button",
+        "problem": "none",
+        "reason": "Whole Approve Sat 09:00 button visible with all four rounded corners and its label. No other button or label is in the crop."
+      }
+    ]
+  },
+  "validation": "passed"
+}

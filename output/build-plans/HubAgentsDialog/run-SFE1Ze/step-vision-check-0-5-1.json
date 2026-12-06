@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Chat header\",\"description\":\"Page section. Top bar inside the chat pane, 760x72, not the dialog page header. Shows the selected agent's name, its computer and model line (primary Mac · Opus 5.5), and a Needs you status label.\",\"contains\":[\"h3: Chief of Staff\",\"p: primary Mac · Opus 5.5\",\"span: Needs you\"],\"holdsWhole\":[\"header\"],\"section\":true},{\"name\":\"Message thread\",\"description\":\"Page section. Vertical list of four timestamped messages (22:04, 22:26, 22:27, 22:28) in the selected agent's conversation: a morning brief, a staging test report asking to approve the Nudge production window, a question about changes since the last production deploy, and an answer listing two commits.\",\"contains\":[\"p: Morning brief is out. One thing needs you before\",\"time: 22:04\",\"p: Grok Bot finished the staging call tests: 6 of 6\",\"time: 22:26\",\"p: What changed since the last production deploy?\",\"time: 22:27\",\"p: Two commits: carrier-busy retry and a copy fix. \",\"time: 22:28\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Decision buttons\",\"description\":\"Reusable control, 760x48 row beneath the thread. Two buttons for the open needs-you ask: a wider 'Approve Sat 09:00' button and a narrower 'Not yet' button.\",\"contains\":[\"button: Approve Sat 09:00\",\"button: Not yet\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Message composer\",\"description\":\"Reusable control, 760x80 bar at the bottom of the chat pane. Contains a recipient selector showing 'Chief of Staff', a text input labeled 'Message Chief of Staff...', and an icon-only send button labeled 'Send'.\",\"contains\":[\"span: Chief of Staff\",\"input\",\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Agent status list\",\"description\":\"Grouped list of agents under the status headings Needs you, Working, Idle and Offline; each group lists its agent rows.\",\"contains\":[\"h3: NEEDS YOU 1\",\"span: Chief of Staff\",\"span: Needs you\",\"span: Asks: approve the Nudge production window, S...\",\"span: primary Mac · Opus 5.5 · 4m\",\"h3: WORKING 3\",\"span: Grok Bot\",\"span: Working\",\"span: Running Nudge real-call tests on staging\",\"span: the box · Sol 6.2 · 12m\",\"span: Harness builder\",\"span: Hub home redesign mockups\",\"span: M82 · Opus 5.5 · 38m\",\"span: Tracker keeper\"],\"holdsWhole\":[\"div\",\"div\",\"div\",\"div\"]}]",
+    "images": [
+      "c040aa6c89c5bc2681c2466772385675c1b659e324bcafbc1a6815a22ba4cbb4",
+      "57b348c244f7cfae8cfbf2ec4650794c7a7c1c210d4e693ed59453f14babe4a9",
+      "8f60c52b3144d5fde4f19858b4e509257bcb44f8793fc7c3e350aa7f01a060cb",
+      "af5277d874b5912c294dc07187ee706eed5f19099bac2725450c7cf2f6f7e44d",
+      "5ccebe6265c47907c3ec40b6746d35e4acbebc7c5b0cc13cc38392d008eb8957"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0078251,
+    "minutes": 4.117213783549999,
+    "queuedMinutes": 3.0455521309166644,
+    "usage": {
+      "input_tokens": 4096,
+      "output_tokens": 14831,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Chat header",
+        "problem": "none",
+        "reason": "The full top bar is visible: the Chief of Staff heading, the primary Mac · Opus 5.5 line, the Needs you chip and the bottom border. Nothing from the dialog page header is included."
+      },
+      {
+        "name": "Message thread",
+        "problem": "none",
+        "reason": "All four timestamped bubbles (22:04, 22:26, 22:27, 22:28) are shown in full, with blank space below. Only a thin border line sits at the top edge, which is not a neighbouring text or control."
+      },
+      {
+        "name": "Decision buttons",
+        "problem": "none",
+        "reason": "Both buttons are whole: the wider Approve Sat 09:00 button and the narrower Not yet button. No other content appears in the row."
+      },
+      {
+        "name": "Message composer",
+        "problem": "none",
+        "reason": "The full bar is present: the Chief of Staff recipient chip, the Message Chief of Staff... input and the arrow send button. A small grip mark at the bottom-right corner lies within the bar's own bounds and is not a separate named part."
+      },
+      {
+        "name": "Agent status list",
+        "problem": "none",
+        "reason": "All four groups are visible through their last rows: Needs you 1 (Chief of Staff), Working 3 (Grok Bot, Harness builder, Tracker keeper), Idle 1 (Research) and Offline 1 (Release bot). The list is not cut at the bottom."
+      }
+    ]
+  },
+  "validation": "passed"
+}

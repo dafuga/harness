@@ -1,0 +1,300 @@
+[
+  {
+    "name": "HubAgentsDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole 1440x960 page frame: sidebar, Home header and chips, and the centered Agents dialog. Nothing is cut at the edges, and the surrounding page is part of this named page.",
+    "model": "claude-haiku-5-5",
+    "sha256": "49fc47888b14d4dd139394b8dec318ff6bb71324d8d3a8ff6124f35fc19dccc1",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "31edc8e3d8460fd6dc479ce92904e81106fecb6e689855c9ac0c9339441c9a8c"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e191.",
+    "sha256": "baeef8622ed01000fcd5fc3bfa64ca69aad583a5231f483b1ebe2e133751f3d2"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e192"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e192.",
+    "sha256": "c7ba53e46e687303238bf0949b4251a57d9f1a961e012a7f1b75fd35eb13d5c4"
+  },
+  {
+    "name": "Agent list",
+    "image": "main-0.png",
+    "elementIds": [
+      "e200"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full left column with the NEEDS YOU 1, WORKING 3, IDLE 1 and OFFLINE 1 groups and all six agents in order. No title or toolbar appears, and the bottom and rounded corners are intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d32713fe3a3363bae66ef2e937749ba098e8ee5e761a6f7a23fc8ede292d372f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agent status group",
+    "image": "main-1.png",
+    "elementIds": [
+      "e201"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete NEEDS YOU 1 group: its uppercase heading and its single Chief of Staff row, with the card edges and corners intact. No neighbouring WORKING group appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4518c6b074576e4c5e255ed2d26b5f83a2ab0a9d64ffed99296c82cfccbef89c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agent row",
+    "image": "main-2.png",
+    "elementIds": [
+      "e203"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete Chief of Staff row button: name, Needs you chip, single-line summary and meta line, with the card border intact on all sides and no neighbouring row visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "263862062d51b51f8593bdc7dbd0de3fa2de5188958c7747492066c9f574589b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agent chat pane",
+    "image": "main-3.png",
+    "elementIds": [
+      "e245"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole right column: chat header, message thread, Approve Sat 09:00 and Not yet decision buttons, and the message composer. Nothing is cut off, and no left-column content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7b2ec74ac0c2d05356ed596af951f282ca56ba31657fdff6480dc85cc46bf72a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Chat header",
+    "image": "main-4.png",
+    "elementIds": [
+      "e246"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full top bar is visible: the Chief of Staff heading, the primary Mac · Opus 5.5 line, the Needs you chip and the bottom border. Nothing from the dialog page header is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a1d84610a96a22b96062b85419068c539bfe06e82dcb14a35a67a4a1008e9cfd",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Message thread",
+    "image": "main-5.png",
+    "elementIds": [
+      "e251"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "All four timestamped bubbles (22:04, 22:26, 22:27, 22:28) are shown in full, with blank space below. Only a thin border line sits at the top edge, which is not a neighbouring text or control.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d3ea13e2a7426962a0a0144e994cdf5f45ce1c123bc88b294deba1b50d448f27",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Decision buttons",
+    "image": "main-6.png",
+    "elementIds": [
+      "e264"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Both buttons are whole: the wider Approve Sat 09:00 button and the narrower Not yet button. No other content appears in the row.",
+    "model": "claude-haiku-5-5",
+    "sha256": "136f844b1be5389b40a90c2cc4c736474964e1b4b70bf4720942bf11acaddf58",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Message composer",
+    "image": "main-7.png",
+    "elementIds": [
+      "e267"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full bar is present: the Chief of Staff recipient chip, the Message Chief of Staff... input and the arrow send button. A small grip mark at the bottom-right corner lies within the bar's own bounds and is not a separate named part.",
+    "model": "claude-haiku-5-5",
+    "sha256": "38d3b03c85dad4e359e384a89424dafc1ccca7626a290fa03de4dedbc4407c58",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agent status list",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e201",
+      "e209",
+      "e229",
+      "e237"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "All four groups are visible through their last rows: Needs you 1 (Chief of Staff), Working 3 (Grok Bot, Harness builder, Tracker keeper), Idle 1 (Research) and Offline 1 (Release bot). The list is not cut at the bottom.",
+    "model": "claude-haiku-5-5",
+    "sha256": "fafebaf64b6af549ec775ae0e2b0eca18e510bee9a5de80e923207ef02a00099",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agent status row",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e203"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Whole strip visible: brown left accent, Chief of Staff name, Needs you badge, activity line and metadata line. The ellipsis is the design's own truncation, not a crop cut.",
+    "model": "claude-haiku-5-5",
+    "sha256": "263862062d51b51f8593bdc7dbd0de3fa2de5188958c7747492066c9f574589b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e206"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Entire pill visible with both rounded ends and the Needs you label fully inside; only the badge is shown.",
+    "model": "claude-haiku-5-5",
+    "sha256": "47558eadba8bed2b2c32b3a985da1fb42da4797c7df1195b1568b435faf11da3",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Message list",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e252",
+      "e255",
+      "e258",
+      "e261"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "All four message frames are fully visible, each with its text and timestamp (22:04, 22:26, 22:27, 22:28). The list ends with clear space beneath and nothing is cut.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c67ad56084258dcb11f5a1f4df462c37e11c9baa780bb9225043c9c79e83813b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e252"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "One complete bubble holding the Morning brief text, with its 22:04 timestamp beneath as part of the frame. No other message or label appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "96951242299ef4a4f687000b94c92679fd277d67bb1f2faedb976b13b5ef1eb2",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Text input",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e271"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full placeholder 'Message Chief of Staff...' is visible, including the ellipsis, with no field edge or other content cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "0ddefa9586302c6ef0863df5d2d0cc09e8384e6cc40225ec535eff1d6dcbb64b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Icon button",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e272"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The rounded brown button is complete on all sides, with only the white right-arrow icon inside and no text or other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6e6d6cfb0ac2ccd1e8f6525292eb5e079a2bdcde5d7ec106c264d624fb6392ab",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Message composer select",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e269"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Cut by code from one design element to split Message composer; whole and not blank.",
+    "model": "code",
+    "sha256": "4135f0be26276243725830d44aef2431f64336e93bcd3e7fc3dcf5cce1b9e54a",
+    "priorFailures": [],
+    "retries": []
+  }
+]

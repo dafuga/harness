@@ -1,0 +1,112 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nExisting repo modules:\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/TrackerInboxDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/ModelPickerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubSettingsHomePage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/services/networking-security/linkedHomeChat.ts: Owns the linkedHomeChat service workflow.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/components/shared-primitives/DialogFrame.dimensions.ts: Provides DialogFrame's fixed box sizes per variant, its header variant lookup, which headers draw their own ac\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/PageHeader.examples/DeployDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/FilterDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsPage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubBrowserViewerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubComputerDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubConfirmAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubInviteDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubNewProjectDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubNotificationSettingsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlanDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlansDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubViewSpecDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubWorkDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/PhoneConnectionDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/PrivateTakeoverDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultAddLoginDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultImportDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated private R2 binding.\n- packages/hub/src/services/networking-security/BrowserComputerService.ts: Owns the BrowserComputerService service workflow.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/networking-security/hubLiveUpdates.ts: Owns the hubLiveUpdates library module.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/hub-home/+server.ts: Owns the /api/hub-home HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/chat/+server.ts: Owns the /api/hub-home/chat HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/hub-home/doc/+server.ts: Owns the /api/hub-home/doc HTTP endpoint.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\nApproved primary design for HubAgentsDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne191|-|section|dialog|||1120x832\ne192|e191|header||||1120x64\ne193|e192|div||||312x24\ne194|e193|h2|||Agents|72x24\ne195|e193|p|||3 working · 6 agents on 3 computers|224x16\ne196|e192|button||Close||32x32\ne197|e196|svg||||16x16\ne199|e191|div||||1120x768\ne200|e199|div||||360x768\ne201|e200|div||||336x120\ne202|e201|h3|||NEEDS YOU 1|336x32\ne203|e201|button||||336x88\ne204|e203|span||||312x24\ne205|e204|span|||Chief of Staff|88x16\ne206|e204|span|||Needs you|72x24\ne207|e203|span|||Asks: approve the Nudge production window, S...|312x16\ne208|e203|span|||primary Mac · Opus 5.5 · 4m|312x16\ne209|e200|div||||336x296\ne210|e209|h3|||WORKING 3|336x32\ne211|e209|button||||336x88\ne212|e211|span||||312x24\ne213|e212|span|||Grok Bot|56x16\ne214|e212|span|||Working|64x24\ne215|e211|span|||Running Nudge real-call tests on staging|312x16\ne216|e211|span|||the box · Sol 6.2 · 12m|312x16\ne217|e209|button||||336x88\ne218|e217|span||||312x24\ne219|e218|span|||Harness builder|112x16\ne220|e218|span|||Working|64x24\ne221|e217|span|||Hub home redesign mockups|312x16\ne222|e217|span|||M82 · Opus 5.5 · 38m|312x16\ne223|e209|button||||336x88\ne224|e223|span||||312x24\ne225|e224|span|||Tracker keeper|104x16\ne226|e224|span|||Working|64x24\ne227|e223|span|||Replaying spoke queues after the hub restart|312x24\ne228|e223|span|||the box · Terra 6.1 · 1h|312x16\ne229|e200|div||||336x120\ne230|e229|h3|||IDLE 1|336x32\ne231|e229|button||||336x88\ne232|e231|span||||312x24\ne233|e232|span|||Research|64x16\ne234|e232|span|||Idle|40x24\ne235|e231|span|||Last: compared voice model latency|312x16\ne236|e231|span|||primary Mac · Sonnet 5.5 · 2h|312x16\ne237|e200|div||||336x120\ne238|e237|h3|||OFFLINE 1|336x32\ne239|e237|button||||336x88\ne240|e239|span||||312x24\ne241|e240|span|||Release bot|80x16\ne242|e240|span|||Offline|56x24\ne243|e239|span|||Last seen yesterday 18:40|312x16\ne244|e239|span|||M82 · Haiku 5.5 · 1d|312x16\ne245|e199|section||||760x768\ne246|e245|header||||760x72\ne247|e246|div||||136x40\ne248|e247|h3|||Chief of Staff|136x24\ne249|e247|p|||primary Mac · Opus 5.5|136x16\ne250|e246|span|||Needs you|72x24\ne251|e245|div||||760x560\ne252|e251|div||||400x64\ne253|e252|p|||Morning brief is out. One thing needs you before 09:00.|400x48\ne254|e252|time|||22:04|40x16\ne255|e251|div||||512x104\ne256|e255|p|||Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.|512x88\ne257|e255|time|||22:26|40x16\ne258|e251|div||||352x64\ne259|e258|p|||What changed since the last production deploy?|352x48\ne260|e258|time|||22:27|40x16\ne261|e251|div||||512x88\ne262|e261|p|||Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings.|512x64\ne263|e261|time|||22:28|40x16\ne264|e245|div||||760x48\ne265|e264|button|||Approve Sat 09:00|152x40\ne266|e264|button|||Not yet|80x40\ne267|e245|div||||760x80\ne268|e267|div||||712x48\ne269|e268|div|listbox|||96x32\ne270|e269|span|option||Chief of Staff|96x32\ne271|e268|input||Message Chief of Staff...||544x40\ne272|e268|button||Send||40x40\ne273|e272|svg||||16x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Agents dialog: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x1704\\ne2|e1|div||||40x8\\ne3|e1|header||||392x72\\ne4|e3|div||||304x48\\ne5|e4|h1|||Agents|304x32\\ne6|e4|p|||3 working · 6 agents on 3 computers|304x24\\ne7|e3|button||Close||48x48\\ne8|e7|svg||||16x16\\ne10|e1|section||Agent list||392x728\\ne11|e10|div||||360x120\\ne12|e11|h2|||NEEDS YOU 1|360x16\\ne13|e11|button||||360x96\\ne14|e13|span||||328x24\\ne15|e14|span|||Chief of Staff|104x24\\ne16|e14|span|||Needs you|88x24\\nt15|e16|text|||Needs you|88x24\\ne17|e16|i||||8x8\\ne18|e13|span|||Asks: approve the Nudge production window, S...|328x24\\ne19|e13|span|||primary Mac · Opus 5.5 · 4m|328x16\\ne20|e10|div||||360x320\\ne21|e20|h2|||WORKING 3|360x16\\ne22|e20|button||||360x96\\ne23|e22|span||||328x24\\ne24|e23|span|||Grok Bot|72x24\\ne25|e23|span|||Working|80x24\\nt25|e25|text|||Working|80x24\\ne26|e25|i||||8x8\\ne27|e22|span|||Running Nudge real-call tests on staging|328x24\\ne28|e22|span|||the box · Sol 6.2 · 12m|328x16\\ne29|e20|button||||360x96\\ne30|e29|span||||328x24\\ne31|e30|span|||Harness builder|128x24\\ne32|e30|span|||Working|80x24\\nt33|e32|text|||Working|80x24\\ne33|e32|i||||8x8\\ne34|e29|span|||Hub home redesign mockups|328x24\\ne35|e29|span|||M82 · Opus 5.5 · 38m|328x16\\ne36|e20|button||||360x96\\ne37|e36|span||||328x24\\ne38|e37|span|||Tracker keeper|120x24\\ne39|e37|span|||Working|80x24\\nt41|e39|text|||Working|80x24\\ne40|e39|i||||8x8\\ne41|e36|span|||Replaying spoke queues after the hub restart|328x24\\ne42|e36|span|||the box · Terra 6.1 · 1h|328x16\\ne43|e10|div||||360x120\\ne44|e43|h2|||IDLE 1|360x16\\ne45|e43|button||||360x96\\ne46|e45|span||||328x24\\ne47|e46|span|||Research|72x24\\ne48|e46|span|||Idle|48x24\\nt51|e48|text|||Idle|48x24\\ne49|e48|i||||8x8\\ne50|e45|span|||Last: compared voice model latency|328x24\\ne51|e45|span|||primary Mac · Sonnet 5.5 · 2h|328x16\\ne52|e10|div||||360x120\\ne53|e52|h2|||OFFLINE 1|360x16\\ne54|e52|button||||360x96\\ne55|e54|span||||328x24\\ne56|e55|span|||Release bot|96x24\\ne57|e55|span|||Offline|64x24\\nt61|e57|text|||Offline|64x24\\ne58|e57|i||||8x8\\ne59|e54|span|||Last seen yesterday 18:40|328x24\\ne60|e54|span|||M82 · Haiku 5.5 · 1d|328x16\\ne61|e1|section||Chat with Chief of Staff||392x872\\ne62|e61|div||||392x72\\ne63|e62|div||||264x48\\ne64|e63|h2|||Chief of Staff|264x24\\ne65|e63|p|||primary Mac · Opus 5.5|264x16\\ne66|e62|span|||Needs you|88x24\\nt71|e66|text|||Needs you|88x24\\ne67|e66|i||||8x8\\ne68|e61|div||||392x624\\ne69|e68|div||||320x112\\ne70|e69|p|||Morning brief is out. One thing needs you before 09:00.|288x64\\ne71|e69|time|||22:04|40x16\\ne72|e68|div||||320x152\\ne73|e72|p|||Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.|288x104\\ne74|e72|time|||22:26|40x16\\ne75|e68|div||||320x80\\ne76|e75|p|||What changed since the last production deploy?|320x64\\ne77|e75|time|||22:27|40x16\\ne78|e68|div||||320x128\\ne79|e78|p|||Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings.|288x80\\ne80|e78|time|||22:28|40x16\\ne81|e61|div||||392x64\\ne82|e81|button|||Approve Sat 09:00|176x48\\ne83|e81|button|||Not yet|176x48\\ne84|e61|div||||360x104\\ne85|e84|div|listbox|||336x32\\ne86|e85|div|option||Chief of Staff|104x32\\ne87|e84|div||||336x48\\ne88|e87|input||Message Chief of Staff...||288x48\\ne89|e87|button||Send||48x48\\ne90|e89|svg||||24x24\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0254901,
+    "minutes": 9.068468706566666,
+    "queuedMinutes": 5.715675862066667,
+    "usage": {
+      "input_tokens": 8786,
+      "output_tokens": 49223,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Agent roster API",
+        "description": "Returns the signed-in account's agents across their linked computers, each with status, computer, model, current activity and elapsed or last-seen time for the agents dialog.",
+        "usedBy": [
+          "Hub Home reading source"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/agents/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Linked computer roster service",
+        "description": "Gathers agent rows from every computer linked to the account, including computers that are offline, so an offline agent still appears with its last-seen time.",
+        "usedBy": [
+          "Agent roster API"
+        ],
+        "repoPath": "packages/hub/src/services/networking-security/LinkedHomeService.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Hub Home reading source",
+        "description": "Starts and refreshes the signed-in Hub Home reading that feeds the agents dialog, keeps the last complete snapshot on screen during refreshes, and stops reads when the dialog closes.",
+        "usedBy": [
+          "Agent roster store"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Agent roster store",
+        "description": "Shares the one Hub Home reading with the agents dialog through shared reactive context, exposing the agent rows, needs-you asks and snapshot cache, and applying live updates as agent status changes.",
+        "usedBy": [
+          "Agent list",
+          "Agent chat pane",
+          "Selected agent controller"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Agent grouping and time helper",
+        "description": "Pure helper that splits agents into needs-you, working, idle and offline groups in that order, builds the working and computer totals, and formats elapsed, last-seen and message clock times.",
+        "usedBy": [
+          "Agent list",
+          "Agent chat pane",
+          "Agents dialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Selected agent controller",
+        "description": "Holds which agent's chat is open. Starts on the agent that needs you, switches when another agent row is chosen, and keeps the chat pane and composer on the same agent.",
+        "usedBy": [
+          "Agent list",
+          "Agent chat pane",
+          "Message composer"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Agent chat thread API",
+        "description": "Loads the selected agent's chat thread with each message and its time, and keeps it current as new messages arrive.",
+        "usedBy": [
+          "Agent chat pane",
+          "Agent reply and decision action"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/chat/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Agent reply and decision action",
+        "description": "Posts a typed message, or a needs-you decision (approve or not yet), to the selected agent's chat, then refreshes the thread and roster.",
+        "usedBy": [
+          "Message composer",
+          "Decision buttons"
+        ],
+        "repoPath": "packages/hub/src/services/networking-security/linkedHomeChat.ts",
+        "status": "changes"
+      }
+    ]
+  },
+  "validation": "passed"
+}

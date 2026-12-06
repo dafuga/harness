@@ -1,0 +1,11 @@
+[
+  {
+    "parent": "Message composer",
+    "reason": "holds more than one kind of control: select, input, button",
+    "children": [
+      "Message composer select"
+    ],
+    "reused": [],
+    "unsplit": []
+  }
+]

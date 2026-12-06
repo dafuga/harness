@@ -1,0 +1,88 @@
+{
+  "components": [
+    {
+      "name": "Agent status list",
+      "description": "Grouped list of agents under the status headings Needs you, Working, Idle and Offline; each group lists its agent rows.",
+      "usedBy": [
+        "Agent list",
+        "Agent status group"
+      ],
+      "decision": "adapt",
+      "library": "BrokerStatusList"
+    },
+    {
+      "name": "Agent status row",
+      "description": "Wide strip for one agent showing the agent name with a status badge, an activity line (for example 'Running Nudge real-call tests on staging') and a metadata line (for example 'primary Mac · Opus 5.5 · 4m').",
+      "usedBy": [
+        "Agent row"
+      ],
+      "decision": "adapt",
+      "library": "BrokerStatusRow"
+    },
+    {
+      "name": "Status badge",
+      "description": "Small status label reading Needs you, Working, Idle or Offline, shown on each agent row and in the chat header.",
+      "usedBy": [
+        "Agent row",
+        "Chat header"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "Message list",
+      "description": "Chat list of messages in the message thread; each entry is a card frame holding one message's text and its timestamp.",
+      "usedBy": [
+        "Message thread"
+      ],
+      "decision": "adapt",
+      "library": "ItemList"
+    },
+    {
+      "name": "Card frame",
+      "description": "Boxed container around one chat message's text and its timestamp.",
+      "usedBy": [
+        "Message thread"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Action button",
+      "description": "Text button for a decision, shown with the labels 'Approve Sat 09:00' and 'Not yet'; one kind covering primary, secondary and plain variants.",
+      "usedBy": [
+        "Decision buttons"
+      ],
+      "decision": "adapt",
+      "library": "TextButton"
+    },
+    {
+      "name": "Recipient chip",
+      "description": "Chip in the message composer showing the message recipient 'Chief of Staff'.",
+      "usedBy": [
+        "Message composer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text input",
+      "description": "Single-line text field with the placeholder 'Message Chief of Staff...' where the user types a message.",
+      "usedBy": [
+        "Message composer"
+      ],
+      "decision": "reuse",
+      "library": "TextInput"
+    },
+    {
+      "name": "Icon button",
+      "description": "Icon-only button with no visible text, labelled 'Send', that sends the typed message from the composer.",
+      "usedBy": [
+        "Message composer"
+      ],
+      "decision": "adapt",
+      "library": "IconOnlyCloseButton"
+    }
+  ],
+  "notes": []
+}
