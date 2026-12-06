@@ -4053,8 +4053,21 @@
           "commit": "5f7052c0cee3ab9811c2d86186888f169900843d",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/StatusChip.svelte matches its design: 1 rows seen",
+            "minutes": 0.049952602766667645
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "NewReminderButton",
