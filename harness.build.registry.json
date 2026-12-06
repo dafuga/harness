@@ -573,13 +573,21 @@
 			"target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/Sidebar.svelte",
-				"packages/hub/test/components/shared-primitives/sidebar.test.ts"
+				"packages/hub/test/components/shared-primitives/sidebar.hub-browser-viewer-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.hub-members-page.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.private-browsers-page.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.vault-request-review-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.vault-requests-page.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts"
 			],
-			"owner": "bgpgkd",
+			"owner": "HubRemindersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa",
-			"at": "2026-12-04T16:15:00.000Z",
+			"commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
+			"receipt": "695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7",
+			"at": "2026-12-06T10:17:15.921Z",
 			"note": "REGISTRY v1 layout"
 		},
 		{
