@@ -163,6 +163,11 @@
 			"verifyCheckReceipt",
 			"e2eRequiredHost",
 			"remoteCheckInvocation",
+			"repositoryName",
+			"assertSharedCheckScript",
+			"extractCommandStdout",
+			"isCheckTimeoutError",
+			"runCheckWithResume",
 			"sameCheckout",
 			"assertPull",
 			"trackerRequestTimeout"
@@ -788,6 +793,11 @@
 				"required": true
 			},
 			{
+				"name": "trackerLandingGit.options",
+				"type": "{ checkTimeoutMs?: number; maxCheckAttempts?: number }",
+				"required": false
+			},
+			{
 				"name": "verifyCheckReceipt.output",
 				"type": "string",
 				"required": true
@@ -821,6 +831,42 @@
 				"name": "remoteCheckInvocation.target",
 				"type": "{ id: string; head: string; tree: string; repoName: string }",
 				"required": true
+			},
+			{
+				"name": "repositoryName.remote",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "assertSharedCheckScript.packageJson",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractCommandStdout.error",
+				"type": "{ stdout?: string; code?: string | number; killed?: boolean } | null | undefined",
+				"required": true
+			},
+			{
+				"name": "isCheckTimeoutError.error",
+				"type": "{ stdout?: string; code?: string | number; killed?: boolean } | null | undefined",
+				"required": true
+			},
+			{
+				"name": "isCheckTimeoutError.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "runCheckWithResume.run",
+				"type": "() => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "runCheckWithResume.maxAttempts",
+				"type": "number",
+				"required": false,
+				"default": 6
 			},
 			{
 				"name": "sameCheckout.a",
@@ -1153,6 +1199,26 @@
 			{
 				"name": "remoteCheckInvocation",
 				"type": "{ bin: string; args: string[] }"
+			},
+			{
+				"name": "repositoryName",
+				"type": "string"
+			},
+			{
+				"name": "assertSharedCheckScript",
+				"type": "void"
+			},
+			{
+				"name": "extractCommandStdout",
+				"type": "string"
+			},
+			{
+				"name": "isCheckTimeoutError",
+				"type": "boolean"
+			},
+			{
+				"name": "runCheckWithResume",
+				"type": "Promise<T>"
 			},
 			{
 				"name": "sameCheckout",
@@ -2683,6 +2749,11 @@
 						"name": "trackerLandingGit.signal",
 						"type": "AbortSignal",
 						"required": true
+					},
+					{
+						"name": "trackerLandingGit.options",
+						"type": "{ checkTimeoutMs?: number; maxCheckAttempts?: number }",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -2776,6 +2847,117 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "repositoryName",
+				"inputs": [
+					{
+						"name": "repositoryName.remote",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "repositoryName",
+						"type": "string"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "assertSharedCheckScript",
+				"inputs": [
+					{
+						"name": "assertSharedCheckScript.packageJson",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertSharedCheckScript",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractCommandStdout",
+				"inputs": [
+					{
+						"name": "extractCommandStdout.error",
+						"type": "{ stdout?: string; code?: string | number; killed?: boolean } | null | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractCommandStdout",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCheckTimeoutError",
+				"inputs": [
+					{
+						"name": "isCheckTimeoutError.error",
+						"type": "{ stdout?: string; code?: string | number; killed?: boolean } | null | undefined",
+						"required": true
+					},
+					{
+						"name": "isCheckTimeoutError.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCheckTimeoutError",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "runCheckWithResume",
+				"inputs": [
+					{
+						"name": "runCheckWithResume.run",
+						"type": "() => Promise<T>",
+						"required": true
+					},
+					{
+						"name": "runCheckWithResume.maxAttempts",
+						"type": "number",
+						"required": false,
+						"default": 6
+					}
+				],
+				"outputs": [
+					{
+						"name": "runCheckWithResume",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{

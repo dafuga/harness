@@ -205,10 +205,11 @@ function landingRunner(cwd: string, signal: AbortSignal) {
 					stdout: (await exec(bin, args, options(timeout))).stdout.trim()
 				};
 			} catch (error) {
+				const failure = error as Parameters<typeof extractCommandStdout>[0];
 				return {
 					ok: false as const,
-					stdout: extractCommandStdout(error),
-					timedOut: isCheckTimeoutError(error, signal)
+					stdout: extractCommandStdout(failure),
+					timedOut: isCheckTimeoutError(failure, signal)
 				};
 			}
 		}
