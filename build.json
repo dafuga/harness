@@ -4680,7 +4680,19 @@
         "module": "hub.page.projects-sessions-reminders",
         "registered": "01ddb722a3ec49718d122803ed7c2a751197ee6a",
         "scaffold": "atomic",
-        "checkpoint": "4c570f639e507202fbb7dac2bc2a156479f69d91"
+        "checkpoint": "4c570f639e507202fbb7dac2bc2a156479f69d91",
+        "sorted": {
+          "rule": "Spent 7",
+          "kind": "real",
+          "action": "escalate",
+          "why": "real rows still fail after both coder turns",
+          "rows": 3
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/krqtcjfpqw/artboard-0",
+          "doctor": "szg4xn1rqa",
+          "rows": 3
+        }
       }
     ],
     "concurrency": 12,
