@@ -27,6 +27,7 @@ import {
 } from '../../../src/commands/development-tooling/build-command/designReferenceDrawing';
 import type { DrawSession } from '../../../src/commands/development-tooling/build-command/designReferenceDrawing.types';
 import { coderOptions } from '../../../src/commands/development-tooling/build-command/liveTaskBuild';
+import { planCallLimits } from '../../../src/commands/development-tooling/build-command/planCallDeadline';
 import {
 	buildEyeModel,
 	defaultEyeModel,
@@ -179,6 +180,12 @@ test('plan steps always resolve to claude-haiku-5-5:max and retry on Haiku max w
 			'claude-haiku-5-5:max'
 		]);
 	}));
+
+test('plan stage calls default timeout to at least 900000 ms and respect HARNESS_PLAN_CALL_MS', () => {
+	expect(planCallLimits({}).deadlineMs).toBeGreaterThanOrEqual(900_000);
+	expect(planCallLimits({ HARNESS_PLAN_CALL_MS: '1200000' }).deadlineMs).toBe(1_200_000);
+	expect(planCallLimits({ HARNESS_PLAN_CALL_MS: '300000' }).deadlineMs).toBe(300_000);
+});
 
 test('build part coder, ladder, and eye reviewer always resolve to claude-haiku-5-5:max', async () => {
 	expect(coderOptions({})).toEqual({
