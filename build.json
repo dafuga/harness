@@ -3906,6 +3906,16 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.2601407488166665
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "costUsd": 0,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 33.769840531949995
           }
         ],
         "action": "edit",
