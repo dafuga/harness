@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseRegistryFile } from '../../../src/commands/development-tooling/build-command/componentRegistry';
 import { gitRegistry } from '../../../src/commands/development-tooling/build-command/componentRegistryGit';
@@ -79,4 +79,12 @@ export const registered = (repos: ListRepos) =>
 export function refEntry(repos: ListRepos, ref = brokerRef) {
 	const held = JSON.parse(git(repos.origin, 'show', '-s', '--format=%B', ref));
 	return { owner: held.owner as string, status: held.status as string };
+}
+
+/** Write a one-part plan folder with its crop PNG bytes for `markPlanRun` tests. */
+export function writeCropPlan(root: string, page: string, partName: string, bytes: Buffer) {
+	const folder = `output/build-plans/${page}/run-1`;
+	mkdirSync(join(root, folder), { recursive: true });
+	writeFileSync(join(root, folder, 'shared-0.png'), bytes);
+	return { name: page, folder, main: [], shared: [{ name: partName, image: 'shared-0.png' }] };
 }

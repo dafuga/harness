@@ -1,0 +1,69 @@
+{
+	"name": "alias-duplicate-crops",
+	"goal": "Strengthen the alias lookup matrix and automatically alias duplicate shared-part names when their crops match, leaving a registry note.",
+	"createdAt": "2026-12-06T00:21:50.639Z",
+	"updatedAt": "2026-12-06T00:50:47.711Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:37:59.069Z",
+			"evidence": "PR #1099 review against #909 found 6 bugs: (1) normalizeName truncates dotted aliases like 'v1.2 Pill' via stem(); (2) findCropRow wrapperName regex /\\b(frame|shell|surface|wrapper)\\b/i fails on PascalCase names like CardFrame; (3) GitRegistry.failed and GitRegistry.plan drop crop/aliases/note from held refs; (4) GitRegistry.alias on ref has no CAS retry or EXISTING-transition fallback; (5) partCropSha name fallback matches wrong pic.file; (6) addPartCrop ignores part.source/designMatch and reconcilePart ignores existing checkout targets."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:38:00.019Z",
+			"evidence": "Existing tests in component-registry.test.ts and component-registry-alias-add.test.ts only tested clean PascalCase/kebab names, happy-path passed() transitions, single-writer ref aliasing, matching pic.file, and un-checked-out targets. Strengthen component-registry.test.ts and component-registry-alias-add.test.ts before product repair."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:44:54.078Z",
+			"evidence": "Recorded red failure on 13ed39bb73: expected undefined to be 'StatusChip' and 6 other regression failures."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:44:55.969Z",
+			"evidence": "Implemented fixes for normalizeName, wrapperName, GitRegistry.failed/plan/alias, partCropSha, and hydrateOwnerCrops/reconcilePart."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:45:00.153Z",
+			"evidence": "Recorded green pass on d6e9ccdd67: 43/43 tests passed in unchanged regression suite."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:50:27.210Z",
+			"evidence": "siblings-198aa03d-3f07-474e-b552-86eed6bc0bea.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-06T00:50:47.711Z",
+			"evidence": "tsc --noEmit, eslint on componentRegistry*.ts and component-registry*.ts, and 15 Vitest suites (130/130 tests) passed in mock mode (zsh spend)."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

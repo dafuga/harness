@@ -29,6 +29,8 @@ export interface RegistryEntry {
 	/** Where a failed build left its evidence. */
 	evidence?: string;
 	note?: string;
+	/** sha256 of the part's crop image, when a plan recorded it. */
+	crop?: string;
 }
 
 /** An entry as one view of the list gives it: from the file, a ref, or the shared branch's tree. */
@@ -48,6 +50,9 @@ export interface RegistryClaim {
 	commit?: string;
 	evidence?: string;
 	aliases?: string[];
+	/** sha256 of the part's crop image, when a plan recorded it. */
+	crop?: string;
+	note?: string;
 }
 
 /** The `registry` settings of `harness.build.json`. */
@@ -94,6 +99,8 @@ export interface RegistryPort {
 	failed(claim: RegistryClaim): Promise<void>;
 	/** Remove a PLANNED or failed component's ref if it is still the object that was read. */
 	release(seen: RegistryRow): Promise<boolean>;
+	/** Add an alias and a registry note to a component without changing its owner or pin. */
+	alias?(seen: RegistryRow, alias: string, note: string): Promise<boolean>;
 	/** Whether `owner` currently has a live build run; omitted treats the owner as live. */
 	ownerLive?(owner: string): Promise<boolean>;
 }
@@ -144,4 +151,34 @@ export interface ListedPart {
 }
 export interface ListPort {
 	registry?: RegistryPort;
+}
+
+/** One picture record of a plan run, carrying its image sha256. */
+export interface CropPicture {
+	name?: string;
+	file?: string;
+	sha256?: string;
+}
+
+/** A plan part as crop matching reads it: its name, optional layout fields, image file, or explicit crop hash. */
+export interface CropPlanPart {
+	name: string;
+	kind?: string;
+	id?: string;
+	layoutRole?: string;
+	source?: string | null;
+	designMatch?: string | null;
+	backdrop?: boolean;
+	variant?: string | null;
+	image?: string | null;
+	crop?: string;
+}
+
+/** CLI options for `harness plan shared`. */
+export interface SharedListOptions {
+	json?: boolean;
+	page?: string;
+	alias?: string;
+	commit?: string;
+	action?: string;
 }

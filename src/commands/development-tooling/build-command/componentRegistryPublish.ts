@@ -4,6 +4,9 @@ import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import {
+	findRow,
+	mergeAliases,
+	mergeNotes,
 	parseRegistryFile,
 	registryEntry,
 	registryFileText,
@@ -118,4 +121,62 @@ export async function publishComponent(
 		if (pushed.code === 0) return { published: true, commit: made.files, tries: attempt };
 	}
 	return { published: false, tries: config.publishTries };
+}
+
+async function commitAliasEntry(
+	git: GitAdapter,
+	config: RegistryConfig,
+	data: { tip: string; before: RegistryEntry[]; updated: RegistryEntry; note: string }
+) {
+	const index = await privateIndex(git, data.tip);
+	try {
+		await index.text(config.file, registryFileText(upsertEntry(data.before, data.updated)));
+		const alias = data.updated.aliases?.at(-1) ?? '';
+		const msg = `chore: alias ${alias} to ${data.updated.component}`;
+		const commit = await index.commit(data.tip, msg, data.note);
+		const to = `${commit}:refs/heads/${config.branch}`;
+		return (await git.exec(['push', '--quiet', config.remote, to])).code === 0;
+	} finally {
+		await index.done();
+	}
+}
+
+function buildAliasedEntry(
+	current: RegistryEntry,
+	seen: RegistryRow,
+	patch: { alias: string; note: string }
+): RegistryEntry | undefined {
+	const aliases = mergeAliases(current.aliases, [patch.alias]);
+	if (aliases.length === (current.aliases?.length ?? 0)) return undefined;
+	const mergedNote = mergeNotes(current.note, patch.note);
+	const crop = current.crop ?? seen.crop;
+	return {
+		...registryEntry.parse(current),
+		aliases,
+		...(crop ? { crop } : {}),
+		...(mergedNote ? { note: mergedNote } : {})
+	};
+}
+
+/**
+ * Record `alias` and `note` on an EXISTING entry in the shared branch's registry file without
+ * changing its owner, files, commit or checkout. Retries up to `config.publishTries` on race.
+ */
+export async function aliasPublishedComponent(
+	git: GitAdapter,
+	config: RegistryConfig,
+	seen: RegistryRow,
+	patch: { alias: string; note: string }
+): Promise<boolean> {
+	for (let attempt = 1; attempt <= config.publishTries; attempt++) {
+		const tip = await sharedTip(git, config);
+		if (!tip) return false;
+		const before = parseRegistryFile(await git.attempt(['show', `${tip}:${config.file}`]));
+		const current = findRow(before, seen.target) ?? seen;
+		const updated = buildAliasedEntry(current, seen, patch);
+		if (!updated) return true;
+		if (await commitAliasEntry(git, config, { tip, before, updated, note: patch.note }))
+			return true;
+	}
+	return false;
 }

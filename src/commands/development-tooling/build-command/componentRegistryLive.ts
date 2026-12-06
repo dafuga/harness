@@ -1,24 +1,22 @@
 // @harness-uid u_kw7hf3onif
 import { existsSync, readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { join } from 'node:path';
 import type { Command } from 'commander';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
-import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
-import { shortCommit } from '../../../../packages/reports/src/helpers/strings/shortCommit';
 import { ExpectedCliError } from '../../../core/errors';
 import { mockRun } from './buildFailureEvidence';
 import { buildInventory } from './buildInventory';
 import { findRow, packageOf } from './componentRegistry';
-import type { RegistryPort } from './componentRegistry.types';
+import type { CropPicture, RegistryPort, SharedListOptions } from './componentRegistry.types';
 import { registryConfig } from './componentRegistryConfig';
 import { gitRegistry } from './componentRegistryGit';
 import { markSharedParts, writePlanMarks, type MarkablePlan } from './componentRegistryPlan';
 import {
-	aliasRefusal,
-	aliasRows,
-	aliasTargets,
-	giveBack,
-	releaseReserved
+	addExisting,
+	fileClaim,
+	reconcileMatchingCrops,
+	releaseReserved,
+	withCropClaims
 } from './componentRegistryRelease';
 import { marksTable, registryTable } from './componentRegistryTable';
 import { indexBuiltUnits, landBuiltParts } from './landBuiltParts';
@@ -101,55 +99,28 @@ async function pagePackage(page: string, target: string | undefined, fallback?: 
  */
 export async function markPlanRun(
 	root: string,
-	plan: MarkablePlan & { folder: string },
+	plan: MarkablePlan & { folder: string; pictures?: CropPicture[] },
 	target?: string
 ) {
 	const list = projectList(root, plan.name);
 	if (!list) return undefined;
 	const pkg = await pagePackage(plan.name, target, list.config.package);
 	const exists = (path: string) => existsSync(join(root, path));
-	const marks = await markSharedParts(list.port, plan, { page: plan.name, package: pkg, exists });
+	const crops = await reconcileMatchingCrops(root, list.port, plan, { page: plan.name, package: pkg });
+	const marks = await markSharedParts(withCropClaims(list.port, crops), plan, {
+		page: plan.name,
+		package: pkg,
+		exists
+	});
 	const file = await writePlanMarks(root, plan.folder, marks);
 	const text = `Shared components (${file}; commit it with the plan)\n${marksTable(marks.marks)}`;
 	return { file, marks, text };
 }
 
-type ListOptions = {
-	json?: boolean;
-	page?: string;
-	alias?: string;
-	commit?: string;
-	action?: string;
-};
 type ProjectList = NonNullable<ReturnType<typeof projectList>>;
 
-/** What a list command says of the component a file is: its name and the names plans also give it. */
-function fileClaim(file: string, options: ListOptions) {
-	const component = posix.basename(file).replace(/\.[^.]+$/, '');
-	const names = (options.alias ?? '').split(',').map((name) => name.trim());
-	const aliases = names.filter(Boolean);
-	return { component, target: file, files: [file], ...(aliases.length ? { aliases } : {}) };
-}
-
-/** Add a component a commit already holds to the list as EXISTING, pinned to that commit. */
-async function addExisting(root: string, list: ProjectList, file: string, options: ListOptions) {
-	const claim = fileClaim(file, options);
-	const names = claim.aliases ?? [];
-	// A name a plan reserved is given back only by its own page, and only while it is empty.
-	const seen = names.length ? await list.port.view(aliasTargets(file, names)) : [];
-	const reserved = aliasRows(seen, file, names);
-	const refusal = reserved.map((row) => aliasRefusal(row, options.page)).find(Boolean);
-	if (refusal) throw new ExpectedCliError(refusal);
-	const commit = options.commit ?? (await new GitAdapter(root).run(['rev-parse', 'HEAD']));
-	const shared = await list.port.passed({ ...claim, commit });
-	const where = `${shared.branch}@${shortCommit(shared.commit)}`;
-	const rest = shared.published ? '' : ' (not on the shared branch yet: push that branch)';
-	const back = await giveBack(list.port, reserved);
-	return [`${claim.component} is EXISTING at ${where}${rest}`, ...back].join('; ');
-}
-
 /** Hand a planned or failed component to another page, by compare-and-swap on the row seen. */
-async function takePlanned(list: ProjectList, file: string, options: ListOptions) {
+async function takePlanned(list: ProjectList, file: string, options: SharedListOptions) {
 	const { component } = fileClaim(file, options);
 	const seen = findRow(await list.port.view(), file);
 	if (!seen || seen.status === 'EXISTING')
@@ -166,9 +137,9 @@ const usage =
 	'Use: harness plan shared [list | add <file> | take <file> --page <Page> | release <file> --page <Page>].';
 
 /** The actions that change the list: each names a component file, and take and release a page. */
-function changeList(root: string, list: ProjectList, file: string, options: ListOptions) {
+function changeList(root: string, list: ProjectList, file: string, options: SharedListOptions) {
 	const { action } = options;
-	if (action === 'add') return addExisting(root, list, file, options);
+	if (action === 'add') return addExisting(root, list.port, file, options);
 	if (action === 'take' && options.page) return takePlanned(list, file, options);
 	if (action === 'release' && options.page) return releaseReserved(list.port, file, options.page);
 	throw new ExpectedCliError(usage);
@@ -179,7 +150,7 @@ export async function sharedListIn(
 	root: string,
 	action = 'list',
 	file: string | undefined,
-	options: ListOptions
+	options: SharedListOptions
 ): Promise<string> {
 	const list = projectList(root, options.page ?? 'manual');
 	if (!list) throw new ExpectedCliError('harness.build.json names no registry branch.');
@@ -195,7 +166,7 @@ export async function sharedListIn(
 export const sharedList = (
 	action: string | undefined,
 	file: string | undefined,
-	options: ListOptions
+	options: SharedListOptions
 ) => sharedListIn(process.cwd(), action, file, options);
 
 /** Register `harness plan shared` under the plan command. */
@@ -212,7 +183,8 @@ export function registerSharedList(plan: Command) {
 		)
 		.option('--alias <names>', 'Other names plans give the component, comma-separated.')
 		.option('--commit <sha>', 'The commit that holds the component (default HEAD).')
-		.action(async (action: string | undefined, file: string | undefined, options: ListOptions) =>
-			console.log(await sharedList(action, file, options))
+		.action(
+			async (action: string | undefined, file: string | undefined, options: SharedListOptions) =>
+				console.log(await sharedList(action, file, options))
 		);
 }
