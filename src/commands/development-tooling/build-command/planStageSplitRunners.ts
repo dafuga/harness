@@ -6,7 +6,11 @@ import { ExpectedCliError } from '../../../core/errors';
 import { dataStage, mainStage, proposeDesignPlan, sharedStage } from './designPlanProposal';
 import type { Session } from './designPlanStages.types';
 import type { PlannedLayout } from './layoutParts.types';
-import { validateStep1Modules } from './modulePlanFault';
+import {
+	validateDataFieldDump,
+	validateStep1ModuleRows,
+	validateStep1Modules
+} from './modulePlanFault';
 import { assertNoForbiddenPlanNames } from './planForbiddenTerms';
 import {
 	dataMatchPrompt,
@@ -59,7 +63,8 @@ function checkNotRedrawn(names: string[], layouts: PlannedLayout[]) {
 
 async function discoverDataRegions(
 	session: Session,
-	ctx: SplitDataDiscoveryContext
+	ctx: SplitDataDiscoveryContext,
+	enforceCodeModules = false
 ): Promise<DataNeed[]> {
 	const priorNames: string[] = [];
 	const batches: DataNeed[][] = [];
@@ -81,6 +86,7 @@ async function discoverDataRegions(
 				const names = r.data.map((x) => x.name);
 				distinctNames(names);
 				assertNoForbiddenPlanNames('non-visual module', names);
+				if (enforceCodeModules) validateDataFieldDump([...batches.flat(), ...r.data]);
 			}
 		);
 		batches.push(part.data);
@@ -96,7 +102,7 @@ export async function runSplitDataStage(
 	session: Session,
 	ctx: SplitDataContext
 ): Promise<{ data: DataModule[] }> {
-	const discovered = await discoverDataRegions(session, ctx);
+	const discovered = await discoverDataRegions(session, ctx, ctx.repoModules.allPaths.size > 0);
 	if (!ctx.repoModules.allPaths.size) return { data: discovered };
 	const batches = chunkArray(discovered, planSplitBudgets.maxDataModulesPerMatchCall);
 	const matched: DataModule[] = [];
@@ -113,7 +119,7 @@ export async function runSplitDataStage(
 					'non-visual module',
 					r.data.map((x) => x.name)
 				);
-				validateStep1Modules(r.data, ctx.repoModules);
+				validateStep1ModuleRows(r.data, ctx.repoModules);
 			}
 		);
 		matched.push(...res.data);

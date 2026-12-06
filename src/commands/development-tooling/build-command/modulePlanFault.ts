@@ -43,17 +43,30 @@ function rowFault(
 	return pathFault(row.name, row.status, row.repoPath?.trim() ?? '', allPaths);
 }
 
+function splitIdentifierWords(name: string): string {
+	return name
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+		.replace(/[_-]+/g, ' ');
+}
+
 function fieldDumpFault(rows: { name: string }[]): string | undefined {
 	if (rows.length > maxCodeModules)
 		return `Too many non-visual modules (${rows.length}): group individual data fields into at most ${maxCodeModules} real code modules (stores, APIs, helpers, actions, state controllers).`;
-	const codeLike = rows.filter((r) => codeModuleWord.test(r.name)).length;
+	const codeLike = rows.filter((r) => codeModuleWord.test(splitIdentifierWords(r.name))).length;
 	if (rows.length >= 2 && codeLike / rows.length < 0.6)
 		return 'Non-visual modules look like individual UI data fields instead of real code modules (stores, API clients, helpers, state, actions, controllers).';
 	return undefined;
 }
 
-/** Validates Step 1 non-visual code modules against the discovered repo catalog. */
-export function validateStep1Modules(items: PlannedModuleInput[], catalog: RepoModuleCatalog) {
+/** Rejects Step 1 module lists that look like raw UI data fields instead of real code modules. */
+export function validateDataFieldDump(rows: { name: string }[]) {
+	const dump = fieldDumpFault(rows);
+	if (dump) throw new ExpectedCliError(dump);
+}
+
+/** Validates per-row repoPath and status against the discovered repo catalog (safe for split match batches). */
+export function validateStep1ModuleRows(items: PlannedModuleInput[], catalog: RepoModuleCatalog) {
 	if (!catalog.allPaths.size) return;
 	if (!items.length)
 		throw new ExpectedCliError('List at least one real non-visual code module for this page.');
@@ -61,8 +74,13 @@ export function validateStep1Modules(items: PlannedModuleInput[], catalog: RepoM
 		const fault = rowFault(row, catalog.allPaths);
 		if (fault) throw new ExpectedCliError(fault);
 	}
-	const dump = fieldDumpFault(items);
-	if (dump) throw new ExpectedCliError(dump);
+}
+
+/** Validates Step 1 non-visual code modules against the discovered repo catalog. */
+export function validateStep1Modules(items: PlannedModuleInput[], catalog: RepoModuleCatalog) {
+	if (!catalog.allPaths.size) return;
+	validateStep1ModuleRows(items, catalog);
+	validateDataFieldDump(items);
 }
 
 /** Scripted check rejecting Implied-by-design data-field lists or invalid repo paths when repo modules exist. */
