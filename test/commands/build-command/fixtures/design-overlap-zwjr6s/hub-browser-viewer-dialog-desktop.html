@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<title>HubBrowserViewerDialog: desktop</title>
+<style>
+:root {
+  color-scheme: light;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface: #f2f5fa;
+  --hx-color-surface-raised: #e4e8ed;
+  --hx-color-surface-card: #fafcfe;
+  --hx-color-control: #ffffff;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #3b4650;
+  --hx-color-text-muted: #56606a;
+  --hx-color-text-dialog: #1a2330;
+  --hx-color-border: #d2d6dc;
+  --hx-color-border-strong: #b2b8bf;
+  --hx-color-primary: #755200;
+  --hx-color-primary-contrast: #ffffff;
+  --hx-color-primary-ink: #6b4a00;
+  --hx-color-selected: #0d1a2614;
+  --hx-color-warning-soft: #f3ad4124;
+  --hx-color-warning-line: #f3ad4166;
+  --hx-color-warning-ink: #6e4c12;
+  --hx-color-scrim: #f2efe3db;
+  --hx-color-shadow: #0d1a2629;
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-shadow-dialog: 0 24px 80px var(--hx-color-shadow);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-background: #0d1a26;
+  --hx-color-surface: #101f2d;
+  --hx-color-surface-raised: #14273a;
+  --hx-color-surface-card: #14273a;
+  --hx-color-control: #14273a;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-text-dialog: #f2f5fa;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-contrast: #0d1a26;
+  --hx-color-primary-ink: #f3c33b;
+  --hx-color-selected: #f2f5fa14;
+  --hx-color-warning-soft: #f3ad4124;
+  --hx-color-warning-line: #f3ad4166;
+  --hx-color-warning-ink: #f3ad41;
+  --hx-color-scrim: #0d1a26cc;
+  --hx-color-shadow: #0d1a26e6;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1440px; height: 900px; overflow: hidden; background: var(--hx-color-background); }
+button { font-family: inherit; }
+ul { list-style: none; }
+
+.artboard {
+  position: relative;
+  width: 1440px;
+  height: 900px;
+  display: flex;
+  overflow: hidden;
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Icons */
+.i {
+  width: 20px; height: 20px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.i-sm { width: 14px; height: 14px; }
+.i-lg { width: 28px; height: 28px; }
+
+/* Shared Hub sidebar */
+.sidebar {
+  width: 240px; flex: 0 0 240px; height: 100%;
+  background: var(--hx-color-surface);
+  padding: 20px 16px;
+  display: flex; flex-direction: column;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 8px 20px;
+  font-size: 1.0625rem; font-weight: 600;
+}
+.brandmark { width: 28px; height: 28px; flex: none; }
+.bm-bg { fill: var(--hx-color-primary); }
+.bm-ink { fill: none; stroke: var(--hx-color-primary-contrast); stroke-width: 2.6; stroke-linecap: round; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav a {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 12px; border-radius: 8px;
+  color: var(--hx-color-text-supporting);
+  text-decoration: none; font-size: 0.9375rem;
+}
+.nav a[aria-current="page"] {
+  background: var(--hx-color-selected);
+  color: var(--hx-color-primary-ink);
+  font-weight: 600;
+}
+
+/* Main column */
+.main { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
+.topbar {
+  height: 72px; flex: none;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 32px;
+  background: var(--hx-color-background);
+}
+.topbar h1 { font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 28px; padding: 0 10px; border-radius: 999px;
+  font-size: 0.8125rem; font-weight: 500; white-space: nowrap;
+}
+.chip-attn { background: var(--hx-color-warning-soft); color: var(--hx-color-warning-ink); border: 1px solid var(--hx-color-warning-line); }
+
+.page {
+  flex: 1; min-height: 0;
+  padding: 8px 32px 24px;
+  display: flex; flex-direction: column; gap: 16px;
+  overflow: hidden;
+}
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  min-height: 44px; padding: 0 16px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.9375rem; font-weight: 500;
+  border: 1px solid var(--hx-color-border-strong);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--hx-color-primary);
+  border-color: var(--hx-color-primary);
+  color: var(--hx-color-primary-contrast);
+}
+
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.tile {
+  aspect-ratio: 1 / 1; min-width: 0;
+  padding: 16px; border-radius: 12px;
+  background: var(--hx-color-surface-card);
+  border: 1px solid var(--hx-color-border);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.tile-icon { color: var(--hx-color-primary-ink); }
+.tile-name { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+.tile-meta { font-size: 0.8125rem; color: var(--hx-color-text-muted); }
+
+/* Modal over the page */
+.scrim {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+  padding: 32px;
+  background: var(--hx-color-scrim);
+}
+.dialog {
+  width: 960px; max-width: 100%; max-height: 100%;
+  display: flex; flex-direction: column;
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text-dialog);
+  border: 1px solid var(--hx-color-border);
+  border-radius: 16px;
+  box-shadow: var(--hx-shadow-dialog);
+  overflow: hidden;
+}
+.dlg-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 24px 12px; }
+.dlg-titles { flex: 1; min-width: 0; }
+.dlg-titles h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.dlg-sub { margin-top: 4px; font-size: 0.8125rem; color: var(--hx-color-text-muted); }
+.icon-btn {
+  width: 44px; height: 44px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 8px; background: transparent;
+  color: var(--hx-color-text-supporting); cursor: pointer;
+}
+.dlg-actions { display: flex; align-items: center; gap: 8px; padding: 8px 24px 16px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+
+.dlg-body { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 0 24px; }
+.list-pane { width: 340px; flex: none; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.search { position: relative; }
+.search .i {
+  position: absolute; left: 12px; top: 50%;
+  transform: translateY(-50%);
+  width: 18px; height: 18px; color: var(--hx-color-text-muted);
+}
+.search input {
+  width: 100%; min-height: 44px;
+  padding: 0 12px 0 40px;
+  border: 1px solid var(--hx-color-border-strong);
+  border-radius: 8px;
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  font: inherit; font-size: 0.9375rem;
+}
+.search input::placeholder { color: var(--hx-color-text-muted); }
+
+.list-card {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--hx-color-border);
+  border-radius: 12px;
+  background: var(--hx-color-surface-card);
+  overflow: hidden;
+}
+.list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px; min-height: 44px; }
+.list-head h3 { font-size: 0.9375rem; font-weight: 600; }
+.quiet-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: 0.8125rem; color: var(--hx-color-text-muted);
+  text-decoration: underline; background: none; border: 0; cursor: pointer;
+}
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; padding: 10px 16px;
+  border-top: 1px solid var(--hx-color-border);
+}
+.row-name { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.row-meta { font-size: 0.8125rem; color: var(--hx-color-text-muted); flex: none; text-align: right; }
+.row[aria-current="true"] { background: var(--hx-color-selected); }
+
+.view-pane {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 20px 24px;
+  border: 1px solid var(--hx-color-border);
+  border-radius: 12px;
+  background: var(--hx-color-surface-card);
+  overflow: hidden;
+}
+.view-title { font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }
+.view-meta { font-size: 0.8125rem; color: var(--hx-color-text-muted); }
+.facts { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 16px; font-size: 0.875rem; }
+.facts dt { color: var(--hx-color-text-muted); }
+.facts dd { color: var(--hx-color-text-supporting); }
+.preview {
+  flex: 1; min-height: 0;
+  padding: 16px; border-radius: 10px;
+  background: var(--hx-color-surface-raised);
+  font-size: 0.9375rem; color: var(--hx-color-text-supporting);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.preview h4 { font-size: 0.9375rem; font-weight: 600; color: var(--hx-color-text); }
+.preview ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; list-style: disc; }
+
+.dlg-foot { padding: 12px 24px 20px; font-size: 0.8125rem; color: var(--hx-color-text-muted); }
+</style>
+</head>
+<body>
+<!-- @harness-view overview -->
+<div class="artboard">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brandmark" viewBox="0 0 28 28" aria-hidden="true">
+        <rect class="bm-bg" x="0" y="0" width="28" height="28" rx="8"/>
+        <path class="bm-ink" d="M9 8v12M19 8v12M9 14h10"/>
+      </svg>
+      <span>Harness Hub</span>
+    </div>
+    <ul class="nav">
+      <li><a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v8a2 2 0 0 1-2 2h-4v-6h-6v6H5a2 2 0 0 1-2-2z"/></svg>Home</a></li>
+      <li><a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></svg>Tasks</a></li>
+      <li><a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Reminders</a></li>
+      <li><a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Agents</a></li>
+      <li><a href="#" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</a></li>
+      <li><a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Scheduled</a></li>
+      <li><a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Plans</a></li>
+      <li><a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1>Projects</h1>
+      <span class="chip chip-attn">
+        <svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg>
+        2 need review
+      </span>
+    </header>
+
+    <section class="page">
+      <div class="actions">
+        <button class="btn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New project</button>
+        <button class="btn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Refresh</button>
+      </div>
+
+      <div class="grid">
+        <div class="tile">
+          <svg class="i i-lg tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <div><div class="tile-name">Atlas</div><div class="tile-meta">6 items · Updated today</div></div>
+        </div>
+        <div class="tile">
+          <svg class="i i-lg tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <div><div class="tile-name">Birch</div><div class="tile-meta">12 items · Yesterday</div></div>
+        </div>
+        <div class="tile">
+          <svg class="i i-lg tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <div><div class="tile-name">Cedar</div><div class="tile-meta">4 items · 2 days ago</div></div>
+        </div>
+        <div class="tile">
+          <svg class="i i-lg tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <div><div class="tile-name">Studio Mac</div><div class="tile-meta">9 items · This week</div></div>
+        </div>
+        <div class="tile">
+          <svg class="i i-lg tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <div><div class="tile-name">Atlas docs</div><div class="tile-meta">3 items · Yesterday</div></div>
+        </div>
+        <div class="tile">
+          <svg class="i i-lg tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <div><div class="tile-name">Birch site</div><div class="tile-meta">7 items · 4 days ago</div></div>
+        </div>
+        <div class="tile">
+          <svg class="i i-lg tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <div><div class="tile-name">Cedar review</div><div class="tile-meta">5 items · This week</div></div>
+        </div>
+        <div class="tile">
+          <svg class="i i-lg tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <div><div class="tile-name">Studio Mac tools</div><div class="tile-meta">2 items · Last month</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="scrim">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="hb-viewer-title">
+      <div class="dlg-head">
+        <div class="dlg-titles">
+          <h2 id="hb-viewer-title">Hub browser</h2>
+          <div class="dlg-sub">Atlas workspace · 6 items</div>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Close">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="dlg-actions">
+        <button class="btn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <button class="btn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy path</button>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Open item</button>
+      </div>
+
+      <div class="dlg-body">
+        <div class="list-pane">
+          <div class="search" role="search">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input type="search" placeholder="Search items" aria-label="Search items">
+          </div>
+          <div class="list-card">
+            <div class="list-head">
+              <h3>Items</h3>
+              <button class="quiet-link" type="button">Show all</button>
+            </div>
+            <div role="list">
+              <div class="row" role="listitem" aria-current="true">
+                <span class="row-name">Atlas brief.md</span>
+                <span class="row-meta">Document · Today</span>
+              </div>
+              <div class="row" role="listitem">
+                <span class="row-name">Birch release notes</span>
+                <span class="row-meta">Note · Yesterday</span>
+              </div>
+              <div class="row" role="listitem">
+                <span class="row-name">Cedar build log</span>
+                <span class="row-meta">Log · 2 days ago</span>
+              </div>
+              <div class="row" role="listitem">
+                <span class="row-name">Studio Mac export</span>
+                <span class="row-meta">Folder · 14 items</span>
+              </div>
+              <div class="row" role="listitem">
+                <span class="row-name">Atlas plan</span>
+                <span class="row-meta">Plan · 3 days ago</span>
+              </div>
+              <div class="row" role="listitem">
+                <span class="row-name">Cedar review notes</span>
+                <span class="row-meta">Document · 5 days ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view-pane">
+          <div>
+            <div class="view-title">Atlas brief.md</div>
+            <div class="view-meta">Document · Atlas workspace</div>
+          </div>
+          <dl class="facts">
+            <dt>Updated</dt><dd>Today, 09:40</dd>
+            <dt>Owner</dt><dd style="color: var(--hx-color-text-muted)">Not recorded</dd>
+            <dt>Size</dt><dd>4 KB</dd>
+          </dl>
+          <div class="preview">
+            <h4>Preview</h4>
+            <p>Atlas is the field survey workspace for the spring round. This brief sets the goals, the review owners and the checkpoint dates for the Birch and Cedar teams.</p>
+            <ul>
+              <li>Confirm sample sites with Birch before the next checkpoint.</li>
+              <li>Cedar review sign-off is due at the end of next week.</li>
+              <li>Studio Mac exports stay in the Atlas folder until review closes.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="dlg-foot">Synced 2 minutes ago · 6 items</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

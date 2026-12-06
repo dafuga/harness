@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<title>ThreadPage</title>
+<style>
+:root {
+  color-scheme: light;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface-card: #fafcfe;
+  --hx-color-surface-card-line: #cfd6e0;
+  --hx-color-surface-raised: #e4e8ed;
+  --hx-color-control: #ffffff;
+  --hx-color-selected: #0d1a2614;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #3b4650;
+  --hx-color-text-muted: #56606a;
+  --hx-color-border: #d2d6dc;
+  --hx-color-border-strong: #b2b8bf;
+  --hx-color-primary: #755200;
+  --hx-color-primary-contrast: #ffffff;
+  --hx-color-chip-rec: #ecdfb4;
+  --hx-color-chip-rec-text: #5e4500;
+  --hx-color-chip-run: #d4eee2;
+  --hx-color-chip-run-text: #0c6645;
+  --hx-color-warning-ink: #6e4c12;
+  --hx-color-warning-soft: #f3ad4124;
+  --hx-color-warning-line: #f3ad4166;
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-type-size-xs: 0.75rem;
+  --hx-type-size-compact: 0.8125rem;
+  --hx-type-size-sm: 0.875rem;
+  --hx-type-size-md: 0.9375rem;
+  --hx-type-size-lg: 1.125rem;
+  --hx-type-size-2xl: 1.5rem;
+  --hx-radius-control: 6px;
+  --hx-radius-large: 12px;
+  --hx-radius-pill: 999px;
+  --hx-radius-round: 50%;
+  --hx-style-leading-normal: 1.5;
+  --hx-style-tracking-tight: -0.02em;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-background: #0d1a26;
+  --hx-color-surface-card: #14273a;
+  --hx-color-surface-card-line: #2c4259;
+  --hx-color-surface-raised: #14273a;
+  --hx-color-control: #14273a;
+  --hx-color-selected: color-mix(in srgb, #f2f5fa 8%, transparent);
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-contrast: #0d1a26;
+  --hx-color-chip-rec: color-mix(in srgb, #f3c33b 12%, transparent);
+  --hx-color-chip-rec-text: #f3c33b;
+  --hx-color-chip-run: color-mix(in srgb, #34d399 14%, transparent);
+  --hx-color-chip-run-text: #34d399;
+  --hx-color-warning-ink: #f3ad41;
+  --hx-color-warning-soft: color-mix(in srgb, #f3ad41 14%, transparent);
+  --hx-color-warning-line: color-mix(in srgb, #f3ad41 40%, transparent);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 1440px;
+  height: 900px;
+  overflow: hidden;
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body);
+  font-size: var(--hx-type-size-sm);
+  -webkit-font-smoothing: antialiased;
+}
+
+.artboard {
+  display: flex;
+  width: 1440px;
+  height: 900px;
+  background: var(--hx-color-background);
+}
+
+/* Harness Hub shell: sidebar */
+.sidebar {
+  flex: 0 0 240px;
+  width: 240px;
+  height: 900px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  border-right: 1px solid var(--hx-color-border);
+  background: var(--hx-color-background);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: var(--hx-type-size-lg);
+  font-weight: 600;
+}
+
+.brand-mark { width: 28px; height: 28px; flex: 0 0 28px; }
+.brand-mark rect { fill: var(--hx-color-primary); }
+.brand-mark path { fill: none; stroke: var(--hx-color-primary-contrast); stroke-width: 2.2; stroke-linecap: round; }
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--hx-radius-control);
+  color: var(--hx-color-text-supporting);
+  text-decoration: none;
+  font-size: var(--hx-type-size-sm);
+  font-weight: 500;
+}
+
+.nav a.is-active {
+  background: var(--hx-color-selected);
+  color: var(--hx-color-text);
+  box-shadow: inset 2px 0 0 var(--hx-color-primary);
+}
+
+.ico {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Main column */
+.main {
+  flex: 1;
+  min-width: 0;
+  height: 900px;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  flex: 0 0 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 32px;
+  background: var(--hx-color-background);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: var(--hx-type-size-2xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--hx-style-tracking-tight);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: var(--hx-radius-pill);
+  font-size: var(--hx-type-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chip .ico { width: 14px; height: 14px; flex-basis: 14px; stroke-width: 2; }
+
+.chip-warn {
+  background: var(--hx-color-warning-soft);
+  color: var(--hx-color-warning-ink);
+  border: 1px solid var(--hx-color-warning-line);
+}
+
+.chip-run {
+  background: var(--hx-color-chip-run);
+  color: var(--hx-color-chip-run-text);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 32px 24px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--hx-color-border-strong);
+  border-radius: var(--hx-radius-control);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  font: inherit;
+  font-size: var(--hx-type-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--hx-color-primary);
+  border-color: var(--hx-color-primary);
+  color: var(--hx-color-primary-contrast);
+}
+
+.columns {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 20px;
+}
+
+.main-col {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Thread: the one main piece */
+.thread-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--hx-color-surface-card);
+  border: 1px solid var(--hx-color-surface-card-line);
+  border-radius: var(--hx-radius-large);
+  overflow: hidden;
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 24px 28px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow: hidden;
+}
+
+.msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.avatar {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--hx-radius-round);
+  background: var(--hx-color-surface-raised);
+  color: var(--hx-color-text-supporting);
+}
+
+.avatar .ico { width: 18px; height: 18px; flex-basis: 18px; }
+
+.avatar.is-agent {
+  background: var(--hx-color-chip-rec);
+  color: var(--hx-color-chip-rec-text);
+}
+
+.msg-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.msg-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--hx-type-size-xs);
+}
+
+.msg-name {
+  font-size: var(--hx-type-size-sm);
+  font-weight: 600;
+}
+
+.msg-time {
+  color: var(--hx-color-text-muted);
+}
+
+.msg-text {
+  margin: 4px 0 0;
+  line-height: var(--hx-style-leading-normal);
+  color: var(--hx-color-text);
+}
+
+.plan {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  line-height: var(--hx-style-leading-normal);
+  color: var(--hx-color-text-supporting);
+}
+
+.msg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* One composer: modes always read Comment · Ask · Plan · Change */
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 20px 16px;
+  border-top: 1px solid var(--hx-color-border);
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mode {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--hx-color-border-strong);
+  border-radius: var(--hx-radius-control);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text-supporting);
+  font: inherit;
+  font-size: var(--hx-type-size-compact);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mode[aria-pressed="true"] {
+  background: var(--hx-color-selected);
+  color: var(--hx-color-text);
+  border-color: var(--hx-color-primary);
+}
+
+.composer-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.composer-row textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  resize: none;
+  padding: 11px 14px;
+  border: 1px solid var(--hx-color-border-strong);
+  border-radius: var(--hx-radius-control);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  font: inherit;
+  font-size: var(--hx-type-size-sm);
+}
+
+.composer-row textarea::placeholder {
+  color: var(--hx-color-text-muted);
+}
+
+.composer-row .btn {
+  flex: 0 0 auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Quiet status below the main piece */
+.status {
+  margin: 0;
+  min-height: 20px;
+  font-size: var(--hx-type-size-xs);
+  color: var(--hx-color-text-muted);
+}
+
+/* Detail rail beside the thread */
+.rail {
+  flex: 0 0 300px;
+  width: 300px;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px;
+  background: var(--hx-color-surface-card);
+  border: 1px solid var(--hx-color-surface-card-line);
+  border-radius: var(--hx-radius-large);
+}
+
+.rail h2 {
+  margin: 0 0 6px;
+  font-size: var(--hx-type-size-md);
+  font-weight: 600;
+}
+
+.rail dl { margin: 0; }
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--hx-color-border);
+}
+
+.row:last-child { border-bottom: none; }
+
+.row dt {
+  color: var(--hx-color-text-muted);
+  font-size: var(--hx-type-size-sm);
+}
+
+.row dd {
+  margin: 0;
+  text-align: right;
+  font-size: var(--hx-type-size-sm);
+  color: var(--hx-color-text);
+}
+
+.row dd.is-warn { color: var(--hx-color-warning-ink); }
+.row dd.is-muted { color: var(--hx-color-text-muted); }
+</style>
+</head>
+<body>
+<div class="artboard">
+
+  <aside class="sidebar" aria-label="Harness Hub">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="0" y="0" width="28" height="28" rx="8"/><path d="M8 10h12M8 14h8M8 18h10"/></svg>
+      <span>Harness Hub</span>
+    </div>
+    <nav class="nav" aria-label="Hub">
+      <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>
+      <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span>Tasks</span></a>
+      <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg><span>Reminders</span></a>
+      <a href="#" class="is-active" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><path d="M9 13h1M14 13h1"/></svg><span>Agents</span></a>
+      <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span>Projects</span></a>
+      <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Scheduled</span></a>
+      <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Plans</span></a>
+      <a href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1>Thread with Atlas</h1>
+      <span class="chip chip-warn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>1 needs review</span>
+      <span class="chip chip-run"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/></svg>Running</span>
+    </header>
+
+    <div class="content">
+      <div class="actions">
+        <button class="btn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to agents</button>
+        <button class="btn" type="button">Rename</button>
+        <button class="btn" type="button">Share</button>
+      </div>
+
+      <div class="columns">
+        <div class="main-col">
+          <section class="thread-card" aria-label="Thread messages">
+            <ol class="messages">
+              <li class="msg">
+                <span class="avatar is-agent"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><path d="M9 13h1M14 13h1"/></svg></span>
+                <div class="msg-body">
+                  <div class="msg-meta"><span class="msg-name">Atlas</span><span class="msg-time">9:12 AM</span></div>
+                  <p class="msg-text">Birch finished the export job on Studio Mac. Two files need your review before anything is published.</p>
+                </div>
+              </li>
+              <li class="msg">
+                <span class="avatar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg></span>
+                <div class="msg-body">
+                  <div class="msg-meta"><span class="msg-name">You</span><span class="msg-time">9:14 AM</span></div>
+                  <p class="msg-text">Show me the schema diff first. Keep the change small.</p>
+                </div>
+              </li>
+              <li class="msg">
+                <span class="avatar is-agent"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><path d="M9 13h1M14 13h1"/></svg></span>
+                <div class="msg-body">
+                  <div class="msg-meta"><span class="msg-name">Atlas</span><span class="msg-time">9:15 AM</span></div>
+                  <p class="msg-text">Here is the plan I would follow:</p>
+                  <ol class="plan">
+                    <li>Update the export schema</li>
+                    <li>Run the Cedar check</li>
+                    <li>Publish after you review</li>
+                  </ol>
+                </div>
+              </li>
+              <li class="msg">
+                <span class="avatar is-agent"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><path d="M9 13h1M14 13h1"/></svg></span>
+                <div class="msg-body">
+                  <div class="msg-meta"><span class="msg-name">Cedar</span><span class="msg-time">9:21 AM</span></div>
+                  <p class="msg-text">Schema check finished on Studio Mac.</p>
+                  <div class="msg-chips">
+                    <span class="chip chip-run"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Passed 3 of 3</span>
+                  </div>
+                </div>
+              </li>
+              <li class="msg">
+                <span class="avatar is-agent"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><path d="M9 13h1M14 13h1"/></svg></span>
+                <div class="msg-body">
+                  <div class="msg-meta"><span class="msg-name">Atlas</span><span class="msg-time">9:22 AM</span></div>
+                  <p class="msg-text">One file still needs your review. Switch to Change to let me apply the edit, or stay in Ask for more detail.</p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="composer">
+              <div class="modes" role="group" aria-label="Mode">
+                <button class="mode" type="button" aria-pressed="false">Comment</button>
+                <button class="mode" type="button" aria-pressed="true">Ask</button>
+                <button class="mode" type="button" aria-pressed="false">Plan</button>
+                <button class="mode" type="button" aria-pressed="false">Change</button>
+              </div>
+              <div class="composer-row">
+                <label class="sr-only" for="thread-message">Message Atlas</label>
+                <textarea id="thread-message" rows="1" placeholder="Ask Atlas about this thread"></textarea>
+                <button class="btn btn-primary" type="button">Send<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></button>
+              </div>
+            </div>
+          </section>
+
+          <p class="status">Connected to Studio Mac · Synced 2 min ago · Usage not recorded</p>
+        </div>
+
+        <aside class="rail" aria-label="Thread details">
+          <h2>Thread details</h2>
+          <dl>
+            <div class="row"><dt>Agent</dt><dd>Atlas</dd></div>
+            <div class="row"><dt>Workspace</dt><dd>Studio Mac</dd></div>
+            <div class="row"><dt>Started</dt><dd>Dec 5, 2026</dd></div>
+            <div class="row"><dt>Plan</dt><dd>Export rollout</dd></div>
+            <div class="row"><dt>Status</dt><dd class="is-warn">Waiting for review</dd></div>
+            <div class="row"><dt>Cost</dt><dd class="is-muted">Not recorded</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

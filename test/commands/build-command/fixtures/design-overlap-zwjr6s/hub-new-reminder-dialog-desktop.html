@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<title>HubNewReminderDialog: desktop</title>
+<style>
+:root {
+  color-scheme: light;
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-radius-small: 8px;
+  --hx-radius: 10px;
+  --hx-radius-sheet: 14px;
+  --hx-shadow-dialog: 0 24px 80px var(--hx-color-shadow);
+  --hx-color-primary: #755200;
+  --hx-color-primary-fill: #f3c33b;
+  --hx-color-primary-soft: #f3c33b38;
+  --hx-color-primary-wash: #f3c33b24;
+  --hx-color-primary-line: #6e612f73;
+  --hx-color-primary-line-strong: #e2c262;
+  --hx-color-accent: #6e612f;
+  --hx-color-on-accent: #ffffff;
+  --hx-color-chip-rec: #ecdfb4;
+  --hx-color-chip-rec-text: #5e4500;
+  --hx-color-success: #0c6645;
+  --hx-color-warning: #8f4300;
+  --hx-color-warning-soft: #f3ad4124;
+  --hx-color-warning-line: #f3ad4166;
+  --hx-color-warning-ink: #6e4c12;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface: #f2f5fa;
+  --hx-color-surface-card: #fafcfe;
+  --hx-color-surface-card-line: #cfd6e0;
+  --hx-color-control: #ffffff;
+  --hx-color-option: #f6f5ef;
+  --hx-color-option-line: #c9c4ac;
+  --hx-color-hover: #0d1a260d;
+  --hx-color-selected: #0d1a2614;
+  --hx-color-scrim: #f2efe3db;
+  --hx-color-shadow: #0d1a2629;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #3b4650;
+  --hx-color-text-muted: #56606a;
+  --hx-color-border: #d2d6dc;
+  --hx-color-border-strong: #b2b8bf;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-fill: #f3c33b;
+  --hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+  --hx-color-primary-wash: color-mix(in srgb, var(--hx-color-primary) 6%, transparent);
+  --hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 45%, transparent);
+  --hx-color-primary-line-strong: var(--hx-color-primary-line);
+  --hx-color-accent: var(--hx-color-primary);
+  --hx-color-on-accent: var(--hx-color-background);
+  --hx-color-chip-rec: var(--hx-color-primary-soft);
+  --hx-color-chip-rec-text: var(--hx-color-primary);
+  --hx-color-success: #34d399;
+  --hx-color-warning: #f3ad41;
+  --hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
+  --hx-color-warning-line: color-mix(in srgb, var(--hx-color-warning) 40%, transparent);
+  --hx-color-warning-ink: var(--hx-color-warning);
+  --hx-color-background: #0d1a26;
+  --hx-color-surface: #101f2d;
+  --hx-color-surface-card: #14273a;
+  --hx-color-surface-card-line: #2c4259;
+  --hx-color-control: #14273a;
+  --hx-color-option: #14273a;
+  --hx-color-option-line: #2c4259;
+  --hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
+  --hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+  --hx-color-scrim: color-mix(in srgb, var(--hx-color-background) 80%, transparent);
+  --hx-color-shadow: color-mix(in srgb, var(--hx-color-background) 90%, transparent);
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; width: 1440px; height: 900px; overflow: hidden; }
+body {
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font: 400 14px/1.5 var(--hx-font-family-body);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; color: inherit; }
+.shell {
+  position: relative;
+  display: flex;
+  width: 1440px;
+  height: 900px;
+  background: var(--hx-color-background);
+  overflow: hidden;
+}
+.ico {
+  width: 20px; height: 20px; flex: 0 0 auto;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ico-sm { width: 14px; height: 14px; }
+
+/* Sidebar */
+.sidebar {
+  flex: 0 0 240px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 14px;
+  background: var(--hx-color-background);
+  border-right: 1px solid var(--hx-color-border);
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 8px 16px;
+  font-size: 16px; font-weight: 700; letter-spacing: -0.01em;
+}
+.brandmark { width: 28px; height: 28px; flex: 0 0 auto; }
+.bm-bg { fill: var(--hx-color-primary-fill); }
+.bm-glyph { fill: none; stroke: var(--hx-color-background); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  height: 44px; padding: 0 12px;
+  border-radius: 8px;
+  color: var(--hx-color-text-supporting);
+  text-decoration: none;
+  font-size: 15px; font-weight: 500;
+}
+.nav-item.is-active {
+  background: var(--hx-color-selected);
+  color: var(--hx-color-text);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--hx-color-primary-fill);
+}
+
+/* Main column */
+.main { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
+.topbar {
+  flex: 0 0 auto;
+  height: 76px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 0 32px;
+  background: var(--hx-color-background);
+}
+.title-group { display: flex; align-items: center; gap: 14px; min-width: 0; }
+h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.chip-warn {
+  background: var(--hx-color-warning-soft);
+  color: var(--hx-color-warning-ink);
+  border: 1px solid var(--hx-color-warning-line);
+}
+.search { position: relative; width: 300px; height: 44px; flex: 0 0 300px; }
+.search .ico { position: absolute; left: 12px; top: 12px; color: var(--hx-color-text-muted); }
+.search input {
+  width: 100%; height: 44px;
+  padding: 0 14px 0 40px;
+  border: 1px solid var(--hx-color-border-strong);
+  border-radius: 10px;
+  background: var(--hx-color-control);
+  font-size: 14px;
+  outline: none;
+}
+.search input::placeholder, .input::placeholder { color: var(--hx-color-text-muted); opacity: 1; }
+
+.content {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 20px;
+  padding: 8px 32px 32px;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+}
+.btn .ico { width: 16px; height: 16px; }
+.btn-secondary { background: var(--hx-color-control); border-color: var(--hx-color-border-strong); color: var(--hx-color-text); }
+.btn-primary { background: var(--hx-color-accent); color: var(--hx-color-on-accent); }
+
+.card {
+  background: var(--hx-color-surface-card);
+  border: 1px solid var(--hx-color-surface-card-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 0 20px; }
+.card-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.card-head-meta { font-size: 13px; color: var(--hx-color-text-muted); }
+.quiet-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: 13px; color: var(--hx-color-text-muted); text-decoration: none;
+}
+.rows { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 60px; padding: 10px 20px;
+  border-top: 1px solid var(--hx-color-border);
+}
+.card-week .row { min-height: 48px; padding: 0 20px; }
+.row-name { font-size: 15px; font-weight: 500; min-width: 0; }
+.row-meta { font-size: 13px; color: var(--hx-color-text-muted); white-space: nowrap; text-align: right; }
+.status {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0;
+  font-size: 13px; color: var(--hx-color-text-muted);
+}
+
+/* Modal scrim and dialog */
+.scrim {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--hx-color-scrim);
+}
+.dialog {
+  width: 560px; max-width: calc(100% - 48px);
+  display: flex; flex-direction: column;
+  background: var(--hx-color-surface-card);
+  border: 1px solid var(--hx-color-surface-card-line);
+  border-radius: var(--hx-radius-sheet);
+  box-shadow: var(--hx-shadow-dialog);
+}
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 0 24px; }
+.dlg-head h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.icon-btn {
+  width: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 10px; background: transparent;
+  color: var(--hx-color-text-supporting); cursor: pointer;
+}
+.dlg-body { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 8px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 0; }
+.label { font-size: 13px; font-weight: 600; color: var(--hx-color-text-supporting); }
+.input {
+  width: 100%; height: 44px; padding: 0 12px;
+  border: 1px solid var(--hx-color-border-strong);
+  border-radius: 8px;
+  background: var(--hx-color-control);
+  font-size: 15px; outline: none;
+}
+textarea.input { height: 72px; padding: 10px 12px; resize: none; }
+.two { display: flex; gap: 12px; }
+.select {
+  height: 44px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--hx-color-border-strong);
+  border-radius: 8px;
+  background: var(--hx-color-control);
+  font-size: 15px;
+}
+.select .ico { color: var(--hx-color-text-muted); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-height: 84px; padding: 10px 12px;
+  border: 1px solid var(--hx-color-option-line);
+  border-radius: 10px;
+  background: var(--hx-color-option);
+  text-align: left; cursor: pointer;
+}
+.tile[aria-pressed="true"] {
+  border-color: var(--hx-color-primary-line-strong);
+  background: var(--hx-color-primary-wash);
+  box-shadow: inset 0 0 0 1px var(--hx-color-primary-line-strong);
+}
+.tile-label { font-size: 14px; font-weight: 600; }
+.tile-sub { font-size: 12px; line-height: 1.35; color: var(--hx-color-text-muted); }
+.chip-rec {
+  display: inline-flex; align-items: center;
+  height: 20px; padding: 0 8px; margin-top: auto;
+  border-radius: 999px;
+  background: var(--hx-color-chip-rec);
+  color: var(--hx-color-chip-rec-text);
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.dlg-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 20px 24px 24px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Harness Hub">
+    <div class="brand">
+      <svg class="brandmark" viewBox="0 0 28 28" aria-hidden="true">
+        <rect class="bm-bg" x="0" y="0" width="28" height="28" rx="8"/>
+        <path class="bm-glyph" d="M9 19v-7a5 5 0 0 1 10 0v7l1.5 1.5h-13z"/>
+        <path class="bm-glyph" d="M12.5 22.5a1.5 1.5 0 0 0 3 0"/>
+      </svg>
+      <span>Harness Hub</span>
+    </div>
+    <nav aria-label="Hub">
+      <ul class="nav">
+        <li><a class="nav-item" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span>Home</span></a></li>
+        <li><a class="nav-item" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><span>Tasks</span></a></li>
+        <li><a class="nav-item is-active" href="#" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span>Reminders</span></a></li>
+        <li><a class="nav-item" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg><span>Agents</span></a></li>
+        <li><a class="nav-item" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.2l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5V18A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"/></svg><span>Projects</span></a></li>
+        <li><a class="nav-item" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Scheduled</span></a></li>
+        <li><a class="nav-item" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/></svg><span>Plans</span></a></li>
+        <li><a class="nav-item" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Settings</span></a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Reminders</h1>
+        <span class="chip chip-warn">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+          1 due today
+        </span>
+      </div>
+      <div class="search" role="search">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" placeholder="Search reminders" aria-label="Search reminders">
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="actions">
+        <button class="btn btn-secondary" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          New reminder
+        </button>
+        <button class="btn btn-secondary" type="button">Filter</button>
+        <button class="btn btn-secondary" type="button">Show done</button>
+      </div>
+
+      <div class="split">
+        <div class="stack">
+          <section class="card" aria-labelledby="upcoming-title">
+            <div class="card-head">
+              <h2 id="upcoming-title">Upcoming</h2>
+              <a class="quiet-link" href="#">View all</a>
+            </div>
+            <ul class="rows">
+              <li class="row"><span class="row-name">Pay Birch hosting invoice</span><span class="row-meta">Today, 4:00 PM · Studio Mac</span></li>
+              <li class="row"><span class="row-name">Renew Cedar domain</span><span class="row-meta">Mon, Dec 7, 9:00 AM · Studio Mac</span></li>
+              <li class="row"><span class="row-name">Review Atlas build queue</span><span class="row-meta">Fri, Dec 11, 9:00 AM · Studio Mac</span></li>
+              <li class="row"><span class="row-name">Back up Studio Mac</span><span class="row-meta">Sun, Dec 13, 6:00 PM · Weekly</span></li>
+            </ul>
+          </section>
+          <p class="status">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+            Synced with Studio Mac · 2 min ago
+          </p>
+        </div>
+
+        <section class="card card-week" aria-labelledby="week-title">
+          <div class="card-head">
+            <h2 id="week-title">This week</h2>
+            <span class="card-head-meta">Dec 6–12</span>
+          </div>
+          <ul class="rows">
+            <li class="row"><span class="row-name">Today, Sun Dec 6</span><span class="row-meta">1 reminder</span></li>
+            <li class="row"><span class="row-name">Mon, Dec 7</span><span class="row-meta">1 reminder</span></li>
+            <li class="row"><span class="row-name">Tue, Dec 8</span><span class="row-meta">None scheduled</span></li>
+            <li class="row"><span class="row-name">Wed, Dec 9</span><span class="row-meta">None scheduled</span></li>
+            <li class="row"><span class="row-name">Thu, Dec 10</span><span class="row-meta">None scheduled</span></li>
+            <li class="row"><span class="row-name">Fri, Dec 11</span><span class="row-meta">1 reminder</span></li>
+            <li class="row"><span class="row-name">Sat, Dec 12</span><span class="row-meta">None scheduled</span></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="scrim">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+      <div class="dlg-head">
+        <h2 id="dlg-title">New reminder</h2>
+        <button class="icon-btn" type="button" aria-label="Close">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="dlg-body">
+        <div class="field">
+          <span class="label">Title</span>
+          <div class="input" style="display:flex;align-items:center;">Renew Cedar domain</div>
+        </div>
+
+        <div class="field">
+          <span class="label">Notes</span>
+          <textarea class="input" placeholder="Optional" aria-label="Notes"></textarea>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <span class="label">Date</span>
+            <div class="select"><span>Mon, Dec 7</span>
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Time</span>
+            <div class="select"><span>9:00 AM</span>
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Quick pick</span>
+          <div class="tiles">
+            <button class="tile" type="button" aria-pressed="true">
+              <span class="tile-label">Tomorrow</span>
+              <span class="tile-sub">Dec 7, 9:00 AM</span>
+              <span class="chip-rec">Recommended</span>
+            </button>
+            <button class="tile" type="button" aria-pressed="false">
+              <span class="tile-label">Friday</span>
+              <span class="tile-sub">Dec 11, 9:00 AM</span>
+            </button>
+            <button class="tile" type="button" aria-pressed="false">
+              <span class="tile-label">Next week</span>
+              <span class="tile-sub">Mon, Dec 14, 9:00 AM</span>
+            </button>
+            <button class="tile" type="button" aria-pressed="false">
+              <span class="tile-label">Other…</span>
+              <span class="tile-sub">Pick a date and time</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <span class="label">Repeat</span>
+            <div class="select"><span>Does not repeat</span>
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Notify on</span>
+            <div class="select"><span>Studio Mac</span>
+              <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dlg-foot">
+        <button class="btn btn-secondary" type="button">Cancel</button>
+        <button class="btn btn-primary" type="button">Save reminder</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

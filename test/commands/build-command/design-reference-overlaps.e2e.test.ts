@@ -1,0 +1,108 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { defectFailure } from '../../../src/commands/development-tooling/build-command/designReferenceDefects';
+import {
+	coveredTexts,
+	spilledTexts
+} from '../../../src/commands/development-tooling/build-command/designReferenceOverlaps';
+import { withArtboardPage } from '../../../src/commands/development-tooling/build-command/designReferenceRender';
+import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
+
+const fixtureDir = join(process.cwd(), 'test/commands/build-command/fixtures/design-overlap-zwjr6s');
+
+const falsePositiveCases = [
+	{
+		name: 'NewProjectDialog tablet (modal dialog input over dimmed host-page text)',
+		file: 'new-project-dialog-tablet.html',
+		size: { width: 820, height: 1180 }
+	},
+	{
+		name: 'ThreadPage desktop (visually hidden sr-only label behind textarea)',
+		file: 'thread-page-desktop.html',
+		size: { width: 1440, height: 900 }
+	},
+	{
+		name: 'HubBrowserViewerDialog desktop (dialog card over dimmed host-page tiles)',
+		file: 'hub-browser-viewer-dialog-desktop.html',
+		size: { width: 1440, height: 900 }
+	},
+	{
+		name: 'HubNewReminderDialog desktop (dialog inputs over dimmed host-page rows)',
+		file: 'hub-new-reminder-dialog-desktop.html',
+		size: { width: 1440, height: 900 }
+	},
+	{
+		name: 'RevisionPickerDialog tablet (dialog list rows and chips over dimmed host-page nav/rows)',
+		file: 'revision-picker-dialog-tablet.html',
+		size: { width: 820, height: 1180 }
+	}
+];
+
+test('coveredTexts and defectFailure ignore modal backdrops, dialog children over host text, and sr-only labels', async () => {
+	const browser = await (await loadChromium(process.cwd())).launch();
+	try {
+		for (const item of falsePositiveCases) {
+			const html = readFileSync(join(fixtureDir, item.file), 'utf8');
+			await withArtboardPage(browser, { html, size: item.size }, async (page) => {
+				expect(await coveredTexts(page), item.name).toEqual([]);
+				expect(await defectFailure(page), item.name).toBeUndefined();
+			});
+		}
+	} finally {
+		await browser.close();
+	}
+}, 90_000);
+
+test('coveredTexts still catches real in-dialog and visible page overlaps while spilledTexts ignores sr-only', async () => {
+	const dialogHtml = readFileSync(join(fixtureDir, 'new-project-dialog-tablet.html'), 'utf8');
+	const threadHtml = readFileSync(join(fixtureDir, 'thread-page-desktop.html'), 'utf8');
+	const browser = await (await loadChromium(process.cwd())).launch();
+	try {
+		const brokenDialog = dialogHtml.replace(
+			'<h2 id="np-title">New project</h2>',
+			'<div style="position:relative"><h2 id="np-title">New project</h2><span style="position:absolute;inset:0;background:#fff;padding:2px">Clashing badge</span></div>'
+		);
+		await withArtboardPage(
+			browser,
+			{ html: brokenDialog, size: { width: 820, height: 1180 } },
+			async (page) => {
+				const hits = await coveredTexts(page);
+				expect(
+					hits.some(([under, over]) => /New project/i.test(under) && /Clashing/i.test(over))
+				).toBe(true);
+			}
+		);
+
+		const brokenPage = threadHtml.replace(
+			'<h1>Thread with Atlas</h1>',
+			'<div style="position:relative"><h1>Thread with Atlas</h1><span style="position:absolute;inset:0;background:#fff;padding:2px">Clashing pill</span></div>'
+		);
+		await withArtboardPage(
+			browser,
+			{ html: brokenPage, size: { width: 1440, height: 900 } },
+			async (page) => {
+				const hits = await coveredTexts(page);
+				expect(
+					hits.some(([under, over]) => /Thread with Atlas/i.test(under) && /Clashing/i.test(over))
+				).toBe(true);
+			}
+		);
+
+		const srOnlySpillHtml = `<!doctype html><html><body style="margin:0;padding:24px;font:16px/1.4 sans-serif">
+			<label style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);background:#fff;border:1px solid #000">Screen reader only label</label>
+			<div style="width:120px;height:12px;border:1px solid #000;background:#fff">Visible text spilling out</div>
+		</body></html>`;
+		await withArtboardPage(
+			browser,
+			{ html: srOnlySpillHtml, size: { width: 400, height: 200 } },
+			async (page) => {
+				const spills = await spilledTexts(page);
+				expect(spills.some(([text]) => /Screen reader only/i.test(text))).toBe(false);
+				expect(spills.some(([text]) => /Visible text spilling/i.test(text))).toBe(true);
+			}
+		);
+	} finally {
+		await browser.close();
+	}
+}, 90_000);
