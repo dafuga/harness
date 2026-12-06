@@ -391,6 +391,8 @@
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
+			"src/commands/development-tooling/build-command/repeatedInstanceUnion.ts",
+			"src/commands/development-tooling/build-command/repeatedInstanceUnion.types.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/reviewFeedback.ts",
@@ -1798,6 +1800,9 @@
 			"sameTree",
 			"drawnAlike",
 			"clearInstance",
+			"dropRepeatedInstanceUnions",
+			"SharedSingle",
+			"HeldPart",
 			"reviewDesignCrops",
 			"Context",
 			"Pass",
@@ -11447,6 +11452,26 @@
 			},
 			{
 				"name": "clearInstance.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "dropRepeatedInstanceUnions.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "dropRepeatedInstanceUnions.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "dropRepeatedInstanceUnions.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "dropRepeatedInstanceUnions.pageName",
 				"type": "string",
 				"required": true
 			},
@@ -33109,6 +33134,39 @@
 					{
 						"name": "clearInstance",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dropRepeatedInstanceUnions",
+				"inputs": [
+					{
+						"name": "dropRepeatedInstanceUnions.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "dropRepeatedInstanceUnions.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "dropRepeatedInstanceUnions.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "dropRepeatedInstanceUnions.pageName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dropRepeatedInstanceUnions",
+						"type": "string[]"
 					}
 				],
 				"errors": [],

@@ -9,6 +9,7 @@ import { replaceCrop, type DesignPicture } from './designPlanPictures';
 import { coveredInside, heldElements, oversizedPart, plannedAlike } from './oversizedParts';
 import { paddedCropBoxes } from './paddedCropBoxes';
 import { partPictureFinding } from './partPictureFault';
+import { dropRepeatedInstanceUnions } from './repeatedInstanceUnion';
 import { reviewDesignCrops } from './reviewDesignCrops';
 import { sharedCropFault } from './sharedPartCrop';
 import type { Context } from './reviewDesignCrops.types';
@@ -29,8 +30,10 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 		for (const file of files) await rm(join(context.session.run, file), { force: true });
 	};
 	await removeFiles(mergeControlVariants(context.elements, stages, review));
+	await removeFiles(dropRepeatedInstanceUnions(context.elements, stages, review, name));
 	await splitOversizedParts(context, stages, review);
 	await removeFiles(mergeControlVariants(context.elements, stages, review));
+	await removeFiles(dropRepeatedInstanceUnions(context.elements, stages, review, name));
 	attachControlSizeVariants(context.elements, stages, review, {
 		pageName: name,
 		layouts: context.layouts
