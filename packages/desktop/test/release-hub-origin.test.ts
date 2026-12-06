@@ -19,9 +19,15 @@ async function runReleaseBuild(releaseOrigin: string | undefined) {
 		await symlink(join(desktopRoot, name), join(workspace, name));
 	}
 	await symlink(join(repositoryRoot, 'node_modules'), join(workspace, 'node_modules'));
+	const account =
+		process.env.USER ||
+		process.env.LOGNAME ||
+		spawnSync('/usr/bin/id', ['-un'], { encoding: 'utf8' }).stdout.trim();
 	const env: Record<string, string> = {
 		PATH: process.env.PATH ?? '',
-		HOME: process.env.HOME ?? ''
+		HOME: process.env.HOME ?? '',
+		USER: account,
+		LOGNAME: account
 	};
 	if (releaseOrigin !== undefined) env.HARNESS_RELEASE_HUB_ORIGIN = releaseOrigin;
 	const result = spawnSync('bun', ['scripts/build-main.ts'], {
