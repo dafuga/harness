@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"title": "Hub notification settings: quiet hours dialog",
+	"artboards": [
+		{ "file": "NotificationsDesktop.html", "title": "Notifications: quiet hours dialog (web)" },
+		{ "file": "NotificationsTablet.html", "title": "Notifications: quiet hours dialog (tablet)" },
+		{ "file": "NotificationsPhone.html", "title": "Notifications: quiet hours sheet (iPhone, save failed)" }
+	]
+}

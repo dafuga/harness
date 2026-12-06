@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="artboard-size" content="834x1112" /><title>Notifications: quiet hours dialog (tablet)</title>
+<style>
+:root {
+	--hx-color-primary: #f3c33b; --hx-color-background: #f2efe3; --hx-color-surface: #f2f5fa;
+	--hx-color-text: #0d1a26; --hx-color-text-muted: #56606a; --hx-color-border: #d2d6dc;
+	--hx-color-error: #ad434b; --hx-color-error-soft: #f2545b1f; --hx-color-primary-contrast: #0d1a26;
+	--hx-color-scrim: #0d1a2666; --hx-shadow-popover: 0 8px 24px #0d1a2629;
+}
+:root[data-theme='dark'] {
+	--hx-color-primary: #f3c33b; --hx-color-background: #13181f; --hx-color-surface: #1d242d;
+	--hx-color-text: #f2f5fa; --hx-color-text-muted: #aab3bd; --hx-color-border: #3a4450;
+	--hx-color-error: #f2545b; --hx-color-error-soft: #f2545b33; --hx-color-primary-contrast: #0d1a26;
+	--hx-color-scrim: #000000aa; --hx-shadow-popover: 0 8px 24px #00000066;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) {
+	--hx-color-primary: #f3c33b; --hx-color-background: #13181f; --hx-color-surface: #1d242d;
+	--hx-color-text: #f2f5fa; --hx-color-text-muted: #aab3bd; --hx-color-border: #3a4450;
+	--hx-color-error: #f2545b; --hx-color-error-soft: #f2545b33; --hx-color-primary-contrast: #0d1a26;
+	--hx-color-scrim: #000000aa; --hx-shadow-popover: 0 8px 24px #00000066;
+} }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--hx-color-background); color: var(--hx-color-text); font: 15px/1.45 system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+body { position: relative; overflow: hidden; }
+.behind { position: absolute; inset: 0; padding: 24px; }
+.behind .bar { height: 48px; border-radius: 8px; background: var(--hx-color-surface); margin-bottom: 16px; }
+.behind .card { height: 160px; border-radius: 10px; background: var(--hx-color-surface); margin-bottom: 12px; }
+.scrim { position: absolute; inset: 0; background: var(--hx-color-scrim); }
+.dialog { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 560px; background: var(--hx-color-background); color: var(--hx-color-text); border: 1px solid var(--hx-color-border); border-radius: 14px; box-shadow: var(--hx-shadow-popover); padding: 26px; }
+h2 { margin: 0 0 12px; font-size: 20px; }
+.text { margin: 0 0 14px; color: var(--hx-color-text-muted); }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 14px; font-weight: 600; }
+.check input { width: 22px; height: 22px; accent-color: var(--hx-color-primary); }
+.times { display: flex; gap: 14px; margin-bottom: 14px; }
+.time { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--hx-color-text-muted); }
+.field { min-height: 44px; border: 1px solid var(--hx-color-border); border-radius: 8px; padding: 10px 12px; background: var(--hx-color-surface); color: var(--hx-color-text); font-size: 15px; }
+.last { margin: 0 0 18px; color: var(--hx-color-text-muted); font-size: 14px; }
+.buttons { display: flex; justify-content: space-between; gap: 12px; }
+.btn { min-height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-weight: 600; border: 1px solid var(--hx-color-border); background: var(--hx-color-surface); color: var(--hx-color-text); }
+.btn.primary { background: var(--hx-color-primary); color: var(--hx-color-primary-contrast); border-color: var(--hx-color-primary); }
+.close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--hx-color-text-muted); font: inherit; font-size: 22px; }
+</style></head>
+<body>
+<div class="behind" aria-hidden="true"><div class="bar"></div><div class="card"></div><div class="card"></div></div>
+<div class="scrim"></div>
+<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="nt-title-t">
+	<button class="close" type="button" aria-label="Close">×</button>
+	<h2 id="nt-title-t">Notifications</h2>
+	<p class="text">One notification covers every open decision. It is sent when a new one appears, then every 15 minutes while any stays open.</p>
+	<label class="check"><input type="checkbox" checked /> Quiet hours (Lisbon time)</label>
+	<div class="times">
+		<label class="time">From<span class="field">22:00</span></label>
+		<label class="time">Until<span class="field">08:00</span></label>
+	</div>
+	<p class="last">Last notification on this browser: 12 minutes ago.</p>
+	<div class="buttons">
+		<button class="btn" type="button">Turn off on this device</button>
+		<button class="btn primary" type="submit">Save</button>
+	</div>
+</section>
+</body></html>
