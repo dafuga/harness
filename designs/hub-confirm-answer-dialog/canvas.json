@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubConfirmAnswerDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Confirm answer dialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Confirm answer: phone"
+		}
+	]
+}
