@@ -82,6 +82,7 @@ test('raises one Chief of Staff alert for a sustained overload and closes it whe
 	try {
 		nodes.readings[peerNode] = {
 			load: [30, 30, 30],
+			cpu_busy_pct: 95,
 			top_cpu: [
 				{
 					kind: 'claude',

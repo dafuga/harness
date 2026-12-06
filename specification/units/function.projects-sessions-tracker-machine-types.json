@@ -12,6 +12,8 @@
 		"symbols": [
 			"TrackerAgentKind",
 			"TrackerProcessGroup",
+			"TrackerSystemProcessGroup",
+			"TrackerDiskUser",
 			"TrackerDiskSample",
 			"TrackerResourceSample",
 			"TrackerMachineState",

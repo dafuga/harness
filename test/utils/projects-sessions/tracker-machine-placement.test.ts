@@ -30,8 +30,19 @@ function row(node: string, over: Partial<TrackerResourceSample> = {}) {
 
 test('judges a computer as ok, busy, overloaded or offline', () => {
 	expect(status({}).status).toBe('ok');
-	expect(status({ load: [1, 11, 1] }).status).toBe('busy');
-	expect(status({ load: [1, 16, 1] })).toMatchObject({
+	// On macOS, load average alone with idle CPU headroom is not overloaded.
+	expect(status({ load: [41, 41, 41], cpu_busy_pct: 61 }).status).toBe('ok');
+	expect(status({ cpu_busy_pct: 78 }).status).toBe('busy');
+	expect(status({ cpu_busy_pct: 92 })).toMatchObject({
+		status: 'overloaded',
+		reasons: ['CPU 92% busy (8% idle)']
+	});
+	expect(status({ load: [220, 180, 90], cpu_busy_pct: 95 })).toMatchObject({
+		status: 'overloaded',
+		reasons: ['System load 22x capacity (1-min load 220)']
+	});
+	expect(status({ platform: 'linux', load: [1, 11, 1] }).status).toBe('busy');
+	expect(status({ platform: 'linux', load: [1, 16, 1] })).toMatchObject({
 		status: 'overloaded',
 		reasons: ['5-min load 16 > 15 (1.5x 10 cores)']
 	});
@@ -39,6 +50,11 @@ test('judges a computer as ok, busy, overloaded or offline', () => {
 	expect(status({ ram: { ...ram, available_pct: 5 } }).status).toBe('overloaded');
 	expect(status({ ram: { ...ram, available_pct: 5, pressure_free_pct: 60 } }).status).toBe('ok');
 	expect(status({ ram: { ...ram, pressure: 'critical' } }).status).toBe('overloaded');
+	expect(trackerMachineStatus(resourceSample(now - 6 * minute), [], now).status).toBe('offline');
+	expect(trackerMachineStatus(null, [], now).reasons).toEqual(['never reported a sample']);
+});
+
+test('gates swap growth on elevated memory pressure', () => {
 	const earlier = resourceSample(Date.parse('2026-11-28T10:09:55.434Z'), {
 		cores: 18,
 		swap: { total_mb: 17_408, used_mb: 15_770 }
@@ -77,15 +93,17 @@ test('judges a computer as ok, busy, overloaded or offline', () => {
 	});
 	const legacy = { ...recovered, ram: { ...recovered.ram, pressure: undefined } };
 	expect(trackerMachineStatus(legacy, [earlier, underPressure], recoveredAt).status).toBe('ok');
-	expect(trackerMachineStatus(resourceSample(now - 6 * minute), [], now).status).toBe('offline');
-	expect(trackerMachineStatus(null, [], now).reasons).toEqual(['never reported a sample']);
 });
 
 test('absolute free space protects a disk; a low percentage alone does not', () => {
 	const disk = { mount: '/', total_gb: 1000, free_gb: 60, free_pct: 6 };
 	expect(status({ disks: [disk] }).status).toBe('ok');
-	expect(status({ disks: [{ ...disk, free_gb: 25 }] }).status).toBe('busy');
-	expect(status({ disks: [{ ...disk, free_gb: 19 }] }).status).toBe('overloaded');
+	expect(status({ disks: [{ ...disk, free_gb: 59 }] }).status).toBe('overloaded');
+	expect(status({ platform: 'linux', disks: [disk] }).status).toBe('ok');
+	expect(status({ platform: 'linux', disks: [{ ...disk, free_gb: 25 }] }).status).toBe('busy');
+	expect(status({ platform: 'linux', disks: [{ ...disk, free_gb: 19 }] }).status).toBe(
+		'overloaded'
+	);
 });
 
 test('fits demand to live CPU and RAM across different host shapes', () => {
@@ -151,7 +169,7 @@ test('never recommends an overloaded or offline computer', () => {
 		...trackerMachineStatus(null, [], now),
 		sample: null
 	};
-	const busy = row('daniel-primary-mbp', { load: [20, 20, 20] });
+	const busy = row('daniel-primary-mbp', { cpu_busy_pct: 95, load: [20, 20, 20] });
 	const placement = placeTrackerWork([offline, busy]);
 	expect(placement.recommended).toBeNull();
 	expect(placeTrackerWork([offline, busy], { kind: 'codex' }).recommended).toBe(
