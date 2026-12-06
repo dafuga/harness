@@ -3963,8 +3963,22 @@
           "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e69 [example] expected: text \"live\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | StatusBadge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 33px; seen: text truncated/overflows at 103px (70px past 33px) | e69 [style] expected: width ~55px, as the design draws StatusBadge; seen: 136px (overflows design box by 81px) | e70 [look] expected: something painted rgb(12,102,69), as the design paints this element; seen: painted here: rgb(236,223,180), rgb(110,76,18) | e69 [style] expected: background rgb(218,247,237), border 1px solid rgb(167,204,193), padding 3px 10px 3px 10px, 54x25px, text colour rgb(12,102,69), line-height 16.8px (1.4), as the design draws this part (e69); seen: background rgb(236,223,180), no border, padding 0px 10px 0px 10px, 135x24px, text colour rgb(110,76,18), line-height normal | shared-3.png [picture] expected: the part 55x26 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-3.png [picture] expected: background rgb(207,239,233) (light green) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: rgb(207,239,233) (light green) over 67% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: rgb(139,194,180) (green) over 9% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-3.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-3.png [picture] expected: no large area of rgb(110,76,18) (dark brown): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-3.png [picture] expected: a border rgb(139,194,180) (green) ",
+            "cause": "differs",
+            "minutes": 2.5732730506500006
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "LabeledIconButton",
