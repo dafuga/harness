@@ -121,3 +121,19 @@ export const taskBuildSchema = z.object({
 	sheet: z.object({ path: z.string().optional(), reason: z.string().optional() }).optional(),
 	parts: z.array(part)
 });
+
+const listedPart = part.extend({
+	registry: z
+		.object({
+			mark: z.enum(['reuse-existing', 'reuse-planned', 'new-shared', 'page-specific']),
+			...{ component: z.string().optional(), target: z.string().optional() },
+			...{ owner: z.string().optional(), branch: z.string().optional() },
+			...{ commit: z.string().optional(), backdrop: z.boolean().optional() },
+			state: z.enum(['reuse', 'wait', 'build', 'differs']).optional(),
+			...{ published: z.boolean().optional(), reason: z.string().optional() }
+		})
+		.optional()
+});
+
+/** The receipt's record of a task build, with what each part is on the shared-component list. */
+export const listedTaskBuild = taskBuildSchema.extend({ parts: z.array(listedPart) });

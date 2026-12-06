@@ -3,7 +3,7 @@ import { isAbsolute } from 'node:path';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
-import { listedTaskBuild } from './componentRegistryRun';
+import { listedTaskBuild } from './buildTaskSchema';
 import type { LiveReceipt } from './liveReceipt.types';
 
 const projectPath = z
