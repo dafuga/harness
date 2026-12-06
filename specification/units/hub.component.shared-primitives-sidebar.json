@@ -84,7 +84,7 @@
 			},
 			{
 				"name": "Sidebar.variant",
-				"type": "SidebarVariant",
+				"type": "SidebarVariant | 'full-height-rail'",
 				"required": false,
 				"default": "default",
 				"description": "Selects the approved Sidebar layout and icons for Vault Requests, Vault Review, Members, or Private Browsers. Defaults to the standard Hub navigation."
