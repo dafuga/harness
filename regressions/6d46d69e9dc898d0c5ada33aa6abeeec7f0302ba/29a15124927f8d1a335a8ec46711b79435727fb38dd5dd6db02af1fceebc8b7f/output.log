@@ -1,0 +1,64 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'bun run sync:shared && vitest run "$@"' -- test/test-preview-refusal.test.ts -t "two concurrent unnamed"
+$ bun run --cwd ../reports svelte-kit sync && bun run --cwd ../hub svelte-kit sync
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-o87i2C/source/packages/desktop
+
+ ❯ test/test-preview-refusal.test.ts (4 tests | 1 failed | 3 skipped) 30849ms
+   ↓ a server that already answers on the preview port is refused, and no test is run on it
+   × two concurrent unnamed webServers start on distinct ports without a port clash 30844ms
+     → webServer exited (1): $ bun run --cwd ../reports svelte-kit sync && bun run --cwd ../hub svelte-kit sync
+9:26:27 PM [vite] (client) Forced re-optimization of dependencies
+error when starting dev server:
+Error: Port 5796 is already in use
+    at Server.onError (file:///Users/danielfugere/.local/state/harness/tracker-native/attempts/2f4d867b3a44601b6ff89281a2e03e4b3821f00baab43b7c4d0c9c2afbefb2d9/worktree/node_modules/vite/dist/node/chunks/dep-3O3b9SCF.js:25336:18)
+    at Server.emit (node:events:514:20)
+    at emitErrorNT (node:net:2478:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+   ↓ a port override that is no port is refused by its name before anything starts
+   ↓ test:e2e runs headless chromium without the Electron spec, which only test:native runs
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/test-preview-refusal.test.ts > two concurrent unnamed webServers start on distinct ports without a port clash
+Error: webServer exited (1): $ bun run --cwd ../reports svelte-kit sync && bun run --cwd ../hub svelte-kit sync
+9:26:27 PM [vite] (client) Forced re-optimization of dependencies
+error when starting dev server:
+Error: Port 5796 is already in use
+    at Server.onError (file:///Users/danielfugere/.local/state/harness/tracker-native/attempts/2f4d867b3a44601b6ff89281a2e03e4b3821f00baab43b7c4d0c9c2afbefb2d9/worktree/node_modules/vite/dist/node/chunks/dep-3O3b9SCF.js:25336:18)
+    at Server.emit (node:events:514:20)
+    at emitErrorNT (node:net:2478:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+ ❯ Server.onError ../../../../../../Users/danielfugere/.local/state/harness/tracker-native/attempts/2f4d867b3a44601b6ff89281a2e03e4b3821f00baab43b7c4d0c9c2afbefb2d9/worktree/node_modules/vite/dist/node/chunks/dep-3O3b9SCF.js:25336:18
+ ❯ startWebServer test/test-preview-refusal.test.ts:84:30
+     82|  const deadline = Date.now() + 60_000;
+     83|  while (Date.now() < deadline) {
+     84|   if (exited !== null) throw new Error(`webServer exited (${exited}): …
+       |                              ^
+     85|   try {
+     86|    const response = await fetch(config.url);
+ ❯ test/test-preview-refusal.test.ts:108:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  21:25:53
+   Duration  33.90s (transform 531ms, setup 1.01s, collect 987ms, tests 30.85s, environment 0ms, prepare 205ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
+error: script "test:unit" exited with code 1
