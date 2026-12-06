@@ -128,15 +128,40 @@ export async function fixBuildJudge(
 	if (mockTaskRunner([], env)) return undefined;
 	// At the phone size the page is the phone artboard, read whole; each section is its share
 	// of that artboard and is judged on it before the page.
+	const phoneParts = [
+		...main.filter((part) => !pages.includes(part)),
+		...shared.filter(
+			(part) => part.kind === 'layout' && !part.backdrop && part.artboardIndex === undefined
+		)
+	];
 	const phoned = withPhone(
 		looked,
 		pages.map((part) => part.name),
 		await readPhoneDesign(root, plan.name),
-		main.filter((part) => !pages.includes(part))
+		phoneParts
 	);
 	// A built part is pictured in a page of the size the plan measured the design at.
 	const viewport = await readDesignViewport(root, plan);
 	const fixed = { ...phoned, pageName: plan.name, viewport, captured };
+	const rows = await commitJudgeOutputs(root, plan, fixed, boards);
+	const out = join(root, '.cache/harness/part-tester', plan.name, basename(plan.folder));
+	await mkdir(out, { recursive: true });
+	const libs = env.LD_LIBRARY_PATH;
+	await testerStarts(root, env, libs);
+	return { rows, hash: await partTesterHash(root, rows), out, ...(libs ? { libs } : {}), ...said };
+}
+
+/** Write and commit fixed part rows, part facts and secondary layout board files. */
+async function commitJudgeOutputs(
+	root: string,
+	plan: PublishedPlan,
+	fixed: ReturnType<typeof withPhone> & {
+		pageName: string;
+		viewport: Awaited<ReturnType<typeof readDesignViewport>>;
+		captured: ReturnType<typeof judgeCapture>;
+	},
+	boards: Awaited<ReturnType<typeof readLayoutBoards>>
+) {
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	// The same facts in the words of a brief: a brief too long for the task queue names its file.
@@ -146,11 +171,7 @@ export async function fixBuildJudge(
 	const kept = await saveLayoutBoards(root, plan.folder, boards);
 	const paths = [rows, ...facts.map((file) => file.path), ...kept];
 	await commitPaths(new GitAdapter(root), `chore: fix the part rows of ${plan.name}`, paths);
-	const out = join(root, '.cache/harness/part-tester', plan.name, basename(plan.folder));
-	await mkdir(out, { recursive: true });
-	const libs = env.LD_LIBRARY_PATH;
-	await testerStarts(root, env, libs);
-	return { rows, hash: await partTesterHash(root, rows), out, ...(libs ? { libs } : {}), ...said };
+	return rows;
 }
 
 /** The planned parts with the picture each is held against: a page without one, the whole artboard's. */

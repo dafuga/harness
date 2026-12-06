@@ -26,14 +26,32 @@ export function unshownUses(input: PartUsesInput): UnshownUse[] {
 	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
 	const usedBy = new Map(plan.map((part) => [part.name, part.usedBy]));
 	const region = partRegions(input);
+	const layouts = plan.filter((part) => part.kind === 'layout' && !part.slot);
+	const layoutRoots = new Map(layouts.map((l) => [l.name, new Set(roots.get(l.name) ?? [])]));
 	return plan.flatMap((part) => {
-		const own = (roots.get(part.name) ?? []).flatMap((id) => tree.byId.get(id) ?? []);
+		const ownIds = roots.get(part.name) ?? [];
+		const own = ownIds.flatMap((id) => tree.byId.get(id) ?? []);
 		const like = new Set(own.map(elementRole).filter(Boolean));
 		const shown = (element: DesignElement) =>
 			own.includes(element) || like.has(elementRole(element));
+		const inLayout = (user: string) =>
+			ownIds.length > 0 &&
+			!roots.get(user)?.length &&
+			layouts.some(
+				(l) =>
+					l.usedBy.includes(user) &&
+					!part.usedBy.includes(l.name) &&
+					layoutRoots.get(l.name)!.size > 0 &&
+					ownIds.every((id) => tree.inside(layoutRoots.get(l.name)!, id))
+			);
 		return part.usedBy
-			.filter((user) => like.size && roots.get(user)?.length)
-			.filter((user) => ![user, ...composers(usedBy, user)].flatMap(region).some(shown))
+			.filter(
+				(user) =>
+					inLayout(user) ||
+					(like.size &&
+						roots.get(user)?.length &&
+						![user, ...composers(usedBy, user)].flatMap(region).some(shown))
+			)
 			.map((user) => ({ part: part.name, user }));
 	});
 }

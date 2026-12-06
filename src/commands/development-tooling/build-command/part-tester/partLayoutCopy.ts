@@ -37,11 +37,14 @@ function shown(root: Element, row: WantedRow): (Element | undefined)[] {
  */
 export function layoutCopies(layouts: LayoutMark[]): LayoutCopy[] {
 	const root = document.querySelector('#part') ?? document.body;
+	const all = [...new Set(layouts.flatMap((layout) => layout.marks))].join(',');
 	return layouts.map(({ name, target, marks, rows }) => {
 		const own = marks.join(',');
 		const copies = rows.flatMap((row): CopiedRow[] => {
 			const drawn = shown(root, row);
-			const outside = own ? drawn.filter((el) => !el?.closest(own)) : drawn.slice(1);
+			const outside = own
+				? drawn.filter((el) => !el?.closest(all))
+				: (all ? drawn.filter((el) => !el?.closest(all)) : drawn).slice(1);
 			const label = row.kind === 'text' ? `"${row.value}"` : `${row.role} "${row.value}"`;
 			return outside.slice(0, 1).map((el) => ({ row: label, where: place(el) }));
 		});

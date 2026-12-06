@@ -22,13 +22,13 @@ export const askedKind = (word = 'component') => ({
  * box around itself and that slot.
  */
 export function containerStyle(
-	{ kind, rows, layout }: Pick<PartJudgeInput, 'kind' | 'rows' | 'layout'>,
+	{ rows, layout }: Pick<PartJudgeInput, 'kind' | 'rows' | 'layout'>,
 	viewport: Viewport,
 	full: boolean
 ): string {
 	// A layout with a content slot is rendered as the shell around its own region and the slot.
 	const box = shellOf({ rows, layout })?.around ?? rows.box;
-	if (!box || !(kind === 'component' || full)) return '';
+	if (!box || !full) return '';
 	const tall = layout && box.height >= viewport.height;
 	return `width:${box.width}px` + (tall ? `;display:flex;height:${box.height}px` : '');
 }

@@ -7,7 +7,7 @@ import { orderFailures } from './partOrder';
 import { ownRows, pageExample } from './partOwnRows';
 import { noTextFailures } from './partOwnText';
 import { containerStyle } from './partContainer';
-import { copyFailures, layoutMarks } from './partLayoutUse';
+import { copyFailures, layoutMarks, layoutsAt } from './partLayoutUse';
 import { judgePhone } from './partPhone';
 import { judgePicture, proofShot, readDesignProof } from './partPicture';
 import { shellFailures, shellHtml, shellOf } from './partShell';
@@ -127,10 +127,9 @@ async function judgeRenders(
 	report.failures.push(...copyFailures(shown.copies, size(desktop)));
 	report.failures.push(...shellFailures(input, shown, size(desktop), report));
 	if (wanted.box) report.advisory = { design: wanted.box, built: box(shown.built) };
-	if (kind !== 'component') {
-		report.failures.push(...orderFailures(rows, shown.rows, size(desktop)));
+	if (kind !== 'component') report.failures.push(...orderFailures(rows, shown.rows, size(desktop)));
+	if (kind !== 'component' || (input.layout && wanted.phone))
 		await judgePhone(input, report, { example: example ?? {}, at, desk: shown, wide: desktop });
-	}
 	const again = { look, desktop };
 	if (example) report.failures.push(...(await swapFailures(rows, example, shown, again)));
 	else report.notes.push('No example props: the swap render was not run.');
@@ -206,7 +205,7 @@ function looker(
 		const loose = (rows.struck ?? []).map((text) => text.value);
 		const first = full && name === 'example';
 		const proof = draw.proof && first ? proofShot(draw.proof) : undefined;
-		const layouts = first ? draw.layouts : undefined;
+		const layouts = name === 'example' ? layoutsAt(draw.layouts, viewport, draw.desktop) : undefined;
 		const seen = { html: document, viewport, rows: rows.rows, values, shot, whole, loose };
 		const look = { ...seen, proof, layouts, screen: name === 'phone' };
 		const sight = await page.look(look);
