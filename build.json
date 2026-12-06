@@ -3905,8 +3905,21 @@
           "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/CardFrame.svelte matches its design: 0 rows seen | Reused as it is from the shared component list: the plan records no style of this part's own, so nothing of its own was judged here. | Left to the part that composes it and is judged in full with this page's content (Import summary, Services, VaultImportDialog): 12 content rows (e11 text \"Import\", e14 text \"Broker\", e15 text \"Studio Mac\", e17 text \"Source\", e18 text \"Grok Bot\", e20 text \"Entries\", e21 text \"1\", e23 text \"Time left\", and 4 more), the size that follows from them (471x278 in the design) and the picture against shared-1.png.",
+            "minutes": 0.08476112550000156
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Label value pair",
