@@ -4299,7 +4299,8 @@
           "owner": "HubRemindersPage",
           "state": "reuse",
           "branch": "build/integration-4dec",
-          "commit": "684d9ccc868f5a1ec6f1849905ffeb30abb8402a"
+          "commit": "d85fa557c171b3aaf8fffc88466f88f949081356",
+          "published": true
         },
         "stages": [
           {
@@ -4330,6 +4331,14 @@
             "result": "fail",
             "cause": "code",
             "minutes": 17.63250777723333
+          },
+          {
+            "stage": "tester",
+            "actor": "harness build adopt",
+            "minutes": 2.65270911648334,
+            "costUsd": 0,
+            "result": "pass",
+            "detail": "adopted checkpoint 1f03e6ece1 with no coder turn: 3 rows seen"
           }
         ],
         "action": "edit",
@@ -4353,7 +4362,8 @@
           "action": "rejudge",
           "why": "no tester stage judged the worker",
           "freeUsed": true
-        }
+        },
+        "landed": "f1e665216dc5b71bc43640cdd8b3a6170848b0d9"
       },
       {
         "name": "ReminderList",
