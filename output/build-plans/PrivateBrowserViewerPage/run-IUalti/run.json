@@ -1,0 +1,786 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "PrivateBrowserViewerPage",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "bvqw7t4tcs",
+    "imageFolder": "output/build-plans/PrivateBrowserViewerPage/run-IUalti",
+    "pictures": [
+      {
+        "name": "PrivateBrowserViewerPage",
+        "file": "artboard-0.png",
+        "sha256": "6c4cf1455a3b720579b3ff9ceb83984210779c2725b1be692a8ed149ead004c9",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "a2b1eb226203d68e0e8016c324cfbb70e9871150bae6a932665103ca6a3d8a1a",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Browser toolbar",
+        "file": "main-0.png",
+        "sha256": "f7021ca291cb447c057984a58f3137327a32ff95d47bc6e4e56edb6d7f77627b",
+        "width": 1180,
+        "height": 64,
+        "x": 240,
+        "y": 16
+      },
+      {
+        "name": "Remote page viewer",
+        "file": "main-1.png",
+        "sha256": "7293f99d3501e3be2be651d82658f2e7181fa874ba66c6bdab008e4c76a7670a",
+        "width": 1180,
+        "height": 673,
+        "x": 240,
+        "y": 84
+      },
+      {
+        "name": "Session status line",
+        "file": "main-2.png",
+        "sha256": "78f4f4eb59dbd3e7988307b83ca4cf847a48be9bbcdaddb3c8cafac01cea796f",
+        "width": 1180,
+        "height": 23,
+        "x": 240,
+        "y": 761
+      },
+      {
+        "name": "Icon button",
+        "file": "shared-0.png",
+        "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+        "width": 42,
+        "height": 42,
+        "x": 253,
+        "y": 27
+      },
+      {
+        "name": "Address field",
+        "file": "shared-1.png",
+        "sha256": "bb5369fe9d4ef730ff619a8be81eadda72042d968c2bc86131fc6746f4321b47",
+        "width": 776,
+        "height": 42,
+        "x": 371,
+        "y": 27
+      },
+      {
+        "name": "Action button",
+        "file": "shared-2.png",
+        "sha256": "e048698e8d61f166b5e31756a8a739c357203173ec494b7f7a2d93cef28ab100",
+        "width": 105,
+        "height": 42,
+        "x": 1188,
+        "y": 27
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0097864,
+          "minutes": 2.2935672104166667,
+          "usage": {
+            "input_tokens": 6594,
+            "output_tokens": 18254,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0083272,
+          "minutes": 2.4704119756833336,
+          "usage": {
+            "input_tokens": 2732,
+            "output_tokens": 16108,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0139433,
+          "minutes": 3.944367313200001,
+          "usage": {
+            "input_tokens": 3388,
+            "output_tokens": 27209,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0041125,
+          "minutes": 3.598626791666667,
+          "usage": {
+            "input_tokens": 3360,
+            "output_tokens": 7553,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0009783,
+          "minutes": 1.803625275683333,
+          "usage": {
+            "input_tokens": 2478,
+            "output_tokens": 1461,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0116082,
+          "minutes": 3.424217970150001,
+          "usage": {
+            "input_tokens": 4697,
+            "output_tokens": 22277,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 17.5348165368,
+      "costUsd": 0.0487559,
+      "artboard": "designs/private-browser-viewer-page/Desktop.html",
+      "artboardBlob": "6b97f71a902e0ba34f3c6811afd43c6d969449ce"
+    },
+    "main": [
+      {
+        "name": "PrivateBrowserViewerPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Browser toolbar",
+        "description": "Top bar of the page content (1176x56; elements e52-e74). Contains, in order: a cluster of three 32x32 icon buttons with 16x16 icons labeled Back, Forward and Reload (e53-e61); an Address display (768x32; e64-e68) with a small icon and the current URL shown as a link, https://auth.openai.com/log-in; a 32x32 icon button labeled Type (e69-e70); and two text buttons, Take over (96x32) and End session (104x32) (e73-e74).",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Remote page viewer",
+        "description": "Large content area directly below the toolbar (1176x664; elements e75-e76). Shows the remote browser page as opaque embedded content filling the full area. The approved design has no buttons or other controls inside this area.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Session status line",
+        "description": "Single line of text (1176x16; element e81) below the viewer, the last item in the page content. States in one sentence the computer the session is hidden on, who is driving it, and the linked task. Approved text: \"Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key\".",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Icon button",
+        "description": "Icon-only toolbar button, 32px square, showing a 16px icon with no visible text. Used for Back, Forward, Reload and Type in the browser toolbar.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "decision": "adapt",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Address field",
+        "description": "32px-tall address field, accessibly labelled Address, showing the URL https://auth.openai.com/log-in as a link and containing a 16px icon.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "decision": "adapt",
+        "designMatch": "TextInput",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Action button",
+        "description": "Text-labelled button, 32px tall, showing only its visible text with no icon. Used for Take over and End session in the browser toolbar.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-2.png",
+        "sizeVariants": [
+          {
+            "size": "107x34",
+            "width": 107,
+            "height": 34,
+            "elementId": "e74",
+            "usedBy": [
+              "Browser toolbar"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "plain",
+            "label": "End session",
+            "elementId": "e74",
+            "usedBy": [
+              "Browser toolbar"
+            ]
+          }
+        ]
+      }
+    ],
+    "data": [
+      {
+        "name": "Private browser session store / API",
+        "description": "Loads the private browser session this viewer shows, including the host computer, the current address, who is driving it (agent or the signed-in person), and the linked task, and keeps it up to date as those change.",
+        "usedBy": [
+          "Browser toolbar",
+          "Remote page viewer",
+          "Session status line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Remote page content feed",
+        "description": "Supplies the live content of the remote page to the viewer area and refreshes it as the remote page changes.",
+        "usedBy": [
+          "Remote page viewer"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Browser navigation and typing commands",
+        "description": "Sends back, forward, reload, and type-into-page commands to the remote browser session.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Take-over and end-session actions",
+        "description": "Mutation actions that move control of the session to the signed-in person and end the private browser session.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Session display helper",
+        "description": "Pure formatting helper that produces the address text shown in the toolbar and the status sentence from the session's computer, driver, and task.",
+        "usedBy": [
+          "Browser toolbar",
+          "Session status line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 800
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 800
+        },
+        "artboard": "designs/private-browser-viewer-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 800
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "PrivateBrowserViewerPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full page is shown: sidebar with nav items and Settings, toolbar, remote viewer and status line, with no edge cut off and nothing beyond the page.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6c4cf1455a3b720579b3ff9ceb83984210779c2725b1be692a8ed149ead004c9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "a2b1eb226203d68e0e8016c324cfbb70e9871150bae6a932665103ca6a3d8a1a"
+      },
+      {
+        "name": "Browser toolbar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole toolbar is visible with its border: Back, Forward and Reload, the lock and URL address field, the Type keyboard button, Take over and End session, all intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f7021ca291cb447c057984a58f3137327a32ff95d47bc6e4e56edb6d7f77627b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Remote page viewer",
+        "image": "main-1.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The entire content area is shown with its rounded border on all sides. The Email address field, Personal account input and Continue button are content of the opaque remote page, so they are not extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7293f99d3501e3be2be651d82658f2e7181fa874ba66c6bdab008e4c76a7670a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Session status line",
+        "image": "main-2.png",
+        "elementIds": [
+          "e81"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full sentence 'Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key' is visible, descenders included, and nothing else is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "78f4f4eb59dbd3e7988307b83ca4cf847a48be9bbcdaddb3c8cafac01cea796f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon button",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged 4x crop shows the complete rounded button with its back arrow icon centred and only a small margin on every side.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Address field",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e64"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole rounded field with its border, the lock icon, and the full URL https://auth.openai.com/log-in, with a small margin and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bb5369fe9d4ef730ff619a8be81eadda72042d968c2bc86131fc6746f4321b47",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Action button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e73"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole brown button with rounded corners on all sides and its white Take over label, with no icon or other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e048698e8d61f166b5e31756a8a739c357203173ec494b7f7a2d93cef28ab100",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 8,
+    "layout": 1,
+    "main": 4,
+    "shared": 3,
+    "behaviors": 5,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/PrivateBrowserViewerPage.json",
+    "artboards": [
+      {
+        "name": "Private browser viewer: desktop",
+        "path": "designs/private-browser-viewer-page/Desktop.html",
+        "blob": "6b97f71a902e0ba34f3c6811afd43c6d969449ce"
+      },
+      {
+        "name": "Tasks: phone private browser viewer",
+        "path": "designs/private-browser-viewer-page/Phone.html",
+        "blob": "134e2a6d6379c515165ce55d0f4717db56a7ff3b"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Private browser session store / API",
+          "description": "Loads the private browser session this viewer shows, including the host computer, the current address, who is driving it (agent or the signed-in person), and the linked task, and keeps it up to date as those change.",
+          "usedBy": [
+            "Browser toolbar",
+            "Remote page viewer",
+            "Session status line"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Remote page content feed",
+          "description": "Supplies the live content of the remote page to the viewer area and refreshes it as the remote page changes.",
+          "usedBy": [
+            "Remote page viewer"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Browser navigation and typing commands",
+          "description": "Sends back, forward, reload, and type-into-page commands to the remote browser session.",
+          "usedBy": [
+            "Browser toolbar"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Take-over and end-session actions",
+          "description": "Mutation actions that move control of the session to the signed-in person and end the private browser session.",
+          "usedBy": [
+            "Browser toolbar"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Session display helper",
+          "description": "Pure formatting helper that produces the address text shown in the toolbar and the status sentence from the session's computer, driver, and task.",
+          "usedBy": [
+            "Browser toolbar",
+            "Session status line"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Browser toolbar",
+          "description": "Top bar of the page content (1176x56; elements e52-e74). Contains, in order: a cluster of three 32x32 icon buttons with 16x16 icons labeled Back, Forward and Reload (e53-e61); an Address display (768x32; e64-e68) with a small icon and the current URL shown as a link, https://auth.openai.com/log-in; a 32x32 icon button labeled Type (e69-e70); and two text buttons, Take over (96x32) and End session (104x32) (e73-e74)."
+        },
+        {
+          "name": "Remote page viewer",
+          "description": "Large content area directly below the toolbar (1176x664; elements e75-e76). Shows the remote browser page as opaque embedded content filling the full area. The approved design has no buttons or other controls inside this area."
+        },
+        {
+          "name": "Session status line",
+          "description": "Single line of text (1176x16; element e81) below the viewer, the last item in the page content. States in one sentence the computer the session is hidden on, who is driving it, and the linked task. Approved text: \"Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key\"."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Icon button",
+          "description": "Icon-only toolbar button, 32px square, showing a 16px icon with no visible text. Used for Back, Forward, Reload and Type in the browser toolbar.",
+          "usedBy": [
+            "Browser toolbar"
+          ],
+          "decision": "adapt",
+          "library": "IconOnlyCloseButton"
+        },
+        {
+          "name": "Address field",
+          "description": "32px-tall address field, accessibly labelled Address, showing the URL https://auth.openai.com/log-in as a link and containing a 16px icon.",
+          "usedBy": [
+            "Browser toolbar"
+          ],
+          "decision": "adapt",
+          "library": "TextInput"
+        },
+        {
+          "name": "Action button",
+          "description": "Text-labelled button, 32px tall, showing only its visible text with no icon. Used for Take over and End session in the browser toolbar.",
+          "usedBy": [
+            "Browser toolbar"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "sizeVariants": [
+            {
+              "size": "107x34",
+              "width": 107,
+              "height": 34,
+              "elementId": "e74",
+              "usedBy": [
+                "Browser toolbar"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "plain",
+              "label": "End session",
+              "elementId": "e74",
+              "usedBy": [
+                "Browser toolbar"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "PrivateBrowserViewerPage",
+      "file": "artboard-0.png",
+      "sha256": "6c4cf1455a3b720579b3ff9ceb83984210779c2725b1be692a8ed149ead004c9",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "a2b1eb226203d68e0e8016c324cfbb70e9871150bae6a932665103ca6a3d8a1a",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Browser toolbar",
+      "file": "main-0.png",
+      "sha256": "f7021ca291cb447c057984a58f3137327a32ff95d47bc6e4e56edb6d7f77627b",
+      "width": 1180,
+      "height": 64,
+      "x": 240,
+      "y": 16
+    },
+    {
+      "name": "Remote page viewer",
+      "file": "main-1.png",
+      "sha256": "7293f99d3501e3be2be651d82658f2e7181fa874ba66c6bdab008e4c76a7670a",
+      "width": 1180,
+      "height": 673,
+      "x": 240,
+      "y": 84
+    },
+    {
+      "name": "Session status line",
+      "file": "main-2.png",
+      "sha256": "78f4f4eb59dbd3e7988307b83ca4cf847a48be9bbcdaddb3c8cafac01cea796f",
+      "width": 1180,
+      "height": 23,
+      "x": 240,
+      "y": 761
+    },
+    {
+      "name": "Icon button",
+      "file": "shared-0.png",
+      "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+      "width": 42,
+      "height": 42,
+      "x": 253,
+      "y": 27
+    },
+    {
+      "name": "Address field",
+      "file": "shared-1.png",
+      "sha256": "bb5369fe9d4ef730ff619a8be81eadda72042d968c2bc86131fc6746f4321b47",
+      "width": 776,
+      "height": 42,
+      "x": 371,
+      "y": 27
+    },
+    {
+      "name": "Action button",
+      "file": "shared-2.png",
+      "sha256": "e048698e8d61f166b5e31756a8a739c357203173ec494b7f7a2d93cef28ab100",
+      "width": 105,
+      "height": 42,
+      "x": 1188,
+      "y": 27
+    }
+  ]
+}
