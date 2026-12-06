@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=820">
+<meta name="artboard-size" content="820x1180"><title>Page entity</title>
+<style>
+:root{--hx-color-primary:#f3c33b;--hx-color-tertiary:#73b7ff;--hx-color-success:#228065;--hx-color-warning:#f3ad41;--hx-color-error:#ad434b;--hx-color-info:#4875a4;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-border:#d2d6dc;--hx-color-primary-soft:#f3c33b38;--hx-color-primary-wash:#f3c33b24;--hx-color-primary-contrast:#0d1a26;--hx-color-success-soft:#34d3992e;--hx-color-info-soft:#73b7ff29;--hx-color-surface-raised:#e4e8ed;--hx-color-hover:#0d1a260d;--hx-color-selected:#0d1a2614;--hx-color-text-muted:#56606a;--hx-color-text-supporting:#3b4650;--hx-color-border-strong:#b2b8bf;--hx-color-accent:#6e612f;--hx-color-direct:#f2e0a8;--hx-color-indirect:#b7c4cd;--hx-color-removed:#dab3ae;color-scheme:light}
+:root[data-theme='dark']{--hx-color-primary:#f3c33b;--hx-color-tertiary:#73b7ff;--hx-color-success:#34d399;--hx-color-warning:#f3ad41;--hx-color-error:#f2545b;--hx-color-info:#73b7ff;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-border:#1f3144;--hx-color-primary-soft:#f3c33b1f;--hx-color-primary-wash:#f3c33b0f;--hx-color-primary-contrast:#0d1a26;--hx-color-success-soft:#34d39924;--hx-color-info-soft:#73b7ff1f;--hx-color-surface-raised:#16293b;--hx-color-hover:#f2f5fa0d;--hx-color-selected:#f2f5fa14;--hx-color-text-muted:#9aa7b4;--hx-color-text-supporting:#c3ccd6;--hx-color-border-strong:#2c4259;--hx-color-accent:#f3d06b;--hx-color-direct:#5e552d;--hx-color-indirect:#3b4f63;--hx-color-removed:#6b4a46;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--hx-color-background);color:var(--hx-color-text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.page{padding:20px 32px;height:100%}
+.crumbs{font-size:12px;color:var(--hx-color-text-muted);margin-bottom:12px}
+.head{display:flex;gap:14px;align-items:flex-start}
+.tile{width:44px;height:44px;border-radius:10px;background:var(--hx-color-primary-soft);display:grid;place-items:center;flex:none;font-weight:700;color:var(--hx-color-accent)}
+.title{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:22px;margin:0;font-weight:650}
+.pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--hx-color-surface-raised);color:var(--hx-color-text-supporting)}
+.chip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--hx-color-success-soft);color:var(--hx-color-success)}
+.lead{margin:4px 0 0;color:var(--hx-color-text-muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:18px 0 0;border-bottom:1px solid var(--hx-color-border)}
+.tab{min-height:44px;display:flex;align-items:center;padding:0 12px;color:var(--hx-color-text-muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--hx-color-text);border-bottom-color:var(--hx-color-primary);font-weight:600}
+.main{margin-top:18px;max-width:960px}
+.group{margin-bottom:20px}
+.group h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--hx-color-text-muted);margin:0 0 4px;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--hx-color-border)}
+.row:last-child{border-bottom:1px solid var(--hx-color-border)}
+.name{font-weight:600}
+.desc{color:var(--hx-color-text-muted);font-size:13px;margin-top:2px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.b{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--hx-color-surface-raised);color:var(--hx-color-text-supporting)}
+.b.add{background:var(--hx-color-success-soft);color:var(--hx-color-success)}
+.b.chg{background:var(--hx-color-info-soft);color:var(--hx-color-info)}
+.empty{color:var(--hx-color-text-muted);padding:12px 0;border-top:1px solid var(--hx-color-border)}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;padding:16px;margin-top:18px;max-width:960px}
+.card h2{margin:0 0 8px;font-size:14px}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 16px;font-size:13px}
+.kv dt{color:var(--hx-color-text-muted)}.kv dd{margin:0}
+.src{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--hx-color-text-supporting)}
+.foot{margin-top:20px;max-width:960px;font-size:12px;color:var(--hx-color-text-muted)}
+.m .page{padding:16px}.m .tabs{overflow:hidden}.m .tab{padding:0 10px}
+.m .row{flex-direction:column;gap:6px}.m .badges{justify-content:flex-start}
+.m .kv{grid-template-columns:1fr}
+.t .page{padding:24px}
+</style></head>
+<body class="t"><main class="page" style="width:820px;height:1180px"><div class="crumbs">Explorer · Pages · Project</div>
+<div class="head"><div class="tile">P</div><div><div class="title"><h1>ProjectOverviewPage</h1><span class="pill">page</span><span class="chip">✓ Verified</span></div><p class="lead">Shows the project's open items, agents and gates in one overview.</p></div></div><nav class="tabs"><span class="tab">Overview</span><span class="tab on">Uses</span><span class="tab">Contract</span><span class="tab">Source</span></nav><div class="main"><section class="group"><h2>Components</h2>
+<div class="row"><div><div class="name">Card</div><div class="desc">Surface with a title and a header link</div></div><div class="badges"><span class="b">component</span><span class="b add">added</span></div></div>
+<div class="row"><div><div class="name">DataTable</div><div class="desc">Rows and columns with sorting</div></div><div class="badges"><span class="b">component</span></div></div>
+<div class="row"><div><div class="name">Pill</div><div class="desc">Small status and role label</div></div><div class="badges"><span class="b">component</span></div></div>
+</section>
+<section class="group"><h2>Functions</h2>
+<div class="row"><div><div class="name">recordedUsages</div><div class="desc">Reads recorded relations for an entity</div></div><div class="badges"><span class="b">function</span><span class="b chg">changed</span></div></div>
+<div class="row"><div><div class="name">formatCommit</div><div class="desc">Shortens a commit for display</div></div><div class="badges"><span class="b">function</span></div></div>
+</section>
+<section class="group"><h2>Configs</h2>
+<div class="row"><div><div class="name">explorerPageSize</div><div class="desc">Rows shown per list before paging</div></div><div class="badges"><span class="b">config</span></div></div>
+</section>
+<section class="group"><h2>Services</h2>
+<div class="row"><div><div class="name">EntityGraphService</div><div class="desc">Loads the graph of recorded relations</div></div><div class="badges"><span class="b">service</span></div></div>
+</section>
+<section class="group"><h2>Other</h2>
+<div class="row"><div><div class="name">explorer-state.json</div><div class="desc">Saved tab and filter state</div></div><div class="badges"><span class="b">other</span></div></div>
+</section></div><div class="foot">Used In is not shown for pages. Source stays under Source.</div></main></body></html>
