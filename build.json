@@ -4387,7 +4387,16 @@
         "task": "build-wmyeh91y1s-vault-settings-trust-and-backup-footnote",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-wmyeh91y1s-vault-settings-trust-and-backup-footnote for hub.component.planning-collaboration-vault-settings-trust-and-backup-footnote at bd97b30164f0409087e742fc797819bb807a43cf",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.04105575971666258
+          }
+        ],
         "module": "hub.component.planning-collaboration-vault-settings-trust-and-backup-footnote",
         "registered": "bd97b30164f0409087e742fc797819bb807a43cf",
         "scaffold": "atomic"
