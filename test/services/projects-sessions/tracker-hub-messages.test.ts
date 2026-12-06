@@ -185,7 +185,12 @@ test('a message left in the composer has a failed receipt and a content-free Chi
 	expect(thread(itemId)).toMatchObject([{ id, status: 'stored' }]);
 	now += 60_000;
 	await poll(signal);
-	now += 60_000;
+	expect(deliver.mock.calls.filter(([value]) => !value.observeOnly)).toHaveLength(2);
+	expect(thread(itemId)).toMatchObject([{ id, status: 'stored' }]);
+	now += 10_000;
+	await poll(signal);
+	expect(thread(itemId)).toMatchObject([{ id, status: 'stored' }]);
+	now += 10_000;
 	await poll(signal);
 	expect(deliver.mock.calls.filter(([value]) => !value.observeOnly)).toHaveLength(2);
 	expect(thread(itemId)).toMatchObject([

@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
+import { TrackerDispatchRepository } from '../../src/repositories/projects-sessions/TrackerDispatchRepository';
 import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import type { TrackerDispatchRunner } from '../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
 import { TrackerItemReadRepository } from '../../src/repositories/projects-sessions/TrackerItemReadRepository';
@@ -167,7 +168,38 @@ export async function verifyDeclinedHostTransfer(now: number, signal: AbortSigna
 			{ state: 'finished', outcome: 'rejected' },
 			{ state: 'finished', outcome: 'rejected' }
 		]);
+		expectDeclinedBounceBlocked(runtime, db, now);
 	} finally {
 		db.close();
 	}
+}
+
+function expectDeclinedBounceBlocked(
+	runtime: TrackerNativeRuntimeService,
+	db: DatabaseSync,
+	now: number
+) {
+	runtime.store.appendLocal({
+		itemId: 'declhost01',
+		fields: {
+			title: 'Declined host transfer',
+			kind: 'task',
+			status: 'open',
+			project: 'harness',
+			computer: 'harbor-mbp-2',
+			auto: 'decl-tok-2',
+			launch_source: 'automatic',
+			launch_target: 'harbor-mbp-2'
+		}
+	});
+	expect(db.prepare('SELECT id FROM runs WHERE item_id = ?').all('declhost01')).toHaveLength(2);
+	const secondTransfer = new TrackerDispatchRepository(runtime.store, {
+		now: () => now
+	}).transferDeclinedLaunch({
+		id: 'declhost01',
+		token: 'decl-tok-2',
+		target: primary,
+		reason: 'would ping-pong back to primary'
+	});
+	expect(secondTransfer).toBe(false);
 }

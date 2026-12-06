@@ -36,6 +36,26 @@ test('submits a collapsed Codex paste after two dropped Enter keys', { timeout: 
 	})
 );
 
+test('delivers a collapsed paste into a busy Claude pane', { timeout: 20_000 }, () =>
+	withTempDir('hnt-tmux-busy-claude-', async (root) => {
+		const executable = join(root, 'tmux-fixture');
+		writeFileSync(executable, `#!${process.execPath}\n${busyClaudePasteFixture}`, { mode: 0o700 });
+		writeFileSync(
+			join(root, 'layout'),
+			'auto-abc123-r7|1800000000|71|%9|200|1800000000|2|2|0|0|0|0|1|1|claude'
+		);
+		writeFileSync(join(root, 'layout-tracker-claude-aqua'), '');
+		const tmux = new TrackerTmuxAdapter({ executable, node: 'harbor-mbp-2' });
+		const signal = new AbortController().signal;
+		const [pane] = await tmux.scan(signal);
+		const message = 'Tracker answer for item abc123: ' + 'x'.repeat(240);
+		expect(
+			await tmux.submitNudge({ pane, cli: 'claude', message, delivery: 'submit' }, signal)
+		).toBe('delivered');
+		expect(readFileSync(join(root, 'submitted'), 'utf8')).toBe('2');
+	})
+);
+
 async function proveTmuxPaneIdentity(root: string) {
 	const executable = join(root, 'tmux-fixture');
 	const trace = join(root, 'keys.json');
@@ -133,4 +153,24 @@ switch (args[2]) {
 		break;
 	default: process.exit(2);
 }
+`;
+
+const busyClaudePasteFixture = `
+const { existsSync, readFileSync, writeFileSync } = require('node:fs');
+const { dirname, join } = require('node:path');
+const args = process.argv.slice(2);
+const dir = dirname(process.argv[1]);
+if (args[1] !== 'claude') { process.stderr.write('no server running on fixture'); process.exit(1); }
+const count = existsSync(join(dir, 'submitted')) ? Number(readFileSync(join(dir, 'submitted'), 'utf8')) : 0;
+const line = readFileSync(join(dir, 'layout'), 'utf8');
+const raw = count === 1 ? line.replace('|2|2|', '|24|2|') : count >= 2 ? line.replace('|2|2|', '|2|3|') : line;
+if (args[2] === 'list-panes' || args[2] === 'display-message') process.stdout.write(raw + '\\n');
+else if (args[2] === 'capture-pane') {
+	const head = count >= 2 ? '❯ Tracker answer for item abc123: ' + 'x'.repeat(60) + '\\n' : '';
+	const box = count === 1 ? '❯ [Pasted text #1 +2 lines]' : '❯ ';
+	process.stdout.write(head + '✻ Working (esc to interrupt)\\n──────────\\n' + box + '\\n──────────\\n');
+} else if (args[2] === 'if-shell') {
+	writeFileSync(join(dir, 'submitted'), String(count + 1));
+	process.stdout.write('tracker-watchdog-sent\\n');
+} else process.exit(2);
 `;

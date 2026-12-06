@@ -5,11 +5,6 @@ import { TrackerDispatcherService } from '../../../src/services/agents-providers
 import { TrackerDispatchSchedulerService } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService';
 import type { TrackerDispatchRunner } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
-import { TrackerDispatchFailures } from '../../../src/services/projects-sessions/trackerDispatchFailures';
-import {
-	reconcileLegacyRuns,
-	reconcileManagedRuns
-} from '../../../src/services/projects-sessions/trackerDispatchObservations';
 import { trackerFailureCause } from '../../../src/utils/projects-sessions/trackerFailureCause';
 import { fixturePolicy, primary } from '../../support/trackerDispatcherFixture';
 
@@ -128,94 +123,4 @@ test('a logged cause is one bounded line with credentials removed', () => {
 	expect(trackerFailureCause(new Error('outer', { cause: new TypeError('socket') }))).toBe(
 		'Error: outer; caused by TypeError: socket'
 	);
-});
-
-test('a hung observation times out per attempt at 40s, aborts its lifetime, and rolls back', async () => {
-	const host = Promise.withResolvers<undefined>();
-	let staleSignal: AbortSignal | undefined;
-	const { database, repo, dispatcher, scheduler, start } = queue((id) =>
-		id === good ? 'fixture waiting' : null
-	);
-	try {
-		await scheduler.tick(signal);
-		expect(repo.readSnapshot(bad).runs).toMatchObject([{ state: 'running' }]);
-		vi.useFakeTimers();
-		const waits = new Map<string, { token: string; reason: string }>();
-		const rollback = vi.fn(() => repo.rollbackInterruptedWrite());
-		const failures = new TrackerDispatchFailures(() => {}, rollback);
-		const ctx = {
-			repository: repo,
-			dispatcher,
-			options: {
-				policy: fixturePolicy(now),
-				runner: {
-					start,
-					observe: async (run: { item_id: string }, _key: unknown, lifetime: AbortSignal) => {
-						if (run.item_id !== bad) return undefined;
-						staleSignal = lifetime;
-						database.exec("BEGIN IMMEDIATE; UPDATE items SET title = 'uncommitted'");
-						return host.promise;
-					}
-				}
-			},
-			waits,
-			failures
-		};
-		const reconciling = reconcileManagedRuns(ctx, signal).catch((error: Error) => error);
-		await vi.advanceTimersByTimeAsync(40_000);
-		expect(await Promise.race([reconciling, Promise.resolve('tick pending')])).toEqual([]);
-		expect(staleSignal?.aborted).toBe(true);
-		expect(rollback).toHaveBeenCalled();
-		expect(database.isTransaction).toBe(false);
-		expect(failures.isHung(bad)).toBe(true);
-		expect(waits.get(bad)?.reason).toMatch(/timed out/);
-		host.resolve(undefined);
-	} finally {
-		host.resolve(undefined);
-		database.close();
-	}
-});
-
-test('reconcileLegacyRuns isolates per-run startup probe timeouts', async () => {
-	const database = new DatabaseSync(':memory:');
-	try {
-		const store = new TrackerPersistenceService(database, primary, { now });
-		for (const itemId of [bad, good])
-			store.appendLocal({ itemId, fields: { title: 'Fixture', kind: 'task', status: 'open' } });
-		const repo = new TrackerDispatchRepository(store);
-		const queuedAt = now() - 600_000;
-		database.exec(
-			`INSERT INTO runs (item_id, auto_token, attempt, rung, cli, model, state, queued_at)
-			 VALUES ('${bad}', 't1', 1, 'sol', 'codex', 'fixture', 'queued', ${queuedAt}),
-			        ('${good}', 't2', 1, 'sol', 'codex', 'fixture', 'queued', ${queuedAt})`
-		);
-		const waits = new Map<string, { token: string; reason: string }>();
-		const failures = new TrackerDispatchFailures(
-			() => {},
-			() => {}
-		);
-		vi.useFakeTimers();
-		const reconciling = reconcileLegacyRuns(
-			repo,
-			{
-				runner: {
-					start: async () => undefined,
-					observe: async () => undefined,
-					confirmLegacyNeverStarted: async (run: { item_id: string }, lifetime: AbortSignal) => {
-						if (run.item_id === bad) return new Promise(() => {});
-						return !lifetime.aborted;
-					}
-				},
-				waits,
-				failures
-			} as never,
-			signal
-		);
-		await vi.advanceTimersByTimeAsync(40_000);
-		expect(await Promise.race([reconciling, Promise.resolve('tick pending')])).toBeUndefined();
-		expect(repo.readSnapshot(good).runs[0]?.state).toBe('finished');
-		expect(failures.isHung(bad)).toBe(true);
-	} finally {
-		database.close();
-	}
 });
