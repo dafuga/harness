@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Recovery device selection\",\"description\":\"Labeled 'Recovery device' combobox showing the currently selected device, Studio Mac, with icons inside the control.\",\"contains\":[\"span: Recovery device\",\"svg\",\"span: Studio Mac\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Backup details\",\"description\":\"Details list with two entries: Device ID 'HX-7K2Q-4M9P-0D15' and Backup public-key fingerprint '9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18'.\",\"contains\":[\"dt: Device ID\",\"dd: HX-7K2Q-4M9P-0D15\",\"dt: Backup public-key fingerprint\",\"dd: 9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18\"],\"holdsWhole\":[\"dl\"],\"section\":true},{\"name\":\"Encryption and export status\",\"description\":\"Note with an icon stating that the backup is encrypted to this device's key before it is saved, and that the last export is not recorded.\",\"contains\":[\"svg\",\"span: Encrypted to this device's key before it is save\"],\"holdsWhole\":[\"p\"],\"section\":true},{\"name\":\"Select field button\",\"description\":\"Combobox field showing the selected recovery device (Studio Mac) with a leading icon and a trailing chevron.\",\"contains\":[\"svg\",\"span: Studio Mac\"],\"holdsWhole\":[\"button\"]},{\"name\":\"Labeled form row\",\"description\":\"Field group with the 'Recovery device' label stacked above the select control.\",\"contains\":[\"span: Recovery device\",\"svg\",\"span: Studio Mac\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "26fba4bd26cb03276753b6a6173cb07e03e27d91adf3506d6601ba7ccef2c56a",
+      "eee48f100904f1afcfddd5e3f0be3d74d28c0b396102b1200e98b552980c53f6",
+      "1415d7dbed948634584901a3a2484bdf77d3eb856aa526af5e7e6653386c2cce",
+      "12c07eaba3c9443e151e3181243d935ea0bbd898dbe1ea46224c5c08f0ad3afd",
+      "26fba4bd26cb03276753b6a6173cb07e03e27d91adf3506d6601ba7ccef2c56a"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0023936,
+    "minutes": 1.7327499659666656,
+    "queuedMinutes": 1.435819031949999,
+    "usage": {
+      "input_tokens": 2866,
+      "output_tokens": 4214,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Recovery device selection",
+        "problem": "none",
+        "reason": "Shows the 'Recovery device' label above the combobox with laptop icon, Studio Mac text and chevron. Nothing extra or cut off."
+      },
+      {
+        "name": "Backup details",
+        "problem": "none",
+        "reason": "Shows both entries, Device ID HX-7K2Q-4M9P-0D15 and the backup public-key fingerprint, inside the complete card."
+      },
+      {
+        "name": "Encryption and export status",
+        "problem": "none",
+        "reason": "Shows the lock icon and the full two-line note, including the 'Last export: not recorded' wording."
+      },
+      {
+        "name": "Select field button",
+        "problem": "none",
+        "reason": "Shows the whole button with leading laptop icon, Studio Mac text and trailing chevron, with no label included."
+      },
+      {
+        "name": "Labeled form row",
+        "problem": "none",
+        "reason": "Shows the 'Recovery device' label stacked above the select control with icon, Studio Mac text and chevron."
+      }
+    ]
+  },
+  "validation": "passed"
+}

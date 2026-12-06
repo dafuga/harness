@@ -1,0 +1,50 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Select field button\",\"description\":\"Combobox field showing the selected recovery device (Studio Mac) with a leading icon and a trailing chevron.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Labeled form row\",\"description\":\"Field group with the 'Recovery device' label stacked above the select control.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Details list\",\"description\":\"Definition list grouping the backup detail rows for Device ID and backup public-key fingerprint.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne57|-|section|dialog|||520x472\ne65|e57|div||||520x328\ne66|e65|div||||472x72\ne67|e66|span|||Recovery device|472x24\ne68|e66|button|combobox|||472x48\ne69|e68|svg||||16x16\ne72|e68|span|||Studio Mac|472x48\ne73|e68|svg||||16x16\ne75|e65|dl||||472x128\ne76|e75|div||||440x40\ne77|e76|dt|||Device ID|440x16\ne78|e76|dd|||HX-7K2Q-4M9P-0D15|440x24\ne79|e75|div||||440x40\ne80|e79|dt|||Backup public-key fingerprint|440x16\ne81|e79|dd|||9f3a 1c7e 04bd 52e8 a6f1 7c0d 3b9e 2d18|440x24\ne82|e65|p||||472x40\ne83|e82|svg||||16x16\ne86|e82|span|||Encrypted to this device's key before it is saved. Last export: not recorded.|448x40\ne87|e57|footer||||520x72\ne88|e87|button|||Cancel|88x48\ne89|e87|button|||Export backup|144x48",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0012204,
+    "minutes": 0.6622405326333343,
+    "queuedMinutes": 0.47187847361666696,
+    "usage": {
+      "input_tokens": 2424,
+      "output_tokens": 1956,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Select field button",
+        "ids": [
+          "e68"
+        ]
+      },
+      {
+        "name": "Labeled form row",
+        "ids": [
+          "e66"
+        ]
+      },
+      {
+        "name": "Details list",
+        "ids": [
+          "e75"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

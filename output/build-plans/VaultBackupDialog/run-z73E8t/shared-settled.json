@@ -1,0 +1,59 @@
+{
+  "components": [
+    {
+      "name": "Select field button",
+      "description": "Combobox field showing the selected recovery device (Studio Mac) with a leading icon and a trailing chevron.",
+      "usedBy": [
+        "Recovery device selection"
+      ],
+      "decision": "reuse",
+      "library": "SelectFieldButton"
+    },
+    {
+      "name": "Labeled form row",
+      "description": "Field group with the 'Recovery device' label stacked above the select control.",
+      "usedBy": [
+        "Recovery device selection"
+      ],
+      "decision": "reuse",
+      "library": "LabeledFormRow"
+    },
+    {
+      "name": "Details list",
+      "description": "Definition list grouping the backup detail rows for Device ID and backup public-key fingerprint.",
+      "usedBy": [
+        "Backup details"
+      ],
+      "decision": "reuse",
+      "library": "DetailsList"
+    },
+    {
+      "name": "Label-value pair",
+      "description": "Label stacked above its value, repeated for Device ID and backup public-key fingerprint.",
+      "usedBy": [
+        "Backup details"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "Text button",
+      "description": "Text-style button for the Cancel action in the dialog footer.",
+      "usedBy": [
+        "VaultBackupDialog"
+      ],
+      "decision": "reuse",
+      "library": "TextButton"
+    },
+    {
+      "name": "Action button",
+      "description": "Footer button that starts the backup export ('Export backup'). No library button matches a generic action button.",
+      "usedBy": [
+        "VaultBackupDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
