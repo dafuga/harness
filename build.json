@@ -4773,6 +4773,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 4.878897305916669
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7: e171 expected text colour rgb(86,96,106), text size 10px, line-height 14px (1.4), as the design draws \"Today 17:30 Car\"; seen text colour rgb(13,26,38), text size 16px, line-height normal (+3 more); eye review REAL: The built list has an extra divider line under the last row (\"Order a birthday present\") at about y=274, which the design doesn't have. The check and clock icon buttons also sit about 6px further left than in the design, and the \"4\" count is a different weight and colour.",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 6.886166675637166e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-personal-reminders-section",
