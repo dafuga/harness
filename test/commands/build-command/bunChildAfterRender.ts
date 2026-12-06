@@ -1,5 +1,8 @@
 // Run under Bun by build-runtime.e2e.test.ts: the build's CLI is a Bun process, the tests are not.
 import { BoundedCommandAdapter } from '../../../src/adapters/execution-runtimes/BoundedCommandAdapter';
+import { mockDesignModel } from '../../../src/commands/development-tooling/build-command/designDrawMock';
+import { drawRounds } from '../../../src/commands/development-tooling/build-command/designDrawRounds';
+import type { RoundsAsk } from '../../../src/commands/development-tooling/build-command/designDrawRounds.types';
 import { inspectPlanBoard } from '../../../src/commands/development-tooling/build-command/designPlanArtboard';
 
 const root = process.argv[2];
@@ -18,6 +21,21 @@ function child() {
 		(error: Error) => `failed: ${error.message}`
 	);
 	return Promise.race([said, lost]);
+}
+
+if (process.argv[3] === 'drawRounds') {
+	const dir = process.argv[4];
+	const ask = {
+		root,
+		canvasRoot: dir,
+		canvas: 'test-page',
+		target: 'TestPage',
+		sources: { root: dir, target: 'TestPage', options: { goal: 'Test list' } },
+		session: { run: dir, budgetUsd: 1, spentUsd: 0, call: mockDesignModel('success'), attempts: [] }
+	} as unknown as RoundsAsk;
+	await drawRounds(ask);
+	console.log(JSON.stringify([await child(), await child()]));
+	process.exit(0);
 }
 
 const rounds: string[] = [];

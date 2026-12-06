@@ -43,4 +43,11 @@ describe('the build under the Bun runtime its CLI runs in', () => {
 			}
 		});
 	}, 120_000);
+
+	test('a child command started after drawRounds closes its browser is still watched', async () => {
+		const seen = await withTempDir('draw-rounds-runtime-', (folder) =>
+			underBun('bunChildAfterRender.ts', 'drawRounds', folder)
+		);
+		expect(seen).toEqual(['exit 0', 'exit 0']);
+	}, 120_000);
 });
