@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"privateBrowsersApi\",\"description\":\"API client that fetches the private browser sessions currently running, with each session's source site, host Mac, task, status and start time.\",\"usedBy\":[\"runningBrowsersStore\"]},{\"name\":\"runningBrowsersStore\",\"description\":\"Store that loads and holds the running private browser sessions for the page and provides the running count shown in the page summary line.\",\"usedBy\":[\"PrivateBrowsersPage\"]},{\"name\":\"sessionDisplayMapper\",\"description\":\"Helper that converts each raw session record into display values: source site address and title, host Mac name, task text, status, and start time in local time.\",\"usedBy\":[\"runningBrowsersStore\"]}]\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot \n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubBrowserViewerDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubTaskDetailPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/PrivateTakeoverDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first his\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewReminderDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0023461,
+    "minutes": 1.7794641999999992,
+    "queuedMinutes": 1.4919415847166664,
+    "usage": {
+      "input_tokens": 2516,
+      "output_tokens": 4189,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "privateBrowsersApi",
+        "description": "API client that fetches the private browser sessions currently running, with each session's source site, host Mac, task, status and start time.",
+        "usedBy": [
+          "runningBrowsersStore"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "runningBrowsersStore",
+        "description": "Store that loads and holds the running private browser sessions for the page and provides the running count shown in the page summary line.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "sessionDisplayMapper",
+        "description": "Helper that converts each raw session record into display values: source site address and title, host Mac name, task text, status, and start time in local time.",
+        "usedBy": [
+          "runningBrowsersStore"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

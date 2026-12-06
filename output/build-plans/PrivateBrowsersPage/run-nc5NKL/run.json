@@ -1,0 +1,1171 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "PrivateBrowsersPage",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "k63xw9qfv8",
+    "imageFolder": "output/build-plans/PrivateBrowsersPage/run-nc5NKL",
+    "pictures": [
+      {
+        "name": "PrivateBrowsersPage",
+        "file": "artboard-0.png",
+        "sha256": "d3c75188b80d9760ebd3a6b9a29c140dbcfb84dcf027d70781c7c600fce64c28",
+        "width": 1440,
+        "height": 760,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "2009f848d68cbdef262906bb7bf5cfc39ce846f63292c26465c9912f7e2e591a",
+        "width": 1440,
+        "height": 760,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-1.png",
+        "sha256": "68f913f50857394e605fa7ca59d54ec2139bdeabb78d75e893017cce957a9c79",
+        "width": 390,
+        "height": 63,
+        "x": 0,
+        "y": 777
+      },
+      {
+        "name": "Running browsers",
+        "file": "main-0.png",
+        "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+        "width": 1156,
+        "height": 253,
+        "x": 252,
+        "y": 79
+      },
+      {
+        "name": "SessionCard",
+        "file": "shared-1.png",
+        "sha256": "e5c1502a99459efe1bd1948ec45b7ad30ba61de7c03da8df21f182e4206926cf",
+        "width": 1156,
+        "height": 83,
+        "x": 252,
+        "y": 249
+      },
+      {
+        "name": "LabelValuePair",
+        "file": "shared-2.png",
+        "sha256": "ad20c5edcf4cc2cb88aca6ebe108ffe7eacf5bc1a594a13877ea216267786af7",
+        "width": 204,
+        "height": 48,
+        "x": 767,
+        "y": 96
+      },
+      {
+        "name": "StatusBadge",
+        "file": "shared-3.png",
+        "sha256": "9c593a8382aa8bfb4bb286eab23e64dc445b8043d90936d8dd903df2d82b9d31",
+        "width": 63,
+        "height": 34,
+        "x": 985,
+        "y": 103
+      },
+      {
+        "name": "LabeledIconButton",
+        "file": "shared-4.png",
+        "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+        "width": 139,
+        "height": 43,
+        "x": 1248,
+        "y": 98
+      },
+      {
+        "name": "DetailRow",
+        "file": "shared-5.png",
+        "sha256": "d3728c3c91252c4ef65bb72a9612e4f30c2aa75eebc89bf75013dd6af351d8d8",
+        "width": 278,
+        "height": 28,
+        "x": 273,
+        "y": 106
+      },
+      {
+        "name": "CardFrame",
+        "file": "shared-6.png",
+        "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+        "width": 1156,
+        "height": 82,
+        "x": 252,
+        "y": 79
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0077143,
+          "minutes": 2.60469374375,
+          "queuedMinutes": 1.4607311236166667,
+          "usage": {
+            "input_tokens": 2138,
+            "output_tokens": 15001,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.003232,
+          "minutes": 1.3852563854166666,
+          "queuedMinutes": 0.8898155381833334,
+          "usage": {
+            "input_tokens": 2130,
+            "output_tokens": 6038,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.00267,
+          "minutes": 2.2753164708333333,
+          "queuedMinutes": 1.8765567458333337,
+          "usage": {
+            "input_tokens": 2155,
+            "output_tokens": 4909,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0023461,
+          "minutes": 1.7794641999999992,
+          "queuedMinutes": 1.4919415847166664,
+          "usage": {
+            "input_tokens": 2516,
+            "output_tokens": 4189,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0013437000000000002,
+          "minutes": 0.7602010840166661,
+          "queuedMinutes": 0.5677267610999998,
+          "usage": {
+            "input_tokens": 2242,
+            "output_tokens": 2239,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.00488,
+          "minutes": 2.440935773616668,
+          "queuedMinutes": 1.7531105284666662,
+          "usage": {
+            "input_tokens": 2200,
+            "output_tokens": 9320,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0020567,
+          "minutes": 1.4078568930500013,
+          "queuedMinutes": 1.0916518979166674,
+          "usage": {
+            "input_tokens": 2212,
+            "output_tokens": 3671,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0040182,
+          "minutes": 1.7704009951333322,
+          "queuedMinutes": 1.1745388444500005,
+          "usage": {
+            "input_tokens": 2237,
+            "output_tokens": 7589,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.010212800000000001,
+          "minutes": 3.9434254722333337,
+          "queuedMinutes": 2.511647922216666,
+          "usage": {
+            "input_tokens": 2713,
+            "output_tokens": 19883,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0088904,
+          "minutes": 2.910725654166665,
+          "queuedMinutes": 1.690175831949998,
+          "usage": {
+            "input_tokens": 2779,
+            "output_tokens": 17225,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0088365,
+          "minutes": 1.705501477083331,
+          "queuedMinutes": 0.5218504229166662,
+          "usage": {
+            "input_tokens": 2810,
+            "output_tokens": 17111,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0017722,
+          "minutes": 2.232861438183335,
+          "queuedMinutes": 1.9833584048666681,
+          "usage": {
+            "input_tokens": 3032,
+            "output_tokens": 2938,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0015451,
+          "minutes": 2.1922390298499996,
+          "queuedMinutes": 1.9910485416666681,
+          "usage": {
+            "input_tokens": 3096,
+            "output_tokens": 2471,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.009738299999999998,
+          "minutes": 5.229097396533331,
+          "queuedMinutes": 3.8827584263833317,
+          "usage": {
+            "input_tokens": 3083,
+            "output_tokens": 18860,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0008799,
+          "minutes": 3.3586870986000013,
+          "queuedMinutes": 3.254897859033329,
+          "usage": {
+            "input_tokens": 2959,
+            "output_tokens": 1168,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0011015999999999999,
+          "minutes": 2.2302497972333337,
+          "queuedMinutes": 2.092448066666668,
+          "usage": {
+            "input_tokens": 2981,
+            "output_tokens": 1607,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-8",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0008399000000000001,
+          "minutes": 2.355216752083328,
+          "queuedMinutes": 2.2429579715333334,
+          "usage": {
+            "input_tokens": 2269,
+            "output_tokens": 1226,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0023765,
+          "minutes": 2.672909918750008,
+          "queuedMinutes": 2.3598188423666637,
+          "usage": {
+            "input_tokens": 2840,
+            "output_tokens": 4185,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0072033999999999996,
+          "minutes": 3.702169785416662,
+          "queuedMinutes": 2.681232559016665,
+          "usage": {
+            "input_tokens": 3034,
+            "output_tokens": 13800,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0343408,
+          "minutes": 7.369122285416668,
+          "queuedMinutes": 2.3249021687499947,
+          "usage": {
+            "input_tokens": 3028,
+            "output_tokens": 68076,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0005342,
+          "minutes": 1.9123877444500026,
+          "queuedMinutes": 1.8405957145833334,
+          "usage": {
+            "input_tokens": 2302,
+            "output_tokens": 608,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 56.238719395816666,
+      "costUsd": 0.1165326,
+      "artboard": "designs/private-browsers-page/Desktop.html",
+      "artboardBlob": "0dd531558f9c54308ad54770dcaa9c39c8a350b0"
+    },
+    "main": [
+      {
+        "name": "PrivateBrowsersPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Running browsers",
+        "description": "Page section listing the private browser sessions that are currently running, shown as three session rows. Each row shows the session's site or title, the host Mac name, the task label, a live status badge, the start time, and an Open viewer button. The page title is part of the page header and is not included here.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "image": "main-0.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "SessionCard",
+        "description": "Full-width card row for one running browser session, showing the site and device, the task, a live status badge, the start time, and an Open viewer button.",
+        "usedBy": [
+          "Running browsers"
+        ],
+        "decision": "reuse",
+        "designMatch": "SessionCard",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "LabelValuePair",
+        "description": "Small label stacked above its value, used for the Task and Started details inside a session card.",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabelValuePair",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "StatusBadge",
+        "description": "Compact status indicator with a small dot and the text 'live' for a running session.",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusBadge",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "LabeledIconButton",
+        "description": "Labeled action button 'Open viewer' with a trailing icon.",
+        "usedBy": [
+          "SessionCard",
+          "Running browsers"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabeledIconButton",
+        "image": "shared-4.png"
+      },
+      {
+        "name": "DetailRow",
+        "description": "Repeated row with a small leading icon and one line of text, used for the session's settings link and the host machine name.",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "designMatch": "DetailRow",
+        "image": "shared-5.png"
+      },
+      {
+        "name": "CardFrame",
+        "description": "Card surface that frames one running browser session entry.",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "designMatch": "CardFrame",
+        "image": "shared-6.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "privateBrowsersApi",
+        "description": "API client that fetches the private browser sessions currently running, with each session's source site, host Mac, task, status and start time.",
+        "usedBy": [
+          "runningBrowsersStore"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "runningBrowsersStore",
+        "description": "Store that loads and holds the running private browser sessions for the page and provides the running count shown in the page summary line.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "sessionDisplayMapper",
+        "description": "Helper that converts each raw session record into display values: source site address and title, host Mac name, task text, status, and start time in local time.",
+        "usedBy": [
+          "runningBrowsersStore"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "openSessionViewerAction",
+        "description": "Action that opens the live viewer for the running session the user chooses from the list.",
+        "usedBy": [
+          "Running browsers section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 760
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 760
+        },
+        "artboard": "designs/private-browsers-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 760
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e60",
+        "rect": {
+          "x": 0,
+          "y": 777,
+          "width": 390,
+          "height": 63
+        },
+        "viewport": {
+          "width": 390,
+          "height": 840
+        },
+        "artboard": "designs/private-browsers-page/Phone.html",
+        "artboardIndex": 1,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "PrivateBrowsersPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full page: the sidebar with the Harness Hub brand, nav items and Settings, the Private browsers heading, all three session rows, and the running-count caption. Nothing is cut off at the edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d3c75188b80d9760ebd3a6b9a29c140dbcfb84dcf027d70781c7c600fce64c28",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "2009f848d68cbdef262906bb7bf5cfc39ce846f63292c26465c9912f7e2e591a"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+        "sha256": "68f913f50857394e605fa7ca59d54ec2139bdeabb78d75e893017cce957a9c79"
+      },
+      {
+        "name": "Running browsers",
+        "image": "main-0.png",
+        "elementIds": [
+          "e53"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "All three session rows are fully visible, each with site or title, host Mac, task label, status badge, start time and Open viewer button. Nothing is cut off, and no neighbouring heading or content appears, only background margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "SessionCard",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e103"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The full-width card row is visible with its site link, device, Task label and text, live badge, Started label and time, and Open viewer button. Nothing outside the card appears in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e5c1502a99459efe1bd1948ec45b7ad30ba61de7c03da8df21f182e4206926cf",
+        "priorFailures": [
+          "unrelated: SessionCard has the same picture as CardFrame: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "LabelValuePair",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e65"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Task label sits above its value 'Rotate OpenAI key', and both are whole. Only empty background lies beyond them, and no other part is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ad20c5edcf4cc2cb88aca6ebe108ffe7eacf5bc1a594a13877ea216267786af7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "StatusBadge",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole pill is shown, with rounded top and bottom edges, the dot and the text 'live'. Nothing sits beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9c593a8382aa8bfb4bb286eab23e64dc445b8043d90936d8dd903df2d82b9d31",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "LabeledIconButton",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The entire button outline is shown with the eye icon and the 'Open viewer' label. The icon is drawn before the label, a layout detail that is not a fault.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "DetailRow",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The globe icon and the line 'openai.com - Sign in' are both whole. The crop holds nothing else.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d3728c3c91252c4ef65bb72a9612e4f30c2aa75eebc89bf75013dd6af351d8d8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "CardFrame",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole card surface with its border and rounded corners on every side. Its own contents are all inside: the globe title, the host name, the Task label and value, the live chip, the Started label and time, and the Open viewer button. Nothing beside the card is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 2,
+    "main": 2,
+    "shared": 6,
+    "behaviors": 4,
+    "chargedAttempts": 21
+  },
+  "inputs": {
+    "manifest": "designs/pages/PrivateBrowsersPage.json",
+    "artboards": [
+      {
+        "name": "Private browsers: desktop",
+        "path": "designs/private-browsers-page/Desktop.html",
+        "blob": "0dd531558f9c54308ad54770dcaa9c39c8a350b0"
+      },
+      {
+        "name": "Private browsers: phone",
+        "path": "designs/private-browsers-page/Phone.html",
+        "blob": "696c2f4eda2280e0304927d7bf8a10bec21c0082"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "privateBrowsersApi",
+          "description": "API client that fetches the private browser sessions currently running, with each session's source site, host Mac, task, status and start time.",
+          "usedBy": [
+            "runningBrowsersStore"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "runningBrowsersStore",
+          "description": "Store that loads and holds the running private browser sessions for the page and provides the running count shown in the page summary line.",
+          "usedBy": [
+            "PrivateBrowsersPage"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "sessionDisplayMapper",
+          "description": "Helper that converts each raw session record into display values: source site address and title, host Mac name, task text, status, and start time in local time.",
+          "usedBy": [
+            "runningBrowsersStore"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "openSessionViewerAction",
+          "description": "Action that opens the live viewer for the running session the user chooses from the list.",
+          "usedBy": [
+            "Running browsers section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Running browsers",
+          "description": "Page section listing the private browser sessions that are currently running, shown as three session rows. Each row shows the session's site or title, the host Mac name, the task label, a live status badge, the start time, and an Open viewer button. The page title is part of the page header and is not included here."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "SessionCard",
+          "description": "Full-width card row for one running browser session, showing the site and device, the task, a live status badge, the start time, and an Open viewer button.",
+          "usedBy": [
+            "Running browsers"
+          ],
+          "decision": "reuse",
+          "library": "SessionCard"
+        },
+        {
+          "name": "LabelValuePair",
+          "description": "Small label stacked above its value, used for the Task and Started details inside a session card.",
+          "usedBy": [
+            "SessionCard"
+          ],
+          "decision": "reuse",
+          "library": "LabelValuePair"
+        },
+        {
+          "name": "StatusBadge",
+          "description": "Compact status indicator with a small dot and the text 'live' for a running session.",
+          "usedBy": [
+            "SessionCard"
+          ],
+          "decision": "reuse",
+          "library": "StatusBadge"
+        },
+        {
+          "name": "LabeledIconButton",
+          "description": "Labeled action button 'Open viewer' with a trailing icon.",
+          "usedBy": [
+            "SessionCard",
+            "Running browsers"
+          ],
+          "decision": "reuse",
+          "library": "LabeledIconButton"
+        },
+        {
+          "name": "DetailRow",
+          "description": "Repeated row with a small leading icon and one line of text, used for the session's settings link and the host machine name.",
+          "usedBy": [
+            "SessionCard"
+          ],
+          "decision": "reuse",
+          "library": "DetailRow"
+        },
+        {
+          "name": "CardFrame",
+          "description": "Card surface that frames one running browser session entry.",
+          "usedBy": [
+            "SessionCard"
+          ],
+          "decision": "reuse",
+          "library": "CardFrame"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "PrivateBrowsersPage",
+      "file": "artboard-0.png",
+      "sha256": "d3c75188b80d9760ebd3a6b9a29c140dbcfb84dcf027d70781c7c600fce64c28",
+      "width": 1440,
+      "height": 760,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "2009f848d68cbdef262906bb7bf5cfc39ce846f63292c26465c9912f7e2e591a",
+      "width": 1440,
+      "height": 760,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-1.png",
+      "sha256": "68f913f50857394e605fa7ca59d54ec2139bdeabb78d75e893017cce957a9c79",
+      "width": 390,
+      "height": 63,
+      "x": 0,
+      "y": 777
+    },
+    {
+      "name": "Running browsers",
+      "file": "main-0.png",
+      "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+      "width": 1156,
+      "height": 253,
+      "x": 252,
+      "y": 79
+    },
+    {
+      "name": "SessionCard",
+      "file": "shared-1.png",
+      "sha256": "e5c1502a99459efe1bd1948ec45b7ad30ba61de7c03da8df21f182e4206926cf",
+      "width": 1156,
+      "height": 83,
+      "x": 252,
+      "y": 249
+    },
+    {
+      "name": "LabelValuePair",
+      "file": "shared-2.png",
+      "sha256": "ad20c5edcf4cc2cb88aca6ebe108ffe7eacf5bc1a594a13877ea216267786af7",
+      "width": 204,
+      "height": 48,
+      "x": 767,
+      "y": 96
+    },
+    {
+      "name": "StatusBadge",
+      "file": "shared-3.png",
+      "sha256": "9c593a8382aa8bfb4bb286eab23e64dc445b8043d90936d8dd903df2d82b9d31",
+      "width": 63,
+      "height": 34,
+      "x": 985,
+      "y": 103
+    },
+    {
+      "name": "LabeledIconButton",
+      "file": "shared-4.png",
+      "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+      "width": 139,
+      "height": 43,
+      "x": 1248,
+      "y": 98
+    },
+    {
+      "name": "DetailRow",
+      "file": "shared-5.png",
+      "sha256": "d3728c3c91252c4ef65bb72a9612e4f30c2aa75eebc89bf75013dd6af351d8d8",
+      "width": 278,
+      "height": 28,
+      "x": 273,
+      "y": 106
+    },
+    {
+      "name": "CardFrame",
+      "file": "shared-6.png",
+      "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+      "width": 1156,
+      "height": 82,
+      "x": 252,
+      "y": 79
+    }
+  ]
+}

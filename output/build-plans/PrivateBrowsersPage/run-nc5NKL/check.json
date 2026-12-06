@@ -1,0 +1,157 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "PrivateBrowsersPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full page: the sidebar with the Harness Hub brand, nav items and Settings, the Private browsers heading, all three session rows, and the running-count caption. Nothing is cut off at the edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d3c75188b80d9760ebd3a6b9a29c140dbcfb84dcf027d70781c7c600fce64c28",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "2009f848d68cbdef262906bb7bf5cfc39ce846f63292c26465c9912f7e2e591a"
+    },
+    {
+      "name": "Phone tab bar",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e60"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+      "sha256": "68f913f50857394e605fa7ca59d54ec2139bdeabb78d75e893017cce957a9c79"
+    },
+    {
+      "name": "Running browsers",
+      "image": "main-0.png",
+      "elementIds": [
+        "e53"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "All three session rows are fully visible, each with site or title, host Mac, task label, status badge, start time and Open viewer button. Nothing is cut off, and no neighbouring heading or content appears, only background margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "SessionCard",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e103"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The full-width card row is visible with its site link, device, Task label and text, live badge, Started label and time, and Open viewer button. Nothing outside the card appears in the crop.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e5c1502a99459efe1bd1948ec45b7ad30ba61de7c03da8df21f182e4206926cf",
+      "priorFailures": [
+        "unrelated: SessionCard has the same picture as CardFrame: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "LabelValuePair",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e65"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The Task label sits above its value 'Rotate OpenAI key', and both are whole. Only empty background lies beyond them, and no other part is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ad20c5edcf4cc2cb88aca6ebe108ffe7eacf5bc1a594a13877ea216267786af7",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "StatusBadge",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e69"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole pill is shown, with rounded top and bottom edges, the dot and the text 'live'. Nothing sits beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9c593a8382aa8bfb4bb286eab23e64dc445b8043d90936d8dd903df2d82b9d31",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "LabeledIconButton",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e74"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The entire button outline is shown with the eye icon and the 'Open viewer' label. The icon is drawn before the label, a layout detail that is not a fault.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "DetailRow",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e55"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The globe icon and the line 'openai.com - Sign in' are both whole. The crop holds nothing else.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d3728c3c91252c4ef65bb72a9612e4f30c2aa75eebc89bf75013dd6af351d8d8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "CardFrame",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e54"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole card surface with its border and rounded corners on every side. Its own contents are all inside: the globe title, the host name, the Task label and value, the live chip, the Started label and time, and the Open viewer button. Nothing beside the card is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 10,
+  "layout": 2,
+  "main": 2,
+  "shared": 6,
+  "behaviors": 4,
+  "chargedAttempts": 21
+}

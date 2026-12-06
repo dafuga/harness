@@ -1,0 +1,77 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"PrivateBrowsersPage\",\"Sidebar\",\"Phone tab bar\",\"Running browsers\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nAlready listed shared components (reuse exact name to add usedBy, or skip): [\"PageTitleHeading\",\"SessionCard\",\"LabelValuePair\",\"StatusBadge\",\"LabeledIconButton\"]\nRegion 2/3 (article):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x760\ne51|e1|main||||1224x760\ne53|e51|section||Running browsers||1152x248\ne78|e53|article||||1152x72\ne79|e78|div||||272x24\ne80|e79|svg||||16x16\ne83|e79|div||||184x24\ne84|e83|a|||github.com/settings/tokens|184x24\ne85|e78|div||||184x24\ne86|e85|svg||||16x16\ne89|e85|div|||harbor-mbp-2|96x24\ne90|e78|div||||200x40\ne91|e90|div|||Session for|200x16\ne92|e90|div|||Harness UI Work|200x24\ne93|e78|div||||112x24\ne94|e93|span|||idle 6 min|96x24\nt69|e94|text|||idle 6 min|96x24\ne95|e94|span||||8x8\ne96|e78|div||||88x40\ne97|e96|div|||Started|88x16\ne98|e96|div|||23:12|88x24\ne99|e78|button|||Open viewer|128x32\nt75|e99|text|||Open viewer|128x32\ne100|e99|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0088904,
+    "minutes": 2.910725654166665,
+    "queuedMinutes": 1.690175831949998,
+    "usage": {
+      "input_tokens": 2779,
+      "output_tokens": 17225,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "SessionCard",
+        "description": "Horizontal session row card in the Running browsers list showing the session title, host, idle status, start time, and an Open viewer action.",
+        "usedBy": [
+          "Running browsers"
+        ],
+        "decision": "reuse",
+        "library": "SessionCard"
+      },
+      {
+        "name": "DetailRow",
+        "description": "Repeated row with a small leading icon and one line of text, used for the session's settings link and the host machine name.",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "library": "DetailRow"
+      },
+      {
+        "name": "LabelValuePair",
+        "description": "Stacked small label above a larger value, used for the session title (Session for / Harness UI Work) and the start time (Started / 23:12).",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      },
+      {
+        "name": "StatusBadge",
+        "description": "Compact status badge with a small dot and idle duration text (idle 6 min).",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "library": "StatusBadge"
+      },
+      {
+        "name": "LabeledIconButton",
+        "description": "Small labeled action button with a trailing icon that opens the session viewer (Open viewer).",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "library": "LabeledIconButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}

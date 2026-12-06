@@ -1,0 +1,68 @@
+{
+  "components": [
+    {
+      "name": "PageTitleHeading",
+      "description": "Page title heading 'Private browsers' at the top of the main content area.",
+      "usedBy": [
+        "PrivateBrowsersPage"
+      ],
+      "decision": "reuse",
+      "library": "PageTitleHeading"
+    },
+    {
+      "name": "SessionCard",
+      "description": "Full-width card row for one running browser session, showing the site and device, the task, a live status badge, the start time, and an Open viewer button.",
+      "usedBy": [
+        "Running browsers"
+      ],
+      "decision": "reuse",
+      "library": "SessionCard"
+    },
+    {
+      "name": "LabelValuePair",
+      "description": "Small label stacked above its value, used for the Task and Started details inside a session card.",
+      "usedBy": [
+        "SessionCard"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "StatusBadge",
+      "description": "Compact status indicator with a small dot and the text 'live' for a running session.",
+      "usedBy": [
+        "SessionCard"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "LabeledIconButton",
+      "description": "Labeled action button 'Open viewer' with a trailing icon.",
+      "usedBy": [
+        "SessionCard"
+      ],
+      "decision": "reuse",
+      "library": "LabeledIconButton"
+    },
+    {
+      "name": "DetailRow",
+      "description": "Repeated row with a small leading icon and one line of text, used for the session's settings link and the host machine name.",
+      "usedBy": [
+        "SessionCard"
+      ],
+      "decision": "reuse",
+      "library": "DetailRow"
+    },
+    {
+      "name": "CardFrame",
+      "description": "Card surface that frames one running browser session entry.",
+      "usedBy": [
+        "SessionCard"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    }
+  ],
+  "notes": []
+}

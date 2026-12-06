@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "SessionCard",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e54"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "SessionCard has the same picture as CardFrame: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+      "priorFailures": [
+        "unrelated: SessionCard has the same picture as CardFrame: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}

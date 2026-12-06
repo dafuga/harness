@@ -1,0 +1,77 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"PrivateBrowsersPage\",\"Sidebar\",\"Phone tab bar\",\"Running browsers\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/3 (Private browsers):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x760\ne51|e1|main||||1224x760\ne52|e51|h1|||Private browsers|1152x32\ne53|e51|section||Running browsers||1152x248\ne54|e53|article||||1152x72\ne55|e54|div||||272x24\ne56|e55|svg||||16x16\ne59|e55|div|||openai.com - Sign in|136x24\ne60|e54|div||||184x24\ne61|e60|svg||||16x16\ne64|e60|div|||daniel-primary-mbp|136x24\ne65|e54|div||||200x40\ne66|e65|div|||Task|200x16\ne67|e65|div|||Rotate OpenAI key|200x24\ne68|e54|div||||112x24\ne69|e68|span|||live|56x24\nt48|e69|text|||live|56x24\ne70|e69|span||||8x8\ne71|e54|div||||88x40\ne72|e71|div|||Started|88x16\ne73|e71|div|||23:41|88x24\ne74|e54|button|||Open viewer|128x32\nt54|e74|text|||Open viewer|128x32\ne75|e74|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.010212800000000001,
+    "minutes": 3.9434254722333337,
+    "queuedMinutes": 2.511647922216666,
+    "usage": {
+      "input_tokens": 2713,
+      "output_tokens": 19883,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "PageTitleHeading",
+        "description": "Page title heading 'Private browsers' at the top of the main content area.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "decision": "reuse",
+        "library": "PageTitleHeading"
+      },
+      {
+        "name": "SessionCard",
+        "description": "Full-width card row for one running browser session, showing the site and device, the task, a live status badge, the start time, and an Open viewer button.",
+        "usedBy": [
+          "Running browsers"
+        ],
+        "decision": "reuse",
+        "library": "SessionCard"
+      },
+      {
+        "name": "LabelValuePair",
+        "description": "Small label stacked above its value, used for the Task and Started details inside a session card.",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      },
+      {
+        "name": "StatusBadge",
+        "description": "Compact status indicator with a small dot and the text 'live' for a running session.",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "library": "StatusBadge"
+      },
+      {
+        "name": "LabeledIconButton",
+        "description": "Labeled action button 'Open viewer' with a trailing icon.",
+        "usedBy": [
+          "SessionCard"
+        ],
+        "decision": "reuse",
+        "library": "LabeledIconButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}

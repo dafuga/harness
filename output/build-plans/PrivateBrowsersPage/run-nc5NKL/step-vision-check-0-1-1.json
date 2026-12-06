@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Running browsers\",\"description\":\"Page section listing the private browser sessions that are currently running, shown as three session rows. Each row shows the session's site or title, the host Mac name, the task label, a live status badge, the start time, and an Open viewer button. The page title is part of the page header and is not included here.\",\"contains\":[\"svg\",\"div: openai.com - Sign in\",\"div: daniel-primary-mbp\",\"div: Task\",\"div: Rotate OpenAI key\",\"span: live\",\"div: Started\",\"div: 23:41\",\"button: Open viewer\",\"a: github.com/settings/tokens\",\"div: harbor-mbp-2\",\"div: Session for\",\"div: Harness UI Work\",\"span: idle 6 min\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"PageTitleHeading\",\"description\":\"Page title heading 'Private browsers' at the top of the main content area.\",\"contains\":[\"h1: Private browsers\"],\"holdsWhole\":[\"h1\"]}]",
+    "images": [
+      "20d08d748d402792eb98f81894b89d766f8cabc105414e47f09cee9b8aa47cdb",
+      "e2c072e1df3eb774108a93228db7d66dc285abae798a463779a1f217df5de4bc"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0023765,
+    "minutes": 2.672909918750008,
+    "queuedMinutes": 2.3598188423666637,
+    "usage": {
+      "input_tokens": 2840,
+      "output_tokens": 4185,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Running browsers",
+        "problem": "none",
+        "reason": "All three session rows are fully visible, each with site or title, host Mac, task label, status badge, start time and Open viewer button. Nothing is cut off, and no neighbouring heading or content appears, only background margin."
+      },
+      {
+        "name": "PageTitleHeading",
+        "problem": "none",
+        "reason": "The heading 'Private browsers' is fully visible with no cut-off letters. No other content is shown, only background margin around the text."
+      }
+    ]
+  },
+  "validation": "passed"
+}
