@@ -1,0 +1,86 @@
+export type MergeMode = 'squash' | 'merge';
+
+export type MergeGateName = 'pr' | 'receipt' | 'rebase' | 'focused-tests' | 'rules';
+
+export interface PullRequestInfo {
+	number: number;
+	title: string;
+	headRefName: string;
+	headRefOid: string;
+	baseRefName: string;
+	labels: string[];
+	state: string;
+}
+
+export interface RebaseResult {
+	ok: boolean;
+	head?: string;
+	base?: string;
+	tree?: string;
+	changedFiles?: string[];
+	reason?: string;
+}
+
+export interface GateCheckResult {
+	ok: boolean;
+	output?: string;
+	reason?: string;
+}
+
+export interface FailureItemInput {
+	pr: PullRequestInfo;
+	gate: MergeGateName;
+	reason: string;
+	target: string;
+}
+
+export interface ReceiptPartRow {
+	name: string;
+	component: string;
+	target: string;
+	test: string;
+	reused: boolean;
+	landed?: string;
+	checkpoint?: string;
+	computer?: string;
+	handoff?: { doctor?: string };
+	registry?: { state?: string };
+	stages: Array<{ stage: string; result: 'pass' | 'fail'; computer?: string }>;
+}
+
+export interface ReceiptGateVerdict {
+	ok: boolean;
+	reason?: string;
+	partTests: string[];
+}
+
+export interface MergePartsDeps {
+	readPr(pr: number): Promise<PullRequestInfo>;
+	readJudgingHost(): Promise<string>;
+	readReceipt(item: string, receiptRef?: string): Promise<object | null | undefined>;
+	rebaseOntoTarget(pr: PullRequestInfo, target: string): Promise<RebaseResult>;
+	runFocusedChecks(item: string, head: string): Promise<GateCheckResult>;
+	runRulesCheck(changedFiles: string[], partTests: string[]): Promise<GateCheckResult>;
+	hasRegressionLoopNotes(base: string, head: string): Promise<boolean>;
+	mergePr(pr: number, mode: MergeMode, head: string): Promise<void>;
+	openFailureItem(input: FailureItemInput): Promise<string>;
+}
+
+export interface MergePartsOptions {
+	pr: number;
+	item: string;
+	target?: string;
+	receiptRef?: string;
+	dryRun?: boolean;
+}
+
+export interface MergePartsOutcome {
+	status: 'merged' | 'dry-run-pass' | 'refused';
+	pr: number;
+	target: string;
+	mode?: MergeMode;
+	head?: string;
+	gate?: MergeGateName;
+	reason?: string;
+	trackerItem?: string;
+}
