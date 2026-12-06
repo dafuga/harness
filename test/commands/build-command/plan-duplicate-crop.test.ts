@@ -123,6 +123,22 @@ describe('duplicatePictureFaults allows distinct separate crops and single-item 
 		];
 		expect(duplicatePictureFaults(parts, singleItemListElements())).toEqual([]);
 	});
+
+	test('multi-use shared wrapper frame (Card frame) sharing exact box of one wrapped main section is allowed, while single-use wrapper is rejected', () => {
+		const box = { x: 422, y: 296, width: 596, height: 148, sha256: 'same-card' };
+		expect(
+			duplicatePictureFaults([
+				part('Capacity status', 'main-0.png', box),
+				part('Card frame', 'shared-0.png', { ...box, usedBy: ['Capacity status', 'Resource usage'] })
+			])
+		).toEqual([]);
+		expect(
+			duplicatePictureFaults([
+				part('Health summary', 'main-0.png', box),
+				part('Card frame', 'shared-0.png', { ...box, usedBy: ['Health summary'] })
+			]).length
+		).toBeGreaterThan(0);
+	});
 });
 
 describe('duplicatePictureFaults still rejects genuine duplicate crops', () => {

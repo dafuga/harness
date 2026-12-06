@@ -50,6 +50,45 @@ describe('4817f3 dropped main-0/main-1 picture sync', () => {
 			expect(review.pictures.map((p) => p.file)).toEqual(['artboard-0.png', 'main-2.png', 'shared-0.png', 'shared-1.png']);
 			expect((await runDroppedMainCheck(run, stages, review)).checked.passed).toBe(true);
 		}));
+
+	test('drops redundant single-use wrapper frame (Card frame usedBy: [Health summary]) sharing exact crop/ids so checkDesignPlan passes (am9qmv)', () =>
+		withTempRepo(async ({ root }) => {
+			const { run, stages, review } = await setupDroppedMainFixture(root, 'run-wrapper-collision', 'Card frame', false);
+			stages.main.sections = [
+				{ name: 'Health summary', description: 'Shows computer health summary.' },
+				stages.main.sections[2]
+			];
+			stages.shared.components = [
+				{
+					name: 'Card frame',
+					description: 'Reusable card container.',
+					usedBy: ['Health summary'],
+					decision: 'reuse',
+					library: 'CardFrame'
+				}
+			];
+			review.pictures = [
+				review.pictures[0],
+				{ ...review.pictures[1], name: 'Health summary' },
+				review.pictures[3],
+				review.pictures[4]
+			];
+			review.visual = [
+				review.visual[0],
+				{ ...review.visual[1], name: 'Health summary' },
+				review.visual[3],
+				review.visual[4]
+			];
+
+			const cleanup = separateMainAndSharedParts(dialogElements, stages, review, 'HubComputerDetailDialog');
+			for (const file of cleanup.removeFiles) await rm(join(run, file), { force: true });
+
+			expect(cleanup.removeFiles).toEqual(['shared-0.png']);
+			expect(stages.main.sections.map((s) => s.name)).toEqual(['Health summary', 'Dialog actions']);
+			expect(stages.shared.components.map((c) => c.name)).toEqual([]);
+			expect(review.pictures.map((p) => p.file)).toEqual(['artboard-0.png', 'main-0.png', 'main-2.png']);
+			expect((await runDroppedMainCheck(run, stages, review)).checked.passed).toBe(true);
+		}));
 });
 
 describe('4817f3 planned reuse name collision guard', () => {
