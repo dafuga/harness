@@ -42,7 +42,7 @@ function claudeRoute(item: TrackerModelItem, ladder: TrackerModelRung[], restric
 	if (route === 'computer-use') return plan([high, top], 'computer use: Sonnet high');
 	if (route === 'visual') return plan([medium, top], 'design: Sonnet medium');
 	if (!restricted && isLightClaudeWork(item, kind, sizeOf(item)))
-		return plan([haiku, medium, high, top], 'tests, docs and checks: Haiku high');
+		return plan([haiku, medium, high, top], 'tests, docs and checks: Haiku max');
 	if (kind === 'hard') return plan([high, top], 'hard work: Sonnet high');
 	return plan([medium, high, top], 'features, fixes, ops and triage: Sonnet medium');
 }

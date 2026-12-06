@@ -12,7 +12,7 @@ function claudeSteps(ladder: TrackerModelRung[]) {
 	const [haiku, sonnet, terra, , opus] = ladder;
 	const [low, medium, high] = ['low', 'medium', 'high'].map((effort) => ({ ...sonnet, effort }));
 	return {
-		haiku: { ...haiku, effort: 'medium' },
+		haiku: { ...haiku, effort: 'max' },
 		low,
 		medium,
 		high,
@@ -66,7 +66,7 @@ export function claudeTaskRoute(
 	if (type === 'computer-use') return plan([terra], 'computer use: Terra');
 	if (type === 'hard') return plan([high, top], 'hard work: Sonnet high');
 	if (!restricted && type === 'module-job')
-		return plan([haiku, medium, high, top], 'module job: Haiku medium');
+		return plan([haiku, medium, high, top], 'module job: Haiku max');
 	if (!restricted && type === 'simple')
 		return plan([low, medium, high, top], 'simple work: Sonnet low');
 	return plan([medium, high, top], 'default work: Sonnet medium');

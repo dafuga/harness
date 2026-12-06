@@ -6,7 +6,7 @@ import { buildBranch, writeLiveReceipt } from './liveReceipt';
 import type { LiveReceipt } from './liveReceipt.types';
 
 const drawingModel = 'claude-haiku-5-5';
-const drawingEffort = 'medium';
+const drawingEffort = 'max';
 const drawingModelSpec = `${drawingModel}:${drawingEffort}`;
 const drawingCli = 'claude';
 const closedStatuses = new Set(['done', 'ignored', 'cancelled']);

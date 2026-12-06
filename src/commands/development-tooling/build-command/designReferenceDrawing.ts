@@ -34,7 +34,7 @@ export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
 	desktop: 'haiku',
 	tablet: 'haiku',
 	phone: 'haiku',
-	review: 'antigravity-claude-sonnet-5-5'
+	review: 'haiku'
 };
 /** The limit of one model call: eight minutes, or HARNESS_DESIGN_CALL_MS milliseconds. */
 const callMs = () =>
@@ -55,16 +55,14 @@ export function startsWithHaiku(model: string | undefined): boolean {
 	return model === undefined || modelAliases[model.trim().toLowerCase()] === 'haiku';
 }
 
-/** The rungs a stage may use, from its first model upwards; the top model gets a second try. */
+/** The rungs a stage may use: Haiku stays on Haiku (initial + 2 retries, never escalating). */
 export function rungsFrom(model: string | undefined, stage: ReferenceStage): ReferenceRung[] {
 	const raw =
 		model === undefined ? referenceStartRung[stage] : modelAliases[model.trim().toLowerCase()];
 	if (!raw)
 		throw new ExpectedCliError('--model takes haiku, antigravity-claude-sonnet-5-5, or sonnet.');
-	if (raw === 'sonnet') return ['sonnet', 'sonnet'];
-	const first = referenceRungs.indexOf(raw);
-	const rungs = referenceRungs.slice(first);
-	return rungs.length > 1 ? rungs : [...rungs, ...rungs];
+	if (raw === 'haiku') return ['haiku', 'haiku', 'haiku'];
+	return [raw, raw];
 }
 
 const named = (stage: ReferenceStage) =>

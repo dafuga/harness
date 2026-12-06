@@ -36,23 +36,35 @@ test('launcher Haiku rung and part build defaults use max effort', async () => {
 	});
 
 	const seen: LadderStepCall[] = [];
-	const part: BuildPart = {
+	const part = {
 		name: 'Header',
 		target: 'src/Header.svelte',
-		status: 'pending',
 		stages: []
-	};
+	} as unknown as BuildPart;
 	await runPartLadder(part, {
 		computer: 'test',
 		crop: '',
 		rows: [],
-		shortlist: [{ id: 'u1', name: 'Card', path: 'src/Card.svelte', role: 'card' }],
+		shortlist: [
+			{
+				id: 'u1',
+				name: 'Card',
+				source: 'src/Card.svelte',
+				import: './Card.svelte',
+				kit: true,
+				purpose: 'Card container',
+				inputs: [],
+				states: ['default'],
+				preview: 'Card',
+				facts: []
+			}
+		],
 		reserve: async () => true,
 		release: () => {},
 		record: async () => {},
 		runStep: async (call) => {
 			seen.push(call);
-			return { status: 'review', model: call.model, costUsd: 0 };
+			return { status: 'review', model: call.model, costUsd: 0, checkPassed: false };
 		},
 		runTester: async () => ({ passed: false, detail: 'keep going' })
 	});
@@ -73,7 +85,7 @@ test('plan steps via PLAN STEPS use Haiku at max effort', async () => {
 			})
 		);
 		const session = stageSession(
-			{ name: 'Pilot', kind: 'page', budget: 1, cwd: run, verbose: false, replies: run },
+			{ name: 'Pilot', budget: 1, cwd: run, verbose: false, replies: run },
 			run
 		);
 		await proposeDesignPlan(
@@ -101,7 +113,8 @@ test(
 				budget: 2,
 				attempts: [],
 				call: async (_cwd, req) => {
-					calls.push({ model: req.model, effort: req.effort, prompt: req.prompt });
+					const callReq = req as { model: string; effort: string; prompt: string };
+					calls.push({ model: callReq.model, effort: callReq.effort, prompt: callReq.prompt });
 					const bg =
 						calls.length === 1 ? 'var(--hx-invented-surface)' : 'var(--hx-color-surface-card)';
 					return {
