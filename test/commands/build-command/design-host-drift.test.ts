@@ -8,6 +8,7 @@ const element = (id: string, tag: string, text: string, rect: Box): DesignElemen
 	...{ id, parent: 'e195', tag, role: '', label: '', text },
 	rect
 });
+const inParent = (parent: string, item: DesignElement): DesignElement => ({ ...item, parent });
 const move = (id: string, plan: Box, now?: Box) => ({ id, plan, ...(now ? { now } : {}) });
 
 /**
@@ -38,6 +39,39 @@ const confirm = [
 ];
 const elsewhere = { plan: 'daniel-primary-mbp', here: 'dcnuc3' };
 
+/**
+ * VaultSettingsPage plan run-b4LFtx, measured on Mac.home and rendered again on dcnuc3 (Linux):
+ * cross-OS font metrics shift text height/y by 1-2px (e6, e54), widen the h1 by 10px (e54) which
+ * shifts its sibling pill and dot right by 10px (e55, t38, e56), and widen shrink-to-fit text
+ * wrappers alongside their text children (e76/e77/e78, e86/e87/e88).
+ */
+const vaultPlan = [
+	inParent('e3', element('e6', 'span', 'Harness Hub', box(52, 21, 93, 18))),
+	inParent('e53', element('e54', 'h1', 'Vault settings', box(252, 21, 150, 29))),
+	inParent('e53', element('e55', 'span', '3 computers trusted', box(413, 14, 153, 28))),
+	inParent('e55', element('t38', 'text', '3 computers trusted', box(413, 14, 153, 28))),
+	inParent('e55', element('e56', 'i', '', box(424, 25, 7, 6))),
+	inParent('e71', element('e76', 'div', '', box(265, 243, 86, 44))),
+	inParent('e76', element('e77', 'div', 'Studio Mac', box(265, 243, 86, 24))),
+	inParent('e76', element('e78', 'div', 'Active now', box(265, 267, 86, 20))),
+	inParent('e81', element('e86', 'div', '', box(448, 243, 109, 44))),
+	inParent('e86', element('e87', 'div', 'Atlas Book', box(448, 243, 109, 24))),
+	inParent('e86', element('e88', 'div', 'Synced 2 min ago', box(448, 267, 109, 20)))
+];
+const vaultDrift = [
+	move('e6', box(52, 21, 93, 18), box(52, 20, 94, 20)),
+	move('e54', box(252, 21, 150, 29), box(252, 20, 160, 30)),
+	move('e55', box(413, 14, 153, 28), box(423, 14, 151, 28)),
+	move('t38', box(413, 14, 153, 28), box(423, 14, 151, 28)),
+	move('e56', box(424, 25, 7, 6), box(434, 25, 7, 6)),
+	move('e76', box(265, 243, 86, 44), box(265, 243, 88, 44)),
+	move('e77', box(265, 243, 86, 24), box(265, 243, 88, 24)),
+	move('e78', box(265, 267, 86, 20), box(265, 267, 88, 20)),
+	move('e86', box(448, 243, 109, 44), box(448, 243, 111, 44)),
+	move('e87', box(448, 243, 109, 24), box(448, 243, 111, 24)),
+	move('e88', box(448, 267, 109, 20), box(448, 267, 111, 20))
+];
+
 describe('text a plan measured on another computer, read again here', () => {
 	test('drawn wider by that host fonts only is host text drift, not moved', () => {
 		const split = hostTextDrift(plan, confirm, elsewhere);
@@ -47,20 +81,44 @@ describe('text a plan measured on another computer, read again here', () => {
 		expect(hostTextDrift(plan, confirm, { here: 'dcnuc3' }).moved).toEqual([]);
 	});
 
+	test('VaultSettingsPage cross-OS font height/y, heading width, sibling dot and text wrappers are host drift', () => {
+		const split = hostTextDrift(vaultPlan, vaultDrift, { plan: 'Mac.home', here: 'dcnuc3' });
+		expect(split.moved).toEqual([]);
+		expect(split.drift.map(({ id }) => id)).toEqual(vaultDrift.map(({ id }) => id));
+		// Same host still requires exact match.
+		expect(hostTextDrift(vaultPlan, vaultDrift, { plan: 'Mac.home', here: 'Mac.home' })).toEqual({
+			moved: vaultDrift,
+			drift: []
+		});
+	});
+
 	test('measured on this same computer still has to match exactly', () => {
 		const same = hostTextDrift(plan, confirm, { plan: 'dcnuc3', here: 'dcnuc3' });
 		expect(same).toEqual({ moved: confirm, drift: [] });
 	});
 
-	test('a box, a height, a line or a width past 4px is still moved', () => {
-		const wider = move('e196', box(547, 392, 130, 23), box(547, 392, 135, 23));
-		const taller = move('e208', box(713, 545, 79, 34), box(713, 545, 79, 36));
-		const lower = move('t7', box(505, 437, 57, 18), box(505, 439, 58, 18));
+	test('a box, a height/y past 3px, a width past font slack, or an independent shift is still moved', () => {
+		const wider = move('e196', box(547, 392, 130, 23), box(547, 392, 148, 23));
+		const taller = move('e208', box(713, 545, 79, 34), box(713, 545, 79, 38));
+		const lower = move('t7', box(505, 437, 57, 18), box(505, 441, 58, 18));
 		const shifted = move('e196', box(547, 392, 130, 23), box(560, 392, 131, 23));
 		const frame = move('e210', box(480, 300, 480, 228), box(480, 300, 482, 228));
 		const gone = move('t9', box(869, 437, 8, 18));
 		for (const one of [wider, taller, lower, shifted, frame, gone])
 			expect(hostTextDrift(plan, [one], elsewhere)).toEqual({ moved: [one], drift: [] });
+	});
+
+	test('wrapper resizing beyond its text children or child icon shifting independently still refuses', () => {
+		const host = { plan: 'Mac.home', here: 'dcnuc3' };
+		const badWrapper = move('e76', box(265, 243, 86, 44), box(265, 243, 96, 44));
+		const badIcon = move('e56', box(424, 25, 7, 6), box(439, 25, 7, 6));
+		const resizedIcon = move('e56', box(424, 25, 7, 6), box(434, 25, 10, 6));
+		const wrapSplit = hostTextDrift(vaultPlan, [badWrapper, vaultDrift[6], vaultDrift[7]], host);
+		expect(wrapSplit.moved).toEqual([badWrapper]);
+		const iconShift = hostTextDrift(vaultPlan, [vaultDrift[1], vaultDrift[2], badIcon], host);
+		expect(iconShift.moved).toEqual([badIcon]);
+		const iconResize = hostTextDrift(vaultPlan, [vaultDrift[1], vaultDrift[2], resizedIcon], host);
+		expect(iconResize.moved).toEqual([resizedIcon]);
 	});
 
 	test('a run shifts along its line by no more than the text drawn wider on that line', () => {
