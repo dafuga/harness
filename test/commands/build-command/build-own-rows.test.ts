@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import {
 	extendedReused,
+	frameOwnRows,
 	isFrameSlotSource,
 	reusedArgv
 } from '../../../src/commands/development-tooling/build-command/buildOwnRows';
 import { partJudgeArgv } from '../../../src/commands/development-tooling/build-command/buildTaskInput';
+import type { PartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
+import type { JudgedBuildRows } from '../../../src/commands/development-tooling/build-command/buildPartUses.types';
 import type {
 	BuildPart,
 	TaskBuild
@@ -87,5 +90,60 @@ describe('the check of a component a build reuses as it is', () => {
 		expect(isFrameSlotSource('{@render children?.()}')).toBe(true);
 		const unrelated = '// shows children\nlet { icon }: { icon?: Snippet } = $props();';
 		expect(isFrameSlotSource(unrelated)).toBe(false);
+	});
+});
+
+describe('frameOwnRows on extended shared parts', () => {
+	test('preserves rows and icons for extended layout parts even with children snippet', async () => {
+		const row = {
+			id: 'e1',
+			kind: 'text' as const,
+			value: 'Home',
+			box: { x: 10, y: 10, width: 40, height: 16 }
+		};
+		const icon = { id: 'e2', box: { x: 0, y: 10, width: 16, height: 16 }, name: 'home' };
+		const sidebar = part('Sidebar', [], {
+			kind: 'layout',
+			action: 'edit',
+			extended: 'HubRemindersPage',
+			registry: { mark: 'reuse-existing', state: 'differs' }
+		});
+		const card = part('Card frame', [], {
+			kind: 'component',
+			action: 'edit',
+			extended: 'HubRemindersPage',
+			registry: { mark: 'reuse-existing', state: 'differs' }
+		});
+		const page = part('HubRemindersPage', ['Sidebar', 'Card frame'], { kind: 'page' });
+		const sidebarRows = {
+			part: 'Sidebar',
+			kind: 'layout',
+			rows: [row],
+			icons: [icon]
+		} as unknown as PartRows;
+		const cardRows = {
+			part: 'Card frame',
+			kind: 'component',
+			rows: [row],
+			icons: [icon]
+		} as unknown as PartRows;
+		const fixed = {
+			parts: [sidebarRows, cardRows, { part: 'HubRemindersPage', kind: 'page', rows: [row] }]
+		} as unknown as JudgedBuildRows;
+		const run = {
+			build: { judge, parts: [sidebar, card, page] } as unknown as TaskBuild,
+			ports: {
+				source: async () => '{@render children?.()}'
+			} as unknown as Parameters<typeof frameOwnRows>[0]['ports']
+		};
+		const keptLayout = await frameOwnRows(run, sidebar, fixed, sidebarRows);
+		expect(keptLayout.rows).toEqual([row]);
+		expect(keptLayout.icons).toEqual([icon]);
+		expect(keptLayout.own).toBeUndefined();
+
+		const strippedCard = await frameOwnRows(run, card, fixed, cardRows);
+		expect(strippedCard.rows).toEqual([]);
+		expect(strippedCard.icons).toBeUndefined();
+		expect(strippedCard.own).toBe(true);
 	});
 });

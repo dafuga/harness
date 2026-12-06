@@ -48,9 +48,17 @@ export function composersOf(build: Pick<TaskBuild, 'parts'>, part: BuildPart): s
 	return above.filter(judgedInFull).map((row) => row.name);
 }
 
+const keepsFullRows = (part: BuildPart, rows: PartRows) =>
+	!extendedReused(part) ||
+	part.kind === 'layout' ||
+	Boolean(rows.shell) ||
+	Boolean(rows.slots?.length) ||
+	!rows.rows.length;
+
 /**
  * Pure: for an extended shared `children`-slot frame whose content rows are all held by its
  * composers, strip parent-owned content rows from its brief/contract while keeping its style.
+ * Shared layouts keep their full rows and icons so icon and nav changes remain in the worker brief.
  */
 export async function frameOwnRows<Row extends PartRows>(
 	run: Pick<TaskRun, 'build' | 'ports'>,
@@ -58,7 +66,7 @@ export async function frameOwnRows<Row extends PartRows>(
 	fixed: JudgedBuildRows,
 	rows: Row
 ): Promise<Row> {
-	if (!extendedReused(part) || rows.slots?.length || !rows.rows.length) return rows;
+	if (keepsFullRows(part, rows)) return rows;
 	const source = await run.ports.source(part.target);
 	if (!isFrameSlotSource(source)) return rows;
 	const above = composersOf(run.build, part).flatMap(
