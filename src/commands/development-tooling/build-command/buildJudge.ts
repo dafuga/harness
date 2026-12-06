@@ -150,11 +150,7 @@ export async function fixBuildJudge(
 async function commitJudgeOutputs(
 	root: string,
 	plan: PublishedPlan,
-	fixed: ReturnType<typeof withPhone> & {
-		pageName: string;
-		viewport: Awaited<ReturnType<typeof readDesignViewport>>;
-		captured: ReturnType<typeof judgeCapture>;
-	},
+	fixed: Parameters<typeof partFactFiles>[1],
 	boards: Awaited<ReturnType<typeof readLayoutBoards>>
 ) {
 	const rows = `${plan.folder}/part-rows.json`;
