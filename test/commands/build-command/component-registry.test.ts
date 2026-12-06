@@ -45,6 +45,65 @@ describe('the identity of a listed component', () => {
 		const desktop = 'packages/desktop/src/components/shared-primitives/CardFrame.svelte';
 		expect(findRow(rows, desktop)).toBeUndefined();
 	});
+
+	test('canonical names keep precedence over aliases across collisions, normalization, and plurals', () => {
+		const aliased = registryRow('TextButton', 's7weq1', {
+			aliases: ['StatusChip', 'status-chip', 'StatusChips']
+		});
+		const canonical = registryRow('StatusChip', 'xy6k6y');
+		for (const ordered of [
+			[aliased, canonical],
+			[canonical, aliased]
+		]) {
+			expect(findRow(ordered, `${layoutFiles}/StatusChip.svelte`)?.component).toBe('StatusChip');
+			expect(findRow(ordered, `${layoutFiles}/status-chip.svelte`)?.component).toBe('StatusChip');
+			expect(findRow(ordered, `${layoutFiles}/StatusChips.svelte`)?.component).toBe('StatusChip');
+		}
+		const pluralCanonical = [
+			registryRow('StatusChip', 'xy6k6y'),
+			registryRow('StatusChips', 'ab12cd')
+		];
+		expect(findRow(pluralCanonical, `${layoutFiles}/StatusChips.svelte`)?.component).toBe(
+			'StatusChips'
+		);
+		expect(findRow(pluralCanonical, `${layoutFiles}/StatusChip.svelte`)?.component).toBe(
+			'StatusChip'
+		);
+	});
+});
+
+describe('normalized and plural lookup matrix', () => {
+	const matrixRows = [
+		registryRow('CardFrame', 'vsg883', { aliases: ['Content card frame', 'card-shell'] }),
+		registryRow('StatusChip', 'xy6k6y', { aliases: ['FilterPill'] }),
+		registryRow('StatusEntry', 'e1'),
+		registryRow('StatusBadge', 'e2'),
+		registryRow('StatusBox', 'e3'),
+		registryRow('Status', 'e4'),
+		registryRow('Progress', 'e5'),
+		registryRow('TabItems', 'e6')
+	];
+	const cases: Array<[string, string | undefined]> = [
+		[`${layoutFiles}/card-frame.svelte`, 'CardFrame'],
+		[`${layoutFiles}/card_frame.svelte`, 'CardFrame'],
+		[`${layoutFiles}/content-card-frame.svelte`, 'CardFrame'],
+		[`${layoutFiles}/CardShell.svelte`, 'CardFrame'],
+		[`${layoutFiles}/StatusChips.svelte`, 'StatusChip'],
+		[`${layoutFiles}/FilterPills.svelte`, 'StatusChip'],
+		[`${layoutFiles}/StatusEntries.svelte`, 'StatusEntry'],
+		[`${layoutFiles}/StatusBadges.svelte`, 'StatusBadge'],
+		[`${layoutFiles}/StatusBoxes.svelte`, 'StatusBox'],
+		[`${layoutFiles}/Statuses.svelte`, 'Status'],
+		[`${layoutFiles}/TabItem.svelte`, 'TabItems'],
+		[`${layoutFiles}/Statu.svelte`, undefined],
+		[`${layoutFiles}/Progres.svelte`, undefined],
+		[`${layoutFiles}/.svelte`, undefined],
+		['packages/desktop/src/components/shared-primitives/card-frame.svelte', undefined]
+	];
+
+	test.each(cases)('resolves %s to %s', (target, expected) => {
+		expect(findRow(matrixRows, target)?.component).toBe(expected);
+	});
 });
 
 describe('the list file on the shared branch', () => {
