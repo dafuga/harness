@@ -17,5 +17,6 @@ export interface DrawSources {
 	pictures: ReferencePicture[];
 	reworkHtml?: Partial<Record<ReferenceLayout, string>>;
 	hasRework?: boolean;
+	fromApprovedRedraw?: boolean;
 	sharedShell?: SharedHubShell;
 }

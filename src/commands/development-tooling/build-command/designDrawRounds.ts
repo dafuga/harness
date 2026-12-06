@@ -59,6 +59,19 @@ const existingContent = (
 	return raw && sharedShell ? extractPageContent(raw) : raw;
 };
 
+/**
+ * Whether to enforce pixel-fill reference comparison for this draw. Reworks and --redraw runs
+ * against saved approved artboards may legitimately change shared-shell or scrim palette fills,
+ * while explicit --reference PNGs still compare surface fills.
+ * @pure
+ */
+export function shouldCompareReference(
+	compare: boolean,
+	sources: Pick<RoundsState['sources'], 'hasRework' | 'fromApprovedRedraw'>
+): boolean {
+	return compare && !sources.hasRework && !sources.fromApprovedRedraw;
+}
+
 /** Draw every layout, or only those the last check found a problem in. */
 async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 	const problems = state.checks.at(-1)?.problems;
@@ -68,7 +81,7 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 		const fix = own && correction(state.drawn, layout, own, Boolean(state.sources.sharedShell));
 		const { root, target, compare } = ask;
 		const brief = layoutBrief(state, layout);
-		const { pictures, reworkHtml, hasRework, sharedShell } = state.sources;
+		const { pictures, reworkHtml, sharedShell } = state.sources;
 		const existingHtml = existingContent(reworkHtml, layout, sharedShell, own);
 		state.drawn[layout] = await drawLayout(
 			{
@@ -77,7 +90,7 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 				layout,
 				pictures,
 				brief,
-				compare: compare && !hasRework,
+				compare: shouldCompareReference(compare, state.sources),
 				fix,
 				existingHtml,
 				sharedShell
