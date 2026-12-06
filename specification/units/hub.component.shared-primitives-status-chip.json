@@ -13,7 +13,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/StatusChip.svelte"],
-		"symbols": ["StatusChip", "example"]
+		"symbols": ["StatusChip", "example", "examples"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -23,6 +23,12 @@
 				"type": "string",
 				"required": true,
 				"description": "Short status text shown inside the chip."
+			},
+			{
+				"name": "StatusChip.tone",
+				"type": "'default' | 'warning'",
+				"required": false,
+				"default": "default"
 			}
 		],
 		"outputs": [
