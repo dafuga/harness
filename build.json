@@ -3814,7 +3814,7 @@
         "image": "layout-0.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts",
         "task": "build-krqtcjfpqw-sidebar",
         "uses": [],
         "reused": false,
@@ -3840,11 +3840,26 @@
             "minutes": 0.05302668076666669
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubRemindersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e1 [style] expected: padding 16px 12px 16px 12px, as the design draws this part (e1); seen: padding 18px 12px 20px 12px | Reused as it is from the shared component list, so judged on its own rows only: the style of e1 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (HubRemindersPage): 11 content rows (e2 text \"Harness Hub\", e5 text \"Home\", e8 text \"Tasks 3\", e12 text \"3\", e13 text \"Reminders 2\", e16 text \"2\", e17 text \"Agents\", e21 text \"Projects\", and 3 more), the size that follows from them (220x960 in the design) and the picture against layout-0.png.",
+        "module": "hub.component.shared-primitives-sidebar",
+        "registered": "070d628590fff45f6cc0d6eb0cb7556f6ed95bd9",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/sidebar.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.private-browsers-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.vault-request-review-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.vault-requests-page.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Page header",
