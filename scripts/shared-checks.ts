@@ -66,6 +66,7 @@ export async function runSharedChecks(
 				printResult(routed.result, candidate.commit, Boolean(values.json));
 				return routed.result.status === 'passed' ? 0 : 1;
 			}
+			if (abort.signal.aborted) return 130;
 		}
 		const request = candidate ? enqueueRequest(queue, candidate, values.supersede) : undefined;
 		if (getPriority() < 10) setPriority(10);
