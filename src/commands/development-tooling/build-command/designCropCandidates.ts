@@ -31,8 +31,8 @@ function measureRendered(opaqueSel: string) {
 		globalThis.getComputedStyle(el).overflowY === 'visible' &&
 		Array.from(el.children).every((c) => globalThis.getComputedStyle(c).display === 'inline');
 	const attribute = (el: Element, key: string) => (el.getAttribute(key) ?? '').slice(0, 160);
-	const named = (el: Element) =>
-		['aria-label', 'title', 'placeholder', 'alt'].map((k) => attribute(el, k)).find(Boolean) ?? '';
+	const named = (el: Element) => ['aria-label', 'title', 'placeholder', 'alt'].map((k) => attribute(el, k)).find(Boolean) ?? '';
+	const roleOf = (el: Element) => el.getAttribute('role') ?? (el.matches('button[aria-haspopup="listbox"],button[aria-haspopup="menu"]') ? 'combobox' : '');
 	const measure = (el: Element) => {
 		const style = paintStyle(el),
 			cs = globalThis.getComputedStyle(el),
@@ -42,7 +42,7 @@ function measureRendered(opaqueSel: string) {
 			shown: !el.parentElement?.closest('svg') && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
 			parent: index.get(el.parentElement!) ?? -1,
 			tag: el.tagName.toLowerCase(),
-			role: el.getAttribute('role') ?? '',
+			role: roleOf(el),
 			label: named(el),
 			placeholder: attribute(el, 'placeholder'),
 			mixed: el.children.length > 0,
