@@ -1,6 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
 import { ExpectedCliError } from '../src/core/errors';
-import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { getPriority, setPriority } from 'node:os';
 import { parseArgs } from 'node:util';
@@ -12,9 +11,15 @@ import {
 	unpinCandidate
 } from './shared-checks/checkGit';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
+import { routeSharedCheck } from './shared-checks/checkRouting';
+import { runCiPart } from './shared-checks/checkScheduling';
 import { trackerNote, trackerRecordReceipt } from './shared-checks/checkTrackerCli';
 import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
-import type { CheckCliDependencies, CheckRequest } from './shared-checks/sharedCheck.types';
+import type {
+	CheckCliDependencies,
+	CheckRequest,
+	CheckResult
+} from './shared-checks/sharedCheck.types';
 
 const usage =
 	'bun run check [--commit SHA] [--item ID] [--priority urgent|normal|low] [--release] [--exact] [--supersede REQUEST_ID] [--json]';
@@ -37,7 +42,7 @@ export async function runSharedChecks(
 		);
 		return 0;
 	}
-	const queue = new CheckQueue(deps.home);
+	const queue = new CheckQueue(deps.home, { concurrency: deps.concurrency });
 	const abort = new AbortController();
 	const stop = () => abort.abort();
 	try {
@@ -49,31 +54,69 @@ export async function runSharedChecks(
 		}
 		process.on('SIGTERM', stop);
 		process.on('SIGINT', stop);
-		const request = values.serve ? undefined : submit(queue, values);
-		const { executeCandidate } = await import('./shared-checks/checkExecution');
-		if (getPriority() < 10) setPriority(10);
-		while (!abort.signal.aborted) {
-			await workCheckQueue(queue, {
-				run: (candidate, release, signal) => executeCandidate(queue, candidate, release, signal),
-				note: deps.note,
-				recordReceipt: deps.recordReceipt,
-				signal: abort.signal
+		const candidate = values.serve ? undefined : buildCheckRequest(values);
+		if (candidate && !values.supersede && !values['ci-base']) {
+			const routed = routeSharedCheck({
+				request: candidate,
+				localSlotsUsed: queue.activeSlots(),
+				localCapacity: queue.concurrency,
+				router: deps.router
 			});
-			const result = request && queue.result(request.id);
-			if (result) {
-				if (values.json)
-					console.log(JSON.stringify({ schemaVersion: 1, ...result, commit: request!.commit }));
-				else console.log(JSON.stringify(result, null, 2));
-				return result.status === 'passed' ? 0 : 1;
+			if (routed) {
+				printResult(routed.result, candidate.commit, Boolean(values.json));
+				return routed.result.status === 'passed' ? 0 : 1;
 			}
-			await Bun.sleep(500);
 		}
-		return 130;
+		const request = candidate ? enqueueRequest(queue, candidate, values.supersede) : undefined;
+		if (getPriority() < 10) setPriority(10);
+		return await processLocalQueue({ queue, deps, request, values, signal: abort.signal });
 	} finally {
 		process.off('SIGTERM', stop);
 		process.off('SIGINT', stop);
 		queue.close();
 	}
+}
+
+async function processLocalQueue(options: {
+	queue: CheckQueue;
+	deps: CheckCliDependencies;
+	request: CheckRequest | undefined;
+	values: ReturnType<typeof checkArguments>;
+	signal: AbortSignal;
+}): Promise<number> {
+	const { queue, deps, request, values, signal } = options;
+	const { executeCandidate } = await import('./shared-checks/checkExecution');
+	const runWorker = async (): Promise<number | undefined> => {
+		while (!signal.aborted) {
+			await workCheckQueue(queue, {
+				run: (candidate, release, workerSignal) =>
+					executeCandidate(queue, candidate, release, workerSignal),
+				note: deps.note,
+				recordReceipt: deps.recordReceipt,
+				signal
+			});
+			const result = request && queue.result(request.id);
+			if (result) {
+				printResult(result, request.commit, Boolean(values.json));
+				return result.status === 'passed' ? 0 : 1;
+			}
+			await Bun.sleep(500);
+		}
+		return undefined;
+	};
+	const count = values.serve ? queue.concurrency : 1;
+	const outcomes = await Promise.all(Array.from({ length: count }, runWorker));
+	return outcomes.find((code) => code !== undefined) ?? 130;
+}
+
+function printResult(result: CheckResult, commit: string, json: boolean): void {
+	console.log(
+		JSON.stringify(
+			json ? { schemaVersion: 1, ...result, commit } : result,
+			null,
+			json ? undefined : 2
+		)
+	);
 }
 
 function checkArguments(args: string[]) {
@@ -107,12 +150,15 @@ function checkArguments(args: string[]) {
 	return values;
 }
 
-function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): CheckRequest {
-	const request = buildCheckRequest(values);
+function enqueueRequest(
+	queue: CheckQueue,
+	request: CheckRequest,
+	superseded: string | undefined
+): CheckRequest {
 	pinCandidate(request);
 	let id: string;
 	try {
-		id = queue.add(request, values.supersede);
+		id = queue.add(request, superseded);
 	} catch (error) {
 		unpinCandidate(request);
 		throw error;
@@ -159,22 +205,6 @@ function requireCleanCandidate(): void {
 		throw new ExpectedCliError(
 			'Commit the changes before submitting, or use --commit to select a committed snapshot.'
 		);
-}
-
-function runCiPart(args: string[]): number {
-	if (process.env.GITHUB_ACTIONS !== 'true' || args.length !== 2)
-		throw new ExpectedCliError(
-			'Check partitions run in GitHub Actions. Submit a combined release with bun run check --release.'
-		);
-	return (
-		spawnSync(
-			'bun',
-			['scripts/with-resources.ts', 'agent-test', '--', 'bun', 'scripts/run-checks.ts', ...args],
-			{
-				stdio: 'inherit'
-			}
-		).status ?? 1
-	);
 }
 
 if (import.meta.main) {

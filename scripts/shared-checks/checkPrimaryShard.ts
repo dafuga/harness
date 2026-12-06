@@ -27,23 +27,30 @@ async function primaryShard(signal: AbortSignal): Promise<number> {
 	};
 	let status = 75;
 	try {
+		let claim: ReturnType<CheckQueue['claimPrimarySlot']>;
 		await queue.work(async () => {
-			if (queue.pending().length) return;
-			status = await withMacHeavyTestLane(
-				{ enabled: true, signal, waitTimeoutMs: 5_000 },
-				(env, beforeStart) =>
-					runPrimaryChecks({
-						directory,
-						candidate,
-						queue,
-						resources,
-						env,
-						signal,
-						beforeStart,
-						waitTimeoutMs: 5_000
-					})
-			);
+			claim = queue.claimPrimarySlot();
 		});
+		if (claim) {
+			try {
+				status = await withMacHeavyTestLane(
+					{ enabled: true, signal, waitTimeoutMs: 5_000 },
+					(env, beforeStart) =>
+						runPrimaryChecks({
+							directory,
+							candidate,
+							queue,
+							resources,
+							env,
+							signal,
+							beforeStart,
+							waitTimeoutMs: 5_000
+						})
+				);
+			} finally {
+				queue.releaseSlot(claim.runId, claim.locks);
+			}
+		}
 	} catch (error) {
 		console.error(error instanceof Error ? error.message : 'Primary unit shard unavailable.');
 		return signal.aborted ? 130 : 75;
