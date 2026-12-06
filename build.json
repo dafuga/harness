@@ -3928,7 +3928,19 @@
         ],
         "module": "hub.component.shared-primitives-action-button",
         "registered": "4f8fb6a4553b8a1c39f44377f4fcf364368ec99f",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn",
+          "rows": 1
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/28pxe25ffv/shared-1",
+          "doctor": "wv4h9pgy2v",
+          "rows": 1
+        }
       },
       {
         "name": "Card frame",
