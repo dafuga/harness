@@ -30,6 +30,7 @@ import type {
 } from './pickTrackerModel.types';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
 import { climbedStep, geminiOverflowPick, trackerEscalation } from './trackerEscalation';
+import { guardRouteRung, routeIncidentOptions } from './trackerModelIncident';
 import { trackerExplicitModel } from './trackerExplicitModel';
 import {
 	fixedModuleRouteReason,
@@ -114,38 +115,34 @@ function automaticSelection(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
 	context: SelectionContext,
-	{ cfg, history, evidence }: TrackerModelSelectionOptions
+	{ cfg, history, evidence, qualityIncidents }: TrackerModelSelectionOptions
 ) {
 	const { kind, size, claude, preferred, geminiPreferred } = context;
 	const plan = trackerModelRoute(item, ladder, context);
-	if (plan.why === 'Gemini automatic placement')
-		return {
-			rung: geminiOverflowPick(ladder, evidence, context.geminiPlacement === 'neon'),
-			kind,
-			reason: plan.why
-		};
+	const opts = routeIncidentOptions(ladder, plan.steps, context, qualityIncidents);
+	if (plan.why === 'Gemini automatic placement') {
+		const overflow = geminiOverflowPick(ladder, evidence, context.geminiPlacement === 'neon');
+		const guarded = guardRouteRung(plan.steps, overflow, opts);
+		return { rung: guarded.rung, kind, reason: [plan.why, guarded.why].filter(Boolean).join('; ') };
+	}
 	if ([subscriptionRouteReason, fixedModuleRouteReason].includes(plan.why)) {
-		const rung = plan.steps[climbedStep(plan.steps, evidence)];
-		return { rung, kind, reason: `${kind}/${size}: ${rung.id}. ${plan.why}` };
+		const guarded = guardRouteRung(plan.steps, climbedStep(plan.steps, evidence), opts);
+		const why = [`${kind}/${size}: ${guarded.rung.id}. ${plan.why}`, guarded.why];
+		return { rung: guarded.rung, kind, reason: why.filter(Boolean).join('; ') };
 	}
 	const learned =
 		preferred || geminiPreferred
 			? { index: 0, why: [] }
 			: adjustByHistory(plan.steps, history, cfg);
 	const climbed = climbedStep(plan.steps, evidence);
-	const step = plan.steps[Math.max(learned.index, climbed)];
 	const notes = climbed > learned.index ? ['climbed past failed attempts on this item'] : [];
 	const escalation = automaticEscalation(item, ladder, context, { cfg, evidence });
-	const rung = escalation?.rung ?? step;
-	const label = claude ? `${rung.id} ${rung.effort}` : rung.id;
-	const why = [...learned.why, ...notes, escalation?.why];
-	return {
-		rung: { ...rung },
-		kind,
-		reason: [`${kind}/${size}: ${label}`, ...routeNotes(plan, context), ...why]
-			.filter(Boolean)
-			.join('; ')
-	};
+	const start = escalation?.rung ?? Math.max(learned.index, climbed);
+	const final = guardRouteRung(plan.steps, start, opts);
+	const label = claude ? `${final.rung.id} ${final.rung.effort}` : final.rung.id;
+	const why = [...learned.why, ...notes, escalation?.why, final.why];
+	const parts = [`${kind}/${size}: ${label}`, ...routeNotes(plan, context), ...why];
+	return { rung: { ...final.rung }, kind, reason: parts.filter(Boolean).join('; ') };
 }
 
 function automaticEscalation(

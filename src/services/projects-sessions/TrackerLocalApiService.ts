@@ -29,6 +29,10 @@ import {
 	readTrackerItemDetail,
 	readTrackerRunEndpoint
 } from './tracker-local-api-service/readTrackerRunEndpoint';
+import {
+	isModelIncidentRequest,
+	recordTrackerModelIncident
+} from './tracker-local-api-service/recordTrackerModelIncident';
 import type { TrackerPersistenceService } from './TrackerPersistenceService';
 
 /** Handles core item requests for the loopback listener over its shared Tracker journal. */
@@ -137,10 +141,20 @@ function trackerSpecialResponse(
 ) {
 	if (parts.length === 1 && parts[0] === 'host-work' && dependencies.options.machines)
 		return trackerHostWorkEndpoint(request, dependencies.options.machines);
+	if (isModelIncidentRequest(request, parts))
+		return recordTrackerModelIncident(request, dependencies);
 	if (request.method === 'GET' && parts[0] === 'review' && parts.length <= 2)
 		return Promise.resolve(readChiefReviews(dependencies, parts[1], readActor(request.headers)));
 	if (parts[0] === 'jobs') return trackerJobResponse(request, parts, dependencies);
 	if (isTrackerAlert(request, parts)) return trackerAlertResponse(request, parts[1], dependencies);
+	return trackerMessageOrItemSpecialResponse(request, parts, dependencies);
+}
+
+function trackerMessageOrItemSpecialResponse(
+	request: Request,
+	parts: string[],
+	dependencies: TrackerLocalApiDependencies
+) {
 	if (parts[0] === 'messages')
 		return trackerMessageEndpoint(request, parts, {
 			...dependencies,

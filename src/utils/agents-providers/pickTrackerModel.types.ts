@@ -4,6 +4,7 @@ import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelS
 import type { TrackerTaskKind, TrackerTaskType } from './classifyTrackerTask.types';
 import type { TrackerModelEvidence } from './trackerEscalation.types';
 import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
+import type { TrackerModelIncident } from './trackerModelIncident.types';
 
 export type TrackerModelHistory = Partial<Record<string, { ok: number; fail: number }>>;
 
@@ -32,6 +33,8 @@ export interface TrackerModelSelectionOptions {
 	taskTable?: TrackerTaskTable;
 	/** Failed attempts and quality incidents on this item; they climb and escalate the route. */
 	evidence?: TrackerModelEvidence;
+	/** Replicated model quality incidents; automatic picks and retries skip matching model+effort for the same kind. */
+	qualityIncidents?: readonly TrackerModelIncident[];
 	/** The Gemini route supported by the receiving host and its current policy. */
 	geminiPlacement?: 'simple' | 'overflow' | 'neon';
 	/** Use the Claude fallback while the Neon default and Codex are both held. */

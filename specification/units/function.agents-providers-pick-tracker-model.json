@@ -22,6 +22,8 @@
 			"src/utils/agents-providers/trackerEscalation.ts",
 			"src/utils/agents-providers/trackerEscalation.types.ts",
 			"src/utils/agents-providers/trackerExplicitModel.ts",
+			"src/utils/agents-providers/trackerModelIncident.ts",
+			"src/utils/agents-providers/trackerModelIncident.types.ts",
 			"src/utils/agents-providers/trackerModelRoute.ts"
 		],
 		"symbols": [
@@ -75,6 +77,16 @@
 			"TrackerGeminiAdapter",
 			"hasExplicitModel",
 			"trackerExplicitModel",
+			"matchesModelIncident",
+			"trackerModelIncident",
+			"matchingQualityIncident",
+			"skipQualityIncidents",
+			"incidentFallbackSteps",
+			"guardRouteRung",
+			"routeIncidentOptions",
+			"TrackerModelIncident",
+			"TrackerModelIncidentSkipOptions",
+			"TrackerModelIncidentSkipResult",
 			"subscriptionRouteReason",
 			"fixedModuleRouteReason",
 			"geminiTaskHold",
@@ -566,6 +578,120 @@
 				"type": "TrackerModelSelection['kind']",
 				"required": true,
 				"description": "Work kind recorded with the selection."
+			},
+			{
+				"name": "matchesModelIncident.rung",
+				"type": "{ model: string; effort?: string | null; id?: string }",
+				"required": true,
+				"description": "Candidate rung or model choice being checked against a quality incident."
+			},
+			{
+				"name": "matchesModelIncident.incident",
+				"type": "TrackerModelIncident",
+				"required": true,
+				"description": "Recorded quality incident specifying the affected model and effort."
+			},
+			{
+				"name": "trackerModelIncident.rung",
+				"type": "{ model: string; effort?: string | null; id?: string }",
+				"required": true,
+				"description": "Candidate rung or model choice to check for a blocking quality incident."
+			},
+			{
+				"name": "trackerModelIncident.kind",
+				"type": "string",
+				"required": true,
+				"description": "Task kind for which recorded quality incidents apply."
+			},
+			{
+				"name": "trackerModelIncident.incidents",
+				"type": "readonly TrackerModelIncident[]",
+				"required": false,
+				"description": "Replicated model quality incidents to check against the candidate rung."
+			},
+			{
+				"name": "skipQualityIncidents.steps",
+				"type": "readonly TrackerModelRung[]",
+				"required": true,
+				"description": "Ordered candidate rungs along the active model selection route."
+			},
+			{
+				"name": "skipQualityIncidents.startIndex",
+				"type": "number",
+				"required": true,
+				"description": "Index in the route where automatic selection begins checking candidates."
+			},
+			{
+				"name": "skipQualityIncidents.options",
+				"type": "TrackerModelIncidentSkipOptions",
+				"required": true,
+				"description": "Task kind, recorded quality incidents, and optional higher fallback rungs."
+			},
+			{
+				"name": "incidentFallbackSteps.ladder",
+				"type": "readonly TrackerModelRung[]",
+				"required": true,
+				"description": "Configured Tracker model ladder used to find higher fallback rungs."
+			},
+			{
+				"name": "incidentFallbackSteps.steps",
+				"type": "readonly TrackerModelRung[]",
+				"required": true,
+				"description": "Current route steps whose final rung anchors the fallback search."
+			},
+			{
+				"name": "incidentFallbackSteps.claudeOnly",
+				"type": "boolean",
+				"required": true,
+				"description": "Restricts fallback rungs to Claude models when only Claude is allowed."
+			},
+			{
+				"name": "guardRouteRung.steps",
+				"type": "readonly TrackerModelRung[]",
+				"required": true,
+				"description": "Ordered candidate rungs along the active model selection route."
+			},
+			{
+				"name": "guardRouteRung.startOrRung",
+				"type": "number | TrackerModelRung",
+				"required": true,
+				"description": "Starting step index or pre-selected candidate rung to check against incidents."
+			},
+			{
+				"name": "guardRouteRung.options",
+				"type": "TrackerModelIncidentSkipOptions",
+				"required": true,
+				"description": "Task kind, recorded quality incidents, and optional higher fallback rungs."
+			},
+			{
+				"name": "routeIncidentOptions.ladder",
+				"type": "readonly TrackerModelRung[]",
+				"required": true,
+				"description": "Configured Tracker model ladder used to derive fallback rungs."
+			},
+			{
+				"name": "routeIncidentOptions.steps",
+				"type": "readonly TrackerModelRung[]",
+				"required": true,
+				"description": "Active route steps used to anchor higher ladder fallbacks."
+			},
+			{
+				"name": "routeIncidentOptions.kind",
+				"type": "string",
+				"required": true,
+				"description": "Task kind used to filter matching quality incidents."
+			},
+			{
+				"name": "routeIncidentOptions.claude",
+				"type": "boolean",
+				"required": true,
+				"description": "True when selection is constrained to Claude rungs only."
+			},
+			{
+				"name": "routeIncidentOptions.incidents",
+				"type": "readonly TrackerModelIncident[]",
+				"required": false,
+				"description": "Recorded model quality incidents to enforce on the route."
 			},
 			{
 				"name": "geminiTaskHold.item",
@@ -1479,6 +1605,203 @@
 					{
 						"name": "trackerExplicitModel",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchesModelIncident",
+				"inputs": [
+					{
+						"name": "matchesModelIncident.rung",
+						"type": "{ model: string; effort?: string | null; id?: string }",
+						"required": true,
+						"description": "Candidate rung or model choice being checked against a quality incident."
+					},
+					{
+						"name": "matchesModelIncident.incident",
+						"type": "TrackerModelIncident",
+						"required": true,
+						"description": "Recorded quality incident specifying the affected model and effort."
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchesModelIncident",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerModelIncident",
+				"inputs": [
+					{
+						"name": "trackerModelIncident.rung",
+						"type": "{ model: string; effort?: string | null; id?: string }",
+						"required": true,
+						"description": "Candidate rung or model choice to check for a blocking quality incident."
+					},
+					{
+						"name": "trackerModelIncident.kind",
+						"type": "string",
+						"required": true,
+						"description": "Task kind for which recorded quality incidents apply."
+					},
+					{
+						"name": "trackerModelIncident.incidents",
+						"type": "readonly TrackerModelIncident[]",
+						"required": false,
+						"description": "Replicated model quality incidents to check against the candidate rung."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerModelIncident",
+						"type": "TrackerModelIncident | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "skipQualityIncidents",
+				"inputs": [
+					{
+						"name": "skipQualityIncidents.steps",
+						"type": "readonly TrackerModelRung[]",
+						"required": true,
+						"description": "Ordered candidate rungs along the active model selection route."
+					},
+					{
+						"name": "skipQualityIncidents.startIndex",
+						"type": "number",
+						"required": true,
+						"description": "Index in the route where automatic selection begins checking candidates."
+					},
+					{
+						"name": "skipQualityIncidents.options",
+						"type": "TrackerModelIncidentSkipOptions",
+						"required": true,
+						"description": "Task kind, recorded quality incidents, and optional higher fallback rungs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "skipQualityIncidents",
+						"type": "TrackerModelIncidentSkipResult"
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "incidentFallbackSteps",
+				"inputs": [
+					{
+						"name": "incidentFallbackSteps.ladder",
+						"type": "readonly TrackerModelRung[]",
+						"required": true,
+						"description": "Configured Tracker model ladder used to find higher fallback rungs."
+					},
+					{
+						"name": "incidentFallbackSteps.steps",
+						"type": "readonly TrackerModelRung[]",
+						"required": true,
+						"description": "Current route steps whose final rung anchors the fallback search."
+					},
+					{
+						"name": "incidentFallbackSteps.claudeOnly",
+						"type": "boolean",
+						"required": true,
+						"description": "Restricts fallback rungs to Claude models when only Claude is allowed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "incidentFallbackSteps",
+						"type": "TrackerModelRung[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "guardRouteRung",
+				"inputs": [
+					{
+						"name": "guardRouteRung.steps",
+						"type": "readonly TrackerModelRung[]",
+						"required": true,
+						"description": "Ordered candidate rungs along the active model selection route."
+					},
+					{
+						"name": "guardRouteRung.startOrRung",
+						"type": "number | TrackerModelRung",
+						"required": true,
+						"description": "Starting step index or pre-selected candidate rung to check against incidents."
+					},
+					{
+						"name": "guardRouteRung.options",
+						"type": "TrackerModelIncidentSkipOptions",
+						"required": true,
+						"description": "Task kind, recorded quality incidents, and optional higher fallback rungs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "guardRouteRung",
+						"type": "TrackerModelIncidentSkipResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "routeIncidentOptions",
+				"inputs": [
+					{
+						"name": "routeIncidentOptions.ladder",
+						"type": "readonly TrackerModelRung[]",
+						"required": true,
+						"description": "Configured Tracker model ladder used to derive fallback rungs."
+					},
+					{
+						"name": "routeIncidentOptions.steps",
+						"type": "readonly TrackerModelRung[]",
+						"required": true,
+						"description": "Active route steps used to anchor higher ladder fallbacks."
+					},
+					{
+						"name": "routeIncidentOptions.kind",
+						"type": "string",
+						"required": true,
+						"description": "Task kind used to filter matching quality incidents."
+					},
+					{
+						"name": "routeIncidentOptions.claude",
+						"type": "boolean",
+						"required": true,
+						"description": "True when selection is constrained to Claude rungs only."
+					},
+					{
+						"name": "routeIncidentOptions.incidents",
+						"type": "readonly TrackerModelIncident[]",
+						"required": false,
+						"description": "Recorded model quality incidents to enforce on the route."
+					}
+				],
+				"outputs": [
+					{
+						"name": "routeIncidentOptions",
+						"type": "TrackerModelIncidentSkipOptions"
 					}
 				],
 				"errors": [],

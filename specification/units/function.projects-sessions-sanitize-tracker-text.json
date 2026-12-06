@@ -8,8 +8,13 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/utils/projects-sessions/sanitizeTrackerText.ts"],
-		"symbols": ["sanitizeTrackerText"]
+		"source": [
+			"src/utils/projects-sessions/sanitizeTrackerText.ts"
+		],
+		"symbols": [
+			"sanitizeTrackerText",
+			"containsTrackerSecret"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -19,6 +24,12 @@
 				"type": "string",
 				"required": true,
 				"description": "Tracker text that may contain a known credential or private location."
+			},
+			{
+				"name": "containsTrackerSecret.text",
+				"type": "string",
+				"required": true,
+				"description": "Free text to check against known credential and secret patterns."
 			}
 		],
 		"outputs": [
@@ -46,6 +57,25 @@
 						"name": "sanitizeTrackerText",
 						"type": "string",
 						"description": "The input text with matched sensitive content replaced by [redacted]."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "containsTrackerSecret",
+				"inputs": [
+					{
+						"name": "containsTrackerSecret.text",
+						"type": "string",
+						"required": true,
+						"description": "Free text to check against known credential and secret patterns."
+					}
+				],
+				"outputs": [
+					{
+						"name": "containsTrackerSecret",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
