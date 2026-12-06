@@ -3806,7 +3806,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.07123811598333334,
   "taskBuild": {
@@ -3865,7 +3865,10 @@
           "owner": "PrivateBrowserViewerPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-icon-button",
+        "registered": "0700387cad7c07e3f1c0152dd2d92e4f85dd745a",
+        "scaffold": "atomic"
       },
       {
         "name": "Address field",
@@ -3886,7 +3889,10 @@
           "owner": "PrivateBrowserViewerPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-address-field",
+        "registered": "0700387cad7c07e3f1c0152dd2d92e4f85dd745a",
+        "scaffold": "atomic"
       },
       {
         "name": "Action button",
@@ -3927,7 +3933,10 @@
           "Action button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-private-browser-viewer-browser-toolbar",
+        "registered": "0700387cad7c07e3f1c0152dd2d92e4f85dd745a",
+        "scaffold": "atomic"
       },
       {
         "name": "Remote page viewer",
@@ -3940,7 +3949,10 @@
         "task": "build-cpgf7gm5rq-private-browser-viewer-remote-page-viewer",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-private-browser-viewer-remote-page-viewer",
+        "registered": "0700387cad7c07e3f1c0152dd2d92e4f85dd745a",
+        "scaffold": "atomic"
       },
       {
         "name": "Session status line",
@@ -3953,7 +3965,10 @@
         "task": "build-cpgf7gm5rq-private-browser-viewer-session-status-line",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-private-browser-viewer-session-status-line",
+        "registered": "0700387cad7c07e3f1c0152dd2d92e4f85dd745a",
+        "scaffold": "atomic"
       },
       {
         "name": "PrivateBrowserViewerPage",
@@ -3971,8 +3986,14 @@
           "Session status line"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.execution-runtimes-private-browsers-session-id",
+        "registered": "0700387cad7c07e3f1c0152dd2d92e4f85dd745a",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
