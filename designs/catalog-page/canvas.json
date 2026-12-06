@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"title": "Harness Hub: Catalog page",
+	"artboards": [
+		{
+			"file": "CatalogDesktop.html",
+			"title": "Catalog: browse and filter (desktop)",
+			"x": 0,
+			"y": 0
+		},
+		{
+			"file": "CatalogTablet.html",
+			"title": "Catalog: browse and filter (tablet)",
+			"x": 1520,
+			"y": 0
+		},
+		{
+			"file": "CatalogPhone.html",
+			"title": "Catalog: browse and filter (phone)",
+			"x": 2600,
+			"y": 0
+		}
+	]
+}
