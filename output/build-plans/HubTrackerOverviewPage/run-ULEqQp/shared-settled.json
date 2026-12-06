@@ -1,0 +1,59 @@
+{
+  "components": [
+    {
+      "name": "New project button",
+      "description": "Top bar create button, 136x40, with a 16px leading icon and the label New project.",
+      "usedBy": [
+        "Projects top bar"
+      ],
+      "decision": "adapt",
+      "library": "NewPlanButton"
+    },
+    {
+      "name": "Status filter chip",
+      "description": "Status filter item, 32px tall, labeled All or Active. The filter group shows two of them.",
+      "usedBy": [
+        "Project filter tabs"
+      ],
+      "decision": "reuse",
+      "library": "StatusFilterChip"
+    },
+    {
+      "name": "Project card",
+      "description": "Square repeated card for one project, 216x216, holding a project initial tile, the project name, and its status badge.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "adapt",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Project initial tile",
+      "description": "40x40 tile showing the project's first letter as its identity mark on each project card.",
+      "usedBy": [
+        "Project card"
+      ],
+      "decision": "adapt",
+      "library": "IconTile"
+    },
+    {
+      "name": "Status badge",
+      "description": "Compact status label with a small dot and text, showing Active on each project card.",
+      "usedBy": [
+        "Project card"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "CardFrame",
+      "description": "Card surface that holds each project's tile and name in the project list.",
+      "usedBy": [
+        "Project card"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    }
+  ],
+  "notes": []
+}

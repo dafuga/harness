@@ -1,0 +1,77 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubTrackerOverviewPage\",\"Sidebar\",\"Projects top bar\",\"Project filter tabs\",\"Project list\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/3 (header):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne51|e1|main||||1224x600\ne52|e51|header||||1224x72\ne53|e52|h1|||Projects|88x24\ne54|e52|button|||New project|136x40\nt37|e54|text|||New project|136x40\ne55|e54|svg||||16x16\ne57|e51|div||||1224x40\ne58|e57|div|tablist|||120x40\ne59|e58|div|tab||All|48x32\ne60|e58|div|tab||Active|64x32\ne61|e51|ul||||1224x472\ne62|e61|li||||216x216\ne63|e62|span|||H|40x40\ne64|e62|div||||184x40\ne65|e64|span|||Harness|184x16\ne66|e64|span|||Active|184x16\nt49|e66|text|||Active|40x16\ne67|e66|i||||8x8\ne68|e61|li||||216x216\ne69|e68|span|||F|40x40\ne70|e68|div||||184x40\ne71|e70|span|||Fluora|184x16\ne72|e70|span|||Active|184x16\nt56|e72|text|||Active|40x16\ne73|e72|i||||8x8",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0154591,
+    "minutes": 3.1052671624999997,
+    "queuedMinutes": 0.9226448333333324,
+    "usage": {
+      "input_tokens": 2696,
+      "output_tokens": 30379,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "New project button",
+        "description": "Top bar create button, 136x40, with a 16px leading icon and the label New project.",
+        "usedBy": [
+          "Projects top bar"
+        ],
+        "decision": "adapt",
+        "library": "NewPlanButton"
+      },
+      {
+        "name": "Status filter chip",
+        "description": "Status filter item, 32px tall, labeled All or Active. The filter group shows two of them.",
+        "usedBy": [
+          "Project filter tabs"
+        ],
+        "decision": "reuse",
+        "library": "StatusFilterChip"
+      },
+      {
+        "name": "Project card",
+        "description": "Square repeated card for one project, 216x216, holding a project initial tile, the project name, and its status badge.",
+        "usedBy": [
+          "Project list"
+        ],
+        "decision": "adapt",
+        "library": "CardFrame"
+      },
+      {
+        "name": "Project initial tile",
+        "description": "40x40 tile showing the project's first letter as its identity mark on each project card.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "adapt",
+        "library": "IconTile"
+      },
+      {
+        "name": "Status badge",
+        "description": "Compact status label with a small dot and text, showing Active on each project card.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "reuse",
+        "library": "StatusBadge"
+      }
+    ]
+  },
+  "validation": "passed"
+}

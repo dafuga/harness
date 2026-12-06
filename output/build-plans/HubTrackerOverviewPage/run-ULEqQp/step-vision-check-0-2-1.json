@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Project filter tabs\",\"description\":\"Row beneath the top bar holding a two-option tab list, 'All' and 'Active', used to filter the project list below.\",\"contains\":[\"div: All\",\"div: Active\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Project list\",\"description\":\"Wrapping grid of project cards below the filter tabs, ten cards in total. Each card shows a single-letter avatar (for example H for Harness and F for Fluora), the project name, and an 'Active' status label with a small status dot.\",\"contains\":[\"span: H\",\"span: Harness\",\"span: Active\",\"span: F\",\"span: Fluora\",\"span: B\",\"span: BuildFlexity\",\"span: E\",\"span: Elan\",\"span: N\",\"span: Nudge\",\"span: Harbor\",\"span: S\",\"span: Stepwise\"],\"holdsWhole\":[\"ul\"],\"section\":true}]",
+    "images": [
+      "dc2587987da1748ae6b7a2242a33a617f0d54cc9c7f302433185d0c2b543c748",
+      "b37f25c1cbcab797b3970eb2f47d826ccbddd90ce25bde086c660ae03489db5c"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-2",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0023196000000000002,
+    "minutes": 2.196078904849997,
+    "queuedMinutes": 1.8959997159666693,
+    "usage": {
+      "input_tokens": 3186,
+      "output_tokens": 4002,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Project filter tabs",
+        "problem": "none",
+        "reason": "Shows the complete two-option tab container with both 'All' and 'Active' tabs inside its border. Only cream background surrounds it, and nothing beside the tabs is included."
+      },
+      {
+        "name": "Project list",
+        "problem": "none",
+        "reason": "Shows all ten cards in two rows of five, Harness through RNG, with every card border closed. No heading or filter tabs appear beside the grid."
+      }
+    ]
+  },
+  "validation": "passed"
+}

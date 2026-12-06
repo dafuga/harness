@@ -1,0 +1,1255 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubTrackerOverviewPage",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "7w7j783617",
+    "imageFolder": "output/build-plans/HubTrackerOverviewPage/run-ULEqQp",
+    "pictures": [
+      {
+        "name": "HubTrackerOverviewPage",
+        "file": "artboard-0.png",
+        "sha256": "66fa88ae797b59c388f35893312c059ec20e09d3d25abdc27a044bfffb355fe4",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Projects top bar",
+        "file": "main-0.png",
+        "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+        "width": 1220,
+        "height": 76,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Project filter tabs",
+        "file": "main-1.png",
+        "sha256": "e24bd54760e3587372b2fa4127060a41dd5a9b236598a71369f71b8af1aaae5d",
+        "width": 1220,
+        "height": 50,
+        "x": 220,
+        "y": 68
+      },
+      {
+        "name": "Project list",
+        "file": "main-2.png",
+        "sha256": "7d7f27d0d3ff73625bdf3288cdbc529302b1d5a55f1dcecd95b01a89ba4a4128",
+        "width": 1220,
+        "height": 477,
+        "x": 220,
+        "y": 114
+      },
+      {
+        "name": "New project button",
+        "file": "shared-0.png",
+        "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+        "width": 146,
+        "height": 46,
+        "x": 1266,
+        "y": 13
+      },
+      {
+        "name": "Status filter chip",
+        "file": "shared-1.png",
+        "sha256": "fbdee739bd58a0e873b347c5b682816a449fd9126728d1c1bbd769c34a123368",
+        "width": 48,
+        "height": 34,
+        "x": 254,
+        "y": 78
+      },
+      {
+        "name": "Project card",
+        "file": "shared-2.png",
+        "sha256": "a0f626992ed5f62a75285b2a4edde5ba4692c96a440f9a46320d98bd4e063fd7",
+        "width": 227,
+        "height": 227,
+        "x": 482,
+        "y": 130
+      },
+      {
+        "name": "Project initial tile",
+        "file": "shared-3.png",
+        "sha256": "eeaa4b1678eaca9b7696ddba4730cd52c4ee2a5ff0118c34d39ee5eeef25edde",
+        "width": 44,
+        "height": 44,
+        "x": 265,
+        "y": 147
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-4.png",
+        "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+        "width": 193,
+        "height": 23,
+        "x": 265,
+        "y": 221
+      },
+      {
+        "name": "CardFrame",
+        "file": "shared-5.png",
+        "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+        "width": 227,
+        "height": 227,
+        "x": 248,
+        "y": 130
+      },
+      {
+        "name": "Project filter tabs tab",
+        "file": "shared-6.png",
+        "sha256": "ab903e934617a25588cd27cbc00e0d7d61ccf315498bf2f42cd7943db4d71fa5",
+        "width": 70,
+        "height": 34,
+        "x": 301,
+        "y": 78
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0063637,
+          "minutes": 1.7393435965333335,
+          "queuedMinutes": 0.8188837680500001,
+          "usage": {
+            "input_tokens": 2062,
+            "output_tokens": 12315,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0020973,
+          "minutes": 1.4623140888833333,
+          "queuedMinutes": 1.1230504618166668,
+          "usage": {
+            "input_tokens": 2108,
+            "output_tokens": 3773,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0014231,
+          "minutes": 0.928090106933333,
+          "queuedMinutes": 0.6889967715333333,
+          "usage": {
+            "input_tokens": 1896,
+            "output_tokens": 2467,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0102112,
+          "minutes": 3.33666100695,
+          "queuedMinutes": 1.8704344166666662,
+          "usage": {
+            "input_tokens": 2427,
+            "output_tokens": 19937,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0015142999999999999,
+          "minutes": 1.14513381875,
+          "queuedMinutes": 0.9351198125000005,
+          "usage": {
+            "input_tokens": 2273,
+            "output_tokens": 2574,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0065647,
+          "minutes": 2.5421064916666656,
+          "queuedMinutes": 1.6088943277833334,
+          "usage": {
+            "input_tokens": 2137,
+            "output_tokens": 12702,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0030218000000000003,
+          "minutes": 1.194755259716668,
+          "queuedMinutes": 0.7680347736166674,
+          "usage": {
+            "input_tokens": 2203,
+            "output_tokens": 5603,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0028048,
+          "minutes": 1.4785856242999997,
+          "queuedMinutes": 1.0686692638833328,
+          "usage": {
+            "input_tokens": 1993,
+            "output_tokens": 5211,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0154591,
+          "minutes": 3.1052671624999997,
+          "queuedMinutes": 0.9226448333333324,
+          "usage": {
+            "input_tokens": 2696,
+            "output_tokens": 30379,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0122037,
+          "minutes": 4.066804499299999,
+          "queuedMinutes": 2.3747837034833346,
+          "usage": {
+            "input_tokens": 2787,
+            "output_tokens": 23850,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0132114,
+          "minutes": 2.5188586708333345,
+          "queuedMinutes": 0.684600190283331,
+          "usage": {
+            "input_tokens": 2579,
+            "output_tokens": 25907,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0146148,
+          "minutes": 4.408708166666666,
+          "queuedMinutes": 2.3780259048666648,
+          "usage": {
+            "input_tokens": 3028,
+            "output_tokens": 28624,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0020055,
+          "minutes": 4.20552914375,
+          "queuedMinutes": 3.9399420423666673,
+          "usage": {
+            "input_tokens": 2950,
+            "output_tokens": 3421,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0080278,
+          "minutes": 3.7709201645833326,
+          "queuedMinutes": 2.6592822250000006,
+          "usage": {
+            "input_tokens": 2928,
+            "output_tokens": 15470,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-9",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0011069,
+          "minutes": 1.148516984716671,
+          "queuedMinutes": 1.0071142576333367,
+          "usage": {
+            "input_tokens": 2174,
+            "output_tokens": 1779,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0036834,
+          "minutes": 1.6617568631833342,
+          "queuedMinutes": 1.157263368749999,
+          "usage": {
+            "input_tokens": 3154,
+            "output_tokens": 6736,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0023196000000000002,
+          "minutes": 2.196078904849997,
+          "queuedMinutes": 1.8959997159666693,
+          "usage": {
+            "input_tokens": 3186,
+            "output_tokens": 4002,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-4",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0066831,
+          "minutes": 3.079758320833339,
+          "queuedMinutes": 2.109497643749998,
+          "usage": {
+            "input_tokens": 2851,
+            "output_tokens": 12796,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0071846,
+          "minutes": 2.1844356499999993,
+          "queuedMinutes": 1.173995819449999,
+          "usage": {
+            "input_tokens": 2876,
+            "output_tokens": 13794,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0056243000000000005,
+          "minutes": 2.988765472916669,
+          "queuedMinutes": 2.195008136100004,
+          "usage": {
+            "input_tokens": 2913,
+            "output_tokens": 10666,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0008433,
+          "minutes": 2.0039935229166645,
+          "queuedMinutes": 1.8908528048499953,
+          "usage": {
+            "input_tokens": 2188,
+            "output_tokens": 1249,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 51.16638352078334,
+      "costUsd": 0.12696839999999998,
+      "artboard": "designs/hub-tracker-overview-page/Desktop.html",
+      "artboardBlob": "b6e6ff2b195465142b30e52878758b0a7a918860"
+    },
+    "main": [
+      {
+        "name": "HubTrackerOverviewPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Projects top bar",
+        "description": "Top row of the main content with the 'Projects' page title (h1) and a 'New project' button that includes a small icon.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Project filter tabs",
+        "description": "Row beneath the top bar holding a two-option tab list, 'All' and 'Active', used to filter the project list below.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Project list",
+        "description": "Wrapping grid of project cards below the filter tabs, ten cards in total. Each card shows a single-letter avatar (for example H for Harness and F for Fluora), the project name, and an 'Active' status label with a small status dot.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "New project button",
+        "description": "Top bar create button, 136x40, with a 16px leading icon and the label New project.",
+        "usedBy": [
+          "Projects top bar"
+        ],
+        "decision": "adapt",
+        "designMatch": "NewPlanButton",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Status filter chip",
+        "description": "Status filter item, 32px tall, labeled All or Active. The filter group shows two of them.",
+        "usedBy": [
+          "Project filter tabs"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusFilterChip",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Project card",
+        "description": "Square repeated card for one project, 216x216, holding a project initial tile, the project name, and its status badge.",
+        "usedBy": [
+          "Project list"
+        ],
+        "decision": "adapt",
+        "designMatch": "CardFrame",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Project initial tile",
+        "description": "40x40 tile showing the project's first letter as its identity mark on each project card.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "adapt",
+        "designMatch": "IconTile",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Compact status label with a small dot and text, showing Active on each project card.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "reuse",
+        "designMatch": "StatusBadge",
+        "image": "shared-4.png"
+      },
+      {
+        "name": "CardFrame",
+        "description": "Card surface that holds each project's tile and name in the project list.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "reuse",
+        "designMatch": "CardFrame",
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Project filter tabs tab",
+        "description": "The tab inside Project filter tabs, reading \"Active\".",
+        "usedBy": [
+          "Project filter tabs"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Projects data source",
+        "description": "Supplies the list of projects, each with its name and status, for the hub overview.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Project filter store",
+        "description": "Holds the selected project filter (All or Active) and returns the projects that match it.",
+        "usedBy": [
+          "Project filter tabs",
+          "Projects grid"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project card mapper",
+        "description": "Converts each project record into card display values: a one-letter initial taken from the project name and whether the project status is Active.",
+        "usedBy": [
+          "Projects grid",
+          "Project card"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "New project action",
+        "description": "Handles presses of the New project button to begin creating a project.",
+        "usedBy": [
+          "Projects top bar"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 600
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 600
+        },
+        "artboard": "designs/hub-tracker-overview-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 600
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubTrackerOverviewPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full screenshot shows the sidebar with brand, all nav items and Settings, the Projects heading, New project button, All/Active filter, and both rows of project cards with their bottom borders. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "66fa88ae797b59c388f35893312c059ec20e09d3d25abdc27a044bfffb355fe4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671"
+      },
+      {
+        "name": "Projects top bar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Projects h1 and the New project button with its plus icon across the main-content header width, with only the header's own padding. It includes no filter tabs, cards or other parts, and nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project filter tabs",
+        "image": "main-1.png",
+        "elementIds": [
+          "e57"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete two-option tab container with both 'All' and 'Active' tabs inside its border. Only cream background surrounds it, and nothing beside the tabs is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e24bd54760e3587372b2fa4127060a41dd5a9b236598a71369f71b8af1aaae5d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project list",
+        "image": "main-2.png",
+        "elementIds": [
+          "e61"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all ten cards in two rows of five, Harness through RNG, with every card border closed. No heading or filter tabs appear beside the grid.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7d7f27d0d3ff73625bdf3288cdbc529302b1d5a55f1dcecd95b01a89ba4a4128",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "New project button",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole yellow button is visible, with its leading plus icon and the New project label. Only page margin surrounds it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status filter chip",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full All chip with its rounded edges is visible. No neighbouring chip appears in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fbdee739bd58a0e873b347c5b682816a449fd9126728d1c1bbd769c34a123368",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e68"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The whole square card is visible with its rounded border on all four sides, within the 4px margin. It holds the F initial tile, the Fluora name, and the green Active status badge, all of which belong to the card as described, with nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a0f626992ed5f62a75285b2a4edde5ba4692c96a440f9a46320d98bd4e063fd7",
+        "priorFailures": [
+          "unrelated: Project card has the same picture as CardFrame: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Project initial tile",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The complete rounded tile is visible with the H letter centred inside it. Only margin surrounds it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "eeaa4b1678eaca9b7696ddba4730cd52c4ee2a5ff0118c34d39ee5eeef25edde",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The green dot and the Active text are both fully inside the crop. The empty space to the right is background, not another part.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "CardFrame",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e62"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full rounded card surface is visible with its border on all four sides and only a small margin. It holds the H tile, the Harness name and the Active status, which are the card's own contents.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project filter tabs tab",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split Project filter tabs; whole and not blank.",
+        "model": "code",
+        "sha256": "ab903e934617a25588cd27cbc00e0d7d61ccf315498bf2f42cd7943db4d71fa5",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 12,
+    "layout": 1,
+    "main": 4,
+    "shared": 7,
+    "behaviors": 4,
+    "chargedAttempts": 21
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubTrackerOverviewPage.json",
+    "artboards": [
+      {
+        "name": "Projects overview: desktop",
+        "path": "designs/hub-tracker-overview-page/Desktop.html",
+        "blob": "b6e6ff2b195465142b30e52878758b0a7a918860"
+      },
+      {
+        "name": "Projects: phone",
+        "path": "designs/hub-tracker-overview-page/Phone.html",
+        "blob": "9413de00983f7c126a0f3989882a3ef2b2920b90"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Projects data source",
+          "description": "Supplies the list of projects, each with its name and status, for the hub overview.",
+          "usedBy": [
+            "HubTrackerOverviewPage"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Project filter store",
+          "description": "Holds the selected project filter (All or Active) and returns the projects that match it.",
+          "usedBy": [
+            "Project filter tabs",
+            "Projects grid"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Project card mapper",
+          "description": "Converts each project record into card display values: a one-letter initial taken from the project name and whether the project status is Active.",
+          "usedBy": [
+            "Projects grid",
+            "Project card"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "New project action",
+          "description": "Handles presses of the New project button to begin creating a project.",
+          "usedBy": [
+            "Projects top bar"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Projects top bar",
+          "description": "Top row of the main content with the 'Projects' page title (h1) and a 'New project' button that includes a small icon."
+        },
+        {
+          "name": "Project filter tabs",
+          "description": "Row beneath the top bar holding a two-option tab list, 'All' and 'Active', used to filter the project list below."
+        },
+        {
+          "name": "Project list",
+          "description": "Wrapping grid of project cards below the filter tabs, ten cards in total. Each card shows a single-letter avatar (for example H for Harness and F for Fluora), the project name, and an 'Active' status label with a small status dot."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "New project button",
+          "description": "Top bar create button, 136x40, with a 16px leading icon and the label New project.",
+          "usedBy": [
+            "Projects top bar"
+          ],
+          "decision": "adapt",
+          "library": "NewPlanButton"
+        },
+        {
+          "name": "Status filter chip",
+          "description": "Status filter item, 32px tall, labeled All or Active. The filter group shows two of them.",
+          "usedBy": [
+            "Project filter tabs"
+          ],
+          "decision": "reuse",
+          "library": "StatusFilterChip"
+        },
+        {
+          "name": "Project card",
+          "description": "Square repeated card for one project, 216x216, holding a project initial tile, the project name, and its status badge.",
+          "usedBy": [
+            "Project list"
+          ],
+          "decision": "adapt",
+          "library": "CardFrame"
+        },
+        {
+          "name": "Project initial tile",
+          "description": "40x40 tile showing the project's first letter as its identity mark on each project card.",
+          "usedBy": [
+            "Project card"
+          ],
+          "decision": "adapt",
+          "library": "IconTile"
+        },
+        {
+          "name": "Status badge",
+          "description": "Compact status label with a small dot and text, showing Active on each project card.",
+          "usedBy": [
+            "Project card"
+          ],
+          "decision": "reuse",
+          "library": "StatusBadge"
+        },
+        {
+          "name": "CardFrame",
+          "description": "Card surface that holds each project's tile and name in the project list.",
+          "usedBy": [
+            "Project card"
+          ],
+          "decision": "reuse",
+          "library": "CardFrame"
+        },
+        {
+          "name": "Project filter tabs tab",
+          "description": "The tab inside Project filter tabs, reading \"Active\".",
+          "usedBy": [
+            "Project filter tabs"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubTrackerOverviewPage",
+      "file": "artboard-0.png",
+      "sha256": "66fa88ae797b59c388f35893312c059ec20e09d3d25abdc27a044bfffb355fe4",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Projects top bar",
+      "file": "main-0.png",
+      "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+      "width": 1220,
+      "height": 76,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Project filter tabs",
+      "file": "main-1.png",
+      "sha256": "e24bd54760e3587372b2fa4127060a41dd5a9b236598a71369f71b8af1aaae5d",
+      "width": 1220,
+      "height": 50,
+      "x": 220,
+      "y": 68
+    },
+    {
+      "name": "Project list",
+      "file": "main-2.png",
+      "sha256": "7d7f27d0d3ff73625bdf3288cdbc529302b1d5a55f1dcecd95b01a89ba4a4128",
+      "width": 1220,
+      "height": 477,
+      "x": 220,
+      "y": 114
+    },
+    {
+      "name": "New project button",
+      "file": "shared-0.png",
+      "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+      "width": 146,
+      "height": 46,
+      "x": 1266,
+      "y": 13
+    },
+    {
+      "name": "Status filter chip",
+      "file": "shared-1.png",
+      "sha256": "fbdee739bd58a0e873b347c5b682816a449fd9126728d1c1bbd769c34a123368",
+      "width": 48,
+      "height": 34,
+      "x": 254,
+      "y": 78
+    },
+    {
+      "name": "Project card",
+      "file": "shared-2.png",
+      "sha256": "a0f626992ed5f62a75285b2a4edde5ba4692c96a440f9a46320d98bd4e063fd7",
+      "width": 227,
+      "height": 227,
+      "x": 482,
+      "y": 130
+    },
+    {
+      "name": "Project initial tile",
+      "file": "shared-3.png",
+      "sha256": "eeaa4b1678eaca9b7696ddba4730cd52c4ee2a5ff0118c34d39ee5eeef25edde",
+      "width": 44,
+      "height": 44,
+      "x": 265,
+      "y": 147
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-4.png",
+      "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+      "width": 193,
+      "height": 23,
+      "x": 265,
+      "y": 221
+    },
+    {
+      "name": "CardFrame",
+      "file": "shared-5.png",
+      "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+      "width": 227,
+      "height": 227,
+      "x": 248,
+      "y": 130
+    },
+    {
+      "name": "Project filter tabs tab",
+      "file": "shared-6.png",
+      "sha256": "ab903e934617a25588cd27cbc00e0d7d61ccf315498bf2f42cd7943db4d71fa5",
+      "width": 70,
+      "height": 34,
+      "x": 301,
+      "y": 78
+    }
+  ]
+}

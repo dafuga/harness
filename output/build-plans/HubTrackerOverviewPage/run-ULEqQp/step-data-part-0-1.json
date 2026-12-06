@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubTrackerOverviewPage outline: header (2 h1 items); div; ul (10 li items)\nRegion 1/3 (header):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne51|e1|main||||1224x600\ne52|e51|header||||1224x72\ne53|e52|h1|||Projects|88x24\ne54|e52|button|||New project|136x40\nt37|e54|text|||New project|136x40\ne55|e54|svg||||16x16\ne57|e51|div||||1224x40\ne58|e57|div|tablist|||120x40\ne59|e58|div|tab||All|48x32\ne60|e58|div|tab||Active|64x32\ne61|e51|ul||||1224x472\ne62|e61|li||||216x216\ne63|e62|span|||H|40x40\ne64|e62|div||||184x40\ne65|e64|span|||Harness|184x16\ne66|e64|span|||Active|184x16\nt49|e66|text|||Active|40x16\ne67|e66|i||||8x8\ne68|e61|li||||216x216\ne69|e68|span|||F|40x40\ne70|e68|div||||184x40\ne71|e70|span|||Fluora|184x16\ne72|e70|span|||Active|184x16\nt56|e72|text|||Active|40x16\ne73|e72|i||||8x8\nAlternate layouts summary: Projects: phone: h1:Projects, button:All, button:Active, section:Projects grid",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0063637,
+    "minutes": 1.7393435965333335,
+    "queuedMinutes": 0.8188837680500001,
+    "usage": {
+      "input_tokens": 2062,
+      "output_tokens": 12315,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Projects data source",
+        "description": "Supplies the list of projects, each with its name and status, for the hub overview.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ]
+      },
+      {
+        "name": "Project filter store",
+        "description": "Holds the selected project filter (All or Active) and returns the projects that match it.",
+        "usedBy": [
+          "Project filter tabs",
+          "Projects grid"
+        ]
+      },
+      {
+        "name": "Project card mapper",
+        "description": "Converts each project record into card display values: a one-letter initial taken from the project name and whether the project status is Active.",
+        "usedBy": [
+          "Projects grid",
+          "Project card"
+        ]
+      },
+      {
+        "name": "New project action",
+        "description": "Handles presses of the New project button to begin creating a project.",
+        "usedBy": [
+          "Projects top bar"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

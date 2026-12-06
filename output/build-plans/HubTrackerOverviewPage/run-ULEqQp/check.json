@@ -1,0 +1,189 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubTrackerOverviewPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full screenshot shows the sidebar with brand, all nav items and Settings, the Projects heading, New project button, All/Active filter, and both rows of project cards with their bottom borders. Nothing is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "66fa88ae797b59c388f35893312c059ec20e09d3d25abdc27a044bfffb355fe4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671"
+    },
+    {
+      "name": "Projects top bar",
+      "image": "main-0.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the Projects h1 and the New project button with its plus icon across the main-content header width, with only the header's own padding. It includes no filter tabs, cards or other parts, and nothing is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project filter tabs",
+      "image": "main-1.png",
+      "elementIds": [
+        "e57"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete two-option tab container with both 'All' and 'Active' tabs inside its border. Only cream background surrounds it, and nothing beside the tabs is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e24bd54760e3587372b2fa4127060a41dd5a9b236598a71369f71b8af1aaae5d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project list",
+      "image": "main-2.png",
+      "elementIds": [
+        "e61"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all ten cards in two rows of five, Harness through RNG, with every card border closed. No heading or filter tabs appear beside the grid.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7d7f27d0d3ff73625bdf3288cdbc529302b1d5a55f1dcecd95b01a89ba4a4128",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "New project button",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e54"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole yellow button is visible, with its leading plus icon and the New project label. Only page margin surrounds it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status filter chip",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e59"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full All chip with its rounded edges is visible. No neighbouring chip appears in the crop.",
+      "model": "claude-haiku-5-5",
+      "sha256": "fbdee739bd58a0e873b347c5b682816a449fd9126728d1c1bbd769c34a123368",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project card",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e68"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The whole square card is visible with its rounded border on all four sides, within the 4px margin. It holds the F initial tile, the Fluora name, and the green Active status badge, all of which belong to the card as described, with nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a0f626992ed5f62a75285b2a4edde5ba4692c96a440f9a46320d98bd4e063fd7",
+      "priorFailures": [
+        "unrelated: Project card has the same picture as CardFrame: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Project initial tile",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e63"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The complete rounded tile is visible with the H letter centred inside it. Only margin surrounds it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "eeaa4b1678eaca9b7696ddba4730cd52c4ee2a5ff0118c34d39ee5eeef25edde",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e66"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The green dot and the Active text are both fully inside the crop. The empty space to the right is background, not another part.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "CardFrame",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full rounded card surface is visible with its border on all four sides and only a small margin. It holds the H tile, the Harness name and the Active status, which are the card's own contents.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project filter tabs tab",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e60"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Cut by code from one design element to split Project filter tabs; whole and not blank.",
+      "model": "code",
+      "sha256": "ab903e934617a25588cd27cbc00e0d7d61ccf315498bf2f42cd7943db4d71fa5",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 12,
+  "layout": 1,
+  "main": 4,
+  "shared": 7,
+  "behaviors": 4,
+  "chargedAttempts": 21
+}
