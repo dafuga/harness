@@ -9,7 +9,7 @@ import type {
 	ShellNavItem,
 	ShellTabItem
 } from './designSharedShell.types';
-import { requireShellSelection } from './designHubAppMap';
+import { isMappedHubAppPage, requireShellSelection } from './designHubAppMap';
 import {
 	defaultPhoneTabCss,
 	defaultSidebarCss,
@@ -38,6 +38,7 @@ export function isNonShellTarget(target: string): boolean {
 /** Whether a page target belongs to the shared Harness Hub application shell. */
 export function usesHubShell(target: string): boolean {
 	if (isNonShellTarget(target)) return false;
+	if (isMappedHubAppPage(target)) return true;
 	const clean = target.replace(/^the page\s+/i, '').trim();
 	return /^(?:Hub|Vault|Tracker|Private|Lists|Reminders|Tasks|Plans|Scheduled|ConnectDevice|NewDevice|Xfeed)/i.test(
 		clean

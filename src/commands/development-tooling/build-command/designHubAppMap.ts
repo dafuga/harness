@@ -41,6 +41,8 @@ export const hubAppPageNav: Record<string, HubNavSelection> = {
 	hubjoinprojectpage: projects,
 	projectoverviewpage: projects,
 	projectgatepage: projects,
+	entitypage: projects,
+	catalogpage: projects,
 	hublistspage: projects,
 	hublistdetailpage: projects,
 	hublistfieldspage: projects,
@@ -59,6 +61,7 @@ export const hubAppPageNav: Record<string, HubNavSelection> = {
 	hubconnectdevicepage: settings,
 	connectdevicepage: settings,
 	newdevicecodepage: settings,
+	phonepairingpage: settings,
 	hubaboutpage: settings
 };
 
@@ -81,6 +84,11 @@ const pageKey = (target: string) =>
 	cleanTarget(target)
 		.replace(/[^a-z0-9]/gi, '')
 		.toLowerCase();
+
+/** Whether `target` is explicitly listed in the canonical Hub app page map. */
+export function isMappedHubAppPage(target: string): boolean {
+	return Boolean(hubAppPageNav[pageKey(target)]);
+}
 
 /** Expected active sidebar link and phone tab from the Hub app map; empty when unmapped. */
 export function expectedShellSelection(target: string): Partial<HubNavSelection> {

@@ -15,8 +15,7 @@ const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 const isHubAppPage = (target: string, snapshots: BoardSnapshot[]) =>
 	!isNonShellTarget(target) &&
 	!(snapshots.length > 0 && snapshots.every((s) => s.isOverlay)) &&
-	(usesHubShell(target) ||
-		snapshots.some((s) => Boolean(s.sidebar) || s.navItems.length > 0 || s.tabItems.length > 0));
+	usesHubShell(target);
 
 /** Compare Desktop/Tablet sidebar and Phone bottom tab bar against the shared Harness Hub shell. */
 export function shellConsistencyProblems(
