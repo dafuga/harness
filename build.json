@@ -4151,9 +4151,10 @@
           "component": "CardFrame",
           "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
           "owner": "vsg883",
-          "branch": "share/vsg883-card-frame-label-value",
-          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
-          "state": "reuse"
+          "branch": "build/integration-4dec",
+          "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c",
+          "state": "reuse",
+          "published": true
         },
         "stages": [
           {
@@ -4219,7 +4220,8 @@
             }
           ]
         },
-        "checkpoint": "2ffaac141baf8add2d86680c478c77875fb4856e"
+        "checkpoint": "2ffaac141baf8add2d86680c478c77875fb4856e",
+        "landed": "93217a72ced36f157d552199e67b623c0718c05e"
       },
       {
         "name": "SessionCard",
