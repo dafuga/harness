@@ -3828,7 +3828,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.1705155,
   "inventoryMinutes": 0.03989025991666667,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
@@ -4231,10 +4231,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.08810752741666657
+          },
+          {
+            "stage": "code",
+            "actor": "claude-sonnet-5-5",
+            "detail": "worker committed 7789a022b588aaa26bf444cb92371c29566b6448",
+            "costUsd": 0.1705155,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 1.3402401643
           }
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
-        "registered": "7789a022b588aaa26bf444cb92371c29566b6448"
+        "registered": "7789a022b588aaa26bf444cb92371c29566b6448",
+        "checkpoint": "7789a022b588aaa26bf444cb92371c29566b6448"
       },
       {
         "name": "Work reminders section",
