@@ -4397,6 +4397,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 10.74365857365
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7: e6 expected the icon beside \"Home Home\" (e6) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M3 11l9-8 9 8v10H3z\"/></svg>; seen another icon: <svg viewBox=\"0 0 14 14\"><rect width=\"14\" height=\"14\" rx=\"4\"/></svg> (+4 more)",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 1.4521666647245486e-7
           }
         ],
         "module": "hub.page.projects-sessions-reminders",
