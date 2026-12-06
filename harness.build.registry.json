@@ -433,13 +433,40 @@
 			"target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/PageHeader.svelte",
-				"packages/hub/test/components/shared-primitives/page-header.test.ts"
+				"packages/hub/test/components/shared-primitives/page-header.deploy-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.filter-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.game-settings-page.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-account-menu-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-agents-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-browser-viewer-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-computer-detail-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-confirm-answer-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-members-page.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-new-project-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-notification-settings-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-other-answer-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-plan-detail-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-plans-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-plans-page.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-view-spec-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-work-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.model-picker-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.phone-connection-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.private-takeover-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.thread-page.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.tracker-inbox-detail-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.vault-add-login-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.vault-import-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.vault-request-review-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/page-header.hub-reminders-page.test.ts"
 			],
-			"owner": "bgpgkd",
+			"owner": "HubRemindersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "e3c543c8a25957e744b0f86d64839595eeb411db",
-			"at": "2026-12-04T16:15:00.000Z",
+			"commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
+			"receipt": "695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7",
+			"at": "2026-12-06T10:17:24.519Z",
 			"note": "REGISTRY v1 layout"
 		},
 		{
@@ -461,13 +488,16 @@
 			"target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
-				"packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts"
+				"packages/hub/test/components/shared-primitives/phone-tab-bar.private-browsers-page.test.ts",
+				"packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts",
+				"packages/hub/test/components/shared-primitives/phone-tab-bar.hub-reminders-page.test.ts"
 			],
-			"owner": "bgpgkd",
+			"owner": "HubRemindersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "c718a229af6eb659bcae35087878f5a3a560d500",
-			"at": "2026-12-04T16:15:00.000Z",
+			"commit": "3889a020710992737182921072541e68e3bba41b",
+			"receipt": "695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7",
+			"at": "2026-12-06T10:17:34.235Z",
 			"note": "REGISTRY v1 layout"
 		},
 		{
@@ -517,13 +547,15 @@
 			"target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/SectionHeading.svelte",
-				"packages/hub/test/components/shared-primitives/section-heading.test.ts"
+				"packages/hub/test/components/shared-primitives/section-heading.test.ts",
+				"packages/hub/test/components/shared-primitives/section-heading.hub-reminders-page.test.ts"
 			],
-			"owner": "xy6k6y",
+			"owner": "HubRemindersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "f0fb795e07a603c6af8fdaee259b001be856d98e",
-			"at": "2026-12-04T16:15:00.000Z",
+			"commit": "5d668b37689dc6397a46a29c05f29385d4a807b6",
+			"receipt": "695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7",
+			"at": "2026-12-06T10:25:05.585Z",
 			"note": "REGISTRY v1; 17px; on the integration branch since PR #859"
 		},
 		{
@@ -573,13 +605,21 @@
 			"target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/Sidebar.svelte",
-				"packages/hub/test/components/shared-primitives/sidebar.test.ts"
+				"packages/hub/test/components/shared-primitives/sidebar.hub-browser-viewer-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.hub-members-page.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.private-browsers-page.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.vault-request-review-dialog.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.vault-requests-page.test.ts",
+				"packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts"
 			],
-			"owner": "bgpgkd",
+			"owner": "HubRemindersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa",
-			"at": "2026-12-04T16:15:00.000Z",
+			"commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
+			"receipt": "695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7",
+			"at": "2026-12-06T10:17:15.921Z",
 			"note": "REGISTRY v1 layout"
 		},
 		{
@@ -601,13 +641,15 @@
 			"target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/StatusChip.svelte",
-				"packages/hub/test/components/shared-primitives/status-chip.test.ts"
+				"packages/hub/test/components/shared-primitives/status-chip.test.ts",
+				"packages/hub/test/components/shared-primitives/status-chip.hub-reminders-page.test.ts"
 			],
-			"owner": "xy6k6y",
+			"owner": "HubRemindersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "6944d85aaa5a90860430588cf0384b5c011be2ec",
-			"at": "2026-12-04T16:15:00.000Z",
+			"commit": "5f7052c0cee3ab9811c2d86186888f169900843d",
+			"receipt": "695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7",
+			"at": "2026-12-06T10:24:55.727Z",
 			"note": "REGISTRY v1; text-only; brought unchanged from build/s7weq1-status-chip-handoff@d3ad9d43fe47eee7c6998a8e59687bcc64c89195"
 		},
 		{

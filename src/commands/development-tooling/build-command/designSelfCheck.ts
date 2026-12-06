@@ -27,9 +27,11 @@ import {
 	findStatusChips,
 	findTopIconBadges
 } from './designSelfCheckHeader';
-import { findContentParityExtras, findShellMeta, measureRenderLuma } from './designSelfCheckShell';
+import { findContentParityExtras } from './designSelfCheckContent';
+import { findShellMeta, measureRenderLuma } from './designSelfCheckShell';
 import { themeProblems } from './designRenderTheme';
-import { productRuleProblems, shellConsistencyProblems } from './designShellAndRuleChecks';
+import { productRuleProblems } from './designShellAndRuleChecks';
+import { shellConsistencyProblems } from './designShellChecks';
 import type { BoardSnapshot } from './designSelfCheckDefects.types';
 import type { CheckRound, DesignProblem, Rendered, SelfCheckAsk } from './designSelfCheck.types';
 

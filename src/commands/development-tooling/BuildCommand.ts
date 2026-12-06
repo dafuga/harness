@@ -60,6 +60,10 @@ function pageDrawOptions(command: Command) {
 		)
 		.option('--redraw', 'Draw an approved page again, from its approved artboards.')
 		.option(
+			'--shell-only',
+			'Re-render the shared layout shell around existing page content without redrawing it.'
+		)
+		.option(
 			'--reference <png>',
 			'Picture to draw from; repeat for more.',
 			(path: string, given: string[] = []) => [...given, path]

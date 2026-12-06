@@ -11,12 +11,13 @@
 		"level": "molecule",
 		"uses": [
 			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/SectionHeading.svelte"],
-		"symbols": ["SectionHeading", "example"]
+		"symbols": ["SectionHeading", "example", "examples"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -33,6 +34,18 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Set to 'large' for the larger heading style; any other value gives the regular size. Defaults to undefined, meaning regular size."
+			},
+			{
+				"name": "SectionHeading.variant",
+				"type": "'bar'",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "SectionHeading.count",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -60,6 +73,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}

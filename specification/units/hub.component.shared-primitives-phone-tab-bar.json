@@ -10,6 +10,7 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-nav",
 			"reports.component.shared-primitives-atoms-html-span",
@@ -21,7 +22,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"],
-		"symbols": ["PhoneTabBar", "example", "examples", "PhoneTabBar.tabIcon"]
+		"symbols": ["PhoneTabBar", "example", "examples", "PhoneTabBar.tabIcon", "PhoneTabBar.tabBody"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -34,7 +35,7 @@
 			},
 			{
 				"name": "PhoneTabBar.variant",
-				"type": "'default' | 'private-browsers'",
+				"type": "'default' | 'private-browsers' | 'counted-tabs'",
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Icon and styling set; 'private-browsers' uses the designed icon set and bar styling. Defaults to undefined, which behaves as 'default'."
@@ -79,10 +80,38 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "PhoneTabBar.tabBody",
+				"inputs": [
+					{
+						"name": "PhoneTabBar.tabBody.item",
+						"type": "(typeof items)[number]",
+						"required": true
+					},
+					{
+						"name": "PhoneTabBar.tabBody.index",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PhoneTabBar.tabBody",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",

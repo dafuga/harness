@@ -3,6 +3,7 @@ import type { Browser } from '@playwright/test';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import type { ReferenceLayout, ReferencePicture } from './designReferenceArtboards.types';
 import type { DrawnArtboard, DrawSession } from './designReferenceDrawing.types';
+import type { SharedHubShell } from './designSharedShell.types';
 
 /** The artboards drawn so far, one per layout, each at the size it was drawn for. */
 export type Drawn = Partial<Record<ReferenceLayout, DrawnArtboard & { size: ArtboardSize }>>;
@@ -25,4 +26,5 @@ export interface LayoutAsk {
 	fix?: string;
 	existingHtml?: string;
 	model?: string;
+	sharedShell?: SharedHubShell;
 }

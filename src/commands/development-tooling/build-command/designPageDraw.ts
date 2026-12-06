@@ -15,6 +15,7 @@ import { rungsFrom } from './designReferenceDrawing';
 import { openFailureItem, postBudgetStop, postDesignReview } from './designReviewPost';
 import { drawnCanvasName } from './drawnDesignApproval';
 import { findReviewFeedback } from './reviewFeedback';
+import { findPinnedDesignReview, reRenderSharedShell } from './designShellReRender';
 import type { DrawSession } from './designReferenceDrawing.types';
 import type {
 	DesignRework,
@@ -51,6 +52,11 @@ async function resolveRework(
 	options: PageDrawOptions,
 	call: DrawAdapters['call']
 ): Promise<DesignRework | undefined> {
+	if (options.shellOnly) {
+		const pinned = await findPinnedDesignReview(call, name, options.from);
+		if (pinned) return { ...pinned, feedback: '' };
+		return options.from ? { item: options.from, feedback: '' } : undefined;
+	}
 	const review = await findReviewFeedback(call, { kind: 'design', name, itemId: options.from });
 	if (options.feedback !== undefined) {
 		return {
@@ -65,6 +71,7 @@ async function resolveRework(
 
 /** Draw and self-check in a run folder, whose own `designs/` holds the canvas until published. */
 async function drawn(run: PageRun): Promise<DrawnPage> {
+	if (run.options.shellOnly) return reRenderSharedShell(run);
 	const { root, name, options, adapters, session, canvas, rework } = run;
 	const rounds = await drawRounds({
 		root,
