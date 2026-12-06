@@ -21,7 +21,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/ReminderRow.svelte"],
-		"symbols": ["ReminderRow", "example"]
+		"symbols": ["ReminderRow", "example", "examples"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -50,6 +50,12 @@
 				"name": "ReminderRow.snoozeLabel",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "ReminderRow.size",
+				"type": "'default' | 'compact'",
+				"required": false,
+				"default": "default"
 			}
 		],
 		"outputs": [
@@ -59,6 +65,10 @@
 			},
 			{
 				"name": "example",
+				"type": "unknown"
+			},
+			{
+				"name": "examples",
 				"type": "unknown"
 			}
 		],

@@ -8,6 +8,10 @@
 		doneLabel: 'Mark done',
 		snoozeLabel: 'Snooze'
 	};
+
+	export const examples = {
+		HubRemindersPage: { ...example, size: 'compact' as const }
+	};
 </script>
 
 <script lang="ts">
@@ -19,17 +23,21 @@
 		due,
 		meta,
 		doneLabel,
-		snoozeLabel
+		snoozeLabel,
+		size = 'default'
 	}: {
 		title: string;
 		due: string;
 		meta: string;
 		doneLabel: string;
 		snoozeLabel: string;
+		size?: 'default' | 'compact';
 	} = $props();
+
+	let compact = $derived(size === 'compact');
 </script>
 
-<hx-div class="reminder-row" data-harness-component="reminder-row">
+<hx-div class="reminder-row" class:compact data-harness-component="reminder-row">
 	<hx-div class="reminder-row-text">
 		<hx-span class="reminder-row-title">{title}</hx-span>
 		<hx-div class="reminder-row-meta">
@@ -40,7 +48,7 @@
 		</hx-div>
 	</hx-div>
 	<hx-div class="reminder-row-actions">
-		<ReminderRowActionButton label={doneLabel} />
+		<ReminderRowActionButton label={doneLabel} {size} />
 		<hx-button type="button" class="reminder-row-snooze" aria-label={snoozeLabel}>
 			<hx-span class="reminder-row-snooze-tile">
 				<hx-svg
@@ -189,5 +197,21 @@
 		margin: 0;
 		padding: 0;
 		color: var(--hx-color-chip-grey-text);
+	}
+
+	/* Compact (HubRemindersPage): the meta line is one 10px muted line; the clock action is 44 by 45. */
+	.reminder-row.compact .reminder-row-meta {
+		color: var(--hx-color-text-muted);
+		font-size: 10px;
+		font-weight: 400;
+		letter-spacing: normal;
+		line-height: 14px;
+	}
+
+	.reminder-row.compact .reminder-row-snooze {
+		width: 44px;
+		height: 45px;
+		min-width: 44px;
+		min-height: 45px;
 	}
 </style>
