@@ -4143,8 +4143,21 @@
           "commit": "d203571720ab99fef2a5ec098ae6d7443f3e88c3",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/NewReminderButton.svelte matches its design: 2 rows seen",
+            "minutes": 0.05196301903333127
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "SectionHeading",
