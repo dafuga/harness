@@ -1,0 +1,139 @@
+{
+	"schemaVersion": 1,
+	"revision": "7f5e85aaacea01f1cd0821327e3effcaa9498579",
+	"bugClass": {
+		"id": "gated-independent-review",
+		"title": "Independent review skipped when deterministic checks fail",
+		"cause": "An independent, potentially paid review runs only in the fallback branch of deterministic validation, so any deterministic finding suppresses the review and the results appear in separate rounds. The same issue occurs when an independent reviewer is invoked only when checks are clean, or when its results replace rather than combine with deterministic findings.",
+		"criteria": "A site exhibits this cause if its review flow conditionally skips an independent evaluator when deterministic checks produce findings, or if it selects one result set instead of combining both. Look for branching or fallback logic around deterministic findings and evaluator calls; this can occur in either service orchestration or reactive UI code that starts the review.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "deterministic.length ?",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "await visionProblems",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "Promise.allSettled(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "?? await",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "? await",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "visionProblems",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "Promise.allSettled",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "filter",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "some",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "every",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "$effect",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"deterministic",
+			"vision",
+			"review",
+			"findings",
+			"await",
+			"length",
+			"fallback",
+			"merge"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "test/commands/",
+				"weight": -3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -2
+			}
+		]
+	}
+}
