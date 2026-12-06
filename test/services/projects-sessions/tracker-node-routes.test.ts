@@ -87,7 +87,7 @@ test('without routes or unrouted rules the webhook keeps its defaults', () => {
 	const webhook = compose({ webhook: 'cos' })?.webhook;
 	expect(webhook?.routes).toBeUndefined();
 	expect(webhook?.unrouted).toBeUndefined();
-	expect(webhook?.suggestions?.length).toBeGreaterThan(1);
+	expect(webhook?.suggestions).toBeUndefined();
 });
 
 test('routes and unrouted rules need a webhook', () => {
