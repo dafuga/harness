@@ -4,16 +4,11 @@ import { hostTextDrift } from '../../../src/commands/development-tooling/build-c
 
 const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
 type Box = ReturnType<typeof box>;
-const element = (
-	id: string,
-	tag: string,
-	text: string,
-	rect: Box,
-	parent = 'e195'
-): DesignElement => ({
-	...{ id, parent, tag, role: '', label: '', text },
+const element = (id: string, tag: string, text: string, rect: Box): DesignElement => ({
+	...{ id, parent: 'e195', tag, role: '', label: '', text },
 	rect
 });
+const inParent = (parent: string, item: DesignElement): DesignElement => ({ ...item, parent });
 const move = (id: string, plan: Box, now?: Box) => ({ id, plan, ...(now ? { now } : {}) });
 
 /**
@@ -51,17 +46,17 @@ const elsewhere = { plan: 'daniel-primary-mbp', here: 'dcnuc3' };
  * wrappers alongside their text children (e76/e77/e78, e86/e87/e88).
  */
 const vaultPlan = [
-	element('e6', 'span', 'Harness Hub', box(52, 21, 93, 18), 'e3'),
-	element('e54', 'h1', 'Vault settings', box(252, 21, 150, 29), 'e53'),
-	element('e55', 'span', '3 computers trusted', box(413, 14, 153, 28), 'e53'),
-	element('t38', 'text', '3 computers trusted', box(413, 14, 153, 28), 'e55'),
-	element('e56', 'i', '', box(424, 25, 7, 6), 'e55'),
-	element('e76', 'div', '', box(265, 243, 86, 44), 'e71'),
-	element('e77', 'div', 'Studio Mac', box(265, 243, 86, 24), 'e76'),
-	element('e78', 'div', 'Active now', box(265, 267, 86, 20), 'e76'),
-	element('e86', 'div', '', box(448, 243, 109, 44), 'e81'),
-	element('e87', 'div', 'Atlas Book', box(448, 243, 109, 24), 'e86'),
-	element('e88', 'div', 'Synced 2 min ago', box(448, 267, 109, 20), 'e86')
+	inParent('e3', element('e6', 'span', 'Harness Hub', box(52, 21, 93, 18))),
+	inParent('e53', element('e54', 'h1', 'Vault settings', box(252, 21, 150, 29))),
+	inParent('e53', element('e55', 'span', '3 computers trusted', box(413, 14, 153, 28))),
+	inParent('e55', element('t38', 'text', '3 computers trusted', box(413, 14, 153, 28))),
+	inParent('e55', element('e56', 'i', '', box(424, 25, 7, 6))),
+	inParent('e71', element('e76', 'div', '', box(265, 243, 86, 44))),
+	inParent('e76', element('e77', 'div', 'Studio Mac', box(265, 243, 86, 24))),
+	inParent('e76', element('e78', 'div', 'Active now', box(265, 267, 86, 20))),
+	inParent('e81', element('e86', 'div', '', box(448, 243, 109, 44))),
+	inParent('e86', element('e87', 'div', 'Atlas Book', box(448, 243, 109, 24))),
+	inParent('e86', element('e88', 'div', 'Synced 2 min ago', box(448, 267, 109, 20)))
 ];
 const vaultDrift = [
 	move('e6', box(52, 21, 93, 18), box(52, 20, 94, 20)),
