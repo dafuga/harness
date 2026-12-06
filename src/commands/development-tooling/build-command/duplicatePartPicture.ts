@@ -17,6 +17,8 @@ function kindOf(file: string): 'main' | 'shared' | undefined {
 const boxKey = (p: PicturedPart) => [p.x, p.y, p.width, p.height].join(',');
 const wraps = (wrapper: PicturedPart, concrete: PicturedPart) =>
 	isWrapperName(wrapper.name) && Boolean(wrapper.usedBy?.includes(concrete.name));
+const wrapsMultiple = (wrapper: PicturedPart, concrete: PicturedPart) =>
+	wraps(wrapper, concrete) && (wrapper.usedBy?.length ?? 0) > 1;
 
 function boxInside(inner: PicturedPart, outer: PicturedPart): boolean {
 	return (
@@ -104,6 +106,7 @@ function crossKindFault(
 	if (singleItemPair(elements, mainPart, sharedPart) || singleItemPair(elements, sharedPart, mainPart))
 		return undefined;
 	if (boxKey(mainPart) === boxKey(sharedPart)) {
+		if (wrapsMultiple(sharedPart, mainPart)) return undefined;
 		if (mainPart.sha256 && sharedPart.sha256 && mainPart.sha256 !== sharedPart.sha256) return undefined;
 		return {
 			part: mainPart.name,

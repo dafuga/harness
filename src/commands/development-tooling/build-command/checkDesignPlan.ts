@@ -115,8 +115,8 @@ async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 }
 async function checkFinalPlanFaults(run: string, plan: CheckInput, elements: Elements, visual: Visual[]) {
 	const finalFault =
-		duplicatePictureFault(plan, elements, visual) ??
 		sharedPlanFault(plan, elements, visual) ??
+		duplicatePictureFault(plan, elements, visual) ??
 		planDesignRulesFault(elements) ??
 		(await partsSheetReviewFault(run));
 	if (finalFault) throw new ExpectedCliError(finalFault);

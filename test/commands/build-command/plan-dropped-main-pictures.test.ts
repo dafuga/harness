@@ -50,8 +50,10 @@ describe('4817f3 dropped main-0/main-1 picture sync', () => {
 			expect(review.pictures.map((p) => p.file)).toEqual(['artboard-0.png', 'main-2.png', 'shared-0.png', 'shared-1.png']);
 			expect((await runDroppedMainCheck(run, stages, review)).checked.passed).toBe(true);
 		}));
+});
 
-	test('drops redundant single-use wrapper frame (Card frame usedBy: [Health summary]) sharing exact crop/ids so checkDesignPlan passes (am9qmv)', () =>
+describe('am9qmv single-use wrapper frame collision', () => {
+	test('drops redundant single-use wrapper frame (Card frame usedBy: [Health summary]) sharing exact crop/ids so checkDesignPlan passes', () =>
 		withTempRepo(async ({ root }) => {
 			const { run, stages, review } = await setupDroppedMainFixture(root, 'run-wrapper-collision', 'Card frame', false);
 			stages.main.sections = [
