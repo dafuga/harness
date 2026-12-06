@@ -4011,6 +4011,16 @@
             "result": "fail",
             "cause": "infra",
             "minutes": 31.3868518594
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Task CLI timed out.",
+            "costUsd": 0,
+            "turns": 0,
+            "result": "fail",
+            "cause": "infra",
+            "minutes": 27.737430296016672
           }
         ],
         "action": "edit",
