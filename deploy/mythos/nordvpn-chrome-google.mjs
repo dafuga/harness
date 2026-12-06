@@ -52,7 +52,7 @@ function readCodeFileOnce(codeFile) {
 	return code;
 }
 
-async function waitForEmailCode(codeFile, timeoutMs = 180_000) {
+async function waitForEmailCode(codeFile, timeoutMs = 300_000) {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
 		const code = readCodeFileOnce(codeFile);
@@ -63,15 +63,50 @@ async function waitForEmailCode(codeFile, timeoutMs = 180_000) {
 }
 
 async function fillVerificationCode(page, code) {
-	const hidden = page.locator('input[name="code"]');
-	const digits = page.locator('input[name^="Digit "]');
-	if ((await digits.count()) === 6) {
-		for (let i = 0; i < 6; i++) {
-			await digits.nth(i).fill(code[i], { timeout: 5_000 });
-		}
-		return;
+	const digits = page.locator('input[name^="Digit "]:visible');
+	await digits.first().waitFor({ state: 'visible', timeout: 15_000 });
+	if ((await digits.count()) !== 6) {
+		throw new Error('Expected 6 visible NordVPN verification digit inputs.');
 	}
-	await hidden.fill(code, { timeout: 5_000 });
+	for (let i = 0; i < 6; i++) {
+		try {
+			await digits.nth(i).focus({ timeout: 5_000 });
+			await page.keyboard.type(code[i]);
+		} catch {
+			throw new Error(`Failed entering NordVPN verification digit ${i + 1}.`);
+		}
+	}
+}
+
+async function extractCredentials(page) {
+	const setupBtn = page
+		.getByRole('button', { name: /set up nordvpn manually|service credentials|show|reveal/iu })
+		.first();
+	if (await setupBtn.isVisible({ timeout: 2_000 }).catch(() => false)) {
+		await setupBtn.click({ timeout: 5_000 }).catch(() => undefined);
+	}
+	const inputs = page.locator('input[readonly]:visible, code:visible, pre:visible');
+	await inputs.first().waitFor({ state: 'visible', timeout: 15_000 });
+	const openvpnUser = (
+		(await inputs
+			.nth(0)
+			.inputValue()
+			.catch(() => '')) ||
+		(await inputs.nth(0).textContent()) ||
+		''
+	).trim();
+	const openvpnPassword = (
+		(await inputs
+			.nth(1)
+			.inputValue()
+			.catch(() => '')) ||
+		(await inputs.nth(1).textContent()) ||
+		''
+	).trim();
+	if (!openvpnUser || !openvpnPassword) {
+		throw new Error('Could not read NordVPN service credentials from dashboard.');
+	}
+	return { openvpnUser, openvpnPassword };
 }
 
 async function main() {
@@ -79,7 +114,7 @@ async function main() {
 		options: {
 			'cdp-url': { type: 'string', default: 'http://127.0.0.1:9333' },
 			'code-file': { type: 'string', default: DEFAULT_CODE_FILE },
-			'wait-ms': { type: 'string', default: '180000' }
+			'wait-ms': { type: 'string', default: '300000' }
 		}
 	});
 	const pw = await loadPlaywright();
@@ -121,6 +156,10 @@ async function main() {
 		if (await verifyLink.isVisible({ timeout: 3_000 }).catch(() => false)) {
 			await verifyLink.click({ timeout: 10_000 });
 			await page.waitForURL((u) => new URL(u).pathname === CODE_PATH, { timeout: 15_000 });
+			await page
+				.locator('input[name^="Digit "]:visible')
+				.first()
+				.waitFor({ state: 'visible', timeout: 15_000 });
 			process.stdout.write(
 				JSON.stringify({ status: 'email-code-required', codeFile: values['code-file'] }) + '\n'
 			);
@@ -129,28 +168,8 @@ async function main() {
 			await page.waitForURL((u) => new URL(u).pathname === CREDENTIALS_PATH, { timeout: 20_000 });
 		}
 
-		const inputs = page.locator('input[readonly], code, pre').filter({ visible: true });
-		await inputs.first().waitFor({ state: 'visible', timeout: 15_000 });
-		const openvpnUser = (
-			(await inputs
-				.nth(0)
-				.inputValue()
-				.catch(() => '')) ||
-			(await inputs.nth(0).textContent()) ||
-			''
-		).trim();
-		const openvpnPassword = (
-			(await inputs
-				.nth(1)
-				.inputValue()
-				.catch(() => '')) ||
-			(await inputs.nth(1).textContent()) ||
-			''
-		).trim();
-		if (!openvpnUser || !openvpnPassword) {
-			throw new Error('Could not read NordVPN service credentials from dashboard.');
-		}
-		storeNordVpnKeychain({ openvpnUser, openvpnPassword });
+		const creds = await extractCredentials(page);
+		storeNordVpnKeychain(creds);
 		process.stdout.write(
 			JSON.stringify({
 				status: 'stored',
