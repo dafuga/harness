@@ -3813,7 +3813,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.6898960999999999,
   "inventoryMinutes": 0.08349150333333334,
   "taskBuild": {
@@ -4502,6 +4502,9 @@
           "props": "{ label, variant = 'outlined', onclick }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-PrivateBrowsersPage/.cache/harness/part-tester/PrivateBrowsersPage/run-nc5NKL/sheet.png"
     }
   }
 }
