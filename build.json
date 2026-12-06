@@ -4347,6 +4347,13 @@
           "added": [
             "packages/hub/test/components/shared-primitives/status-badge.hub-members-page.test.ts"
           ]
+        },
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "host",
+          "action": "rejudge",
+          "why": "the host lost the worker or browser",
+          "freeUsed": true
         }
       },
       {
