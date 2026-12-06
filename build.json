@@ -4039,7 +4039,16 @@
           "owner": "VaultSettingsPage",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-wmyeh91y1s-action-button for hub.component.shared-primitives-action-button at bd97b30164f0409087e742fc797819bb807a43cf",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.20346213125000165
+          }
+        ],
         "module": "hub.component.shared-primitives-action-button",
         "registered": "bd97b30164f0409087e742fc797819bb807a43cf",
         "scaffold": "atomic"
