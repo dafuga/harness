@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { ExpectedCliError } from '../../../core/errors';
+import { refuseDesignRouteWhenApproved } from './approvedBuildDesign';
 import { routeBuildDesign } from './buildDesignRoute';
 import { buildInventory } from './buildInventory';
 import { buildRequest } from './buildStages';
@@ -35,6 +36,7 @@ export async function startLiveBuild(kind: BuildKind, name: string, options: Bui
 	};
 	const taskBuild = await prepareTaskBuild(receipt, options);
 	if (taskBuild) receipt.taskBuild = taskBuild;
+	else await refuseDesignRouteWhenApproved(kind, name);
 	const commit = await writeLiveReceipt(receipt);
 	return publishingReceipt(item.id, () => recordInventory(receipt, commit, options));
 }
@@ -56,9 +58,15 @@ async function recordInventory(receipt: LiveReceipt, commit: string, options: Bu
 	receipt.status = 'awaiting-design';
 	const inventoryCommit = await writeLiveReceipt(receipt, commit);
 	if (receipt.taskBuild) return continueTaskBuild(receipt, inventoryCommit);
+	return startOrRouteDesign(receipt, inventoryCommit, options);
+}
+
+async function startOrRouteDesign(receipt: LiveReceipt, commit: string, options: BuildOptions) {
 	const built =
-		receipt.kind === 'page' ? await startTaskBuild(receipt, inventoryCommit, options) : undefined;
-	return built ?? routeBuildDesign(receipt, inventoryCommit);
+		receipt.kind === 'page' ? await startTaskBuild(receipt, commit, options) : undefined;
+	if (built) return built;
+	await refuseDesignRouteWhenApproved(receipt.kind, receipt.name);
+	return routeBuildDesign(receipt, commit);
 }
 
 export async function manageLiveBuild(
@@ -82,7 +90,7 @@ export async function manageLiveBuild(
 	});
 }
 
-function resumeLiveBuild(
+async function resumeLiveBuild(
 	receipt: LiveReceipt,
 	commit: string,
 	options: { concurrency?: string } = {}
@@ -95,7 +103,7 @@ function resumeLiveBuild(
 			? receipt
 			: continueTaskBuild(receipt, commit);
 	if (receipt.status === 'awaiting-design' || receipt.status === 'routing-design')
-		return routeBuildDesign(receipt, commit);
+		return startOrRouteDesign(receipt, commit, options);
 	throw new ExpectedCliError(
 		'The design route is recorded. The selected model requires the pipeline runner.'
 	);
