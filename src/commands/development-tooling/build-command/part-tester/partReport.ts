@@ -1,10 +1,12 @@
 // @harness-uid u_kw7hf3onif
 import { eyeReviewLine, eyeSummary, toleratedHead } from './partEyeLines';
 import type { PartReport } from './partTester.types';
+import { sizesLine } from './partThemes';
 import { isUnread } from './partUnread';
 
 const shownRows = 14;
 const clip = (line: string) => (line.length > 330 ? line.slice(0, 327) + '...' : line);
+const night = ({ theme }: { theme?: string }) => (theme ? ` ${theme}` : '');
 
 /**
  * Pure: the verdict as the worker reads it: each failed row as what was expected and what was
@@ -22,7 +24,7 @@ export function partReportLines(report: PartReport, file?: string): string[] {
 		.slice(0, shownRows)
 		.map((row) =>
 			clip(
-				`- ${row.row} [${row.check} ${row.viewport}] expected: ${row.expected}; seen: ${row.seen}`
+				`- ${row.row} [${row.check} ${row.viewport}${night(row)}] expected: ${row.expected}; seen: ${row.seen}`
 			)
 		);
 	const more =
@@ -35,7 +37,8 @@ export function partReportLines(report: PartReport, file?: string): string[] {
 	const notes = report.notes.map((note) => clip(`note: ${note}`));
 	const last = report.failures.some(isUnread) ? unread : fixed;
 	const eye = report.eyeReview ? [clip(eyeReviewLine(report.eyeReview))] : [];
-	return [head, ...rows, ...more, ...notes, ...eye, ...(failed ? [last] : [])];
+	const tail = [...notes, ...eye, ...(failed ? [last] : [])];
+	return [head, ...sizesLine(report), ...rows, ...more, ...tail];
 }
 
 /** Pure: where a judgement handed to another computer was captured; nothing for one made here. */
@@ -63,5 +66,6 @@ export function partReportSummary(report: PartReport): string {
 	if (!first) return `${report.rows} rows seen${eye}`;
 	const more = report.failures.length > 1 ? ` (+${report.failures.length - 1} more)` : '';
 	if (isUnread(first)) return `${unreadSummary(first.seen)}${more}${capturedWords(report)}`;
-	return `${first.row} expected ${first.expected}; seen ${first.seen}${more}${eye}`;
+	const where = first.theme ? `In the ${first.theme} theme: ` : '';
+	return `${where}${first.row} expected ${first.expected}; seen ${first.seen}${more}${eye}`;
 }

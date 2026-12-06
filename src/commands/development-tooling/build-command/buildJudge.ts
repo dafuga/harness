@@ -7,29 +7,20 @@ import { promisify } from 'node:util';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
-import { contractGate } from './buildGateScope';
 import { handOverFix } from './judge-host/handOverFix';
 import { judgeAway, judgeCapture } from './judge-host/judgePlace';
 import type { JudgeScope } from './buildLookGate.types';
 import { partFactFiles } from './buildPartFacts';
-import { withCrops } from './buildPartCrops';
-import { withInnerContent } from './buildPartInner';
-import { readLayoutBoards, saveLayoutBoards } from './buildLayoutBoards';
+import { saveLayoutBoards } from './buildLayoutBoards';
 import { judgedPlan } from './buildLayoutPlan';
 import { onBoard } from './buildLayoutSlot';
-import { withDesignLooks } from './buildPartLooks';
-import { buildPartRows } from './buildPartRows';
-import { withUnshownUses } from './buildPartUses';
+import { gatedThemes, sizedThemes } from './buildThemeRows';
 import { partStem } from './buildTaskInput';
-import { readDesignLooks } from './designLook';
-import { readPhoneDesign, withPhone } from './designPhone';
-import { artboardPicture } from './designRender';
 import { readDesignViewport } from './designViewport';
 import { commitPaths } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
 import { partReportSummary } from './part-tester/partReport';
 import { partTesterEntry, partTesterFolder, partTesterHash } from './part-tester/partTesterHash';
-import { withThemeColours } from './buildThemeTokens';
 import type { PartReport } from './part-tester/partTester.types';
 import type { BuildJudge, BuildPart, PublishedPlan } from './buildTask.types';
 
@@ -53,12 +44,6 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
 	const parsed = text === undefined ? undefined : schema.safeParse(JSON.parse(text));
 	return parsed?.success ? parsed.data : undefined;
 }
-
-const designLooksOf = (root: string, plan: PublishedPlan, tree: z.infer<typeof elements>) =>
-	readDesignLooks(root, plan.name, tree, {
-		folder: plan.folder,
-		designRevision: plan.designRevision
-	});
 
 /** The plan's crops and design tree; none without them, or in a project without the tester. */
 async function judgedTree(root: string, plan: PublishedPlan) {
@@ -101,58 +86,18 @@ export async function fixBuildJudge(
 	if (away) return handOverFix(away, root, saved, scope);
 	// Read before any rendering: its tools change the environment of this process.
 	const captured = judgeCapture(env);
-	const { main, shared, data } = plan;
-	// A layout part of another artboard (a phone tab bar) is read from that artboard, at its size.
-	const boards = await readLayoutBoards(root, plan);
-	const read = { main, shared, data, visual: crops.visual, elements: tree, boards };
-	const base = withUnshownUses(buildPartRows(read), read);
-	// The plan holds rectangles only: how each element looks is read again from the artboard.
-	const design = await designLooksOf(root, plan, tree);
-	// Each colour is named as the app theme's token of that value: a worker writes no literal.
-	const tokens = 'tokens' in design ? design.tokens : undefined;
-	const named = await withThemeColours(
-		withDesignLooks(base, read, design),
-		root,
-		scope.target,
-		tokens
-	);
 	// The page has no crop of its own: it is held against the whole artboard where its rows lie.
 	const cropped = new Set(crops.visual.filter((crop) => crop.elementIds.length).map((c) => c.name));
-	const pages = main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
-	// Each part is held against its design picture, or marked with why it has none.
-	const held = (image: string) => existsSync(join(root, plan.folder, image));
-	const pictured = withCrops(named, await picturedParts(root, plan, pages), held, tree);
-	// A crop tells what no element box does: where the content of a painted box sits inside it.
-	const looked = await withInnerContent(pictured, join(root, plan.folder));
-	const { block, said } = contractGate(looked, plan, scope.parts);
-	if (block) throw new ExpectedCliError(block);
+	const pages = plan.main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
+	const input = { root, plan, pages, visual: crops.visual, elements: tree, target: scope.target };
+	// Each theme's rows are read and gated before anything is paid for.
+	const themes = await gatedThemes(input, scope.parts);
 	if (mockTaskRunner([], env)) return undefined;
-	// At the phone size the page is the phone artboard, read whole; each section is its share
-	// of that artboard and is judged on it before the page.
-	const phoned = withPhone(
-		looked,
-		pages.map((part) => part.name),
-		await readPhoneDesign(root, plan.name),
-		phoneJudgeParts(main, shared, pages)
-	);
+	// Then the tablet and phone artboards of each theme: at those sizes the page is that artboard.
+	const { rows: sized, boards } = await sizedThemes(input, themes);
 	// A built part is pictured in a page of the size the plan measured the design at.
 	const viewport = await readDesignViewport(root, plan);
-	const fixed = { ...phoned, pageName: plan.name, viewport, captured };
-	const rows = await commitJudgeOutputs(root, plan, fixed, boards);
-	const out = join(root, '.cache/harness/part-tester', plan.name, basename(plan.folder));
-	await mkdir(out, { recursive: true });
-	const libs = env.LD_LIBRARY_PATH;
-	await testerStarts(root, env, libs);
-	return { rows, hash: await partTesterHash(root, rows), out, ...(libs ? { libs } : {}), ...said };
-}
-
-/** Write and commit fixed part rows, part facts and secondary layout board files. */
-async function commitJudgeOutputs(
-	root: string,
-	plan: PublishedPlan,
-	fixed: Parameters<typeof partFactFiles>[1],
-	boards: Awaited<ReturnType<typeof readLayoutBoards>>
-) {
+	const fixed = { ...sized, pageName: plan.name, viewport, captured };
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	// The same facts in the words of a brief: a brief too long for the task queue names its file.
@@ -162,7 +107,17 @@ async function commitJudgeOutputs(
 	const kept = await saveLayoutBoards(root, plan.folder, boards);
 	const paths = [rows, ...facts.map((file) => file.path), ...kept];
 	await commitPaths(new GitAdapter(root), `chore: fix the part rows of ${plan.name}`, paths);
-	return rows;
+	const out = join(root, '.cache/harness/part-tester', plan.name, basename(plan.folder));
+	await mkdir(out, { recursive: true });
+	const libs = env.LD_LIBRARY_PATH;
+	await testerStarts(root, env, libs);
+	return {
+		rows,
+		hash: await partTesterHash(root, rows),
+		out,
+		...(libs ? { libs } : {}),
+		...themes.said
+	};
 }
 
 /** Primary-artboard sections and shared non-backdrop layouts that share the phone artboard. */
@@ -176,13 +131,6 @@ export const phoneJudgeParts = (
 ];
 
 /** The planned parts with the picture each is held against: a page without one, the whole artboard's. */
-async function picturedParts(root: string, plan: PublishedPlan, pages: PublishedPlan['main']) {
-	const whole = await artboardPicture(root, plan.folder);
-	return [...plan.main, ...plan.shared].map((part) =>
-		pages.includes(part) && !part.image ? { ...part, image: whole } : part
-	);
-}
-
 /**
  * A tester that cannot start its browser would fail every part after its paid turn. Start it
  * once first, with only what a task check is given: the library folder arrives as a flag.

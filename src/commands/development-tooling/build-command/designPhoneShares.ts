@@ -1,5 +1,13 @@
 // @harness-uid u_kw7hf3onif
-import type { ContractRow, PartRows, PhoneFacts, PhoneShare } from './buildPartRows.types';
+import { boxInside } from './buildLayoutSlot';
+import type {
+	ContractRow,
+	DesignBox,
+	PartRows,
+	PhoneFacts,
+	PhoneShare
+} from './buildPartRows.types';
+import type { PartIcon } from './part-tester/partIcon.types';
 import type { PlanPart } from './buildTask.types';
 
 const fold = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -134,5 +142,45 @@ export function pageShares(sections: PlanPart[], drawn: ContractRow[], owners: s
 	return sections.flatMap((section): PhoneShare[] => {
 		const ids = drawn.filter((_, index) => owners[index].includes(section.name)).map((r) => r.id);
 		return ids.length ? [{ part: section.name, rows: [...new Set(ids)] }] : [];
+	});
+}
+
+/** Pure: a shared page-header layout's rows, absent desktop ids, and icons inside its box. */
+export function headerShare(
+	part: PartRows,
+	rows: ContractRow[],
+	icons: PartIcon[],
+	box: DesignBox
+) {
+	const kept = new Set(part.rows.filter((row) => phoneShows(rows, row)).map((row) => row.id));
+	const absent = [...new Set(part.rows.map((row) => row.id))].filter((id) => !kept.has(id));
+	const own = icons.filter((icon) => boxInside(icon.box, box));
+	return { rows, absent, ...(own.length ? { icons: own } : {}) };
+}
+
+/** Measure the top page-header box of a rendered phone artboard, if visible. */
+export function readPhoneHeaderBox(page: { evaluate<T>(fn: () => T): Promise<T> }) {
+	return page.evaluate(() => {
+		const doc = globalThis.document;
+		const dialogs = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],.psheet';
+		const open = [...doc.body.querySelectorAll(dialogs)]
+			.filter((el) => el.checkVisibility())
+			.at(-1);
+		const scope = open ?? doc.body;
+		const origin = open ? open.getBoundingClientRect().top : 0;
+		const hit = [...scope.querySelectorAll('header,[class*="page-head"]')].find((el) => {
+			if (!el.checkVisibility({ checkOpacity: true })) return false;
+			if (el.closest('nav,aside') || (!open && el.closest(dialogs))) return false;
+			const b = el.getBoundingClientRect();
+			return b.height >= 32 && b.height <= 140 && b.width >= 200 && b.top - origin <= 48;
+		});
+		if (!hit) return undefined;
+		const b = hit.getBoundingClientRect();
+		return {
+			x: Math.round(b.x),
+			y: Math.round(b.y),
+			width: Math.round(b.width),
+			height: Math.round(b.height)
+		};
 	});
 }

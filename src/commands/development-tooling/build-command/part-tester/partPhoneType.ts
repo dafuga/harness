@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow } from '../buildPartRows.types';
+import type { NarrowSize } from '../designSizes';
 import { rowLabel } from './partOrder';
 import type { RowFailure } from './partTester.types';
 import { fragmentMiss, namedMisses, sizeLimit, typeDiffs } from './partTypeChecks';
@@ -18,7 +19,8 @@ const most = 12;
 export function phoneTypeFailures(
 	rows: ContractRow[],
 	sights: Sighting[],
-	viewport: string
+	viewport: string,
+	which: NarrowSize = 'phone'
 ): RowFailure[] {
 	const failures = rows.flatMap((row, index): RowFailure[] => {
 		const design = row.look?.style;
@@ -27,7 +29,7 @@ export function phoneTypeFailures(
 		const type = typeDiffs(design, built, sizeLimit.phone);
 		const misses = namedMisses([fragmentMiss(design, built, true)], type);
 		if (!misses.length) return [];
-		const expected = `${misses.map(([wanted]) => wanted).join(', ')}, as the phone design draws ${rowLabel(row)}`;
+		const expected = `${misses.map(([wanted]) => wanted).join(', ')}, as the ${which} design draws ${rowLabel(row)}`;
 		const seen = misses.map(([, drawn]) => drawn).join(', ');
 		return [{ row: row.id, check: 'style', viewport, expected, seen }];
 	});

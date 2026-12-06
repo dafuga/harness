@@ -88,7 +88,8 @@ export function ownRows(
 	const holders = reused.filter((part) => rows.rows.some((row) => holds(part, row)));
 	const drawn = { struck: undefined, paints: undefined, surfaces: undefined, icons: undefined };
 	const content = { ...drawn, bands: undefined, marks: undefined };
-	const own: PartRows = { ...rows, ...content, phone: undefined, rows: [], own: true };
+	const narrow = { phone: undefined, tablet: undefined };
+	const own: PartRows = { ...rows, ...content, ...narrow, rows: [], own: true };
 	const notes = [judgedNote(rows), leftNote(rows, holders.length ? holders : reused)];
 	return { input: { ...input, rows: own, picture: undefined }, notes };
 }
