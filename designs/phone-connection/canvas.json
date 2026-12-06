@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"title": "PhoneConnectionDialog: pair a phone",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Connect dialog on desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Connect dialog on tablet"
+		},
+		{
+			"file": "Mobile.html",
+			"title": "Connect sheet on iPhone"
+		},
+		{
+			"file": "States.html",
+			"title": "Dialog states"
+		}
+	]
+}
