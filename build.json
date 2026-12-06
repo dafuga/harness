@@ -3806,7 +3806,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "registering-target",
+  "status": "build-blocked",
   "costUsd": 0,
   "inventoryMinutes": 0.042129903466666674,
   "taskBuild": {
@@ -4201,6 +4201,9 @@
     ],
     "concurrency": 12,
     "reserveUsd": 0.25,
-    "featureAdded": true
+    "featureAdded": true,
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/ae62fb7856723f2d3cf20b577198e95ebc2f923ccf6ada8e90cd5522e2ecb097/worktree/.cache/harness/part-tester/VaultSettingsPage/run-b4LFtx/sheet.png"
+    }
   }
 }
