@@ -3,8 +3,18 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import type { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
-import { mergeRegistry, normalizeName, parseRegistryFile, registryEntry } from './componentRegistry';
-import type { CropPicture, CropPlanPart, RegistryConfig, RegistryRow } from './componentRegistry.types';
+import {
+	mergeRegistry,
+	normalizeName,
+	parseRegistryFile,
+	registryEntry
+} from './componentRegistry';
+import type {
+	CropPicture,
+	CropPlanPart,
+	RegistryConfig,
+	RegistryRow
+} from './componentRegistry.types';
 import { sharedName } from './componentRegistryPlan';
 import { sharedTip } from './componentRegistryTip';
 
@@ -88,10 +98,12 @@ export function partCropSha(
 	if (!part.image) return undefined;
 	const hit =
 		pictures?.find((pic) => pic.file === part.image) ??
-		pictures?.find((pic) => pic.name === part.name);
+		pictures?.find((pic) => !pic.file && pic.name === part.name);
 	if (hit?.sha256) return hit.sha256;
 	const full = join(root, folder, part.image);
-	return existsSync(full) ? createHash('sha256').update(readFileSync(full)).digest('hex') : undefined;
+	return existsSync(full)
+		? createHash('sha256').update(readFileSync(full)).digest('hex')
+		: undefined;
 }
 
 function latestOwnerFolder(root: string, owner: string): string | undefined {
@@ -110,8 +122,11 @@ function addPartCrop(
 	part: CropPlanPart
 ) {
 	const sha = partCropSha(ctx.root, ctx.folder, part, ctx.pictures);
-	const name = part.id ?? part.variant ?? sharedName(part);
-	if (sha && name) out.set(normalizeName(name), sha);
+	if (!sha) return;
+	for (const name of [part.id ?? part.variant ?? sharedName(part), part.source, part.designMatch]) {
+		const norm = name ? normalizeName(name) : '';
+		if (norm) out.set(norm, sha);
+	}
 }
 
 function ownerPlanCrops(root: string, owner: string): Map<string, string> {

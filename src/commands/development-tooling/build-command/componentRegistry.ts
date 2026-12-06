@@ -7,10 +7,12 @@ import type { RegistryEntry, RegistryRow } from './componentRegistry.types';
 export const packageOf = (target: string) => /^(packages\/[^/]+)\//.exec(target)?.[1] ?? '.';
 
 const stem = (target: string) => posix.basename(target).replace(/\.[^.]+$/, '');
+const baseName = (name: string) =>
+	posix.basename(name).replace(/\.(svelte|ts|tsx|js|jsx|mjs|cjs|css)$/i, '');
 
 /** Pure: strip separators and case so component names compare across casing and punctuation. */
 export const normalizeName = (name: string) =>
-	stem(name)
+	baseName(name)
 		.replace(/[^a-z0-9]/gi, '')
 		.toLowerCase();
 
@@ -38,7 +40,7 @@ export function registryRef(refs: string, target: string) {
 /** Pure: the row of the component a file is, keeping canonical names ahead of aliases. */
 export function findRow<Row extends RegistryEntry>(rows: Row[], target: string): Row | undefined {
 	const pkg = packageOf(target);
-	const raw = stem(target).toLowerCase();
+	const raw = baseName(target).toLowerCase();
 	const norm = normalizeName(target);
 	if (!norm) return undefined;
 	const singular = singularName(norm);
@@ -49,7 +51,7 @@ export function findRow<Row extends RegistryEntry>(rows: Row[], target: string):
 		(row) => componentKey(row.target) === key,
 		(row) => normalizeName(row.target) === norm,
 		(row) => singularName(row.target) === singular,
-		(row) => aliases(row).some((other) => stem(other).toLowerCase() === raw),
+		(row) => aliases(row).some((other) => baseName(other).toLowerCase() === raw),
 		(row) => aliases(row).some((other) => normalizeName(other) === norm),
 		(row) => aliases(row).some((other) => singularName(other) === singular)
 	];
@@ -60,7 +62,7 @@ export function findRow<Row extends RegistryEntry>(rows: Row[], target: string):
 	return undefined;
 }
 
-const wrapperName = /\b(frame|shell|surface|wrapper)\b/i;
+const wrapperName = /(?:^|[^A-Za-z]|[a-z])(?:[Ff]rame|[Ss]hell|[Ss]urface|[Ww]rapper)(?=$|[^a-z])/;
 
 /** Pure: the row in `target`'s package matching `crop`, excluding `skipKeys` and preferring EXISTING non-wrappers. */
 export function findCropRow<Row extends RegistryEntry>(
@@ -73,9 +75,7 @@ export function findCropRow<Row extends RegistryEntry>(
 	const pkg = packageOf(target);
 	const matches = rows.filter(
 		(row) =>
-			packageOf(row.target) === pkg &&
-			row.crop === crop &&
-			!skipKeys.has(componentKey(row.target))
+			packageOf(row.target) === pkg && row.crop === crop && !skipKeys.has(componentKey(row.target))
 	);
 	const statusRank = { EXISTING: 4, PLANNED: 2, FAIL: 0 };
 	const score = (row: Row) => statusRank[row.status] + (wrapperName.test(row.component) ? 0 : 1);

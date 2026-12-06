@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
-import { mergeAliases, mergeNotes, registryEntry, registryRef } from './componentRegistry';
+import { findRow, mergeAliases, mergeNotes, registryEntry, registryRef } from './componentRegistry';
 import type {
 	RegistryClaim,
 	RegistryConfig,
@@ -32,7 +32,11 @@ function mergeClaim(claim: RegistryClaim, prior?: RegistryRow): RegistryClaim {
 	};
 }
 
-function aliasedRefEntry(seen: RegistryRow, alias: string, note: string): RegistryEntry | undefined {
+function aliasedRefEntry(
+	seen: RegistryRow,
+	alias: string,
+	note: string
+): RegistryEntry | undefined {
 	const aliases = mergeAliases(seen.aliases, [alias]);
 	if (aliases.length === (seen.aliases?.length ?? 0)) return undefined;
 	const mergedNote = mergeNotes(seen.note, note);
@@ -41,6 +45,50 @@ function aliasedRefEntry(seen: RegistryRow, alias: string, note: string): Regist
 		aliases,
 		...(mergedNote ? { note: mergedNote } : {})
 	};
+}
+
+/** Write an entry to its ref if the ref is still what `expected` says: absent, or that object. */
+async function writeRefEntry(
+	git: GitAdapter,
+	config: RegistryConfig,
+	entry: RegistryEntry,
+	expected = ''
+) {
+	const message = JSON.stringify(registryEntry.parse(entry));
+	await git.run(['hash-object', '-t', 'tree', '-w', '--stdin'], { input: '' });
+	const commit = await git.run(['commit-tree', emptyTree, '-m', message], {
+		env: registryIdentity
+	});
+	const ref = registryRef(config.refs, entry.target);
+	const lease = `--force-with-lease=${ref}:${expected}`;
+	const pushed = await git.exec(['push', '--quiet', lease, config.remote, `${commit}:${ref}`]);
+	if (pushed.code === 0) return true;
+	const refused = pushed.stderr.toString().trim();
+	if (lost.test(refused)) return false;
+	throw new ExpectedCliError(`The shared-component list refused ${ref}: ${refused}`);
+}
+
+async function aliasRefWithRetry(
+	ctx: { git: GitAdapter; config: RegistryConfig; at: string },
+	seen: RegistryRow,
+	patch: { alias: string; note: string }
+): Promise<boolean> {
+	let current: RegistryRow | undefined = seen;
+	const ref = registryRef(ctx.config.refs, seen.target);
+	for (let attempt = 1; attempt <= ctx.config.publishTries; attempt++) {
+		if (attempt > 1) [current] = await refRows(ctx.git, ctx.config, ref);
+		if (!current) {
+			const rows = await viewRegistry(ctx.git, ctx.config, [seen.target], ctx.at);
+			const published = findRow(rows, seen.target);
+			return published && published.from !== 'ref'
+				? aliasPublishedComponent(ctx.git, ctx.config, published, patch)
+				: false;
+		}
+		const updated = aliasedRefEntry(current, patch.alias, patch.note);
+		if (!updated) return true;
+		if (await writeRefEntry(ctx.git, ctx.config, updated, current.oid ?? '')) return true;
+	}
+	return false;
 }
 
 /**
@@ -64,7 +112,7 @@ class GitRegistry implements RegistryPort {
 	view = (targets: string[] = []) => viewRegistry(this.git, this.config, targets, this.at());
 
 	plan = async (claim: RegistryClaim, seen?: RegistryRow) => {
-		const entry = { ...(await this.entry(claim)), status: 'PLANNED' as const };
+		const entry = { ...(await this.entry(mergeClaim(claim, seen))), status: 'PLANNED' as const };
 		return this.write(entry, seen?.from === 'ref' ? seen.oid : '');
 	};
 
@@ -86,7 +134,11 @@ class GitRegistry implements RegistryPort {
 		const { commit } = claim;
 		if (!commit) throw new ExpectedCliError(`${claim.component} passed without a commit.`);
 		const held = await this.mine(claim.target);
-		const entry = { ...(await this.entry(mergeClaim(claim, held.row))), status: 'EXISTING' as const, commit };
+		const entry = {
+			...(await this.entry(mergeClaim(claim, held.row))),
+			status: 'EXISTING' as const,
+			commit
+		};
 		const { config, git } = this;
 		const done = config.publish
 			? await publishComponent(git, config, { entry, source: commit })
@@ -105,16 +157,21 @@ class GitRegistry implements RegistryPort {
 	failed = async (claim: RegistryClaim) => {
 		const held = await this.mine(claim.target);
 		const evidence = claim.evidence ? { evidence: claim.evidence } : {};
-		const entry = { ...(await this.entry(claim)), status: 'FAIL' as const, ...evidence };
+		const entry = {
+			...(await this.entry(mergeClaim(claim, held.row))),
+			status: 'FAIL' as const,
+			...evidence
+		};
 		if (held.free) await this.write(entry, held.oid);
 	};
 
-	alias = async (seen: RegistryRow, alias: string, note: string) => {
-		if (seen.from !== 'ref')
-			return aliasPublishedComponent(this.git, this.config, seen, { alias, note });
-		const updated = aliasedRefEntry(seen, alias, note);
-		return updated ? this.write(updated, seen.oid ?? '') : true;
-	};
+	alias = (seen: RegistryRow, alias: string, note: string) =>
+		seen.from !== 'ref'
+			? aliasPublishedComponent(this.git, this.config, seen, { alias, note })
+			: aliasRefWithRetry({ git: this.git, config: this.config, at: this.at() }, seen, {
+					alias,
+					note
+				});
 
 	release = async (seen: RegistryRow) => {
 		if (seen.from !== 'ref' || !seen.oid) return false;
@@ -151,21 +208,8 @@ class GitRegistry implements RegistryPort {
 		return { free: !held || held.owner === this.owner, oid: held?.oid, row: held };
 	}
 
-	/** Write an entry to its ref if the ref is still what `expected` says: absent, or that object. */
-	private async write(entry: RegistryEntry, expected = '') {
-		const { git, config } = this;
-		const message = JSON.stringify(registryEntry.parse(entry));
-		await git.run(['hash-object', '-t', 'tree', '-w', '--stdin'], { input: '' });
-		const made = ['commit-tree', emptyTree, '-m', message];
-		const commit = await git.run(made, { env: registryIdentity });
-		const ref = this.ref(entry.target);
-		const lease = `--force-with-lease=${ref}:${expected}`;
-		const pushed = await git.exec(['push', '--quiet', lease, config.remote, `${commit}:${ref}`]);
-		if (pushed.code === 0) return true;
-		const refused = pushed.stderr.toString().trim();
-		if (lost.test(refused)) return false;
-		throw new ExpectedCliError(`The shared-component list refused ${ref}: ${refused}`);
-	}
+	private write = (entry: RegistryEntry, expected = '') =>
+		writeRefEntry(this.git, this.config, entry, expected);
 }
 
 /**

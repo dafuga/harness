@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
-import { posix } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join, posix } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { shortCommit } from '../../../../packages/reports/src/helpers/strings/shortCommit';
 import { ExpectedCliError } from '../../../core/errors';
@@ -127,7 +128,7 @@ async function reconcilePart(
 	port: RegistryPort,
 	rows: RegistryRow[],
 	part: { target: string; key: string; aliasName: string; crop?: string },
-	ctx: { page: string; ownKeys: Set<string> }
+	ctx: { page: string; ownKeys: Set<string>; exists: (target: string) => boolean }
 ) {
 	if (!part.crop) return;
 	const byName = findRow(rows, part.target);
@@ -136,6 +137,7 @@ async function reconcilePart(
 		await reconcileSelfReservation(port, rows, byName, info);
 		return;
 	}
+	if (ctx.exists(part.target)) return;
 	const matched = findCropRow(rows, part.target, part.crop, ctx.ownKeys);
 	if (matched) await applyCropAlias(port, matched, info);
 }
@@ -147,7 +149,12 @@ async function reconcilePart(
 export async function reconcileMatchingCrops(
 	root: string,
 	port: RegistryPort,
-	plan: MarkablePlan & { folder: string; pictures?: CropPicture[] },
+	plan: MarkablePlan & {
+		folder: string;
+		pictures?: CropPicture[];
+		shared: CropPlanPart[];
+		layout?: CropPlanPart[];
+	},
 	at: { page: string; package: string }
 ): Promise<Map<string, string>> {
 	const layout = (plan.layout ?? [])
@@ -164,7 +171,9 @@ export async function reconcileMatchingCrops(
 	const rows = await port.view(parts.map((p) => p.target));
 	hydrateOwnerCrops(root, rows);
 	const ownKeys = new Set(parts.map((p) => p.key));
-	for (const part of parts) await reconcilePart(port, rows, part, { page: at.page, ownKeys });
+	const exists = (target: string) => existsSync(join(root, target));
+	for (const part of parts)
+		await reconcilePart(port, rows, part, { page: at.page, ownKeys, exists });
 	return crops;
 }
 
