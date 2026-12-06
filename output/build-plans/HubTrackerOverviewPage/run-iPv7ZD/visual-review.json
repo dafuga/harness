@@ -1,0 +1,198 @@
+[
+  {
+    "name": "HubTrackerOverviewPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole page: the sidebar brand, every nav item through Settings with the Tasks 3 and Reminders 2 badges, the Projects title, the New project button, the All/Active filter, and both rows of project cards with their bottom edges intact. Nothing beside the page is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "66fa88ae797b59c388f35893312c059ec20e09d3d25abdc27a044bfffb355fe4",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671"
+  },
+  {
+    "name": "Projects header",
+    "image": "main-0.png",
+    "elementIds": [
+      "e52"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete top bar with both named items: the 'Projects' heading and the yellow 'New project' button with its plus icon. Both are uncut and have space above and below. No sidebar, filter tabs or cards appear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status filter",
+    "image": "main-1.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full two-option tab row shows inside its rounded border, with 'All' (selected) and 'Active' both present. Nothing is cut off and no other content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Project list",
+    "image": "main-2.png",
+    "elementIds": [
+      "e61"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all 10 entries in a 5-by-2 grid, with the bottom row's card borders visible. No neighbouring heading, tab or count appears, and nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7d7f27d0d3ff73625bdf3288cdbc529302b1d5a55f1dcecd95b01a89ba4a4128",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "ActionButton",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e54"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The complete yellow button shows the '+' icon and 'New project' label, with all rounded corners visible and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "StatusFilterChip",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e59"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "One whole light chip labelled 'All' sits inside the crop with its rounded outline intact. A single intact instance suffices, and no other tab is shown.",
+    "model": "claude-haiku-5-5",
+    "sha256": "fbdee739bd58a0e873b347c5b682816a449fd9126728d1c1bbd769c34a123368",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "ItemList",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one intact project card with its 'H' tile, 'Harness' name and 'Active' badge, all inside the crop with plain margin. A representative card suffices, and the number of cards is not judged.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "ProjectCard",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e69",
+      "e70"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The F tile, the Fluora name and the Active badge with its green dot are all whole at 2x, with a small margin around them. No card frame or neighbouring part appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7e8e0071807e6f8afa83db388036b6e75c0d40df2328f3fbef646adeceee222c",
+    "priorFailures": [
+      "unrelated: ProjectCard has the same picture as ItemList: each part must picture its own element."
+    ],
+    "retries": []
+  },
+  {
+    "name": "CardFrame",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e68"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The rounded card border is complete on all four sides with a small margin. The F tile, Fluora name and Active badge inside it are the frame's own contents, so nothing is clipped or extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a0f626992ed5f62a75285b2a4edde5ba4692c96a440f9a46320d98bd4e063fd7",
+    "priorFailures": [
+      "unrelated: CardFrame has the same picture as ItemList: each part must picture its own element."
+    ],
+    "retries": []
+  },
+  {
+    "name": "IconTile",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e63"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full rounded beige tile with its H is visible, with only a small margin around it and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "eeaa4b1678eaca9b7696ddba4730cd52c4ee2a5ff0118c34d39ee5eeef25edde",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "StatusBadge",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The green dot and the complete 'Active' label are both shown in full, with a small margin and nothing beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status filter tab",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Cut by code from one design element to split Status filter; whole and not blank.",
+    "model": "code",
+    "sha256": "ab903e934617a25588cd27cbc00e0d7d61ccf315498bf2f42cd7943db4d71fa5",
+    "priorFailures": [],
+    "retries": []
+  }
+]

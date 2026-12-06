@@ -1,0 +1,79 @@
+{
+  "components": [
+    {
+      "name": "PageTitleHeading",
+      "description": "Heading reading 'Projects' in the top bar.",
+      "usedBy": [
+        "Projects header"
+      ],
+      "decision": "reuse",
+      "library": "PageTitleHeading"
+    },
+    {
+      "name": "ActionButton",
+      "description": "Create button labeled 'New project' with an icon in the top bar; adapted from the new-plan button.",
+      "usedBy": [
+        "Projects header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "StatusFilterChip",
+      "description": "Tab chip for filtering projects by status, shown for 'All' and 'Active' in the tab row.",
+      "usedBy": [
+        "Status filter"
+      ],
+      "decision": "reuse",
+      "library": "StatusFilterChip"
+    },
+    {
+      "name": "ItemList",
+      "description": "Container list holding the repeating project cards.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "reuse",
+      "library": "ItemList"
+    },
+    {
+      "name": "ProjectCard",
+      "description": "Repeating project card showing an initial-letter tile, the project name, and an 'Active' status badge.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "CardFrame",
+      "description": "Card frame around the contents of each project card.",
+      "usedBy": [
+        "ProjectCard"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "IconTile",
+      "description": "Small square tile showing a project's initial letter in place of an icon, placed before the project name.",
+      "usedBy": [
+        "ProjectCard"
+      ],
+      "decision": "reuse",
+      "library": "IconTile"
+    },
+    {
+      "name": "StatusBadge",
+      "description": "Small status label with a dot showing 'Active' under the project name.",
+      "usedBy": [
+        "ProjectCard"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    }
+  ],
+  "notes": [
+    "NewPlanButton: normalized label-named button to ActionButton"
+  ]
+}

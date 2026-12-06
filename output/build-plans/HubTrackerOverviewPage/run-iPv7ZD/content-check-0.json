@@ -1,0 +1,39 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "ProjectCard",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "ProjectCard has the same picture as ItemList: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+      "priorFailures": [
+        "unrelated: ProjectCard has the same picture as ItemList: each part must picture its own element."
+      ],
+      "retries": []
+    },
+    {
+      "name": "CardFrame",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "CardFrame has the same picture as ItemList: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+      "priorFailures": [
+        "unrelated: CardFrame has the same picture as ItemList: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}
