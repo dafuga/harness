@@ -112,4 +112,176 @@ describe('resolveTrackerPlanDecision', () => {
 		expect(await decide('HubListsPage', { ...answer(question), id: 'other' })).toBeNull();
 		expect(await decide('HubListsPage', { ...answer(question), project: 'tracker' })).toBeNull();
 	});
+
+	test('accepts Daniel Approve after Chief of Staff release rewrites the question', async () => {
+		const released = {
+			...answer('Approve the Vault review request plan? Reuses existing parts.'),
+			history: [
+				{
+					needs_daniel: 0,
+					resolved: 0,
+					question: null,
+					chief_review: JSON.stringify({
+						mode: 'review',
+						fields: { question, needs_daniel: 1 }
+					})
+				},
+				{
+					needs_daniel: 1,
+					resolved: 0,
+					question: 'Approve the Vault review request plan? Reuses existing parts.',
+					chief_review: null,
+					chief_answer: null
+				},
+				{
+					resolved: 1,
+					needs_daniel: 0,
+					answered_by: 'Daniel',
+					answer: 'Approve'
+				}
+			]
+		};
+		expect(await decide('VaultRequestReviewDialog', released)).toMatchObject({
+			item: reviewItem,
+			question,
+			answeredBy: 'Daniel',
+			rule: 'daniel'
+		});
+		// A different or newer plan hash on the same item still needs its own approval.
+		expect(
+			await resolveTrackerPlanDecision(
+				reviewItem,
+				'Review the plan (ffffffffffff)?',
+				'VaultRequestReviewDialog',
+				async () => released
+			)
+		).toBeNull();
+	});
+
+	test('accepts only the approved plan hash when an earlier plan was rejected', async () => {
+		const rejected = 'Review the plan (d3b10d7b44d2)?';
+		const approved = 'Review the plan (bdae6e891531)?';
+		const record = {
+			...answer('Approve the Members page plan?'),
+			history: [
+				{
+					needs_daniel: 0,
+					resolved: 0,
+					question: null,
+					chief_review: JSON.stringify({
+						mode: 'review',
+						fields: { question: rejected, needs_daniel: 1 }
+					})
+				},
+				{
+					resolved: 1,
+					needs_daniel: 0,
+					answered_by: 'Chief of Staff',
+					answer: 'Request changes',
+					chief_review: null,
+					chief_answer: 'tracker-local@daniel-primary-mbp'
+				},
+				{
+					needs_daniel: 0,
+					resolved: 0,
+					question: null,
+					chief_review: JSON.stringify({
+						mode: 'review',
+						fields: { question: approved, needs_daniel: 1 }
+					})
+				},
+				{
+					needs_daniel: 1,
+					resolved: 0,
+					question: 'Approve the Members page plan?',
+					chief_review: null,
+					chief_answer: null
+				},
+				{
+					resolved: 1,
+					needs_daniel: 0,
+					answered_by: 'Daniel',
+					answer: 'Approve'
+				}
+			]
+		};
+		expect(
+			await resolveTrackerPlanDecision(reviewItem, approved, 'HubMembersPage', async () => record)
+		).toMatchObject({ item: reviewItem, question: approved, rule: 'daniel' });
+		expect(
+			await resolveTrackerPlanDecision(reviewItem, rejected, 'HubMembersPage', async () => record)
+		).toBeNull();
+	});
+
+	test('keeps an approved plan hash valid after a later rerun re-opens the item', async () => {
+		const approved = 'Review the plan (183a12ef94c5)?';
+		const rerun = 'Review the plan (ec7e839f1f33)?';
+		const reopened = {
+			id: reviewItem,
+			project: 'harness',
+			resolved: false,
+			needs_daniel: false,
+			question: null,
+			answer: null,
+			answered_by: null,
+			chief_answered: true,
+			history: [
+				{
+					needs_daniel: 0,
+					resolved: 0,
+					question: null,
+					chief_review: JSON.stringify({
+						mode: 'review',
+						fields: { question: approved, needs_daniel: 1 }
+					})
+				},
+				{
+					needs_daniel: 1,
+					resolved: 0,
+					question: 'Approve the Password import plan?',
+					chief_review: null,
+					chief_answer: null
+				},
+				{
+					resolved: 1,
+					needs_daniel: 0,
+					answered_by: 'Daniel',
+					answer: 'Approve'
+				},
+				{
+					needs_daniel: 0,
+					resolved: 0,
+					question: null,
+					chief_review: JSON.stringify({
+						mode: 'review',
+						fields: { question: rerun, needs_daniel: 1 }
+					})
+				},
+				{
+					resolved: 1,
+					needs_daniel: 0,
+					answered_by: 'Chief of Staff',
+					answer: 'Request changes',
+					chief_review: null,
+					chief_answer: 'tracker-local@dcnuc3'
+				}
+			]
+		};
+		expect(
+			await resolveTrackerPlanDecision(
+				reviewItem,
+				approved,
+				'VaultImportDialog',
+				async () => reopened
+			)
+		).toMatchObject({ item: reviewItem, question: approved, answeredBy: 'Daniel', rule: 'daniel' });
+		expect(
+			await resolveTrackerPlanDecision(
+				reviewItem,
+				rerun,
+				'VaultImportDialog',
+				async () => reopened
+			)
+		).toBeNull();
+	});
 });
