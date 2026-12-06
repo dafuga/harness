@@ -4053,8 +4053,21 @@
           "commit": "d203571720ab99fef2a5ec098ae6d7443f3e88c3",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/NewReminderButton.svelte matches its design: 0 rows seen | Reused as it is from the shared component list, so judged on its own rows only: the style of e55 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Reminders toolbar, HubRemindersPage): 2 content rows (e55 text \"New reminder\", e55 button \"New reminder\"), the size that follows from them (117x44 in the design) and the picture against shared-2.png.",
+            "minutes": 0.054315964083333286
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "SectionHeading",
