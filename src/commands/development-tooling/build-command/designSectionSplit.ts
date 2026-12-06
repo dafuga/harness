@@ -193,17 +193,4 @@ export function assembleSectionArtboard(
 	};
 }
 
-/** Matches a measured failure or self-check feedback to the affected section IDs (fallback: all). */
-export function matchFailingSectionIds(sections: SectionDrawResult[], failure: string): string[] {
-	const quoted = [...failure.matchAll(/"([^"]{3,80})"/g)].map((m) => m[1].toLowerCase());
-	const vars = [...failure.matchAll(/--[a-z0-9-]+/gi)].map((m) => m[0].toLowerCase());
-	const tokens = [...quoted, ...vars];
-	if (!tokens.length) return sections.map((s) => s.id);
-	const matched = sections
-		.filter((s) => {
-			const hay = `${s.id} ${s.css} ${s.html}`.toLowerCase();
-			return tokens.some((t) => hay.includes(t));
-		})
-		.map((s) => s.id);
-	return matched.length ? matched : sections.map((s) => s.id);
-}
+export { matchFailingSectionIds } from './designSectionMatch';

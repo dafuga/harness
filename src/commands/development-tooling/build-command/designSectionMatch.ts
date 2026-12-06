@@ -1,0 +1,85 @@
+// @harness-uid u_kw7hf3onif
+import type { SectionDrawResult } from './designSectionSplit.types';
+
+const embeddedHtmlMarkers = ['<!doctype', '<style', '<!-- harness-section:start:'];
+const unattributableDefectRe = /\b(?:is\s+missing|omits)\b/i;
+
+const entityMap: Record<string, string> = {
+	'&nbsp;': ' ',
+	'&amp;': '&',
+	'&lt;': '<',
+	'&gt;': '>',
+	'&quot;': '"',
+	'&#39;': "'"
+};
+
+function stripEmbeddedHtml(text: string): string {
+	const lower = text.toLowerCase();
+	const idx = embeddedHtmlMarkers
+		.map((m) => lower.indexOf(m))
+		.filter((n) => n >= 0)
+		.sort((a, b) => a - b)[0];
+	if (idx === undefined || text.slice(idx).trim().length < 400) return text;
+	return text.slice(0, idx).trim();
+}
+
+function normalizeText(html: string): string {
+	return html
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/&(?:nbsp|amp|lt|gt|quot|#39);/gi, (m) => entityMap[m.toLowerCase()] ?? ' ')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.toLowerCase();
+}
+
+function splitDefects(failure: string): string[] {
+	const text = stripEmbeddedHtml(failure);
+	const bullets = [...text.matchAll(/^\s*-\s+(.+)$/gm)].map((m) => m[1].trim()).filter(Boolean);
+	if (bullets.length) return bullets;
+	const trimmed = text.trim();
+	return trimmed ? [trimmed] : [];
+}
+
+function defectTokens(defect: string): string[] {
+	const doubleQuoted = [...defect.matchAll(/"([^"\n]{3,80})"/g)].map((m) => m[1]);
+	const singleQuoted = [...defect.matchAll(/(?:^|[^\w])'([^'\n]{3,80})'(?=$|[^\w])/g)].map((m) => m[1]);
+	const backticked = [...defect.matchAll(/`([^`\n]{3,80})`/g)].map((m) => m[1]);
+	const vars = [...defect.matchAll(/--[a-z0-9-]+/gi)].map((m) => m[0]);
+	return [...new Set([...doubleQuoted, ...singleQuoted, ...backticked, ...vars].map((t) => t.toLowerCase()))];
+}
+
+function attributeDefect(
+	indexed: Array<{ id: string; raw: string; plain: string }>,
+	defect: string
+): string[] | undefined {
+	if (unattributableDefectRe.test(defect)) return undefined;
+	const tokens = defectTokens(defect);
+	if (!tokens.length) return undefined;
+	const hits = indexed
+		.filter((s) => tokens.some((t) => s.raw.includes(t) || s.plain.includes(t)))
+		.map((s) => s.id);
+	return hits.length ? hits : undefined;
+}
+
+/**
+ * Matches a measured failure or self-check feedback to every affected section ID.
+ * If any defect cannot be attributed to a specific section, returns all section IDs.
+ */
+export function matchFailingSectionIds(sections: SectionDrawResult[], failure: string): string[] {
+	const allIds = sections.map((s) => s.id);
+	if (!sections.length) return [];
+	const defects = splitDefects(failure);
+	if (!defects.length) return allIds;
+	const indexed = sections.map((s) => ({
+		id: s.id,
+		raw: `${s.id} ${s.css} ${s.html}`.toLowerCase(),
+		plain: normalizeText(s.html)
+	}));
+	const matched = new Set<string>();
+	for (const defect of defects) {
+		const hits = attributeDefect(indexed, defect);
+		if (!hits) return allIds;
+		for (const id of hits) matched.add(id);
+	}
+	return allIds.filter((id) => matched.has(id));
+}
