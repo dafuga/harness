@@ -21,7 +21,12 @@ import type { HubShellContract } from './designProductRules.types';
 import { climb, startsWithHaiku } from './designReferenceDrawing';
 import { shrunkPictures, withArtboardPage } from './designReferenceRender';
 import { findCards, findDesignerNotes, findSidebar } from './designSelfCheckDefects';
-import { findHeaderMeta, findStatusChips, findTopIconBadges } from './designSelfCheckHeader';
+import {
+	findCodeInputs,
+	findHeaderMeta,
+	findStatusChips,
+	findTopIconBadges
+} from './designSelfCheckHeader';
 import { findContentParityExtras, findShellMeta, measureRenderLuma } from './designSelfCheckShell';
 import { themeProblems } from './designRenderTheme';
 import { productRuleProblems, shellConsistencyProblems } from './designShellAndRuleChecks';
@@ -59,7 +64,7 @@ async function inspectArtboard(
 	artboard: string,
 	size: ArtboardSize
 ): Promise<BoardSnapshot> {
-	const [notes, sidebar, cards, header, statusChips, topIconBadges, shell, extras] =
+	const [notes, sidebar, cards, header, statusChips, topIconBadges, shell, extras, codeInputs] =
 		await Promise.all([
 			findDesignerNotes(page),
 			findSidebar(page),
@@ -68,7 +73,8 @@ async function inspectArtboard(
 			findStatusChips(page),
 			findTopIconBadges(page),
 			findShellMeta(page, size.height),
-			findContentParityExtras(page)
+			findContentParityExtras(page),
+			findCodeInputs(page)
 		]);
 	return {
 		artboard,
@@ -81,7 +87,8 @@ async function inspectArtboard(
 		statusChips,
 		topIconBadges,
 		...shell,
-		...extras
+		...extras,
+		codeInputs
 	};
 }
 
@@ -133,13 +140,27 @@ function structuralProblems(
 	});
 }
 
-async function reviewPrompt(root: string | undefined, target: string, made: Rendered[]) {
+async function reviewPrompt(ask: SelfCheckAsk, made: Rendered[], snapshots: BoardSnapshot[]) {
+	const { root, target, hasReferences } = ask;
 	const order = made.map((s, i) => i + 1 + '. ' + s.artboard + ' ' + s.theme).join('; ');
 	const productRules = await designProductRules(root);
+	const isDarkOnly = made.some((s) => s.theme === 'light' && s.darkOnly);
+	const isOverlay =
+		/(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(target) ||
+		(snapshots.length > 0 && snapshots.every((s) => s.isOverlay));
+	const themeItem = isDarkOnly
+		? '(5) wrong dark theme polarity (this screen is dark-only, so dark light-renders are intentional)'
+		: '(5) wrong light/dark theme polarity';
+	const shellItem = isOverlay
+		? '(6) dialog or sheet framing issues'
+		: '(6) app-shell drift from the shared Harness Hub shell (sidebar/logo/phone bottom tab bar)';
+	const listClause = hasReferences
+		? 'layout drift from the reference pictures'
+		: 'new collection lists drawn as full-width rows instead of square tiles unless shipped code or n79x63 overview cards use rows';
 	return [
 		'Check the rendered artboards of ' + target + ' against the UI design and product rules below.',
 		'The attached pictures are, in this order: ' + order + '.',
-		'Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure. Report: (1) any designer or explanatory note drawn inside the page frame; (2) any desktop or tablet sidebar shorter than the artboard height; (3) any phone list hiding items without a visible "Show N more" control; (4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar); (5) wrong light/dark theme polarity; (6) app-shell drift from the shared Harness Hub shell (sidebar/logo/phone bottom tab bar); (7) lists drawn as full-width rows instead of square tiles (rule 7), locked states that still display entry data, pairing codes or location metadata, or search/title/status mismatches across sizes; (8) cut-off or overlapping text, contrast failures, horizontal overflow, or empty icon boxes. An empty findings list passes.',
+		`Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure. Report: (1) any designer or explanatory note drawn inside the page frame; (2) any desktop or tablet sidebar shorter than the artboard height; (3) any phone list hiding items without a visible "Show N more" control; (4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar); ${themeItem}; ${shellItem}; (7) ${listClause}, locked states that still display entry data, type-a-code pairing forms or scan-QR pairing flows (check-only number-match verification and rough sign-in location are fine), or search/title/status mismatches across sizes; (8) cut-off or overlapping text, contrast failures, horizontal overflow, or empty icon boxes. An empty findings list passes.`,
 		uiDesignGuide.summary,
 		'Rules:\n- ' + uiDesignGuide.rules.join('\n- '),
 		'Product rules:\n- ' + productRules.join('\n- '),
@@ -148,12 +169,16 @@ async function reviewPrompt(root: string | undefined, target: string, made: Rend
 }
 
 /** A model looks at every render beside `harness info ui-design`. */
-async function visionProblems(ask: SelfCheckAsk, made: Rendered[]): Promise<DesignProblem[]> {
-	const { session, browser, root, target, round } = ask;
+async function visionProblems(
+	ask: SelfCheckAsk,
+	made: Rendered[],
+	snapshots: BoardSnapshot[]
+): Promise<DesignProblem[]> {
+	const { session, browser, round } = ask;
 	const pictures = made.map((shot) => ({ ...shot, x: 0, y: 0 }));
 	const prefix = 'check-' + round;
 	const images = await shrunkPictures(browser, pictures, { run: session.run, prefix });
-	const prompt = await reviewPrompt(root, target, made);
+	const prompt = await reviewPrompt(ask, made, snapshots);
 	const escalated =
 		round > 0 && session.model !== undefined && startsWithHaiku(session.model)
 			? 'antigravity-claude-sonnet-5-5'
@@ -184,6 +209,8 @@ export async function selfCheck(ask: SelfCheckAsk): Promise<CheckRound> {
 	);
 	const shell = await hubShellContract(root);
 	const deterministic = [...themeProblems(made), ...structuralProblems(snapshots, ask, shell)];
-	const problems = deterministic.length ? deterministic : await visionProblems(ask, made);
+	const problems = deterministic.length
+		? deterministic
+		: await visionProblems(ask, made, snapshots);
 	return { round, problems, pictures: made.map((shot) => shot.path) };
 }

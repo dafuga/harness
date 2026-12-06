@@ -1,4 +1,9 @@
 import { describe, expect, test } from 'vitest';
+import {
+	extendedReused,
+	isFrameSlotSource,
+	reusedArgv
+} from '../../../src/commands/development-tooling/build-command/buildOwnRows';
 import { partJudgeArgv } from '../../../src/commands/development-tooling/build-command/buildTaskInput';
 import type {
 	BuildPart,
@@ -64,5 +69,23 @@ describe('the check of a component a build reuses as it is', () => {
 		// A listed component this build makes itself, or waits for, is not one reused as it is.
 		const made = build({ registry: { mark: 'new-shared', state: 'build' } });
 		expect(reusedBy(made, 'Stat card')).toBeUndefined();
+	});
+
+	test('keeps extendedReused and --reused when an extended part was marked differs, and detects only children snippet slots', () => {
+		const failedExtended = part('Card frame', [], {
+			action: 'edit',
+			extended: 'HubSettingsHomePage',
+			registry: { mark: 'reuse-existing', state: 'differs' }
+		});
+		expect(extendedReused(failedExtended)).toBe(true);
+		const b = {
+			judge,
+			parts: [failedExtended, part('Stat card', ['Card frame'])]
+		} as unknown as TaskBuild;
+		expect(reusedArgv(b, failedExtended)).toEqual(['--reused', JSON.stringify(['Stat card'])]);
+		expect(isFrameSlotSource('let { children }: { children?: Snippet } = $props();')).toBe(true);
+		expect(isFrameSlotSource('{@render children?.()}')).toBe(true);
+		const unrelated = '// shows children\nlet { icon }: { icon?: Snippet } = $props();';
+		expect(isFrameSlotSource(unrelated)).toBe(false);
 	});
 });

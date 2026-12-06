@@ -1,8 +1,21 @@
 // @harness-uid u_kw7hf3onif
-import { posix } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, posix } from 'node:path';
 import type { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
-import { mergeRegistry, parseRegistryFile, registryEntry } from './componentRegistry';
-import type { RegistryConfig, RegistryRow } from './componentRegistry.types';
+import {
+	mergeRegistry,
+	normalizeName,
+	parseRegistryFile,
+	registryEntry
+} from './componentRegistry';
+import type {
+	CropPicture,
+	CropPlanPart,
+	RegistryConfig,
+	RegistryRow
+} from './componentRegistry.types';
+import { sharedName } from './componentRegistryPlan';
 import { sharedTip } from './componentRegistryTip';
 
 const parsed = (text: string): unknown => {
@@ -72,4 +85,75 @@ export async function viewRegistry(
 		if (other) trees.push(...(await treeRows(git, { branch, tip: other, time }, targets)));
 	}
 	return mergeRegistry(parseRegistryFile(text), await refRows(git, config), trees);
+}
+
+/** Sha256 of a plan part's crop image from its `crop` field, `pictures` list, or file on disk. */
+export function partCropSha(
+	root: string,
+	folder: string,
+	part: CropPlanPart,
+	pictures?: CropPicture[]
+): string | undefined {
+	if (part.crop) return part.crop;
+	if (!part.image) return undefined;
+	const hit =
+		pictures?.find((pic) => pic.file === part.image) ??
+		pictures?.find((pic) => !pic.file && pic.name === part.name);
+	if (hit?.sha256) return hit.sha256;
+	const full = join(root, folder, part.image);
+	return existsSync(full)
+		? createHash('sha256').update(readFileSync(full)).digest('hex')
+		: undefined;
+}
+
+function latestOwnerFolder(root: string, owner: string): string | undefined {
+	const base = join(root, 'output/build-plans', encodeURIComponent(owner));
+	if (!existsSync(base)) return undefined;
+	const runs = readdirSync(base)
+		.filter((name) => name.startsWith('run-') && existsSync(join(base, name, 'run.json')))
+		.map((name) => ({ name, mtime: statSync(join(base, name, 'run.json')).mtimeMs }))
+		.sort((a, b) => b.mtime - a.mtime || b.name.localeCompare(a.name));
+	return runs[0] ? join('output/build-plans', encodeURIComponent(owner), runs[0].name) : undefined;
+}
+
+function addPartCrop(
+	out: Map<string, string>,
+	ctx: { root: string; folder: string; pictures?: CropPicture[] },
+	part: CropPlanPart
+) {
+	const sha = partCropSha(ctx.root, ctx.folder, part, ctx.pictures);
+	if (!sha) return;
+	for (const name of [part.id ?? part.variant ?? sharedName(part), part.source, part.designMatch]) {
+		const norm = name ? normalizeName(name) : '';
+		if (norm) out.set(norm, sha);
+	}
+}
+
+function ownerPlanCrops(root: string, owner: string): Map<string, string> {
+	const folder = latestOwnerFolder(root, owner);
+	if (!folder) return new Map();
+	const saved = parsed(readFileSync(join(root, folder, 'run.json'), 'utf8')) as
+		| { result?: { shared?: CropPlanPart[]; layout?: CropPlanPart[]; pictures?: CropPicture[] } }
+		| undefined;
+	const result = saved?.result;
+	if (!result) return new Map();
+	const out = new Map<string, string>();
+	const ctx = { root, folder, pictures: result.pictures };
+	for (const part of [...(result.layout ?? []), ...(result.shared ?? [])])
+		addPartCrop(out, ctx, part);
+	return out;
+}
+
+/** Populate `row.crop` in memory from committed owner plans for entries registered before crop hashes. */
+export function hydrateOwnerCrops(root: string, rows: RegistryRow[]): void {
+	const cache = new Map<string, Map<string, string>>();
+	for (const row of rows) {
+		if (row.crop) continue;
+		if (!cache.has(row.owner)) cache.set(row.owner, ownerPlanCrops(root, row.owner));
+		const byName = cache.get(row.owner)!;
+		const found = [row.component, ...(row.aliases ?? [])]
+			.map((name) => byName.get(normalizeName(name)))
+			.find(Boolean);
+		if (found) row.crop = found;
+	}
 }

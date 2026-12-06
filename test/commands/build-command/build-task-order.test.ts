@@ -14,6 +14,7 @@ import {
 	savedChangePlanRepo
 } from './buildChangeFixture';
 import { buildPlanFixture } from './buildTaskFixture';
+import { remindersPlanFiles } from './hubRemindersFixture';
 
 const target = 'packages/hub/src/routes/lists/+page.svelte';
 const coder = { codeModel: 'claude-haiku-5-5', intelligence: 'medium' as const };
@@ -77,6 +78,18 @@ describe('bottom-up build order', () => {
 		plan.main = plan.main.slice(1);
 		const build = newTaskBuild('zv81my49pj', plan, target, absent);
 		expect(build.parts.at(-1)).toMatchObject({ kind: 'page', uses: ['Header', 'Lists table'] });
+	});
+});
+
+describe('reuse-existing planned parts in run-HrIDzp', () => {
+	test('marked reuse-existing components in run-HrIDzp are not skipped as reused when files exist', () => {
+		const { plan } = remindersPlanFiles();
+		const remindersTarget = 'packages/hub/src/routes/(projects-sessions)/reminders/+page.svelte';
+		const build = newTaskBuild('krqtcj', plan, remindersTarget, { ...coder, exists: () => true });
+		const marked = ['PageTitleHeading', 'StatusChip', 'SectionHeading'];
+		expect(
+			build.parts.filter((p) => marked.includes(p.name)).map((p) => [p.name, p.reused])
+		).toEqual(marked.map((name) => [name, false]));
 	});
 });
 

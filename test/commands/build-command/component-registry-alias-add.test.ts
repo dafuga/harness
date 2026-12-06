@@ -1,4 +1,8 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { markPlanRun } from '../../../src/commands/development-tooling/build-command/componentRegistryLive';
 import { markSharedParts } from '../../../src/commands/development-tooling/build-command/componentRegistryPlan';
 import {
 	brokerList,
@@ -16,8 +20,10 @@ import {
 	reserve,
 	statusList,
 	vault,
+	writeCropPlan,
 	type ListRepos
 } from './componentRegistryListRepos';
+import { chip } from './componentRegistryRepos';
 
 let repos: ListRepos;
 /** The page's published plan, as marking reads it: one shared part the plan calls Broker list. */
@@ -136,5 +142,109 @@ describe('giving a reservation back while another computer changes it', { timeou
 		const [now] = await listOf(repos.a, vault).view();
 		expect(await listOf(repos.a, vault).release(now)).toBe(true);
 		expect(listRefs(repos)).toEqual([]);
+	});
+});
+
+const hubRoute = 'packages/hub/src/routes/page/+page.svelte';
+const desktopRoute = 'packages/desktop/src/routes/page/+page.svelte';
+const statusRef = 'refs/harness/components/packages-hub/brokerstatuslist';
+const cropA = Buffer.from('same-crop-bytes-v1');
+const cropB = Buffer.from('different-crop-bytes-v2');
+const shaA = createHash('sha256').update(cropA).digest('hex');
+
+describe('aliasing duplicate shared-part names automatically when their crops match', { timeout: 60_000 }, () => {
+	test('two planned names for one crop yield one alias, one ref, and a registry note', async () => {
+		const planA = writeCropPlan(repos.a, vault, 'Broker status list', cropA);
+		const first = await markPlanRun(repos.a, planA, hubRoute);
+		expect(first?.marks.marks[0]).toMatchObject({ mark: 'new-shared', component: 'BrokerStatusList' });
+
+		const planB = writeCropPlan(repos.b, home, 'Broker list', cropA);
+		const second = await markPlanRun(repos.b, planB, hubRoute);
+		expect(second?.marks.marks[0]).toMatchObject({
+			...{ part: 'Broker list', mark: 'reuse-planned', component: 'BrokerStatusList' },
+			...{ target: statusList, owner: vault }
+		});
+		expect(listRefs(repos)).toEqual([statusRef]);
+
+		const row = (await listOf(repos.b, home).view()).find((r) => r.component === 'BrokerStatusList');
+		expect(row?.aliases).toEqual(['BrokerList']);
+		expect(row?.note).toContain('BrokerList');
+		expect(row?.note).toContain(home);
+		expect(row?.note).toContain(shaA.slice(0, 12));
+	});
+
+	test('once existing, the next plan reuses it with an automatic alias and registry note without hand-run --alias', async () => {
+		const planA = writeCropPlan(repos.a, vault, 'Broker status list', cropA);
+		await markPlanRun(repos.a, planA, hubRoute);
+		await listOf(repos.a, vault).passed({
+			component: 'BrokerStatusList',
+			target: statusList,
+			files: [statusList],
+			commit: builtStatusList(repos.a)
+		});
+
+		const planB = writeCropPlan(repos.b, home, 'Broker list', cropA);
+		const second = await markPlanRun(repos.b, planB, hubRoute);
+		expect(second?.marks.marks[0]).toMatchObject({
+			...{ part: 'Broker list', mark: 'reuse-existing', component: 'BrokerStatusList' },
+			...{ target: statusList, owner: vault, branch: 'build/integration' }
+		});
+		expect(listRefs(repos)).toEqual([]);
+
+		const listed = registered(repos).find((r) => r.component === 'BrokerStatusList');
+		expect(listed?.aliases).toEqual(['BrokerList']);
+		expect(listed?.note).toContain('BrokerList');
+		expect(listed?.note).toContain(home);
+
+		// Re-marking the same plan is idempotent: no duplicate alias or note.
+		const noteBefore = listed?.note;
+		await markPlanRun(repos.b, planB, hubRoute);
+		const after = registered(repos).find((r) => r.component === 'BrokerStatusList');
+		expect(after?.aliases).toEqual(['BrokerList']);
+		expect(after?.note).toBe(noteBefore);
+	});
+});
+
+describe('hydrating and scoping crop auto-aliasing', { timeout: 60_000 }, () => {
+	test('hydrates missing crop from committed owner plan so existing entries auto-alias too', async () => {
+		const ownerFolder = 'output/build-plans/xy6k6y/run-1';
+		mkdirSync(join(repos.b, ownerFolder), { recursive: true });
+		writeFileSync(join(repos.b, ownerFolder, 'shared-0.png'), cropA);
+		writeFileSync(
+			join(repos.b, ownerFolder, 'run.json'),
+			JSON.stringify({
+				result: {
+					name: 'xy6k6y',
+					shared: [{ name: 'Status chip', image: 'shared-0.png' }],
+					pictures: [{ name: 'Status chip', file: 'shared-0.png', sha256: shaA }]
+				}
+			})
+		);
+
+		const planB = writeCropPlan(repos.b, home, 'State pill', cropA);
+		const second = await markPlanRun(repos.b, planB, hubRoute);
+		expect(second?.marks.marks[0]).toMatchObject({
+			...{ part: 'State pill', mark: 'reuse-existing', component: 'StatusChip', target: chip }
+		});
+		const listed = registered(repos).find((r) => r.component === 'StatusChip');
+		expect(listed?.aliases).toEqual(['StatePill']);
+		expect(listed?.note).toContain('StatePill');
+	});
+
+	test('different crops and different packages do not auto-alias', async () => {
+		const planA = writeCropPlan(repos.a, vault, 'Broker status list', cropA);
+		await markPlanRun(repos.a, planA, hubRoute);
+
+		const different = writeCropPlan(repos.b, home, 'Broker list', cropB);
+		const diffMark = await markPlanRun(repos.b, different, hubRoute);
+		expect(diffMark?.marks.marks[0]).toMatchObject({ mark: 'new-shared', component: 'BrokerList' });
+		expect(listRefs(repos)).toEqual([brokerRef, statusRef]);
+
+		const otherPkg = writeCropPlan(repos.b, 'DesktopHomePage', 'Desktop broker list', cropA);
+		const pkgMark = await markPlanRun(repos.b, otherPkg, desktopRoute);
+		expect(pkgMark?.marks.marks[0]).toMatchObject({
+			mark: 'new-shared',
+			component: 'DesktopBrokerList'
+		});
 	});
 });

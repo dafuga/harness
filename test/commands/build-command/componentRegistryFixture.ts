@@ -1,4 +1,8 @@
-import { upsertEntry } from '../../../src/commands/development-tooling/build-command/componentRegistry';
+import {
+	mergeAliases,
+	mergeNotes,
+	upsertEntry
+} from '../../../src/commands/development-tooling/build-command/componentRegistry';
 import type {
 	RegistryClaim,
 	RegistryPort,
@@ -54,6 +58,16 @@ export function registryPlanFixture(name = me): PublishedPlan {
 	return { ...plan, name, main, shared: [...plan.shared, chip] };
 }
 
+function applyFakeAlias(rows: RegistryRow[], target: string, alias: string, note: string) {
+	const row = rows.find((entry) => entry.target === target);
+	if (!row) return false;
+	const aliases = mergeAliases(row.aliases, [alias]);
+	if (aliases.length === (row.aliases?.length ?? 0)) return true;
+	row.aliases = aliases;
+	row.note = mergeNotes(row.note, note);
+	return true;
+}
+
 /**
  * The list in memory, shared by every plan and build of a test: `rows` is what it holds, `lost`
  * the components another page's plan wins in the same moment. `as` gives one page's port to it.
@@ -65,7 +79,16 @@ export function fakeRegistry(
 ) {
 	const calls: string[] = [];
 	const put = (owner: string, claim: RegistryClaim, more: Partial<RegistryRow>) => {
-		const row = { ...registryRow(claim.component, owner, { target: claim.target }), ...more };
+		const row = {
+			...registryRow(claim.component, owner, {
+				target: claim.target,
+				files: claim.files,
+				...(claim.crop ? { crop: claim.crop } : {}),
+				...(claim.aliases ? { aliases: claim.aliases } : {}),
+				...(claim.note ? { note: claim.note } : {})
+			}),
+			...more
+		};
 		rows.splice(0, rows.length, ...(upsertEntry(rows, row) as RegistryRow[]));
 	};
 	const as = (owner: string): RegistryPort => ({
@@ -95,6 +118,10 @@ export function fakeRegistry(
 			if (held >= 0) rows.splice(held, 1);
 			return held >= 0;
 		},
+		alias: async (seen, alias, note) => (
+			calls.push(`alias ${seen.component} ${alias}`),
+			applyFakeAlias(rows, seen.target, alias, note)
+		),
 		...(ownerLive ? { ownerLive: async (page) => ownerLive(page) } : {})
 	});
 	return { as, calls, rows };
@@ -110,6 +137,8 @@ function buildRegistryPorts(
 	given: {
 		fake: ReturnType<typeof fakePorts>;
 		judged?: (part: BuildPart) => ExistingVerdict;
+		change?: TaskBuildPorts['change'];
+		testsOf?: TaskBuildPorts['testsOf'];
 		handoff?: TaskBuildPorts['handoff'];
 	}
 ) {
@@ -125,6 +154,8 @@ function buildRegistryPorts(
 			judgedFiles.push(part.target);
 			return given.judged?.(part) ?? seen;
 		},
+		...(given.change ? { change: given.change } : {}),
+		...(given.testsOf ? { testsOf: given.testsOf } : {}),
 		...(given.handoff ? { handoff: given.handoff } : {}),
 		registry: list.as(page)
 	};
@@ -145,6 +176,8 @@ export async function registryBuild(given: {
 	/** False plans the page and leaves its build to `again`. */
 	start?: boolean;
 	judged?: (part: BuildPart) => ExistingVerdict;
+	change?: TaskBuildPorts['change'];
+	testsOf?: TaskBuildPorts['testsOf'];
 	/** The failure hand-off of this build, in place of the fake one. */
 	handoff?: TaskBuildPorts['handoff'];
 	outcome?: (module: string) => Partial<WorkerOutcome>;
@@ -159,6 +192,8 @@ export async function registryBuild(given: {
 	const { ports, judgedFiles } = buildRegistryPorts(plan, page, list, {
 		fake,
 		judged: given.judged,
+		change: given.change,
+		testsOf: given.testsOf,
 		handoff: given.handoff
 	});
 	const receipt = receiptFixture(plan);

@@ -119,4 +119,12 @@ describe('what no real failure of the day shows', () => {
 			'Spent 2 unsorted escalate'
 		);
 	});
+
+	test('a differing reused component failing after 1 turn or free rejudge routes to variant-request', () => {
+		const differs = { ...judged('existing component differs'), cause: 'differs' as const };
+		expect(said(facts(differs, coded, judged('judge ab12: e1 expected x')))).toBe(
+			'Spent 8 reuse variant-request'
+		);
+		expect(said(facts(differs, coded), true)).toBe('Spent 8 reuse variant-request');
+	});
 });

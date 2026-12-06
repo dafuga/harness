@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { iconLines } from './buildIconBrief';
 import type { ContractRow, PartRows, PhoneFacts, PhoneShare } from './buildPartRows.types';
 import type { BuildPartKind } from './buildTask.types';
 import { typeRule } from './buildTypeBrief';
@@ -21,9 +22,10 @@ function opening(kind: BuildPartKind, facts: PhoneFacts): string {
 	const shows =
 		'not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):';
 	if (kind === 'page') return `${read} there the page is that artboard, ${shows}`;
+	const unit = kind === 'layout' ? 'layout part' : 'section';
 	return facts.rows.length
-		? `${read} there this section is its share of that artboard, ${shows}`
-		: `${read} that artboard shows nothing of this section, so at widths up to 600px the section shows nothing and takes no room.`;
+		? `${read} there this ${unit} is its share of that artboard, ${shows}`
+		: `${read} that artboard shows nothing of this ${unit}, so at widths up to 600px the ${unit} shows nothing and takes no room.`;
 }
 
 /** Pure: the sections that draw rows of the page's phone artboard, so it never draws them again. */
@@ -52,6 +54,7 @@ export function phoneBrief(kind: BuildPartKind, rows: PartRows): string[] {
 		[
 			opening(kind, facts),
 			...facts.rows.map((row) => `- ${label(row)} (${row.id}) ${place(row)}${type(row)}`),
+			...iconLines(facts.icons ?? [], rows.colours),
 			...(facts.rows.some((row) => row.look?.style) ? [`${typed} ${typeRule}`] : []),
 			...(left.length
 				? [

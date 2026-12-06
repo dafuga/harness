@@ -80,8 +80,8 @@ export function ownRows(
 	examples?: Record<string, PartProps>
 ): { input: PartJudgeInput; notes: string[] } {
 	const { rows, reused, pageName } = input;
-	if (!reused || (pageName && examples && Object.hasOwn(examples, pageName)))
-		return { input, notes: [] };
+	const ownOnly = !examples || !pageName || !Object.hasOwn(examples, pageName) || input.frameSlot;
+	if (!reused || !ownOnly) return { input, notes: [] };
 	const unheld = rows.rows.filter((row) => !reused.some((part) => holds(part, row)));
 	if (!reused.length || unheld.length) return { input, notes: [fullNote(unheld)] };
 	const holders = reused.filter((part) => rows.rows.some((row) => holds(part, row)));

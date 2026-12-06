@@ -26,6 +26,7 @@ export interface Rendered {
 	height: number;
 	bgLuma?: number;
 	imgLuma?: number;
+	darkOnly?: boolean;
 }
 
 export interface DesignProblem {

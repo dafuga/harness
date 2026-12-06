@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import { buildTaskInput } from '../../../src/commands/development-tooling/build-command/buildTaskInput';
+import {
+	newTaskBuild,
+	runTaskBuild
+} from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import type { BuildTargetInput } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import type { LiveReceipt } from '../../../src/commands/development-tooling/build-command/liveReceipt.types';
 import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
@@ -147,5 +151,23 @@ describe('continue on a build of selected parts', () => {
 		const { result, calls } = await run(receipt);
 		expect(calls).toEqual([]);
 		expect(result.status).toBe('parts-built');
+	});
+
+	test('page brief requires top-level keys of example in $props() so swap render replaces them', () => {
+		const plan = buildPlanFixture();
+		const built = newTaskBuild('zv81my49pj', plan, 'packages/hub/src/routes/lists/+page.svelte', {
+			codeModel: 'claude-haiku-5-5',
+			intelligence: 'medium',
+			exists: () => false
+		});
+		const page = built.parts.find((p) => p.kind === 'page')!;
+		const judge = { rows: 'part-rows.json', hash: 'ab12', out: '/builds/part-tester' };
+		const { instructions } = buildTaskInput(plan, built, page, {
+			module: 'hub.page.lists',
+			rows: { part: page.name, rows: [] },
+			judge
+		});
+		expect(instructions).toContain('top-level key of example');
+		expect(instructions).toContain('$props()');
 	});
 });

@@ -1,28 +1,10 @@
 // @harness-uid u_kw7hf3onif
-import { z } from 'zod';
-import { taskBuildSchema } from './buildTaskSchema';
 import { activeParts } from './buildTaskSelect';
 import { runTaskBuild } from './buildTaskStages';
 import type { BuiltPartInput, PublishedPlan, TaskBuildPorts } from './buildTask.types';
 import type { SaveReceipt } from './buildTaskRun.types';
 import { flipPassed, followPlan, settleFollowed } from './componentRegistryBuild';
 import type { LiveReceipt } from './liveReceipt.types';
-
-const listedPart = taskBuildSchema.shape.parts.element.extend({
-	registry: z
-		.object({
-			mark: z.enum(['reuse-existing', 'reuse-planned', 'new-shared', 'page-specific']),
-			...{ component: z.string().optional(), target: z.string().optional() },
-			...{ owner: z.string().optional(), branch: z.string().optional() },
-			...{ commit: z.string().optional(), backdrop: z.boolean().optional() },
-			state: z.enum(['reuse', 'wait', 'build', 'differs']).optional(),
-			...{ published: z.boolean().optional(), reason: z.string().optional() }
-		})
-		.optional()
-});
-
-/** The receipt's record of a task build, with what each part is on the shared-component list. */
-export const listedTaskBuild = taskBuildSchema.extend({ parts: z.array(listedPart) });
 
 /**
  * A task build that follows its plan's marks. Before the build, every marked part is settled

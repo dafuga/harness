@@ -6,6 +6,8 @@ import {
 	withUnshownUses
 } from '../../../src/commands/development-tooling/build-command/buildPartUses';
 import { realPlanFiles } from './partTesterFixture';
+import { remindersPlanFiles } from './hubRemindersFixture';
+import { withLayoutParts } from '../../../src/commands/development-tooling/build-command/buildLayoutPlan';
 
 const { check, elements, run } = realPlanFiles();
 const real = { ...run, visual: check.visual, elements: elements as never };
@@ -103,5 +105,18 @@ describe('what a part is asked for and told', () => {
 			'the plan\'s "used by" names this part for Pill, Badge, but the design draws none here: not required'
 		);
 		expect(unshownNote()).toBe('');
+	});
+});
+
+describe('HubRemindersPage run-HrIDzp: shared heading inside non-slotted PageHeader', () => {
+	test('PageTitleHeading inside Page header is unshown on the page while StatusChip and SectionHeading stay required', () => {
+		const { plan, check, elements } = remindersPlanFiles();
+		const read = withLayoutParts(plan);
+		const found = unshownUses({ ...read, visual: check.visual, elements });
+		expect(found).toContainEqual({ part: 'PageTitleHeading', user: 'HubRemindersPage' });
+		expect(found.some((entry) => entry.part === 'Page header')).toBe(false);
+		expect(found.some((entry) => entry.part === 'Phone tab bar')).toBe(false);
+		expect(found.some((entry) => entry.part === 'StatusChip')).toBe(false);
+		expect(found.some((entry) => entry.part === 'SectionHeading')).toBe(false);
 	});
 });

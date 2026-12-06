@@ -10,13 +10,19 @@ export function findHeaderMeta(page: Page): Promise<{ heading?: string; actions:
 		const h1 = doc.body.querySelector('h1');
 		const heading = h1 ? clean(h1.textContent ?? '') : undefined;
 		const inShell = (el: Element) =>
-			Boolean(el.closest('nav,aside,footer,.card,.tabbar,.tabs,.chips,.status,.top-icons,.icons'));
+			Boolean(
+				el.closest(
+					'nav,aside,footer,.card,.tabbar,.tabs,.chips,.status,.top-icons,.icons,ul,ol,.rows,.entries,[class*="entries"],[role="status"],[role="dialog"],[aria-modal="true"]'
+				)
+			);
 		const isAction = (el: Element) => {
 			const cls = typeof el.className === 'string' ? el.className : '';
+			const txt = clean(el.textContent ?? '');
 			return (
 				!inShell(el) &&
-				!/\b(?:chip|hchip|icon-btn|ib|round)\b/.test(cls) &&
-				Boolean(clean(el.textContent ?? ''))
+				!/\b(?:chip|hchip|pill|badge|more|col-more|icon-btn|ib|round|entry-main)\b/.test(cls) &&
+				Boolean(txt) &&
+				!/^(?:show|view)\s+\d+\s+more\b/i.test(txt)
 			);
 		};
 		const actions = [
@@ -91,5 +97,34 @@ export function findTopIconBadges(page: Page): Promise<IconBadgeSnapshot[]> {
 				const label = clean(el.getAttribute('aria-label') ?? txt);
 				return /^\d{1,3}$/.test(txt) ? { count: Number(txt), label } : { label };
 			});
+	});
+}
+
+/** Non-search text inputs with their labels/placeholders for pairing-form detection. */
+export function findCodeInputs(page: Page): Promise<string[]> {
+	return page.evaluate(() => {
+		const doc = globalThis.document;
+		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+		const sel =
+			'input:not([type="search"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]),textarea,[role="textbox"]';
+		return [...doc.body.querySelectorAll(sel)]
+			.filter((el) => !el.closest('[role="search"]'))
+			.map((el) => {
+				const id = el.getAttribute('id');
+				const labelFor = id ? doc.querySelector(`label[for="${CSS.escape(id)}"]`) : null;
+				const wrapLabel = el.closest('label');
+				return clean(
+					[
+						el.getAttribute('aria-label') ?? '',
+						el.getAttribute('placeholder') ?? '',
+						el.getAttribute('autocomplete') ?? '',
+						labelFor?.textContent ?? '',
+						wrapLabel?.textContent ?? ''
+					]
+						.filter(Boolean)
+						.join(' ')
+				);
+			})
+			.filter(Boolean);
 	});
 }

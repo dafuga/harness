@@ -146,7 +146,7 @@ describe('a failed part the code can name', () => {
 		expect(build.part().sorted?.rows).toBe(build.part().stages.length);
 	});
 
-	test('turns an existing component that differs into a variant request', async () => {
+	test('turns an existing component that differs and cannot extend into a variant request', async () => {
 		const sorts: FailureSort[] = [];
 		const pin = { branch: 'build/integration-4dec', commit: 'c0de10' };
 		const built = await registryBuild({
@@ -155,10 +155,12 @@ describe('a failed part the code can name', () => {
 				part.component === 'StatusChip'
 					? { passed: false, detail: 'e77 [style] expected: padding 4px; seen: padding 8px' }
 					: { passed: true, detail: '' },
+			outcome: (module) =>
+				module === 'hub.StatusChip' ? { status: 'failed', checkPassed: false, turns: 1 } : {},
+			change: async () => ({ cause: 'compat', detail: 'padding 8px user broke', ran: [] }),
 			handoff: async ({ sort }) => (sorts.push(sort), { evidence: '/evidence/StatusChip' })
 		});
 		expect(sorts).toMatchObject([{ kind: 'reuse', action: 'variant-request' }]);
-		expect(built.modelCalls('StatusChip')).toEqual([]);
 		expect(built.fake.notes.join('\n')).toContain('variant request for');
 		expect(built.fake.notes.join('\n')).toContain('padding 8px');
 	});
