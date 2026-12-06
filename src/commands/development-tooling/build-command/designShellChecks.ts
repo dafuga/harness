@@ -4,11 +4,7 @@ import type { DesignProblem } from './designSelfCheck.types';
 import type { BoardSnapshot } from './designSelfCheckDefects.types';
 import { expectedShellSelection, isNonShellTarget, usesHubShell } from './designSharedShell';
 
-const issue = (artboard: string, problem: string, theme?: string): DesignProblem => ({
-	artboard,
-	...(theme ? { theme } : {}),
-	problem
-});
+const issue = (artboard: string, problem: string): DesignProblem => ({ artboard, problem });
 
 const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
@@ -29,14 +25,13 @@ export function shellConsistencyProblems(
 	const activeWide = wideBoards
 		.map((b) => (b.activeNavItems.length === 1 ? b.activeNavItems[0] : undefined))
 		.filter((v): v is string => Boolean(v));
-	if (activeWide.length === 2 && activeWide[0] !== activeWide[1]) {
+	if (activeWide.length === 2 && activeWide[0] !== activeWide[1])
 		wideProblems.push(
 			issue(
 				'Tablet',
 				`Tablet active sidebar item "${activeWide[1]}" differs from desktop "${activeWide[0]}".`
 			)
 		);
-	}
 	const phone = snapshots.find((s) => s.artboard === 'Phone');
 	const phoneProblems = phone ? phoneTabProblems(phone, shell, target, activeWide[0]) : [];
 	return [...wideProblems, ...phoneProblems];
@@ -51,56 +46,59 @@ function navItemListProblems(board: BoardSnapshot, shell: HubShellContract): Des
 			missing.length ? `missing: ${missing.join(', ')}` : '',
 			extra.length ? `extra: ${extra.join(', ')}` : ''
 		].filter(Boolean);
-		return [
-			issue(
-				board.artboard,
-				`${board.artboard} sidebar drifts from the shared ${shell.brand} shell (${parts.join('; ')}).`
-			)
-		];
+		const msg = `${board.artboard} sidebar drifts from the shared ${shell.brand} shell (${parts.join('; ')}).`;
+		return [issue(board.artboard, msg)];
 	}
 	if (board.navItems.length !== want.length || board.navItems.some((item, i) => item !== want[i])) {
-		return [
-			issue(
-				board.artboard,
-				`${board.artboard} sidebar nav order (${board.navItems.join(', ')}) differs from the shared ${shell.brand} order (${shell.sidebarItems.join(', ')}).`
-			)
-		];
+		const msg = `${board.artboard} sidebar nav order (${board.navItems.join(', ')}) differs from the shared ${shell.brand} order (${shell.sidebarItems.join(', ')}).`;
+		return [issue(board.artboard, msg)];
 	}
 	return [];
 }
+
+const headingNavMatch = (heading: string | undefined, shell: HubShellContract) =>
+	heading ? shell.sidebarItems.map(norm).find((item) => item === norm(heading)) : undefined;
 
 function activeSelectionProblem(spec: {
 	artboard: string;
 	kind: 'sidebar nav item' | 'bottom tab';
 	activeItems: string[];
 	expected?: string;
+	headingNav?: string;
 	requireMapped?: boolean;
 }): DesignProblem[] {
-	const { artboard, kind, activeItems, expected, requireMapped } = spec;
+	const { artboard, kind, activeItems, expected, headingNav, requireMapped } = spec;
 	if (activeItems.length !== 1) {
+		const bar = kind === 'sidebar nav item' ? 'sidebar' : 'bottom tab bar';
+		const unit = kind === 'sidebar nav item' ? 'nav item' : 'tab';
 		return [
 			issue(
 				artboard,
-				`${artboard} ${kind === 'sidebar nav item' ? 'sidebar' : 'bottom tab bar'} must highlight exactly 1 active ${kind === 'sidebar nav item' ? 'nav item' : 'tab'} (found ${activeItems.length}).`
+				`${artboard} ${bar} must highlight exactly 1 active ${unit} (found ${activeItems.length}).`
 			)
 		];
 	}
-	if (!expected && requireMapped) {
+	if (!expected && requireMapped)
 		return [
 			issue(
 				artboard,
 				`${artboard} active ${kind} "${activeItems[0]}" has no Hub app-map entry; map the page under its parent section instead of defaulting to Home.`
 			)
 		];
-	}
-	if (expected && activeItems[0] !== expected) {
+	if (expected && activeItems[0] !== expected)
 		return [
 			issue(
 				artboard,
 				`${artboard} active ${kind} "${activeItems[0]}" does not match expected "${expected}".`
 			)
 		];
-	}
+	if (headingNav && activeItems[0] !== headingNav)
+		return [
+			issue(
+				artboard,
+				`${artboard} page heading matches nav item "${headingNav}" but active ${kind} is "${activeItems[0]}".`
+			)
+		];
 	return [];
 }
 
@@ -143,20 +141,22 @@ function boardShellProblems(
 			kind: 'sidebar nav item',
 			activeItems: board.activeNavItems,
 			expected: expectedShellSelection(target).sidebar,
+			headingNav: headingNavMatch(board.heading, shell),
 			requireMapped: usesHubShell(target)
 		})
 	);
 	return problems;
 }
 
-const inferredPhoneTab = (desktopActive?: string): string | undefined => {
-	if (!desktopActive) return undefined;
-	return ['home', 'tasks', 'reminders', 'agents'].includes(desktopActive) ? desktopActive : 'more';
+const inferredPhoneTab = (active?: string): string | undefined => {
+	if (!active) return undefined;
+	return ['home', 'tasks', 'reminders', 'agents'].includes(active) ? active : 'more';
 };
 
 function phoneBrandProblems(phone: BoardSnapshot, shell: HubShellContract): DesignProblem[] {
 	const problems: DesignProblem[] = [];
-	if (phone.brandLogo === 'custom' || phone.brandLogo === 'empty')
+	const badLogo = phone.brandLogo === 'custom' || phone.brandLogo === 'empty';
+	if (badLogo)
 		problems.push(
 			issue(
 				'Phone',
@@ -171,28 +171,27 @@ function phoneBrandProblems(phone: BoardSnapshot, shell: HubShellContract): Desi
 }
 
 function phoneTabOrderProblems(phone: BoardSnapshot, shell: HubShellContract): DesignProblem[] {
-	const wantTabs = shell.phoneTabs.map(norm);
-	const missingTabs = wantTabs.filter((tab) => !phone.tabItems.includes(tab));
-	const extraTabs = phone.tabItems.filter((tab) => !wantTabs.includes(tab));
-	if (phone.tabItems.length < 4 || missingTabs.length || extraTabs.length) {
+	const want = shell.phoneTabs.map(norm);
+	const drift =
+		phone.tabItems.length < 4 ||
+		want.some((tab) => !phone.tabItems.includes(tab)) ||
+		phone.tabItems.some((tab) => !want.includes(tab));
+	if (drift)
 		return [
 			issue(
 				'Phone',
 				`Phone bottom tab bar drifts from the shared ${shell.brand} tabs (${shell.phoneTabs.join(', ')}).`
 			)
 		];
-	}
-	if (
-		phone.tabItems.length !== wantTabs.length ||
-		phone.tabItems.some((tab, i) => tab !== wantTabs[i])
-	) {
+	const wrongOrder =
+		phone.tabItems.length !== want.length || phone.tabItems.some((tab, i) => tab !== want[i]);
+	if (wrongOrder)
 		return [
 			issue(
 				'Phone',
 				`Phone bottom tab bar order (${phone.tabItems.join(', ')}) differs from the shared ${shell.brand} tabs (${shell.phoneTabs.join(', ')}).`
 			)
 		];
-	}
 	return [];
 }
 
@@ -202,7 +201,7 @@ function phoneTabProblems(
 	target: string,
 	desktopActive?: string
 ): DesignProblem[] {
-	const expectedTab = expectedShellSelection(target).phoneTab ?? inferredPhoneTab(desktopActive);
+	const expected = expectedShellSelection(target).phoneTab ?? inferredPhoneTab(desktopActive);
 	return [
 		...phoneBrandProblems(phone, shell),
 		...phoneTabOrderProblems(phone, shell),
@@ -210,7 +209,8 @@ function phoneTabProblems(
 			artboard: 'Phone',
 			kind: 'bottom tab',
 			activeItems: phone.activeTabItems,
-			expected: expectedTab,
+			expected,
+			headingNav: inferredPhoneTab(headingNavMatch(phone.heading, shell)),
 			requireMapped: usesHubShell(target)
 		})
 	];

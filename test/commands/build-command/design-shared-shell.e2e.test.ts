@@ -51,7 +51,7 @@ function vaultContentOnlyHtml(layout: string) {
 .top{display:flex;align-items:center;gap:12px}
 .vs-ib{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:0;background:transparent;color:var(--hx-color-text)}
 .vs-tiles{display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:12px}
-.vs-tile{aspect-ratio:1/1;padding:14px;border-radius:10px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface-card);display:flex;flex-direction:column;justify-content:space-between}
+.vs-tile{padding:14px;border-radius:10px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface-card);display:flex;flex-direction:column;gap:8px}
 .vs-btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-primary-fill);color:var(--hx-color-primary-contrast);font:inherit;font-weight:600}
 </style>
 <div class="vs-page">
