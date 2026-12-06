@@ -3908,10 +3908,24 @@
           "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
           "state": "reuse"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): packages/hub/src/components/shared-primitives/PageHeader.svelte [render] expected: the part renders; seen: failed to resolve \"extends\":\"./.svelte-kit/tsconfig.json\" in /home/harness/.local/state/harness/hridzp-rerun-nxr4bv/packages/hub/tsconfig.json",
+            "cause": "differs",
+            "minutes": 0.06018780353333326
+          }
+        ],
         "existing": {
           "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Phone tab bar",
