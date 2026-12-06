@@ -69,3 +69,31 @@ test('dedupes tool-fix items by root-cause failure signature across parts and bu
 		]);
 		expect(calls.filter((row) => row[0] === 'note')).toHaveLength(2);
 	}));
+
+test('dedupes root causes that vary only by judge hash, part name, unit id, or absolute path', () =>
+	withTempDir('build-tool-fix-dedupe-norm-', async (root) => {
+		const judgedA = makeRequest(root, 'zv81my49pj', 'Pill', 'judge 8f3a12bc: label clipped 183x14');
+		const judgedB = makeRequest(
+			root,
+			'otherbuild99',
+			'ActionButton',
+			'judge 9d4e56fa: label clipped 92x14'
+		);
+		expect(toolFixTitle(judgedA)).toBe(toolFixTitle(judgedB));
+
+		const pathA = makeRequest(
+			root,
+			'zv81my49pj',
+			'Sidebar',
+			'The fixed rows in /Users/alice/worktree-a1b2/output/build-plans/PageA/rows.json name no part "Sidebar" (u_abc1234567).'
+		);
+		pathA.part.name = 'Sidebar';
+		const pathB = makeRequest(
+			root,
+			'otherbuild99',
+			'AddressField',
+			'The fixed rows in /Users/bob/worktree-c3d4/output/build-plans/PageB/rows.json name no part "AddressField" (u_xyz9876543).'
+		);
+		pathB.part.name = 'AddressField';
+		expect(toolFixTitle(pathA)).toBe(toolFixTitle(pathB));
+	}));
