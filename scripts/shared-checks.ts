@@ -2,9 +2,7 @@
 import { ExpectedCliError } from '../src/core/errors';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { getPriority, homedir, setPriority } from 'node:os';
-import { join } from 'node:path';
+import { getPriority, setPriority } from 'node:os';
 import { parseArgs } from 'node:util';
 import {
 	checkCommit,
@@ -14,6 +12,7 @@ import {
 	unpinCandidate
 } from './shared-checks/checkGit';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
+import { trackerNote, trackerRecordReceipt } from './shared-checks/checkTrackerCli';
 import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
 import type { CheckCliDependencies, CheckRequest } from './shared-checks/sharedCheck.types';
 
@@ -21,7 +20,11 @@ const usage =
 	'bun run check [--commit SHA] [--item ID] [--priority urgent|normal|low] [--release] [--exact] [--supersede REQUEST_ID] [--json]';
 
 export async function runSharedChecks(
-	deps: CheckCliDependencies = { home: sharedCheckHome, note: trackerNote }
+	deps: CheckCliDependencies = {
+		home: sharedCheckHome,
+		note: trackerNote,
+		recordReceipt: trackerRecordReceipt
+	}
 ): Promise<number> {
 	const args = process.argv.slice(2);
 	if (args[0] === '--part') return runCiPart(args);
@@ -53,6 +56,7 @@ export async function runSharedChecks(
 			await workCheckQueue(queue, {
 				run: (candidate, release, signal) => executeCandidate(queue, candidate, release, signal),
 				note: deps.note,
+				recordReceipt: deps.recordReceipt,
 				signal: abort.signal
 			});
 			const result = request && queue.result(request.id);
@@ -148,21 +152,6 @@ function requireCleanCandidate(): void {
 		throw new ExpectedCliError(
 			'Commit the changes before submitting, or use --commit to select a committed snapshot.'
 		);
-}
-
-async function trackerNote(item: string, text: string): Promise<void> {
-	const local = join(homedir(), '.local', 'bin', 'tracker');
-	const child = Bun.spawn([existsSync(local) ? local : 'tracker', 'note', item, text], {
-		stdin: 'ignore',
-		stdout: 'ignore',
-		stderr: 'ignore'
-	});
-	const timeout = setTimeout(() => child.kill(), 10_000);
-	try {
-		if ((await child.exited) !== 0) throw new ExpectedCliError('Tracker note failed.');
-	} finally {
-		clearTimeout(timeout);
-	}
 }
 
 function runCiPart(args: string[]): number {

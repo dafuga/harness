@@ -23,8 +23,12 @@ export function isRootUnitCheck(check: SharedCheck): boolean {
 	return check.id === 'test:unit' && check.command[3] === 'vitest';
 }
 
+export function isVitestBatchCheck(check: SharedCheck): boolean {
+	return check.id.startsWith('batch:vitest:') && check.command[3] === 'vitest';
+}
+
 export function unitWorkerArguments(check: SharedCheck, workers: number): string[] {
-	return !isRootUnitCheck(check)
+	return !isRootUnitCheck(check) && !isVitestBatchCheck(check)
 		? check.command
 		: [...check.command, `--maxWorkers=${workers}`, '--minWorkers=1'];
 }
