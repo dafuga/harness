@@ -31,17 +31,34 @@ import type { BuildTargetInput, BuiltPartInput, TaskBuildPorts } from './buildTa
  */
 const partLimitMinutes = 17;
 
+const queuedResourceNotice = 'waiting for resources (memory pressure)';
+
 /** Aborts as a timeout once resource admission starts it, so queue waits never burn the part limit. */
-export function partLimit(limitMs: number = partLimitMinutes * 60_000) {
+export function partLimit(
+	limitMs: number = partLimitMinutes * 60_000,
+	onQueuedNotice?: (message: string) => void,
+	queuedNoticeMs: number = 30_000
+) {
 	const limit = new AbortController();
 	const reason = `stopped at the ${partLimitMinutes} min part limit`;
 	const stop = () => limit.abort(new DOMException(reason, 'TimeoutError'));
+	let admitted = false;
 	let timer: ReturnType<typeof setTimeout> | undefined;
+	const noticeTimer = onQueuedNotice
+		? setTimeout(() => {
+				if (!admitted) onQueuedNotice(queuedResourceNotice);
+			}, queuedNoticeMs)
+		: undefined;
 	const start = () => {
+		admitted = true;
+		clearTimeout(noticeTimer);
 		if (!timer && !limit.signal.aborted) timer = setTimeout(stop, limitMs);
 	};
-	const clear = () => clearTimeout(timer);
-	return { signal: limit.signal, reason, start, clear };
+	const clear = () => {
+		clearTimeout(noticeTimer);
+		clearTimeout(timer);
+	};
+	return { signal: limit.signal, reason, admitted: () => admitted, start, clear };
 }
 
 /** Live effects: committed target units, the task queue and one foreground worker turn per call. */
@@ -69,7 +86,9 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		handoff: async (input) => handOff(root, service, input),
 		kept: adoptEffects(root),
 		work: async (worker, module, files, checkRounds) => {
-			const limit = partLimit();
+			const limit = partLimit(partLimitMinutes * 60_000, (message) =>
+				console.error(`[build:${tracker}] ${module}: ${message}`)
+			);
 			const options = {
 				allowTaskChecks: true,
 				checkRounds,
@@ -84,7 +103,16 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 	};
 }
 
-function workerOutcome(outcome: Worked, limit: ReturnType<typeof partLimit>) {
+function workerOutcomeError(
+	blockedOnResources: boolean,
+	limit: ReturnType<typeof partLimit>,
+	error?: string
+) {
+	if (blockedOnResources) return error ? `${queuedResourceNotice}: ${error}` : queuedResourceNotice;
+	return limit.signal.aborted && error ? limit.reason : error;
+}
+
+export function workerOutcome(outcome: Worked, limit: ReturnType<typeof partLimit>) {
 	// A worker that claimed nothing ran no coder turn.
 	if (!('task' in outcome)) {
 		const none = { costUsd: 0, checkPassed: false, turns: 0 };
@@ -92,10 +120,11 @@ function workerOutcome(outcome: Worked, limit: ReturnType<typeof partLimit>) {
 	}
 	const result = outcome.result;
 	const executions = result.executions ?? [];
+	const blockedOnResources = outcome.status === 'failed' && !limit.admitted();
 	return {
-		status: outcome.status,
+		status: blockedOnResources ? ('blocked' as const) : outcome.status,
 		// A turn the limit stopped fails with the limit, in place of the CLI's interruption.
-		error: limit.signal.aborted && result.error ? limit.reason : result.error,
+		error: workerOutcomeError(blockedOnResources, limit, result.error),
 		checkpoint: result.checkpointCommit,
 		model: result.reportedModel ?? result.model,
 		costUsd: executions.reduce((sum, row) => sum + (row.apiCost?.usd ?? 0), 0),
