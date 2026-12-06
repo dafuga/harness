@@ -3980,6 +3980,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/CardFrame.svelte: e10 [style] expected: background rgb(250,252,254), padding 20px 20px 20px 20px, as the design draws this part (e10); seen: background rgb(242,245,250), padding 14px 16px 14px 16px | Reused as it is from the shared component list, so judged on its own rows only: the style of e10 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (Login card, Login details, VaultAddLoginDialog): 7 content rows (e11 text \"Add a login for npm\", e13 text \"Site\", e14 text \"npmjs.com\", e16 text \"Computer\", e17 text \"Studio Mac\", e19 text \"Time left\", e20 text \"45s\"), the size that follows from them (583x211 in the design) and the picture against shared-2.png.",
             "cause": "differs",
             "minutes": 0.0641288432999999
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-bx3hb4gw4q-card-frame for hub.component.shared-primitives-card-frame at 3a0e5228cb3fd813075ee5b974038891d7688638",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.10664919721666666
           }
         ],
         "action": "edit",
