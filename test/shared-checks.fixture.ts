@@ -79,7 +79,7 @@ export function fixture({ pauseCombined = false, browser = false } = {}): Fixtur
 	return { folder, repo, home, first, second, failing, notes, started };
 }
 
-function checkClientSource(notes: string): string {
+export function checkClientSource(notes: string): string {
 	return String.raw`
 		import { appendFileSync } from 'node:fs';
 		import { runSharedChecks } from ${JSON.stringify(cli)};
@@ -178,7 +178,13 @@ export function submit(
 	fixture: Fixture,
 	commit: string,
 	item: string | undefined,
-	options: { home?: string; exact?: boolean; supersede?: string } = {}
+	options: {
+		home?: string;
+		exact?: boolean;
+		supersede?: string;
+		priority?: 'urgent' | 'normal' | 'low';
+		release?: boolean;
+	} = {}
 ): Promise<Measurement> {
 	const { home = fixture.home, exact = false } = options;
 	return runCheckCommand(fixture, home, [
@@ -186,6 +192,8 @@ export function submit(
 		commit,
 		...(item ? ['--item', item] : []),
 		...(exact ? ['--exact'] : []),
+		...(options.priority ? ['--priority', options.priority] : []),
+		...(options.release ? ['--release'] : []),
 		...(options.supersede ? ['--supersede', options.supersede] : [])
 	]);
 }
