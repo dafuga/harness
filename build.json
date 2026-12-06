@@ -883,7 +883,7 @@
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/main-0",
           "doctor": "7c1tmyxe6d",
-          "rows": 2
+          "rows": 5
         },
         "stages": [
           {
@@ -934,7 +934,14 @@
             "minutes": 1.1218334548175335e-7
           }
         ],
-        "checkpoint": "d0cd0cab4a1784b20788ede5ec147b3840c8841f"
+        "checkpoint": "d0cd0cab4a1784b20788ede5ec147b3840c8841f",
+        "sorted": {
+          "rule": "Spent 5",
+          "kind": "contract",
+          "action": "escalate",
+          "why": "the rows were judged outside the shared component that owns them",
+          "rows": 5
+        }
       },
       {
         "name": "Work reminders section",
