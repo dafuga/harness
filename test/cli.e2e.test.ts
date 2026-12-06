@@ -1,4 +1,5 @@
 import { assertModuleProject } from './support/moduleScenario';
+import { assertRegisteredAtomRerun } from './support/project-template/atoms';
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -37,6 +38,7 @@ test('CLI scaffolds and checks an app project with routes', async () => {
 	await runHarness(['new', 'app', 'demo-app'], root);
 	const project = join(root, 'demo-app');
 	await sqliteRuntimePackage(project);
+	await assertRegisteredAtomRerun(project);
 
 	await runHarness(['generate', 'model', 'Post', 'title:string'], project);
 	await runHarness(['generate', 'view', 'Dashboard'], project);
@@ -104,6 +106,12 @@ test('CLI reports edge errors cleanly', async () => {
 	const invalidProfile = await runHarness(['audit', '.', '--profile', 'mobile'], project, false);
 	expect(invalidProfile.exitCode).toBe(1);
 	expect(invalidProfile.stderr).toContain('Unsupported audit profile');
+
+	const fileAudit = await runHarness(['audit', 'README.md'], project, false);
+	expect(fileAudit.exitCode).toBe(1);
+	expect(fileAudit.stderr.trim()).toBe(
+		'Error: Audit expects a project directory. Received "README.md".'
+	);
 
 	const scaffoldInfo = await runHarness(['info', 'scaffold'], project);
 	expect(scaffoldInfo.stdout).toContain('# scaffolds');
