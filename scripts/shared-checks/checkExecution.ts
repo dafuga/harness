@@ -7,6 +7,7 @@ import { checkGit, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan, installCheckChromium, installCheckDependencies } from './checkPlanning';
+import { boundCheckPlan } from './boundCheckPlan';
 import type { CheckQueue } from './checkQueue';
 import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
@@ -66,6 +67,8 @@ async function loadCandidatePlan(
 	release: boolean,
 	signal: AbortSignal
 ): Promise<CheckPlan> {
+	const bound = release ? undefined : boundCheckPlan(candidate);
+	if (bound) return bound;
 	const saved = release ? undefined : queue.plan(candidate);
 	const previous = saved?.importsChecked ? saved : undefined;
 	const plan = previous ?? (await checkPlan(candidate, release));
@@ -149,7 +152,9 @@ async function runPlan(
 			}
 		: snapshot;
 	const setup = [
-		...(existsSync(join(snapshot.directory, 'bun.lock')) ? [installCheckDependencies] : []),
+		...(existsSync(join(snapshot.directory, 'bun.lock'))
+			? [plan.install ?? installCheckDependencies]
+			: []),
 		...(provisionChromium ? [installCheckChromium] : []),
 		...(plan.setup ?? [])
 	];

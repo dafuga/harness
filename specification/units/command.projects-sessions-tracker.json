@@ -4,7 +4,7 @@
 	"uid": "u_r7qgepnoax",
 	"kind": "command",
 	"title": "TrackerCommand",
-	"responsibility": "Route Tracker CLI commands, including stage promotion, artifact edits and filtered item reads.",
+	"responsibility": "Route Tracker CLI commands for item reads, stage promotion, artifact edits, and exact-checked pull request landings.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -2217,6 +2217,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.run-checks",
 			"via": "import",
 			"origin": "derived"
 		},

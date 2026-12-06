@@ -36,6 +36,8 @@ export interface CheckPlan {
 	importsChecked?: true;
 	reason?: string;
 	setup?: SharedCheck[];
+	/** Replaces the default frozen Bun install. */
+	install?: SharedCheck;
 }
 
 export interface CheckObservation {
