@@ -3912,8 +3912,22 @@
           "branch": "build/integration-4dec",
           "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconButton.svelte: e4 [example] expected: button \"Close\" reachable by role and name; seen: no control with that name; controls here: button \"Back\" | e5 [look] expected: the icon (e5) drawn as the design has it: <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 3l10 10M13 3L3 13\"/></svg>; seen: another icon: <svg viewBox=\"0 0 24 24\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg> | e4 [style] expected: padding 1px 6px 1px 6px, as the design draws this part (e4); seen: no padding | shared-1.png [picture] expected: text and icons as heavy as in the design crop: 50.4 pixels of full contrast against the background (within 15%); seen: 24.5 pixels: 51% lighter (thinner, smaller or paler) | shared-1.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 10% without one, mostly within 12x12 px at 12,12 of the part: another shape, size, weight, colour or place",
+            "cause": "differs",
+            "minutes": 2.580649183766666
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Card frame",
