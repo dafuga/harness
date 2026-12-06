@@ -548,7 +548,10 @@
 			"JudgeNotes",
 			"table",
 			"reusedAsIs",
+			"extendedReused",
+			"isFrameSlotSource",
 			"composersOf",
+			"frameOwnRows",
 			"reusedArgv",
 			"BoxSource",
 			"partSurfaces",
@@ -2797,6 +2800,18 @@
 				"description": "One part of the build."
 			},
 			{
+				"name": "extendedReused.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "One part of the build."
+			},
+			{
+				"name": "isFrameSlotSource.source",
+				"type": "string",
+				"required": false,
+				"description": "Svelte component source code."
+			},
+			{
 				"name": "composersOf.build",
 				"type": "Pick<TaskBuild, 'parts'>",
 				"required": true,
@@ -2807,6 +2822,30 @@
 				"type": "BuildPart",
 				"required": true,
 				"description": "The part whose composing parts are asked for."
+			},
+			{
+				"name": "frameOwnRows.run",
+				"type": "Pick<TaskRun, 'build' | 'ports'>",
+				"required": true,
+				"description": "Build parts and source reader."
+			},
+			{
+				"name": "frameOwnRows.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The extended shared component being briefed."
+			},
+			{
+				"name": "frameOwnRows.fixed",
+				"type": "JudgedBuildRows",
+				"required": true,
+				"description": "Fixed rows of all parts in the build."
+			},
+			{
+				"name": "frameOwnRows.rows",
+				"type": "Row",
+				"required": true,
+				"description": "The fixed rows entry for this part."
 			},
 			{
 				"name": "reusedArgv.build",
@@ -13607,6 +13646,46 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "extendedReused",
+				"inputs": [
+					{
+						"name": "extendedReused.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "One part of the build."
+					}
+				],
+				"outputs": [
+					{
+						"name": "extendedReused",
+						"type": "boolean",
+						"description": "Whether the part is an extended reused shared component."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isFrameSlotSource",
+				"inputs": [
+					{
+						"name": "isFrameSlotSource.source",
+						"type": "string",
+						"required": false,
+						"description": "Svelte component source code."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isFrameSlotSource",
+						"type": "boolean",
+						"description": "Whether the component renders a children snippet slot."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "composersOf",
 				"inputs": [
 					{
@@ -13627,6 +13706,44 @@
 						"name": "composersOf",
 						"type": "string[]",
 						"description": "Plan names of the parts that compose it, directly or through other parts, and that this build makes and judges in full, nearest first."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "frameOwnRows",
+				"inputs": [
+					{
+						"name": "frameOwnRows.run",
+						"type": "Pick<TaskRun, 'build' | 'ports'>",
+						"required": true,
+						"description": "Build parts and source reader."
+					},
+					{
+						"name": "frameOwnRows.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The extended shared component being briefed."
+					},
+					{
+						"name": "frameOwnRows.fixed",
+						"type": "JudgedBuildRows",
+						"required": true,
+						"description": "Fixed rows of all parts in the build."
+					},
+					{
+						"name": "frameOwnRows.rows",
+						"type": "Row",
+						"required": true,
+						"description": "The fixed rows entry for this part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "frameOwnRows",
+						"type": "Promise<Row>",
+						"description": "Own-style rows with parent-held content rows stripped for children-slot frames."
 					}
 				],
 				"errors": [],

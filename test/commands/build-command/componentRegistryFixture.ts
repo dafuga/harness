@@ -82,6 +82,7 @@ export function fakeRegistry(
 		const row = {
 			...registryRow(claim.component, owner, {
 				target: claim.target,
+				files: claim.files,
 				...(claim.crop ? { crop: claim.crop } : {}),
 				...(claim.aliases ? { aliases: claim.aliases } : {}),
 				...(claim.note ? { note: claim.note } : {})
@@ -96,7 +97,8 @@ export function fakeRegistry(
 			calls.push(`plan ${claim.component} ${owner}`);
 			const held = rows.some((row) => row.target === claim.target);
 			const loses = lost.includes(claim.component) || (held && !seen);
-			if (lost.includes(claim.component)) put('HubHomePage', claim, { status: 'PLANNED', from: 'ref' });
+			if (lost.includes(claim.component))
+				put('HubHomePage', claim, { status: 'PLANNED', from: 'ref' });
 			if (!loses) put(owner, claim, { status: 'PLANNED', commit: undefined, from: 'ref' });
 			return !loses;
 		},
@@ -135,6 +137,8 @@ function buildRegistryPorts(
 	given: {
 		fake: ReturnType<typeof fakePorts>;
 		judged?: (part: BuildPart) => ExistingVerdict;
+		change?: TaskBuildPorts['change'];
+		testsOf?: TaskBuildPorts['testsOf'];
 		handoff?: TaskBuildPorts['handoff'];
 	}
 ) {
@@ -150,6 +154,8 @@ function buildRegistryPorts(
 			judgedFiles.push(part.target);
 			return given.judged?.(part) ?? seen;
 		},
+		...(given.change ? { change: given.change } : {}),
+		...(given.testsOf ? { testsOf: given.testsOf } : {}),
 		...(given.handoff ? { handoff: given.handoff } : {}),
 		registry: list.as(page)
 	};
@@ -170,6 +176,8 @@ export async function registryBuild(given: {
 	/** False plans the page and leaves its build to `again`. */
 	start?: boolean;
 	judged?: (part: BuildPart) => ExistingVerdict;
+	change?: TaskBuildPorts['change'];
+	testsOf?: TaskBuildPorts['testsOf'];
 	/** The failure hand-off of this build, in place of the fake one. */
 	handoff?: TaskBuildPorts['handoff'];
 	outcome?: (module: string) => Partial<WorkerOutcome>;
@@ -184,6 +192,8 @@ export async function registryBuild(given: {
 	const { ports, judgedFiles } = buildRegistryPorts(plan, page, list, {
 		fake,
 		judged: given.judged,
+		change: given.change,
+		testsOf: given.testsOf,
 		handoff: given.handoff
 	});
 	const receipt = receiptFixture(plan);
