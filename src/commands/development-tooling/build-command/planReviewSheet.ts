@@ -43,6 +43,11 @@ const ACTION_BADGE: Record<PlanPartAction, { bg: Rgba; fg: Rgba }> = {
 	reuse: { bg: [241, 245, 249, 255], fg: [51, 65, 85, 255] }
 };
 
+const FALLBACK_BADGE: { bg: Rgba; fg: Rgba } = {
+	bg: [241, 245, 249, 255],
+	fg: [51, 65, 85, 255]
+};
+
 /** Pure: render one parts sheet PNG grouped `page -> shared -> layout`, or undefined when empty. */
 export function renderPartsSheet(
 	planName: string,
@@ -116,14 +121,21 @@ function drawSection(
 
 function drawBadge(
 	canvas: SheetCanvas,
-	text: string,
+	text: string | undefined,
 	origin: { x: number; y: number },
-	palette: { bg: Rgba; fg: Rgba }
+	palette: { bg: Rgba; fg: Rgba } | undefined
 ) {
+	const label = text?.trim() ? text : 'unknown';
+	const colours = palette ?? FALLBACK_BADGE;
 	const padX = 5;
-	const width = textWidth(text, 1) + padX * 2;
-	fillRect(canvas, { x: origin.x, y: origin.y, width, height: 15 }, palette.bg);
-	drawText(canvas, text, { x: origin.x + padX, y: origin.y + 4 }, { colour: palette.fg, scale: 1 });
+	const width = textWidth(label, 1) + padX * 2;
+	fillRect(canvas, { x: origin.x, y: origin.y, width, height: 15 }, colours.bg);
+	drawText(
+		canvas,
+		label,
+		{ x: origin.x + padX, y: origin.y + 4 },
+		{ colour: colours.fg, scale: 1 }
+	);
 	return origin.x + width + 6;
 }
 
@@ -140,9 +152,14 @@ function drawCard(canvas: SheetCanvas, part: SheetPart, rect: SheetRect) {
 		canvas,
 		part.group,
 		{ x: rect.x + 8, y: rect.y + 22 },
-		GROUP_BADGE[part.group]
+		GROUP_BADGE[part.group] ?? FALLBACK_BADGE
 	);
-	drawBadge(canvas, part.action, { x: nextX, y: rect.y + 22 }, ACTION_BADGE[part.action]);
+	drawBadge(
+		canvas,
+		part.action,
+		{ x: nextX, y: rect.y + 22 },
+		ACTION_BADGE[part.action] ?? FALLBACK_BADGE
+	);
 	const frame: SheetRect = {
 		x: rect.x + 8,
 		y: rect.y + 44,
