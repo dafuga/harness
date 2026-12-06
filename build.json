@@ -3852,6 +3852,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e12 [style] expected: background rgb(228,232,237), as the design draws the band (e12) behind \"Tasks\" and \"3\"; seen: background rgb(236,237,238) (captured on dcnuc3, handed over from Mac)",
             "cause": "differs",
             "minutes": 2.988220534716667
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-cpgf7gm5rq-sidebar for hub.component.shared-primitives-sidebar at cc86fade1af176e833191277114eabac05d96b3f",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.06656974999999996
           }
         ],
         "action": "edit",
