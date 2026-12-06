@@ -1,3 +1,4 @@
+import { isolateDesktopFixture } from './isolateDesktopFixture';
 import type { TrackerPersistenceService } from '../../../../../src/services/projects-sessions/TrackerPersistenceService';
 import { canvasUrl, imageUrl, planTitle, scheduledId, scheduledTitle } from './trackerWorkFixture';
 import { createServer } from 'node:http';
@@ -31,23 +32,7 @@ export function serve(api: TrackerLocalApiService) {
 
 /** Use only loopback fixture data and leave the machine's provider accounts untouched. */
 export function isolateMacTrackerFixture(port: number) {
-	return `{
-		const child = require('node:child_process');
-		const { execFile, spawn } = child;
-		child.execFile = (file, args, ...rest) => file === '/usr/bin/security'
-			? execFile('/usr/bin/false', [], ...rest)
-			: execFile(file, args, ...rest);
-		child.spawn = (command, ...args) => spawn(command === 'codex' ? '/usr/bin/false' : command, ...args);
-		delete process.env.HARNESS_HUB_HOME_PROVIDER_FILE;
-		const original = globalThis.fetch;
-		globalThis.fetch = (input, init) => {
-			const url = new URL(input instanceof Request ? input.url : String(input));
-			if (url.hostname !== '127.0.0.1') return Promise.reject(new Error('Fixture fetch must use loopback.'));
-			if (url.port !== '7701') return original(input, init);
-			url.port = ${JSON.stringify(String(port))};
-			return original(input instanceof Request ? new Request(url, input) : url, init);
-		};
-	}`;
+	return isolateDesktopFixture({ trackerPort: port });
 }
 
 export async function stage(page: Page, action: string, text: string) {
