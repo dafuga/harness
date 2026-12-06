@@ -4392,7 +4392,10 @@
           "component": "ReminderRow",
           "target": "packages/hub/src/components/shared-primitives/ReminderRow.svelte",
           "owner": "HubRemindersPage",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "684d9ccc868f5a1ec6f1849905ffeb30abb8402a",
+          "published": true
         },
         "stages": [
           {
@@ -4424,7 +4427,8 @@
         "module": "hub.component.shared-primitives-reminder-row",
         "registered": "01ddb722a3ec49718d122803ed7c2a751197ee6a",
         "scaffold": "atomic",
-        "checkpoint": "c28e596a0384a5dda5613480bc0a9820248c8aa6"
+        "checkpoint": "c28e596a0384a5dda5613480bc0a9820248c8aa6",
+        "landed": "4554b21169f22ff5c77e6ad3a294057eef179d99"
       },
       {
         "name": "ReminderList",
@@ -4496,7 +4500,8 @@
         "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
         "registered": "01ddb722a3ec49718d122803ed7c2a751197ee6a",
         "scaffold": "atomic",
-        "checkpoint": "258270e0e874a4e9aa2097b93383a2852dd0fd13"
+        "checkpoint": "258270e0e874a4e9aa2097b93383a2852dd0fd13",
+        "landed": "4554b21169f22ff5c77e6ad3a294057eef179d99"
       },
       {
         "name": "Work reminders section",
