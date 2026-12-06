@@ -3856,6 +3856,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): packages/hub/src/components/shared-primitives/Sidebar.svelte [render] expected: the part renders; seen: failed to resolve \"extends\":\"./.svelte-kit/tsconfig.json\" in /home/harness/.local/state/harness/hridzp-rerun-nxr4bv/packages/reports/tsconfig.json",
             "cause": "differs",
             "minutes": 0.047459521116666535
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-h1hjvd6vg6-sidebar for hub.component.shared-primitives-sidebar at 4edec38b8f5b01c12b4002762af95d9e353f75cb",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.07869302014999993
           }
         ],
         "action": "edit",
