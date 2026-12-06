@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"title": "Project gate: home on desktop, tablet and phone",
+	"artboards": [
+		{ "file": "Desktop.html", "title": "Home on desktop" },
+		{ "file": "Tablet.html", "title": "Home on tablet" },
+		{ "file": "Phone.html", "title": "Home on phone" }
+	]
+}
