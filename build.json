@@ -3813,7 +3813,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.08349150333333334,
   "taskBuild": {
@@ -4042,7 +4042,10 @@
           "SessionCard"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-private-browsers-running-browsers",
+        "registered": "026e89aff1b0c7ef5b19bbf0defbfdf0412e9710",
+        "scaffold": "atomic"
       },
       {
         "name": "PrivateBrowsersPage",
@@ -4059,8 +4062,14 @@
           "Running browsers"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.execution-runtimes-private-browsers",
+        "registered": "026e89aff1b0c7ef5b19bbf0defbfdf0412e9710",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
