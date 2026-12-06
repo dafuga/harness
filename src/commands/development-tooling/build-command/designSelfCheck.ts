@@ -109,6 +109,15 @@ async function renderThemes({ browser }: SelfCheckAsk, boards: CanvasBoard[], ou
 	return { made, snapshots };
 }
 
+/** Each problem once, in the order found: one artboard, theme and sentence is one line of the fix list. */
+function uniqueProblems(problems: DesignProblem[]): DesignProblem[] {
+	const seen = new Set<string>();
+	return problems.filter((p) => {
+		const key = `${p.artboard}\0${p.theme ?? ''}\0${p.problem}`;
+		return !seen.has(key) && Boolean(seen.add(key));
+	});
+}
+
 function structuralProblems(
 	snapshots: BoardSnapshot[],
 	ask: SelfCheckAsk,
@@ -123,13 +132,7 @@ function structuralProblems(
 		...shellConsistencyProblems(snapshots, ask.target, shell),
 		...productRuleProblems(snapshots, Boolean(ask.hasReferences), ask.target)
 	];
-	const seen = new Set<string>();
-	return all.filter((p) => {
-		const key = p.artboard + '\0' + p.problem;
-		if (seen.has(key)) return false;
-		seen.add(key);
-		return true;
-	});
+	return uniqueProblems(all);
 }
 
 async function reviewPrompt(ask: SelfCheckAsk, made: Rendered[], snapshots: BoardSnapshot[]) {
@@ -177,32 +180,31 @@ async function visionProblems(ask: SelfCheckAsk, made: Rendered[], snapshots: Bo
 	const all: DesignProblem[] = [];
 	for (const board of boardNames)
 		all.push(...(await reviewGroup(ask, made.filter((m) => m.artboard === board), snapshots.filter((s) => s.artboard === board), board.toLowerCase())));
-	const seen = new Set<string>();
-	return all.filter((p) => !seen.has(`${p.artboard}\0${p.theme ?? ''}\0${p.problem}`) && Boolean(seen.add(`${p.artboard}\0${p.theme ?? ''}\0${p.problem}`)));
+	return uniqueProblems(all);
 }
 
 /**
  * The check a drawing passes before anyone is asked: no `harness design list` problem, both themes
- * drawn, and nothing a vision review of the renders finds. The paid review runs only on a canvas
- * the free checks pass.
+ * drawn, and nothing the code checks or a vision review of the renders find. The review runs every
+ * round, also when a code check found a problem, so one fix list holds both. It is a fresh call
+ * that sees only the rules and the renders, never the drawing prompt, the last artboard or the
+ * earlier fix feedback, so the model that drew the design is not its own grader. A canvas with an
+ * unreadable artboard has nothing to render and returns its list problems alone.
  */
 export async function selfCheck(ask: SelfCheckAsk): Promise<CheckRound> {
 	const { service, root, canvas, session, round } = ask;
 	const listed = listProblems(ask);
-	if (listed.length) return { round, problems: listed, pictures: [] };
-	const { made, snapshots } = await renderThemes(
-		ask,
-		service.read(canvas).boards,
-		join(session.run, 'render-' + round)
-	);
+	const { boards } = service.read(canvas);
+	if (listed.length && boards.some((board) => !board.html))
+		return { round, problems: listed, pictures: [] };
+	const { made, snapshots } = await renderThemes(ask, boards, join(session.run, 'render-' + round));
 	const shell = await hubShellContract(root);
-	const deterministic = [
+	const code = [
+		...listed,
 		...themeProblems(made),
 		...structuralProblems(snapshots, ask, shell),
 		...(await shellPixelProblems(ask, made, snapshots))
 	];
-	const problems = deterministic.length
-		? deterministic
-		: await visionProblems(ask, made, snapshots);
-	return { round, problems, pictures: made.map((shot) => shot.path) };
+	const reviewed = await visionProblems(ask, made, snapshots);
+	return { round, problems: uniqueProblems([...code, ...reviewed]), pictures: made.map((shot) => shot.path) };
 }
