@@ -78,3 +78,26 @@ test('two host databases reuse only the exact tree and check receipt from a shar
 		rmSync(folder, { recursive: true, force: true });
 	}
 }, 35_000);
+
+const crossRuntimeScript = `
+	import { createHash } from 'node:crypto';
+	import { checkKey } from ${JSON.stringify(resolve('scripts/shared-checks/checkCache.ts'))};
+	const check = { id: 'packages/desktop/test/change-owners.test.ts', cwd: 'packages/desktop', command: ['/bin/sh', '-c', 'bun x vitest run test/change-owners.test.ts'] };
+	const versionPinned = createHash('sha256')
+		.update(JSON.stringify(['1', process.platform, process.arch, Bun.version, check]))
+		.digest('hex');
+	const portable = createHash('sha256')
+		.update(JSON.stringify(['1', process.platform, process.arch, check]))
+		.digest('hex');
+	console.log(JSON.stringify({ actual: checkKey(check), versionPinned, portable }));
+`;
+
+test('checkKey is stable across enrolled hosts with different Bun versions on the same OS and arch', () => {
+	const out = execFileSync('bun', ['-e', crossRuntimeScript], {
+		encoding: 'utf8',
+		timeout: 15_000
+	});
+	const parsed = JSON.parse(out) as { actual: string; versionPinned: string; portable: string };
+	expect(parsed.actual).not.toBe(parsed.versionPinned);
+	expect(parsed.actual).toBe(parsed.portable);
+});

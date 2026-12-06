@@ -11,7 +11,9 @@ import {
 
 const base = '1'.repeat(40),
 	head = '2'.repeat(40),
-	squash = '3'.repeat(40);
+	squash = '3'.repeat(40),
+	tree = '4'.repeat(40),
+	otherTree = '5'.repeat(40);
 const repo = 'fixture/project',
 	id = 'fixture123',
 	pr = 123;
@@ -22,6 +24,10 @@ function queueFixture() {
 	onTestFinished(() => db.close());
 	const store = new TrackerPersistenceService(db, 'hub');
 	store.appendLocal({ itemId: id, fields: { title: 'First fixture PR', status: 'open' } });
+	store.appendLocal({
+		itemId: 'fixture456',
+		fields: { title: 'Second fixture PR', status: 'open' }
+	});
 	let now = 1000;
 	return {
 		port: trackerLandingAuthority(store, () => now),
@@ -30,11 +36,13 @@ function queueFixture() {
 		}
 	};
 }
-function gitFixture() {
-	const original = { repo, branch: 'feature', sha: head };
+function gitFixture(options: { headSha?: string; treeSha?: string } = {}) {
+	const commitSha = options.headSha ?? head;
+	const treeSha = options.treeSha ?? tree;
+	const original = { repo, branch: 'feature', sha: commitSha };
 	const open = {
 		headRefName: 'feature',
-		headRefOid: head,
+		headRefOid: commitSha,
 		baseRefName: 'main' as const,
 		state: 'OPEN' as 'OPEN' | 'MERGED' | 'CLOSED',
 		isCrossRepository: false as const,
@@ -47,9 +55,10 @@ function gitFixture() {
 		checkout: vi.fn(async () => original),
 		defaultBranch: vi.fn(async () => 'main'),
 		base: vi.fn(async () => base),
-		rebase: vi.fn(async () => head),
+		tree: vi.fn(async () => treeSha),
+		rebase: vi.fn(async () => commitSha),
 		publish: vi.fn(async () => {}),
-		check: vi.fn(async () => {}),
+		check: vi.fn(async () => ({ mode: 'focused' as const, checkCount: 1, tree: treeSha })),
 		pull: vi.fn(async () =>
 			merged ? { ...open, state: 'MERGED' as const, mergeCommit: { oid: squash } } : open
 		),
@@ -111,4 +120,76 @@ test('merge pins the checked head and reconciliation checks its squash parent an
 	);
 	expect(await reconcileLanding({ id, pr }, queue, git)).toContain('released');
 	expect(git.verifyMerged).toHaveBeenCalledWith(squash, base, head, 'main');
+});
+test('tracker land reuses a passing shared-check receipt for the same tree and base from any enrolled host', async () => {
+	const { port } = queueFixture();
+	const recorded = port(
+		{
+			action: 'record-receipt',
+			ticket: randomUUID(),
+			id,
+			pr,
+			repo,
+			base,
+			head,
+			tree,
+			mode: 'focused',
+			checkCount: 892
+		},
+		'harbor-mbp-2'
+	);
+	expect(recorded.allowed).toBe(true);
+	const git = gitFixture({ headSha: '9'.repeat(40), treeSha: tree });
+	const primaryQueue = async (req: LandingRequest) => port(req, 'daniel-primary-mbp');
+	expect(await trackerLandPull({ id, pr }, primaryQueue, git, signal)).toContain('Merged');
+	expect(git.check).not.toHaveBeenCalled();
+	expect(git.merge).toHaveBeenCalledWith(repo, pr, '9'.repeat(40));
+	const different = gitFixture({ headSha: '8'.repeat(40), treeSha: otherTree });
+	expect(await trackerLandPull({ id, pr }, primaryQueue, different, signal)).toContain('Merged');
+	expect(different.check).toHaveBeenCalledWith(id, '8'.repeat(40), base);
+});
+test('slow check on one PR does not stall another ready PR in the landing queue and duplicate waits deduplicate', async () => {
+	const { port } = queueFixture();
+	let releaseSlow!: () => void;
+	const slowCheckStarted = new Promise<void>((resolve) => {
+		releaseSlow = resolve;
+	});
+	let finishSlowCheck!: () => void;
+	const slowCheckGate = new Promise<void>((resolve) => {
+		finishSlowCheck = resolve;
+	});
+	const slowGit = gitFixture();
+	slowGit.check.mockImplementation(async () => {
+		releaseSlow();
+		await slowCheckGate;
+		return { mode: 'focused' as const, checkCount: 1, tree };
+	});
+	const fastGit = gitFixture({ headSha: '7'.repeat(40), treeSha: otherTree });
+	const slowLand = trackerLandPull(
+		{ id, pr: 1104 },
+		async (req) => port(req, 'daniel-primary-mbp'),
+		slowGit,
+		signal
+	);
+	await slowCheckStarted;
+	try {
+		expect(
+			await trackerLandPull(
+				{ id: 'fixture456', pr: 865 },
+				async (req) => port(req, 'harbor-mbp-2'),
+				fastGit,
+				AbortSignal.timeout(1500)
+			)
+		).toContain('Merged');
+		expect(fastGit.merge).toHaveBeenCalledWith(repo, 865, '7'.repeat(40));
+	} finally {
+		finishSlowCheck();
+		await slowLand.catch(() => {});
+	}
+	await expect(slowLand).resolves.toContain('Merged');
+	const firstTicket = { id, pr: 1158, repo, ticket: randomUUID() };
+	const retryTicket = { id, pr: 1158, repo, ticket: randomUUID() };
+	expect(port({ ...firstTicket, action: 'wait' }, 'dcnuc3').allowed).toBe(true);
+	expect(port({ ...retryTicket, action: 'wait' }, 'dcnuc3').allowed).toBe(true);
+	expect(port({ ...firstTicket, action: 'renew' }, 'dcnuc3').allowed).toBe(false);
 });
