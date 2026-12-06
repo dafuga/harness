@@ -4083,6 +4083,13 @@
           "added": [
             "packages/hub/test/components/shared-primitives/text-button.private-browser-viewer-page.test.ts"
           ]
+        },
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
         }
       },
       {
