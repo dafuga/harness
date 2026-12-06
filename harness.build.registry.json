@@ -547,13 +547,15 @@
 			"target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/SectionHeading.svelte",
-				"packages/hub/test/components/shared-primitives/section-heading.test.ts"
+				"packages/hub/test/components/shared-primitives/section-heading.test.ts",
+				"packages/hub/test/components/shared-primitives/section-heading.hub-reminders-page.test.ts"
 			],
-			"owner": "xy6k6y",
+			"owner": "HubRemindersPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "f0fb795e07a603c6af8fdaee259b001be856d98e",
-			"at": "2026-12-04T16:15:00.000Z",
+			"commit": "5d668b37689dc6397a46a29c05f29385d4a807b6",
+			"receipt": "695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7",
+			"at": "2026-12-06T10:25:05.585Z",
 			"note": "REGISTRY v1; 17px; on the integration branch since PR #859"
 		},
 		{
