@@ -4,8 +4,13 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { z } from 'zod';
 import {
+	assertSharedCheckScript,
 	e2eRequiredHost,
+	extractCommandStdout,
+	isCheckTimeoutError,
 	remoteCheckInvocation,
+	repositoryName,
+	runCheckWithResume,
 	verifyCheckReceipt
 } from './trackerLandingRemoteCheck';
 
@@ -22,7 +27,11 @@ const pull = z.object({
 	mergeCommit: z.object({ oid }).nullable()
 });
 
-export function trackerLandingGit(cwd: string, signal: AbortSignal) {
+export function trackerLandingGit(
+	cwd: string,
+	signal: AbortSignal,
+	options?: { checkTimeoutMs?: number; maxCheckAttempts?: number }
+) {
 	const runner = landingRunner(cwd, signal);
 	const git = (...args: string[]) => runner.command('git', args);
 	return {
@@ -40,7 +49,7 @@ export function trackerLandingGit(cwd: string, signal: AbortSignal) {
 			return { branch, repo: fetch, sha: oid.parse(await git('rev-parse', 'HEAD')) };
 		},
 		...landingGitRefs(git),
-		...landingCommands(runner)
+		...landingCommands(runner, options)
 	};
 }
 
@@ -96,18 +105,13 @@ function landingGitRefs(git: (...args: string[]) => Promise<string>) {
 	};
 }
 
-function repositoryName(remote: string) {
-	const match =
-		/^(?:git@github\.com:|https:\/\/github\.com\/|ssh:\/\/git@github\.com\/)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/i.exec(
-			remote
-		);
-	if (!match) throw new ExpectedCliError('Landing needs one github.com origin');
-	return match[1].toLowerCase();
-}
-
-function landingCommands(runner: ReturnType<typeof landingRunner>) {
+function landingCommands(
+	runner: ReturnType<typeof landingRunner>,
+	options?: { checkTimeoutMs?: number; maxCheckAttempts?: number }
+) {
 	return {
 		async pull(repo: string, number: number) {
+			const fields = Object.keys(pull.shape).join(',');
 			return pull.parse(
 				JSON.parse(
 					await runner.command('gh', [
@@ -117,35 +121,13 @@ function landingCommands(runner: ReturnType<typeof landingRunner>) {
 						'--repo',
 						repo,
 						'--json',
-						Object.keys(pull.shape).join(',')
+						fields
 					])
 				)
 			);
 		},
-		async check(id: string, head: string, base: string) {
-			await runner.command('git', ['cat-file', '-e', head + ':scripts/shared-checks.ts']);
-			const pkg = JSON.parse(await runner.command('git', ['show', head + ':package.json'])) as {
-				scripts?: { check?: string };
-			};
-			if (pkg.scripts?.check !== 'bun scripts/shared-checks.ts')
-				throw new ExpectedCliError(
-					'Shared focused check entry point from tzd4cw is required before landing'
-				);
-			const expectedTree = await runner.command('git', ['rev-parse', head + '^{tree}']);
-			const local = await runner.tryCommand(
-				'bun',
-				['run', 'check', '--item', id, '--commit', head, '--exact', '--json'],
-				3600000
-			);
-			if (local.ok) return verifyCheckReceipt(local.stdout, head, base, expectedTree);
-			const remoteHost = e2eRequiredHost(local.stdout);
-			if (!remoteHost) throw new ExpectedCliError('Landing command failed: bun run');
-			const repoSlug = repositoryName(await runner.command('git', ['remote', 'get-url', 'origin']));
-			const repoName = repoSlug.split('/')[1] ?? 'harness';
-			const remote = remoteCheckInvocation(remoteHost, { id, head, tree: expectedTree, repoName });
-			const remoteOut = await runner.command(remote.bin, remote.args, 3600000);
-			return verifyCheckReceipt(remoteOut, head, base, expectedTree);
-		},
+		check: (id: string, head: string, base: string) =>
+			runLandingCheck(runner, { id, head, base }, options),
 		merge(repo: string, pr: number, head: string) {
 			return runner.command('gh', [
 				'pr',
@@ -159,6 +141,45 @@ function landingCommands(runner: ReturnType<typeof landingRunner>) {
 			]);
 		}
 	};
+}
+
+async function runLandingCheck(
+	runner: ReturnType<typeof landingRunner>,
+	target: { id: string; head: string; base: string },
+	options?: { checkTimeoutMs?: number; maxCheckAttempts?: number }
+) {
+	const { id, head, base } = target;
+	const timeout = options?.checkTimeoutMs ?? 3_600_000;
+	const maxAttempts = options?.maxCheckAttempts ?? 6;
+	await runner.command('git', ['cat-file', '-e', head + ':scripts/shared-checks.ts']);
+	assertSharedCheckScript(await runner.command('git', ['show', head + ':package.json']));
+	const expectedTree = await runner.command('git', ['rev-parse', head + '^{tree}']);
+	const local = await runCheckWithResume(
+		() =>
+			runner.tryCommand(
+				'bun',
+				['run', 'check', '--item', id, '--commit', head, '--exact', '--json'],
+				timeout
+			),
+		maxAttempts
+	);
+	if (local.ok) return verifyCheckReceipt(local.stdout, head, base, expectedTree);
+	const remoteHost = e2eRequiredHost(local.stdout);
+	if (!remoteHost) throw new ExpectedCliError('Landing command failed: bun run');
+	const repoSlug = repositoryName(await runner.command('git', ['remote', 'get-url', 'origin']));
+	const remote = remoteCheckInvocation(remoteHost, {
+		id,
+		head,
+		tree: expectedTree,
+		repoName: repoSlug.split('/')[1] ?? 'harness'
+	});
+	const remoteRes = await runCheckWithResume(
+		() => runner.tryCommand(remote.bin, remote.args, timeout),
+		maxAttempts
+	);
+	if (!remoteRes.ok)
+		throw new ExpectedCliError(`Landing command failed: ${remote.bin} ${remote.args[0]}`);
+	return verifyCheckReceipt(remoteRes.stdout, head, base, expectedTree);
 }
 
 function landingRunner(cwd: string, signal: AbortSignal) {
@@ -184,14 +205,11 @@ function landingRunner(cwd: string, signal: AbortSignal) {
 					stdout: (await exec(bin, args, options(timeout))).stdout.trim()
 				};
 			} catch (error) {
-				const stdout =
-					error &&
-					typeof error === 'object' &&
-					'stdout' in error &&
-					typeof error.stdout === 'string'
-						? error.stdout.trim()
-						: '';
-				return { ok: false as const, stdout };
+				return {
+					ok: false as const,
+					stdout: extractCommandStdout(error),
+					timedOut: isCheckTimeoutError(error, signal)
+				};
 			}
 		}
 	};
