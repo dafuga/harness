@@ -49,16 +49,24 @@ export class XFeedReaderService {
 		const feeds: XFeeds = { mentions: [], following: [], forYou: [] };
 		let blocked: XBlock | undefined = await tab.open(home);
 		if (blocked) return { status: blocked };
-		await tab.selectTab(1);
-		feeds.following = await tab.collect(scan);
-		await tab.selectTab(0);
-		feeds.forYou = await tab.collect(scan);
+		blocked = await tab.selectTab(1);
+		if (blocked) return { status: blocked };
+		const following = await tab.collect(scan);
+		if (following.blocked) return { status: following.blocked };
+		feeds.following = following.posts;
+		blocked = await tab.selectTab(0);
+		if (blocked) return { status: blocked };
+		const forYou = await tab.collect(scan);
+		if (forYou.blocked) return { status: forYou.blocked };
+		feeds.forYou = forYou.posts;
 		// An empty home feed means the page was not understood, never "nothing new".
 		if (!feeds.following.length || !feeds.forYou.length)
 			throw new ExpectedCliError('X showed no readable posts; its page layout may have changed.');
 		blocked = await tab.open(mentions);
 		if (blocked) return { status: blocked };
-		feeds.mentions = await tab.collect(scan);
+		const mentionsResult = await tab.collect(scan);
+		if (mentionsResult.blocked) return { status: mentionsResult.blocked };
+		feeds.mentions = mentionsResult.posts;
 		return { status: 'ok', feeds };
 	}
 

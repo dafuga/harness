@@ -4,8 +4,8 @@
 	"uid": "u_ycw5bstr23",
 	"kind": "component",
 	"title": "HubHomeBoardStrip",
-	"responsibility": "Owns the HubHomeBoardStrip Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the Home board summary strip with live session and attention counts, linked computer CPU/RAM meters with detail dialog, and provider quota bars.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -25,43 +25,91 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardStrip.svelte"
 		],
-		"symbols": ["HubHomeBoardStrip"]
+		"symbols": ["HubHomeBoardStrip", "HubHomeBoardStrip.phrases", "HubHomeBoardStrip.resource"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeBoardStrip.view",
 				"type": "HomeView",
-				"required": true
+				"required": true,
+				"description": "Home view snapshot providing overview fallback, open asks, quota readings, and current timestamp."
 			},
 			{
 				"name": "HubHomeBoardStrip.live",
 				"type": "HomeLiveOverview",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional live overview data supplying real-time session totals and computer metrics. Defaults to undefined."
 			},
 			{
 				"name": "HubHomeBoardStrip.open",
 				"type": "OpenHomeSection",
-				"required": true
+				"required": true,
+				"description": "Callback invoked to open a Home section dialog such as quota details."
 			},
 			{
 				"name": "HubHomeBoardStrip.showColumn",
-				"type": "(column: 'progress' | 'blocked') => void",
-				"required": true
+				"type": "(column: 'progress' | 'needs') => void",
+				"required": true,
+				"description": "Callback invoked with 'progress' or 'needs' to focus the corresponding board column."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeBoardStrip",
-				"type": "markup"
+				"type": "markup",
+				"description": "Summary strip section with clickable session and attention counters, computer meters, quota summary, and conditional computer detail dialog."
 			}
 		],
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubHomeBoardStrip.phrases",
+				"inputs": [
+					{
+						"name": "HubHomeBoardStrip.phrases.line",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeBoardStrip.phrases",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHomeBoardStrip.resource",
+				"inputs": [
+					{
+						"name": "HubHomeBoardStrip.resource.label",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HubHomeBoardStrip.resource.reading",
+						"type": "{ value: string; filled: number } | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeBoardStrip.resource",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{
@@ -131,6 +179,26 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-quota-windows",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-ask-options",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-items",
 			"via": "import",
 			"origin": "derived"
 		}

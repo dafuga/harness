@@ -10,6 +10,10 @@ import { trackerAskNormalizers } from './trackerAskOptions';
 import { trackerItemPriority } from './trackerItemPriority';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
+import {
+	normalizeTrackerWorkstream,
+	normalizeTrackerWorkstreamEvidence
+} from './trackerWorkstream';
 import { trackerTextFields as textFields } from './trackerTextFields';
 import type {
 	TrackerItemClock,
@@ -46,6 +50,8 @@ const normalizers = {
 	due: normalizeTrackerDue,
 	remind_at: normalizeInstant,
 	parked_until: normalizeInstant,
+	workstream: normalizeTrackerWorkstream,
+	workstream_evidence: normalizeTrackerWorkstreamEvidence,
 	ignored_until: normalizeTrackerDue,
 	callback: normalizeCallback,
 	repo: normalizeRepo,

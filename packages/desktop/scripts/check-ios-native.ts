@@ -27,7 +27,15 @@ function run(command: string[]): number {
 
 function flavor(name: string, flags: string[]): number {
 	const binary = resolve(output, `native-checks-${name}`);
-	const compiled = run(['xcrun', 'swiftc', ...flags, ...sources, '-o', binary]);
+	const compiled = run([
+		'xcrun',
+		'swiftc',
+		'-whole-module-optimization',
+		...flags,
+		...sources,
+		'-o',
+		binary
+	]);
 	return compiled === 0 ? run([binary]) : compiled;
 }
 

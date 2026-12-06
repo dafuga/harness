@@ -1,0 +1,437 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+	"uid": "u_r4wnlxc2ye",
+	"kind": "module",
+	"title": "hubCalendarModel",
+	"responsibility": "Owns the hubCalendarModel library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts",
+			"packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts"
+		],
+		"symbols": [
+			"lisbonParts",
+			"todayIso",
+			"addDays",
+			"weekdayLabel",
+			"formatDayHeading",
+			"inScope",
+			"defaultNewReminderArea",
+			"shiftMonth",
+			"shiftWeek",
+			"buildCalendarMonth",
+			"buildCalendarWeek",
+			"HubScope",
+			"HubCalendarArea",
+			"HubCalendarKind",
+			"HubCalendarEntry",
+			"HubCalendarItem",
+			"HubCalendarCell",
+			"HubCalendarMonthModel",
+			"HubCalendarDay",
+			"HubCalendarWeekModel",
+			"HubCalendarOptions",
+			"HubCalendarWeekOptions",
+			"NewReminderInput"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "lisbonParts.ms",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "todayIso.nowMs",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "addDays.iso",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "addDays.days",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "weekdayLabel.iso",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "formatDayHeading.iso",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inScope.area",
+				"type": "HubCalendarArea",
+				"required": true
+			},
+			{
+				"name": "inScope.scope",
+				"type": "HubScope",
+				"required": true
+			},
+			{
+				"name": "defaultNewReminderArea.scope",
+				"type": "HubScope",
+				"required": true
+			},
+			{
+				"name": "shiftMonth.year",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "shiftMonth.month",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "shiftMonth.delta",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "shiftWeek.iso",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "shiftWeek.weeks",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "buildCalendarMonth.entries",
+				"type": "readonly HubCalendarEntry[]",
+				"required": true
+			},
+			{
+				"name": "buildCalendarMonth.options",
+				"type": "HubCalendarOptions",
+				"required": true
+			},
+			{
+				"name": "buildCalendarWeek.entries",
+				"type": "readonly HubCalendarEntry[]",
+				"required": true
+			},
+			{
+				"name": "buildCalendarWeek.options",
+				"type": "HubCalendarWeekOptions",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "lisbonParts",
+				"type": "{ iso: string; time: string }"
+			},
+			{
+				"name": "todayIso",
+				"type": "string"
+			},
+			{
+				"name": "addDays",
+				"type": "string"
+			},
+			{
+				"name": "weekdayLabel",
+				"type": "string"
+			},
+			{
+				"name": "formatDayHeading",
+				"type": "string"
+			},
+			{
+				"name": "inScope",
+				"type": "boolean"
+			},
+			{
+				"name": "defaultNewReminderArea",
+				"type": "HubCalendarArea | null"
+			},
+			{
+				"name": "shiftMonth",
+				"type": "{ year: number; month: number }"
+			},
+			{
+				"name": "shiftWeek",
+				"type": "string"
+			},
+			{
+				"name": "buildCalendarMonth",
+				"type": "HubCalendarMonthModel"
+			},
+			{
+				"name": "buildCalendarWeek",
+				"type": "HubCalendarWeekModel"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "lisbonParts",
+				"inputs": [
+					{
+						"name": "lisbonParts.ms",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "lisbonParts",
+						"type": "{ iso: string; time: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "todayIso",
+				"inputs": [
+					{
+						"name": "todayIso.nowMs",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "todayIso",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "addDays",
+				"inputs": [
+					{
+						"name": "addDays.iso",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "addDays.days",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "addDays",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "weekdayLabel",
+				"inputs": [
+					{
+						"name": "weekdayLabel.iso",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "weekdayLabel",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatDayHeading",
+				"inputs": [
+					{
+						"name": "formatDayHeading.iso",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatDayHeading",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inScope",
+				"inputs": [
+					{
+						"name": "inScope.area",
+						"type": "HubCalendarArea",
+						"required": true
+					},
+					{
+						"name": "inScope.scope",
+						"type": "HubScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "inScope",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "defaultNewReminderArea",
+				"inputs": [
+					{
+						"name": "defaultNewReminderArea.scope",
+						"type": "HubScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "defaultNewReminderArea",
+						"type": "HubCalendarArea | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "shiftMonth",
+				"inputs": [
+					{
+						"name": "shiftMonth.year",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "shiftMonth.month",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "shiftMonth.delta",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shiftMonth",
+						"type": "{ year: number; month: number }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "shiftWeek",
+				"inputs": [
+					{
+						"name": "shiftWeek.iso",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "shiftWeek.weeks",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shiftWeek",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildCalendarMonth",
+				"inputs": [
+					{
+						"name": "buildCalendarMonth.entries",
+						"type": "readonly HubCalendarEntry[]",
+						"required": true
+					},
+					{
+						"name": "buildCalendarMonth.options",
+						"type": "HubCalendarOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildCalendarMonth",
+						"type": "HubCalendarMonthModel"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildCalendarWeek",
+				"inputs": [
+					{
+						"name": "buildCalendarWeek.entries",
+						"type": "readonly HubCalendarEntry[]",
+						"required": true
+					},
+					{
+						"name": "buildCalendarWeek.options",
+						"type": "HubCalendarWeekOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildCalendarWeek",
+						"type": "HubCalendarWeekModel"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

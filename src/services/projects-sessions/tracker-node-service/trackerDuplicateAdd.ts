@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
+import { submittedTitleSql } from '../../../repositories/projects-sessions/tracker-operation-repository/localTrackerOperation';
 
 const refusal = z.object({
 	code: z.literal('open_duplicate'),
@@ -46,7 +47,7 @@ export function reviewIncomingAdds(
 ) {
 	if (!ids.length) return;
 	const active = store.database.prepare(`SELECT other.id FROM items incoming JOIN items other
-		ON lower(trim(other.title))=lower(trim(incoming.title))
+		ON lower(trim(${submittedTitleSql('other')}))=lower(trim(${submittedTitleSql('incoming')}))
 		WHERE coalesce(lower(other.project),lower(other.agent),'')=coalesce(lower(incoming.project),lower(incoming.agent),'')
 		AND incoming.id=? AND incoming.deleted=0 AND incoming.status IN ('open','in_progress','blocked')
 		AND other.deleted=0 AND other.status IN ('open','in_progress','blocked')

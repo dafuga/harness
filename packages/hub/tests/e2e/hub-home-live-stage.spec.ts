@@ -3,6 +3,7 @@ import { expect as baseExpect, test } from '../../../../test/support/browserTest
 import { recordedTracker } from '../../test/support/recordedTracker';
 import { cardPanel, column } from './hub-home-click-through';
 import { macAnswer, productionHome } from './hub-home-live-fixture';
+import { openTasks } from './hub-workspace-fixture';
 
 const expect = baseExpect.configure({ timeout: 20000 });
 test.setTimeout(90000);
@@ -40,6 +41,7 @@ for (const [device, width, height] of [
 		await productionHome(page, await macAnswer(tracker));
 		await page.clock.setFixedTime(Date.parse(tracker.recordedAt));
 		await page.goto('/');
+		await openTasks(page);
 
 		await page.getByRole('searchbox', { name: 'Search tasks' }).fill('Recorded decision');
 		const cardTitle = 'Recorded decision example.test';

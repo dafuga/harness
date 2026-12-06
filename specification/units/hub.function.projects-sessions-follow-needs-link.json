@@ -21,7 +21,7 @@
 				"name": "followNeedsLink.home",
 				"type": "() => NeedsLinkHome",
 				"required": true,
-				"description": "Returns Home's current open asks, dialog state and its open, close and reload actions."
+				"description": "Returns Home's current open asks, dialog state and its open, close, Tasks navigation and reload actions."
 			}
 		],
 		"outputs": [
@@ -41,7 +41,7 @@
 						"name": "followNeedsLink.home",
 						"type": "() => NeedsLinkHome",
 						"required": true,
-						"description": "Returns Home's current open asks, dialog state and its open, close and reload actions."
+						"description": "Returns Home's current open asks, dialog state and its open, close, Tasks navigation and reload actions."
 					}
 				],
 				"outputs": [

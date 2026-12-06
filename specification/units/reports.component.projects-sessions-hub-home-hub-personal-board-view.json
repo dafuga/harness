@@ -1,0 +1,192 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-personal-board-view",
+	"uid": "u_3h3m3whgtd",
+	"kind": "component",
+	"title": "HubPersonalBoardView",
+	"responsibility": "Displays scoped reply tasks ready to send or completed, the shared Home board for work/both scopes, and a slide-over reply detail drawer.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-home-board",
+			"reports.component.projects-sessions-hub-home-hub-reply-detail",
+			"reports.component.projects-sessions-hub-home-hub-reply-list-card",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubPersonalBoardView.svelte"
+		],
+		"symbols": ["HubPersonalBoardView"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubPersonalBoardView.view",
+				"type": "HomeView",
+				"required": true,
+				"description": "Home view snapshot passed to the embedded HubHomeBoard when scope is not 'personal'."
+			},
+			{
+				"name": "HubPersonalBoardView.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Active hub scope used to filter reply tasks and toggle display of HubHomeBoard."
+			},
+			{
+				"name": "HubPersonalBoardView.replyPairs",
+				"type": "readonly { task: HubReplyTask; draft: HomeOutgoingDraft; area: HubArea }[]",
+				"required": true,
+				"description": "Collection of reply tasks paired with their outgoing drafts and area tags."
+			},
+			{
+				"name": "HubPersonalBoardView.open",
+				"type": "OpenHomeSection",
+				"required": true,
+				"description": "Callback forwarded to HubHomeBoard to open Home sections."
+			},
+			{
+				"name": "HubPersonalBoardView.send",
+				"type": "SendHomeChat",
+				"required": true,
+				"description": "Callback forwarded to HubHomeBoard for sending chat or ask actions."
+			},
+			{
+				"name": "HubPersonalBoardView.receipt",
+				"type": "(id: string) => Promise<HomeChatReceipt>",
+				"required": true,
+				"description": "Async receipt fetcher forwarded to HubHomeBoard."
+			},
+			{
+				"name": "HubPersonalBoardView.onOpenChat",
+				"type": "(agentId: string) => void",
+				"required": true,
+				"description": "Callback invoked with an agent id when opening chat from the reply detail drawer."
+			},
+			{
+				"name": "HubPersonalBoardView.actions",
+				"type": "PersonalWorkspaceActions",
+				"required": true,
+				"description": "Workspace action handlers for editing, sending, and discarding outgoing reply drafts."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubPersonalBoardView",
+				"type": "markup",
+				"description": "Task board view containing ready and completed reply lists, conditional HubHomeBoard or empty message, and reply detail dialog drawer."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-reply-detail",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-reply-list-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-reply-tasks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalBoardView.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalBoardView.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

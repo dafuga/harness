@@ -1,0 +1,89 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-home-quota-usage",
+	"uid": "u_2lgq7gikub",
+	"kind": "module",
+	"title": "homeQuotaUsage",
+	"responsibility": "Owns the homeQuotaUsage library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/homeQuotaUsage.ts",
+			"packages/reports/src/lib/projects-sessions/hub-home/homeQuotaUsage.types.ts"
+		],
+		"symbols": ["homeQuotaUsage", "HomeQuotaUsage"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "homeQuotaUsage.entries",
+				"type": "readonly FleetQuotaUsageEntry[]",
+				"required": true
+			},
+			{
+				"name": "homeQuotaUsage.now",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "homeQuotaUsage",
+				"type": "HomeQuotaUsage"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "homeQuotaUsage",
+				"inputs": [
+					{
+						"name": "homeQuotaUsage.entries",
+						"type": "readonly FleetQuotaUsageEntry[]",
+						"required": true
+					},
+					{
+						"name": "homeQuotaUsage.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeQuotaUsage",
+						"type": "HomeQuotaUsage"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/homeQuotaUsage.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/homeQuotaUsage.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

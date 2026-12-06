@@ -5,6 +5,8 @@ CREATE INDEX IF NOT EXISTS ops_tracker_area ON ops(item_id,hlc)
  WHERE json_type(fields,'$.area_claim') IS NOT NULL OR json_type(fields,'$.area_release') IS NOT NULL OR json_type(fields,'$.area_stop_idle') IS NOT NULL
  OR json_extract(fields,'$.status') IN ('blocked','done','ignored') OR json_extract(fields,'$.deleted')=1;
 CREATE INDEX IF NOT EXISTS ops_tracker_grants ON ops(item_id,hlc) WHERE json_type(fields,'$.area_claim')='object';
+-- The view looks up each claim's later events; the partial indexes cannot serve that wider test.
+CREATE INDEX IF NOT EXISTS ops_tracker_item_clock ON ops(item_id,hlc);
 CREATE VIEW IF NOT EXISTS tracker_item_areas AS
  SELECT g.item_id AS area_item_id,json_extract(g.fields,'$.area_claim.label') AS area_claim FROM ops g
  WHERE json_type(g.fields,'$.area_claim')='object' AND NOT EXISTS (

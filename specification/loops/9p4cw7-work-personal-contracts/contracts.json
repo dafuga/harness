@@ -1,0 +1,1499 @@
+{
+	"schemaVersion": 1,
+	"feature": "hub-personal",
+	"designCommit": "6aacfd17f6",
+	"authorModel": "gemini-4-neon:high",
+	"contracts": [
+		{
+			"unit": "function.projects-sessions-personal-mock-guard",
+			"batch": "A",
+			"status": "new",
+			"symbol": "resolvePersonalMockMode",
+			"source": "src/utils/projects-sessions/personalMockGuard.ts",
+			"wantedContract": {
+				"responsibility": "Resolves HARNESS_PERSONAL_MOCK=1, refuses mock mode in production builds or hosts, and formats MOCK log lines.",
+				"inputs": [
+					{
+						"name": "env",
+						"type": "Record<string, string | undefined>",
+						"required": true
+					},
+					{
+						"name": "context",
+						"type": "{ isProductionBuild?: boolean; host?: string }",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "result",
+						"type": "{ enabled: boolean; badge: 'MOCK' | null; logPrefix: string }"
+					}
+				],
+				"errors": [
+					{
+						"name": "PersonalMockProductionError",
+						"type": "Error"
+					}
+				]
+			},
+			"states": [
+				{
+					"id": "mock-disabled-by-default",
+					"title": "Returns disabled state when HARNESS_PERSONAL_MOCK is unset or 0",
+					"assert": "Call resolvePersonalMockMode({}) and resolvePersonalMockMode({ HARNESS_PERSONAL_MOCK: '0' }). Assert enabled is false, badge is null, and logPrefix is ''."
+				},
+				{
+					"id": "mock-enabled-in-dev-and-test",
+					"title": "Enables mock mode with MOCK badge and log prefix outside production",
+					"assert": "Call resolvePersonalMockMode({ HARNESS_PERSONAL_MOCK: '1', NODE_ENV: 'test' }, { isProductionBuild: false, host: '127.0.0.1' }). Assert enabled is true, badge is 'MOCK', and logPrefix starts with '[MOCK]'."
+				},
+				{
+					"id": "refuses-mock-in-production-node-env",
+					"title": "Throws PersonalMockProductionError when NODE_ENV is production",
+					"assert": "Call resolvePersonalMockMode({ HARNESS_PERSONAL_MOCK: '1', NODE_ENV: 'production' }). Assert it throws PersonalMockProductionError."
+				},
+				{
+					"id": "refuses-mock-in-production-build-or-live-host",
+					"title": "Throws PersonalMockProductionError when isProductionBuild is true or HARNESS_HUB_ENV is production",
+					"assert": "Call resolvePersonalMockMode({ HARNESS_PERSONAL_MOCK: '1', HARNESS_HUB_ENV: 'production' }) and resolvePersonalMockMode({ HARNESS_PERSONAL_MOCK: '1' }, { isProductionBuild: true }). Assert both throw PersonalMockProductionError."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "adapter.projects-sessions-personal-mock-store",
+			"batch": "A",
+			"status": "new",
+			"symbol": "PersonalMockStore",
+			"source": "packages/hub/src/lib/projects-sessions/personalMockStore.ts",
+			"wantedContract": {
+				"responsibility": "Provides deterministic network-free mock adapters behind PersonalToolReadPort and PersonalSendPort plus in-memory state for PR 632 personal agents, channels, tools, reply tasks, chess game, and failed delivery.",
+				"inputs": [
+					{
+						"name": "options",
+						"type": "{ now?: () => string; onRealAdapterConstructed?: () => never }",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "store",
+						"type": "PersonalMockStore"
+					}
+				],
+				"errors": [
+					{
+						"name": "RevisionConflictError",
+						"type": "Error"
+					},
+					{
+						"name": "NotFoundError",
+						"type": "Error"
+					}
+				]
+			},
+			"states": [
+				{
+					"id": "seeds-deterministic-pr632-fixtures",
+					"title": "Seeds two people, Family/Chores, work agents, Dad chess game, Camille reply, Garage email, and failed delivery",
+					"assert": "Create PersonalMockStore with fixed clock. Assert agents include Dad, Uncle Henri, Family, Chores, Atlas, Birch, Cedar, Delta, Chief of Staff; Dad has chess board state after 3...Bf5; reply tasks include Camille and Garage Lemaire; failed-delivery draft has confirmed failure reason."
+				},
+				{
+					"id": "edit-preserves-original-and-increments-revision",
+					"title": "Editing a Send card increments revision and preserves originalBody for Undo",
+					"assert": "Call editDraft(id, revision, nextBody). Assert revision increases by 1, editedByUser is true, originalBody equals the agent's initial text, and history appends an edit entry."
+				},
+				{
+					"id": "send-is-idempotent-and-closes-reply-task",
+					"title": "Sending a draft produces one fake receipt, marks reply task done, and rejects stale revisions",
+					"assert": "Call sendDraft(id, revision). Assert status is 'sent', receipt has fake timestamp and editedByUser flag, linked reply task moves to column 'done', and a second send with stale revision throws RevisionConflictError with zero duplicate receipts."
+				},
+				{
+					"id": "discard-closes-task-without-sending",
+					"title": "Discarding a draft records discarded receipt and closes task without delivery",
+					"assert": "Call discardDraft(id, revision). Assert status is 'discarded', zero deliveries recorded, and linked reply task moves to 'done' with history entry."
+				},
+				{
+					"id": "chess-move-creates-send-card",
+					"title": "Sending a chess move in Dad chat creates a Draft Send card without delivering",
+					"assert": "Call sendAgentChatMessage('dad', 'Nf3'). Assert a new draft Send card is created for iMessage to Dad with move text, zero real sends occur, and Dad chat includes the card."
+				},
+				{
+					"id": "zero-real-sends-and-zero-real-reads-in-mock-mode",
+					"title": "Proves zero real provider calls or network fetches happen in mock mode",
+					"assert": "Inject throwing real tool/send port factories and spy on global fetch. Run snapshot read, edit, send, discard, agent create, tool add, and channel add. Assert zero real factory calls and zero fetch calls."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "hub.endpoint.api-hub-personal",
+			"batch": "A",
+			"status": "new",
+			"symbol": "GET",
+			"source": "packages/hub/src/routes/api/hub-personal/+server.ts",
+			"wantedContract": {
+				"responsibility": "Owner-only Hub API for Work/Personal/Both scope preference, personal agents/tools/channels CRUD, reply tasks, chess chat replies, and mock-mode state.",
+				"inputs": [
+					{
+						"name": "event",
+						"type": "RequestEvent",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "response",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [
+					{
+						"name": "HttpError401",
+						"type": "Response"
+					},
+					{
+						"name": "HttpError403",
+						"type": "Response"
+					},
+					{
+						"name": "HttpError409",
+						"type": "Response"
+					}
+				]
+			},
+			"states": [
+				{
+					"id": "rejects-unauthenticated-and-non-owner-access",
+					"title": "Returns 401 when signed out and 403 for non-owner users so personal data stays private",
+					"assert": "Invoke GET and POST without session -> 401; invoke with non-owner actor -> 403 and zero personal items leaked."
+				},
+				{
+					"id": "returns-mock-badge-and-state-when-mock-enabled",
+					"title": "Returns mock: true and full deterministic personal state under HARNESS_PERSONAL_MOCK=1",
+					"assert": "Invoke GET as owner with mock store enabled. Assert 200 JSON includes mock: true, scope, agents, drafts, replyTasks, reminders, and calendarItems."
+				},
+				{
+					"id": "persists-scope-preference-per-owner",
+					"title": "POST action set-scope validates work|personal|both and persists it across GET calls",
+					"assert": "POST { action: 'set-scope', scope: 'personal' } -> 200 { scope: 'personal' }; subsequent GET returns scope: 'personal'; invalid scope returns 400."
+				},
+				{
+					"id": "supports-agent-tool-channel-and-draft-mutations",
+					"title": "Handles create-agent, add-tool, add-channel, remove-channel, chat-message, and draft edit/send/discard actions",
+					"assert": "Exercise each POST action as owner in mock mode; assert updated state is returned and persisted, and sending always requires explicit draft-send action bound to current revision."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "hub.endpoint.projects-sessions-api-outgoing-drafts",
+			"batch": "A",
+			"status": "repaired",
+			"replacesWave": "wave-6",
+			"symbol": "GET",
+			"source": "packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts",
+			"wantedContract": {
+				"responsibility": "Serves owner-only outgoing draft read/edit/send/discard operations, routing to PersonalMockStore when HARNESS_PERSONAL_MOCK=1 is safely enabled and to the outgoing gateway otherwise.",
+				"inputs": [
+					{
+						"name": "event",
+						"type": "RequestEvent",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "response",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [
+					{
+						"name": "HttpError401",
+						"type": "Response"
+					},
+					{
+						"name": "HttpError409",
+						"type": "Response"
+					}
+				]
+			},
+			"states": [
+				{
+					"id": "routes-to-mock-store-when-personal-mock-enabled",
+					"title": "Uses PersonalMockStore without touching network gateway when HARNESS_PERSONAL_MOCK=1",
+					"assert": "With HARNESS_PERSONAL_MOCK=1 and owner session, GET returns deterministic mock drafts and POST edit/send/discard updates mock store without invoking live outgoingGateway."
+				},
+				{
+					"id": "preserves-live-gateway-path-when-mock-off",
+					"title": "Uses existing serveOutgoingDrafts gateway behavior when mock mode is off",
+					"assert": "With mock mode off, GET/POST delegates to existing serveOutgoingDrafts and enforces owner auth and revision checks."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-scope",
+			"batch": "B",
+			"status": "new",
+			"symbol": "filterByScope",
+			"source": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+			"wantedContract": {
+				"responsibility": "Pure Work/Personal/Both scope filtering, tag visibility rule, area breakdown counts, default area for hand-created items, and per-user scope storage.",
+				"inputs": [
+					{
+						"name": "items",
+						"type": "readonly T[]",
+						"required": true
+					},
+					{
+						"name": "scope",
+						"type": "HubScope",
+						"required": true
+					},
+					{
+						"name": "getArea",
+						"type": "(item: T) => HubArea",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "filtered",
+						"type": "T[]"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "filters-items-by-work-personal-or-both",
+					"title": "Filters arrays strictly to work, personal, or both",
+					"assert": "Call filterByScope with 2 work and 2 personal items. Assert 'work' returns 2 work items, 'personal' returns 2 personal items, and 'both' returns all 4."
+				},
+				{
+					"id": "shows-area-tag-only-in-both",
+					"title": "showAreaTag returns true only for 'both' and false for 'work' and 'personal'",
+					"assert": "Assert showAreaTag('both') === true, showAreaTag('work') === false, showAreaTag('personal') === false."
+				},
+				{
+					"id": "splits-area-counts-accurately",
+					"title": "splitAreaCounts returns total, work, and personal counts plus formatted breakdown label",
+					"assert": "Call splitAreaCounts with 3 work and 1 personal item. Assert { total: 4, work: 3, personal: 1, label: '3 work · 1 personal' }."
+				},
+				{
+					"id": "resolves-default-area-for-new-item",
+					"title": "defaultItemArea returns active area in work/personal and null (ask user) in both",
+					"assert": "Assert defaultItemArea('work') === 'work', defaultItemArea('personal') === 'personal', defaultItemArea('both') === null."
+				},
+				{
+					"id": "sanitizes-stored-scope",
+					"title": "parseHubScope accepts work|personal|both and falls back to both for invalid input",
+					"assert": "Assert parseHubScope('personal') === 'personal' and parseHubScope('invalid') === 'both'."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-scope-switch",
+			"batch": "B",
+			"status": "new",
+			"symbol": "HubScopeSwitch",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubScopeSwitch.svelte",
+			"wantedContract": {
+				"responsibility": "Renders the three-part Work / Personal / Both segmented switch and the companion HubAreaTag (icon + word, never color alone).",
+				"inputs": [
+					{
+						"name": "value",
+						"type": "HubScope",
+						"required": true
+					},
+					{
+						"name": "onChange",
+						"type": "(next: HubScope) => void",
+						"required": true
+					},
+					{
+						"name": "compact",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubScopeSwitch",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "renders-three-accessible-segments",
+					"title": "Renders role=group with aria-label and Work, Personal, Both buttons reflecting aria-pressed",
+					"assert": "Render HubScopeSwitch with value='both'. Assert group has aria-label 'Show work, personal or both', three buttons exist with labels Work, Personal, Both, and only Both has aria-pressed='true'."
+				},
+				{
+					"id": "emits-scope-change-on-click",
+					"title": "Clicking Work or Personal invokes onChange with the selected scope",
+					"assert": "Click Personal button; assert onChange called with 'personal'. Click Work button; assert onChange called with 'work'."
+				},
+				{
+					"id": "area-tag-renders-icon-and-word-in-both-only",
+					"title": "HubAreaTag renders icon + word Work/Personal when scope is both and renders nothing otherwise",
+					"assert": "Render HubAreaTag with area='personal' and scope='both' -> shows icon and text 'Personal'. Render with scope='personal' -> renders empty."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-pages-shell",
+			"batch": "B",
+			"status": "new",
+			"symbol": "HubPagesShell",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte",
+			"wantedContract": {
+				"responsibility": "Renders the Hub Pages navigation shell (desktop sidebar, tablet rail, iPhone bottom tab bar, always-both top alerts, MOCK badge, and page title + scope switch) plus HubHomeDashboard for Home.",
+				"inputs": [
+					{
+						"name": "activePage",
+						"type": "HubPageId",
+						"required": true
+					},
+					{
+						"name": "scope",
+						"type": "HubScope",
+						"required": true
+					},
+					{
+						"name": "alerts",
+						"type": "HubGlobalAlerts",
+						"required": true
+					},
+					{
+						"name": "mockMode",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					},
+					{
+						"name": "onNavigate",
+						"type": "(page: HubPageId) => void",
+						"required": true
+					},
+					{
+						"name": "onScopeChange",
+						"type": "(next: HubScope) => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubPagesShell",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "no-personal-page-in-sidebar-or-tabbar",
+					"title": "Sidebar lists Home, Tasks, Reminders, Agents, Projects, Scheduled, Plans, Settings with no Personal page",
+					"assert": "Render HubPagesShell. Assert nav contains Home, Tasks, Reminders, Agents, Projects, Scheduled, Plans, Settings and does NOT contain any nav link labeled 'Personal'."
+				},
+				{
+					"id": "top-alerts-and-nav-badges-always-count-both",
+					"title": "Global top alerts and sidebar badges always reflect both Work and Personal counts even when scope is Work or Personal",
+					"assert": "Render with scope='personal' and alerts { overloaded: 1, needsYou: 4, remindersDue: 2 }. Assert top bar shows 'Laptop overloaded 1', '4 need you', '2 reminders due' and Tasks badge shows 4."
+				},
+				{
+					"id": "scope-switch-shown-on-four-scoped-pages-only",
+					"title": "Shows HubScopeSwitch on Home, Tasks, Reminders, and Agents and hides it on Settings/Projects",
+					"assert": "Render for activePage in ['home','tasks','reminders','agents'] -> HubScopeSwitch visible. Render for 'projects' -> HubScopeSwitch absent."
+				},
+				{
+					"id": "shows-visible-mock-badge-in-mock-mode",
+					"title": "Displays an explicit MOCK badge in the header when mockMode is true",
+					"assert": "Render with mockMode=true -> badge with text 'MOCK' is visible; with mockMode=false -> absent."
+				},
+				{
+					"id": "dashboard-tiles-follow-scope-while-computers-and-quota-stay-shared",
+					"title": "HubHomeDashboard updates Needs you/Blocked/In progress/Agents tiles by scope while keeping Computers and Quota visible in every scope",
+					"assert": "Render HubHomeDashboard under scope='work', 'personal', and 'both'. Assert tile counts follow scope and Computers + Quota sections remain rendered in all three scopes, with zero inline inputs inside list cards."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-reply-tasks",
+			"batch": "C",
+			"status": "new",
+			"symbol": "replyListSummary",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/hubReplyTasks.ts",
+			"wantedContract": {
+				"responsibility": "Builds compact list-card summaries for reply-ready tasks, computes 3-line body fit so Send appears on list cards only when the full text fits, and maps Send/Discard outcomes.",
+				"inputs": [
+					{
+						"name": "task",
+						"type": "HubReplyTask",
+						"required": true
+					},
+					{
+						"name": "draft",
+						"type": "HomeOutgoingDraft",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "summary",
+						"type": "ReplyListSummary"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "short-reply-fits-three-lines-and-offers-send-and-open",
+					"title": "Allows inline Send action on list card when entire draft body fits in 3 lines",
+					"assert": "Call replyListSummary with a 1-line body under 140 chars. Assert fitsInListCard is true, showQuickSend is true, and preview equals full body without ellipsis."
+				},
+				{
+					"id": "long-reply-truncates-to-three-lines-and-shows-open-only",
+					"title": "Hides quick Send on list card when body exceeds 3 lines or 180 chars so owner must Open before sending",
+					"assert": "Call replyListSummary with a 5-line or 240-char body. Assert fitsInListCard is false, showQuickSend is false, and preview ends with ellipsis."
+				},
+				{
+					"id": "sent-or-discarded-reply-leaves-needs-you-for-done",
+					"title": "Maps sent and discarded reply tasks to Done column with appropriate status chip",
+					"assert": "Call replyTaskColumn(task, draft) with status='sent' -> 'done' and label starting with 'Sent'; with status='discarded' -> 'done' and label 'Discarded'; with status='draft' -> 'needs' and label 'Reply ready'."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"batch": "C",
+			"status": "repaired",
+			"replacesWave": "wave-6",
+			"symbol": "boardView",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.ts",
+			"wantedContract": {
+				"responsibility": "Builds board columns and counts filtered by HubScope (work/personal/both), project, and search, merging open asks and reply-ready tasks into Needs you.",
+				"inputs": [
+					{
+						"name": "live",
+						"type": "HomeLiveOverview | undefined",
+						"required": true
+					},
+					{
+						"name": "asks",
+						"type": "HomeOpenAsk[]",
+						"required": true
+					},
+					{
+						"name": "filter",
+						"type": "BoardFilter",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "view",
+						"type": "BoardView"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "filters-board-columns-and-counts-by-scope",
+					"title": "Filters all columns and open totals by scope when filter.scope is work or personal",
+					"assert": "Call boardView with mixed work and personal cards and filter.scope='personal'. Assert only personal cards appear and column totals equal personal counts."
+				},
+				{
+					"id": "includes-reply-tasks-in-needs-you-and-moves-sent-to-done",
+					"title": "Places draft reply tasks in Needs you and sent/discarded reply tasks in Done",
+					"assert": "Pass a draft reply task and a sent reply task; assert draft appears in 'needs' column and sent appears in 'done' column."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-reply-detail",
+			"batch": "C",
+			"status": "new",
+			"symbol": "HubReplyDetail",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubReplyDetail.svelte",
+			"wantedContract": {
+				"responsibility": "Renders the Reply task detail panel/sheet with received message, agent chat link, embedded in-place editable Send card, and audit history.",
+				"inputs": [
+					{
+						"name": "task",
+						"type": "HubReplyTask",
+						"required": true
+					},
+					{
+						"name": "draft",
+						"type": "HomeOutgoingDraft",
+						"required": true
+					},
+					{
+						"name": "scope",
+						"type": "HubScope",
+						"required": true
+					},
+					{
+						"name": "onEdit",
+						"type": "(version: HomeOutgoingVersion, body: string) => Promise<void>",
+						"required": true
+					},
+					{
+						"name": "onSend",
+						"type": "(version: HomeOutgoingVersion) => Promise<void>",
+						"required": true
+					},
+					{
+						"name": "onDiscard",
+						"type": "(version: HomeOutgoingVersion) => Promise<void>",
+						"required": true
+					},
+					{
+						"name": "onOpenChat",
+						"type": "(agentId: string) => void",
+						"required": true
+					},
+					{
+						"name": "onClose",
+						"type": "() => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubReplyDetail",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "renders-received-message-chat-link-send-card-and-history",
+					"title": "Shows Reply ready header, received quote, Open conversation link, Send card, and history list",
+					"assert": "Render HubReplyDetail for Camille reply task. Assert received message text, 'Open the conversation in the Family chat' button, editable Send card, helper line, and History entries render."
+				},
+				{
+					"id": "renders-sent-done-state-after-send",
+					"title": "Shows Sent receipt, edited-by-you marker, and updated History when draft status is sent",
+					"assert": "Render HubReplyDetail with draft.status='sent' and editedByUser=true. Assert status pill says 'Done' / 'Sent', Send/Discard buttons are gone, and History lists who sent it and from which device."
+				},
+				{
+					"id": "opens-agent-chat-on-link-click",
+					"title": "Clicking conversation link calls onOpenChat with the agentId",
+					"assert": "Click 'Open the conversation in the Family chat'. Assert onOpenChat called with 'family'."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-detail",
+			"batch": "C",
+			"status": "repaired",
+			"replacesWave": "wave-7",
+			"symbol": "HubHomeBoardDetail",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte",
+			"wantedContract": {
+				"responsibility": "Displays task detail modal/panel, delegating reply-ready tasks to HubReplyDetail so editing and Send happen in the detail view and never inside a board list card.",
+				"inputs": [
+					{
+						"name": "card",
+						"type": "BoardViewCard",
+						"required": true
+					},
+					{
+						"name": "now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "send",
+						"type": "SendHomeChat",
+						"required": true
+					},
+					{
+						"name": "receipt",
+						"type": "(id: string) => Promise<HomeChatReceipt>",
+						"required": true
+					},
+					{
+						"name": "close",
+						"type": "() => void",
+						"required": true
+					},
+					{
+						"name": "askChief",
+						"type": "(itemId: string) => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeBoardDetail",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "delegates-reply-card-to-hub-reply-detail",
+					"title": "Renders HubReplyDetail when card carries a reply task and outgoing draft",
+					"assert": "Render HubHomeBoardDetail with card.replyTask and card.draft. Assert HubReplyDetail is rendered with the received message and editable Send card."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-calendar-model",
+			"batch": "D",
+			"status": "new",
+			"symbol": "buildCalendarMonth",
+			"source": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts",
+			"wantedContract": {
+				"responsibility": "Builds Monday-start month grids and 7-day phone week strips combining reminders and task due dates, filtered by HubScope, using present-tense Due now labels (never overdue Nh).",
+				"inputs": [
+					{
+						"name": "entries",
+						"type": "readonly HubCalendarEntry[]",
+						"required": true
+					},
+					{
+						"name": "options",
+						"type": "{ year: number; month: number; selectedIso: string; scope: HubScope; nowMs: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "model",
+						"type": "HubCalendarMonthModel"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "builds-monday-start-month-grid-with-reminders-and-due-dates",
+					"title": "Builds full Monday-Sunday weeks placing both reminders and task due dates on their Lisbon calendar dates",
+					"assert": "Call buildCalendarMonth for Dec 2026 with reminders and due tasks. Assert first column is Monday (30 Nov 2026), cell 2026-12-01 holds Tue 1 Dec items, and total cells is multiple of 7."
+				},
+				{
+					"id": "filters-calendar-and-next-list-by-scope",
+					"title": "Filters month cells, selected day list, and Next upcoming list by Work/Personal/Both scope",
+					"assert": "Call with scope='personal'. Assert zero work entries appear in cells, selectedDayItems, or nextItems."
+				},
+				{
+					"id": "builds-seven-day-phone-week-strip",
+					"title": "buildCalendarWeek returns the 7 Monday-Sunday days containing selectedIso with per-day entry dots",
+					"assert": "Call buildCalendarWeek for 2026-12-01. Assert 7 days Mon 30 Nov through Sun 6 Dec and Tue 1 Dec is marked selected with accurate count."
+				},
+				{
+					"id": "uses-due-now-never-overdue-nh",
+					"title": "Formats past-due items as 'Due now' and never emits 'overdue Nh'",
+					"assert": "Pass a reminder 5 hours earlier than nowMs. Assert timeLabel is 'Due now' and does not match /overdue/i."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-calendar-page",
+			"batch": "D",
+			"status": "new",
+			"symbol": "HubCalendarPage",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarPage.svelte",
+			"wantedContract": {
+				"responsibility": "Renders the Reminders page with Month calendar + selected-day panel + Next list (desktop/Mac), 1-week strip + selected-day list (iPhone), list toggle, Work/Personal tags in Both, and New reminder dialog.",
+				"inputs": [
+					{
+						"name": "entries",
+						"type": "readonly HubCalendarEntry[]",
+						"required": true
+					},
+					{
+						"name": "scope",
+						"type": "HubScope",
+						"required": true
+					},
+					{
+						"name": "now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "onCreateReminder",
+						"type": "(input: NewReminderInput) => Promise<void>",
+						"required": false
+					},
+					{
+						"name": "onCompleteReminder",
+						"type": "(id: string) => Promise<void>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubCalendarPage",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "switches-selected-day-and-month",
+					"title": "Clicking a day updates the day panel list; Prev/Next navigates months",
+					"assert": "Render HubCalendarPage for Dec 2026. Click day 15 -> side panel heading updates to Tue 15 Dec and shows Car service. Click Next month -> header updates to January 2027."
+				},
+				{
+					"id": "toggles-between-calendar-and-list-view",
+					"title": "Show as a list switches to grouped reminders list and back to Month calendar",
+					"assert": "Click 'Show as a list' -> list view appears; click 'Show calendar' -> month grid returns."
+				},
+				{
+					"id": "new-reminder-dialog-defaults-area-or-asks-in-both",
+					"title": "New reminder modal preselects Work/Personal when scoped and asks Area when scope is Both",
+					"assert": "Open New reminder when scope='both' -> Work/Personal area picker is shown; when scope='personal' -> defaults to Personal; never renders a form inside a list card."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-agent-card",
+			"batch": "E",
+			"status": "new",
+			"symbol": "HubAgentCard",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte",
+			"wantedContract": {
+				"responsibility": "Renders an agent card where the whole card is one clickable/focusable link that opens chat (no Open chat button), with chevron arrow, Rest/Hover/Pressed/Focus states, and Work/Personal tag in Both.",
+				"inputs": [
+					{
+						"name": "agent",
+						"type": "PersonalAgentSummary",
+						"required": true
+					},
+					{
+						"name": "scope",
+						"type": "HubScope",
+						"required": true
+					},
+					{
+						"name": "onOpenChat",
+						"type": "(agentId: string, trigger: HTMLElement) => void",
+						"required": true
+					},
+					{
+						"name": "onOpenDetail",
+						"type": "(agentId: string) => void",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubAgentCard",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "whole-card-opens-chat-without-open-chat-button",
+					"title": "Renders NO 'Open chat' button; clicking or pressing Enter/Space on the card calls onOpenChat",
+					"assert": "Render HubAgentCard for Dad. Assert no button with text 'Open chat' exists; assert primary card button/link has aria-label 'Open chat with Dad' and clicking it calls onOpenChat('dad', el)."
+				},
+				{
+					"id": "shows-area-tag-only-in-both-and-status-pill",
+					"title": "Displays initials avatar, name, status pill (e.g. Your move), follows subtitle, chevron arrow, and Work/Personal tag only in Both",
+					"assert": "Render with scope='both' -> Personal tag with icon+word is shown. Render with scope='personal' -> tag is omitted."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-agents-section",
+			"batch": "E",
+			"status": "repaired",
+			"replacesWave": "wave-7",
+			"symbol": "HubHomeAgentsSection",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAgentsSection.svelte",
+			"wantedContract": {
+				"responsibility": "Renders the Agents list/page using HubAgentCard (no Open chat button), filtered by HubScope, with summary counts, Add agent trigger, and Chief of Staff chat mount.",
+				"inputs": [
+					{
+						"name": "agents",
+						"type": "HomeAgent[]",
+						"required": true
+					},
+					{
+						"name": "scope",
+						"type": "HubScope",
+						"required": false,
+						"default": "both"
+					},
+					{
+						"name": "onAddAgent",
+						"type": "() => void",
+						"required": false
+					},
+					{
+						"name": "onOpenDetail",
+						"type": "(agentId: string) => void",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeAgentsSection",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "filters-agents-by-scope-and-omits-open-chat-buttons",
+					"title": "Filters agents by scope, renders whole-card links via HubAgentCard, and provides Add agent action",
+					"assert": "Render with mixed work/personal agents and scope='personal'. Assert only personal agents appear, zero 'Open chat' buttons exist, and Add agent button triggers onAddAgent."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-new-agent-dialog",
+			"batch": "E",
+			"status": "new",
+			"symbol": "HubNewAgentDialog",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubNewAgentDialog.svelte",
+			"wantedContract": {
+				"responsibility": "Dialog (web/Mac) and full-screen sheet (iPhone) to create a Work or Personal agent with instructions, people to follow (0, 1, or many), and read-only tools.",
+				"inputs": [
+					{
+						"name": "open",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "defaultArea",
+						"type": "HubArea",
+						"required": false,
+						"default": "personal"
+					},
+					{
+						"name": "onSubmit",
+						"type": "(input: CreatePersonalAgentInput) => Promise<void>",
+						"required": true
+					},
+					{
+						"name": "onClose",
+						"type": "() => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubNewAgentDialog",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "creates-agent-with-area-people-and-tools",
+					"title": "Collects name, area, instructions, followed people chips, and tools, then invokes onSubmit",
+					"assert": "Open dialog, enter Name 'Dad', select Personal, enter instructions, add person 'Dad', select iMessage and Email, click 'Create agent'. Assert onSubmit receives exact payload and send-card notice is displayed."
+				},
+				{
+					"id": "allows-zero-followed-people-and-validates-name",
+					"title": "Allows agents with zero people (like Chores) and disables submit when name is empty",
+					"assert": "With empty name, Create agent is disabled or shows validation error. With name 'Chores' and 0 people, submission succeeds."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-agent-detail-page",
+			"batch": "E",
+			"status": "new",
+			"symbol": "HubAgentDetailPage",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubAgentDetailPage.svelte",
+			"wantedContract": {
+				"responsibility": "Renders the Agent detail page (Agents / <Name>) with area tag, Open chat button, What it does, Follows, Channels (with Remove & Add to channel), Open tasks, and Tools (Connected/Connect & Give a tool).",
+				"inputs": [
+					{
+						"name": "agent",
+						"type": "PersonalAgentDetail",
+						"required": true
+					},
+					{
+						"name": "onBack",
+						"type": "() => void",
+						"required": true
+					},
+					{
+						"name": "onOpenChat",
+						"type": "(agentId: string) => void",
+						"required": true
+					},
+					{
+						"name": "onAddTool",
+						"type": "() => void",
+						"required": true
+					},
+					{
+						"name": "onAddChannel",
+						"type": "() => void",
+						"required": true
+					},
+					{
+						"name": "onRemoveChannel",
+						"type": "(channelId: string) => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubAgentDetailPage",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "renders-all-five-agent-detail-sections",
+					"title": "Displays What it does, Follows, Channels, Open tasks, Tools, and Send-card privacy footer",
+					"assert": "Render for Dad agent (1 person, 3 tools, 2 channels, 2 tasks). Assert all 5 sections render accurate counts, Connect appears for unconnected tools, and privacy footer states tools read on Mac and sending uses a Send card."
+				},
+				{
+					"id": "triggers-channel-removal-and-dialogs",
+					"title": "Clicking Remove calls onRemoveChannel; Give a tool and Add to channel call their openers",
+					"assert": "Click Remove on Family chess -> onRemoveChannel called; click Give a tool -> onAddTool called; click Add to channel -> onAddChannel called."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-add-tool-dialog",
+			"batch": "E",
+			"status": "new",
+			"symbol": "HubAddToolDialog",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubAddToolDialog.svelte",
+			"wantedContract": {
+				"responsibility": "Dialog for giving an agent a read tool (iMessage/SMS, Email, WhatsApp, Telegram, Slack, Calendar, Photos), choosing read scope (followed people recommended vs all), and showing the non-disableable Send-card rule.",
+				"inputs": [
+					{
+						"name": "open",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "agentName",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "followedSummary",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "existingTools",
+						"type": "readonly PersonalToolKind[]",
+						"required": true
+					},
+					{
+						"name": "onSubmit",
+						"type": "(input: AddAgentToolInput) => Promise<void>",
+						"required": true
+					},
+					{
+						"name": "onClose",
+						"type": "() => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubAddToolDialog",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "defaults-to-followed-only-and-locks-send-card-rule",
+					"title": "Preselects 'Only chats with <followed>' (Recommended) and shows locked 'Always asks you first' sending notice",
+					"assert": "Render HubAddToolDialog for Dad. Assert 'Only chats with Dad' radio is selected by default, 'Always asks you first' has no toggle to disable it, and clicking 'Give tool' emits tool + readScope."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-add-channel-dialog",
+			"batch": "E",
+			"status": "new",
+			"symbol": "HubAddChannelDialog",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubAddChannelDialog.svelte",
+			"wantedContract": {
+				"responsibility": "Dialog for adding an agent to a Slack channel, Telegram group, or Messenger group chat with search, already-joined disabling, behavior choice (mention recommended vs read-along), and posts-as-agent notice.",
+				"inputs": [
+					{
+						"name": "open",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "agentName",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "availableChannels",
+						"type": "readonly AvailableChannelOption[]",
+						"required": true
+					},
+					{
+						"name": "onSubmit",
+						"type": "(input: AddAgentChannelInput) => Promise<void>",
+						"required": true
+					},
+					{
+						"name": "onClose",
+						"type": "() => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubAddChannelDialog",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "filters-groups-disables-joined-and-defaults-mention-only",
+					"title": "Filters groups by platform and search, marks joined groups unavailable, defaults to Answers when mentioned, and submits selection",
+					"assert": "Render with Telegram groups (Family chess already joined, Cousins 9 people). Assert Family chess cannot be selected, selecting Cousins and clicking Add to channel calls onSubmit with behavior 'mention-only' and shows 'It posts as the agent, never as you'."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-send-card-state",
+			"batch": "F",
+			"status": "new",
+			"symbol": "deriveSendCardState",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/hubSendCardState.ts",
+			"wantedContract": {
+				"responsibility": "Pure 8-state Send card machine (draft, editing, edited, sending, sent, discarded, failed, unconfirmed) handling in-place edits, Undo changes, original draft comparison, and double-send locking.",
+				"inputs": [
+					{
+						"name": "draft",
+						"type": "HomeOutgoingDraft",
+						"required": true
+					},
+					{
+						"name": "local",
+						"type": "SendCardLocalState",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "view",
+						"type": "SendCardViewState"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "transitions-draft-to-editing-to-edited-and-undo",
+					"title": "Tracks in-place edits, marks Edited by you, and restores agent's draft on Undo changes",
+					"assert": "Start from draft -> focus text -> phase 'editing'; type new text -> hasChanges true, canUndo true; blur -> phase 'edited', chipLabel 'Edited by you'; undo -> restores originalBody and returns to 'draft'."
+				},
+				{
+					"id": "locks-controls-while-sending",
+					"title": "Disables editing, Discard, and Send while sending so a second tap cannot double-send",
+					"assert": "Set sendingRevision equal to draft.revision. Assert phase is 'sending', controlsDisabled is true, and canSend is false."
+				},
+				{
+					"id": "handles-sent-discarded-failed-and-unconfirmed",
+					"title": "Produces exact labels and actions for sent, discarded, confirmed failure (Try again), and unconfirmed (no retry)",
+					"assert": "Assert status='sent' -> receipt label with time + edited marker; status='discarded' -> 'Discarded ... · nothing was sent'; delivery='failed' -> primaryLabel 'Try again' and canRetry true; delivery='unconfirmed' -> canRetry false."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-outgoing-draft-card",
+			"batch": "F",
+			"status": "repaired",
+			"replacesWave": "wave-7",
+			"symbol": "HubHomeOutgoingDraftCard",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubHomeOutgoingDraftCard.svelte",
+			"wantedContract": {
+				"responsibility": "In-place editable Send card shared by agent chat and reply tasks, supporting all 8 states (Draft, Editing, Edited, Sending, Sent, Sent email, Discarded, Not sent), Undo changes, See agent's draft, and revision-bound Send.",
+				"inputs": [
+					{
+						"name": "draft",
+						"type": "HomeOutgoingDraft",
+						"required": true
+					},
+					{
+						"name": "send",
+						"type": "HomeOutgoingActions['send']",
+						"required": true
+					},
+					{
+						"name": "discard",
+						"type": "HomeOutgoingActions['discard']",
+						"required": true
+					},
+					{
+						"name": "edit",
+						"type": "HomeOutgoingActions['edit']",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeOutgoingDraftCard",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "in-place-editing-and-undo-changes",
+					"title": "Tapping message text opens auto-growing inline editor with Undo changes and See the agent's draft",
+					"assert": "Render draft card, click body textbox, type updated text. Assert pill shows 'Editing', hint says 'Send uses exactly this text', 'Undo changes' restores original draft, and blur shows 'Edited by you' + 'See the agent’s draft'."
+				},
+				{
+					"id": "send-commits-edited-text-and-disables-double-tap",
+					"title": "Clicking Send saves any unsaved edit revision then sends once with disabled buttons while pending",
+					"assert": "Edit body then click Send. Assert edit + send are invoked with matching revision, buttons are disabled while promise is pending, and double-clicking does not fire a second send."
+				},
+				{
+					"id": "renders-sent-email-discarded-and-not-sent-states",
+					"title": "Renders email subject + verified HTTPS link, discarded receipt, and confirmed failure Try again button",
+					"assert": "Render sent email draft with https receipt url -> shows subject and safe link; render discarded -> shows 'nothing was sent'; render delivery='failed' -> shows reason and 'Try again'."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-chess-board",
+			"batch": "F",
+			"status": "new",
+			"symbol": "HubChessBoard",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubChessBoard.svelte",
+			"wantedContract": {
+				"responsibility": "Renders an accessible 8x8 chess board from a FEN string inside agent chat, highlighting the last move squares and readable in light and dark themes at desktop and 390px phone widths.",
+				"inputs": [
+					{
+						"name": "fen",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "lastMove",
+						"type": "{ from?: string; to: string; san: string }",
+						"required": false
+					},
+					{
+						"name": "caption",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubChessBoard",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "renders-64-squares-pieces-and-last-move-highlight",
+					"title": "Parses FEN into 64 squares with Unicode pieces and marks lastMove squares",
+					"assert": "Render HubChessBoard with FEN after 3...Bf5 and lastMove { from: 'c8', to: 'f5', san: '3…Bf5' }. Assert 64 square cells exist, f5 contains a black bishop with data-highlight='true', and aria-label describes the position."
+				},
+				{
+					"id": "fits-narrow-phone-width-without-overflow",
+					"title": "Board maintains 1:1 aspect ratio and stays within container width at 390px",
+					"assert": "Render inside a 320px container. Assert board grid has 8 equal columns and zero horizontal overflow."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-dock-chat",
+			"batch": "F",
+			"status": "repaired",
+			"replacesWave": "wave-7",
+			"symbol": "HubDockChat",
+			"source": "packages/reports/src/components/projects-sessions/hub-home/HubDockChat.svelte",
+			"wantedContract": {
+				"responsibility": "Renders an agent chat thread with messages, inline chess board attachments, synchronized in-place editable Send cards, open asks, and reply composer.",
+				"inputs": [
+					{
+						"name": "agent",
+						"type": "HomeAgent",
+						"required": true
+					},
+					{
+						"name": "asks",
+						"type": "HomeOpenAsk[]",
+						"required": true
+					},
+					{
+						"name": "now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "send",
+						"type": "SendHomeChat",
+						"required": true
+					},
+					{
+						"name": "receipt",
+						"type": "(id: string) => Promise<HomeChatReceipt>",
+						"required": true
+					},
+					{
+						"name": "outgoing",
+						"type": "HomeOutgoingActions",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubDockChat",
+						"type": "markup"
+					}
+				],
+				"errors": []
+			},
+			"states": [
+				{
+					"id": "renders-chess-board-and-editable-send-card-in-thread",
+					"title": "Shows chess board message and synchronized editable Send card inside agent chat",
+					"assert": "Render HubDockChat for Dad with a chess message (fen + lastMove) and an outgoing draft. Assert HubChessBoard renders inline and HubHomeOutgoingDraftCard renders with inline editing and Send/Discard."
+				},
+				{
+					"id": "keeps-composer-enabled-for-personal-agents",
+					"title": "Allows messaging a personal agent even without a Tracker work itemId",
+					"assert": "Render HubDockChat for a personal agent with area='personal' and itemId=null. Assert composer renders with placeholder 'Message <Name>'."
+				}
+			],
+			"review": {
+				"reviewer": "neon",
+				"model": "gemini-4-neon:high",
+				"date": "2026-11-30",
+				"verdict": "pass",
+				"status": "review-complete",
+				"readyForKits": true,
+				"designCommit": "6aacfd17f6"
+			}
+		}
+	]
+}

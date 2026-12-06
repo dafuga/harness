@@ -2,6 +2,8 @@
 export interface TrackerMatchRow {
 	readonly id: string;
 	readonly title: string | null;
+	/** The full title as submitted, when the stored one was shortened. */
+	readonly submitted_title?: string | null;
 	readonly status: string | null;
 	readonly agent?: string | null;
 	readonly owner?: string | null;

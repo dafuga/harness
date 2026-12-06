@@ -8,10 +8,12 @@ import { TrackerHealthService } from '../../services/projects-sessions/TrackerHe
 import { loadTrackerNodeConfig } from '../../services/projects-sessions/tracker-node-service/trackerNodeConfig';
 import type { TrackerHealthReport } from '../../services/projects-sessions/TrackerHealthService.types';
 import { rotateTrackerLog } from '../../services/projects-sessions/tracker-health-service/rotateTrackerLog';
+import { recoverTrackerHost } from '../../services/projects-sessions/tracker-health-service/recoverTrackerHost';
+import { restartTrackerService } from '../../services/projects-sessions/tracker-health-service/restartTrackerService';
 import { selectedTrackerConfig } from './tracker-command/runNativeTracker';
 
 const usage =
-	'Usage: harness tracker health [--alert] [--json] [--config <path>] [--log <service log>]...';
+	'Usage: harness tracker health [--alert | --recover] [--json] [--config <path>] [--log <service log>]...';
 
 export class TrackerHealthCommand {
 	async run(args: string[]): Promise<number> {
@@ -27,7 +29,7 @@ export class TrackerHealthCommand {
 		}
 		rotateLogs(input.log ?? []);
 		try {
-			return await checkNode(config, input);
+			return input.recover ? await recoverNode(config) : await checkNode(config, input);
 		} catch {
 			console.error('tracker: health could not run. Check the native configuration and its files.');
 			return 2;
@@ -45,12 +47,30 @@ async function checkNode(config: string, input: { alert?: boolean; json?: boolea
 	return report.ok ? 0 : 1;
 }
 
+/** Quiet while healthy: this runs every minute and writes to the service log. */
+async function recoverNode(config: string): Promise<number> {
+	const node = loadTrackerNodeConfig(config);
+	if (isTrackerWorkerClient(node)) {
+		console.error(trackerWorkerClientRefusal);
+		return 2;
+	}
+	const { ok, reason, restarted } = await recoverTrackerHost(node, {
+		restart: () => restartTrackerService(process.platform, process.getuid?.() ?? 0)
+	});
+	if (!ok) {
+		const action = restarted ? '; restarted the Tracker service' : '';
+		console.error(`tracker-recovery ${new Date().toISOString()}: ${reason}${action}`);
+	}
+	return ok ? 0 : 1;
+}
+
 function parseHealthArgs(args: string[]) {
 	try {
 		return parseArgs({
 			args,
 			options: {
 				alert: { type: 'boolean' },
+				recover: { type: 'boolean' },
 				json: { type: 'boolean' },
 				config: { type: 'string' },
 				log: { type: 'string', multiple: true },

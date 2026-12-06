@@ -1,63 +1,47 @@
 // @harness-uid u_pfflsnhfco
 import { getContext, setContext, untrack } from 'svelte';
-import { listedHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
+import { SvelteSet } from 'svelte/reactivity';
+import {
+	homeShowsDecision,
+	listedHomeSnapshot
+} from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import type {
 	HomeChatInput,
 	HomeChatReceipt
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { homeSnapshotFreshness } from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { HostedBrowser } from '../../utils/development-tooling/browserContext';
-import { followHubUpdates, liveReadMs } from '../../lib/networking-security/hubLiveUpdates';
-import { watchWhileVisible } from '../../routes/tracker-overview/overviewClient';
-import { homeSnapshot } from './hubHomeClient';
-import { hubHomeReads } from './hubHomeReads';
+import { followHubUpdates } from '../../lib/networking-security/hubLiveUpdates';
 import type { HubHomeReads } from './hubHomeReads.types';
 import type { HubHomeSource, Reading, Readings } from './hubHomeSource.types';
+
+import { readFor, refresh, refreshAll } from './hubHomeReading';
 
 export type { HubHomeSource } from './hubHomeSource.types';
 
 const sourceKey = Symbol('hub-home-source');
 
-function refreshAll(state: Readings, reading: Reading) {
-	if (!reading.reads) return;
-	state.now = reading.readAllAt = Date.now();
-	reading.reads.read();
-	for (const listener of reading.listeners) listener();
-}
-
-/** Reads for one signed-in account until the returned stop is called. */
-function readFor(browser: HostedBrowser, state: Readings, reading: Reading) {
-	const { api, session } = browser;
-	const reads = hubHomeReads({
-		api,
-		actor: () => session.actor?.id,
-		home: (result) => ((state.home = result), (state.now = Date.now())),
-		linked: (result) => ((state.live = result), (state.now = Date.now()))
-	});
-	reading.reads = reads;
-	refreshAll(state, reading);
-	const stop = watchWhileVisible(() => {
-		const pushed = state.link === 'live' && Date.now() - reading.readAllAt < liveReadMs;
-		const actor = session.actor?.id;
-		void session.check().then(() => {
-			// Change notices cover the stored Home only: linked computers are asked every turn.
-			if (!actor || session.actor?.id !== actor) return;
-			if (pushed) reads.computers();
-			else refreshAll(state, reading);
-		});
-	});
-	return () => {
-		reads.close();
-		stop();
-		reading.reads = null;
-		state.home = state.live = null;
-	};
+function needsDecisionRefresh(message: HomeChatInput, state: Readings) {
+	return (message.kind === 'answer' || Boolean(message.armed)) && state.cached && !state.fresh;
 }
 
 function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading) {
 	return {
 		/** Without a reading there is nothing to send through, so the message is not accepted. */
 		async send(message: HomeChatInput): Promise<HomeChatReceipt> {
-			return reading.reads?.send(message) ?? { id: message.id, status: 'refused' };
+			const reads = reading.reads;
+			const refused = { id: message.id, status: 'refused' } as const;
+			if (!reads || browser.session.actor?.id !== state.account) return refused;
+			if (needsDecisionRefresh(message, state)) {
+				await refresh(state, reading);
+				if (
+					reads !== reading.reads ||
+					!state.fresh ||
+					!homeShowsDecision(state.cached?.snapshot ?? null, message)
+				)
+					return refused;
+			}
+			return reads.send(message);
 		},
 		receipt: (id: string) => browser.api.get<HomeChatReceipt>('/api/hub-home/chat', { id }),
 		readDocument: (async (request) =>
@@ -66,7 +50,7 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 		setControlled(controlled: string[]) {
 			if (state.home) state.home = { ...state.home, controlled };
 		},
-		reread: () => reading.reads?.read(),
+		reread: () => void refresh(state, reading),
 		onRefresh(listener: () => void) {
 			reading.listeners.add(listener);
 			// A page that arrives after the reading began has missed its first beat.
@@ -74,6 +58,30 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 			return () => void reading.listeners.delete(listener);
 		}
 	};
+}
+
+function watchHome(
+	browser: HostedBrowser,
+	state: Readings,
+	reading: Reading,
+	wanted: () => string | undefined
+) {
+	const pushes = $derived(Boolean(state.home?.granted && state.home.live));
+	$effect(() => {
+		const account = wanted();
+		if (account) return untrack(() => readFor(browser, state, reading, account));
+	});
+	$effect(() => {
+		if (!pushes) return;
+		const stop = followHubUpdates({
+			changed: () => ((state.now = Date.now()), void refresh(state, reading)),
+			state: (link) => (state.link = link)
+		});
+		return () => {
+			stop();
+			state.link = null;
+		};
+	});
 }
 
 /**
@@ -84,41 +92,46 @@ export function provideHubHomeSource(
 	browser: HostedBrowser,
 	wanted: () => string | undefined
 ): HubHomeSource {
-	const state = $state<Readings>({ home: null, live: null, link: null, now: Date.now() });
-	const reading: Reading = { reads: null, readAllAt: 0, listeners: new Set() };
-	const controlled = $derived(state.home?.controlled ?? []);
-	const raw = $derived(state.live?.snapshot ?? homeSnapshot(state.home));
-	const snapshot = $derived(raw ? listedHomeSnapshot(raw, controlled) : null);
+	const state = $state<Readings>({
+		account: null,
+		cached: null,
+		fallback: null,
+		fresh: false,
+		updating: false,
+		home: null,
+		live: null,
+		link: null,
+		now: Date.now()
+	});
+	const reading: Reading = { reads: null, readTurn: 0, readAllAt: 0, listeners: new SvelteSet() };
 	const account = $derived(wanted());
-	const pushes = $derived(Boolean(state.home?.granted && state.home.live));
-	$effect(() => {
-		if (!account) return;
-		// Only the account restarts the reading; what the reading changes must not.
-		return untrack(() => readFor(browser, state, reading));
-	});
-	$effect(() => {
-		if (!pushes) return;
-		const stop = followHubUpdates({
-			changed: () => ((state.now = Date.now()), reading.reads?.read()),
-			state: (link) => (state.link = link)
-		});
-		return () => {
-			stop();
-			state.link = null;
-		};
-	});
+	const mine = $derived(account === state.account);
+	const cached = $derived(mine ? state.cached : null);
+	const controlled = $derived.by(
+		() => (mine && state.home?.granted && state.home.controlled) || cached?.controlled || []
+	);
+	const raw = $derived(mine ? (cached?.snapshot ?? state.fallback) : null);
+	const freshness = $derived.by(() =>
+		homeSnapshotFreshness(state.fresh ? null : (cached?.at ?? null), Boolean(raw && state.updating))
+	);
+	const snapshot = $derived(raw ? listedHomeSnapshot(raw, controlled) : null);
+	watchHome(browser, state, reading, () => account);
 	return setContext<HubHomeSource>(sourceKey, {
 		get home() {
-			return state.home;
+			return mine ? state.home : null;
 		},
 		get live() {
-			return state.live;
+			if (!mine) return null;
+			return raw ? { linked: 0, answered: 0, ...state.live, snapshot: raw } : state.live;
 		},
 		get link() {
 			return state.link;
 		},
 		get now() {
 			return state.now;
+		},
+		get freshness() {
+			return freshness;
 		},
 		get snapshot() {
 			return snapshot;

@@ -4,15 +4,22 @@ import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerT
 import { readClaudeCosReceipts } from '../../../adapters/projects-sessions/tracker-tmux-adapter/readClaudeCosReceipt';
 import type { TrackerHostEffects } from './nativeTrackerHostEffects.types';
 import { watchdogEffectReceipt, watchdogScan } from './trackerHostWatchdogSchema';
-import { isChiefReviewAlert, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import {
+	isChiefReviewAlert,
+	isCosQuestion,
+	staleDispatchHeartbeatKind
+} from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
+import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { WatchdogPaneService } from '../WatchdogPaneService';
+import { chiefReviewEmergency } from './trackerCosDelivery';
 import { cosReceiptReference } from './trackerHostCos';
+import { cosMessage, plainCosText as plain, selectCosBatch } from './trackerCosMessage';
 
 const panes = new WatchdogPaneService();
 
@@ -53,32 +60,12 @@ export function trackerWatchdogPort(
 const minute = 60_000;
 /** One message per half hour, sooner while more alerts than one message holds are waiting. */
 const cosInterval = 30 * minute;
-const backlogInterval = 5 * minute;
-
-/** The 80x24 CoS pane showed about 500 bytes before scrolling. Leave room for wrapping. */
-const cosMessageLimit = 450;
-const cosBatchLimit = 4;
-const cosAlertLineLimit = 112;
-const rowSeparator = ' | ';
-
-function cosMessage(alerts: readonly TrackerWatchdogAlert[]) {
-	const slots = new Map(
-		alerts.flatMap(({ host, slots }) => (slots ? [[host, plain(slots)] as const] : []))
-	);
-	if (!slots.size) return cosSummary(alerts);
-	const lines = [...slots].map(([host, line]) => `${host}: ${line}`);
-	const withSlots = cosSummary(alerts, ` || Slots by computer: ${lines.join(' || ')}`);
-	return Buffer.byteLength(withSlots) <= cosMessageLimit ? withSlots : cosSummary(alerts);
-}
-
-function plain(text: string) {
-	return text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ');
-}
+const backlogInterval = 2 * minute;
 
 function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatchdogPort {
 	let nextCosTick = 0;
 	return {
-		batchLimit: cosBatchLimit,
+		selectBatch: selectCosBatch,
 		...(chiefOfStaff && { peers: readTrackerWatchdogPeer }),
 		close: (input, signal) => tmux.closeIdle(input, signal),
 		scan: (signal) => tmux.scan(signal),
@@ -100,7 +87,7 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		async send(alerts, signal, queue) {
 			const now = Date.now();
 			if (cosSendWindowStart(now) === null) return false;
-			if (now < nextCosTick && !alerts.some(({ kind }) => skipsCosTick(kind))) return false;
+			if (now < nextCosTick && !alerts.some(skipsCosTick)) return false;
 			const panes = await tmux.scan(signal, /^cos$/);
 			if (panes.length !== 1) return false;
 			const message = cosMessage(alerts);
@@ -111,36 +98,17 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 	};
 }
 
-/** Held asks cannot wait for the half-hour tick: the safety notice is due after 30 minutes. */
-function skipsCosTick(kind: string) {
+/** Decisions and outages cannot wait behind the routine cadence. */
+function skipsCosTick(alert: TrackerWatchdogAlert) {
+	const { kind, reason } = alert;
 	return (
-		kind === urgentQueueAlertKind || kind === staleDispatchHeartbeatKind || isChiefReviewAlert(kind)
+		kind === urgentQueueAlertKind ||
+		kind === urgentWorkstreamAlertKind ||
+		kind === staleDispatchHeartbeatKind ||
+		chiefReviewEmergency(kind, reason) ||
+		isChiefReviewAlert(kind) ||
+		isCosQuestion(alert)
 	);
-}
-
-function cosSummary(alerts: readonly TrackerWatchdogAlert[], trailer = '') {
-	const references = alerts.map(cosReceiptReference).join(',');
-	const prefix =
-		'Tracker watchdog alerts for Chief of Staff. Review these items. ' +
-		`Watchdog receipts: ${references} || `;
-	const available =
-		cosMessageLimit -
-		Buffer.byteLength(prefix) -
-		Buffer.byteLength(trailer) -
-		(alerts.length - 1) * rowSeparator.length;
-	const lineBudget = Math.min(cosAlertLineLimit, Math.floor(available / alerts.length));
-	return (
-		prefix + alerts.map((alert) => cosPromptLine(alert, lineBudget)).join(rowSeparator) + trailer
-	);
-}
-
-function cosPromptLine(alert: TrackerWatchdogAlert, budget: number) {
-	const full = cosAlertLine(alert);
-	if (Buffer.byteLength(full) <= budget) return full;
-	const id = cosAlertPrefix(alert);
-	const sentence = /^.*?[.!?](?=\s|$)/u.exec(plain(alert.reason).trim())?.[0];
-	if (sentence && Buffer.byteLength(id + sentence) <= budget) return id + sentence;
-	return id + 'See the full alert in Tracker.';
 }
 
 /** Rendered rows from before references and the composer budget are used to recover old receipts. */
@@ -165,7 +133,7 @@ async function deliverToSession(
 	const found = await tmux.scan(signal, names);
 	const [pane] = found;
 	if (found.length !== 1 || !matchesAnswerPane(pane, expected)) return 'missing';
-	const cli = panes.idlePrompt(pane);
+	const cli = panes.deliveryPrompt(pane);
 	if (!cli || (expected && expected.cli !== cli)) return 'busy';
 	return (await tmux.nudge({ pane, cli, message, names }, signal)) ? 'delivered' : 'busy';
 }

@@ -42,14 +42,34 @@
 				"required": false
 			},
 			{
+				"name": "ViewerDeviceRepository.constructor.lifetimeMs",
+				"type": "number",
+				"required": false
+			},
+			{
 				"name": "ViewerDeviceRepository.access.token",
 				"type": "string | undefined",
 				"required": true
 			},
 			{
+				"name": "ViewerDeviceRepository.access.mode",
+				"type": "'exclusive'",
+				"required": false
+			},
+			{
+				"name": "ViewerDeviceRepository.request.mode",
+				"type": "'exclusive'",
+				"required": false
+			},
+			{
 				"name": "ViewerDeviceRepository.approve.code",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "ViewerDeviceRepository.approve.mode",
+				"type": "'exclusive'",
+				"required": false
 			},
 			{
 				"name": "ViewerDeviceRepository.markAttended.watching",
@@ -97,6 +117,11 @@
 						"name": "ViewerDeviceRepository.access.token",
 						"type": "string | undefined",
 						"required": true
+					},
+					{
+						"name": "ViewerDeviceRepository.access.mode",
+						"type": "'exclusive'",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -110,7 +135,13 @@
 			},
 			{
 				"name": "ViewerDeviceRepository.request",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "ViewerDeviceRepository.request.mode",
+						"type": "'exclusive'",
+						"required": false
+					}
+				],
 				"outputs": [
 					{
 						"name": "ViewerDeviceRepository.request",
@@ -127,6 +158,11 @@
 						"name": "ViewerDeviceRepository.approve.code",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "ViewerDeviceRepository.approve.mode",
+						"type": "'exclusive'",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -206,6 +242,11 @@
 						"name": "ViewerDeviceRepository.constructor.now",
 						"type": "() => number",
 						"required": false
+					},
+					{
+						"name": "ViewerDeviceRepository.constructor.lifetimeMs",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -219,7 +260,13 @@
 			}
 		]
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "function.execution-runtimes-create-viewer-access",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "src/repositories/execution-runtimes/ViewerDeviceRepository.ts",

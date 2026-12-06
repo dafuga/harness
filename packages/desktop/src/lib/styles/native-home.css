@@ -1,0 +1,17 @@
+/* @harness-uid u_nh7cssq2wd */
+/* What the Mac and iPhone apps add to the shared Home. */
+.hh-home .native-home-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--hx-space-12);
+	margin-block-start: var(--hx-space-24);
+}
+/* A project keeps its own agent button; it moves up so the agents dock never covers it. */
+:root:has(.hd-bar) .workspace .floating-chat-bubble {
+	bottom: calc(var(--hh-dock-band) + var(--hx-space-8));
+}
+/* The iPhone draws edge to edge: the status bar takes the header's surface and the home
+   indicator the page's own ground, in both themes. */
+html[data-environment='capacitor']:has(.native-home) body::before {
+	background: var(--hx-color-surface);
+}

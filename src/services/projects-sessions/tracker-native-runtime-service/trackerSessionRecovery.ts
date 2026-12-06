@@ -37,7 +37,7 @@ export async function recoverTrackerSession(
 	if (held) return held;
 	if (state.token) return checkRecovery(store, { item, key, state, latest }, now);
 	if (now < state.retryAt) return null;
-	const rung = recoveryRung(latest, item, store.node);
+	const rung = recoveryRung(latest, item, store.node, state.failures.length === 0);
 	if (latest && latest.cli !== 'none' && !rung)
 		return flagRecovery(
 			store,

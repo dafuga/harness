@@ -1,4 +1,5 @@
 // @harness-uid u_rmurdehorf
+import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { createHash } from 'node:crypto';
 import type { ComponentManifest } from '../../../core/development-tooling/unitTypes';
 import type {
@@ -14,9 +15,15 @@ export function queuedTask(
 	unit: ComponentManifest,
 	sourceCommit: string
 ): ModuleTask {
-	const files = [...new Set([...unit.owns.source, ...(input.verificationFiles ?? [])])];
+	const { verificationOnly, ...definition } = input;
+	const tests = input.verificationFiles ?? [];
+	if (verificationOnly && (!tests.length || !input.check))
+		throw new ExpectedCliError(
+			'Verification-only tasks require verificationFiles and a declared check.'
+		);
+	const files = [...new Set(verificationOnly ? tests : [...unit.owns.source, ...tests])];
 	return {
-		...input,
+		...definition,
 		estimatedDifficulty: input.estimatedDifficulty ?? difficultyForFiles(files.length),
 		feature,
 		module: {

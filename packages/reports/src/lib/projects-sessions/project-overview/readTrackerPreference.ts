@@ -6,7 +6,7 @@ import { TRACKER_GET_URLS } from './trackerReadTargets';
 
 const reply = z.object({
 	provider_preference: z
-		.object({ provider: z.literal('claude'), until: z.iso.datetime({ offset: true }) })
+		.object({ provider: z.enum(['claude', 'gemini']), until: z.iso.datetime({ offset: true }) })
 		.nullable()
 });
 

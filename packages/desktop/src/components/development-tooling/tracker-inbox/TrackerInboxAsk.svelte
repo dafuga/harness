@@ -6,6 +6,7 @@
 	import { flagQuestion } from '../../../lib/development-tooling/tracker-inbox/trackerInbox';
 	import ViewSpecButtons from '$reports/components/explorer-ui/explorer-kit/ViewSpecButtons.svelte';
 	import type { LoadSpecDocument } from '$reports/components/explorer-ui/explorer-kit/SpecDocumentView.types';
+	import { hubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import TrackerInboxChoices from './TrackerInboxChoices.svelte';
 
 	let {
@@ -21,6 +22,10 @@
 		onother: (text: string) => void;
 		load: LoadSpecDocument;
 	} = $props();
+
+	const loadHome = hubSpecDocuments();
+	const loadAttachment: LoadSpecDocument = (attachment) =>
+		attachment.kind === 'design' && loadHome ? loadHome(attachment) : load(attachment);
 
 	/** Only a flag with choices is Daniel's decision; any other open flag is Chief of Staff's. */
 	const title = $derived(
@@ -38,7 +43,11 @@
 	<hx-p>{flagQuestion(flag)}</hx-p>
 	{#if flag.state === 'open'}
 		{#if flag.options && flag.attachments}
-			<ViewSpecButtons attachments={flag.attachments} question={flagQuestion(flag)} {load}>
+			<ViewSpecButtons
+				attachments={flag.attachments}
+				question={flagQuestion(flag)}
+				load={loadAttachment}
+			>
 				{#snippet answers(close: () => void)}
 					<TrackerInboxChoices
 						{flag}

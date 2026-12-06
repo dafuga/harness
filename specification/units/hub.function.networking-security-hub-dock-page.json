@@ -4,26 +4,28 @@
 	"uid": "u_walhhjgm4k",
 	"kind": "function",
 	"title": "hubDockPage",
-	"responsibility": "Owns the hubDockPage shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, and invite routes.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/utils/networking-security/hubDockPage.ts"],
 		"symbols": ["hubDockPage"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "hubDockPage.routeId",
 				"type": "string | null",
-				"required": true
+				"required": true,
+				"description": "SvelteKit route ID for the current page, or null when unmatched."
 			}
 		],
 		"outputs": [
 			{
 				"name": "hubDockPage",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "True when routeId is non-null and does not start with /(public-site), /native, or /invite."
 			}
 		],
 		"errors": [],
@@ -35,13 +37,15 @@
 					{
 						"name": "hubDockPage.routeId",
 						"type": "string | null",
-						"required": true
+						"required": true,
+						"description": "SvelteKit route ID for the current page, or null when unmatched."
 					}
 				],
 				"outputs": [
 					{
 						"name": "hubDockPage",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True when routeId is non-null and does not start with /(public-site), /native, or /invite."
 					}
 				],
 				"errors": [],

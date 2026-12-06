@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-remote.function.networking-security-sealed-padding",
+	"title": "remote.function.networking-security-sealed-padding examples",
+	"kind": "headless",
+	"units": ["remote.function.networking-security-sealed-padding"],
+	"builds": [],
+	"states": [
+		{
+			"id": "pads-small-plaintext-to-the-256-byte-bucket-and-back",
+			"title": "Pads small plaintext to the 256-byte bucket and back",
+			"coverage": "required"
+		},
+		{
+			"id": "chooses-doubling-buckets-then-64-kib-steps",
+			"title": "Chooses doubling buckets then 64 KiB steps",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-short-out-of-range-or-dirty-padding",
+			"title": "Refuses short, out-of-range or dirty padding",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/remote.function.networking-security-sealed-padding.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"pads-small-plaintext-to-the-256-byte-bucket-and-back",
+				"chooses-doubling-buckets-then-64-kib-steps",
+				"refuses-short-out-of-range-or-dirty-padding"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"pads-small-plaintext-to-the-256-byte-bucket-and-back",
+				"chooses-doubling-buckets-then-64-kib-steps",
+				"refuses-short-out-of-range-or-dirty-padding"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"pads-small-plaintext-to-the-256-byte-bucket-and-back",
+				"chooses-doubling-buckets-then-64-kib-steps",
+				"refuses-short-out-of-range-or-dirty-padding"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

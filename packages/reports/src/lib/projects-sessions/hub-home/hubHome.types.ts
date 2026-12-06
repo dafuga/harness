@@ -1,32 +1,18 @@
 // @harness-uid u_kda7xezayo
+import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import type { OverviewSnapshot, ProjectState } from '../project-overview/projectOverview.types';
 import type * as Planning from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
 import type { HomeLiveOverview } from './homeLive.types';
+import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsage.types';
 
 import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
-import type { HubMessageStatus } from '../../../../../../src/utils/projects-sessions/hubSessionMessages.types';
-import type { HomeChatInput, HomeChatReceipt } from './homeChat.types';
+import type { HomeChatInput, HomeChatReceipt, HomeMessage } from './homeChat.types';
 
 export type * from './homeChat.types';
 
 export type HomeAgentState = 'needs-you' | 'working' | 'idle' | 'offline';
 export type HomePlanState = 'draft' | 'in-review' | 'approved' | 'in-progress' | 'done';
 export type HomeSection = 'agents' | 'quota' | 'plans' | 'scheduled' | 'projects' | 'wip';
-
-export interface HomeMessage {
-	id: string;
-	text: string;
-	at: string;
-	from: 'agent' | 'you';
-	/** A Hub message's Tracker id; its receipt and replies are keyed to it. */
-	messageId?: string;
-	/** Where a Hub message got to: stored, typed into the session, answered, or refused. */
-	status?: HubMessageStatus;
-	/** Why a refused message was not delivered. */
-	reason?: string;
-	/** The Hub message a session's reply answers. */
-	replyTo?: string;
-}
 
 /** One task an agent has a live run on right now. */
 export interface HomeAgentTask {
@@ -155,7 +141,7 @@ export interface HomeLimit {
 
 export interface HomeSubscription {
 	id: string;
-	provider: 'claude' | 'codex';
+	provider: 'claude' | 'codex' | 'gemini';
 	plan: string | null;
 	account: string | null;
 	readAt: string;
@@ -180,14 +166,16 @@ export interface HomeTrackerProject {
 	needsYou: number;
 }
 
-/** Daniel's model provider preference while it is on: launches use Claude until this time. */
+/** Daniel's model provider preference while it is on: launches prefer this provider until this time. */
 export interface HomeProviderPreference {
-	provider: 'claude';
+	provider: 'claude' | 'gemini';
 	until: string;
 }
 
 export interface OwnerHomeSnapshot {
 	overview: OverviewSnapshot;
+	/** An overview-only fallback has no authoritative Home rows. */
+	incomplete?: true;
 	/** Absent when no preference is on, and from older Mac apps. */
 	providerPreference?: HomeProviderPreference;
 	projectDirectory?: HomeTrackerProject[];
@@ -200,15 +188,18 @@ export interface OwnerHomeSnapshot {
 	scheduled: HomeRun[];
 	overdue?: HomeRun[];
 	providers: HomeProviderReadings;
+	/** Usage summaries carried by the linked computer, newest per Tracker host. */
+	quotaUsage?: FleetQuotaUsageEntry[];
 	/**
 	 * Every project, session and run. Only a linked computer's answer over the encrypted
-	 * connection carries it: it is never uploaded or stored. Older Mac apps omit it.
+	 * connection carries it. Display rows can be cached locally for this account.
 	 */
 	liveOverview?: HomeLiveOverview;
 }
 
 /** The active local Mac or approved connection used by the installed apps. */
 export interface TrackerHomeSource {
+	outgoing?: HomeOutgoingSource;
 	read(): Promise<OwnerHomeSnapshot>;
 	send(message: HomeChatInput): Promise<HomeChatReceipt>;
 }

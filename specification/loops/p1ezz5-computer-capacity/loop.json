@@ -1,0 +1,60 @@
+{
+	"name": "p1ezz5-computer-capacity",
+	"goal": "Prove the Hub Computers rows show CPU load, used RAM and pressure, health reasons and active hosted work from recorded fleet telemetry across the shared renderer.",
+	"createdAt": "2026-11-29T15:08:52.525Z",
+	"updatedAt": "2026-11-29T15:22:35.076Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:10:41.161Z",
+			"evidence": "Tracker p1ezz5: two labeled CPU/RAM meters, pressure, health reason and actual active work in shared board; dcnuc3 uses the generic fleet record"
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:10:42.907Z",
+			"evidence": "Existing linked projection lost pressure and process counts and the responsive acceptance expected one CPU percentage only; strengthened the same recorded-lifecycle and responsive tests"
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:19:27.559Z",
+			"evidence": "Frozen f14f226bd2 fails because the linked payload omits memory pressure, model process counts and test runner counts. Initial before recordings in artifacts-v72mjq on harbor-mbp-2 fail on missing Overloaded label."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:19:30.515Z",
+			"evidence": "Render two labelled meters and preserve Tracker's health reasons. Attribute active Tracker runs by host and show sampled model processes and test runners as separate counts."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T15:22:35.076Z",
+			"evidence": "Committed f14f226bd2 red and fe3e678604 green used identical frozen test files and runtime; the linked test suite passed. On harbor-mbp-2 one worker passed all ten Hub cases at fe3e678604 with captured desktop, tablet and phone."
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

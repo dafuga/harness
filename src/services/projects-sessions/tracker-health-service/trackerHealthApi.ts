@@ -8,7 +8,8 @@ import type { TrackerHealthApiResult } from './trackerHealthApi.types';
 export async function trackerHealthRequest(
 	config: TrackerNodeConfig,
 	path: string,
-	body?: object
+	body?: object,
+	deadlineMs = 10_000
 ): Promise<unknown> {
 	const response = await fetch(`http://127.0.0.1:${config.apiPort}/native/v1${path}`, {
 		method: body ? 'POST' : 'GET',
@@ -20,7 +21,7 @@ export async function trackerHealthRequest(
 			'x-harness-tracker-role': config.role
 		},
 		redirect: 'error',
-		signal: AbortSignal.timeout(10_000)
+		signal: AbortSignal.timeout(deadlineMs)
 	});
 	if (!response.ok) throw new TrackerHealthHttpError(`HTTP ${response.status}`);
 	return response.json();

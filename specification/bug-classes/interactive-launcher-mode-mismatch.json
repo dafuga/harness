@@ -1,0 +1,115 @@
+{
+	"schemaVersion": 1,
+	"revision": "0ef98562a1f2342c20a21544a660c8f55f07fa9c",
+	"bugClass": {
+		"id": "interactive-launcher-mode-mismatch",
+		"title": "Interactive sessions launch in one-shot mode",
+		"cause": "An interactive session is started with a one-shot or print-mode CLI flag, so the process emits a single response and exits instead of remaining available for chat. Similar failures can occur when terminal-delivery gates recognize only a fixed set of agent types and omit another interactive launcher. One-shot batch processes that intentionally return one result and exit are outside scope.",
+		"criteria": "Classify another site when its interactive session launcher uses a print, one-shot, or otherwise non-interactive mode that exits after one response, or when interactive terminal-delivery routing gates only on a fixed agent allowlist and omits an interactive launcher. Either mechanism is sufficient. Exclude batch task processes designed to produce one result and exit.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "--print",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "--prompt-interactive",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "--prompt",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "interactive",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "tmux",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "claude",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "codex",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawnSync",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "execFileSync",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "exec",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawn",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "includes",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["interactive", "print", "prompt", "tmux", "claude", "codex"],
+		"pathHints": [
+			{
+				"contains": "src/cli/",
+				"weight": 5
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -2
+			},
+			{
+				"contains": "server",
+				"weight": -2
+			}
+		]
+	}
+}

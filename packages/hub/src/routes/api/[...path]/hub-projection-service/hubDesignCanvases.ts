@@ -3,6 +3,7 @@ import {
 	canvasFile,
 	canvasManifest,
 	designsRoot,
+	isCanvasName,
 	maxArtboardBytes
 } from '$reports/utils/planning-collaboration/canvasManifest';
 import { canvasBoards } from '$reports/utils/planning-collaboration/canvasBoards';
@@ -12,6 +13,8 @@ import type {
 	DesignCanvasPage
 } from '$reports/utils/planning-collaboration/designCanvas.types';
 import { hubSource, hubRead } from '../../../../utils/development-tooling/hubSource';
+import type { SourceEntry } from 'collaboration';
+import { hubRaw } from '../../../../utils/development-tooling/hubRaw';
 import type { HubSourceContext } from '../../../../utils/development-tooling/hubSource';
 import { hubFail } from '../../../../utils/development-tooling/hubJson';
 import type { DesignCanvasQuery, Input } from './hubDesignCanvases.types';
@@ -82,22 +85,56 @@ async function manifests(context: HubSourceContext) {
 	return new Map<string, CanvasManifest | null>(await Promise.all(read));
 }
 
+/** Ask previews read one pinned, self-contained canvas from the authorized project. */
+export async function hubAttachedCanvas(input: Input, name: string, commit: string) {
+	if (!isCanvasName(name) || !/^[a-f0-9]{40}$/.test(commit)) return hubFail('invalid-input');
+	const context = await hubSource({ ...input, ref: commit });
+	if (context.commit !== commit) return hubFail('ref-mismatch');
+	const path = `${designsRoot}/${name}/${canvasFile}`;
+	const entry = canvasBlob(context, path);
+	if (!entry) return hubFail('not-found');
+	if ((entry.size ?? Infinity) > maxArtboardBytes) return hubFail('metadata-too-large');
+	const manifest = canvasManifest(decode(await hubRaw(context, entry)));
+	return canvas(context, name, manifest, true);
+}
+
+function canvasBlob(context: HubSourceContext, path: string) {
+	return context.entries.find(
+		(entry) =>
+			entry.path === path && entry.type === 'blob' && ['100644', '100755'].includes(entry.mode)
+	);
+}
+
 async function canvas(
 	context: HubSourceContext,
 	name: string,
-	manifest: CanvasManifest | null
+	manifest: CanvasManifest | null,
+	attached = false
 ): Promise<DesignCanvasData> {
 	if (!manifest) return hubFail();
-	const sources = new Map<string, string>();
-	await Promise.all(
-		manifest.artboards.map(async ({ file }) => {
-			const path = `${designsRoot}/${name}/${file}`;
-			const entry = context.entries.find((e) => e.path === path && e.type === 'blob');
-			// A link or a directory is not an artboard: the board says its file is missing.
-			if (!entry || !['100644', '100755'].includes(entry.mode)) return;
-			const large = (entry.size ?? 0) > maxArtboardBytes;
-			sources.set(file, large ? oversized : decode(await hubRead(context, path)));
-		})
+	const entries = manifest.artboards.flatMap(({ file }) => {
+		const entry = canvasBlob(context, `${designsRoot}/${name}/${file}`);
+		return entry ? [{ file, entry }] : [];
+	});
+	// The ask viewer loads the full set once. Cap it before fetching any of the HTML.
+	const bytes = entries.reduce(
+		(sum, { entry }) => sum + Math.min(entry.size ?? Infinity, maxArtboardBytes),
+		0
 	);
+	if (attached && bytes > 4 * 1024 * 1024) return hubFail('metadata-too-large');
+	const sources = new Map<string, string>();
+	for (let start = 0; start < entries.length; start += 6) {
+		await Promise.all(
+			entries.slice(start, start + 6).map(async ({ file, entry }) => {
+				sources.set(file, await readArtboard(context, entry, attached));
+			})
+		);
+	}
 	return { name, title: manifest.title, boards: canvasBoards(manifest, sources) };
+}
+
+async function readArtboard(context: HubSourceContext, entry: SourceEntry, attached: boolean) {
+	if ((entry.size ?? (attached ? Infinity : 0)) > maxArtboardBytes) return oversized;
+	const content = attached ? await hubRaw(context, entry) : await hubRead(context, entry.path);
+	return content.byteLength > maxArtboardBytes ? oversized : decode(content);
 }

@@ -13,6 +13,8 @@ export interface TrackerHostResources {
 	load(): readonly [number, number];
 	/** freePercent is null when the operating system could not report it. */
 	memory(): { availableMB: number; freePercent: number | null };
+	/** Bring a reading that needs another process up to date without blocking requests. */
+	refresh?(): Promise<void>;
 	/** Throws when the filesystem cannot be read. */
 	volume(path: string): TrackerHostVolume;
 }

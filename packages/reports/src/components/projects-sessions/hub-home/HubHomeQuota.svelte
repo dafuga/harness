@@ -22,7 +22,7 @@
 	<EmptyState as="div" className="po-empty hh-empty">
 		<hx-p
 			>{connected
-				? 'No subscriptions reported yet. Connect Claude Code or Codex in the Harness Mac app and Harness reads how much usage is left, and when it resets.'
+				? 'No subscriptions reported yet. Harness reads usage from Claude Code, Codex, and Google Antigravity on your Mac.'
 				: 'Connect subscriptions in the Harness Mac app.'}</hx-p
 		>
 		<hx-button type="button" class="po-action" onclick={reload}>Check for readings</hx-button>
@@ -34,8 +34,8 @@
 		{/each}
 		<hx-div class="po-empty hh-empty hh-q-add">
 			<hx-p
-				><hx-strong class="hh-q-add-title">Add a subscription</hx-strong> Another Claude or OpenAI account
-				appears once a Mac signed in to it reports its usage.</hx-p
+				><hx-strong class="hh-q-add-title">Add a subscription</hx-strong> Another provider account appears
+				once a Mac signed in to it reports its usage.</hx-p
 			>
 			<hx-button type="button" class="po-action" onclick={reload}>Check for readings</hx-button>
 		</hx-div>

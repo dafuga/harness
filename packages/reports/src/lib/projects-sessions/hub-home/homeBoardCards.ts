@@ -1,13 +1,21 @@
 // @harness-uid u_ycw5bcrd23
 import { isWithin, WEEK_MS } from '../project-overview/projectOverviewItems';
-import type { IncludedTrackerItem } from '../project-overview/projectOverviewTracker.types';
 import { homeText } from './homeTrackerText';
 import { automatedNote } from './homeWorkNow';
-import type { HomeBoard, HomeBoardCard, HomeBoardColumn, HomeBoardCount } from './homeBoard.types';
+import type * as Board from './homeBoard.types';
+import type {
+	HomeBoard,
+	HomeBoardCard,
+	HomeBoardColumn,
+	HomeBoardCount,
+	HomeBoardWork
+} from './homeBoard.types';
 import type { HomeWorkRow } from './homeLive.types';
 
-/** Cards sent for one project in one column; the counts still include every item. */
-export const homeBoardCardsPerProject = 15;
+export type { HomeBoardWork } from './homeBoard.types';
+
+/** Upper bound accepted by the linked Home payload. Counts include every eligible item. */
+const homeBoardCardLimit = 8000;
 const pullLink = /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/(\d+)/g;
 const priorities = ['urgent', 'normal', 'low'] as const;
 
@@ -40,11 +48,6 @@ function pullRequest(notes: { text: string }[]): HomeBoardCard['pr'] {
 }
 
 /** One listed item with its first (most pressing) row. */
-export interface HomeBoardWork {
-	item: IncludedTrackerItem;
-	row: HomeWorkRow;
-}
-
 function latestNotes(notes: { at: string; text: string }[]) {
 	return notes
 		.filter((note) => !automatedNote.test(note.text.trim()))
@@ -70,8 +73,8 @@ function boardCard({ item, row }: HomeBoardWork): HomeBoardCard {
 }
 
 /** @pure Most urgent first, then the newest change. Done is newest first. */
-export function compareHomeBoardCards(a: HomeBoardCard, b: HomeBoardCard) {
-	const rank = (card: HomeBoardCard) =>
+export function compareHomeBoardCards(a: Board.HomeBoardRanked, b: Board.HomeBoardRanked) {
+	const rank = (card: Board.HomeBoardRanked) =>
 		card.column === 'done' ? 0 : priorities.indexOf(card.priority ?? 'normal');
 	return (
 		rank(a) - rank(b) ||
@@ -87,7 +90,7 @@ export function buildHomeBoard(works: HomeBoardWork[], now: number): HomeBoard {
 		.map(boardCard)
 		.sort(compareHomeBoardCards);
 	const counts = new Map<string, HomeBoardCount>();
-	const cards = all.filter((card) => {
+	for (const card of all) {
 		const count = counts.get(card.project) ?? {
 			project: card.project,
 			todo: 0,
@@ -96,7 +99,7 @@ export function buildHomeBoard(works: HomeBoardWork[], now: number): HomeBoard {
 			done: 0
 		};
 		counts.set(card.project, count);
-		return ++count[card.column] <= homeBoardCardsPerProject;
-	});
-	return { cards, counts: [...counts.values()] };
+		count[card.column] += 1;
+	}
+	return { cards: all.slice(0, homeBoardCardLimit), counts: [...counts.values()] };
 }

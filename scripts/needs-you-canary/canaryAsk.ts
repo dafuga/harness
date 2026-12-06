@@ -7,12 +7,12 @@ export const surfaceNames: Record<CanarySurface, string> = {
 	iphone: 'the iPhone'
 };
 
-/**
- * What each app's own answer write records as `answered_by`: Hub web through the linked Mac, the Mac
- * app's Needs you page (which names no one, as the CLI does too) and the iPhone's intent.
- */
+/** Home keeps the actor name used by existing Tracker consumers. */
+export const homeAnswerer = 'Daniel via Hub';
+
+/** Actor names recorded by the web Home, Mac Needs you page and iPhone replica intent. */
 export const surfaceAnswerers: Record<CanarySurface, string> = {
-	web: 'Daniel via Hub',
+	web: homeAnswerer,
 	mac: 'daniel',
 	iphone: 'Daniel'
 };

@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.projects-sessions-tracker-local-api-service-tracker-local-jobs",
+	"title": "service.projects-sessions-tracker-local-api-service-tracker-local-jobs examples",
+	"kind": "headless",
+	"units": ["service.projects-sessions-tracker-local-api-service-tracker-local-jobs"],
+	"builds": [],
+	"states": [
+		{
+			"id": "without-job-admin-throws-409",
+			"title": "Throws a 409 error when box jobs are unavailable",
+			"coverage": "required"
+		},
+		{
+			"id": "lists-sets-removes-and-tests-jobs",
+			"title": "Routes list, set, remove and test to the job admin",
+			"coverage": "required"
+		},
+		{
+			"id": "unknown-routes-are-unhandled",
+			"title": "Leaves unknown job routes unhandled",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.projects-sessions-tracker-local-api-service-tracker-local-jobs.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"without-job-admin-throws-409",
+				"lists-sets-removes-and-tests-jobs",
+				"unknown-routes-are-unhandled"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"without-job-admin-throws-409",
+				"lists-sets-removes-and-tests-jobs",
+				"unknown-routes-are-unhandled"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"without-job-admin-throws-409",
+				"lists-sets-removes-and-tests-jobs",
+				"unknown-routes-are-unhandled"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

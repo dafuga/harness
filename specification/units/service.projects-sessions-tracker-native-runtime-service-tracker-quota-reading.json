@@ -1,0 +1,285 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading",
+	"uid": "u_564zswye2f",
+	"kind": "service",
+	"title": "trackerQuotaReading",
+	"responsibility": "Reads a fresh private quota percentage from the local publisher for Tracker placement.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading.ts"
+		],
+		"symbols": [
+			"antigravityClaudePool",
+			"trackerQuotaRemaining",
+			"antigravityUsageRemaining",
+			"trackerAntigravityRemaining",
+			"trackerAntigravitySonnetAvailable",
+			"trackerAntigravityQuotaRefresh"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerQuotaRemaining.provider",
+				"type": "TrackerProvider | typeof antigravityClaudePool",
+				"required": true,
+				"description": "Provider whose local snapshot should be read."
+			},
+			{
+				"name": "trackerQuotaRemaining.now",
+				"type": "number",
+				"required": true,
+				"description": "Current Unix time in milliseconds for the freshness check."
+			},
+			{
+				"name": "trackerQuotaRemaining.directory",
+				"type": "string",
+				"required": false,
+				"description": "Local quota directory. Defaults to the current user's Harness quota cache."
+			},
+			{
+				"name": "antigravityUsageRemaining.output",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "antigravityUsageRemaining.group",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravityRemaining.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravityRemaining.pool",
+				"type": "typeof antigravityClaudePool | 'gemini'",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravityRemaining.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravitySonnetAvailable.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravitySonnetAvailable.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravityQuotaRefresh.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravityQuotaRefresh.agy",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravityQuotaRefresh.now",
+				"type": "() => number",
+				"required": true
+			},
+			{
+				"name": "trackerAntigravityQuotaRefresh.partnerRefilled",
+				"type": "() => void",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerQuotaRemaining",
+				"type": "number | null",
+				"description": "Remaining percentage from a fresh private snapshot, or null when no valid snapshot is available."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerQuotaRemaining",
+				"inputs": [
+					{
+						"name": "trackerQuotaRemaining.provider",
+						"type": "TrackerProvider | typeof antigravityClaudePool",
+						"required": true,
+						"description": "Provider whose local snapshot should be read."
+					},
+					{
+						"name": "trackerQuotaRemaining.now",
+						"type": "number",
+						"required": true,
+						"description": "Current Unix time in milliseconds for the freshness check."
+					},
+					{
+						"name": "trackerQuotaRemaining.directory",
+						"type": "string",
+						"required": false,
+						"description": "Local quota directory. Defaults to the current user's Harness quota cache."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerQuotaRemaining",
+						"type": "number | null",
+						"description": "Remaining percentage from a fresh private snapshot, or null when no valid snapshot is available."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "antigravityUsageRemaining",
+				"inputs": [
+					{
+						"name": "antigravityUsageRemaining.output",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "antigravityUsageRemaining.group",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "antigravityUsageRemaining",
+						"type": "number | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAntigravityRemaining",
+				"inputs": [
+					{
+						"name": "trackerAntigravityRemaining.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+						"required": true
+					},
+					{
+						"name": "trackerAntigravityRemaining.pool",
+						"type": "typeof antigravityClaudePool | 'gemini'",
+						"required": true
+					},
+					{
+						"name": "trackerAntigravityRemaining.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAntigravityRemaining",
+						"type": "number | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAntigravitySonnetAvailable",
+				"inputs": [
+					{
+						"name": "trackerAntigravitySonnetAvailable.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+						"required": true
+					},
+					{
+						"name": "trackerAntigravitySonnetAvailable.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAntigravitySonnetAvailable",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAntigravityQuotaRefresh",
+				"inputs": [
+					{
+						"name": "trackerAntigravityQuotaRefresh.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerAntigravityQuotaRefresh.agy",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "trackerAntigravityQuotaRefresh.now",
+						"type": "() => number",
+						"required": true
+					},
+					{
+						"name": "trackerAntigravityQuotaRefresh.partnerRefilled",
+						"type": "() => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAntigravityQuotaRefresh",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-host-process",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

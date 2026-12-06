@@ -54,6 +54,13 @@
 				"examples": ["Login page capture", "Test run output"]
 			},
 			{
+				"name": "Modal.clampTitle",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Optional flag, off by default, that limits the dialog heading to two lines with an ellipsis and keeps the full title as a hover tooltip."
+			},
+			{
 				"name": "Modal.summary",
 				"type": "string",
 				"required": false,

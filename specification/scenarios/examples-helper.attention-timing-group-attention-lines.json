@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-helper.attention-timing-group-attention-lines",
+	"title": "helper.attention-timing-group-attention-lines examples",
+	"kind": "headless",
+	"units": ["helper.attention-timing-group-attention-lines"],
+	"builds": [],
+	"states": [
+		{
+			"id": "keeps-newest-line-per-item-and-orders-by-kind",
+			"title": "Keeps the newest line per item and orders by kind",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-zero-counts-for-no-lines",
+			"title": "Returns zero counts for no lines",
+			"coverage": "required"
+		},
+		{
+			"id": "puts-unknown-kinds-last-and-counts-them",
+			"title": "Puts unknown kinds last and counts them",
+			"coverage": "required"
+		},
+		{
+			"id": "later-line-wins-a-timestamp-tie",
+			"title": "Later line wins a timestamp tie",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/helper.attention-timing-group-attention-lines.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"keeps-newest-line-per-item-and-orders-by-kind",
+				"returns-zero-counts-for-no-lines",
+				"puts-unknown-kinds-last-and-counts-them",
+				"later-line-wins-a-timestamp-tie"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"keeps-newest-line-per-item-and-orders-by-kind",
+				"returns-zero-counts-for-no-lines",
+				"puts-unknown-kinds-last-and-counts-them",
+				"later-line-wins-a-timestamp-tie"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"keeps-newest-line-per-item-and-orders-by-kind",
+				"returns-zero-counts-for-no-lines",
+				"puts-unknown-kinds-last-and-counts-them",
+				"later-line-wins-a-timestamp-tie"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

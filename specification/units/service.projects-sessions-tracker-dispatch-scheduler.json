@@ -11,8 +11,14 @@
 		"source": [
 			"src/services/projects-sessions/TrackerDispatchSchedulerService.ts",
 			"src/services/projects-sessions/TrackerDispatchSchedulerService.types.ts",
+			"src/services/projects-sessions/trackerDispatchFailures.ts",
+			"src/services/projects-sessions/trackerDispatchFailures.types.ts",
+			"src/services/projects-sessions/trackerDispatchLanes.ts",
+			"src/services/projects-sessions/trackerDispatchLanes.types.ts",
 			"src/services/projects-sessions/trackerDispatchObservations.ts",
-			"src/services/projects-sessions/trackerDispatchQueue.ts"
+			"src/services/projects-sessions/trackerDispatchObservations.types.ts",
+			"src/services/projects-sessions/trackerDispatchQueue.ts",
+			"src/utils/projects-sessions/trackerFailureCause.ts"
 		],
 		"symbols": [
 			"TrackerDispatchSchedulerService",
@@ -24,17 +30,28 @@
 			"TrackerReservedStart",
 			"TrackerDispatchRunner",
 			"TrackerDispatchSchedulerOptions",
+			"TrackerDispatchFailures",
+			"TrackerDispatchFailures.constructor",
+			"TrackerDispatchFailures.isolate",
+			"TrackerDispatchFailures.timedOut",
+			"TrackerDispatchFailures.isHung",
+			"TrackerDispatchAttempt",
+			"serveQueue",
+			"TrackerDispatchWork",
+			"TrackerDispatchLaneContext",
 			"schedulerWaits",
-			"observeReservedRun",
+			"reconcileManagedRuns",
 			"reconcileLegacyRuns",
+			"TrackerDispatchReconciliation",
 			"TrackerDispatchQueue",
 			"TrackerDispatchQueue.constructor",
 			"TrackerDispatchQueue.retry",
-			"TrackerDispatchQueue.claim"
+			"TrackerDispatchQueue.claim",
+			"trackerFailureCause"
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerDispatchSchedulerService.constructor.repository",
@@ -78,6 +95,60 @@
 				"required": true
 			},
 			{
+				"name": "TrackerDispatchFailures.constructor.log",
+				"type": "(line: string) => void",
+				"required": true
+			},
+			{
+				"name": "TrackerDispatchFailures.isolate.id",
+				"type": "string",
+				"required": true,
+				"description": "Tracker item ID for the isolated launch."
+			},
+			{
+				"name": "TrackerDispatchFailures.isolate.token",
+				"type": "string",
+				"required": true,
+				"description": "Token identifying the current launch request."
+			},
+			{
+				"name": "TrackerDispatchFailures.isolate.waits",
+				"type": "Map<string, { token: string; reason: string }>",
+				"required": true,
+				"description": "Shared wait records keyed by item ID, updated when the launch fails."
+			},
+			{
+				"name": "TrackerDispatchFailures.isolate.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Signal for the dispatch tick that includes this launch."
+			},
+			{
+				"name": "TrackerDispatchFailures.isolate.work",
+				"type": "() => Promise<Result>",
+				"required": true
+			},
+			{
+				"name": "TrackerDispatchFailures.isHung.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "serveQueue.queue",
+				"type": "TrackerDispatchQueue",
+				"required": true
+			},
+			{
+				"name": "serveQueue.work",
+				"type": "TrackerDispatchWork",
+				"required": true
+			},
+			{
+				"name": "serveQueue.context",
+				"type": "TrackerDispatchLaneContext",
+				"required": true
+			},
+			{
 				"name": "schedulerWaits.waits",
 				"type": "ReadonlyMap<string, { token: string; reason: string }>",
 				"required": true
@@ -88,17 +159,12 @@
 				"required": true
 			},
 			{
-				"name": "observeReservedRun.run",
-				"type": "TrackerRunReceipt",
+				"name": "reconcileManagedRuns.context",
+				"type": "TrackerDispatchReconciliation",
 				"required": true
 			},
 			{
-				"name": "observeReservedRun.options",
-				"type": "TrackerDispatchSchedulerOptions",
-				"required": true
-			},
-			{
-				"name": "observeReservedRun.signal",
+				"name": "reconcileManagedRuns.signal",
 				"type": "AbortSignal",
 				"required": true
 			},
@@ -156,6 +222,13 @@
 				"name": "TrackerDispatchQueue.claim.signal",
 				"type": "AbortSignal",
 				"required": true
+			},
+			{
+				"name": "trackerFailureCause.error",
+				"type": "unknown",
+				"required": true,
+				"description": "Value caught while dispatching a run.",
+				"unknownReason": "JavaScript can throw any value. The formatter recognizes errors and strings and redacts its output."
 			}
 		],
 		"outputs": [
@@ -176,12 +249,28 @@
 				"type": "Promise<void>"
 			},
 			{
+				"name": "TrackerDispatchFailures.isolate",
+				"type": "Promise<Result | false>"
+			},
+			{
+				"name": "TrackerDispatchFailures.timedOut",
+				"type": "string | undefined"
+			},
+			{
+				"name": "TrackerDispatchFailures.isHung",
+				"type": "boolean"
+			},
+			{
+				"name": "serveQueue",
+				"type": "Promise<void>"
+			},
+			{
 				"name": "schedulerWaits",
 				"type": "unknown"
 			},
 			{
-				"name": "observeReservedRun",
-				"type": "unknown"
+				"name": "reconcileManagedRuns",
+				"type": "Promise<TrackerRunReceipt[]>"
 			},
 			{
 				"name": "reconcileLegacyRuns",
@@ -194,6 +283,10 @@
 			{
 				"name": "TrackerDispatchQueue.claim",
 				"type": "Promise<boolean>"
+			},
+			{
+				"name": "trackerFailureCause",
+				"type": "string"
 			}
 		],
 		"errors": [],
@@ -278,6 +371,106 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "TrackerDispatchFailures.isolate",
+				"inputs": [
+					{
+						"name": "TrackerDispatchFailures.isolate.id",
+						"type": "string",
+						"required": true,
+						"description": "Tracker item ID for the isolated launch."
+					},
+					{
+						"name": "TrackerDispatchFailures.isolate.token",
+						"type": "string",
+						"required": true,
+						"description": "Token identifying the current launch request."
+					},
+					{
+						"name": "TrackerDispatchFailures.isolate.waits",
+						"type": "Map<string, { token: string; reason: string }>",
+						"required": true,
+						"description": "Shared wait records keyed by item ID, updated when the launch fails."
+					},
+					{
+						"name": "TrackerDispatchFailures.isolate.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Signal for the dispatch tick that includes this launch."
+					},
+					{
+						"name": "TrackerDispatchFailures.isolate.work",
+						"type": "() => Promise<Result>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerDispatchFailures.isolate",
+						"type": "Promise<Result | false>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerDispatchFailures.timedOut",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerDispatchFailures.timedOut",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerDispatchFailures.isHung",
+				"inputs": [
+					{
+						"name": "TrackerDispatchFailures.isHung.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerDispatchFailures.isHung",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "serveQueue",
+				"inputs": [
+					{
+						"name": "serveQueue.queue",
+						"type": "TrackerDispatchQueue",
+						"required": true
+					},
+					{
+						"name": "serveQueue.work",
+						"type": "TrackerDispatchWork",
+						"required": true
+					},
+					{
+						"name": "serveQueue.context",
+						"type": "TrackerDispatchLaneContext",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveQueue",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "schedulerWaits",
 				"inputs": [
 					{
@@ -301,28 +494,23 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "observeReservedRun",
+				"name": "reconcileManagedRuns",
 				"inputs": [
 					{
-						"name": "observeReservedRun.run",
-						"type": "TrackerRunReceipt",
+						"name": "reconcileManagedRuns.context",
+						"type": "TrackerDispatchReconciliation",
 						"required": true
 					},
 					{
-						"name": "observeReservedRun.options",
-						"type": "TrackerDispatchSchedulerOptions",
-						"required": true
-					},
-					{
-						"name": "observeReservedRun.signal",
+						"name": "reconcileManagedRuns.signal",
 						"type": "AbortSignal",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "observeReservedRun",
-						"type": "unknown"
+						"name": "reconcileManagedRuns",
+						"type": "Promise<TrackerRunReceipt[]>"
 					}
 				],
 				"errors": [],
@@ -401,6 +589,26 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerFailureCause",
+				"inputs": [
+					{
+						"name": "trackerFailureCause.error",
+						"type": "unknown",
+						"required": true,
+						"description": "Value caught while dispatching a run.",
+						"unknownReason": "JavaScript can throw any value. The formatter recognizes errors and strings and redacts its output."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerFailureCause",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -426,6 +634,24 @@
 				"outputs": [
 					{
 						"name": "TrackerDispatchSchedulerService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "TrackerDispatchFailures.constructor",
+				"inputs": [
+					{
+						"name": "TrackerDispatchFailures.constructor.log",
+						"type": "(line: string) => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerDispatchFailures.constructor",
 						"type": "unknown"
 					}
 				],
@@ -468,6 +694,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "function.agents-providers-redact-secrets",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "function.projects-sessions-check-tracker-item",
 			"via": "import",

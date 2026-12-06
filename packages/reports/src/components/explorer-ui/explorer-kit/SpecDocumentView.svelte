@@ -4,16 +4,22 @@
 <!-- @harness-uid u_mcvctd4jcs -->
 <script lang="ts">
 	import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
+	import AskDesignViewer from '../../planning-collaboration/AskDesignViewer.svelte';
 	import type { LoadSpecDocument } from './SpecDocumentView.types';
 	import { renderSpecMarkdown } from '../../../lib/projects-sessions/spec-view/renderSpecMarkdown';
 	import { renderSpecDiagrams } from '../../../lib/projects-sessions/spec-view/renderSpecDiagrams';
 
-	let { attachment, load }: { attachment: TrackerAttachment; load: LoadSpecDocument } = $props();
+	let {
+		attachment,
+		load,
+		votes
+	}: { attachment: TrackerAttachment; load: LoadSpecDocument; votes?: Map<number, boolean> } =
+		$props();
 	const request = $derived(load(attachment).catch(() => null));
 
 	function show(content: Awaited<typeof request>) {
 		return (element: HTMLElement) => {
-			if (!content) return;
+			if (!content || !('markdown' in content)) return;
 			element.replaceChildren(renderSpecMarkdown(content));
 			void renderSpecDiagrams(element).catch(() => {});
 		};
@@ -21,10 +27,16 @@
 </script>
 
 {#await request}
-	<hx-p class="spec-status" role="status">Loading the document…</hx-p>
+	<hx-p class="spec-status" role="status"
+		>{attachment.kind === 'design' ? 'Loading the design…' : 'Loading the document…'}</hx-p
+	>
 {:then content}
-	{#if content}
+	{#if content && 'canvas' in content}
+		<AskDesignViewer canvas={content.canvas} {votes} />
+	{:else if content}
 		<hx-div class="spec-markdown" {@attach show(content)}></hx-div>
+	{:else if attachment.kind === 'design'}
+		<hx-p class="spec-status">The design preview is unavailable. Use the source link above.</hx-p>
 	{:else}
 		<hx-p class="spec-status" role="alert">
 			The document is not available here yet. Try again shortly, or open it on GitHub.

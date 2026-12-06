@@ -1,0 +1,129 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-quota-usage-read-quota-transcript-usage",
+	"uid": "u_vwgjff4vv5",
+	"kind": "adapter",
+	"title": "readQuotaTranscriptUsage",
+	"responsibility": "Owns the readQuotaTranscriptUsage integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage.ts",
+			"src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage.types.ts"
+		],
+		"symbols": [
+			"readQuotaTranscriptUsage",
+			"QuotaTranscriptRoots",
+			"QuotaAttemptOwner",
+			"QuotaProvider"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "readQuotaTranscriptUsage.roots",
+				"type": "QuotaTranscriptRoots",
+				"required": true
+			},
+			{
+				"name": "readQuotaTranscriptUsage.owners",
+				"type": "ReadonlyMap<string, QuotaAttemptOwner>",
+				"required": true
+			},
+			{
+				"name": "readQuotaTranscriptUsage.at",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "readQuotaTranscriptUsage",
+				"type": "Promise<QuotaUsageReading>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readQuotaTranscriptUsage",
+				"inputs": [
+					{
+						"name": "readQuotaTranscriptUsage.roots",
+						"type": "QuotaTranscriptRoots",
+						"required": true
+					},
+					{
+						"name": "readQuotaTranscriptUsage.owners",
+						"type": "ReadonlyMap<string, QuotaAttemptOwner>",
+						"required": true
+					},
+					{
+						"name": "readQuotaTranscriptUsage.at",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readQuotaTranscriptUsage",
+						"type": "Promise<QuotaUsageReading>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-quota-usage-claude-quota-event",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-quota-usage-codex-quota-event",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-quota-usage-gemini-quota-event",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-quota-usage-quota-transcript-fields",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-quota-usage-quota-transcript-files",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

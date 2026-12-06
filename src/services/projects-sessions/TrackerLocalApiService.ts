@@ -85,15 +85,8 @@ export class TrackerLocalApiService {
 					200,
 					checkTrackerItem(this.items.candidates(), query.text, { agent: query.agent })
 				);
-			case 'digest': {
-				const now = this.options.now?.() ?? Date.now();
-				const timeZone = this.options.timeZone;
-				const digest =
-					query.format === 'text'
-						? this.items.digestText(now, timeZone)
-						: this.items.digest(now, timeZone);
-				return trackerResponse(200, digest);
-			}
+			case 'digest':
+				return trackerResponse(200, readDigestResponse(this.items, this.options, query));
 		}
 		const machine = readTrackerMachineEndpoint(parts, query, this.options.machines);
 		if (machine) return trackerResponse(machine.status, machine.body);
@@ -124,6 +117,17 @@ export class TrackerLocalApiService {
 		const item = this.items.resolve(id);
 		return trackerResponse(200, recurring?.history?.(item.id, limit) ?? []);
 	}
+}
+
+function readDigestResponse(
+	items: TrackerItemReadRepository,
+	options: TrackerLocalApiOptions,
+	query: Record<string, string>
+) {
+	const now = options.now?.() ?? Date.now();
+	const brief = query.brief === '1' || query.brief === 'true';
+	if (query.format === 'text') return items.digestText(now, options.timeZone, brief);
+	return brief ? items.digestBrief(now, options.timeZone) : items.digest(now, options.timeZone);
 }
 
 function trackerSpecialResponse(

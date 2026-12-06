@@ -16,7 +16,7 @@
 		"inputs": [
 			{
 				"name": "taskUsage.provider",
-				"type": "'claude' | 'codex'",
+				"type": "'claude' | 'codex' | 'gemini'",
 				"required": true,
 				"description": "Selects the provider whose usage event is read: 'claude' uses the last event of type 'result', and any other value uses the last event of type 'turn.completed'. The value is not validated at runtime, and only the exact string 'codex' changes how inputTokens is computed.",
 				"examples": ["claude", "codex"]
@@ -125,7 +125,7 @@
 				"inputs": [
 					{
 						"name": "taskUsage.provider",
-						"type": "'claude' | 'codex'",
+						"type": "'claude' | 'codex' | 'gemini'",
 						"required": true,
 						"description": "Selects the provider whose usage event is read: 'claude' uses the last event of type 'result', and any other value uses the last event of type 'turn.completed'. The value is not validated at runtime, and only the exact string 'codex' changes how inputTokens is computed.",
 						"examples": ["claude", "codex"]

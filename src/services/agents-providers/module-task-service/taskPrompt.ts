@@ -45,19 +45,18 @@ export function moduleTaskPrompt(task: ModuleTask, commit: string): string {
 		stableJson(task.wantedContract)
 	].join('\n');
 }
-/** Auto picks Luna for headless tasks and Haiku for browser-tested ones, since Chromium cannot start in the Codex sandbox. */
+/**
+ * Auto picks Luna for headless tasks and Haiku for browser-tested ones, since Chromium cannot start
+ * in the Codex sandbox. While the Tracker prefers Claude only, every auto task runs on Haiku.
+ */
 export function taskSelection(
 	task: Pick<ModuleTaskInput, 'model' | 'provider' | 'intelligence'> &
-		Partial<Pick<ModuleTaskInput, 'verificationFiles'>>
+		Partial<Pick<ModuleTaskInput, 'verificationFiles'>>,
+	claudeOnly = false
 ): TaskSelection {
 	if (task.model === 'auto') {
-		if (task.provider || task.intelligence)
-			throw new ExpectedCliError(
-				'Set an explicit model before provider or intelligence; auto owns both choices.'
-			);
-		return browserTested(task.verificationFiles)
-			? { provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' }
-			: { provider: 'codex', model: 'gpt-6-luna', intelligence: 'medium' };
+		requireAutoOwnsChoices(task);
+		return autoSelection(claudeOnly || browserTested(task.verificationFiles));
 	}
 	const provider = task.provider ?? modelProvider(task.model);
 	if (!provider) throw new ExpectedCliError('Set provider for this exact model id.');
@@ -65,9 +64,21 @@ export function taskSelection(
 		throw new ExpectedCliError('Claude does not support ultra intelligence.');
 	return { provider, model: task.model, intelligence: task.intelligence ?? 'medium' };
 }
+function requireAutoOwnsChoices(task: Pick<ModuleTaskInput, 'provider' | 'intelligence'>): void {
+	if (task.provider || task.intelligence)
+		throw new ExpectedCliError(
+			'Set an explicit model before provider or intelligence; auto owns both choices.'
+		);
+}
+function autoSelection(onClaude: boolean): TaskSelection {
+	return onClaude
+		? { provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' }
+		: { provider: 'codex', model: 'gpt-6-luna', intelligence: 'medium' };
+}
 function modelProvider(model: string): TaskSelection['provider'] | undefined {
 	if (model.startsWith('claude-')) return 'claude';
 	if (model.startsWith('gpt-')) return 'codex';
+	if (model.startsWith('gemini-')) return 'gemini';
 	return undefined;
 }
 function browserTested(files: readonly string[] = []): boolean {

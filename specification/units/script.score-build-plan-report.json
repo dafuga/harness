@@ -1,0 +1,101 @@
+{
+	"schemaVersion": 1,
+	"id": "script.score-build-plan-report",
+	"uid": "u_i4ap2b2tbk",
+	"kind": "script",
+	"title": "report",
+	"responsibility": "Owns the report build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/score-build-plan/report.ts", "scripts/score-build-plan/report.types.ts"],
+		"symbols": ["report", "Pair", "Score"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "report.reference",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "report.generated",
+				"type": "Page",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "report",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "report",
+				"inputs": [
+					{
+						"name": "report.reference",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "report.generated",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "report",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.score-build-plan-call-report",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.score-build-plan-compare",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.score-build-plan-inputs",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.score-build-plan-stages",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/score-build-plan/report.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/score-build-plan/report.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

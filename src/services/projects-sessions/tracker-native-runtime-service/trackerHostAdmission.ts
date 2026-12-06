@@ -1,20 +1,28 @@
 // @harness-uid u_bl6xl2h4a3
 import { statfsSync } from 'node:fs';
-import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
+import { geminiTaskHold } from '../../../utils/agents-providers/trackerModelRoute';
+import type {
+	TrackerDispatchItem,
+	TrackerDispatchPolicy
+} from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { trackerProviderHold } from './trackerProviderHolds';
+import { trackerProviderHold, trackerRunQuotaPool } from './trackerProviderHolds';
 import type {
 	TrackerHostAdapterConfig,
-	TrackerHostLaunchConfig
+	TrackerHostLaunchConfig,
+	TrackerHostRepository
 } from './nativeTrackerHostEffects.types';
 import type { TrackerHostRoute, TrackerHostTarget } from './trackerHostLaunch.types';
 import type { TrackerOccupiedRun } from './trackerHostAdmission.types';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { trackerHostRamSlots, trackerHostResourceAdmission } from './trackerHostResourceAdmission';
+import { trackerRouteBackend } from './trackerHostLaunchPort';
 import {
 	trackerMachineRole,
 	trackerMacRole
 } from '../../../utils/projects-sessions/trackerMachineStatus';
+import { trackerAntigravityRemaining } from './trackerQuotaReading';
+import { trackerTaskTable } from './trackerTaskTable';
 
 export const trackerHostCapacityHold = 'Tracker host is at session capacity';
 
@@ -41,10 +49,10 @@ export function trackerHostAdmission(
 	});
 	return (item, intent, rung) => {
 		const route = routeFor(item);
-		if (!route || !configuredLane(config, route.platform))
+		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
 		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
-		const unavailable = rung && providerAdmissionHold(store, rung.cli, now());
+		const unavailable = providerAdmissionHold(store, rung, now(), { config, route, item });
 		if (unavailable) return unavailable;
 		const shortage = hostHold(item, route);
 		if (shortage) return shortage;
@@ -66,9 +74,47 @@ export function freeHostSessionSlots(
 	return Math.max(0, Math.min(free, trackerHostRamSlots(store.node, resources)));
 }
 
-function providerAdmissionHold(store: TrackerPersistenceService, cli: string, now: number) {
+function providerAdmissionHold(
+	store: TrackerPersistenceService,
+	rung: { cli: string; model: string } | null | undefined,
+	now: number,
+	{
+		config,
+		route,
+		item
+	}: { config: TrackerHostLaunchConfig; route: TrackerHostTarget; item: TrackerDispatchItem }
+) {
+	if (!rung) return null;
+	const { cli, model } = rung;
+	if (cli === 'gemini')
+		return geminiAdmissionHold(config, route, item) ?? geminiQuotaHold(store, model, now);
 	if (cli !== 'codex' && cli !== 'claude') return 'no supported Tracker provider';
 	return trackerProviderHold(store, cli, now);
+}
+
+function geminiQuotaHold(store: TrackerPersistenceService, model: string, now: number) {
+	const pool = trackerRunQuotaPool('gemini', model);
+	const held = trackerProviderHold(store, pool, now);
+	if (held || pool !== 'gemini' || !trackerTaskTable(store, undefined, now)?.defaultAntigravity)
+		return held;
+	return trackerAntigravityRemaining(store, pool, now) === null
+		? `Gemini quota is unknown on ${store.node}`
+		: null;
+}
+
+function geminiAdmissionHold(
+	config: TrackerHostLaunchConfig,
+	route: TrackerHostTarget,
+	item: TrackerDispatchItem
+) {
+	const repo = 'workdir' in route ? route.workdir : route.repo;
+	const taskHold = geminiTaskHold(item, repo);
+	if (taskHold) return taskHold;
+	if ('driver' in config || trackerRouteBackend(route) !== 'native' || !config.managed.native?.agy)
+		return 'this host has no configured native Antigravity CLI';
+	if (config.managed.native.egress?.items.includes(item.id))
+		return 'Gemini is unavailable for this Tracker item’s egress policy';
+	return null;
 }
 
 /** Only runs the launcher is truly running hold a slot; leftover tmux sessions never do. */
@@ -115,11 +161,10 @@ function trackerAdapterDiskHold(
 	}
 }
 
-function configuredLane(config: TrackerHostLaunchConfig, platform: 'linux' | 'macos'): boolean {
-	return (
-		'driver' in config ||
-		Boolean(platform === 'linux' ? config.managed.docker : config.managed.native)
-	);
+function configuredLane(config: TrackerHostLaunchConfig, route: TrackerHostTarget): boolean {
+	if ('driver' in config) return true;
+	if (trackerRouteBackend(route) === 'docker') return !!config.managed.docker;
+	return !!config.managed.native && (route.platform === 'macos' || process.platform === 'linux');
 }
 
 function adapterDueDiskHold({
@@ -135,4 +180,35 @@ function adapterDueDiskHold({
 	const repoHold = trackerAdapterDiskHold('workdir' in route ? route.workdir : route.repo, dueDisk);
 	if (repoHold || 'driver' in config) return repoHold;
 	return trackerAdapterDiskHold(config.managed.stateDirectory, dueDisk);
+}
+
+export function adapterProjectCapacity(
+	config: TrackerHostLaunchConfig,
+	repositories: ReadonlyMap<string, TrackerHostRepository>
+) {
+	const projects: Record<string, { freePct: number; freeGB: number }> = {};
+	if (!('managed' in config)) return projects;
+	for (const [project, route] of repositories) {
+		if (!canAdvertiseAdapterRoute(config.managed, route)) continue;
+		try {
+			const disks = [statfsSync(route.repo), statfsSync(config.managed.stateDirectory)];
+			projects[project] = {
+				freeGB: Math.floor(Math.min(...disks.map(({ bavail, bsize }) => (bavail * bsize) / 1e9))),
+				freePct: Math.floor(Math.min(...disks.map(({ bavail, blocks }) => (100 * bavail) / blocks)))
+			};
+		} catch {
+			// A host without its checkout or worktree filesystem cannot take the task.
+		}
+	}
+	return projects;
+}
+
+function canAdvertiseAdapterRoute(
+	config: Extract<TrackerHostLaunchConfig, { managed: unknown }>['managed'],
+	route: TrackerHostRepository
+) {
+	return trackerRouteBackend(route) === 'native'
+		? process.platform === (route.platform === 'macos' ? 'darwin' : 'linux') &&
+				Boolean(config.native)
+		: process.platform === 'linux' && Boolean(config.docker);
 }

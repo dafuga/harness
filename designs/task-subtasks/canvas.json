@@ -1,0 +1,74 @@
+{
+	"schemaVersion": 1,
+	"title": "Tasks and subtasks: subtasks hidden by default, a subsessions count on each task",
+	"artboards": [
+		{
+			"file": "TasksDesktop.html",
+			"title": "Tasks, subtasks hidden: the default (web)"
+		},
+		{
+			"file": "TasksDesktopSubtasks.html",
+			"title": "Tasks with Show subtasks on (web)"
+		},
+		{
+			"file": "TasksDesktopExpanded.html",
+			"title": "Subsessions listed in place under their task (web)"
+		},
+		{
+			"file": "TasksDesktopDetail.html",
+			"title": "A subsession needs you: the task opens with the question (web)"
+		},
+		{
+			"file": "TasksDesktopNone.html",
+			"title": "No subtasks anywhere (web)"
+		},
+		{
+			"file": "TasksMac.html",
+			"title": "Tasks, subtasks hidden: the default (Mac app)"
+		},
+		{
+			"file": "TasksMacSubtasks.html",
+			"title": "Tasks with Show subtasks on (Mac app)"
+		},
+		{
+			"file": "TasksMacExpanded.html",
+			"title": "Subsessions listed in place under their task (Mac app)"
+		},
+		{
+			"file": "TasksMacDetail.html",
+			"title": "A subsession needs you: the task opens with the question (Mac app)"
+		},
+		{
+			"file": "TasksPhone.html",
+			"title": "Needs you: a task carrying its subsession’s question (iPhone and phone web)"
+		},
+		{
+			"file": "TasksPhoneProgress.html",
+			"title": "In progress, subtasks hidden (iPhone and phone web)"
+		},
+		{
+			"file": "TasksPhoneSubtasks.html",
+			"title": "In progress with Show subtasks on (iPhone and phone web)"
+		},
+		{
+			"file": "TasksPhoneExpanded.html",
+			"title": "Subsessions listed in place (iPhone and phone web)"
+		},
+		{
+			"file": "TasksPhoneDetail.html",
+			"title": "The task sheet: the question, then the subsessions (iPhone and phone web)"
+		},
+		{
+			"file": "TasksPhoneNone.html",
+			"title": "No subtasks anywhere (iPhone and phone web)"
+		},
+		{
+			"file": "CardStates.html",
+			"title": "Card states: the subsessions chip, subtask cards and the switch"
+		},
+		{
+			"file": "Rules.html",
+			"title": "The rule: what is a task, what is a subtask, and what the count means"
+		}
+	]
+}

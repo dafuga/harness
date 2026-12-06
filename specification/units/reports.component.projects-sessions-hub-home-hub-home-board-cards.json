@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-home-board-cards",
+	"uid": "u_hyu4ymw66r",
+	"kind": "component",
+	"title": "HubHomeBoardCards",
+	"responsibility": "Renders a Home column’s task list and mounts only visible cards plus a buffer when the column is long.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-home-board-card",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte"
+		],
+		"symbols": ["HubHomeBoardCards"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubHomeBoardCards.cards",
+				"type": "BoardViewCard[]",
+				"required": true,
+				"description": "All cards in this column, in display order."
+			},
+			{
+				"name": "HubHomeBoardCards.label",
+				"type": "string",
+				"required": true,
+				"description": "Accessible name of the list."
+			},
+			{
+				"name": "HubHomeBoardCards.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in milliseconds used by task summaries."
+			},
+			{
+				"name": "HubHomeBoardCards.show",
+				"type": "(key: string, trigger: HTMLElement) => void",
+				"required": true,
+				"description": "Opens a task by row key and retains its triggering element."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubHomeBoardCards",
+				"type": "markup",
+				"description": "Scrollable task list using measured rows and spacer elements for long columns."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-board-card-window",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

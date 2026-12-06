@@ -41,7 +41,7 @@ export function handLaunchNode(item: TrackerItem, after = 0): string | undefined
 	const host =
 		launch &&
 		Date.parse(launch.at) >= after &&
-		/\bon (?:the )?(daniel-primary-mbp|harbor-mbp-2|grok-box|primary(?: Mac)?|MB2|box)\b/i.exec(
+		/\bon (?:the )?(daniel-primary-mbp|harbor-mbp-2|grok-box|dcnuc3|primary(?: Mac)?|MB2|box)\b/i.exec(
 			launch.text
 		)?.[1];
 	const node = host ? canonicalNode(/^primary/i.test(host) ? 'mac' : host, {}) : undefined;

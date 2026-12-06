@@ -48,6 +48,8 @@ export interface TrackerSpokeOptions {
 	link?: 'hub' | 'peer';
 	/** Include replicated operations in normal pushes. Defaults to true for peer links. */
 	relayOps?: boolean;
+	/** The hub only accepts this node's own operations, including during replay. */
+	nodeScoped?: boolean;
 	pullWaitSeconds?: number;
 	onPushAcknowledged?(): void;
 }

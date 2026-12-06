@@ -11,7 +11,6 @@
 		"level": "organism",
 		"uses": [
 			"hub.component.projects-sessions-hub-home-card",
-			"hub.component.projects-sessions-hub-home-cos-chat",
 			"hub.component.projects-sessions-hub-home-needs-you",
 			"hub.component.projects-sessions-hub-home-plannable",
 			"hub.component.projects-sessions-hub-home-project-card",
@@ -22,6 +21,8 @@
 			"hub.component.projects-sessions-hub-quota-subscription",
 			"reports.component.explorer-ui-explorer-kit-empty-state",
 			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.projects-sessions-hub-home-hub-home-agents-section",
+			"reports.component.projects-sessions-hub-home-hub-home-usage",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -177,11 +178,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.component.projects-sessions-hub-home-cos-chat",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "hub.component.projects-sessions-hub-home-needs-you",
 			"via": "import",
 			"origin": "derived"
@@ -243,6 +239,16 @@
 		},
 		{
 			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-agents-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-usage",
 			"via": "import",
 			"origin": "derived"
 		},

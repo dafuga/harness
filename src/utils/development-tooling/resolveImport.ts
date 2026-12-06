@@ -5,7 +5,18 @@ import { posix } from 'node:path';
 import type { ResolvedReference } from '../../core/development-tooling/sourceTypes';
 import type { SourceReference } from './scanImports';
 
-const suffixes = ['', '.ts', '.tsx', '.js', '.mjs', '.svelte', '.svelte.ts', '.json', '.css'];
+const suffixes = [
+	'',
+	'.ts',
+	'.tsx',
+	'.js',
+	'.mjs',
+	'.svelte',
+	'.svelte.ts',
+	'.json',
+	'.css',
+	'.d.ts'
+];
 const indexes = ['/index.ts', '/index.js', '/index.svelte'];
 const frameworkModules = /^\$(?:app|env|service-worker)\b/;
 
@@ -39,7 +50,8 @@ function targetPath(
 	reference: SourceReference,
 	context: ResolveContext
 ): string | undefined {
-	const specifier = reference.specifier ?? '';
+	// A bundler query such as ?inline changes how a file loads, not which file it is.
+	const specifier = (reference.specifier ?? '').replace(/\?.*$/, '');
 	if (specifier.startsWith('$lib/')) {
 		return posix.join(context.workspaceRoot, 'src/lib', specifier.slice(5));
 	}

@@ -2,6 +2,12 @@
 import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
 
 export const solEfforts = ['low', 'medium', 'high', 'xhigh'];
+const geminiEfforts = [...solEfforts, 'max'];
+const antigravityClaude = /^antigravity-claude-(?:sonnet|opus)-5-5$/;
+
+export function isAntigravityClaude(model?: string | null): boolean {
+	return antigravityClaude.test(model ?? '');
+}
 
 // Tracker's flat transcript estimates, in USD per million tokens.
 const defaultLadder: readonly TrackerModelRung[] = [
@@ -89,16 +95,38 @@ function pinnedProviderModel(
 	effort: string | undefined,
 	ladder: readonly TrackerModelRung[]
 ): TrackerModelRung {
+	if (isAntigravityClaude(name)) {
+		if (effort && !['low', 'medium', 'high'].includes(effort))
+			throw new RangeError('Antigravity Claude effort must be low, medium, or high');
+		return geminiPin(name, effort);
+	}
+	if (/^gemini-[a-z0-9]+(?:[.-][a-z0-9]+)*$/i.test(name)) return geminiPin(name, effort);
 	const codex = /^(gpt|o\d|codex)/i.test(name);
 	if (!codex && !/^claude-/.test(name))
 		throw new RangeError(
-			`unknown model "${name}" (use a ladder id: ${ladder.map((rung) => rung.id).join(', ')}, or a claude-*/gpt-* model id)`
+			`unknown model "${name}" (use a ladder id: ${ladder.map((rung) => rung.id).join(', ')}, or a claude-*/gpt-*/gemini-* model id)`
 		);
 	return {
 		id: name,
 		cli: codex ? 'codex' : 'claude',
 		model: name,
 		effort: effort ?? (codex ? 'xhigh' : 'high'),
+		price: null,
+		pinned: true
+	};
+}
+
+function geminiPin(name: string, effort: string | undefined): TrackerModelRung {
+	if (effort && !geminiEfforts.includes(effort))
+		throw new RangeError(`Gemini effort must be ${geminiEfforts.join(', ')}`);
+	const alias = name.toLowerCase();
+	const suffix = geminiEfforts.find((level) => alias.endsWith(`-${level}`));
+	const model = suffix ? alias.slice(0, -suffix.length - 1) : alias;
+	return {
+		id: model,
+		cli: 'gemini',
+		model,
+		effort: effort ?? suffix ?? 'medium',
 		price: null,
 		pinned: true
 	};

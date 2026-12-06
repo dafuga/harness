@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-11-29T14:08:22.516Z","name":"hhjnte-home-now-line-limit","goal":"A work card line that joins an area claim and a note never exceeds the 300 characters the web Hub accepts, so a linked Mac's live overview is not dropped","template":"bug-fix","templateLineage":["bug-fix"]}

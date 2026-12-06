@@ -99,6 +99,8 @@ export type TrackerMachineRecord = {
 	node: string;
 	status: MachineStatus;
 	remoteRuns?: number;
+	modelProcessCount?: number;
+	testRunnerCount?: number;
 	reasons?: string[];
 	remoteRunRefs?: TrackerMachineRunRef[];
 	resources?: HomeComputerResources;

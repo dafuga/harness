@@ -3,7 +3,6 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { TrackerJobProcessAdapter } from '../../../adapters/projects-sessions/TrackerJobProcessAdapter';
 import { TrackerMachineSamplerAdapter } from '../../../adapters/projects-sessions/TrackerMachineSamplerAdapter';
-import { TrackerSyncAuthService } from '../../networking-security/TrackerSyncAuthService';
 import {
 	canonicalNode,
 	trackerFleetNodes
@@ -15,11 +14,18 @@ import {
 import type { TrackerItemInput } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import type { TrackerItemSnapshot } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
+import { localTrackerQuotaUsage } from '../tracker-native-runtime-service/localTrackerQuotaUsage';
 import { trackerFleetMachineStore } from '../tracker-native-runtime-service/nativeTrackerLinks';
 import type { TrackerGuestAuthWriter } from '../tracker-native-runtime-service/nativeTrackerHostEffects.types';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
-import { readPrivateJson, readPrivateText, trackerSyncPort } from './trackerNodeConfig';
+import {
+	readPrivateJson,
+	readPrivateText,
+	readTrackerSyncAuth,
+	trackerSyncPort
+} from './trackerNodeConfig';
 import type { TrackerNodeConfig } from './trackerNodeConfig.types';
+import { configuredOutgoingProvider } from './configuredOutgoingProvider';
 import { trackerNodeNotifications } from './trackerNodeNotifications';
 import { trackerUpstreamLink } from './trackerUpstreamLink';
 
@@ -48,7 +54,12 @@ export function trackerNodeRuntime(
 		ladderConfig,
 		automaticEnabled: trackerAutomaticSetting(config),
 		machineSampler: new TrackerMachineSamplerAdapter(config.node, configuredTmux(config)),
+		quotaUsage: localTrackerQuotaUsage,
 		syncResponder: configuredSyncResponder(config, secret),
+		outgoingProvider: configuredOutgoingProvider(config, {
+			gmail: process.env.HARNESS_TRACKER_OUTGOING_GMAIL_BINDING,
+			providers: process.env.HARNESS_TRACKER_OUTGOING_BINDINGS
+		}),
 		...(config.role === 'spoke' && { links: spokeLinks(config, secret) }),
 		...(config.role === 'hub' && notification?.webhook && { recurring: boxJobs(config) }),
 		validateModel(model) {
@@ -111,7 +122,7 @@ function trackerAutomaticSetting(config: TrackerNodeConfig): () => boolean {
 function configuredSyncResponder(config: TrackerNodeConfig, secret: string) {
 	if (config.role === 'spoke' && !config.peer) return undefined;
 	return {
-		auth: new TrackerSyncAuthService(secret),
+		...readTrackerSyncAuth(config, secret),
 		...(config.role === 'hub' && { machines: trackerFleetMachineStore() })
 	};
 }

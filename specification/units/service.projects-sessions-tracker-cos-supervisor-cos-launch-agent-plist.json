@@ -1,0 +1,84 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-cos-supervisor-cos-launch-agent-plist",
+	"uid": "u_2lcywzjgbc",
+	"kind": "service",
+	"title": "cosLaunchAgentPlist",
+	"responsibility": "Owns the cosLaunchAgentPlist service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-cos-supervisor/cosLaunchAgentPlist.ts"],
+		"symbols": ["cosLaunchAgentLabel", "cosLaunchAgentPlist"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "cosLaunchAgentPlist.program",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "cosLaunchAgentPlist.log",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "cosLaunchAgentLabel",
+				"type": "unknown"
+			},
+			{
+				"name": "cosLaunchAgentPlist",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "cosLaunchAgentPlist",
+				"inputs": [
+					{
+						"name": "cosLaunchAgentPlist.program",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "cosLaunchAgentPlist.log",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosLaunchAgentPlist",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-cos-supervisor/cosLaunchAgentPlist.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-cos-supervisor/cosLaunchAgentPlist.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

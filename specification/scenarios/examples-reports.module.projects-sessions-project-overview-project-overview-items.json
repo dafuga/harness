@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-reports.module.projects-sessions-project-overview-project-overview-items",
+	"title": "reports.module.projects-sessions-project-overview-project-overview-items examples",
+	"kind": "headless",
+	"units": ["reports.module.projects-sessions-project-overview-project-overview-items"],
+	"builds": [],
+	"states": [
+		{
+			"id": "normalizes-dates-and-retains-due-information",
+			"title": "Normalizes dates and retains due information",
+			"coverage": "required"
+		},
+		{
+			"id": "marks-inactive-in-progress-work-stale-after-one-day",
+			"title": "Marks inactive in-progress work stale after one day",
+			"coverage": "required"
+		},
+		{
+			"id": "orders-live-rows-before-date-and-identifier-ties",
+			"title": "Orders live rows before date and identifier ties",
+			"coverage": "required"
+		},
+		{
+			"id": "uses-the-title-if-a-callout-has-no-text",
+			"title": "Uses the title if a callout has no text",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/reports.module.projects-sessions-project-overview-project-overview-items.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"normalizes-dates-and-retains-due-information",
+				"marks-inactive-in-progress-work-stale-after-one-day",
+				"orders-live-rows-before-date-and-identifier-ties",
+				"uses-the-title-if-a-callout-has-no-text"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"normalizes-dates-and-retains-due-information",
+				"marks-inactive-in-progress-work-stale-after-one-day",
+				"orders-live-rows-before-date-and-identifier-ties",
+				"uses-the-title-if-a-callout-has-no-text"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"normalizes-dates-and-retains-due-information",
+				"marks-inactive-in-progress-work-stale-after-one-day",
+				"orders-live-rows-before-date-and-identifier-ties",
+				"uses-the-title-if-a-callout-has-no-text"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

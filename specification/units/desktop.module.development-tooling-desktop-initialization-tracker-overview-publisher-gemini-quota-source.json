@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-gemini-quota-source",
+	"uid": "u_t35qoqk7uk",
+	"kind": "module",
+	"title": "geminiQuotaSource",
+	"responsibility": "Reads the signed-in Antigravity CLI quota panel and reports the Gemini and Claude/GPT limits without the account identity.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/geminiQuotaSource.ts"
+		],
+		"symbols": ["createGeminiQuotaSource"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "createGeminiQuotaSource.read",
+				"type": "() => Promise<string>",
+				"required": false,
+				"description": "Optional screen reader. The default opens the quota panel through Antigravity on this Mac."
+			}
+		],
+		"outputs": [
+			{
+				"name": "createGeminiQuotaSource",
+				"type": "QuotaSource",
+				"description": "Quota reader that returns both reported groups or null when a valid reading is unavailable."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "createGeminiQuotaSource",
+				"inputs": [
+					{
+						"name": "createGeminiQuotaSource.read",
+						"type": "() => Promise<string>",
+						"required": false,
+						"description": "Optional screen reader. The default opens the quota panel through Antigravity on this Mac."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createGeminiQuotaSource",
+						"type": "QuotaSource",
+						"description": "Quota reader that returns both reported groups or null when a valid reading is unavailable."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-codex-quota-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/geminiQuotaSource.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/geminiQuotaSource.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

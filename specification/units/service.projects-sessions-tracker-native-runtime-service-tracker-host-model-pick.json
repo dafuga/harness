@@ -35,6 +35,16 @@
 				"name": "trackerHostModelPolicy.now",
 				"type": "() => number",
 				"required": false
+			},
+			{
+				"name": "trackerHostModelPolicy.platform",
+				"type": "typeof process.platform",
+				"required": false
+			},
+			{
+				"name": "trackerHostModelPolicy.routeFor",
+				"type": "TrackerHostRoute",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -44,7 +54,7 @@
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "unknown",
 		"operations": [
 			{
 				"name": "trackerHostModelPolicy",
@@ -68,6 +78,16 @@
 						"name": "trackerHostModelPolicy.now",
 						"type": "() => number",
 						"required": false
+					},
+					{
+						"name": "trackerHostModelPolicy.platform",
+						"type": "typeof process.platform",
+						"required": false
+					},
+					{
+						"name": "trackerHostModelPolicy.routeFor",
+						"type": "TrackerHostRoute",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -77,7 +97,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []

@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-hub.function.projects-sessions-hub-home-needs-target",
+	"title": "hub.function.projects-sessions-hub-home-needs-target examples",
+	"kind": "headless",
+	"units": ["hub.function.projects-sessions-hub-home-needs-target"],
+	"builds": [],
+	"states": [
+		{
+			"id": "waits-when-no-target-has-been-requested",
+			"title": "Waits when no target has been requested",
+			"coverage": "required"
+		},
+		{
+			"id": "opens-a-matching-ask",
+			"title": "Opens a matching ask",
+			"coverage": "required"
+		},
+		{
+			"id": "shows-the-list-for-a-generic-notification-with-asks",
+			"title": "Shows the list for a generic notification with asks",
+			"coverage": "required"
+		},
+		{
+			"id": "waits-for-an-unmatched-notification-then-falls-back",
+			"title": "Waits for an unmatched notification then falls back",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/hub.function.projects-sessions-hub-home-needs-target.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"waits-when-no-target-has-been-requested",
+				"opens-a-matching-ask",
+				"shows-the-list-for-a-generic-notification-with-asks",
+				"waits-for-an-unmatched-notification-then-falls-back"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"waits-when-no-target-has-been-requested",
+				"opens-a-matching-ask",
+				"shows-the-list-for-a-generic-notification-with-asks",
+				"waits-for-an-unmatched-notification-then-falls-back"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"waits-when-no-target-has-been-requested",
+				"opens-a-matching-ask",
+				"shows-the-list-for-a-generic-notification-with-asks",
+				"waits-for-an-unmatched-notification-then-falls-back"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

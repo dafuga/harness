@@ -12,10 +12,16 @@ import { TrackerHubInputError } from './TrackerHubInputError';
 export function receiveJournalPush(
 	store: TrackerHubStore,
 	body: string,
-	review?: TrackerHubOptions['reviewIncomingAdds']
+	review?: TrackerHubOptions['reviewIncomingAdds'],
+	scopedNode?: string
 ): Response {
-	const { ops } = parseBody(body);
+	const { node, ops } = parseBody(body);
 	const operations = Array.isArray(ops) ? ops.map(parseOperation) : [];
+	if (
+		scopedNode &&
+		(node !== scopedNode || operations.some((op) => !belongsToNode(op, scopedNode)))
+	)
+		return trackerHubResponse(403, { error: 'operation belongs to another node' });
 	const applied = store.applyOps(operations);
 	if (review) {
 		const created = operations.filter(
@@ -24,6 +30,12 @@ export function receiveJournalPush(
 		review([...new Set(created.map(({ item_id }) => item_id))]);
 	}
 	return trackerHubResponse(200, { ok: true, applied, db_id: store.dbId, last: store.maxSeq() });
+}
+
+function belongsToNode({ node, op_id, hlc }: TrackerHubOperation, scopedNode: string): boolean {
+	return (
+		node === scopedNode && op_id === hlc && /^\d{15}-\d{6}-(.+)$/.exec(hlc)?.[1] === scopedNode
+	);
 }
 
 export function grantDuePermission(

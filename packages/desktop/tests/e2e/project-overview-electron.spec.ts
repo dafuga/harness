@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { test, expect, _electron } from '../../../../test/support/browserTest';
 import type { ElectronApplication, Page } from '../../../../test/support/browserTest';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -17,7 +18,6 @@ import {
 } from './support/trackerOverviewPublisherFixture';
 import type { HubSpy } from './support/trackerOverviewPublisherFixture';
 import { readProjectOverview } from '../../../reports/src/lib/projects-sessions/project-overview/readProjectOverview';
-
 /** The built desktop app: package.json main is dist/main.cjs, produced by `bun run build`. */
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const electronBinary = createRequire(import.meta.url)('electron') as string;
@@ -41,7 +41,6 @@ const excludedTitles = [
 	'Synthetic ignored item',
 	'Synthetic unnamed item'
 ];
-
 test.setTimeout(120_000);
 
 /** Launches the built app with an isolated, disposable profile; no developer profile is touched. */
@@ -116,7 +115,9 @@ test('the built app opens the owner overview through the signed-in Hub account',
 		app = await launchBuilt(temp, hub);
 		browserErrors.watch(app.context());
 		const page = await seedHostedPage(app, join(temp, 'profile'), hub);
-		await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
+		await (await openHomeProjects(page))
+			.getByRole('link', { name: 'Project Overview', exact: true })
+			.click();
 		await expect(page).toHaveURL(/\/projects$/);
 		for (const agent of cardAgents) {
 			await expect(page.getByText(agent, { exact: true }).first()).toBeVisible();
@@ -124,7 +125,7 @@ test('the built app opens the owner overview through the signed-in Hub account',
 		for (const label of stateLabels) {
 			await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
 		}
-		const badge = page.locator('.po-state[data-state="needs-you"]');
+		const badge = page.locator('.po-card .po-state[data-state="needs-you"]');
 		// The parent flex row blockifies an inline-flex badge.
 		await expect(badge).toHaveCSS('display', /^(inline-)?flex$/);
 		await expect(badge.locator('.po-mark')).toHaveCSS('width', '8px');
@@ -167,7 +168,9 @@ test('an open item shows read-only detail and writes nothing to the tracker', as
 		app = await launchBuilt(temp, hub);
 		browserErrors.watch(app.context());
 		const page = await seedHostedPage(app, join(temp, 'profile'), hub);
-		await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
+		await (await openHomeProjects(page))
+			.getByRole('link', { name: 'Project Overview', exact: true })
+			.click();
 		await expect(page).toHaveURL(/\/projects$/);
 		await page.getByRole('button', { name: 'Open item', exact: true }).first().click();
 		const detail = page.getByRole('dialog');
@@ -195,7 +198,9 @@ test('an unavailable Hub overview shows no project data', async ({ browserErrors
 		app = await launchBuilt(temp, hub);
 		browserErrors.watch(app.context());
 		const page = await seedHostedPage(app, join(temp, 'profile'), hub);
-		await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
+		await (await openHomeProjects(page))
+			.getByRole('link', { name: 'Project Overview', exact: true })
+			.click();
 		await expect(page).toHaveURL(/\/projects$/);
 		await expect(
 			page.getByText('The tracker could not be reached from this host, so no projects are shown.', {

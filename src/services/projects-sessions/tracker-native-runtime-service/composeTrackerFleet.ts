@@ -18,6 +18,9 @@ import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService
 import { composeTrackerTelemetry } from './nativeTrackerTelemetry';
 import { recordingFleetStore } from './trackerFleetTelemetry';
 
+// The collector allows up to three 10-second probes in series, then the link allows 30 seconds.
+const telemetryTickLimit = 75_000;
+
 /** Wire fleet telemetry, placement of `auto` launches and the hub's assignment of the rest. */
 export function composeTrackerFleet(
 	runs: TrackerRunReadRepository,
@@ -34,12 +37,14 @@ export function composeTrackerFleet(
 	const telemetry = composeTrackerTelemetry(machines.store, runs, options, {
 		machines,
 		fleet,
-		scheduler
+		scheduler,
+		// A held rehearsal node reports nothing about this computer's model use.
+		quotaUsage: options.hostEffectsHeld ? undefined : options.quotaUsage?.(runs, options)
 	});
 	const view: TrackerFleetView = { machines, now, samples: () => telemetry.samples?.() ?? [] };
 	return {
 		samples: telemetry.samples,
-		tick: withAssignment(telemetry.tick, view, options),
+		tick: supervisedTelemetry(telemetry.tick, view, options),
 		syncOptions: fleet
 			? { ...options, syncResponder: { ...options.syncResponder!, machines: fleet } }
 			: options,
@@ -48,16 +53,32 @@ export function composeTrackerFleet(
 	};
 }
 
-function withAssignment(
+function supervisedTelemetry(
 	tick: ((signal: AbortSignal) => Promise<void>) | undefined,
 	view: TrackerFleetView,
 	{ role, dispatch }: TrackerNativeRuntimeOptions
 ) {
-	if (!tick || role !== 'hub' || !dispatch) return tick;
+	if (!tick) return undefined;
 	return async (signal: AbortSignal) => {
-		await tick(signal);
 		signal.throwIfAborted();
-		assignTrackerLaunches(view);
+		const deadline = new AbortController();
+		const lifetime = AbortSignal.any([signal, deadline.signal]);
+		const timer = setTimeout(() => {
+			deadline.abort(new DOMException('Tracker telemetry tick timed out', 'TimeoutError'));
+		}, telemetryTickLimit);
+		let cancel!: () => void;
+		const interrupted = new Promise<never>((_, reject) => {
+			cancel = () => reject(lifetime.reason);
+			lifetime.addEventListener('abort', cancel, { once: true });
+		});
+		try {
+			await Promise.race([tick(lifetime), interrupted]);
+			lifetime.throwIfAborted();
+			if (role === 'hub' && dispatch) assignTrackerLaunches(view);
+		} finally {
+			clearTimeout(timer);
+			lifetime.removeEventListener('abort', cancel);
+		}
 	};
 }
 

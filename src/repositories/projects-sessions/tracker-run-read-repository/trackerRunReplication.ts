@@ -36,7 +36,9 @@ const columns = [
 	'escalated_from',
 	'credits_balance',
 	'resumed_at',
-	'task_type'
+	'task_type',
+	'activity_at',
+	'observed_at'
 ] as const;
 const projection = columns.join(', ');
 
@@ -64,6 +66,8 @@ function mergedColumn(column: (typeof columns)[number]) {
 		return 'idle_nudges = max(remote_runs.idle_nudges, excluded.idle_nudges)';
 	if (column === 'task_type')
 		return 'task_type = coalesce(excluded.task_type, remote_runs.task_type)';
+	if (column === 'activity_at' || column === 'observed_at')
+		return `${column} = max(coalesce(excluded.${column}, 0), coalesce(remote_runs.${column}, 0))`;
 	return `${column} = excluded.${column}`;
 }
 

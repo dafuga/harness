@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-tracker-attachment-document-bytes",
+	"title": "function.projects-sessions-tracker-attachment-document-bytes examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-tracker-attachment-document-bytes"],
+	"builds": [],
+	"states": [
+		{
+			"id": "counts-plain-and-multibyte-markdown",
+			"title": "Counts plain and multibyte Markdown",
+			"coverage": "required"
+		},
+		{
+			"id": "adds-the-full-image-address-lengths",
+			"title": "Adds the full image address lengths",
+			"coverage": "required"
+		},
+		{
+			"id": "validates-the-document-shape",
+			"title": "Validates the document shape",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-tracker-attachment-document-bytes.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"counts-plain-and-multibyte-markdown",
+				"adds-the-full-image-address-lengths",
+				"validates-the-document-shape"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"counts-plain-and-multibyte-markdown",
+				"adds-the-full-image-address-lengths",
+				"validates-the-document-shape"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"counts-plain-and-multibyte-markdown",
+				"adds-the-full-image-address-lengths",
+				"validates-the-document-shape"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

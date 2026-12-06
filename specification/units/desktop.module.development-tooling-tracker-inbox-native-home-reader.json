@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.module.development-tooling-tracker-inbox-native-home-reader",
+	"uid": "u_nh4rdr2k7m",
+	"kind": "module",
+	"title": "nativeHomeReader",
+	"responsibility": "Owns the nativeHomeReader library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/src/lib/development-tooling/tracker-inbox/nativeHomeReader.ts"],
+		"symbols": ["nativeHomeReader"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "nativeHomeReader.environment",
+				"type": "Environment",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "nativeHomeReader",
+				"type": "NativeHomeReader"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "nativeHomeReader",
+				"inputs": [
+					{
+						"name": "nativeHomeReader.environment",
+						"type": "Environment",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeHomeReader",
+						"type": "NativeHomeReader"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.model.environment-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-tracker-inbox-phone-tracker-inbox-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.store.projects-sessions-native-home",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/development-tooling/tracker-inbox/nativeHomeReader.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/development-tooling/tracker-inbox/nativeHomeReader.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

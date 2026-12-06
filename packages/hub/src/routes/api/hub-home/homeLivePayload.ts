@@ -1,7 +1,11 @@
 // @harness-uid u_ukg7o7reue
 import { z } from 'zod';
 import { sanitizeText } from '$reports/lib/projects-sessions/project-overview/projectOverviewPrivacy';
-import { trackerUtilizationSchema } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
+import {
+	trackerMemoryPressureSchema,
+	trackerUtilizationSchema
+} from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
+import { trackerFleetQuotaUsage } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsageSchema';
 import { parseHomePayload } from './homePayload';
 
 const text = (max: number) =>
@@ -93,11 +97,14 @@ const liveOverview = z.object({
 				status: z.enum(['ok', 'busy', 'overloaded', 'offline']),
 				remoteRuns: count.optional(),
 				agentCount: count.optional(),
+				modelProcessCount: count.optional().catch(undefined),
+				testRunnerCount: count.optional().catch(undefined),
 				reasons: z.array(short).max(12).optional(),
 				resources: z
 					.object({
 						ramAvailableMB: z.number().nonnegative().optional(),
 						ramTotalMB: z.number().positive().optional(),
+						memoryPressure: trackerMemoryPressureSchema.optional().catch(undefined),
 						cores: z.number().int().positive().optional(),
 						loadOne: z.number().nonnegative().optional(),
 						diskFreeGB: z.number().nonnegative().optional()
@@ -124,5 +131,8 @@ const liveOverview = z.object({
 export function parseLinkedHome(value: unknown) {
 	const snapshot = parseHomePayload(value);
 	const live = z.object({ liveOverview }).safeParse(value);
-	return live.success ? { ...snapshot, liveOverview: live.data.liveOverview } : snapshot;
+	// Usage counts this Hub cannot read are dropped the same way.
+	const usage = z.object({ quotaUsage: trackerFleetQuotaUsage }).safeParse(value);
+	const home = live.success ? { ...snapshot, liveOverview: live.data.liveOverview } : snapshot;
+	return usage.success ? { ...home, quotaUsage: usage.data.quotaUsage } : home;
 }

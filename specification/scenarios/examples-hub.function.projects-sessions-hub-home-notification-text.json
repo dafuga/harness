@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-hub.function.projects-sessions-hub-home-notification-text",
+	"title": "hub.function.projects-sessions-hub-home-notification-text examples",
+	"kind": "headless",
+	"units": ["hub.function.projects-sessions-hub-home-notification-text"],
+	"builds": [],
+	"states": [
+		{
+			"id": "displays-an-active-quiet-interval",
+			"title": "Displays an active quiet interval",
+			"coverage": "required"
+		},
+		{
+			"id": "shows-no-quiet-hours-when-off-or-endpoints-match",
+			"title": "Shows no quiet hours when off or endpoints match",
+			"coverage": "required"
+		},
+		{
+			"id": "shows-explicit-absence-of-delivery",
+			"title": "Shows explicit absence of delivery",
+			"coverage": "required"
+		},
+		{
+			"id": "formats-a-known-delivery-against-the-supplied-day",
+			"title": "Formats a known delivery against the supplied day",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/hub.function.projects-sessions-hub-home-notification-text.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"displays-an-active-quiet-interval",
+				"shows-no-quiet-hours-when-off-or-endpoints-match",
+				"shows-explicit-absence-of-delivery",
+				"formats-a-known-delivery-against-the-supplied-day"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"displays-an-active-quiet-interval",
+				"shows-no-quiet-hours-when-off-or-endpoints-match",
+				"shows-explicit-absence-of-delivery",
+				"formats-a-known-delivery-against-the-supplied-day"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"displays-an-active-quiet-interval",
+				"shows-no-quiet-hours-when-off-or-endpoints-match",
+				"shows-explicit-absence-of-delivery",
+				"formats-a-known-delivery-against-the-supplied-day"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-tracker-repeat-label",
+	"title": "function.projects-sessions-tracker-repeat-label examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-tracker-repeat-label"],
+	"builds": [],
+	"states": [
+		{
+			"id": "names-the-schedule-macros",
+			"title": "Names the schedule macros",
+			"coverage": "required"
+		},
+		{
+			"id": "names-a-fixed-time-each-day-week-or-month",
+			"title": "Names a fixed time each day, week or month",
+			"coverage": "required"
+		},
+		{
+			"id": "says-repeats-for-every-other-schedule",
+			"title": "Says Repeats for every other schedule",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-null-for-an-empty-schedule",
+			"title": "Returns null for an empty schedule",
+			"coverage": "required"
+		},
+		{
+			"id": "current-behaviour-does-not-check-field-ranges-or-day-names",
+			"title": "Current behaviour: does not check field ranges or day names",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-tracker-repeat-label.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"names-the-schedule-macros",
+				"names-a-fixed-time-each-day-week-or-month",
+				"says-repeats-for-every-other-schedule",
+				"returns-null-for-an-empty-schedule",
+				"current-behaviour-does-not-check-field-ranges-or-day-names"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"names-the-schedule-macros",
+				"names-a-fixed-time-each-day-week-or-month",
+				"says-repeats-for-every-other-schedule",
+				"returns-null-for-an-empty-schedule",
+				"current-behaviour-does-not-check-field-ranges-or-day-names"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"names-the-schedule-macros",
+				"names-a-fixed-time-each-day-week-or-month",
+				"says-repeats-for-every-other-schedule",
+				"returns-null-for-an-empty-schedule",
+				"current-behaviour-does-not-check-field-ranges-or-day-names"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

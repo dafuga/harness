@@ -9,6 +9,9 @@ import {
 	homeViewports,
 	macRelease
 } from './hosted-home';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
+import { hubHomeFixture } from './hub-home-fixture';
+import { liveWorkspaceFixture, openTasks } from './hub-workspace-fixture';
 
 const archive = '/downloads/Harness-mac-arm64.zip';
 const pendingMac = 'Mac app coming soon';
@@ -45,32 +48,27 @@ test('a visitor reads the public About page and Log in opens the Hub gate', asyn
 	]);
 });
 
-test('a signed-in person gets the board home and its header and strip dialogs', async ({
-	page
-}) => {
-	await hostedFixture(page);
-	await macRelease(page, 'page');
-	await page.route('**/api/tracker-overview', (route) =>
-		route.fulfill({ json: { status: 'ready', projects: [], machines: [], liveSessions: 0 } })
-	);
-	await page.route('**/api/hub-home', (route) =>
-		route.fulfill({ json: { agents: [], plans: [], scheduled: [], quota: [] } })
-	);
+test('a signed-in person can navigate Home, Tasks, and the workspace pages', async ({ page }) => {
+	await hubHomeFixture(page, 'default');
+	await liveWorkspaceFixture(page);
 	await page.goto('/');
 	await expect(page).toHaveTitle('Harness · Home');
-	for (const name of ['To do', 'In progress', 'Blocked', 'Done'])
+	const quota = page.getByRole('region', { name: 'Quota', exact: true });
+	await expect(quota.getByRole('region', { name: 'Codex', exact: true })).toBeVisible();
+	await openTasks(page);
+	for (const name of ['Needs you', 'To do', 'In progress', 'Waiting', 'Done'])
 		await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
 	const pages = page.getByRole('navigation', { name: 'Pages' });
-	for (const name of ['Projects', 'Scheduled', 'Plans', 'Agents', 'Quota']) {
-		const opener =
-			name === 'Quota'
-				? page.getByRole('button', { name: 'Quota details' })
-				: pages.getByRole('button', { name, exact: true });
+	for (const name of ['Projects', 'Scheduled', 'Plans']) {
+		await pages.getByRole('button', { name, exact: true }).click();
+		const opener = page.getByRole('button', { name: `Open ${name.toLowerCase()}`, exact: true });
 		await opener.click();
 		await expect(page.getByRole('dialog', { name, exact: true })).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(opener).toBeFocused();
 	}
+	await pages.getByRole('button', { name: 'Agents', exact: true }).click();
+	await expect(page.getByRole('list', { name: 'Agents list' })).toContainText('Chief of Staff');
 	await expect(hero(page)).toHaveCount(0);
 });
 
@@ -126,7 +124,7 @@ for (const answer of ['missing', 'page'] as const)
 for (const view of views)
 	for (const scheme of ['light', 'dark'] as const)
 		test(`the homepage fits a ${view.name} and reads clearly in ${scheme}`, async ({ page }) => {
-			await page.emulateMedia({ colorScheme: scheme });
+			await chooseTheme(page, scheme);
 			await page.setViewportSize({ width: view.width, height: view.height });
 			await hostedFixture(page, { signedIn: false });
 			await macRelease(page, 'page');

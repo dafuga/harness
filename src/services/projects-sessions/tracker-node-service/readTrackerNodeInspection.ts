@@ -7,7 +7,8 @@ import { trackerNodeNames } from '../../agents-providers/tracker-dispatcher-serv
 import { readTrackerDuePreview } from '../tracker-native-runtime-service/readTrackerDuePreview';
 import {
 	trackerCodexPause,
-	trackerQuotaHold
+	trackerQuotaHold,
+	trackerQuotaPools
 } from '../tracker-native-runtime-service/trackerProviderHolds';
 import { activeTrackerProviderPreference } from '../tracker-native-runtime-service/trackerProviderPreference';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
@@ -59,10 +60,9 @@ function autolaunchStatus(
 				? 'hub: assigns items and runs its own'
 				: 'runner: launches items assigned to this computer',
 		names: trackerNodeNames(store.node, role === 'hub'),
-		quota_holds: {
-			codex: trackerQuotaHold(store, 'codex'),
-			claude: trackerQuotaHold(store, 'claude')
-		},
+		quota_holds: Object.fromEntries(
+			trackerQuotaPools.map((pool) => [pool, trackerQuotaHold(store, pool)])
+		),
 		...trackerCodexPause(store, runtime.now()),
 		provider_preference: activeTrackerProviderPreference(store, runtime.now()),
 		task_table: trackerTaskTable(store, undefined, runtime.now()) ?? null,

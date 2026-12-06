@@ -24,6 +24,9 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/TaskOutputOverflowError.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.types.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess.types.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/geminiTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerDestination.ts",
@@ -32,6 +35,8 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/requestContext.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/requestContext.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/sessionPolicy.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.types.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskGeneration.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskProcess.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/taskProcess.types.ts",
@@ -57,6 +62,11 @@
 			"codexTaskCommand",
 			"codexWritableRoots",
 			"CodexTaskSelection",
+			"CollectTaskOptions",
+			"collectTaskProcess",
+			"CollectTaskOptions",
+			"geminiTaskCommand",
+			"completeGeminiTask",
 			"managedTaskSessions",
 			"LaunchGeneration",
 			"CompleteGeneration",
@@ -79,6 +89,9 @@
 			"telemetryTimeoutMs",
 			"contextThreshold",
 			"contextStop",
+			"matchesModel",
+			"structuredDesignCall",
+			"DesignCall",
 			"runGeneration",
 			"taskProcess",
 			"dockerTaskImage",
@@ -152,6 +165,47 @@
 				"name": "codexWritableRoots.env",
 				"type": "Record<string, string | undefined>",
 				"required": false
+			},
+			{
+				"name": "collectTaskProcess.child",
+				"type": "TaskChild",
+				"required": true
+			},
+			{
+				"name": "collectTaskProcess.input",
+				"type": "TaskRunInput",
+				"required": true
+			},
+			{
+				"name": "collectTaskProcess.meter",
+				"type": "ProviderSessionAdapter",
+				"required": true
+			},
+			{
+				"name": "collectTaskProcess.options",
+				"type": "CollectTaskOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "geminiTaskCommand.selection",
+				"type": "CodexTaskSelection",
+				"required": true
+			},
+			{
+				"name": "completeGeminiTask.events",
+				"type": "TaskPublicEvent[]",
+				"required": true
+			},
+			{
+				"name": "completeGeminiTask.code",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "completeGeminiTask.input",
+				"type": "TaskRunInput",
+				"required": true
 			},
 			{
 				"name": "managedTaskSessions.input",
@@ -252,6 +306,30 @@
 				"name": "contextStop.threshold",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "matchesModel.reported",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Model identifier reported by the provider."
+			},
+			{
+				"name": "matchesModel.expected",
+				"type": "string",
+				"required": true,
+				"description": "Model identifier requested by the caller."
+			},
+			{
+				"name": "structuredDesignCall.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Working directory for the isolated provider process."
+			},
+			{
+				"name": "structuredDesignCall.request",
+				"type": "DesignCall",
+				"required": true,
+				"description": "Prompt, output schema, model, effort, budget and cancellation signal."
 			},
 			{
 				"name": "runGeneration.input",
@@ -745,6 +823,86 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "collectTaskProcess",
+				"inputs": [
+					{
+						"name": "collectTaskProcess.child",
+						"type": "TaskChild",
+						"required": true
+					},
+					{
+						"name": "collectTaskProcess.input",
+						"type": "TaskRunInput",
+						"required": true
+					},
+					{
+						"name": "collectTaskProcess.meter",
+						"type": "ProviderSessionAdapter",
+						"required": true
+					},
+					{
+						"name": "collectTaskProcess.options",
+						"type": "CollectTaskOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "collectTaskProcess",
+						"type": "Promise<TaskProcessResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "geminiTaskCommand",
+				"inputs": [
+					{
+						"name": "geminiTaskCommand.selection",
+						"type": "CodexTaskSelection",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiTaskCommand",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "completeGeminiTask",
+				"inputs": [
+					{
+						"name": "completeGeminiTask.events",
+						"type": "TaskPublicEvent[]",
+						"required": true
+					},
+					{
+						"name": "completeGeminiTask.code",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "completeGeminiTask.input",
+						"type": "TaskRunInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "completeGeminiTask",
+						"type": "TaskRunResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "managedTaskSessions",
 				"inputs": [
 					{
@@ -977,6 +1135,64 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "matchesModel",
+				"inputs": [
+					{
+						"name": "matchesModel.reported",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Model identifier reported by the provider."
+					},
+					{
+						"name": "matchesModel.expected",
+						"type": "string",
+						"required": true,
+						"description": "Model identifier requested by the caller."
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchesModel",
+						"type": "boolean",
+						"description": "Whether the reported model matches the requested model or its dated version."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "structuredDesignCall",
+				"inputs": [
+					{
+						"name": "structuredDesignCall.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Working directory for the isolated provider process."
+					},
+					{
+						"name": "structuredDesignCall.request",
+						"type": "DesignCall",
+						"required": true,
+						"description": "Prompt, output schema, model, effort, budget and cancellation signal."
+					}
+				],
+				"outputs": [
+					{
+						"name": "structuredDesignCall",
+						"type": "unknown",
+						"description": "Validated provider response, reported model, cost and usage."
+					}
+				],
+				"errors": [
+					{
+						"name": "Claude session failed validation",
+						"type": "thrown",
+						"description": "Provider session failure, missing cost or unconfirmed model."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "runGeneration",

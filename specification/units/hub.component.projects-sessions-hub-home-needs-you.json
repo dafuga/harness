@@ -12,6 +12,7 @@
 		"uses": [
 			"hub.component.projects-sessions-hub-home-ask",
 			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.modal",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h2",
@@ -68,7 +69,7 @@
 			{
 				"name": "HubHomeNeedsYou",
 				"type": "markup",
-				"description": "Compact rows of the asks that need Daniel."
+				"description": "Compact rows for open asks, with a viewer detail dialog for asks that include the protected browser viewer."
 			}
 		],
 		"errors": [],
@@ -94,6 +95,11 @@
 		},
 		{
 			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.modal",
 			"via": "import",
 			"origin": "derived"
 		},

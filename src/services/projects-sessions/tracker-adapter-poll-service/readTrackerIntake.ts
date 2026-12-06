@@ -17,9 +17,12 @@ import {
 import { assertTrackerPollActive } from './trackerAdapterPollError';
 import { commitTrackerIntake, planTrackerIntake } from './commitTrackerIntake';
 import {
+	buildFlexityIssueHandling,
 	followUpInstructions,
+	githubAccountLogin,
 	githubCommentEvent,
 	hasFollowUpRequest,
+	isBuildFlexityTester,
 	planGithubFollowUp,
 	readGithubIntakeRecord
 } from './githubIntakeRecord';
@@ -68,11 +71,19 @@ function issueAcceptance(
 	issue: TrackerGithubIssue
 ): string | undefined {
 	const rule = policy?.followUp;
-	if (!rule) return undefined;
 	const key = String(issue.number);
-	if (trackerTesterLogin(rule, issue.user?.login) || repository.hasFollowUp(source.id, key))
-		return followUpInstructions(rule, key);
-	return undefined;
+	const protectedIssue = isBuildFlexityTester(source.target, issue.user?.login);
+	const instructions =
+		rule &&
+		(protectedIssue ||
+			trackerTesterLogin(rule, issue.user?.login) ||
+			repository.hasFollowUp(source.id, key))
+			? followUpInstructions(rule, key)
+			: undefined;
+	if (!protectedIssue) return instructions;
+	return [instructions, 'Keep this issue open for Andriy.', buildFlexityIssueHandling]
+		.filter(Boolean)
+		.join('\n\n');
 }
 
 export async function readTrackerComments(
@@ -140,7 +151,7 @@ export function trackerTesterLogin(rule: TrackerGithubFollowUpPolicy, actor?: st
 	return Boolean(
 		actor &&
 		[rule.author, ...(rule.additionalAuthors ?? [])].some(
-			(login) => login.toLowerCase() === actor.toLowerCase()
+			(login) => githubAccountLogin(login) === githubAccountLogin(actor)
 		)
 	);
 }

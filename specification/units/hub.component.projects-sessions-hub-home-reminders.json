@@ -4,7 +4,7 @@
 	"uid": "u_vrrs2tfb4l",
 	"kind": "component",
 	"title": "HubHomeReminders",
-	"responsibility": "Lists personal reminders on Hub Home under a Personal group.",
+	"responsibility": "Lists upcoming reminders on Hub Home as two equal cards, Work and Personal.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -13,7 +13,8 @@
 			"reports.component.projects-sessions-hub-home-hub-home-reminder-group",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
@@ -54,7 +55,7 @@
 			{
 				"name": "HubHomeReminders",
 				"type": "markup",
-				"description": "The Reminders section with its Personal group, showing five rows until expanded."
+				"description": "The \"Upcoming reminders\" section with its count and the Work and Personal cards, side by side where there is room."
 			}
 		],
 		"errors": [],
@@ -85,6 +86,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		},

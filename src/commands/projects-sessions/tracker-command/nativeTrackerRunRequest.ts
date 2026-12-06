@@ -43,7 +43,12 @@ function watchdogRequest(
 		return { method: 'GET', path: '/watchdog/alerts' };
 	if (!trailing.length && mode === 'dry-run')
 		return { method: 'GET', path: '/watchdog/dry-run' + nativeTrackerQuery({ item }) };
-	throw new TypeError('usage: tracker watchdog alerts|dry-run [--item ID]');
+	if (mode === 'ack' && !item && trailing.length === 1 && /^[a-f0-9]{24}$/i.test(trailing[0]))
+		return {
+			method: 'POST',
+			path: '/watchdog/ack' + nativeTrackerQuery({ receipt: trailing[0].toLowerCase() })
+		};
+	throw new TypeError('usage: tracker watchdog alerts | ack <receipt> | dry-run [--item ID]');
 }
 
 export function nativeTrackerQuery(fields: Record<string, string | boolean | undefined>): string {

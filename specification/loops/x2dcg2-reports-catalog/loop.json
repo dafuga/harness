@@ -1,0 +1,61 @@
+{
+	"name": "x2dcg2-reports-catalog",
+	"goal": "Reproduce the Reports component catalog failure from shared checks and verify the same catalog cases after repairing their fixture or readiness.",
+	"createdAt": "2026-12-03T19:33:58.531Z",
+	"updatedAt": "2026-12-03T19:37:39.195Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:37:37.244Z",
+			"evidence": "Exact hosted receipts 47166477862 and 47170055657 reject the catalog. At cdb7019779 the isolated MB2 focused Playwright command failed all three selected original cases: missing TrackerInboxReminder fixture, TrackerWork sample title rejected as Synthetic, and EntityView Source displaying Not verified."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T19:37:39.195Z",
+			"evidence": "The existing catalog browser cases exposed the defects. Preserve these rows, and assert the reminder actions before capturing its card so a generic placeholder cannot fill the missing fixture."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

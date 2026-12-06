@@ -1,6 +1,10 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerModelEvidence } from '../../../utils/agents-providers/trackerEscalation.types';
-import type { TrackerEvidenceNotes, TrackerEvidenceRun } from './trackerItemModelEvidence.types';
+import type {
+	TrackerCrashEvidence,
+	TrackerEvidenceNotes,
+	TrackerEvidenceRun
+} from './trackerItemModelEvidence.types';
 import { isContextCheckpoint } from './trackerWatchdogContext';
 
 const lostSession = /session (?:disappeared|(?:was )?lost)/i;
@@ -54,7 +58,7 @@ function attemptFailed(run: TrackerEvidenceRun, notes: TrackerEvidenceNotes) {
 }
 
 /** A started session that vanished without a context checkpoint is a failed attempt. */
-export function lostWithoutHandoff(run: TrackerEvidenceRun, notes: TrackerEvidenceNotes) {
+export function lostWithoutHandoff(run: TrackerCrashEvidence, notes: TrackerEvidenceNotes) {
 	return (
 		run.started_at != null &&
 		run.outcome === 'abandoned' &&
@@ -63,16 +67,32 @@ export function lostWithoutHandoff(run: TrackerEvidenceRun, notes: TrackerEviden
 	);
 }
 
+// A launch error appends its own line after this, and resuming would only repeat it.
+const killedSession = /^session exited without tracker done(?: \(exit \d+\))?$/;
+
+/** A started session that died with no done, blocked or stopped report. */
+export function crashedRun(run: TrackerCrashEvidence, notes: TrackerEvidenceNotes): boolean {
+	if (run.started_at == null) return false;
+	const killed = run.outcome === 'failed' && killedSession.test(run.failure_reason ?? '');
+	return (killed || lostWithoutHandoff(run, notes)) && !stoppedWithNote(run, notes);
+}
+
+function stoppedWithNote(run: TrackerCrashEvidence, notes: TrackerEvidenceNotes) {
+	return notesWhile(run, notes).some(({ text }) => /^stopped:/i.test(text));
+}
+
 export function hasContextCheckpoint(
-	run: TrackerEvidenceRun,
+	run: TrackerCrashEvidence,
 	notes: TrackerEvidenceNotes
 ): boolean {
+	return notesWhile(run, notes).some(({ text }) => isContextCheckpoint(text));
+}
+
+/** The notes this computer recorded while the attempt was alive. */
+function notesWhile(run: TrackerCrashEvidence, notes: TrackerEvidenceNotes) {
 	const start = Math.max(run.started_at ?? 0, run.queued_at ?? 0);
-	return notes.some(
-		({ node, at, text }) =>
-			node === run.node &&
-			Date.parse(at) >= start &&
-			Date.parse(at) <= (run.ended_at ?? Infinity) &&
-			isContextCheckpoint(text)
+	return notes.filter(
+		({ node, at }) =>
+			node === run.node && Date.parse(at) >= start && Date.parse(at) <= (run.ended_at ?? Infinity)
 	);
 }

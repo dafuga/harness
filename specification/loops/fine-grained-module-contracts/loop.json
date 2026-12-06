@@ -1,0 +1,42 @@
+{
+	"name": "fine-grained-module-contracts",
+	"goal": "Give each remaining active Harness unit a source-grounded test contract or an explicit disposition and hand runnable contracts to the Codex module queue.",
+	"createdAt": "2026-11-29T19:50:53.266Z",
+	"updatedAt": "2026-11-29T20:12:07.067Z",
+	"agentModel": "gpt-6.2-sol",
+	"completion": {
+		"version": 1,
+		"kind": "planning",
+		"plan": "specification/loops/fine-grained-module-contracts/README.md"
+	},
+	"steps": [
+		{
+			"id": "recovery",
+			"title": "Reconcile previous waves against the active registry and preserve their assertion recipes",
+			"status": "complete",
+			"completedAt": "2026-11-29T19:55:16.693Z",
+			"evidence": "Parsed H1–H4 from the recovered handoff, verified 403 unique registered IDs with valid state IDs (378 contracts, 2,553 states and 25 dispositions), and preserved their exact assertions in wave-1.json through wave-4.json."
+		},
+		{
+			"id": "authoring",
+			"title": "Write and review the remaining contracts or record the applicable verification lane",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:08:31.011Z",
+			"evidence": "Reconciled all 2,640 active units at 83459c73e3 to existing scenarios, peer contracts, or reviewed H1–H7 bundles. Validated 730 unique wave assignments and 3,199 unique within-unit states. The 112 other units have explicit verification dispositions."
+		},
+		{
+			"id": "handoff",
+			"title": "Validate and hand worker-ready contracts to the Codex module coordinator",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:08:33.375Z",
+			"evidence": "Verified JSON readback on harbor-mbp-2 of the 545 root Vitest contracts and 73 workspace/browser contracts. Recorded the paths on tkbvwk and alerted its active Codex coordinator. Browser contracts identify their fixtures and viewport expectations."
+		},
+		{
+			"id": "verify",
+			"title": "Pass the shared candidate checks for the committed contract files",
+			"status": "complete",
+			"completedAt": "2026-11-29T20:12:07.067Z",
+			"evidence": "Contract data at c72b9c6f32 passed focused exact shared check c7ba2674-dc8f-42f1-beb9-57285747d14b including test/resource-scripts.test.ts. Registry and state validation, scoped Prettier, and diff checks passed. The coordinator generator produced 545 isolated scenario/job pairs routed to Codex Luna medium. The committed plan passed the Harness planning audit."
+		}
+	]
+}

@@ -51,7 +51,7 @@
 			"id": "publisher-wire",
 			"kind": "e2e",
 			"runner": "command",
-			"target": "bun x playwright test tests/e2e/project-overview-publisher.spec.ts --project=chromium --workers=1",
+			"target": "bun x playwright test tests/e2e/project-overview-publisher.spec.ts --project=native --workers=1",
 			"cwd": "packages/desktop"
 		}
 	],

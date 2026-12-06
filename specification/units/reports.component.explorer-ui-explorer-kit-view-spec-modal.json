@@ -4,7 +4,7 @@
 	"uid": "u_fywzaaju5j",
 	"kind": "component",
 	"title": "ViewSpecModal",
-	"responsibility": "Shows an attached document in a modal beside the ask's question and answer controls, stacked on a phone.",
+	"responsibility": "Shows a document or pinned design in a dialog beside the ask and its answer controls.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -35,7 +35,7 @@
 				"name": "ViewSpecModal.attachment",
 				"type": "TrackerAttachment",
 				"required": true,
-				"description": "The listing shown; one with zero bytes shows only its link."
+				"description": "The selected listing. Commit-pinned design links can load inline with zero stored document bytes."
 			},
 			{
 				"name": "ViewSpecModal.question",
@@ -60,13 +60,20 @@
 				"type": "() => void",
 				"required": true,
 				"description": "Called on the Close button or Escape, but not when a nested dialog is cancelled."
+			},
+			{
+				"name": "ViewSpecModal.votes",
+				"type": "Map<number, boolean>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional per-screen votes for a design review."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ViewSpecModal",
 				"type": "markup",
-				"description": "A modal dialog with the title, source link, document and answers."
+				"description": "A dialog with a source link, the loaded document or design, and the ask’s answer controls."
 			}
 		],
 		"errors": [],
@@ -77,6 +84,11 @@
 	"dependencies": [
 		{
 			"unit": "function.projects-sessions-tracker-attachment-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-delivery-review",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -113,14 +113,21 @@ test('systemd gets a restarting service and a persistent 4-hourly health timer',
 		const unit = readFileSync(join(units, 'harness-tracker.service'), 'utf8');
 		expect(unit).toContain('ExecStart="/opt/harness bin/harness" "tracker" "serve"');
 		expect(unit).toContain('Restart=always');
+		// Agent tmux sessions run inside this unit; a restart must end only the service itself.
+		expect(unit).toMatch(/^KillMode=process$/mu);
 		const timer = readFileSync(join(units, 'harness-tracker-health.timer'), 'utf8');
 		expect(timer).toContain('OnCalendar=*-*-* 04:00:00 Europe/Lisbon');
 		expect(timer).toContain('OnActiveSec=5min');
 		expect(readFileSync(join(units, 'harness-tracker-health.service'), 'utf8')).toContain(
 			'"health" "--alert"'
 		);
+		const recovery = readFileSync(join(units, 'harness-tracker-recover.service'), 'utf8');
+		expect(recovery).toContain('"health" "--recover"');
+		expect(readFileSync(join(units, 'harness-tracker-recover.timer'), 'utf8')).toContain(
+			'OnUnitActiveSec=60'
+		);
 		expect(calls).toContain(
-			'systemctl --user enable harness-tracker.service harness-tracker-health.timer'
+			'systemctl --user enable harness-tracker.service harness-tracker-health.timer harness-tracker-recover.timer'
 		);
 		service.uninstall('systemd');
 		expect(() => readFileSync(join(units, 'harness-tracker.service'))).toThrow();
@@ -163,7 +170,16 @@ test('macOS health agent follows the service executable and rotates its logs', (
 		expect(plist).toContain('<string>--log</string>\n\t\t<string>/logs/out.log</string>');
 		expect(plist).toContain('<string>/logs/err.log</string>');
 		expect(plist.match(/<key>Hour<\/key>/g)).toHaveLength(6);
-		expect(calls.some((call) => call.startsWith('/bin/launchctl bootstrap gui/501 '))).toBe(true);
+		expect(
+			calls.filter((call) => call.startsWith('/bin/launchctl bootstrap gui/501 '))
+		).toHaveLength(2);
+		const recovery = join(root, 'Library/LaunchAgents/local.harness.tracker-recover.plist');
+		expect(readFileSync(recovery, 'utf8')).toContain(
+			'<key>StartInterval</key>\n\t<integer>60</integer>'
+		);
+		expect(readFileSync(recovery, 'utf8')).toContain('local.harness.tracker.plist</string>');
+		expect(readFileSync(recovery, 'utf8')).toContain('<string>--recover</string>');
+		if (process.platform === 'darwin') execFileSync('/usr/bin/plutil', ['-lint', recovery]);
 		expect(calls.some((call) => /bootout gui\/501\/local\.harness\.tracker$/.test(call))).toBe(
 			false
 		);

@@ -9,6 +9,7 @@
 	import { boardComputerName } from './hubHomeBoardText';
 	import { quotaReset, warningFor, warningLabel } from './hubHomePresentation';
 	import { shortNames } from './hubQuotaPills';
+	import { shortLine } from './hubQuotaWindows';
 	import HubHomeComputerDetail from './HubHomeComputerDetail.svelte';
 	import type { HomeView, OpenHomeSection } from './hubHomeView.types';
 	import type {
@@ -25,7 +26,7 @@
 		view: HomeView;
 		live?: HomeLiveOverview;
 		open: OpenHomeSection;
-		showColumn: (column: 'progress' | 'blocked') => void;
+		showColumn: (column: 'progress' | 'needs') => void;
 	} = $props();
 	/** An older Mac sends no live overview; its Tracker reading still counts and lists computers. */
 	const read = $derived(view.overview?.status === 'ready' ? view.overview : null);
@@ -47,6 +48,13 @@
 	}
 </script>
 
+<!-- A narrow quota column wraps only after a comma or a dot, never inside "91% left". -->
+{#snippet phrases(line: string)}
+	{#each line.split(/(?<=[,·]) /) as phrase, index (index)}{index ? ' ' : ''}<hx-span
+			class="hb-phrase">{phrase}</hx-span
+		>{/each}
+{/snippet}
+
 <hx-section class="hb-strip" aria-label="Overall numbers">
 	<hx-button type="button" class="hb-stat" onclick={() => showColumn('progress')}>
 		<hx-span class="hb-label"><hx-span class="hb-wide">Sessions running</hx-span></hx-span>
@@ -58,7 +66,7 @@
 		type="button"
 		class="hb-stat hb-stat-needs"
 		data-needs={view.openAsks.length > 0 || undefined}
-		onclick={() => showColumn('blocked')}
+		onclick={() => showColumn('needs')}
 	>
 		<hx-span class="hb-label"><hx-span class="hb-wide">Needs you</hx-span></hx-span>
 		<hx-strong class="hb-number">{view.openAsks.length}</hx-strong>
@@ -72,7 +80,7 @@
 		{#if machines.length}
 			<hx-ul class="hb-meters" aria-label="Computers">
 				{#each machines as machine (machine.name)}
-					{@const state = boardComputer(machine, live)}
+					{@const state = boardComputer(machine)}
 					<hx-li>
 						<hx-button
 							type="button"
@@ -85,15 +93,14 @@
 							}}
 						>
 							<hx-span class="hb-meter-head">
-								<hx-span class="hb-mark" aria-hidden="true"></hx-span>
-								<hx-strong>{boardComputerName(state.name)}</hx-strong>
-								<hx-span class="hb-word hb-wide">{state.word}</hx-span>
+								<hx-strong title={state.name}>{boardComputerName(state.name)}</hx-strong>
+								<hx-span class="hb-word">{state.word}</hx-span>
+								{#if state.activity}
+									<hx-span class="hb-sub hb-computer-work">{state.activity}</hx-span>
+								{/if}
 							</hx-span>
-							<hx-span class="hb-bar hb-wide" aria-hidden="true"
-								><hx-span style:width={`${Math.min(state.load ?? 0, 100)}%`}></hx-span></hx-span
-							>
-							<hx-span class="hb-sub hb-wide">{state.detail}</hx-span>
-							<hx-span class="hb-sub hb-narrow">{state.short}</hx-span>
+							{@render resource('CPU', state.cpu)}
+							{@render resource('RAM', state.ram)}
 						</hx-button>
 					</hx-li>
 				{/each}
@@ -109,29 +116,32 @@
 	>
 		<hx-span class="hb-label hb-wide">Quota</hx-span>
 		<hx-span class="hb-meters">
-			{#each quota as { provider, limit } (provider)}
+			{#each quota as { provider, main, short } (provider)}
 				{@const name = shortNames[provider]}
-				{@const word = limit && warningFor(limit.left) ? warningLabel(limit) : null}
-				<hx-span class="hb-meter" data-low={(limit && limit.left <= 20) || undefined}>
-					<hx-span class="hb-meter-head hb-wide"
+				{@const word = main && warningFor(main.left) ? warningLabel(main) : null}
+				<hx-span class="hb-meter" data-low={(main && main.left <= 20) || undefined}>
+					<hx-span class="hb-meter-head"
 						><hx-strong>{name}</hx-strong>
-						<hx-span>{limit?.label.toLowerCase()}</hx-span></hx-span
+						<hx-span>{main?.label}</hx-span></hx-span
 					>
-					<hx-strong class="hb-number hb-narrow">{limit ? `${limit.left}%` : '–'}</hx-strong>
-					{#if limit}
-						<hx-span class="hb-bar hb-wide" aria-hidden="true"
-							><hx-span style:width={`${limit.left}%`}></hx-span></hx-span
+					{#if main}
+						<hx-span class="hb-bar" aria-hidden="true"
+							><hx-span style:width={`${main.left}%`}></hx-span></hx-span
 						>
-						<hx-span class="hb-sub hb-wide"
-							>{word ? `${word} · ` : ''}{limit.left}% left · {quotaReset(
-								limit.resetsAt,
-								view.now
+						<hx-span class="hb-sub"
+							>{@render phrases(
+								`${word ? `${word} · ` : ''}${main.left}% left · ${quotaReset(main.resetsAt, view.now, true)}`
 							)}</hx-span
 						>
-						<hx-span class="hb-sub hb-narrow">{name} {word?.toLowerCase() ?? 'left'}</hx-span>
 					{:else}
-						<hx-span class="hb-sub hb-wide">{name} usage unknown</hx-span>
-						<hx-span class="hb-sub hb-narrow">{name} unknown</hx-span>
+						<hx-span class="hb-sub"
+							>{name} {short ? 'weekly usage unknown' : 'usage unknown'}</hx-span
+						>
+					{/if}
+					{#if short}
+						<hx-span class="hb-sub hb-short" data-level={warningFor(short.left) ?? undefined}
+							>{@render phrases(shortLine(short, view.now))}</hx-span
+						>
 					{/if}
 				</hx-span>
 			{:else}
@@ -141,3 +151,15 @@
 	</hx-button>
 </hx-section>
 {#if selected}<HubHomeComputerDetail machine={selected} {close} />{/if}
+
+{#snippet resource(label: string, reading: { value: string; filled: number } | null)}
+	<hx-span class="hb-computer-resource">
+		<hx-span class="hb-computer-reading">
+			<hx-strong>{label}</hx-strong>
+			<hx-span class="hb-sub">{reading?.value ?? 'Not reported'}</hx-span>
+		</hx-span>
+		<hx-span class="hb-bar" aria-hidden="true">
+			<hx-span style:width={`${reading?.filled ?? 0}%`}></hx-span>
+		</hx-span>
+	</hx-span>
+{/snippet}

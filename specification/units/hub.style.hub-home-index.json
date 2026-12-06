@@ -82,6 +82,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.style.hub-home-agents-section",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.style.hub-home-board",
 			"via": "style-import",
 			"origin": "derived"
@@ -108,6 +113,16 @@
 		},
 		{
 			"unit": "reports.style.hub-home-header",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-reminder-detail",
+			"via": "style-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-usage",
 			"via": "style-import",
 			"origin": "derived"
 		}

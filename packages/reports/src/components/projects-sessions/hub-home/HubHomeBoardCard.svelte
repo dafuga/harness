@@ -2,63 +2,58 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_ycw5bcmp23 -->
 <script lang="ts">
-	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import { boardCardTime, boardComputerName, boardModel, boardTitle } from './hubHomeBoardText';
+	import { waitingLine } from './hubHomeWaiting';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
 
 	let {
 		card,
 		now,
-		show
-	}: { card: BoardViewCard; now: number; show: (key: string, trigger: HTMLElement) => void } =
-		$props();
+		show,
+		position
+	}: {
+		card: BoardViewCard;
+		now: number;
+		show: (key: string, trigger: HTMLElement) => void;
+		position?: { index: number; total: number };
+	} = $props();
 	const title = $derived(boardTitle(card.row.title));
 	const model = $derived(boardModel(card.row.model));
 	const planned = $derived(
 		[model, boardComputerName(card.row.computer)].filter((value): value is string => Boolean(value))
 	);
-	const reason = $derived(
-		card.row.state === 'offline'
-			? `${card.row.computer ?? 'Its computer'} is offline`
-			: (card.row.now?.replace(/^Blocked: /, '') ?? 'No reason recorded')
-	);
 </script>
 
-<hx-li class="hb-card" data-needs={card.ask ? true : undefined} data-column={card.column}>
+<hx-li
+	class="hb-card"
+	data-needs={card.ask ? true : undefined}
+	data-column={card.column}
+	data-board-key={position ? card.row.key : undefined}
+	aria-posinset={position?.index}
+	aria-setsize={position?.total}
+>
 	<hx-div class="hb-card-top">
 		<hx-span class="hb-project">{card.project}</hx-span>
 		{#if card.ask}<hx-span class="hb-age">· waiting {waitAge(card.ask.since, now)}</hx-span>{/if}
 		<hx-span class="hb-time">{boardCardTime(card, now)}</hx-span>
-		{#if card.ask}<Pill tone="hh-tone po-state po-needs-you" state="needs-you"
-				><hx-span class="po-mark" aria-hidden="true"></hx-span>Needs you</Pill
-			>{:else if card.priority === 'urgent' && card.column !== 'done'}<hx-span class="hb-urgent"
-				>Urgent</hx-span
-			>{/if}
+		{#if card.ask && card.priority === 'urgent'}<hx-span class="hb-urgent">Urgent</hx-span>{/if}
 	</hx-div>
 	<hx-button
+		id={card.ask ? `hh-ask-${card.row.itemId}` : undefined}
 		type="button"
-		class="hb-open"
+		class={card.ask ? 'hb-open hh-needs-talk' : 'hb-open'}
 		aria-haspopup="dialog"
+		aria-label={card.ask ? `Answer ${title}` : undefined}
 		onclick={(event) => show(card.row.key, event.currentTarget)}>{title}</hx-button
 	>
 	{#if card.ask}
-		<hx-div class="hb-ask">
-			<hx-span class="hb-line"><LinkifiedText text={card.ask.question} /></hx-span>
-			<hx-button
-				id={`hh-ask-${card.row.itemId}`}
-				type="button"
-				class="po-action hb-answer hh-needs-talk"
-				aria-haspopup="dialog"
-				aria-label={`Answer ${title}`}
-				onclick={(event) => show(card.row.key, event.currentTarget)}>Answer</hx-button
-			>
-		</hx-div>
-	{:else if card.column === 'blocked'}
+		<hx-span class="hb-line hb-question"><LinkifiedText text={card.ask.question} /></hx-span>
+	{:else if card.column === 'waiting'}
 		<hx-p class="hb-reason"
 			><hx-span class="hb-mark" aria-hidden="true"></hx-span><hx-span class="hb-line"
-				><LinkifiedText text={reason} /></hx-span
+				><LinkifiedText text={waitingLine(card)} /></hx-span
 			></hx-p
 		>
 	{:else if card.column === 'done'}

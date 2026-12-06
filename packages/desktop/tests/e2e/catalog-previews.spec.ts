@@ -64,7 +64,15 @@ test('historical cards keep their screenshot and a commit without evidence stays
 	const card = page
 		.locator('article.entity-card')
 		.filter({ has: page.getByRole('heading', { name: pageTitle, exact: true }) });
-	await expect(card.getByRole('img', { name: `Screenshot of ${pageTitle}` })).toBeVisible();
+	const screenshot = card.getByRole('img', { name: `Screenshot of ${pageTitle}` });
+	// Historical evidence loads asynchronously after the catalog page opens.
+	await expect
+		.poll(
+			() => screenshot.evaluateAll((images: HTMLImageElement[]) => images[0]?.naturalWidth ?? 0),
+			{ message: 'Historical Orders screenshot loads', timeout: 15_000 }
+		)
+		.toBeGreaterThan(0);
+	await expect(screenshot).toBeVisible();
 	await expect(card.locator('figure')).toHaveAttribute(
 		'title',
 		expect.stringContaining(commits.middle.slice(0, 7))

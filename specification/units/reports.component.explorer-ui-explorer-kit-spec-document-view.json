@@ -4,12 +4,13 @@
 	"uid": "u_mcvctd4jcs",
 	"kind": "component",
 	"title": "SpecDocumentView",
-	"responsibility": "Loads one attached document and shows it as sanitised markdown with drawn diagrams.",
+	"responsibility": "Loads an ask attachment and renders its sanitized document or sandboxed design screens.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.planning-collaboration-ask-design-viewer",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-p"
 		]
@@ -19,7 +20,7 @@
 			"packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.svelte",
 			"packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.types.ts"
 		],
-		"symbols": ["SpecDocumentView", "LoadSpecDocument"]
+		"symbols": ["SpecDocumentView", "SpecAttachmentContent", "LoadSpecDocument"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -28,20 +29,27 @@
 				"name": "SpecDocumentView.attachment",
 				"type": "TrackerAttachment",
 				"required": true,
-				"description": "The listing of the document to show."
+				"description": "The selected document or pinned design listing."
 			},
 			{
 				"name": "SpecDocumentView.load",
 				"type": "LoadSpecDocument",
 				"required": true,
-				"description": "Fetches the document for this screen; a null result or rejection shows the unavailable message."
+				"description": "Fetches the selected attachment. Rejection or null displays the unavailable message."
+			},
+			{
+				"name": "SpecDocumentView.votes",
+				"type": "Map<number, boolean>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional screen votes shared with the review controls."
 			}
 		],
 		"outputs": [
 			{
 				"name": "SpecDocumentView",
 				"type": "markup",
-				"description": "A loading line, then the rendered document or an alert that it is not available."
+				"description": "A loading status, the rendered document or canvas, or an unavailable message."
 			}
 		],
 		"errors": [],
@@ -56,12 +64,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.planning-collaboration-ask-design-viewer",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
 			"via": "import",
 			"origin": "derived"
 		},

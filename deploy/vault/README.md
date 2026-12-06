@@ -79,7 +79,9 @@ sudo bash deploy/vault/mb2-executor-account.sh undo
 ## Secret-safe session setup
 
 Run `bash deploy/vault/install-secret-safe-skill.sh` as the session owner to install the
-same skill for Codex and Claude. For a managed profile, set its `HOME` or provide its
+same skill for Codex and Claude. The `google-sign-in` skill (provider-approved Google
+sign-in states, what to wait on and what to escalate) lives beside it in
+`deploy/vault/google-sign-in/SKILL.md`; copy it to `~/.codex/skills` and `~/.claude/skills`. For a managed profile, set its `HOME` or provide its
 `CODEX_HOME` and `CLAUDE_CONFIG_DIR` explicitly. The Harness Tracker launcher also
 puts the rule at the head of the brief for native and Docker workers. See
 [provider recipes](secret-safe-computer-use/recipes.md) for the capture and transfer paths.

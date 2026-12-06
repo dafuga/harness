@@ -5,6 +5,8 @@ export interface TrackerBundleHost {
 	run(file: string, args: string[], env?: Record<string, string>): Promise<TrackerBundleRun>;
 	/** The user id whose launchd domain owns the service. */
 	uid: number;
+	/** For a packaged launch, identify the executable launchd is actually using. */
+	activeExecutable?(): Promise<string | null>;
 	sleep(milliseconds: number): Promise<void>;
 }
 
@@ -18,6 +20,8 @@ export interface TrackerBundleInput {
 	app: string;
 	/** The full git commit the app was built from. */
 	revision: string;
+	/** Git ancestors sealed into the signed app manifest. */
+	ancestors?: readonly string[];
 	home: string;
 	host: TrackerBundleHost;
 	/** How many one-second readiness checks to allow after a restart. */

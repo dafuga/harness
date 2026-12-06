@@ -178,8 +178,15 @@ export function mergeHomeSnapshots(snapshots: OwnerHomeSnapshot[]): OwnerHomeSna
 			quota: mergeQuota(providers.map((entry) => entry.quota)),
 			...mergeRoutines(providers)
 		},
-		liveOverview
+		liveOverview,
+		...mergeQuotaUsage(snapshots)
 	};
+}
+
+/** Every answer's reports; the usage view keeps the newest of each computer. */
+function mergeQuotaUsage(snapshots: OwnerHomeSnapshot[]) {
+	const reports = snapshots.flatMap((entry) => entry.quotaUsage ?? []);
+	return snapshots.some((entry) => entry.quotaUsage) ? { quotaUsage: reports } : {};
 }
 
 /** Upcoming and past-due runs; routine runs count only while the routine source is connected. */

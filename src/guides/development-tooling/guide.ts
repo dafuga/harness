@@ -13,6 +13,7 @@ import {
 import { availableGuideTopics as uniqueGuideTopics, findGuideByTopic } from './topics';
 import { activityGuide } from '../projects-sessions/activity';
 import { analyticsGuide, reportGuide } from '../reports-media/analytics';
+import { buildGuide } from './build';
 import { cleanCodeGuide } from './cleanCode';
 import { uiDesignGuide } from './uiDesign';
 import { designCanvasGuide } from './designCanvas';
@@ -27,6 +28,7 @@ import { verificationGuides } from '../verification-evidence/verification';
 export const guides: Guide[] = [
 	modulesGuide,
 	benchmarkGuide,
+	buildGuide,
 	resourcesGuide,
 	gameGuide,
 	analyticsGuide,

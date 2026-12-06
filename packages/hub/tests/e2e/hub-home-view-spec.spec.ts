@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { talk } from './hub-home-click-through';
-import { hubHomeFixture } from './hub-home-fixture';
+import { expect, test } from '../../../../test/support/browserTest';
+import { design, mockAskDesign, openAskDesign } from './hub-home-ask-design';
+import { attachment, chatWithSpec, pixel, shot } from './hub-home-view-spec-fixture';
 
 /**
  * "View spec" in the asking session's chat. The committed document is made up. To prove a real
@@ -9,94 +9,6 @@ import { hubHomeFixture } from './hub-home-fixture';
  * repository: neither the text nor its pictures belong in it.
  */
 test.setTimeout(90000);
-
-const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
-const sample = [
-	'# Notes service',
-	'## Parts',
-	'| Part | What it does | Owner | Notes |',
-	'| --- | --- | --- | --- |',
-	'| API | Stores notes | Service | REST over HTTPS |',
-	'## Flow',
-	'```mermaid',
-	'flowchart LR',
-	'  App --> API --> Store',
-	'```',
-	'![sketch](sketch.png) ![remote](https://tracking.example/pixel.png)',
-	'<script>window.specRan = true</script><img src="x" onerror="window.specRan = true">',
-	'[bad](javascript:window.specRan=true) [good](https://example.com/)',
-	'<form action="https://tracking.example"><input name="a"></form>'
-].join('\n');
-const pixel =
-	'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWMjWwAAAABJRU5ErkJggg==';
-const attachment = {
-	id: 'a'.repeat(64),
-	kind: 'spec' as const,
-	title: process.env.SPEC_PROOF_TITLE ?? 'notes-service.md',
-	repo: 'acme/notes',
-	pr: Number(process.env.SPEC_PROOF_PR ?? 12),
-	path: 'specifications/notes-service.md',
-	ref: process.env.SPEC_PROOF_REF ?? 'abcdef123456',
-	bytes: 1
-};
-
-async function shot(page: Page, name: string) {
-	if (process.env.TAKE_SCREENSHOT !== 'true') return;
-	const directory = process.env.SCREENSHOT_DIR ?? 'test-results/view-spec';
-	await page.screenshot({ path: `${directory}/${name}.png`, animations: 'disabled' });
-}
-
-async function chatWithSpec(page: Page, size: keyof typeof sizes) {
-	await page.setViewportSize(sizes[size]);
-	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-	const fixture = await hubHomeFixture(page, 'default');
-	const [chief] = fixture.snapshot.agents;
-	const ask = {
-		question: 'Approve the service spec and start the build?',
-		options: [
-			{
-				label: 'Approve and start the build',
-				effect: 'Merges the spec.',
-				recommended: true as const
-			},
-			{ label: 'Approve a smaller first part', effect: 'The rest becomes later tasks.' },
-			{ label: 'Ask for changes', effect: 'The session revises it and asks again.' }
-		]
-	};
-	const notes = {
-		...chief,
-		...ask,
-		id: 'notes',
-		name: 'notes',
-		itemId: 'item-notes',
-		confirm: undefined,
-		messages: []
-	};
-	fixture.snapshot.agents.push(notes);
-	fixture.snapshot.openAsks = [
-		{
-			...ask,
-			itemId: 'item-notes',
-			agentId: 'notes',
-			agentName: 'notes',
-			title: 'Notes service spec',
-			attachments: [attachment],
-			since: notes.since
-		}
-	];
-	const proof = process.env.SPEC_PROOF_FILE;
-	const markdown = proof ? await readFile(proof, 'utf8') : sample;
-	const outside: string[] = [];
-	page.on('request', (request) => {
-		if (request.url().includes('tracking.example')) outside.push(request.url());
-	});
-	await page.route('**/api/hub-home/doc?**', (route) =>
-		route.fulfill({ json: { markdown, images: { 'sketch.png': pixel } } })
-	);
-	await page.goto('/');
-	await talk(page, 'notes');
-	return { fixture, outside, proof };
-}
 
 for (const size of ['desktop', 'phone'] as const) {
 	test(`View spec reads the document beside the answer choices (${size})`, async ({ page }) => {
@@ -155,4 +67,108 @@ for (const size of ['desktop', 'phone'] as const) {
 		await expect.poll(() => fixture.sent.length).toBe(1);
 		expect(fixture.sent[0]).toMatchObject({ agentId: 'notes', kind: 'answer', option: 3 });
 	});
+}
+
+for (const size of ['desktop', 'tablet', 'phone'] as const) {
+	test(`View design reads the pinned canvas beside the answer choices (${size})`, async ({
+		page
+	}) => {
+		await chatWithSpec(page, size, undefined, false);
+		const requests = await mockAskDesign(page);
+		await openAskDesign(page);
+		expect(requests).toEqual([design.id]);
+		await shot(page, `hub-view-design-${size}`);
+	});
+}
+
+test('the first board column opens a ready design and submits screen votes and a marked-up screenshot', async ({
+	page
+}) => {
+	const { fixture } = await chatWithSpec(page, 'phone', 'design', false);
+	await mockAskDesign(page);
+	await page
+		.getByRole('region', { name: 'Needs you', exact: true })
+		.getByRole('button', { name: /Notes service spec/ })
+		.click();
+	const modal = page.getByRole('dialog', { name: 'Design canvas', exact: true });
+	await expect(
+		modal.frameLocator('iframe').getByRole('heading', { name: 'Personal desktop' })
+	).toBeVisible();
+	await modal.getByRole('button', { name: 'Approve this screen' }).click();
+	await modal.getByRole('button', { name: 'Next screen' }).click();
+	await modal.getByRole('button', { name: 'Request changes to this screen' }).click();
+	await expect(modal.getByRole('button', { name: 'Submit screen votes' })).toBeVisible();
+	await modal.getByRole('button', { name: 'Request changes', exact: true }).click();
+	const feedback = page.getByRole('dialog', { name: 'Request changes', exact: true });
+	await feedback
+		.getByRole('textbox', { name: 'Comment' })
+		.fill('Move the controls above the fold.');
+	const screenshot = await page.evaluate(() => {
+		const canvas = document.createElement('canvas');
+		canvas.width = canvas.height = 32;
+		return canvas.toDataURL('image/png').split(',')[1];
+	});
+	await feedback.getByLabel('Marked-up screenshot (optional)').setInputFiles({
+		name: 'review.png',
+		mimeType: 'image/png',
+		buffer: Buffer.from(screenshot, 'base64')
+	});
+	await expect(feedback.getByText('Screenshot attached')).toBeVisible();
+	await feedback.getByRole('button', { name: 'Send request' }).click();
+	await expect
+		.poll(() => fixture.sent)
+		.toMatchObject([
+			{
+				itemId: 'item-notes',
+				kind: 'answer',
+				question: 'Review the design (abcdef123456)?',
+				text: 'Request changes\nMove the controls above the fold.\nScreen votes: 1+, 2−',
+				reviewScreenshot: expect.stringMatching(/^data:image\/jpeg;base64,/)
+			}
+		]);
+});
+
+test('a ready plan opens its document and approves on the existing Tracker answer path', async ({
+	page
+}) => {
+	const { fixture } = await chatWithSpec(page, 'desktop', 'plan', false);
+	await page
+		.getByRole('region', { name: 'Needs you', exact: true })
+		.getByRole('button', { name: /Notes service spec/ })
+		.click();
+	const modal = page.getByRole('dialog', { name: 'Plan', exact: true });
+	await expect(modal.getByRole('heading', { name: 'Notes service' })).toBeVisible();
+	await modal.getByRole('button', { name: 'Approve', exact: true }).click();
+	await expect
+		.poll(() => fixture.sent)
+		.toMatchObject([
+			{
+				itemId: 'item-notes',
+				question: 'Review the plan (abcdef123456)?',
+				kind: 'answer',
+				option: 1,
+				text: 'Approve'
+			}
+		]);
+});
+
+for (const item of ['ct7cts', 'knjaz8'] as const) {
+	for (const size of ['desktop', 'tablet', 'phone'] as const) {
+		test(`capture the pinned ${item} design in the Hub ask viewer (${size})`, async ({ page }) => {
+			const directory = process.env.ASK_DESIGN_PROOF_DIR;
+			test.skip(!directory, 'Pinned repository artboards are supplied only for evidence capture.');
+			const data = JSON.parse(await readFile(`${directory}/${item}.json`, 'utf8'));
+			await chatWithSpec(page, size, 'design', false, data.attachment);
+			await mockAskDesign(page, data.canvas);
+			await page
+				.getByRole('region', { name: 'Needs you', exact: true })
+				.getByRole('button', { name: /Notes service spec/ })
+				.click();
+			const modal = page.getByRole('dialog', { name: data.attachment.title, exact: true });
+			const screen = modal.frameLocator('iframe').locator('body');
+			await expect(screen).toBeVisible();
+			await expect(modal.locator('iframe')).toHaveAttribute('title', data.canvas.boards[0].title);
+			await shot(page, `hub-${item}-${size}`);
+		});
+	}
 }

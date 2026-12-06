@@ -1,9 +1,8 @@
 // @harness-uid u_tb5vh2cjta
-import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { TrackerBundleRecord } from './TrackerBundleService.types';
 
-const staleLock = 10 * 60 * 1000;
 const keptReleases = 3;
 
 export async function readRecord(file: string): Promise<TrackerBundleRecord> {
@@ -43,23 +42,4 @@ export async function recordRelease(
 	};
 	await writeRecord(input.file, next);
 	return next;
-}
-
-/** One installer at a time; a lock older than ten minutes belongs to a dead process. */
-export async function withLock<T>(file: string, work: () => Promise<T>): Promise<T | null> {
-	await mkdir(dirname(file), { recursive: true, mode: 0o700 });
-	const acquire = async () => (await open(file, 'wx', 0o600)).close();
-	try {
-		await acquire();
-	} catch {
-		const age = Date.now() - (await stat(file).catch(() => ({ mtimeMs: 0 }))).mtimeMs;
-		if (age < staleLock) return null;
-		await rm(file, { force: true });
-		await acquire().catch(() => null);
-	}
-	try {
-		return await work();
-	} finally {
-		await rm(file, { force: true });
-	}
 }

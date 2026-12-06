@@ -18,15 +18,20 @@ function tracker(reply: () => Response) {
 }
 
 test('Home carries the active provider preference through to the Hub', async () => {
-	const fetcher = tracker(() =>
-		Response.json({ provider_preference: { ...preference, set_at: '2026-11-28T11:00:00Z' } })
-	);
-	const sources = await readTrackerSources(fetcher, true);
-	const snapshot = buildHomeSnapshot(sources, noProviders, now);
-	expect(snapshot.providerPreference).toEqual(preference);
-	expect(parseHomePayload(JSON.parse(JSON.stringify(snapshot))).providerPreference).toEqual(
-		preference
-	);
+	for (const active of [
+		preference,
+		{ provider: 'gemini' as const, until: '2026-11-29T12:00:00.000Z' }
+	]) {
+		const fetcher = tracker(() =>
+			Response.json({ provider_preference: { ...active, set_at: '2026-11-28T11:00:00Z' } })
+		);
+		const sources = await readTrackerSources(fetcher, true);
+		const snapshot = buildHomeSnapshot(sources, noProviders, now);
+		expect(snapshot.providerPreference).toEqual(active);
+		expect(parseHomePayload(JSON.parse(JSON.stringify(snapshot))).providerPreference).toEqual(
+			active
+		);
+	}
 });
 
 test('Home omits the preference when it is off or the Tracker is older', async () => {

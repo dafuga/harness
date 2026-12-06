@@ -11,11 +11,11 @@ import { formatNativeTrackerAlert } from './formatNativeTrackerAlert';
 import { formatNativeTrackerNotes } from './formatNativeTrackerNotes';
 import type {
 	NativeTrackerAdapter,
-	NativeTrackerAdapterChange,
 	NativeTrackerAdapterReply,
 	NativeTrackerAlertReceipt,
 	NativeTrackerBackupList,
 	NativeTrackerInspection,
+	NativeTrackerItem,
 	NativeTrackerItemDetail
 } from './nativeTrackerCli.types';
 
@@ -25,7 +25,8 @@ export const nativeJsonCommands = new Set([
 	'autolaunch',
 	'watchdog',
 	'needs-attention',
-	'review'
+	'review',
+	'draft'
 ]);
 
 export function formatNativeTrackerInspection(command: string, data: NativeTrackerInspection) {
@@ -108,10 +109,16 @@ function recurringDetails(item: NativeTrackerItemDetail): string[] {
 	return lines;
 }
 
+function launchMode(item: NativeTrackerItemDetail, schedule?: string | null): string {
+	if (item.auto) return 'on';
+	const ready =
+		item.status === 'open' && item.kind === 'task' && item.due && !item.schedule_off && schedule;
+	return ready ? 'pending (due scheduler)' : 'off';
+}
+
 function launchDetails(item: NativeTrackerItemDetail): string[] {
-	const schedule =
-		item.schedule_preview === undefined ? item.schedule_status : item.schedule_preview;
-	const mode = launchMode(item, schedule ?? item.schedule_status);
+	const schedule = item.schedule_preview ?? item.schedule_status;
+	const mode = launchMode(item, schedule);
 	const fields = launchSettings(item);
 	const lines: string[] = [];
 	if (mode !== 'off' || fields.length) lines.push('  auto-launch: ' + [mode, ...fields].join('; '));
@@ -119,13 +126,6 @@ function launchDetails(item: NativeTrackerItemDetail): string[] {
 	if (item.launch_status?.computer)
 		lines.push(`  launch on ${item.launch_status.computer}: ${item.launch_status.reason}`);
 	return lines;
-}
-
-function launchMode(item: NativeTrackerItemDetail, schedule?: string | null): string {
-	if (item.auto) return 'on';
-	if (item.status === 'open' && item.kind === 'task' && item.due && !item.schedule_off && schedule)
-		return 'pending (due scheduler)';
-	return 'off';
 }
 
 function launchSettings(item: NativeTrackerItemDetail): string[] {
@@ -157,16 +157,11 @@ function formatBackupList({ status, files }: NativeTrackerBackupList): string {
 }
 
 export function formatNativeTrackerAdapterReply(reply: NativeTrackerAdapterReply): string {
-	return 'actions' in reply
-		? formatNativeTrackerAdapterRun(reply)
-		: formatNativeTrackerAdapterChange(reply);
-}
-
-function formatNativeTrackerAdapterChange(change: NativeTrackerAdapterChange): string {
-	if (change.removed) return `Removed ${change.id}`;
-	if (change.enabled_at !== undefined)
-		return `Enabled ${change.id} at ${new Date(change.enabled_at).toISOString()}`;
-	return `${change.id} is ${change.paused ? 'paused' : 'enabled'}`;
+	if ('actions' in reply) return formatNativeTrackerAdapterRun(reply);
+	if (reply.removed) return `Removed ${reply.id}`;
+	if (reply.enabled_at !== undefined)
+		return `Enabled ${reply.id} at ${new Date(reply.enabled_at).toISOString()}`;
+	return `${reply.id} is ${reply.paused ? 'paused' : 'enabled'}`;
 }
 
 function formatNativeTrackerAdapterRun(
@@ -182,4 +177,41 @@ function formatNativeTrackerAdapterRun(
 		return `${verb} ${title} (${url})${link}${due}`;
 	});
 	return lines.join('\n') || 'No items to create or link.';
+}
+
+export function renderNativeTrackerLaunch(
+	data: Parameters<typeof renderLaunch>[0] & { launch_state?: string; error?: string },
+	{ ok, json }: { ok: boolean; json: boolean },
+	legacyRefusal: () => Promise<number>
+) {
+	if (ok) return renderLaunch(data, json);
+	if (!data?.launch_state) return legacyRefusal();
+	if (json) console.log(JSON.stringify(data, null, 2));
+	else if (data.launch_state === 'refused') console.error(`Launch refused: ${data.error}`);
+	else console.error(data.error);
+	return 1;
+}
+
+function renderLaunch(
+	data: NativeTrackerItem & {
+		run?: { id: number; state: string; node: string };
+		launch_started_at?: string;
+	},
+	json: boolean
+) {
+	const run = data?.run;
+	if (!Number.isSafeInteger(run?.id) || !run?.state || !run.node) {
+		console.error(
+			'tracker: native launcher returned no run confirmation. Inspect the pending request with tracker show.'
+		);
+		return 1;
+	}
+	if (json) console.log(JSON.stringify(data, null, 2));
+	else {
+		const started = data.launch_started_at ? ` (started ${data.launch_started_at})` : '';
+		console.log(
+			`run #${run.id} ${run.state} on ${run.node}${started}: ${formatNativeTrackerItem(data)}`
+		);
+	}
+	return 0;
 }

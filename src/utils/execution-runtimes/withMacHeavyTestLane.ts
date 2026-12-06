@@ -19,13 +19,22 @@ const legacyLock = '.harness-full-check.lock';
 const lockBusy = 75;
 
 // The runner argv and shell scripts used by Harness package commands.
-const heavyRunner =
-	/\bplaywright\s+test\b|\btest:(?:e2e|native|package|all)\b|\bvitest\s+run\b[^;\n]*\.e2e\.test\./;
+const heavyRunner = /\bplaywright\s+test\b|\btest:(?:e2e|native|package|all)\b/;
+const vitestE2e = /\bvitest\s+run\b[^;\n&|]*\.e2e\.test\./;
+const shellExclusion = /(^|\s)--exclude(?:=|[ \t]+)(?:"[^"\n]*"|'[^'\n]*'|[^\s;&|]+)/g;
 
 export function isHeavyTestCommand(args: readonly string[]): boolean {
 	if (args[0] === 'bun' && args[1] === 'scripts/run-checks.ts') return true;
-	if (args[0] === 'sh' && args[1] === '-c') return heavyRunner.test(args[2] ?? '');
-	return heavyRunner.test(args.join(' '));
+	if ((args[0] === 'sh' || args[0] === '/bin/sh') && args[1] === '-c') {
+		const script = args[2] ?? '';
+		return heavyRunner.test(script) || vitestE2e.test(script.replace(shellExclusion, '$1'));
+	}
+	if (heavyRunner.test(args.join(' '))) return true;
+	const filters = args.filter(
+		(arg, index) =>
+			arg !== '--exclude' && !arg.startsWith('--exclude=') && args[index - 1] !== '--exclude'
+	);
+	return vitestE2e.test(filters.join(' '));
 }
 
 /** Apply the same lane budget across worktrees and resource homes for the OS account. */

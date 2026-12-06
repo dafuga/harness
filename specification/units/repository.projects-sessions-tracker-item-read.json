@@ -14,11 +14,18 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/TrackerItemReadError.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.types.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/listBlockedOnCos.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.types.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/recurringDigestProblem.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerAnswerFields.ts",
-			"src/repositories/projects-sessions/tracker-item-read-repository/trackerTaskTypeFields.ts"
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerTaskTypeFields.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerWorkstreamHistory.ts"
 		],
 		"symbols": [
 			"trackerManualIntakeProjection",
@@ -29,17 +36,18 @@
 			"TrackerItemReadRepository.candidates",
 			"TrackerItemReadRepository.list",
 			"TrackerItemReadRepository.digest",
+			"TrackerItemReadRepository.digestBrief",
 			"TrackerItemReadRepository.digestText",
 			"TrackerItemReadRepository.resolve",
 			"TrackerDigest",
 			"TrackerItem",
 			"TrackerItemListFilters",
+			"TrackerRecurringProblem",
 			"TrackerItemRow",
 			"TrackerItemListFilters",
 			"TrackerItemNote",
 			"TrackerItem",
 			"TrackerDigestItem",
-			"TrackerRecurringProblem",
 			"TrackerDigestGroups",
 			"TrackerProjectStatus",
 			"TrackerDigest",
@@ -48,7 +56,21 @@
 			"buildTrackerDigest",
 			"StoredRecurringResult",
 			"TrackerDigestSources",
+			"TrackerRecurringProblem",
+			"TrackerBriefDigest",
+			"TrackerBriefInProgressItem",
+			"buildTrackerBriefDigest",
+			"formatTrackerBriefDigest",
+			"TrackerBriefInProgressItem",
+			"TrackerBriefDigest",
 			"formatTrackerDigest",
+			"listBlockedOnCos",
+			"readUrgentTrackerWorkstreams",
+			"WorkstreamRow",
+			"WorkstreamJournalRow",
+			"WorkstreamStepState",
+			"WorkstreamHistory",
+			"recurringDigestProblem",
 			"serializeTrackerItem",
 			"trackerChaseFields",
 			"trackerAskAge",
@@ -58,7 +80,9 @@
 			"StoredTrackerCallback",
 			"trackerAnswerFields",
 			"trackerReviewStatus",
-			"trackerTaskTypeFields"
+			"trackerTaskTypeFields",
+			"readWorkstreamStepHistory",
+			"workstreamCreatedAt"
 		]
 	},
 	"contract": {
@@ -113,6 +137,16 @@
 				"description": "IANA time zone used to group ordinary due dates and format the local time."
 			},
 			{
+				"name": "TrackerItemReadRepository.digestBrief.nowMs",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerItemReadRepository.digestBrief.timeZone",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "TrackerItemReadRepository.digestText.nowMs",
 				"type": "number",
 				"required": true,
@@ -124,6 +158,12 @@
 				"required": false,
 				"default": "Europe/Lisbon",
 				"description": "IANA time zone used to group ordinary due dates and format the local time."
+			},
+			{
+				"name": "TrackerItemReadRepository.digestText.brief",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "TrackerItemReadRepository.resolve.idOrPrefix",
@@ -157,18 +197,74 @@
 				"required": true
 			},
 			{
-				"name": "buildTrackerDigest.runs",
-				"type": "TrackerRunReadRepository",
+				"name": "buildTrackerDigest.sources",
+				"type": "TrackerDigestSources",
 				"required": true
 			},
 			{
-				"name": "buildTrackerDigest.projects",
-				"type": "TrackerProjectStatus[]",
+				"name": "buildTrackerBriefDigest.digest",
+				"type": "TrackerDigest",
+				"required": true
+			},
+			{
+				"name": "buildTrackerBriefDigest.inProgress",
+				"type": "readonly TrackerItem[]",
+				"required": true
+			},
+			{
+				"name": "formatTrackerBriefDigest.brief",
+				"type": "TrackerBriefDigest",
 				"required": true
 			},
 			{
 				"name": "formatTrackerDigest.digest",
 				"type": "TrackerDigest",
+				"required": true
+			},
+			{
+				"name": "listBlockedOnCos.rows",
+				"type": "readonly TrackerItemRow[]",
+				"required": true
+			},
+			{
+				"name": "listBlockedOnCos.itemsById",
+				"type": "ReadonlyMap<string, TrackerDigestItem>",
+				"required": true
+			},
+			{
+				"name": "listBlockedOnCos.extraDoneIds",
+				"type": "readonly string[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "readUrgentTrackerWorkstreams.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "readUrgentTrackerWorkstreams.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.row",
+				"type": "TrackerItemRow",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.every",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.item",
+				"type": "TrackerDigestItem",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.timeZone",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -251,6 +347,31 @@
 			{
 				"name": "trackerTaskTypeFields.notes",
 				"type": "TrackerItem['notes_log']",
+				"required": true
+			},
+			{
+				"name": "readWorkstreamStepHistory.row",
+				"type": "WorkstreamRow | undefined",
+				"required": true
+			},
+			{
+				"name": "readWorkstreamStepHistory.events",
+				"type": "WorkstreamJournalRow[]",
+				"required": true
+			},
+			{
+				"name": "readWorkstreamStepHistory.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "workstreamCreatedAt.row",
+				"type": "WorkstreamRow",
+				"required": true
+			},
+			{
+				"name": "workstreamCreatedAt.now",
+				"type": "number",
 				"required": true
 			}
 		],
@@ -458,6 +579,29 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "TrackerItemReadRepository.digestBrief",
+				"inputs": [
+					{
+						"name": "TrackerItemReadRepository.digestBrief.nowMs",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "TrackerItemReadRepository.digestBrief.timeZone",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerItemReadRepository.digestBrief",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerItemReadRepository.digestText",
 				"inputs": [
 					{
@@ -472,6 +616,12 @@
 						"required": false,
 						"default": "Europe/Lisbon",
 						"description": "IANA time zone used to group ordinary due dates and format the local time."
+					},
+					{
+						"name": "TrackerItemReadRepository.digestText.brief",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
@@ -536,13 +686,8 @@
 						"required": true
 					},
 					{
-						"name": "buildTrackerDigest.runs",
-						"type": "TrackerRunReadRepository",
-						"required": true
-					},
-					{
-						"name": "buildTrackerDigest.projects",
-						"type": "TrackerProjectStatus[]",
+						"name": "buildTrackerDigest.sources",
+						"type": "TrackerDigestSources",
 						"required": true
 					}
 				],
@@ -562,6 +707,47 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "buildTrackerBriefDigest",
+				"inputs": [
+					{
+						"name": "buildTrackerBriefDigest.digest",
+						"type": "TrackerDigest",
+						"required": true
+					},
+					{
+						"name": "buildTrackerBriefDigest.inProgress",
+						"type": "readonly TrackerItem[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildTrackerBriefDigest",
+						"type": "TrackerBriefDigest"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatTrackerBriefDigest",
+				"inputs": [
+					{
+						"name": "formatTrackerBriefDigest.brief",
+						"type": "TrackerBriefDigest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatTrackerBriefDigest",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "formatTrackerDigest",
 				"inputs": [
 					{
@@ -578,6 +764,91 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "listBlockedOnCos",
+				"inputs": [
+					{
+						"name": "listBlockedOnCos.rows",
+						"type": "readonly TrackerItemRow[]",
+						"required": true
+					},
+					{
+						"name": "listBlockedOnCos.itemsById",
+						"type": "ReadonlyMap<string, TrackerDigestItem>",
+						"required": true
+					},
+					{
+						"name": "listBlockedOnCos.extraDoneIds",
+						"type": "readonly string[]",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "listBlockedOnCos",
+						"type": "TrackerDigestItem[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readUrgentTrackerWorkstreams",
+				"inputs": [
+					{
+						"name": "readUrgentTrackerWorkstreams.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "readUrgentTrackerWorkstreams.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readUrgentTrackerWorkstreams",
+						"type": "TrackerUrgentWorkstream[] | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recurringDigestProblem",
+				"inputs": [
+					{
+						"name": "recurringDigestProblem.row",
+						"type": "TrackerItemRow",
+						"required": true
+					},
+					{
+						"name": "recurringDigestProblem.every",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "recurringDigestProblem.item",
+						"type": "TrackerDigestItem",
+						"required": true
+					},
+					{
+						"name": "recurringDigestProblem.timeZone",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recurringDigestProblem",
+						"type": "TrackerRecurringProblem | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "serializeTrackerItem",
@@ -781,6 +1052,57 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "readWorkstreamStepHistory",
+				"inputs": [
+					{
+						"name": "readWorkstreamStepHistory.row",
+						"type": "WorkstreamRow | undefined",
+						"required": true
+					},
+					{
+						"name": "readWorkstreamStepHistory.events",
+						"type": "WorkstreamJournalRow[]",
+						"required": true
+					},
+					{
+						"name": "readWorkstreamStepHistory.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readWorkstreamStepHistory",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "workstreamCreatedAt",
+				"inputs": [
+					{
+						"name": "workstreamCreatedAt.row",
+						"type": "WorkstreamRow",
+						"required": true
+					},
+					{
+						"name": "workstreamCreatedAt.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "workstreamCreatedAt",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -937,6 +1259,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api",
 			"via": "import",
 			"origin": "derived"
 		}

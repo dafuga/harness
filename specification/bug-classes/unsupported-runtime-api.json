@@ -1,0 +1,61 @@
+{
+	"schemaVersion": 1,
+	"revision": "51d118d528cb6d57d5107afc40e59bdaf44d12e8",
+	"bugClass": {
+		"id": "unsupported-runtime-api",
+		"title": "Unsupported runtime API in compiled deployment",
+		"cause": "Shipped code calls a runtime API that is absent from the deployed runtime or runtime version, causing that code path to throw. Tests run under a different runtime and therefore do not expose the incompatibility.",
+		"criteria": "Classify another site when production or compiled code invokes an API not provided by its actual runtime/version. This applies whether the unsupported call occurs in transcript or other I/O paths. Supporting tests under a different runtime are evidence of a coverage mismatch, not a requirement for the cause.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "FileHandle.readLines",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "FileHandle.readLines",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "readLines",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "bun:",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "Bun.version",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "process.versions.node",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["bun", "filehandle", "readlines"],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}

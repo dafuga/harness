@@ -42,6 +42,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "command.accounts-access-credential",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.activity",
 			"via": "import",
 			"origin": "derived"
@@ -88,6 +93,11 @@
 		},
 		{
 			"unit": "command.console",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-build",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -92,7 +92,7 @@ export class TrackerTmuxAdapter {
 		);
 		if (!candidate) return false;
 		const observed = await this.capture(candidate, signal);
-		if (decisions.idlePrompt(observed.pane) !== cli) return false;
+		if (decisions.deliveryPrompt(observed.pane) !== cli) return false;
 		return sendTrackerTmuxNudge(
 			input,
 			observed,

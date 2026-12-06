@@ -8,7 +8,12 @@ import {
 	unpinCandidate
 } from './checkGit';
 import type { CheckQueue } from './checkQueue';
-import type { CheckRequest, CheckResult, CheckWorkerDependencies } from './sharedCheck.types';
+import type {
+	CheckBatch,
+	CheckRequest,
+	CheckResult,
+	CheckWorkerDependencies
+} from './sharedCheck.types';
 
 /** Elect a worker, drain one compatible priority batch, and deliver durable results. */
 export async function workCheckQueue(
@@ -22,20 +27,39 @@ export async function workCheckQueue(
 			const first = waiting[0];
 			if (first) {
 				const batch = waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
-				const results = await runBatch(batch, deps);
-				deps.signal.throwIfAborted();
-				queue.finish(results);
-				for (const request of batch) {
-					try {
-						unpinCandidate(request);
-					} catch {
-						// A retained ref does not make an otherwise durable result disappear.
-					}
-				}
+				await finishBatch(queue, batch, deps);
 			}
 		}
 		await reportCompleted(queue, deps);
 	});
+}
+
+async function finishBatch(
+	queue: CheckQueue,
+	batch: CheckRequest[],
+	deps: CheckWorkerDependencies
+) {
+	while (batch.length) {
+		const interruption = new AbortController();
+		const signal = AbortSignal.any([interruption.signal, deps.signal]);
+		const inspect = () => {
+			if (queue.interrupted(batch)) interruption.abort();
+		};
+		const watcher = setInterval(inspect, 250);
+		try {
+			inspect();
+			const results = await runBatch(batch, { ...deps, signal });
+			deps.signal.throwIfAborted();
+			if (queue.finish(results, batch)) return;
+		} catch (error) {
+			deps.signal.throwIfAborted();
+			if (!interruption.signal.aborted) throw error;
+		} finally {
+			clearInterval(watcher);
+		}
+		await reportCompleted(queue, deps);
+		batch = batch.filter(({ id }) => !queue.result(id));
+	}
 }
 
 function batchCompatible(first: CheckRequest, request: CheckRequest): boolean {
@@ -51,9 +75,10 @@ function batchCompatible(first: CheckRequest, request: CheckRequest): boolean {
 async function runBatch(batch: CheckRequest[], deps: CheckWorkerDependencies) {
 	const results = new Map<string, CheckResult>();
 	try {
+		deps.signal.throwIfAborted();
 		const first = batch[0]!;
 		const base = first.base ?? checkMain(first.repo);
-		await bisectBatch(batch, base, deps, results);
+		await bisectBatch(batch, { base, deps, results, trees: new Map() });
 	} catch (error) {
 		deps.signal.throwIfAborted();
 		remember(batch, results, {
@@ -67,21 +92,18 @@ async function runBatch(batch: CheckRequest[], deps: CheckWorkerDependencies) {
 	return results;
 }
 
-async function bisectBatch(
-	batch: CheckRequest[],
-	base: string,
-	deps: CheckWorkerDependencies,
-	results: Map<string, CheckResult>
-): Promise<void> {
+async function bisectBatch(batch: CheckRequest[], context: CheckBatch): Promise<void> {
+	const { deps, results } = context;
 	deps.signal.throwIfAborted();
-	const verdict = await tryBatch(batch, base, deps);
-	if (verdict.status !== 'failed' || batch.length < 2) {
+	const verdict = await tryBatch(batch, context);
+	deps.signal.throwIfAborted();
+	if (verdict.status !== 'failed' || batch.every(({ commit }) => commit === batch[0]!.commit)) {
 		remember(batch, results, verdict);
 		return;
 	}
 	const midpoint = Math.ceil(batch.length / 2);
-	await bisectBatch(batch.slice(0, midpoint), base, deps, results);
-	await bisectBatch(batch.slice(midpoint), base, deps, results);
+	await bisectBatch(batch.slice(0, midpoint), context);
+	await bisectBatch(batch.slice(midpoint), context);
 	const allPassed = batch.every(({ id }) => results.get(id)?.status === 'passed');
 	for (const request of batch) {
 		const single = results.get(request.id)!;
@@ -91,12 +113,15 @@ async function bisectBatch(
 			...single,
 			status: allPassed ? 'failed' : single.status,
 			detail: [detail, single.detail].filter(Boolean).join(' '),
-			elapsedMs: single.elapsedMs + verdict.elapsedMs
+			elapsedMs:
+				single.tree && single.tree === verdict.tree
+					? single.elapsedMs
+					: single.elapsedMs + verdict.elapsedMs
 		});
 	}
 }
 
-async function tryBatch(batch: CheckRequest[], base: string, deps: CheckWorkerDependencies) {
+async function tryBatch(batch: CheckRequest[], { base, deps, trees }: CheckBatch) {
 	try {
 		const first = batch[0]!;
 		if (first.exact && checkGit(first.repo, ['merge-base', base, first.commit]) !== base) {
@@ -105,10 +130,16 @@ async function tryBatch(batch: CheckRequest[], base: string, deps: CheckWorkerDe
 				base,
 				checks: [],
 				elapsedMs: 0,
-				detail: 'The exact candidate is behind main. Rebase the candidate and resubmit.'
+				detail:
+					'The exact candidate is behind the default branch. Rebase the candidate and resubmit.'
 			};
 		}
-		return await deps.run(combineCandidates(base, batch), first.release);
+		const candidate = combineCandidates(base, batch);
+		const prior = trees.get(candidate.tree);
+		if (prior) return prior;
+		const outcome = await deps.run(candidate, first.release, deps.signal);
+		trees.set(candidate.tree, outcome);
+		return outcome;
 	} catch (error) {
 		if (!(error instanceof CandidateConflict)) throw error;
 		return { status: 'failed' as const, checks: [], elapsedMs: 0, detail: error.message };
@@ -124,8 +155,16 @@ function remember(
 	for (const request of batch) results.set(request.id, { ...verdict, batch: commits });
 }
 
-async function reportCompleted(queue: CheckQueue, deps: CheckWorkerDependencies): Promise<void> {
+export async function reportCompleted(
+	queue: CheckQueue,
+	deps: Pick<CheckWorkerDependencies, 'note'>
+): Promise<void> {
 	for (const { request, result } of queue.unreported()) {
+		try {
+			unpinCandidate(request);
+		} catch {
+			// A retained ref does not make an otherwise durable result disappear.
+		}
 		try {
 			if (request.item) await deps.note(request.item, trackerResult(request, result));
 			queue.reported(request.id);
@@ -144,8 +183,10 @@ function trackerResult(request: CheckRequest, result: CheckResult): string {
 	return [
 		`Shared check ${status} on ${hostname()} for ${request.commit} (request ${request.id}).`,
 		mode ? `Mode ${mode}.` : '',
-		tree ? `Tree ${tree} against main ${base}.` : '',
-		`Batch ${batch.map((commit) => commit.slice(0, 12)).join(', ')}. Elapsed ${elapsedMs} ms. ${executed} executed, ${reused} reused.`,
+		tree ? `Tree ${tree} against base ${base}.` : '',
+		status === 'cancelled'
+			? ''
+			: `Batch ${batch.map((commit) => commit.slice(0, 12)).join(', ')}. Elapsed ${elapsedMs} ms. ${executed} executed, ${reused} reused.`,
 		selection ? `Checks: ${selection.slice(0, 700)}.` : '',
 		ci ? `GitHub CI: ${ci}.` : '',
 		detail ?? ''

@@ -74,9 +74,11 @@ function exitFixtureConfig(root: string) {
 	const driver = join(root, 'driver');
 	const config = join(root, 'config.json');
 	writeFileSync(secret, 'synthetic-legacy-exit-wire-secret', { mode: 0o600 });
-	writeFileSync(driver, '#!/bin/sh\n[ "$1" = "inspect" ] || exit 9\nprintf "[]"\n', {
-		mode: 0o700
-	});
+	writeFileSync(
+		driver,
+		'#!/bin/sh\n[ "$1" = "inspect" ] || exit 9\ncat >/dev/null\nprintf "[]"\n',
+		{ mode: 0o700 }
+	);
 	writeFileSync(
 		config,
 		JSON.stringify({

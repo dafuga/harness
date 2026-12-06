@@ -6,6 +6,7 @@ import type {
 	TaskExecution
 } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import { taskWrites } from './taskClaim';
+import { formatTaskWrites } from './formatTaskWrites';
 import { runTaskCheck } from './taskCheck';
 
 /** The first check plus at most three repair turns. */
@@ -29,7 +30,8 @@ export async function taskCheckLoop(
 	let current = { ...input, session: {} };
 	for (;;) {
 		const execution = await turn(current);
-		await taskWrites(git, expected);
+		const changed = await taskWrites(git, expected);
+		await formatTaskWrites(input.cwd, changed, input.signal);
 		const { output, receipt } = await runTaskCheck(task.check, input.cwd, input.signal);
 		rounds.push(receipt);
 		await taskWrites(git, expected);

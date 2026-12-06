@@ -81,14 +81,18 @@ export async function sendTrackerTmuxNudge(
 		]);
 		return result.code === 0 && result.stdout.trim() === 'tracker-watchdog-sent';
 	};
-	const claude = input.cli === 'claude';
-	if (!(await send(raw, trackerTmuxKeys(id, input.message, !claude)))) return false;
+	const boxed = input.cli !== 'codex';
+	if (!(await send(raw, trackerTmuxKeys(id, input.message, !boxed)))) return false;
 	const submit = (draft: TrackerTmuxPane) => send(draft.raw, trackerTmuxKeys(id));
 	const { capture } = effects;
-	if (!claude) return verifyTrackerTmuxSubmission(input, { capture, submit }, signal);
+	if (!boxed) return verifyTrackerTmuxSubmission(input, { capture, submit }, signal);
 	const working = ({ y, screen }: TrackerTmuxPane['pane']) =>
 		isWorking(y, screen?.replace(control, '') ?? '', 'claude');
-	return submitClaudeTrackerDraft(input.message, { capture, submit, working }, signal);
+	return submitClaudeTrackerDraft(
+		input.message,
+		{ capture, submit, working, gemini: input.cli === 'gemini' },
+		signal
+	);
 }
 
 export async function trackerTmuxCwd(

@@ -15,7 +15,7 @@ import { startTrackerRealtime } from '../../../desktop/src/lib/development-tooli
 import { macToken } from '../../test/support/realtimeToken';
 import { startSync } from '../../test/support/syncFixture';
 
-const owner = 'google:fixture-owner';
+export const realtimeOwner = 'google:fixture-owner';
 
 /** Serves the handler on a spare loopback port and points the tracker address at it. */
 async function serveOnTrackerAddress(handle: (request: Request) => Response | Promise<Response>) {
@@ -108,17 +108,17 @@ export async function startChain() {
 	const env = {
 		HARNESS_TRACKER_OVERVIEW_PUBLISH: '1',
 		HARNESS_HUB_HOME_PUBLISH: '1',
-		HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: owner
+		HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: realtimeOwner
 	};
 	const authority = {
-		authorize: async () => ({ origin: hub.origin, principalId: owner, token: macToken }),
+		authorize: async () => ({ origin: hub.origin, principalId: realtimeOwner, token: macToken }),
 		version: () => 1,
 		put: async () => undefined
 	};
 	// No quota sources: a test never reads this computer's provider accounts.
 	const publisher = new TrackerOverviewPublisher({
 		authority,
-		ownerActorId: owner,
+		ownerActorId: realtimeOwner,
 		read: () => readProjectOverview(),
 		publishHome: createHubHomePublisher(undefined, [])
 	});

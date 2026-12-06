@@ -10,6 +10,10 @@ import { record as search } from './support/component-previews/platformSearchVid
 import { record as interaction } from './support/component-previews/platformInteractionVideo';
 import { record as loading } from './support/component-previews/loadingStateVideo';
 import { videoPilotMeasurements } from './support/component-previews/videoPilotMeasurements';
+import type { PlatformVideoSetup } from './support/component-previews/platformVideoCheckpoint.types';
+
+const searchFixtureSchema = z.object({ mask: z.number().int().min(0).max(15), query: z.string() });
+const interactionFixtureSchema = z.object({ interaction: z.enum(['hover', 'picker']) });
 
 const contextSchema = z.object({
 	schemaVersion: z.literal(1),
@@ -28,6 +32,35 @@ const allowed = new Set([
 ]);
 const id = process.argv[2];
 if (!allowed.has(id)) throw Error('Name one declared video pilot scenario.');
+// The shared check invokes declared commands directly. Native verification always sets its mode
+// and evidence context, so a missing context in that workflow still fails admission.
+if (
+	process.argv[3] === '--focused-platform-check' &&
+	id !== 'loading-state-video-pilot' &&
+	!process.env.HARNESS_VERIFY &&
+	!process.env.HARNESS_EVIDENCE_DIR &&
+	!process.env.HARNESS_VIDEO_CAPTURE_CONTEXT
+) {
+	const check = Bun.spawn(
+		[
+			process.execPath,
+			'x',
+			'--no-install',
+			'playwright',
+			'test',
+			'--config',
+			'test/entityPreviewPlaywright.ts',
+			'test/entity-preview-platforms.spec.ts'
+		],
+		{
+			cwd: join(import.meta.dirname, '..', '..'),
+			env: { ...process.env, ENTITY_PREVIEW_HOME: 'output/entity-preview' },
+			stdout: 'inherit',
+			stderr: 'inherit'
+		}
+	);
+	process.exit(await check.exited);
+}
 const context = contextSchema.parse(
 	JSON.parse(process.env.HARNESS_VIDEO_CAPTURE_CONTEXT ?? 'null')
 );
@@ -79,14 +112,15 @@ const result = await new VideoCaptureService(context.repository).record({
 			throw Error(
 				'Review each pending frame flag and provide its explicit reviewed ID before recording.'
 			);
-		const fixture = JSON.parse(await readFile(join(context.snapshot, clip.fixture), 'utf8'));
+		const fixture: unknown = JSON.parse(
+			await readFile(join(context.snapshot, clip.fixture), 'utf8')
+		);
 		const setup = {
 			origin: 'http://127.0.0.1:5792',
 			home,
-			fixture,
 			expectedBuild: { buildId: compiled?.buildId ?? 'not-built', revision: context.source.commit }
 		};
-		const script = pilotScript(clip.script.path, setup);
+		const script = pilotScript(clip.script.path, setup, fixture);
 		return {
 			...script,
 			async prepare(session) {
@@ -116,9 +150,11 @@ console.log(
 	})
 );
 
-function pilotScript(path: string, setup: Parameters<typeof search>[0]) {
-	if (path.endsWith('/platformSearchVideo.ts')) return search(setup);
-	if (path.endsWith('/platformInteractionVideo.ts')) return interaction(setup);
+function pilotScript(path: string, setup: PlatformVideoSetup, fixture: unknown) {
+	if (path.endsWith('/platformSearchVideo.ts'))
+		return search({ ...setup, fixture: searchFixtureSchema.parse(fixture) });
+	if (path.endsWith('/platformInteractionVideo.ts'))
+		return interaction({ ...setup, fixture: interactionFixtureSchema.parse(fixture) });
 	if (path.endsWith('/loadingStateVideo.ts')) return loading(setup);
 	throw Error('No literal pilot factory is registered for this clip.');
 }

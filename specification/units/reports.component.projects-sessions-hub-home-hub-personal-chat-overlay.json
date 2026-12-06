@@ -1,0 +1,197 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-personal-chat-overlay",
+	"uid": "u_anrq6zmbvs",
+	"kind": "component",
+	"title": "HubPersonalChatOverlay",
+	"responsibility": "Renders a docked agent chat overlay showing header controls, optional chess board state, message thread, outgoing send cards, and a message composer.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-chess-board",
+			"reports.component.projects-sessions-hub-home-hub-send-card",
+			"reports.component.shared-primitives-atoms-html-aside",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-form",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-header",
+			"reports.component.shared-primitives-atoms-html-input",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-strong"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubPersonalChatOverlay.svelte"
+		],
+		"symbols": ["HubPersonalChatOverlay"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubPersonalChatOverlay.agent",
+				"type": "PersonalAgentSummary",
+				"required": true,
+				"description": "Agent summary displayed in the chat header and used to identify the active conversation."
+			},
+			{
+				"name": "HubPersonalChatOverlay.drafts",
+				"type": "readonly HomeOutgoingDraft[]",
+				"required": true,
+				"description": "Outgoing message drafts queued for this agent, rendered as interactive send cards."
+			},
+			{
+				"name": "HubPersonalChatOverlay.chess",
+				"type": "PersonalWorkspaceChess | null",
+				"required": false,
+				"default": null,
+				"description": "Optional chess game state displayed inline with a board when matched to the active agent. Defaults to null."
+			},
+			{
+				"name": "HubPersonalChatOverlay.messages",
+				"type": "readonly PersonalChatMessage[]",
+				"required": false,
+				"default": [],
+				"description": "Chronological list of chat messages rendered in the conversation thread. Defaults to []."
+			},
+			{
+				"name": "HubPersonalChatOverlay.onSendMessage",
+				"type": "(agentId: string, text: string) => Promise<void>",
+				"required": true,
+				"description": "Async callback invoked with the agent id and trimmed message text when submitting the composer."
+			},
+			{
+				"name": "HubPersonalChatOverlay.onOpenDetail",
+				"type": "(agentId: string) => void",
+				"required": true,
+				"description": "Callback invoked with the agent id when clicking the Tools button in the header."
+			},
+			{
+				"name": "HubPersonalChatOverlay.onClose",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked to close the chat overlay."
+			},
+			{
+				"name": "HubPersonalChatOverlay.draftActions",
+				"type": "Pick<HomeOutgoingActions, 'send' | 'discard' | 'edit'>",
+				"required": true,
+				"description": "Handlers for sending, discarding, and editing outgoing drafts within the chat thread."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubPersonalChatOverlay",
+				"type": "markup",
+				"description": "Aside panel containing the agent header, scrollable thread with optional chess board and draft cards, and message compose form."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-chess-board",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-send-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-aside",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-form",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-header",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-strong",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalChatOverlay.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalChatOverlay.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

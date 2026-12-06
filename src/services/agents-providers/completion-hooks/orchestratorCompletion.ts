@@ -41,7 +41,7 @@ export async function completeOrchestration(input: TaskRunInput, runProvider: Co
 	};
 	const passed = await evaluateCompletion(run, config.checks, async (check, receipt) => {
 		const readOnly = check.name !== completionHooksConfig.simplify;
-		receipt.summary = await askCompletion(runProvider, input, check, readOnly);
+		receipt.summary = await askCompletion(runProvider, input, check, { readOnly, receipt });
 	});
 	await noteOrchestrationCompletion(input.cwd, tracker, run);
 	if (!passed)

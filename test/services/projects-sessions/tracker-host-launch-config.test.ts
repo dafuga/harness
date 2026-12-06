@@ -6,6 +6,7 @@ import {
 	launchFixtureItem,
 	seedFailedRuns
 } from '../../support/trackerLaunchConfigFixture';
+import { idleHostResources } from '../../support/trackerHostResourceFixture';
 import { withTempDir } from '../../support/temporary';
 
 const minute = 60_000;
@@ -64,6 +65,24 @@ test('configured run limits reach the dispatch policy', () =>
 			expect(trackerHostLaunch(runtime.store, config).policy).toMatchObject(limits);
 			expect(() => configuredLaunchRuntime(root, { launch: { maxRetries: -1 } })).toThrow();
 			expect(() => configuredLaunchRuntime(root, { launch: { stallMinutes: 0 } })).toThrow();
+		} finally {
+			database.close();
+		}
+	}));
+
+test('every dispatch tick refreshes the host memory reading before admission', () =>
+	withTempDir('hnt-reading-', async (root) => {
+		const { database, runtime } = configuredLaunchRuntime(root);
+		let refreshed = 0;
+		const refresh = async () => void (refreshed += 1);
+		const hostResources = { ...idleHostResources(), refresh };
+		try {
+			const config = { driver: '/bin/sh', repositories: {} };
+			const { runner } = trackerHostLaunch(runtime.store, config, { hostResources });
+			// This driver cannot list sessions; the reading must not depend on that listing.
+			const tick = runner.refresh?.(new AbortController().signal, []);
+			await expect(tick).rejects.toThrow('failed during inspect');
+			expect(refreshed).toBe(1);
 		} finally {
 			database.close();
 		}

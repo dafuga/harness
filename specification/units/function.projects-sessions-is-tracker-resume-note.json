@@ -4,26 +4,28 @@
 	"uid": "u_4orrqhupc5",
 	"kind": "function",
 	"title": "isTrackerResumeNote",
-	"responsibility": "Owns the isTrackerResumeNote shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Reports whether a Tracker note is a stopped handoff note that a later session can resume from.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["src/utils/projects-sessions/isTrackerResumeNote.ts"],
 		"symbols": ["isTrackerResumeNote"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "isTrackerResumeNote.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Tracker note text to inspect for a stopped handoff resume marker."
 			}
 		],
 		"outputs": [
 			{
 				"name": "isTrackerResumeNote",
-				"type": "boolean"
+				"type": "boolean",
+				"description": "True when the text starts with 'stopped:' and includes 'resume from:'."
 			}
 		],
 		"errors": [],
@@ -35,13 +37,15 @@
 					{
 						"name": "isTrackerResumeNote.text",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Tracker note text to inspect for a stopped handoff resume marker."
 					}
 				],
 				"outputs": [
 					{
 						"name": "isTrackerResumeNote",
-						"type": "boolean"
+						"type": "boolean",
+						"description": "True when the text starts with 'stopped:' and includes 'resume from:'."
 					}
 				],
 				"errors": [],

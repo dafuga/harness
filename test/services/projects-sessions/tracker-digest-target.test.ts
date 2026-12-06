@@ -74,7 +74,9 @@ test('a session digest is one safe line sent only to an idle composer', () =>
 		expect(typed).toContain('DONE: first | NEEDS DANIEL: se cond');
 		expect(typed).toContain('Until the next digest: play guitar');
 		expect(typed).toContain('digest shortened');
-		expect(typed.length).toBeLessThan(5200);
+		const literal = / -l '([^']+)'/.exec(typed)?.[1] ?? '';
+		expect(literal.length).toBeGreaterThan(0);
+		expect(literal.length).toBeLessThanOrEqual(600);
 	}));
 
 function finish(f: ReturnType<typeof notificationFixture>, id: string, seq: number, at: number) {

@@ -1,5 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
-import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
+import { trackerHostResume } from './trackerCrashResume';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import {
 	legacyTrackerStartupProbe,
@@ -8,6 +8,7 @@ import {
 } from './trackerLegacyExitReceipt';
 import {
 	hasManualTrackerPane,
+	hostItemMatchesRun,
 	retiredTrackerSession,
 	trackerHostInventory
 } from './trackerHostInventory';
@@ -15,8 +16,7 @@ import type { TrackerItem } from '../../../repositories/projects-sessions/Tracke
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import {
 	attemptKey,
-	canonicalNode,
-	trackerReminderTitle
+	canonicalNode
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type {
 	TrackerDispatchEvent,
@@ -41,6 +41,11 @@ import { trackerCpuBudget } from '../../../utils/projects-sessions/trackerCpuBud
 import { recordOverdueAlert } from './trackerHostWatchdogAlerts';
 import { automaticHostHold } from './trackerQueueAdmission';
 
+const automaticLaunchBlocked = {
+	type: 'startup-failed',
+	reason: 'automatic launch no longer permitted'
+} as const;
+
 export function trackerHostRunner(
 	store: TrackerPersistenceService,
 	driver: TrackerHostLaunchPort,
@@ -53,24 +58,19 @@ export function trackerHostRunner(
 	let inventory = emptyHostInventory();
 	const legacySession = legacySessionReader(legacyRunDirectory, () => inventory.sessions);
 	const report = trackerHostReport({ store, driver, routeFor, now }, options.verifyCommand);
+	const host = { store, driver, tmux, node };
 	return {
 		runner: {
 			async refresh(signal: AbortSignal, runs: readonly TrackerRunReceipt[]) {
 				report.retain(runs);
-				const refreshed = await trackerHostInventory(
-					{ store, driver, tmux, node, runs, keys: runs.map(attemptKey), now: now() },
-					signal
-				);
+				const refreshed = await refreshTrackerHostInventory({ ...host, runs, now: now() }, signal);
 				signal.throwIfAborted();
 				inventory = refreshed;
 			},
 			async start(reservation: TrackerReservedStart, signal: AbortSignal, instructions: string) {
 				const item = items.getStored(reservation.run.item_id);
 				if (automaticHostHold(store, item, reservation.run, { now, automaticEnabled }))
-					return {
-						type: 'startup-failed',
-						reason: 'automatic launch no longer permitted'
-					} as const;
+					return automaticLaunchBlocked;
 				const result = await launchApprovedItem(
 					{ driver, node, routeFor, store },
 					{ item, reservation, instructions },
@@ -88,13 +88,24 @@ export function trackerHostRunner(
 				() => inventory.panes
 			),
 			observe: (run: TrackerRunReceipt, key: string, signal: AbortSignal) =>
-				report(recordedHostEvent(run, { key, ...inventory, items, legacySession }), run, signal),
+				report(
+					recordedHostEvent(run, { key, ...inventory, items, store, legacySession }),
+					run,
+					signal
+				),
 			overdue: (run: TrackerRunReceipt, reason: string) =>
 				recordOverdueAlert(store, run, { reason, at: now() }),
 			...optionalHostControls(driver)
 		},
 		sessions: (itemId: string) => itemSessions({ store, items, ...inventory }, itemId)
 	};
+}
+
+function refreshTrackerHostInventory(
+	input: Omit<Parameters<typeof trackerHostInventory>[0], 'keys'>,
+	signal: AbortSignal
+) {
+	return trackerHostInventory({ ...input, keys: input.runs.map(attemptKey) }, signal);
 }
 
 function emptyHostInventory() {
@@ -177,6 +188,7 @@ async function launchApprovedItem(
 			route,
 			reservation,
 			cpuBudget,
+			resume: trackerHostResume(store, item, reservation.run),
 			sessionName: trackerRouteSessionName(item, route),
 			brief: formatTrackerHostBrief(item, instructions, {
 				launch: trackerLaunchContext(store, item, reservation.run, route),
@@ -185,17 +197,6 @@ async function launchApprovedItem(
 			})
 		},
 		signal
-	);
-}
-
-function hostItemMatchesRun(item: TrackerItem, run: TrackerRunReceipt) {
-	return (
-		!item.deleted &&
-		['open', 'in_progress'].includes(item.status ?? '') &&
-		!isTrackerAwaitingAnswer(item) &&
-		(item.kind ?? 'task') === 'task' &&
-		!trackerReminderTitle(item.title ?? '') &&
-		item.auto === run.auto_token
 	);
 }
 

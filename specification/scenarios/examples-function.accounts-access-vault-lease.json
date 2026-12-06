@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.accounts-access-vault-lease",
+	"title": "function.accounts-access-vault-lease examples",
+	"kind": "headless",
+	"units": ["function.accounts-access-vault-lease"],
+	"builds": [],
+	"states": [
+		{
+			"id": "issues-and-claims-a-lease-for-its-session",
+			"title": "Issues and claims a lease for its session",
+			"coverage": "required"
+		},
+		{
+			"id": "refuses-a-claim-from-another-session",
+			"title": "Refuses a claim from another session",
+			"coverage": "required"
+		},
+		{
+			"id": "ends-an-unclaimed-or-idle-lease-before-the-event",
+			"title": "Ends an unclaimed or idle lease before the event",
+			"coverage": "required"
+		},
+		{
+			"id": "clamps-lease-length-to-the-hard-maximum",
+			"title": "Clamps lease length to the hard maximum",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.accounts-access-vault-lease.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"issues-and-claims-a-lease-for-its-session",
+				"refuses-a-claim-from-another-session",
+				"ends-an-unclaimed-or-idle-lease-before-the-event",
+				"clamps-lease-length-to-the-hard-maximum"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"issues-and-claims-a-lease-for-its-session",
+				"refuses-a-claim-from-another-session",
+				"ends-an-unclaimed-or-idle-lease-before-the-event",
+				"clamps-lease-length-to-the-hard-maximum"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"issues-and-claims-a-lease-for-its-session",
+				"refuses-a-claim-from-another-session",
+				"ends-an-unclaimed-or-idle-lease-before-the-event",
+				"clamps-lease-length-to-the-hard-maximum"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

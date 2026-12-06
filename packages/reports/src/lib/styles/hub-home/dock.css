@@ -9,10 +9,10 @@
 	color: var(--hx-color-text);
 	font-family: var(--hx-font-family-body);
 }
-/* A dark-only dock keeps the dark accent in a light-scheme browser. */
-.home-scheme > .hh-home.hd-root:not(.home-page) {
-	--home-accent: var(--hx-color-primary);
-	color-scheme: dark;
+/* The apps' document styles give paragraphs and headings their own margins; the dock spaces
+   everything with gaps. Later rules may still add a margin. */
+.hh-home .hd-panel :where(p, h2, h3) {
+	margin: 0;
 }
 /* The bottom band: the page ends above the dock, so the pill never covers a card. A page that
    lays out its own band reads --hh-dock-band, which is set only while the dock shows. */
@@ -32,7 +32,7 @@ body:has(.home-page.hh-home:not(.hd-root)) .hd-band {
 	position: fixed;
 	right: var(--hx-space-32);
 	bottom: var(--hx-space-16);
-	z-index: 40;
+	z-index: var(--hx-layer-popover);
 }
 .hh-home .hd-launch {
 	display: flex;
@@ -84,7 +84,7 @@ body:has(.home-page.hh-home:not(.hd-root)) .hd-band {
 .hh-home dialog.hd-panel[open] {
 	position: fixed;
 	inset: auto var(--hx-space-32) var(--hx-space-16) auto;
-	z-index: 40;
+	z-index: var(--hx-layer-popover);
 	display: flex;
 	flex-direction: column;
 	box-sizing: border-box;
@@ -100,7 +100,7 @@ body:has(.home-page.hh-home:not(.hd-root)) .hd-band {
 	background: var(--hx-color-surface);
 	color: var(--hx-color-text);
 	box-shadow: var(--hx-shadow-overlay);
-	animation: hd-rise 180ms ease-out;
+	animation: hd-rise var(--hx-motion-rise) var(--hx-motion-ease-out);
 }
 @keyframes hd-rise {
 	from {
@@ -163,6 +163,11 @@ body:has(.home-page.hh-home:not(.hd-root)) .hd-band {
 }
 .hh-home :is(.hd-launch, .hd-row, .hd-icon):active {
 	background-image: linear-gradient(var(--hx-color-selected), var(--hx-color-selected));
+}
+@media (max-width: 719px) {
+	body:has(.hs-more[open]) .hh-home .hd-bar {
+		visibility: hidden;
+	}
 }
 /* Phone: a full-width bar in the bottom band, and the dock as a full-screen sheet. */
 @media (max-width: 560px) {

@@ -1,6 +1,8 @@
 // @harness-uid u_ad4mokrbuh
-/** The four board columns in board order. */
-export type StartColumnId = 'todo' | 'progress' | 'blocked' | 'done';
+import type { BoardColumnId } from './hubHomeBoardView.types';
+
+/** The board columns. */
+export type StartColumnId = BoardColumnId;
 
 /** What decides the column the iPhone board opens on. */
 export interface StartColumnInput {

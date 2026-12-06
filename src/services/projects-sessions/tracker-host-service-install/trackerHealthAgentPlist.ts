@@ -11,16 +11,38 @@ export function trackerHealthAgentPlist(
 	input: TrackerHostInstallInput,
 	service?: { path: string; logs: string[] }
 ): string {
-	const { executable, config } = input;
-	const check = ['tracker', 'health', '--alert', '--config', config];
 	const rotate = (service?.logs ?? []).flatMap((log) => ['--log', log]);
-	const program = service
-		? ['/bin/sh', '-c', followService, 'tracker-health', service.path, ...check, ...rotate]
-		: [executable, ...check];
 	const slots = trackerHealthTimes.map((time) => {
 		const [hour, minute] = time.split(':').map(Number);
 		return `<dict><key>Hour</key><integer>${hour}</integer><key>Minute</key><integer>${minute}</integer></dict>`;
 	});
+	const schedule = `<key>StartCalendarInterval</key>
+	<array>
+		${slots.join('\n\t\t')}
+	</array>`;
+	return agentPlist(label, input, { mode: '--alert', rotate, schedule }, service);
+}
+
+/** The one-minute self-recovery check. launchd never overlaps two runs of one agent. */
+export function trackerRecoveryAgentPlist(
+	label: string,
+	input: TrackerHostInstallInput,
+	service?: { path: string; logs: string[] }
+): string {
+	const schedule = '<key>StartInterval</key>\n\t<integer>60</integer>';
+	return agentPlist(label, input, { mode: '--recover', rotate: [], schedule }, service);
+}
+
+function agentPlist(
+	label: string,
+	{ executable, config }: TrackerHostInstallInput,
+	{ mode, rotate, schedule }: { mode: string; rotate: string[]; schedule: string },
+	service?: { path: string; logs: string[] }
+): string {
+	const check = ['tracker', 'health', mode, '--config', config];
+	const program = service
+		? ['/bin/sh', '-c', followService, 'tracker-health', service.path, ...check, ...rotate]
+		: [executable, ...check];
 	const output = service?.logs.at(-1);
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -32,10 +54,7 @@ export function trackerHealthAgentPlist(
 	<array>
 		${program.map(text).join('\n\t\t')}
 	</array>
-	<key>StartCalendarInterval</key>
-	<array>
-		${slots.join('\n\t\t')}
-	</array>${output ? `\n\t<key>StandardOutPath</key>\n\t${text(output)}\n\t<key>StandardErrorPath</key>\n\t${text(output)}` : ''}
+	${schedule}${output ? `\n\t<key>StandardOutPath</key>\n\t${text(output)}\n\t<key>StandardErrorPath</key>\n\t${text(output)}` : ''}
 </dict>
 </plist>
 `;

@@ -26,6 +26,7 @@
 			"CompletionCheckError.constructor",
 			"measureBaseline",
 			"assessReduction",
+			"verificationOnlyReduction",
 			"loadCompletionConfig",
 			"completionTurn",
 			"completionRecordPath",
@@ -91,6 +92,16 @@
 			{
 				"name": "assessReduction.assessment",
 				"type": "ModuleReductionAssessment",
+				"required": true
+			},
+			{
+				"name": "verificationOnlyReduction.input",
+				"type": "ModuleCompletionInput",
+				"required": true
+			},
+			{
+				"name": "verificationOnlyReduction.check",
+				"type": "CompletionCheck",
 				"required": true
 			},
 			{
@@ -161,6 +172,11 @@
 			{
 				"name": "askCompletion.readOnly",
 				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "askCompletion.receipt",
+				"type": "CompletionReceipt",
 				"required": true
 			},
 			{
@@ -237,6 +253,10 @@
 			{
 				"name": "assessReduction",
 				"type": "unknown"
+			},
+			{
+				"name": "verificationOnlyReduction",
+				"type": "boolean"
 			},
 			{
 				"name": "loadCompletionConfig",
@@ -349,6 +369,29 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "verificationOnlyReduction",
+				"inputs": [
+					{
+						"name": "verificationOnlyReduction.input",
+						"type": "ModuleCompletionInput",
+						"required": true
+					},
+					{
+						"name": "verificationOnlyReduction.check",
+						"type": "CompletionCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "verificationOnlyReduction",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -492,6 +535,11 @@
 					{
 						"name": "askCompletion.readOnly",
 						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "askCompletion.receipt",
+						"type": "CompletionReceipt",
 						"required": true
 					}
 				],
@@ -724,6 +772,11 @@
 		},
 		{
 			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.agents-providers-module-task-repository-task-usage",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -6,6 +6,7 @@ struct BrokerSettingsView: View {
     @Binding var alertsEnabled: Bool
     @State private var publicEnrollment: PublicEnrollment?
     @State private var showPairing = false
+    @State private var moveAvailable = false
 
     var body: some View {
         NavigationStack {
@@ -13,6 +14,7 @@ struct BrokerSettingsView: View {
                 Section {
                     Button("Pair a computer", systemImage: "qrcode.viewfinder") { showPairing = true }
                         .accessibilityIdentifier("pair-computer")
+                    if moveAvailable { CredentialVaultMoveRow(model: model) }
                 }
                 ForEach(model.connections) { connection in
                     Section(connection.machine.title) {
@@ -56,6 +58,7 @@ struct BrokerSettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .modifier(CredentialVaultMoveAvailability(model: model, available: $moveAvailable))
             .sheet(isPresented: $showPairing) { PairingView(model: model) }
             .sheet(item: $publicEnrollment) { enrollment in
                 EnrollmentView(enrollment: enrollment)
@@ -86,6 +89,11 @@ private struct BrokerConnectionView: View {
                     Text("Recovery").tag(DeviceRole.recovery)
                 }
             }
+            if connection.configuration.role == .approver {
+                NavigationLink("Pair browser viewer") {
+                    BrowserViewerPairingView(model: model, connection: connection)
+                }
+            }
         }
         .navigationTitle(connection.machine.title)
         .toolbar {
@@ -101,5 +109,54 @@ private struct BrokerConnectionView: View {
             }
         }
 
+    }
+}
+
+@available(iOS 17.0, *)
+private struct BrowserViewerPairingView: View {
+    let model: VaultModel
+    let connection: BrokerConnection
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var code = ""
+    @State private var paired = false
+    @State private var submission: Task<Void, Never>?
+
+    var body: some View {
+        Form {
+            LabeledContent("Computer", value: connection.machine.title)
+            if connection.fixture != nil { Text("MOCK").font(.caption).foregroundStyle(.secondary) }
+            if paired {
+                Label("Browser viewer paired", systemImage: "checkmark.circle")
+            } else {
+                Section {
+                    ProtectedField("Six-digit code", text: $code, secure: true, keyboard: .numberPad)
+                        .frame(minHeight: 28)
+                    Button("Approve viewer", action: approve)
+                        .disabled(!BrokerProtocol.validViewerCode(code) || submission != nil || model.workInProgress)
+                    if submission != nil { ProgressView("Approving") }
+                } footer: {
+                    Text("Enter the code shown on the private browser viewer.")
+                }
+            }
+        }
+        .navigationTitle("Pair browser viewer")
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { clear() }
+        }
+        .onDisappear(perform: clear)
+    }
+
+    private func approve() {
+        let submitted = code
+        code = ""
+        submission = Task {
+            paired = await model.approveBrowserViewer(code: submitted, at: connection)
+            submission = nil
+        }
+    }
+
+    private func clear() {
+        code = ""
+        submission?.cancel()
     }
 }

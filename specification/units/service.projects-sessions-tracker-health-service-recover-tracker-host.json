@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-health-service-recover-tracker-host",
+	"uid": "u_qxtkc33atb",
+	"kind": "service",
+	"title": "recoverTrackerHost",
+	"responsibility": "Run one self-recovery check: status call and launch dispatch round-trip; restart the service after two failures and record it on thxahb.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-health-service/recoverTrackerHost.ts",
+			"src/services/projects-sessions/tracker-health-service/recoverTrackerHost.types.ts"
+		],
+		"symbols": [
+			"recoverTrackerHost",
+			"TrackerRecoveryStatus",
+			"TrackerRecoveryFailure",
+			"TrackerRecoveryState",
+			"TrackerRecoveryOutcome",
+			"TrackerRecoveryPorts"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "recoverTrackerHost.config",
+				"type": "TrackerNodeConfig",
+				"required": true
+			},
+			{
+				"name": "recoverTrackerHost.ports",
+				"type": "TrackerRecoveryPorts",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "recoverTrackerHost",
+				"type": "Promise<TrackerRecoveryOutcome>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "recoverTrackerHost",
+				"inputs": [
+					{
+						"name": "recoverTrackerHost.config",
+						"type": "TrackerNodeConfig",
+						"required": true
+					},
+					{
+						"name": "recoverTrackerHost.ports",
+						"type": "TrackerRecoveryPorts",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recoverTrackerHost",
+						"type": "Promise<TrackerRecoveryOutcome>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-tracker-health-service-tracker-health-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-health-service-tracker-recovery-failure",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-health-service/recoverTrackerHost.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-health-service/recoverTrackerHost.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

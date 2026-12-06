@@ -30,6 +30,7 @@ struct ReleaseDriver {
     static func main() throws {
         let input = FileHandle.standardInput.readDataToEndOfFile()
         if CommandLine.arguments.contains("--stored-hints") { return try storedHints() }
+        if CommandLine.arguments.contains("--shown") { return try shown(input) }
         let command = try JSONDecoder().decode(Command.self, from: input)
         do {
             let release = VaultRelease(request: command.request, code: command.code ?? "")
@@ -39,6 +40,18 @@ struct ReleaseDriver {
         } catch {
             print("{\"refused\":\"\(error)\"}")
         }
+    }
+
+    /// Which queued requests the inbox shows, by the rule the app applies to each poll.
+    private static func shown(_ input: Data) throws {
+        struct Poll: Decodable {
+            let serverTime: Int64
+            let requests: [BrokerRequest]
+        }
+        let poll = try JSONDecoder().decode(Poll.self, from: input)
+        let clock = try BrokerClock(serverTime: poll.serverTime)
+        let result = poll.requests.map { clock.remaining($0) > 0 }
+        FileHandle.standardOutput.write(try JSONEncoder().encode(result))
     }
 
     /// The username and website kept outside the seal must be the ones sealed inside it.

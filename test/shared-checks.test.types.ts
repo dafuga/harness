@@ -8,6 +8,7 @@ export interface Fixture {
 	second: string;
 	failing: string;
 	notes: string;
+	started: string;
 }
 
 export interface Measurement {

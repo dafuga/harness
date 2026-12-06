@@ -17,8 +17,9 @@ export type TrackerPhoneFetcher = (url: URL, init: RequestInit) => Promise<Respo
 export interface RemoteDeviceSessionsOptions {
 	shared: Omit<
 		DeviceSessionOptions,
-		'host' | 'device' | 'grant' | 'epoch' | 'trackerPull' | 'trackerPush'
+		'host' | 'device' | 'grant' | 'epoch' | 'trackerPull' | 'trackerPush' | 'homeChat'
 	> & {
+		homeChat?: (input: Record<string, unknown>, approvedPlatform: string) => Promise<unknown>;
 		trackerPhone?: string;
 		trackerFetcher?: TrackerPhoneFetcher;
 		trackerWrite?: { device: string; token: string };

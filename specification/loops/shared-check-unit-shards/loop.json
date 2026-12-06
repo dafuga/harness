@@ -1,0 +1,45 @@
+{
+	"name": "shared-check-unit-shards",
+	"goal": "Root unit tests use a bounded worker budget and an available primary Mac can run an exact complementary shard.",
+	"createdAt": "2026-11-28T23:36:29.236Z",
+	"updatedAt": "2026-11-28T23:44:16.982Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:40:41.458Z",
+			"evidence": "MB2 release unit checks reserve up to four workers from live capacity, reduce to one when a larger reservation no longer fits, and delegate a complementary shard of an exact published main tree to the primary only when Tracker reports headroom. Primary uses its existing queue lock and resource admission."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:44:15.929Z",
+			"evidence": "The root unit step reserves workers just in time up to four, dispatches an exact complementary published-main shard through Tracker only with primary headroom, and falls back locally if unavailable."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:44:16.982Z",
+			"evidence": "MB2 one-worker suite passed 13 cases including worker sizing, complementary selection, primary failure and timeout handling, busy fallback, and closure of isolated queue children."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

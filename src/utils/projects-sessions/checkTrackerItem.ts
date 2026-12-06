@@ -33,7 +33,7 @@ export function checkTrackerItem(
 
 	for (const row of rows) {
 		if (!isCandidate(row, options.excludeId)) continue;
-		const match = matchRow(probe, row, options.agent);
+		const match = matchRow(probe, row, options.agent) ?? submittedMatch(probe, row, options.agent);
 		if (match) matches[row.status === 'ignored' ? 'ignored' : 'open'].push(match);
 	}
 	return { ignored: rank(matches.ignored), open: rank(matches.open) };
@@ -113,6 +113,17 @@ function matchRow(
 		same_agent: Boolean(agent) && row.agent === agent,
 		...(ignored ? ignoredDetails(row) : {})
 	};
+}
+
+/** A resubmitted long title matches the full one; the result still shows the stored title. */
+function submittedMatch(
+	probe: Set<string>,
+	row: TrackerCandidateRow,
+	agent: unknown
+): TrackerItemMatch | undefined {
+	if (!row.submitted_title || row.submitted_title === row.title) return undefined;
+	const match = matchRow(probe, { ...row, title: row.submitted_title }, agent);
+	return match && { ...match, title: row.title };
 }
 
 function ignoredDetails(row: TrackerCandidateRow) {

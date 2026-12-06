@@ -50,9 +50,20 @@ export function checkMain(repo: string): string {
 			'--no-auto-gc',
 			'--no-write-fetch-head',
 			'origin',
-			'+refs/heads/main:refs/harness/check-base'
+			'+HEAD:refs/harness/check-base'
 		]);
 		return checkCommit(repo, 'refs/harness/check-base');
+	}
+	return defaultLocalBase(repo);
+}
+
+function defaultLocalBase(repo: string): string {
+	for (const ref of ['refs/heads/main', 'refs/heads/dev', 'HEAD']) {
+		try {
+			return checkCommit(repo, ref);
+		} catch {
+			/* Try the next local integration base candidate. */
+		}
 	}
 	return checkCommit(repo, 'refs/heads/main');
 }

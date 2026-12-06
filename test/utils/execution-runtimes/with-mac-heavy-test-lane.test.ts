@@ -14,10 +14,21 @@ test('recognizes the standard suite commands without queuing routine type checks
 		['bun', 'scripts/run-checks.ts', '--part', 'desktop'],
 		['sh', '-c', 'PROJECT_REPORTS_ASSET_STORAGE=local playwright test && bun run test:shell'],
 		['sh', '-c', 'bun run --cwd packages/hub check && bun run --cwd packages/hub test:e2e'],
-		['vitest', 'run', 'test/resources-cli.e2e.test.ts']
+		['vitest', 'run', 'test/resources-cli.e2e.test.ts'],
+		['/bin/sh', '-c', "vitest run --exclude='test/desktop e2e/*.e2e.test.ts' test/cli.e2e.test.ts"],
+		['vitest', 'run', '--exclude', 'test/**/*.e2e.test.ts', 'test/cli.e2e.test.ts']
 	];
 	expect(commands.every(isHeavyTestCommand)).toBe(true);
 	expect(isHeavyTestCommand(['sh', '-c', 'tsc --noEmit "$@"', '--'])).toBe(false);
+	const unitCommands = [
+		['sh', '-c', 'vitest run --exclude "test/**/*.e2e.test.ts" "$@"', '--'],
+		['/bin/sh', '-c', 'vitest run --exclude "test/**/*.e2e.test.ts" test/queue.test.ts'],
+		['sh', '-c', "vitest run --exclude='test/desktop e2e/*.e2e.test.ts' test/queue.test.ts"],
+		['vitest', 'run', '--exclude', 'test/desktop e2e/*.e2e.test.ts', 'test/queue.test.ts'],
+		['vitest', 'run', '--exclude=test/**/*.e2e.test.ts', 'test/queue.test.ts']
+	];
+	for (const command of unitCommands)
+		expect(isHeavyTestCommand(command), command.join(' ')).toBe(false);
 });
 
 test.skipIf(process.platform !== 'darwin')(

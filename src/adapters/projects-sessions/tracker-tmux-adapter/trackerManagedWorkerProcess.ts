@@ -22,6 +22,7 @@ import { managedTmuxEnvironment, missingTmuxSession } from './trackerTmuxClose';
 import { trackerManagedProviderEnvironment } from './trackerManagedProviderCommands';
 import { trackerCpuBudgetEnvironment } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerStartupCause } from './trackerStartupCause';
+import { confirmGeminiWorktreeTrust } from './trackerClaudeTrust';
 
 export const workerScript = `#!/bin/sh
 set -u
@@ -41,11 +42,28 @@ began=$(/bin/date +%s)
 "$@"
 result=$?
 remove_guest_auth
-# A launch that dies within a minute leaves its cause only on the pane, which is about to close.
-if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ] && [ "$(($(/bin/date +%s) - began))" -le 60 ]; then
-	"$HARNESS_TRACKER_TMUX" -L "$HARNESS_TRACKER_SOCKET" capture-pane -p -J -S -16 -t "=$HARNESS_TRACKER_PANE:" 2>/dev/null |
-		/usr/bin/grep -iE '^[[:space:]]*(error|fatal):[[:space:]]' | /usr/bin/tail -n 1 |
-		/usr/bin/head -c 500 > "$run_dir/startup-error"
+capture_pane() {
+	"$HARNESS_TRACKER_TMUX" -L "$HARNESS_TRACKER_SOCKET" capture-pane -p -J -S -16 -t "=$HARNESS_TRACKER_PANE:" 2>/dev/null
+}
+if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
+	if [ "\${HARNESS_TRACKER_GEMINI:-}" = 1 ]; then
+		# Retain fixed diagnostics only. Provider error text can contain request data.
+		capture_pane | /usr/bin/awk '
+			{ line = tolower($0) }
+			line ~ /^[[:space:]]*(error:|fatal:|✖|✕)/ {
+				if (line ~ /resource_exhausted|http[[:space:]]+429|quota (reached|exhausted|exceeded)|exhausted your capacity/) {
+					cause = "Error: Gemini baseline quota exhausted"
+				} else {
+					cause = "Error: Gemini reported a provider failure"
+				}
+			}
+			END { if (cause != "") print cause }
+		' > "$run_dir/startup-error"
+	elif [ "$(($(/bin/date +%s) - began))" -le 60 ]; then
+		# Other providers retain their existing startup-only diagnostic.
+		capture_pane | /usr/bin/grep -iE '^[[:space:]]*(error|fatal):[[:space:]]' | /usr/bin/tail -n 1 |
+			/usr/bin/head -c 500 > "$run_dir/startup-error"
+	fi
 fi
 printf '%s\\n' "$result" > "$run_dir/exit.tmp"
 /bin/mv "$run_dir/exit.tmp" "$run_dir/exit"
@@ -69,12 +87,14 @@ function launchEnvironment(
 		`HARNESS_TRACKER_TMUX=${tmux}`,
 		`HARNESS_TRACKER_SOCKET=${trackerSocket(node, socket)}`,
 		`HARNESS_TRACKER_PANE=${pane}`,
+		...(command.argv.includes('--prompt-interactive') ? ['HARNESS_TRACKER_GEMINI=1'] : []),
 		...(command.image ? [`HARNESS_TASK_DOCKER_IMAGE=${command.image}`] : []),
 		...(command.image && guestAuthFile ? [`HARNESS_TRACKER_GUEST_AUTH_FILE=${guestAuthFile}`] : []),
 		...(cpuBudget ? trackerCpuBudgetEnvironment(cpuBudget) : [])
 	];
 }
 
+/** Start a detached worker. Outside the home project, lower priority lets Harbor win contention. */
 export async function launchTmux(
 	target: TrackerManagedTarget,
 	receipt: TrackerManagedReceipt,
@@ -85,8 +105,7 @@ export async function launchTmux(
 	const { node, socket, token } = receipt;
 	const { script, command, cpuBudget } = execution;
 	const environment = launchEnvironment(target, receipt, execution);
-	// Outside the home project, lower priority lets Harbor win contention.
-	const priority = cpuBudget ? ['/usr/bin/nice', '-n', '10'] : [];
+	const gemini = environment.includes('HARNESS_TRACKER_GEMINI=1');
 	const created = await runTrackerHostCommand(
 		tmux,
 		[
@@ -101,6 +120,7 @@ export async function launchTmux(
 			...(windowName ? ['-n', windowName] : []),
 			'-e',
 			`HARNESS_TRACKER_ATTEMPT=${token}`,
+			...(gemini ? ['-e', 'HARNESS_TRACKER_GEMINI=1'] : []),
 			'-c',
 			worktree,
 			'/usr/bin/env',
@@ -110,14 +130,25 @@ export async function launchTmux(
 			script,
 			dirname(script),
 			token,
-			...priority,
+			...(cpuBudget ? ['/usr/bin/nice', '-n', '10'] : []),
 			...command.argv
 		],
 		signal
 	);
-	return created.code === 0
-		? undefined
-		: trackerStartupCause(`tmux could not start the session: ${created.stderr}`);
+	if (created.code !== 0)
+		return trackerStartupCause(`tmux could not start the session: ${created.stderr}`);
+	if (gemini)
+		await confirmGeminiWorktreeTrust(
+			{
+				tmux,
+				socket: trackerSocket(node, socket),
+				name: receipt.tmux,
+				token,
+				directory: dirname(script)
+			},
+			signal
+		);
+	return undefined;
 }
 
 export function trackerSocket(node: string, socket?: TrackerManagedReceipt['socket']): string {

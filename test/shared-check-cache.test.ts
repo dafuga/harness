@@ -15,6 +15,12 @@ const script = `
 			const tree = checkGit(repo, ['hash-object', '-t', 'tree', '--stdin'], '');
 			const candidate = { repo, tree, base: '', commit: '' };
 			const check = { id: 'unit', command: ['bun', 'unit.ts'] };
+			const pending = { id: 'interrupted', repo, item: 'fixture123', commit: 'head', priority: 'normal', exact: true, release: false };
+			firstHost.add(pending);
+			const reopened = new CheckQueue(firstHost.home);
+			reopened.add({ ...pending, id: 'retry' });
+			const pendingIds = reopened.pending().map(({ id }) => id);
+			reopened.close();
 			const writer = new SharedCheckCache(firstHost, candidate, remote);
 			const reader = new SharedCheckCache(secondHost, candidate, remote);
 			const { signal } = new AbortController();
@@ -37,7 +43,7 @@ const script = `
 			const refs = checkGit(remote, ['for-each-ref', '--format=%(objectname)', 'refs/harness/check-cache']);
 			console.log(JSON.stringify({
 				local: writer.source(check), remote: reader.source(check),
-				executions, executed,
+				executions, executed, pendingIds,
 				inflight: checkGit(remote, ['for-each-ref', '--format=%(refname)', 'refs/harness/check-inflight']),
 				changed: reader.source(modified), differentTree: differentTree.source(check),
 				receiptContents: checkGit(remote, ['ls-tree', refs])
@@ -65,6 +71,7 @@ test('two host databases reuse only the exact tree and check receipt from a shar
 			receiptContents: '',
 			executions: 1,
 			executed: [true, false],
+			pendingIds: ['interrupted'],
 			inflight: ''
 		});
 	} finally {

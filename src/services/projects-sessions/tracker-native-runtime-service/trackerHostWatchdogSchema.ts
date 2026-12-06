@@ -41,6 +41,11 @@ export const trackerWatchdogAlerts = z.record(
 		reason: z.string(),
 		identity: z.string(),
 		at: z.number(),
-		slots: z.string().max(2000).optional()
+		slots: z.string().max(2000).optional(),
+		/** Set on a carrier for delivery only: the older messages it stands for, and their time. */
+		earlier: z.int().positive().optional(),
+		queued_at: z.number().optional(),
+		/** Set on a carrier for delivery only: the other items that were sent the same text. */
+		also: z.array(z.string()).optional()
 	})
 );

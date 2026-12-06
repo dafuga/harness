@@ -8,12 +8,32 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["packages/hub/src/routes/browserApi.ts", "packages/hub/src/utils/browserApi.ts"],
-		"symbols": ["browserApi", "Query", "BrowserApi", "ApiFailure", "browserApi"]
+		"source": [
+			"packages/hub/src/routes/BrowserApiRequestError.ts",
+			"packages/hub/src/routes/browserApi.ts",
+			"packages/hub/src/routes/browserApi.types.ts",
+			"packages/hub/src/utils/browserApi.ts"
+		],
+		"symbols": [
+			"BrowserApiRequestError",
+			"BrowserApiRequestError.constructor",
+			"browserApi",
+			"BrowserApiRequestError",
+			"Query",
+			"BrowserApi",
+			"ApiFailure",
+			"browserApi"
+		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "BrowserApiRequestError.constructor.message",
+				"type": "string",
+				"required": true,
+				"description": "Readable refusal text, passed unchanged to Error; the instance is named BrowserApiRequestError."
+			},
 			{
 				"name": "browserApi.fetcher",
 				"type": "typeof fetch",
@@ -70,7 +90,28 @@
 				"errorStatus": "declared"
 			}
 		],
-		"initialization": []
+		"initialization": [
+			{
+				"name": "BrowserApiRequestError.constructor",
+				"inputs": [
+					{
+						"name": "BrowserApiRequestError.constructor.message",
+						"type": "string",
+						"required": true,
+						"description": "Readable refusal text, passed unchanged to Error; the instance is named BrowserApiRequestError."
+					}
+				],
+				"outputs": [
+					{
+						"name": "BrowserApiRequestError.constructor",
+						"type": "unknown",
+						"description": "Error instance named BrowserApiRequestError that carries the supplied message."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
 	},
 	"dependencies": [
 		{

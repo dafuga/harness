@@ -9,7 +9,7 @@ export async function fetchNativeTracker(
 	request: NativeTrackerRequest,
 	actor: string
 ) {
-	return fetch(`http://127.0.0.1:${config.apiPort}/native/v1${request.path}`, {
+	const response = await fetch(`http://127.0.0.1:${config.apiPort}/native/v1${request.path}`, {
 		method: request.method,
 		body: JSON.stringify(request.body),
 		headers: {
@@ -23,4 +23,7 @@ export async function fetchNativeTracker(
 		...({ timeout: false } as object),
 		signal: AbortSignal.timeout(trackerRequestTimeout(request.path))
 	});
+	if (response.headers.has('x-tracker-title-shortened'))
+		console.error('tracker: warning: title shortened. Original title saved in the notes.');
+	return response;
 }

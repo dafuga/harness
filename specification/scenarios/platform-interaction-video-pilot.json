@@ -40,7 +40,7 @@
 			"id": "record-video-pilot",
 			"kind": "e2e",
 			"runner": "command",
-			"target": "bun packages/reports/tests/e2e/record-video-pilot.ts platform-interaction-video-pilot",
+			"target": "bun packages/reports/tests/e2e/record-video-pilot.ts platform-interaction-video-pilot --focused-platform-check",
 			"timeoutMs": 600000
 		}
 	],

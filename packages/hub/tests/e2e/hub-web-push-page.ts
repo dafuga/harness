@@ -9,6 +9,11 @@ export const sizes = {
 export async function shot(page: Page, name: string) {
 	if (process.env.TAKE_SCREENSHOT !== 'true') return;
 	const directory = process.env.SCREENSHOT_DIR ?? 'test-results/web-push';
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		const images = Array.from(document.images).filter((image) => image.getClientRects().length);
+		await Promise.all(images.map((image) => image.decode()));
+	});
 	await page.screenshot({ path: `${directory}/${name}.png`, animations: 'disabled' });
 }
 
@@ -16,7 +21,9 @@ export async function open(page: Page, size: keyof typeof sizes, address = '/') 
 	await page.setViewportSize(sizes[size]);
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	await page.goto(address);
-	await expect(page.getByRole('region', { name: 'Overall numbers' })).toBeVisible();
+	await expect(
+		page.getByRole('navigation', { name: size === 'phone' ? 'Main tabs' : 'Pages' })
+	).toBeVisible();
 }
 
 export const row = (page: Page) => page.getByRole('group', { name: 'Notifications' });

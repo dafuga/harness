@@ -2,9 +2,6 @@ import { proveTrackerLandingCli } from './support/trackerLandingCliFixture';
 import { proveTrackerTmuxRecovery, tmuxExecutable } from './support/trackerRecoveryFixture';
 import { existsSync, realpathSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { TrackerDispatchRepository } from '../src/repositories/projects-sessions/TrackerDispatchRepository';
-import { TrackerPersistenceService } from '../src/services/projects-sessions/TrackerPersistenceService';
 import { once } from 'node:events';
 import { connect, createServer } from 'node:net';
 import { expect, test } from 'vitest';
@@ -24,6 +21,7 @@ import {
 } from './support/trackerNodeProcess';
 import type { TrackerNodeFixture } from './support/trackerNodeProcess.types';
 import { withTempDir } from './support/temporary';
+import { qualifyWatchdogInbox, seedSpokeRun } from './support/verifyCosDryRun';
 import { verifyTrackerRollback } from './support/verifyTrackerRollback';
 import { proveTrackerJobCommands } from './support/trackerBoxJobCli';
 
@@ -72,31 +70,34 @@ test('foreground hub and spoke converge over signed loopback and route compatibi
 	});
 }, 70_000);
 
-function seedSpokeRun({ config }: TrackerNodeFixture) {
-	const database = new DatabaseSync(config.database);
-	try {
-		const store = new TrackerPersistenceService(database, config.node);
-		new TrackerDispatchRepository(store);
-		store.appendLocal({
-			itemId: 'spokerun22',
-			fields: {
-				title: 'Synthetic running spoke item',
-				status: 'in_progress',
-				kind: 'task',
-				auto: 'spoke-token'
+test('watchdog CLI acknowledges a receipt and routes a peer alert to its running item only', async () => {
+	await withTempDir('hnt-watchdog-cli-', async (temporary) => {
+		const root = realpathSync(temporary);
+		trackerFixtureFiles(root);
+		const [apiPort, syncPort] = await freeTrackerPorts(2);
+		const tracker = writeTrackerFixture(root, {
+			...fixtureConfig(root, 'synthetic-spoke', apiPort),
+			role: 'hub',
+			syncPort,
+			hostEffects: {
+				mode: 'active',
+				checkpoint: 'fixture-migration-01',
+				watchdog: { transcriptRoots: [join(root, 'fixture-transcripts')] }
 			}
 		});
-		const now = Date.now();
-		database
-			.prepare(
-				`INSERT INTO runs (id, item_id, auto_token, rung, cli, model, state, queued_at, started_at)
-			VALUES (22, 'spokerun22', 'spoke-token', 'sol', 'codex', 'gpt-6.2-sol', 'running', ?, ?)`
-			)
-			.run(now, now);
-	} finally {
-		database.close();
-	}
-}
+		seedSpokeRun(tracker);
+		const owner = await startTrackerFixture(tracker);
+		try {
+			await measureWorkload(
+				'service.projects-sessions-tracker-node',
+				'watchdog-cli-peer-and-receipt',
+				() => qualifyWatchdogInbox(tracker)
+			);
+		} finally {
+			expect((await owner.stop()).code).toBe(0);
+		}
+	});
+}, 30_000);
 
 test('startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop', async () => {
 	await withTempDir('hnt-', async (temporary) => {
@@ -133,7 +134,7 @@ test('startup refuses an unfenced role or competing API, sync or journal owner a
 }, 25_000);
 
 test(
-	'a coordination-only hub lands a rebased PR using an exact receipt and pinned GitHub request',
+	'a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt',
 	proveTrackerLandingCli,
 	60000
 );
@@ -160,10 +161,8 @@ async function verifyCompetingOwners(
 		});
 		expect((await finishedTrackerProcess(second, serveTrackerArgs(second))).code).toBe(1);
 	}
-	expect(await fixtureTrackerJson(hub, ['status'])).toMatchObject({
-		node: 'fenced-hub',
-		role: 'hub'
-	});
+	const status = await fixtureTrackerJson(hub, ['status']);
+	expect(status).toMatchObject({ node: 'fenced-hub', role: 'hub' });
 	return id;
 }
 

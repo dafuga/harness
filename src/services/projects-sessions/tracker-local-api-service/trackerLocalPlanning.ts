@@ -14,6 +14,7 @@ import {
 } from '../../../utils/projects-sessions/trackerPlanning';
 import type { TrackerArtifact } from '../../../utils/projects-sessions/trackerPlanning.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { readyTrackerReview } from './readyTrackerReview';
 import { readItemBody } from './trackerLocalItemMutation';
 
 export async function writeTrackerPlanning(
@@ -29,9 +30,10 @@ export async function writeTrackerPlanning(
 	const merge = body.merge_links === true;
 	if (merge && (target.verb !== 'artifact' || next !== 'build'))
 		throw trackerItemError('merge-links is available for build artifacts');
+	const artifact = target.verb === 'artifact' ? encodeTrackerArtifact(body.artifact) : null;
 	const replacement =
 		target.verb === 'artifact'
-			? { [`planning_artifact_${next}`]: encodeTrackerArtifact(body.artifact) }
+			? { [`planning_artifact_${next}`]: artifact }
 			: { [`planning_promotion_${next}`]: JSON.stringify({ by: actor, at: trackerIsoTime(now) }) };
 	const links = merge ? artifactLinks(body.artifact) : undefined;
 	const id = store.commitLocal(() => {
@@ -46,7 +48,7 @@ export async function writeTrackerPlanning(
 			? {
 					planning_artifact_build: mergeArtifactLinks(trackerPlanning(item).artifacts.build, links)
 				}
-			: replacement;
+			: { ...replacement, ...readyTrackerReview(item, next, artifact) };
 		return { result: item.id, operation: { itemId: item.id, fields, actor } };
 	});
 	return items.getStored(id);

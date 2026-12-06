@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-board-column-swipe",
+	"uid": "u_hbcsw4ipe2",
+	"kind": "function",
+	"title": "hubBoardColumnSwipe",
+	"responsibility": "Moves the one column a phone shows on the Home board to its neighbour on a sideways swipe.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/hubBoardColumnSwipe.ts"],
+		"symbols": ["boardColumnSwipe"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "boardColumnSwipe.current",
+				"type": "() => BoardColumnId",
+				"required": true,
+				"description": "Returns the column now shown."
+			},
+			{
+				"name": "boardColumnSwipe.select",
+				"type": "(column: BoardColumnId) => void",
+				"required": true,
+				"description": "Shows the neighbouring column; not called when a swipe has no neighbour or is not a sideways swipe."
+			}
+		],
+		"outputs": [
+			{
+				"name": "boardColumnSwipe",
+				"type": "Attachment<HTMLElement>",
+				"description": "An attachment for the element holding the columns. It listens only while the viewport is at most 700px wide."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "boardColumnSwipe",
+				"inputs": [
+					{
+						"name": "boardColumnSwipe.current",
+						"type": "() => BoardColumnId",
+						"required": true,
+						"description": "Returns the column now shown."
+					},
+					{
+						"name": "boardColumnSwipe.select",
+						"type": "(column: BoardColumnId) => void",
+						"required": true,
+						"description": "Shows the neighbouring column; not called when a swipe has no neighbour or is not a sideways swipe."
+					}
+				],
+				"outputs": [
+					{
+						"name": "boardColumnSwipe",
+						"type": "Attachment<HTMLElement>",
+						"description": "An attachment for the element holding the columns. It listens only while the viewport is at most 700px wide."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-board-swipe",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-swipe-columns",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubBoardColumnSwipe.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubBoardColumnSwipe.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

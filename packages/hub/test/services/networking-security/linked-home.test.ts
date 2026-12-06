@@ -27,7 +27,31 @@ function link(answer: () => Promise<unknown>) {
 }
 
 test('every online linked computer is read without a click, and offline ones are only counted', async () => {
-	const one = link(async () => ready);
+	const at = '2026-11-30T00:00:00.000Z';
+	const history = Array.from({ length: 20 }, (_, index) => ({
+		id: `note-${index}`,
+		text: `Message ${index}`,
+		from: 'you',
+		at
+	}));
+	const question = { id: 'question', text: 'Is this ready?', from: 'agent', at };
+	const one = link(async () => ({
+		...ready,
+		agents: [
+			{
+				id: 'cos',
+				name: 'Chief of Staff',
+				state: 'needs-you',
+				itemId: 'item-1',
+				task: 'Review',
+				machine: null,
+				model: null,
+				since: at,
+				question: question.text,
+				messages: [...history, question]
+			}
+		]
+	}));
 	const links = new Map([['a'.repeat(64), one]]);
 	const service = new LinkedHomeService(
 		api([
@@ -40,6 +64,7 @@ test('every online linked computer is read without a click, and offline ones are
 	const result = await service.read();
 	expect(result).toMatchObject({ linked: 2, answered: 1 });
 	expect(result.snapshot?.overview).toMatchObject({ liveSessions: 0 });
+	expect(result.snapshot?.agents[0]?.messages).toEqual([...history.slice(1), question]);
 });
 
 test('the connection of a computer is kept for the next read and closed with the page', async () => {

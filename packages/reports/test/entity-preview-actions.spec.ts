@@ -114,7 +114,7 @@ for (const [name, size] of Object.entries(viewports)) {
 			expect(await where(tab)).toMatchObject({ commit, category: 'components', entity: ids.card });
 		}
 	});
-	test(`page cards show a title, screenshot and shared usage footer at ${name} width`, async ({
+	test(`page cards show a title and screenshot without an empty usage footer at ${name} width`, async ({
 		page: tab
 	}) => {
 		await tab.setViewportSize(size);
@@ -122,7 +122,7 @@ for (const [name, size] of Object.entries(viewports)) {
 		await ready(tab);
 		await capture(tab, `compact-page-${name}`, moduleCard.units);
 		const card = tab.getByRole('article', { name: 'Orders page', exact: true });
-		await expect(card.getByRole('group', { name: 'Used In', exact: true })).toHaveText('Used In—');
+		await expect(card.getByRole('group', { name: 'Used In', exact: true })).toHaveCount(0);
 		await expect(card.getByRole('heading', { name: 'Orders page', exact: true })).toBeVisible();
 		await expect(card.locator('button, .hx-verdict, .ex-fact')).toHaveCount(0);
 		const action = card.getByRole('link', { name: 'Open Orders page', exact: true });

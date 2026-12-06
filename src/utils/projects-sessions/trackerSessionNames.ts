@@ -20,6 +20,7 @@ const genericNames = new Set([
 /**
  * "Project: title", used for the tmux window, Claude Remote Control and `runs.session_name`.
  * tmux expands `#` sequences in window names, including `#(command)`, so they are removed.
+ * tmux treats a semicolon at the end of an argument as a command separator.
  */
 export function trackerSessionLabel(item: TrackerNamedItem, fallback = 'Tracker'): string {
 	const { title, project, agent } = item;
@@ -27,7 +28,8 @@ export function trackerSessionLabel(item: TrackerNamedItem, fallback = 'Tracker'
 	return `${name.charAt(0).toUpperCase()}${name.slice(1)}: ${title ?? ''}`
 		.replace(/#[({[]?/g, '')
 		.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ')
-		.slice(0, 80);
+		.slice(0, 80)
+		.replace(/;+$/, '');
 }
 
 /** The names a hand-launched session or window for this item may carry, ready to compare. */

@@ -54,7 +54,7 @@ async function attachEntity(
 		);
 		return { ...stored, attachment };
 	}
-	await new EvidenceRestoreService(root).restore();
+	await new EvidenceRestoreService(root).restore(stored.record.source.commit);
 	const previous = await identicalProof(root, entity, stored);
 	const attached = await new EvidenceAttachService(root).attach(
 		stored.record.source.commit,

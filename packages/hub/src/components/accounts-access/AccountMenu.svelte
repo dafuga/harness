@@ -21,6 +21,8 @@
 		>{session.actor.name}</hx-span
 	><hx-a href={resolve('/projects')} data-sveltekit-reload>Projects</hx-a>
 	<hx-a href={resolve('/devices')}>Devices</hx-a>
+	<!-- A project's bar has no room for it on a phone; Settings stays one step away. -->
+	{#if !projectId}<hx-a href={resolve('/settings')}>Settings</hx-a>{/if}
 	<hx-a href={resolve('/about') + '#download'}>Download</hx-a>{#if projectId}<hx-a
 			href={resolve('/projects/[projectId]/members', { projectId })}
 			data-sveltekit-reload>Members</hx-a

@@ -84,7 +84,11 @@
 			"AgentToolReview",
 			"AgentToolSafetyOptions",
 			"AgentToolScope",
-			"PreparedAgentTool"
+			"PreparedAgentTool",
+			"XFeedService",
+			"xFeedToolName",
+			"XFeedSnapshot",
+			"XFeedSource"
 		]
 	},
 	"contract": {
@@ -199,6 +203,16 @@
 		},
 		{
 			"unit": "service.agents-providers-platform-messaging",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-xfeed",
 			"via": "reexport",
 			"origin": "derived"
 		},

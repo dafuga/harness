@@ -12,6 +12,16 @@
 	margin: 0;
 	font-size: var(--hx-type-size-sm);
 }
+.detail .item-title,
+.rows .item-title {
+	display: -webkit-box;
+	min-width: 0;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
 .detail p,
 .detail blockquote {
 	margin: var(--hx-space-4) 0;

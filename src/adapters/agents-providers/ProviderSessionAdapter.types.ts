@@ -27,3 +27,10 @@ export interface TokenCountEvent {
 		total_token_usage?: Record<string, unknown>;
 	};
 }
+
+export interface GeminiLine {
+	event?: string;
+	conversation_id?: string;
+	step_update?: { usage?: { input_tokens?: unknown } };
+	result?: { usage?: { input_tokens?: unknown } };
+}

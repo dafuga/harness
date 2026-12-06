@@ -9,6 +9,9 @@ import { macSpecPage, phoneSpecPage, specTracker } from './support/viewSpecInbox
  */
 test.setTimeout(90_000);
 
+const legacyTitle =
+	'Review the notes service specification with the project team before preparing the integration schedule and sending the updated plan to the next shift';
+
 const sample = [
 	'# Notes service',
 	'| Part | Owner |',
@@ -32,9 +35,13 @@ async function readSpec(page: Page, shotName: string) {
 	const shot = async (name: string) => {
 		if (process.env.TAKE_SCREENSHOT !== 'true') return;
 		const directory = process.env.SCREENSHOT_DIR ?? 'test-results/view-spec';
+		await page.evaluate(() => document.fonts.ready.then(() => {}));
 		await page.screenshot({ path: `${directory}/${shotName}-${name}.png` });
 	};
 	await shot('chat');
+	const heading = page.getByRole('heading', { name: legacyTitle, exact: true });
+	await expect(heading).toHaveAttribute('title', legacyTitle);
+	await expect(heading).toHaveCSS('-webkit-line-clamp', '2');
 	await open.click();
 	const modal = page.getByRole('dialog', { name: /service\.md/ });
 	const reading = modal.getByRole('region', { name: 'Document' });
@@ -57,7 +64,7 @@ async function readSpec(page: Page, shotName: string) {
 async function spec() {
 	const proof = process.env.SPEC_PROOF_FILE;
 	const markdown = proof ? await readFile(proof, 'utf8') : sample;
-	return specTracker(markdown, process.env.SPEC_PROOF_TITLE ?? 'notes-service.md');
+	return specTracker(markdown, process.env.SPEC_PROOF_TITLE ?? 'notes-service.md', legacyTitle);
 }
 
 test('Mac: View spec reads the document and a tap in the modal answers', async ({ page }) => {

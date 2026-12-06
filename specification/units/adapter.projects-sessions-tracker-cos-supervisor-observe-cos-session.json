@@ -1,0 +1,184 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-cos-supervisor-observe-cos-session",
+	"uid": "u_utmorzeusn",
+	"kind": "adapter",
+	"title": "observeCosSession",
+	"responsibility": "Owns the observeCosSession integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/tracker-cos-supervisor/observeCosSession.ts",
+			"src/adapters/projects-sessions/tracker-cos-supervisor/observeCosSession.types.ts"
+		],
+		"symbols": [
+			"cosTmux",
+			"observeCosSession",
+			"cosConversationSaved",
+			"CosProcess",
+			"CosRegistryEntry"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "cosTmux.options",
+				"type": "CosSupervisorOptions",
+				"required": true
+			},
+			{
+				"name": "cosTmux.args",
+				"type": "string[]",
+				"required": false
+			},
+			{
+				"name": "observeCosSession.options",
+				"type": "CosSupervisorOptions",
+				"required": true
+			},
+			{
+				"name": "observeCosSession.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "cosConversationSaved.options",
+				"type": "CosSupervisorOptions",
+				"required": true
+			},
+			{
+				"name": "cosConversationSaved.sessionId",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "cosTmux",
+				"type": "string[]"
+			},
+			{
+				"name": "observeCosSession",
+				"type": "Promise<CosObservation>"
+			},
+			{
+				"name": "cosConversationSaved",
+				"type": "boolean"
+			}
+		],
+		"errors": [
+			{
+				"name": "DOMException",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "cosTmux",
+				"inputs": [
+					{
+						"name": "cosTmux.options",
+						"type": "CosSupervisorOptions",
+						"required": true
+					},
+					{
+						"name": "cosTmux.args",
+						"type": "string[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosTmux",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "observeCosSession",
+				"inputs": [
+					{
+						"name": "observeCosSession.options",
+						"type": "CosSupervisorOptions",
+						"required": true
+					},
+					{
+						"name": "observeCosSession.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "observeCosSession",
+						"type": "Promise<CosObservation>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cosConversationSaved",
+				"inputs": [
+					{
+						"name": "cosConversationSaved.options",
+						"type": "CosSupervisorOptions",
+						"required": true
+					},
+					{
+						"name": "cosConversationSaved.sessionId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosConversationSaved",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-cos-supervisor-cos-host-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-cos-supervisor/observeCosSession.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-cos-supervisor/observeCosSession.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -7,7 +7,10 @@ import { explorerBehavior } from '../src/utils/explorer-ui/explorerBehavior';
 import { explorerEntities } from '../src/utils/explorer-ui/explorerEntities';
 import { explorerEvidence } from '../src/utils/explorer-ui/explorerEvidence';
 import { explorerHistory } from '../src/utils/explorer-ui/explorer-history/explorerHistory';
-import { explorerRelations } from '../src/utils/explorer-ui/explorerRelations';
+import {
+	explorerRelations,
+	explorerRelationsReader
+} from '../src/utils/explorer-ui/explorerRelations';
 import { index, record, revision } from './entityFixture';
 import { commits } from './entityUnits';
 
@@ -104,7 +107,7 @@ export function lens(shown: View, history: HarnessIndex = index): EntityLens {
 	const revisions = { head: shown.head, parent: shown.parent };
 	return {
 		href: placePath,
-		relations: (id) => explorerRelations(shown.head, id),
+		relations: explorerRelationsReader(shown.head),
 		evidence: (unit) => explorerEvidence(shown.scope, revisions, unit),
 		behavior: (unit) => explorerBehavior(explorerEvidence(shown.scope, revisions, unit)),
 		history: (id) => explorerHistory(history, shown.scope, id)

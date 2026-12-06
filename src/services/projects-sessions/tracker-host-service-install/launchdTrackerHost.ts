@@ -6,33 +6,52 @@ import type {
 	TrackerHostInstallPorts
 } from '../TrackerHostInstallService.types';
 import { requireHostCommand, writeHostFiles } from './hostFileWrites';
-import { trackerHealthAgentPlist } from './trackerHealthAgentPlist';
+import { trackerHealthAgentPlist, trackerRecoveryAgentPlist } from './trackerHealthAgentPlist';
 import type { TrackerHost } from './trackerHost.types';
 
 const serviceLabel = 'local.harness.tracker';
 const healthLabel = 'local.harness.tracker-health';
+const recoveryLabel = 'local.harness.tracker-recover';
+const agents = [
+	[healthLabel, trackerHealthAgentPlist],
+	[recoveryLabel, trackerRecoveryAgentPlist]
+] as const;
 
-/** macOS already supervises the service; this adds the health check, which also rotates its logs. */
+/**
+ * macOS already restarts a service that exits. This adds the one-minute check that restarts a hung
+ * one, and the health check, which also rotates its logs.
+ */
 export const launchdTrackerHost: TrackerHost = {
 	files(input, ports) {
-		const content = trackerHealthAgentPlist(healthLabel, input, serviceAgent(input, ports));
-		return [{ path: agentPath(input, healthLabel), content }];
+		const service = serviceAgent(input, ports);
+		return agents.map(([label, plist]) => ({
+			path: agentPath(input, label),
+			content: plist(label, input, service)
+		}));
 	},
 	install(input, ports) {
-		const [file] = this.files(input, ports);
-		writeHostFiles([file]);
-		requireHostCommand(ports, '/usr/bin/plutil', ['-lint', file.path]);
-		ports.run('/bin/launchctl', ['bootout', `gui/${input.uid}/${healthLabel}`]);
-		requireHostCommand(ports, '/bin/launchctl', ['bootstrap', `gui/${input.uid}`, file.path]);
+		const files = this.files(input, ports);
+		writeHostFiles(files);
+		for (const [index, [label]] of agents.entries()) {
+			const { path } = files[index];
+			requireHostCommand(ports, '/usr/bin/plutil', ['-lint', path]);
+			ports.run('/bin/launchctl', ['bootout', `gui/${input.uid}/${label}`]);
+			requireHostCommand(ports, '/bin/launchctl', ['bootstrap', `gui/${input.uid}`, path]);
+		}
 		return [
 			`installed ${healthLabel}; it first runs at the next 4-hour slot`,
+			`installed ${recoveryLabel}; it checks the service every 60 s`,
 			`The ${serviceLabel} service agent is unchanged.`
 		];
 	},
 	uninstall(input, ports) {
-		ports.run('/bin/launchctl', ['bootout', `gui/${input.uid}/${healthLabel}`]);
-		rmSync(agentPath(input, healthLabel), { force: true });
-		return [`removed ${healthLabel}; the ${serviceLabel} service agent is unchanged`];
+		for (const [label] of agents) {
+			ports.run('/bin/launchctl', ['bootout', `gui/${input.uid}/${label}`]);
+			rmSync(agentPath(input, label), { force: true });
+		}
+		return [
+			`removed ${healthLabel} and ${recoveryLabel}; the ${serviceLabel} service agent is unchanged`
+		];
 	}
 };
 

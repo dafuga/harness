@@ -1,11 +1,16 @@
 // @harness-uid u_xghv2ih7cg
+import { completionHooksConfig } from '../../../configs/agents-providers/completionHooksConfig';
 import { join } from 'node:path';
 import { runTaskCheck } from '../module-task-worker-service/taskCheck';
 import { CompletionCheckError } from './CompletionCheckError';
 import { requireNondecreasingCoverage } from './lcovCoverage';
 import { moduleCompletionMeasurement } from './moduleCompletionMeasurement';
-import type { CompletionReceipt } from './completionRun.types';
-import type { ModuleCandidate, ModuleReductionAssessment } from './moduleCompletion.types';
+import type { CompletionCheck, CompletionReceipt } from './completionRun.types';
+import type {
+	ModuleCandidate,
+	ModuleCompletionInput,
+	ModuleReductionAssessment
+} from './moduleCompletion.types';
 
 /**
  * Read the baseline's size, tests and coverage. A task whose declared check passed does not depend
@@ -78,4 +83,20 @@ export async function assessReduction(
 		receipt.reason = error.message;
 		return false;
 	}
+}
+
+/** The built-in reduction must shrink both byte totals. A test-only allowlist has zero source bytes. */
+export function verificationOnlyReduction(
+	input: ModuleCompletionInput,
+	check: CompletionCheck
+): boolean {
+	const { task, result } = input;
+	return (
+		check.name === completionHooksConfig.reduce &&
+		check.prompt ===
+			completionHooksConfig.checks.find(({ name }) => name === completionHooksConfig.reduce)
+				?.prompt &&
+		result.checkRounds?.at(-1)?.status === 'passed' &&
+		task.module.files.every((file) => task.verificationFiles?.includes(file))
+	);
 }

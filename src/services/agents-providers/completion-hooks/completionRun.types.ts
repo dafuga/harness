@@ -29,6 +29,9 @@ export interface CompletionReceipt {
 	required: boolean;
 	status: 'passed' | 'failed' | 'disabled' | 'blocked';
 	summary?: string;
+	durationMs?: number;
+	providerDurationMs?: number;
+	usage?: TaskRunResult['usage'];
 	reason?: string;
 	disposition?: 'applied' | 'discarded' | 'unchanged';
 	candidateCheck?: NonNullable<NonNullable<ModuleTask['result']>['checkRounds']>[number];

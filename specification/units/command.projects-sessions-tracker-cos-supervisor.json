@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "command.projects-sessions-tracker-cos-supervisor",
+	"uid": "u_cjvtgedgks",
+	"kind": "command",
+	"title": "TrackerCosSupervisorCommand",
+	"responsibility": "Owns the TrackerCosSupervisorCommand command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/projects-sessions/TrackerCosSupervisorCommand.ts"],
+		"symbols": ["TrackerCosSupervisorCommand", "TrackerCosSupervisorCommand.run"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerCosSupervisorCommand.run.args",
+				"type": "string[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerCosSupervisorCommand.run",
+				"type": "Promise<number>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "TrackerCosSupervisorCommand.run",
+				"inputs": [
+					{
+						"name": "TrackerCosSupervisorCommand.run.args",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerCosSupervisorCommand.run",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.projects-sessions-tracker-command-harness-self",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor-cos-supervisor-options",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor-install-cos-launch-agent",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/projects-sessions/TrackerCosSupervisorCommand.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/projects-sessions/TrackerCosSupervisorCommand.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,4 @@
+{"event":"loop.created","timestamp":"2026-11-29T16:25:38.553Z","name":"mqp8ca","goal":"Expose every board card and reminder by scrolling on web, Mac, and iPhone, with stable counts and a 70-character Tracker title rule","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-11-29T16:27:00.498Z","loop":"mqp8ca","step":"spec","evidence":"specification/features/planned/hub-board-scrolling.md"}
+{"event":"step.completed","timestamp":"2026-11-29T16:32:13.144Z","loop":"mqp8ca","step":"implement","evidence":"Shared Home board and reminder CSS and markup, linked board projection, Tracker title validation"}
+{"event":"step.completed","timestamp":"2026-11-29T16:34:08.091Z","loop":"mqp8ca","step":"test","evidence":"Hub browser fixture covers long columns and reminders on wide and phone layouts, plus tablet coverage. Tracker mutation and API tests cover Unicode boundary, rejected writes and legacy notes."}

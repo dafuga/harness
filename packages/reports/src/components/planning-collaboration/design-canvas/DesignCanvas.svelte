@@ -22,9 +22,9 @@
 	/** Until someone pans or zooms, a resized window keeps the whole canvas in view. */
 	let moved = false;
 	const openBoard = $derived(canvas.boards.find((board) => board.file === opened) ?? null);
+	/** Mockups open in the theme this device chose for the app. */
 	function preferred(): ArtboardTheme {
-		const light = globalThis.matchMedia?.('(prefers-color-scheme: light)').matches;
-		return light ? 'light' : 'dark';
+		return globalThis.document?.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 	}
 	function fit() {
 		moved = false;

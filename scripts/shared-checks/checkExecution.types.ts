@@ -1,13 +1,17 @@
 // @harness-uid u_sbz3zzk4fx
 import type { CheckQueue } from './checkQueue';
-import type { CheckResult } from './sharedCheck.types';
+import type { CandidateTree, CheckResult } from './sharedCheck.types';
+import type { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 
 export type CheckOutcome = Omit<CheckResult, 'batch'>;
 
 export interface CheckSnapshot {
+	candidate: CandidateTree;
 	directory: string;
 	queue: CheckQueue;
 	signal: AbortSignal;
 	env: Record<string, string | undefined>;
-	track: (pid: number) => void;
+	resources: ResourceQueueService;
+	beforeStart: () => Promise<void>;
+	waitTimeoutMs?: number;
 }

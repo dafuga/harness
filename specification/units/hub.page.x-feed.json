@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.page.x-feed",
+	"uid": "u_ecafzntay4",
+	"kind": "page",
+	"title": "/x-feed",
+	"responsibility": "Owns the /x-feed route page.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "page",
+		"uses": ["hub.component.agents-providers-xfeed-panel", "hub.component.hub-frame"]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/x-feed/+page.server.ts",
+			"packages/hub/src/routes/x-feed/+page.svelte"
+		],
+		"symbols": ["load", "actions", "+page"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "+page.props",
+				"type": "PageProps",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "load",
+				"type": "unknown"
+			},
+			{
+				"name": "actions",
+				"type": "Actions"
+			},
+			{
+				"name": "+page",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "load",
+				"inputs": [
+					{
+						"name": "load.setHeaders",
+						"type": "unknown",
+						"required": true,
+						"description": "SvelteKit supplies the response header setter; the load only sets cache-control.",
+						"unknownReason": "SvelteKit supplies the response header setter; the load only sets cache-control."
+					}
+				],
+				"outputs": [
+					{
+						"name": "load",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.agents-providers-xfeed-panel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.hub-frame",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-mock-xfeed",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-xfeed",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/x-feed/+page.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/x-feed/+page.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

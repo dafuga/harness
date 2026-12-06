@@ -51,6 +51,16 @@
 			"unit": "function.projects-sessions-tracker-ask-options",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-delivery-review",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-review-screenshot",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

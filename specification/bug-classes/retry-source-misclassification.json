@@ -1,0 +1,155 @@
+{
+	"schemaVersion": 1,
+	"revision": "3fcedd75ba638c489ca51ad4efb92b16751932e0",
+	"bugClass": {
+		"id": "retry-source-misclassification",
+		"title": "Request source misclassifies retry attempts as manual launches",
+		"cause": "The code uses a request-level launch source to infer who initiated the current attempt. Automatic retries inherit that source, so retries of manually launched requests are mistaken for fresh human launches instead of following retry-specific behavior such as resuming prior state.",
+		"criteria": "Include a site when code decides whether the current attempt was manually initiated from the original request's launch/source/origin field, while automatic retries preserve that field and are distinguished separately (for example by attempt number). Also include sites where retries are classified as manual because they inherit the request source, causing retry handling to take a fresh-launch path. Each mechanism is sufficient independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "launch_source",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "attempt_number",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "attemptNumber",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "launchSource",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "request.source",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "retry_count",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "retryCount",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "resume",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "isManual",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "isHumanInitiated",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getLaunchSource",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "dispatch",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "RetryAttempt",
+				"weight": 3
+			},
+			{
+				"kind": "construct",
+				"value": "LaunchRequest",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"manual",
+			"retry",
+			"attempt",
+			"launch_source",
+			"launchsource",
+			"source",
+			"resume",
+			"conversation"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/core/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -2
+			},
+			{
+				"contains": "test/support/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			}
+		]
+	}
+}

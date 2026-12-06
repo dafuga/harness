@@ -1,4 +1,5 @@
 // @harness-uid u_eug7dfr5kp
+import { submittedTitleSql } from './tracker-operation-repository/localTrackerOperation';
 import type { SqliteDatabase } from '../../core/development-tooling/sqliteTypes';
 import type {
 	TrackerAdapterCandidate,
@@ -8,6 +9,10 @@ import type {
 } from './TrackerAdapterRepository.types';
 
 /** Tracker links and receipts, on the same connection as the item journal. */
+const candidateQuery = `
+	SELECT id, ${submittedTitleSql('items')} AS title, agent, project, kind, notes, adapter_instructions
+	FROM items WHERE deleted = 0 AND title IS NOT NULL ORDER BY created_at, id`;
+
 export class TrackerAdapterRepository {
 	constructor(private readonly database: SqliteDatabase) {}
 
@@ -99,11 +104,8 @@ export class TrackerAdapterRepository {
 			.get(id) as TrackerAdapterItem | undefined;
 	}
 
+	/** Issue references can be shortened out of a title, so intake matches the submitted one. */
 	candidates(): TrackerAdapterCandidate[] {
-		return this.database
-			.prepare(
-				'SELECT id, title, agent, project, kind, notes, adapter_instructions FROM items WHERE deleted = 0 AND title IS NOT NULL ORDER BY created_at, id'
-			)
-			.all() as TrackerAdapterCandidate[];
+		return this.database.prepare(candidateQuery).all() as TrackerAdapterCandidate[];
 	}
 }

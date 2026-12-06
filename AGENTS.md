@@ -12,7 +12,7 @@ Lookup reloads stored unit/scenario JSON; diff/log/last read raw unit JSON snaps
 
 ## Required Harness Workflow
 
-- Read this file and `.codex/skills/harness/SKILL.md` before changing code.
+- Read this file before changing code. Module/pipeline coordinators read `.codex/skills/harness-coordinator/SKILL.md` instead of the full `.codex/skills/harness/SKILL.md` (open specific sections of `.codex/skills/harness/SKILL.md` only when editing UI, layouts, or generators).
 - Use Harness generators for supported code shapes instead of hand-rolling new structure.
 - Ask `harness info <topic>` before adding unfamiliar code or choosing a scaffold shape.
 - For non-trivial work, ask what the loop should prove, search templates, then create or continue a `harness loop`.

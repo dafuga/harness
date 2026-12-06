@@ -45,6 +45,7 @@ function gitFixture() {
 	let merged = false;
 	return {
 		checkout: vi.fn(async () => original),
+		defaultBranch: vi.fn(async () => 'main'),
 		base: vi.fn(async () => base),
 		rebase: vi.fn(async () => head),
 		publish: vi.fn(async () => {}),
@@ -79,10 +80,16 @@ test.each([2, 3])(
 		const { port } = queueFixture();
 		const git = gitFixture();
 		let reads = 0;
+		let interrupted = changedAt === 2;
+		const queue = async (req: LandingRequest) => {
+			if (req.action === 'wait' && interrupted) {
+				interrupted = false;
+				throw new Error('Tracker coordination is unavailable on this node');
+			}
+			return port(req, 'first');
+		};
 		git.base.mockImplementation(async () => (++reads >= changedAt ? squash : base));
-		await expect(
-			trackerLandPull({ id, pr }, async (req) => port(req, 'first'), git, signal)
-		).rejects.toThrow(/main moved/);
+		await expect(trackerLandPull({ id, pr }, queue, git, signal)).rejects.toThrow(/main moved/);
 		expect(git.check).toHaveBeenCalledWith(id, head, base);
 		expect(git.merge).not.toHaveBeenCalled();
 		expect(port({ id, pr, repo, ticket: randomUUID(), action: 'wait' }, 'second').allowed).toBe(
@@ -103,5 +110,5 @@ test('merge pins the checked head and reconciliation checks its squash parent an
 		false
 	);
 	expect(await reconcileLanding({ id, pr }, queue, git)).toContain('released');
-	expect(git.verifyMerged).toHaveBeenCalledWith(squash, base, head);
+	expect(git.verifyMerged).toHaveBeenCalledWith(squash, base, head, 'main');
 });

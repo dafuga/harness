@@ -8,7 +8,9 @@ import type { TrackerBundleLayout } from './trackerBundleLayout.types';
 import type { ReleaseLink } from './trackerSessionLinks.types';
 import { stageTrackerRelease } from './stageTrackerRelease';
 import { inspectLink, replaceSymlink } from './replaceSymlink';
-import { recordRelease, withLock } from './trackerBundleRecord';
+import { recordRelease } from './trackerBundleRecord';
+import { withNativeActivationLock } from './nativeActivationLock';
+import { trackerFloorRefusal } from './trackerRevisionFloor';
 import { activateService, serviceConfig } from './activateTrackerService';
 import { trackerSessionLinks } from './trackerSessionLinks';
 import { isTrackerServe, readAgentProgram } from './trackerLaunchAgent';
@@ -39,8 +41,12 @@ export async function installBundledTracker(
 	if (!(await present(files.executable)) || !(await present(files.shim)))
 		return { status: 'not-bundled' };
 	const layout = trackerBundleLayout(input.home);
-	const outcome = await withLock(layout.lock, () => apply(input, layout, files));
-	return outcome ?? { status: 'refused', reason: 'Another Tracker install is running.' };
+	const outcome = await withNativeActivationLock(
+		layout.lock,
+		() => apply(input, layout, files),
+		10
+	);
+	return outcome ?? { status: 'refused', reason: 'Another native install is running on this Mac.' };
 }
 
 /** Points each link into the release and returns what it held, for a rollback. */
@@ -52,16 +58,32 @@ async function repointLinks(links: ReleaseLink[], release: string) {
 	return before;
 }
 
+async function bundleRefusal(
+	input: TrackerBundleInput,
+	layout: TrackerBundleLayout,
+	program: string[] | null
+): Promise<string | null> {
+	if (program !== null && !isTrackerServe(program))
+		return 'The Tracker LaunchAgent is not a Tracker service.';
+	const foreign = await foreignEntry(layout);
+	if (foreign) return `${foreign} is not a link this app owns.`;
+	const active = await input.host.activeExecutable?.();
+	if (active && !(await present(active))) return 'The loaded Tracker executable is missing.';
+	return trackerFloorRefusal(
+		[...(program ? [program[0]] : []), ...(active ? [active] : []), layout.launcher],
+		input.revision,
+		input.ancestors
+	);
+}
+
 async function apply(
 	input: TrackerBundleInput,
 	layout: TrackerBundleLayout,
 	files: ReturnType<typeof bundledTrackerFiles>
 ): Promise<TrackerBundleOutcome> {
 	const program = await readAgentProgram(layout.agent, input.host);
-	if (program !== null && !isTrackerServe(program))
-		return { status: 'refused', reason: 'The Tracker LaunchAgent is not a Tracker service.' };
-	const foreign = await foreignEntry(layout);
-	if (foreign) return { status: 'refused', reason: `${foreign} is not a link this app owns.` };
+	const refusal = await bundleRefusal(input, layout, program);
+	if (refusal) return { status: 'refused', reason: refusal };
 	const staged = await stageTrackerRelease(files, layout.releases, input.revision);
 	const executable = join(staged.directory, 'harness');
 	// Every link moves before the service restarts, so it never starts beside an older one.

@@ -16,7 +16,7 @@ function mac(node: string, links: { link: 'hub' | 'peer'; transport: TrackerSpok
 		node,
 		role: 'spoke',
 		now,
-		syncResponder: { auth: new TrackerSyncAuthService(fixtureSecret) },
+		syncResponder: { auth: new TrackerSyncAuthService(fixtureSecret), now: Date.now },
 		links: links.map((link) => ({ ...link, secret: fixtureSecret, pullWaitSeconds: 0 }))
 	});
 	const finished = (id: number, itemId: string) =>
@@ -54,24 +54,29 @@ test('two Macs exchange run history over the peer link while the hub is down', a
 });
 
 test('a hub that never answers does not delay the peer exchange', async () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 	const other = mac(secondary, [{ link: 'hub', transport: down }]);
-	let release!: (error: Error) => void;
-	const hung = new Promise<never>((_resolve, reject) => (release = reject));
+	const hung = Promise.withResolvers<never>();
 	const local = mac(primary, [
-		{ link: 'hub', transport: () => hung },
+		{ link: 'hub', transport: () => hung.promise },
 		{ link: 'peer', transport: wire(other.runtime.sync!) }
 	]);
+	let tick: Promise<void> | undefined;
 	try {
 		local.finished(1, 'local00001');
-		const tick = local.runtime.telemetry!(signal);
+		const finished = vi.fn();
+		tick = local.runtime.telemetry!(signal).then(finished, finished);
 		await vi.waitFor(() =>
 			expect(other.history()).toEqual([{ node: primary, item_id: 'local00001' }])
 		);
-		release(new Error('fixture hub gave up'));
-		await expect(tick).rejects.toThrow('fixture hub gave up');
+		await vi.advanceTimersByTimeAsync(80_000);
+		expect(finished, 'a hanging link must release the telemetry tick').toHaveBeenCalledOnce();
 	} finally {
+		hung.reject(new Error('fixture hub gave up'));
+		await tick;
 		local.database.close();
 		other.database.close();
+		vi.useRealTimers();
 	}
 });
 

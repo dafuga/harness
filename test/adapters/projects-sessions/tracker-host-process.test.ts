@@ -1,5 +1,6 @@
 import * as childProcess from 'node:child_process';
-import { chmodSync, writeFileSync } from 'node:fs';
+import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
+import { userInfo } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { expect, test, vi } from 'vitest';
@@ -13,6 +14,40 @@ test('runs an explicit process operation with isolated input, rejects unsafe bin
 	measureWorkload('adapter.projects-sessions-tracker-host-process', 'process-isolation', () =>
 		withTempDir('hnt-process-', proveProcessIsolation)
 	));
+
+// Bun runs its event loop inside synchronous process calls, so a request handler can start while
+// another call stack is mid-transaction or mid-response.
+test('the bundled Tracker hub contains no synchronous process call', () =>
+	withTempDir('hnt-hub-bundle-', async (root) => {
+		const bundle = join(root, 'hub.js');
+		const entry = 'src/commands/projects-sessions/TrackerServeCommand.ts';
+		await bun(['build', entry, '--target', 'bun', '--outfile', bundle]);
+		const calls = /^.*\b(?:spawnSync|execSync|execFileSync)\b.*$/gmu;
+		expect(readFileSync(bundle, 'utf8').match(calls) ?? []).toEqual([]);
+	}));
+
+test.skipIf(process.platform !== 'darwin')(
+	'hub requests never run inside a memory reading or a launch command',
+	async () => {
+		const output = await bun(['test/support/trackerHubReentryProbe.ts']);
+		expect(JSON.parse(output)).toEqual({
+			served: true,
+			reentered: 0,
+			memoryRead: true,
+			username: userInfo().username
+		});
+	},
+	60_000
+);
+
+function bun(args: string[]): Promise<string> {
+	return new Promise((resolve, reject) => {
+		childProcess.execFile('bun', args, { timeout: 50_000 }, (error, stdout) => {
+			if (error) reject(error);
+			else resolve(String(stdout));
+		});
+	});
+}
 
 async function proveProcessIsolation(root: string) {
 	const path = join(root, 'fixture');

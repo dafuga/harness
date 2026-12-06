@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 extension BrokerClient {
@@ -13,4 +14,129 @@ extension BrokerClient {
     }
 
     struct Acknowledgment: Decodable { let ok: Bool }
+    struct PrivateOfferReply: Decodable { let offer: PrivateBrowserOffer? }
+    struct PrivateSubmitReply: Decodable {
+        enum Status: String, Decodable { case completed, unavailable }
+        let status: Status
+    }
+    struct ViewerGrantReply: Decodable {
+        enum Status: String, Decodable { case approved, unavailable }
+        let status: Status
+    }
+}
+
+/// The reviewed scope shown in the native form. The recipient key must match its fingerprint.
+public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
+    public let executor: String
+    public let origin: String
+    public let field: String
+    public let fields: [String]?
+    public let action: String
+    public let requestId: String
+    public let expiresAt: Int64
+    let tabId: String
+    let recipeDigest: String
+    let runnerPublicKey: String
+    let runnerFingerprint: String
+
+    var fieldNames: [String] { fields ?? [field] }
+
+    var website: String {
+        String(origin.dropFirst("https://".count))
+    }
+
+    func recipient(now: Int64) throws -> Curve25519.KeyAgreement.PublicKey {
+        guard now < expiresAt else { throw BrokerError.expired }
+        _ = try BrokerProtocol.origin(origin)
+        let key = try BrokerProtocol.decode(runnerPublicKey, size: 32)
+        let identifier = #"\A[A-Za-z0-9][A-Za-z0-9_-]{0,127}\z"#
+        guard expiresAt - now <= 90_000,
+              UUID(uuidString: requestId)?.uuidString.lowercased() == requestId,
+              recipeDigest.range(of: #"\A[0-9a-f]{64}\z"#, options: .regularExpression) != nil,
+              fields.map({ (2...8).contains($0.count) && Set($0).count == $0.count }) ?? true,
+              ([executor, action, field, tabId] + (fields ?? [])).allSatisfy({
+                  $0.range(of: identifier, options: .regularExpression) != nil
+              }),
+              BrokerProtocol.fingerprint(key) == runnerFingerprint else { throw BrokerError.invalidRequest }
+        return try Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)
+    }
+
+    func seal(_ value: String, now: Int64) throws -> Data {
+        try seal([value], now: now)
+    }
+
+    func seal(_ values: [String], now: Int64) throws -> Data {
+        guard values.count == fieldNames.count, values.allSatisfy({ !$0.isEmpty })
+        else { throw BrokerError.invalidCredential }
+        var plaintext = if fields != nil {
+            try JSONEncoder().encode(values)
+        } else {
+            Data(values[0].utf8)
+        }
+        defer { plaintext.resetBytes(in: plaintext.startIndex..<plaintext.endIndex) }
+        let key = try recipient(now: now)
+        let sealed = try SecretEnvelope.seal(
+            plaintext, to: key, requestID: requestId,
+            using: .init(sender: .init(), salt: BrokerProtocol.random32Bytes())
+        )
+        return try JSONEncoder().encode(Submission(offer: self, sealed: sealed))
+    }
+
+    private struct Submission: Encodable {
+        let offer: PrivateBrowserOffer
+        let sealed: SecretEnvelope
+
+        enum CodingKeys: String, CodingKey {
+            case executor, origin, field, fields, action, requestId, expiresAt, tabId, recipeDigest, runnerFingerprint, sealed
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var fields = encoder.container(keyedBy: CodingKeys.self)
+            try fields.encode(offer.executor, forKey: .executor)
+            try fields.encode(offer.origin, forKey: .origin)
+            try fields.encode(offer.field, forKey: .field)
+            try fields.encodeIfPresent(offer.fields, forKey: .fields)
+            try fields.encode(offer.action, forKey: .action)
+            try fields.encode(offer.requestId, forKey: .requestId)
+            try fields.encode(offer.expiresAt, forKey: .expiresAt)
+            try fields.encode(offer.tabId, forKey: .tabId)
+            try fields.encode(offer.recipeDigest, forKey: .recipeDigest)
+            try fields.encode(offer.runnerFingerprint, forKey: .runnerFingerprint)
+            try fields.encode(sealed, forKey: .sealed)
+        }
+    }
+}
+
+/// The broker's time as last heard, and how long a queued item may still be answered.
+@available(iOS 17.0, *)
+struct BrokerClock {
+    private let serverTime: Int64
+    private let receivedAt = ContinuousClock.now
+
+    init() { serverTime = 0 }
+
+    init(serverTime: Int64) throws {
+        guard (0...4_102_444_800_000).contains(serverTime) else { throw BrokerError.malformedResponse }
+        self.serverTime = serverTime
+    }
+
+    var isSynchronized: Bool { serverTime > 0 }
+
+    var now: Int64 {
+        let elapsed = receivedAt.duration(to: .now).components
+        return serverTime + elapsed.seconds * 1_000 + elapsed.attoseconds / 1_000_000_000_000_000
+    }
+
+    func remaining(_ expiresAt: Int64, maximumLifetime: Int64 = 120_000) -> Int64 {
+        guard expiresAt > serverTime, expiresAt - serverTime <= maximumLifetime else { return 0 }
+        return max(0, expiresAt - now)
+    }
+
+    /// The longest a broker may let a sign-in wait: its `maxRequestTtlSeconds`.
+    static let longestSignIn: Int64 = 600_000
+
+    /// How long a queued sign-in may still be answered. Zero hides it.
+    func remaining(_ request: BrokerRequest) -> Int64 {
+        remaining(request.expiresAt, maximumLifetime: Self.longestSignIn)
+    }
 }

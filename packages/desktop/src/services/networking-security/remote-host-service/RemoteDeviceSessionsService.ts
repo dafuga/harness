@@ -95,8 +95,10 @@ export class RemoteDeviceSessionsService {
 		if (known) this.revoke(record.deviceId);
 		const { id, name } = this.options.host(),
 			{ deviceId, generation } = record;
+		const { homeChat, ...shared } = this.options.shared;
 		const session = new DeviceSessionService({
-			...this.options.shared,
+			...shared,
+			homeChat: homeChat && ((input) => homeChat(input, record.platform)),
 			...this.trackerPermissions(id, record),
 			host: { id, name },
 			device: { id: deviceId, name: record.name },

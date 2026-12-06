@@ -7,7 +7,7 @@ import { capture, fits, open, viewports, where } from './entityPreviewPage';
 import { commits, ids } from './entityUnits';
 const page = { category: 'pages' as const, entity: ids.page };
 const filter = { category: 'functions' as const, entity: ids.filter };
-test('collections: search, changed only and order change what is listed', async ({ page: tab }) => {
+test('collection search filters and resets the visible cards', async ({ page: tab }) => {
 	await open(tab);
 	await expect(tab.getByRole('heading', { level: 1, name: 'Pages' })).toBeVisible();
 	const thumb = tab.getByRole('img', { name: 'Screenshot of Orders page' });
@@ -20,11 +20,7 @@ test('collections: search, changed only and order change what is listed', async 
 	await capture(tab, 'components-desktop');
 	await expect(tab.getByRole('button', { name: 'Filters', exact: true })).toHaveCount(0);
 	await expect(tab.getByRole('dialog', { name: 'Filters', exact: true })).toHaveCount(0);
-	const key = tab.locator('.ex-legend');
-	expect(await key.innerText()).not.toMatch(/proven|passed|failed/i);
-	await key.getByRole('button', { name: 'Not proven' }).hover();
-	await expect(tab.getByRole('tooltip')).toContainText('is missing, is stale or is unknown');
-	await tab.mouse.move(1, 1);
+	await expect(tab.locator('.ex-legend')).toHaveCount(0);
 	await tab.getByRole('searchbox', { name: 'Search components' }).fill('card');
 	await expect(rows).toHaveCount(1);
 	await expect(rows.first()).toContainText('OrderCard');

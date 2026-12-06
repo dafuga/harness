@@ -31,6 +31,7 @@ async function copyProject(output: string, sources: MacAppSources): Promise<void
 			productName: 'Harness',
 			version: '0.1.0',
 			revision: sources.revision,
+			trackerAncestors: sources.trackerAncestors,
 			main: 'dist/main.cjs'
 		})
 	);

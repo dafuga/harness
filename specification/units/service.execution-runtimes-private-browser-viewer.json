@@ -1,0 +1,357 @@
+{
+	"schemaVersion": 1,
+	"id": "service.execution-runtimes-private-browser-viewer",
+	"uid": "u_la3sco43bv",
+	"kind": "service",
+	"title": "PrivateBrowserViewerService",
+	"responsibility": "Bind the protected display and Done action to the active private request and its Access-authenticated paired device.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/execution-runtimes/PrivateBrowserViewerService.ts",
+			"src/services/execution-runtimes/PrivateBrowserViewerService.types.ts",
+			"src/services/execution-runtimes/private-browser-viewer-service/pairedViewer.ts",
+			"src/services/execution-runtimes/private-browser-viewer-service/privateScreen.ts",
+			"src/services/execution-runtimes/private-browser-viewer-service/sendPrivateViewer.ts"
+		],
+		"symbols": [
+			"PrivateBrowserViewerService",
+			"PrivateBrowserViewerService.constructor",
+			"PrivateBrowserViewerService.listen",
+			"PrivateBrowserViewerService.show",
+			"PrivateBrowserViewerService.revoke",
+			"PrivateBrowserViewerService.close",
+			"PrivateBrowserViewerConfig",
+			"PrivateBrowserViewerConnection",
+			"pairedViewer",
+			"privateScreen",
+			"sendPrivateViewer"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PrivateBrowserViewerService.constructor.config",
+				"type": "PrivateBrowserViewerConfig",
+				"required": true,
+				"description": "Reviewed display pipe, paired device digest, Access identity verifier and shared privacy gate."
+			},
+			{
+				"name": "PrivateBrowserViewerService.listen.port",
+				"type": "number",
+				"required": true,
+				"description": "Loopback port, or zero for a disposable fixture."
+			},
+			{
+				"name": "PrivateBrowserViewerService.show.requestId",
+				"type": "string",
+				"required": true,
+				"description": "Identifier of the active private request selected by the broker."
+			},
+			{
+				"name": "pairedViewer.request",
+				"type": "IncomingMessage",
+				"required": true,
+				"description": "Incoming HTTP or WebSocket request carrying a signed Access assertion and the paired device cookie."
+			},
+			{
+				"name": "pairedViewer.config",
+				"type": "PrivateBrowserViewerConfig",
+				"required": true,
+				"description": "Pinned remote identity verifier and paired-device digest."
+			},
+			{
+				"name": "privateScreen.socket",
+				"type": "WebSocket",
+				"required": true,
+				"description": "WebSocket admitted for the current paired request."
+			},
+			{
+				"name": "privateScreen.screen",
+				"type": "Duplex",
+				"required": true,
+				"description": "Executor-owned stream to the isolated display."
+			},
+			{
+				"name": "privateScreen.admitted",
+				"type": "() => boolean",
+				"required": true,
+				"description": "Current permission check for both directions of the screen stream."
+			},
+			{
+				"name": "sendPrivateViewer.response",
+				"type": "ServerResponse",
+				"required": true,
+				"description": "Authenticated, uncached HTTP response for the private viewer."
+			},
+			{
+				"name": "sendPrivateViewer.id",
+				"type": "string",
+				"required": true,
+				"description": "Active request identifier used only to scope screen and Done requests."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PrivateBrowserViewerService.listen",
+				"type": "Promise<number>",
+				"description": "The actual loopback port."
+			},
+			{
+				"name": "PrivateBrowserViewerService.show",
+				"type": "boolean",
+				"description": "Whether the shared gate authorized the viewer for this request."
+			},
+			{
+				"name": "PrivateBrowserViewerService.revoke",
+				"type": "Promise<void>",
+				"description": "Resolves after the request is invalidated and both ends of the screen connection close."
+			},
+			{
+				"name": "PrivateBrowserViewerService.close",
+				"type": "Promise<void>",
+				"description": "Resolves after screen revocation and listener shutdown."
+			},
+			{
+				"name": "pairedViewer",
+				"type": "unknown",
+				"description": "Remote admission and selected-device status, or undefined without fresh Access identity."
+			},
+			{
+				"name": "privateScreen",
+				"type": "unknown",
+				"description": "Connection close and stop functions that wait for the WebSocket and executor pipe to drain."
+			},
+			{
+				"name": "sendPrivateViewer",
+				"type": "void",
+				"description": "Writes the private viewer and Done control with no credential in the HTML or links."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "PrivateBrowserViewerService.listen",
+				"inputs": [
+					{
+						"name": "PrivateBrowserViewerService.listen.port",
+						"type": "number",
+						"required": true,
+						"description": "Loopback port, or zero for a disposable fixture."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserViewerService.listen",
+						"type": "Promise<number>",
+						"description": "The actual loopback port."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PrivateBrowserViewerService.show",
+				"inputs": [
+					{
+						"name": "PrivateBrowserViewerService.show.requestId",
+						"type": "string",
+						"required": true,
+						"description": "Identifier of the active private request selected by the broker."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserViewerService.show",
+						"type": "boolean",
+						"description": "Whether the shared gate authorized the viewer for this request."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PrivateBrowserViewerService.revoke",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PrivateBrowserViewerService.revoke",
+						"type": "Promise<void>",
+						"description": "Resolves after the request is invalidated and both ends of the screen connection close."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PrivateBrowserViewerService.close",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PrivateBrowserViewerService.close",
+						"type": "Promise<void>",
+						"description": "Resolves after screen revocation and listener shutdown."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pairedViewer",
+				"inputs": [
+					{
+						"name": "pairedViewer.request",
+						"type": "IncomingMessage",
+						"required": true,
+						"description": "Incoming HTTP or WebSocket request carrying a signed Access assertion and the paired device cookie."
+					},
+					{
+						"name": "pairedViewer.config",
+						"type": "PrivateBrowserViewerConfig",
+						"required": true,
+						"description": "Pinned remote identity verifier and paired-device digest."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pairedViewer",
+						"type": "unknown",
+						"description": "Remote admission and selected-device status, or undefined without fresh Access identity."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "privateScreen",
+				"inputs": [
+					{
+						"name": "privateScreen.socket",
+						"type": "WebSocket",
+						"required": true,
+						"description": "WebSocket admitted for the current paired request."
+					},
+					{
+						"name": "privateScreen.screen",
+						"type": "Duplex",
+						"required": true,
+						"description": "Executor-owned stream to the isolated display."
+					},
+					{
+						"name": "privateScreen.admitted",
+						"type": "() => boolean",
+						"required": true,
+						"description": "Current permission check for both directions of the screen stream."
+					}
+				],
+				"outputs": [
+					{
+						"name": "privateScreen",
+						"type": "unknown",
+						"description": "Connection close and stop functions that wait for the WebSocket and executor pipe to drain."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sendPrivateViewer",
+				"inputs": [
+					{
+						"name": "sendPrivateViewer.response",
+						"type": "ServerResponse",
+						"required": true,
+						"description": "Authenticated, uncached HTTP response for the private viewer."
+					},
+					{
+						"name": "sendPrivateViewer.id",
+						"type": "string",
+						"required": true,
+						"description": "Active request identifier used only to scope screen and Done requests."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sendPrivateViewer",
+						"type": "void",
+						"description": "Writes the private viewer and Done control with no credential in the HTML or links."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "PrivateBrowserViewerService.constructor",
+				"inputs": [
+					{
+						"name": "PrivateBrowserViewerService.constructor.config",
+						"type": "PrivateBrowserViewerConfig",
+						"required": true,
+						"description": "Reviewed display pipe, paired device digest, Access identity verifier and shared privacy gate."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserViewerService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "service.execution-runtimes-container-viewer-gate",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-container-viewer-gate-service-bridge-screen",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-container-viewer-gate-service-send-viewer-asset",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-container-viewer-gate-service-viewer-pages",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-container-viewer-gate-service-viewer-request",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-private-browser-gate",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/execution-runtimes/PrivateBrowserViewerService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/execution-runtimes/PrivateBrowserViewerService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

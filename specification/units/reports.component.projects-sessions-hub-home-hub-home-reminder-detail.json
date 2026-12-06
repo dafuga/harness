@@ -1,0 +1,198 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
+	"uid": "u_mwajtmegd7",
+	"kind": "component",
+	"title": "HubHomeReminderDetail",
+	"responsibility": "Shows one reminder's detail dialog: its full text with working links, when it is due, Done and the Snooze choices.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.modal",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h3",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-detail-list",
+			"reports.component.shared-primitives-linkified-text"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte"
+		],
+		"symbols": [
+			"HubHomeReminderDetail",
+			"HubHomeReminderDetail.label",
+			"HubHomeReminderDetail.children"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"primitives": ["reports.component.shared-primitives-detail-list"],
+		"inputs": [
+			{
+				"name": "HubHomeReminderDetail.reminder",
+				"type": "HomeReminder",
+				"required": true,
+				"description": "The reminder whose full text and times are shown."
+			},
+			{
+				"name": "HubHomeReminderDetail.title",
+				"type": "string",
+				"required": true,
+				"description": "The row's short title, used as the dialog heading. The full text is shown below it when it differs."
+			},
+			{
+				"name": "HubHomeReminderDetail.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in epoch milliseconds, for the due line and the snooze choices."
+			},
+			{
+				"name": "HubHomeReminderDetail.busy",
+				"type": "boolean",
+				"required": true,
+				"description": "True while a tap is being sent; Done and the snooze choices are disabled."
+			},
+			{
+				"name": "HubHomeReminderDetail.status",
+				"type": "string",
+				"required": true,
+				"description": "The result of the last tap, shown under the choices; empty shows nothing."
+			},
+			{
+				"name": "HubHomeReminderDetail.actions",
+				"type": "boolean",
+				"required": true,
+				"description": "False once the reminder was marked done or snoozed; the dialog then shows only its text and the result."
+			},
+			{
+				"name": "HubHomeReminderDetail.tap",
+				"type": "(until?: string) => void",
+				"required": true,
+				"description": "Marks the reminder done, or snoozes it until the given ISO time."
+			},
+			{
+				"name": "HubHomeReminderDetail.close",
+				"type": "() => void",
+				"required": true,
+				"description": "Closes the dialog without changing the reminder."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubHomeReminderDetail",
+				"type": "markup",
+				"description": "A dialog (a sheet from the bottom on a phone) with the full text, When, Deadline, Repeats and Project, a Done button and a \"Snooze until\" group."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubHomeReminderDetail.label",
+				"inputs": [
+					{
+						"name": "HubHomeReminderDetail.label.fact",
+						"type": "[string, string]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeReminderDetail.label",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HubHomeReminderDetail.children",
+				"inputs": [
+					{
+						"name": "HubHomeReminderDetail.children.fact",
+						"type": "[string, string]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubHomeReminderDetail.children",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.modal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-detail-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-linkified-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-reminder-times",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

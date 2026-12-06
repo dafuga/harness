@@ -35,7 +35,7 @@ const limit = z.object({ id, label: short, left: percent, resetsAt: time.nullabl
 
 export const homeSubscriptionPayload = z.object({
 	id,
-	provider: z.enum(['claude', 'codex']),
+	provider: z.enum(['claude', 'codex', 'gemini']),
 	plan: short.nullable(),
 	account: short.nullable(),
 	readAt: time,

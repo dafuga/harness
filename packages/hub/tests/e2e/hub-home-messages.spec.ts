@@ -7,6 +7,7 @@ import type {
 import { talk, widget } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /**
  * Hub messages with the Home upload off: they go to a linked Mac over its encrypted connection,
@@ -36,14 +37,12 @@ async function shot(page: Page, name: string) {
 
 async function linkedHome(page: Page, size: keyof typeof sizes) {
 	await page.setViewportSize(sizes[size]);
-	await page.emulateMedia({
-		colorScheme: size === 'tablet' ? 'light' : 'dark',
-		reducedMotion: 'reduce'
-	});
+	await chooseTheme(page, size === 'tablet' ? 'light' : 'dark');
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default');
 	// Nothing is uploaded to the Hub: Home comes only from the linked Mac.
 	await page.route('**/api/hub-home', (route) =>
-		route.fulfill({ json: { granted: false, snapshot: null, controlled: ['harbor'] } })
+		route.fulfill({ json: { granted: true, snapshot: null, controlled: ['harbor'] } })
 	);
 	const snapshot: OwnerHomeSnapshot = structuredClone(fixture.snapshot);
 	const chief = snapshot.agents.find((agent) => agent.id === 'cos')!;
@@ -72,8 +71,8 @@ async function linkedHome(page: Page, size: keyof typeof sizes) {
 			messageId: 'chatcos234-1a2b3c4d'
 		})
 	);
-	await page.goto('/');
-	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
+	await page.goto('/?page=tasks');
+	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
 	return { fixture, chief, harbor, chats, snapshot };
 }
 
@@ -94,8 +93,11 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		const { fixture, chief, chats } = await linkedHome(page, size);
 		await shot(page, `hub-cos-home-${size}`);
 		await expect(page.getByRole('textbox', { name: 'Message Chief of Staff' })).toHaveCount(0);
-		const launch = page.getByRole('region', { name: 'Chief of Staff', exact: true });
-		const opener = launch.getByRole('button', { name: 'Open chat', exact: true });
+		const launch = page
+			.getByRole('region', { name: 'Agents', exact: true })
+			.getByRole('listitem')
+			.filter({ hasText: 'Chief of Staff' });
+		const opener = launch.getByRole('button', { name: 'Open chat with Chief of Staff' });
 		await expect(launch.getByRole('button')).toHaveCount(1);
 		await opener.click();
 		const box = page.getByRole('dialog', { name: 'Chief of Staff', exact: true });

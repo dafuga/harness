@@ -9,6 +9,7 @@ import type { TrackerDispatchSchedulerOptions } from './TrackerDispatchScheduler
 import type { TrackerSchemaAdapterConfig } from '../../adapters/projects-sessions/TrackerSchemaAdapter.types';
 import type { TrackerNotificationSourceOptions } from '../../repositories/projects-sessions/TrackerNotificationSourceRepository.types';
 import type { TrackerAdapterPollDependencies } from './TrackerAdapterPollService.types';
+import type { TrackerOutgoingDraftServiceOptions } from './TrackerOutgoingDraftService.types';
 import type { TrackerHubOptions, TrackerWireValue } from './TrackerHubSyncService.types';
 import type { TrackerLocalApiOptions } from './TrackerLocalApiService.types';
 import type { TrackerMachineSampler } from './TrackerMachineService.types';
@@ -16,6 +17,7 @@ import type { TrackerNotificationOptions } from './TrackerNotificationService.ty
 import type { TrackerWebPushOptions } from './TrackerWebPushService.types';
 import type { TrackerBoxJobRunner } from './TrackerRecurringService.types';
 import type { TrackerSpokeLoopOptions } from './TrackerSpokeLoopService.types';
+import type { localTrackerQuotaUsage } from './tracker-native-runtime-service/localTrackerQuotaUsage';
 import type { TrackerHostEffects } from './tracker-native-runtime-service/nativeTrackerHostEffects.types';
 import type { previewDueLaunch } from '../agents-providers/tracker-dispatcher-service/launchIntent';
 
@@ -59,6 +61,8 @@ export interface TrackerNativeRuntimeOptions extends Omit<
 	automaticEnabled?(): boolean;
 	/** Reads this computer's resources. Without it the node reports none. */
 	machineSampler?: TrackerMachineSampler;
+	/** Reads this computer's model transcripts. Only the installed node sets it. */
+	quotaUsage?: typeof localTrackerQuotaUsage;
 	dispatch?: Omit<TrackerDispatchSchedulerOptions, 'policy'> &
 		Pick<TrackerDispatchRepositoryOptions, 'due' | 'sessions'> & {
 			policy: Omit<TrackerDispatchPolicy, 'node' | 'now' | 'hub'>;
@@ -67,6 +71,7 @@ export interface TrackerNativeRuntimeOptions extends Omit<
 				onMachines?(machines: readonly unknown[]): void;
 			};
 		};
+	outgoingProvider?: TrackerOutgoingDraftServiceOptions['provider'];
 	syncResponder?: Omit<TrackerHubOptions, 'store'>;
 	links?: readonly Omit<TrackerSpokeLoopOptions, 'store'>[];
 }

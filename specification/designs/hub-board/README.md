@@ -27,6 +27,10 @@ adding the dock.
 
 ## Screens
 
+In the iPhone app, the board and Settings keep their controls below the status bar. The item
+detail, Home sheets and Agents chat can fill the screen. Their backgrounds reach the top edge,
+with titles and controls below the device’s top safe area.
+
 `screens/<Name>.light.png` and `screens/<Name>.dark.png`, rendered at 2x.
 
 | Screen               | Shows                                                                                   |

@@ -1,3 +1,4 @@
+import { openHomeProjects } from './support/homeProjects';
 import { test, expect, _electron } from '../../../../test/support/browserTest';
 import type { ElectronApplication } from '../../../../test/support/browserTest';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -74,7 +75,9 @@ async function capturePublishedOverview(app: ElectronApplication) {
 	}, size);
 	const page = await app.firstWindow();
 	await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-	await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
+	await (await openHomeProjects(page))
+		.getByRole('link', { name: 'Project Overview', exact: true })
+		.click();
 	await expect(page.getByText('fixture-needs', { exact: true }).first()).toBeVisible({
 		timeout: 25_000
 	});
@@ -171,7 +174,9 @@ test('a signed-in non-owner is never read for and never sent to', async () => {
 		expect(hub.records.some((record) => record.method === 'PUT')).toBe(false);
 		await expectNoPublisherReads(app);
 		const page = await app.firstWindow();
-		await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
+		await (await openHomeProjects(page))
+			.getByRole('link', { name: 'Project Overview', exact: true })
+			.click();
 		await expect(page.getByRole('alert')).toContainText('The tracker could not be reached', {
 			timeout: 25_000
 		});

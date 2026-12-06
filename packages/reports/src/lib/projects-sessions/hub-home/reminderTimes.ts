@@ -35,21 +35,31 @@ function stamp(at: string, now: number, allDay?: boolean): string {
 }
 
 /**
- * @pure A reminder's day and time in Lisbon. `due` marks a passed time as overdue. A row listed
- * by its deadline reads "Due …"; a row listed by an earlier or later reminder adds the deadline.
+ * @pure A reminder's chip in Lisbon time. A passed time reads "Due now" and never counts the delay.
+ * `when` keeps the day and time for the detail view. A row listed by its deadline reads "Due …";
+ * a row listed by an earlier or later reminder adds the deadline.
  */
 export function reminderNextTime(
 	reminder: Pick<HomeReminder, 'at' | 'due' | 'allDay'>,
 	now: number
-): { due: boolean; label: string; deadline: string | null } {
+): {
+	due: boolean;
+	label: string;
+	tone: 'now' | 'today' | 'later';
+	when: string;
+	deadline: string | null;
+} {
 	const { at, due, allDay } = reminder;
-	const overdue = Date.parse(at) <= now;
+	const passed = Date.parse(at) <= now;
 	const deadline = due === at;
-	const when = stamp(at, now, deadline && allDay);
-	const plain = deadline ? `Due ${when}` : when;
+	const stamped = stamp(at, now, deadline && allDay);
+	const when = deadline ? `Due ${stamped}` : stamped;
+	const ahead = stamped.startsWith('Today') ? 'today' : 'later';
 	return {
-		due: overdue,
-		label: overdue ? `Overdue · ${when}` : plain,
+		due: passed,
+		label: passed ? 'Due now' : when,
+		tone: passed ? 'now' : ahead,
+		when,
 		deadline: due && !deadline ? `Due ${stamp(due, now, allDay)}` : null
 	};
 }

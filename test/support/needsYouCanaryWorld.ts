@@ -65,7 +65,11 @@ function tapAsk(rows: Map<string, Row>, marker: string, label: string, by?: stri
 	const options = trackerAskOptions(row.options as string);
 	const option = options.findIndex((entry) => entry.label === label) + 1;
 	const app = /-(web|mac|iphone)\]/.exec(marker)?.[1] ?? '';
-	apply(row, 'answer', { option: String(option), by: by ?? appWrites[app] });
+	apply(row, 'answer', {
+		option: String(option),
+		by: by ?? appWrites[app],
+		...(by === undefined && app === 'web' && { answer_origin: 'web' })
+	});
 	return true;
 }
 

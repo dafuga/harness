@@ -1,21 +1,18 @@
 // @harness-uid u_4rnjtzp6cn
 import { trackerItemError } from '../../utils/projects-sessions/trackerItemError';
 import type { TrackerDispatchRepository } from '../../repositories/projects-sessions/TrackerDispatchRepository';
-import type { TrackerDispatchCandidate } from '../../repositories/projects-sessions/TrackerDispatchRepository.types';
-import type {
-	TrackerDispatcherService,
-	TrackerDispatchResult,
-	TrackerRunReceipt
-} from '../agents-providers/TrackerDispatcherService';
-import { liveOverdueSuffix } from '../agents-providers/tracker-dispatcher-service/runMonitor';
+import type { TrackerDispatcherService } from '../agents-providers/TrackerDispatcherService';
 import { automaticEnabled } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
 import {
-	observeReservedRun,
+	reconcileManagedRuns,
 	reconcileLegacyRuns,
 	schedulerWaits
 } from './trackerDispatchObservations';
 import type { TrackerDispatchSchedulerOptions } from './TrackerDispatchSchedulerService.types';
 import { TrackerDispatchQueue } from './trackerDispatchQueue';
+import { TrackerDispatchFailures } from './trackerDispatchFailures';
+import { serveQueue } from './trackerDispatchLanes';
+import { trackerFailureCause } from '../../utils/projects-sessions/trackerFailureCause';
 
 const tickTimeout = 120_000;
 const tickTimeoutMessage = 'dispatch tick timed out';
@@ -27,6 +24,7 @@ export class TrackerDispatchSchedulerService {
 	private readonly waits = new Map<string, { token: string; reason: string }>();
 	private lastTickAt: string | null = null;
 	private lastError: string | null = null;
+	private readonly failures = new TrackerDispatchFailures((line) => console.error(line));
 	constructor(
 		private readonly repository: TrackerDispatchRepository,
 		private readonly dispatcher: TrackerDispatcherService,
@@ -86,12 +84,24 @@ export class TrackerDispatchSchedulerService {
 		try {
 			await this.currentTick;
 		} catch (failure) {
-			if (watchdog.timedOut()) this.lastError = tickTimeoutMessage;
-			else if (!signal.aborted) this.lastError = 'dispatch tick failed';
+			if (watchdog.timedOut()) throw this.recordTimeout(failure);
+			if (!signal.aborted) this.lastError = `dispatch tick failed: ${trackerFailureCause(failure)}`;
 			throw failure;
 		} finally {
-			this.currentTick = undefined;
+			try {
+				if (this.repository.rollbackInterruptedWrite())
+					console.error('tracker: rolled back an open SQLite transaction after dispatch');
+			} finally {
+				this.currentTick = undefined;
+			}
 		}
+	}
+
+	private recordTimeout(failure: unknown) {
+		const item = this.failures.timedOut();
+		this.lastError = tickTimeoutMessage;
+		if (item) console.error(`tracker: ${tickTimeoutMessage} while dispatching item ${item}`);
+		return failure;
 	}
 
 	private async poll(signal: AbortSignal): Promise<void> {
@@ -100,7 +110,16 @@ export class TrackerDispatchSchedulerService {
 		signal.throwIfAborted();
 		await reconcileLegacyRuns(this.repository, this.options.runner, signal);
 		signal.throwIfAborted();
-		const queued = await this.reconcile(signal);
+		const queued = await reconcileManagedRuns(
+			{
+				repository: this.repository,
+				dispatcher: this.dispatcher,
+				options: this.options,
+				waits: this.waits,
+				failures: this.failures
+			},
+			signal
+		);
 		await creditHumanRedos(this.repository, this.dispatcher, signal);
 		signal.throwIfAborted();
 		const queue = new TrackerDispatchQueue(
@@ -110,33 +129,11 @@ export class TrackerDispatchSchedulerService {
 			this.waits
 		);
 		const candidates = this.repository.candidates();
-		await serveQueue(queue, { candidates, queued }, signal);
+		const lanes = { failures: this.failures, waits: this.waits, signal };
+		await serveQueue(queue, { candidates, queued }, lanes);
 		signal.throwIfAborted();
 		this.lastTickAt = new Date((this.options.policy?.now ?? Date.now)()).toISOString();
 		this.lastError = null;
-	}
-
-	private async reconcile(signal: AbortSignal): Promise<TrackerRunReceipt[]> {
-		const queued: TrackerRunReceipt[] = [];
-		for (const run of this.repository.managedRuns()) {
-			signal.throwIfAborted();
-			if (run.state === 'queued' && run.dispatch_at === undefined) {
-				queued.push(run);
-				continue;
-			}
-			const event = await observeReservedRun(run, this.options, signal);
-			signal.throwIfAborted();
-			if (event) {
-				const result = await this.dispatcher.record(run.item_id, run, event);
-				signal.throwIfAborted();
-				reportOverdue(run, result, this.options);
-			} else if (run.state === 'queued' && !this.waits.has(run.item_id))
-				this.waits.set(run.item_id, {
-					token: run.auto_token,
-					reason: 'waiting for host startup evidence'
-				});
-		}
-		return queued;
 	}
 }
 
@@ -165,46 +162,4 @@ function dispatchWatchdog(signal: AbortSignal, poll: (signal: AbortSignal) => Pr
 		lifetime.removeEventListener('abort', cancel);
 	});
 	return { poll: completed, timedOut: () => deadline.signal.aborted };
-}
-
-function reportOverdue(
-	run: TrackerRunReceipt,
-	result: TrackerDispatchResult,
-	{ runner }: TrackerDispatchSchedulerOptions
-) {
-	if (result.status === 'held' && result.reason.endsWith(liveOverdueSuffix))
-		runner.overdue?.(run, result.reason);
-}
-
-async function serveQueue(
-	queue: TrackerDispatchQueue,
-	{ candidates, queued }: { candidates: TrackerDispatchCandidate[]; queued: TrackerRunReceipt[] },
-	signal: AbortSignal
-) {
-	const claim = (candidate: TrackerDispatchCandidate) => queue.claim(candidate, signal);
-	const urgent = (candidate: TrackerDispatchCandidate) => candidate.priority === 'urgent';
-	if (await requestNextCandidate(candidates.filter(explicitCandidate), claim)) return;
-	const automatic = candidates.filter((candidate) => !explicitCandidate(candidate));
-	if (await requestNextCandidate(automatic.filter(urgent), claim)) return;
-	if (await requestNextCandidate(queued, (run) => queue.retry(run, signal))) return;
-	await requestNextCandidate(
-		automatic.filter((candidate) => !urgent(candidate)),
-		claim
-	);
-}
-
-function explicitCandidate(candidate: TrackerDispatchCandidate) {
-	return Boolean(
-		candidate.auto && (!candidate.launch_source || candidate.launch_source === 'manual')
-	);
-}
-
-async function requestNextCandidate<Candidate>(
-	candidates: readonly Candidate[],
-	claim: (candidate: Candidate) => Promise<boolean>
-) {
-	for (const candidate of candidates) {
-		if (await claim(candidate)) return true;
-	}
-	return false;
 }

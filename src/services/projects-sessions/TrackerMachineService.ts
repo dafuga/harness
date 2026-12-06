@@ -50,15 +50,16 @@ export class TrackerMachineService {
 	}
 
 	/** Sample this computer at most once a minute and return the latest reading. */
-	async sampleLocal(): Promise<TrackerResourceSample | undefined> {
+	async sampleLocal(signal?: AbortSignal): Promise<TrackerResourceSample | undefined> {
 		const { sampler, now } = this.options;
 		const at = now();
 		if (!sampler || at < this.nextSample) return this.local;
 		this.nextSample = at + sampleEvery;
-		this.local = await sampler.sample(at);
-		this.repository.record(this.store.node, this.local, at);
+		const sample = await sampler.sample(at);
+		signal?.throwIfAborted();
+		this.repository.record(this.store.node, sample, at);
 		this.repository.prune(at);
-		return this.local;
+		return (this.local = sample);
 	}
 
 	/** Record resources and replace each origin’s remote work snapshot as its reports arrive. */

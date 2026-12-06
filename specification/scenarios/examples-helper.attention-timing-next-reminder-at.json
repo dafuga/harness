@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-helper.attention-timing-next-reminder-at",
+	"title": "helper.attention-timing-next-reminder-at examples",
+	"kind": "headless",
+	"units": ["helper.attention-timing-next-reminder-at"],
+	"builds": [],
+	"states": [
+		{
+			"id": "adds-the-interval-with-quiet-hours-disabled",
+			"title": "Adds the interval with quiet hours disabled",
+			"coverage": "required"
+		},
+		{
+			"id": "keeps-an-instant-outside-the-quiet-window",
+			"title": "Keeps an instant outside the quiet window",
+			"coverage": "required"
+		},
+		{
+			"id": "moves-an-overnight-due-instant-to-morning",
+			"title": "Moves an overnight due instant to morning",
+			"coverage": "required"
+		},
+		{
+			"id": "keeps-the-exact-end-of-quiet-hours",
+			"title": "Keeps the exact end of quiet hours",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/helper.attention-timing-next-reminder-at.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"adds-the-interval-with-quiet-hours-disabled",
+				"keeps-an-instant-outside-the-quiet-window",
+				"moves-an-overnight-due-instant-to-morning",
+				"keeps-the-exact-end-of-quiet-hours"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"adds-the-interval-with-quiet-hours-disabled",
+				"keeps-an-instant-outside-the-quiet-window",
+				"moves-an-overnight-due-instant-to-morning",
+				"keeps-the-exact-end-of-quiet-hours"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"adds-the-interval-with-quiet-hours-disabled",
+				"keeps-an-instant-outside-the-quiet-window",
+				"moves-an-overnight-due-instant-to-morning",
+				"keeps-the-exact-end-of-quiet-hours"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

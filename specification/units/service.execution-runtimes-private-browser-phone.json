@@ -1,0 +1,315 @@
+{
+	"schemaVersion": 1,
+	"id": "service.execution-runtimes-private-browser-phone",
+	"uid": "u_xwkimz47da",
+	"kind": "service",
+	"title": "PrivateBrowserPhoneService",
+	"responsibility": "Accept an enrolled device’s sealed field only for the reviewed browser request and clear the plaintext after submission.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/execution-runtimes/PrivateBrowserPhoneService.ts",
+			"src/services/execution-runtimes/PrivateBrowserPhoneService.types.ts"
+		],
+		"symbols": [
+			"privateBrowserPhonePaths",
+			"PrivateBrowserPhoneService",
+			"PrivateBrowserPhoneService.constructor",
+			"PrivateBrowserPhoneService.offer",
+			"PrivateBrowserPhoneService.challenge",
+			"PrivateBrowserPhoneService.grantViewer",
+			"PrivateBrowserPhoneService.activeOffer",
+			"PrivateBrowserPhoneService.submit",
+			"PrivateBrowserFieldScope",
+			"PrivateBrowserPhoneOffer",
+			"PrivateBrowserPhoneConfig",
+			"PendingPhoneOffer"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PrivateBrowserPhoneService.constructor.config",
+				"type": "PrivateBrowserPhoneConfig",
+				"required": true,
+				"description": "The executor gate, enrolled device repository, reviewed submit callback and optional clock."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.offer.requestId",
+				"type": "string",
+				"required": true,
+				"description": "Identifier of the active private browser window."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.offer.deviceId",
+				"type": "string",
+				"required": true,
+				"description": "Enrolled device assigned to that private browser window."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.offer.scope",
+				"type": "PrivateBrowserFieldScope",
+				"required": true,
+				"description": "Reviewed executor, HTTPS origin, tab, form field or ordered field list, recipe digest and action."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.challenge.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "A device-signed challenge start for offer discovery, field submission or viewer enrollment."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.grantViewer.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "The assigned approver's proof over a six-digit code and a fresh viewer-grant nonce."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.activeOffer.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "An enrolled device proof signed for offer discovery with a fresh nonce and an empty JSON object as its payload."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.submit.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "An enrolled device proof signed for submission with the sealed values and every field and action bound by the offer."
+			}
+		],
+		"outputs": [
+			{
+				"name": "privateBrowserPhonePaths",
+				"type": "unknown",
+				"description": "Fixed broker paths for signed challenge start, offer discovery and sealed submission."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.offer",
+				"type": "PrivateBrowserPhoneOffer | undefined",
+				"description": "A public offer with an ephemeral recipient key, or undefined when the private window or reviewed scope is unavailable."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.activeOffer",
+				"type": "PrivateBrowserPhoneOffer | undefined",
+				"description": "A copy of the unexpired offer assigned to the proving device while its private window accepts input, or undefined."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.submit",
+				"type": "Promise<boolean>",
+				"description": "True after reviewed submission, private tab disposal and independent result verification. False for refusal or incomplete verification."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.challenge",
+				"type": "VaultChallenge",
+				"description": "A one-time challenge scoped to the proved device and intended private route."
+			}
+		],
+		"errors": [
+			{
+				"name": "VaultBrokerError",
+				"type": "thrown",
+				"description": "An invalid, replayed or expired device proof, an unapproved device role, or a payload that is not an empty JSON object."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "PrivateBrowserPhoneService.offer",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneService.offer.requestId",
+						"type": "string",
+						"required": true,
+						"description": "Identifier of the active private browser window."
+					},
+					{
+						"name": "PrivateBrowserPhoneService.offer.deviceId",
+						"type": "string",
+						"required": true,
+						"description": "Enrolled device assigned to that private browser window."
+					},
+					{
+						"name": "PrivateBrowserPhoneService.offer.scope",
+						"type": "PrivateBrowserFieldScope",
+						"required": true,
+						"description": "Reviewed executor, HTTPS origin, tab, form field or ordered field list, recipe digest and action."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneService.offer",
+						"type": "PrivateBrowserPhoneOffer | undefined",
+						"description": "A public offer with an ephemeral recipient key, or undefined when the private window or reviewed scope is unavailable."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PrivateBrowserPhoneService.challenge",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneService.challenge.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "A device-signed challenge start for offer discovery, field submission or viewer enrollment."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneService.challenge",
+						"type": "VaultChallenge",
+						"description": "A one-time challenge scoped to the proved device and intended private route."
+					}
+				],
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "Malformed challenge request, unknown or ineligible device, invalid signature, expired or repeated challenge start, or full challenge window."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "PrivateBrowserPhoneService.grantViewer",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneService.grantViewer.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "The assigned approver's proof over a six-digit code and a fresh viewer-grant nonce."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneService.grantViewer",
+						"type": "boolean",
+						"description": "True when the pending viewer cookie was approved. False for a missing or expired code or an occupied viewer store."
+					}
+				],
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "Viewer enrollment is disabled, the approver or proof is invalid, or the signed code is malformed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "PrivateBrowserPhoneService.activeOffer",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneService.activeOffer.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "An enrolled device proof signed for offer discovery with a fresh nonce and an empty JSON object as its payload."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneService.activeOffer",
+						"type": "PrivateBrowserPhoneOffer | undefined",
+						"description": "A copy of the unexpired offer assigned to the proving device while its private window accepts input, or undefined."
+					}
+				],
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "An invalid, replayed or expired device proof, an unapproved device role, or a payload that is not an empty JSON object."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "PrivateBrowserPhoneService.submit",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneService.submit.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "An enrolled device proof signed for submission with the sealed values and every field and action bound by the offer."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneService.submit",
+						"type": "Promise<boolean>",
+						"description": "True after reviewed submission, private tab disposal and independent result verification. False for refusal or incomplete verification."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "PrivateBrowserPhoneService.constructor",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneService.constructor.config",
+						"type": "PrivateBrowserPhoneConfig",
+						"required": true,
+						"description": "The executor gate, enrolled device repository, reviewed submit callback and optional clock."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneService.constructor",
+						"type": "unknown",
+						"description": "A delivery service sharing the executor gate and device pins, initially holding no pending offer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.accounts-access-vault-seal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.accounts-access-vault-device",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-private-browser-gate",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "validator.accounts-access-vault-wire",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/execution-runtimes/PrivateBrowserPhoneService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/execution-runtimes/PrivateBrowserPhoneService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

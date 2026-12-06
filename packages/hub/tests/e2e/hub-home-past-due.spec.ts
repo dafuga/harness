@@ -1,6 +1,5 @@
 import { expect, test } from '../../../../test/support/browserTest';
 import type { HomeRun } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
-import { headerButton } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { homeClock } from './hub-home-fixture-data';
 
@@ -47,9 +46,9 @@ for (const viewport of [
 			run('future', 'Synthetic: tomorrow morning check', hours(11))
 		];
 		fixture.snapshot.providers.routines = null;
-		await page.goto('/');
+		await page.goto('/?page=scheduled');
 
-		const opener = headerButton(page, 'Scheduled');
+		const opener = page.getByRole('button', { name: 'Open scheduled', exact: true });
 		await opener.click();
 		const dialog = page.getByRole('dialog', { name: 'Scheduled', exact: true });
 		await expect(dialog.getByText('Synthetic: tomorrow morning check')).toBeVisible();

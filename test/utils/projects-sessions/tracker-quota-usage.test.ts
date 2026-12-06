@@ -1,0 +1,131 @@
+import { execFile } from 'node:child_process';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
+import { expect, test } from 'vitest';
+import { readQuotaTranscriptUsage } from '../../../src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
+import { trackerQuotaUsage } from '../../../src/utils/projects-sessions/trackerQuotaUsage';
+import { trackerQuotaUsageSchema } from '../../../src/utils/projects-sessions/trackerQuotaUsageSchema';
+
+const now = Date.parse('2026-11-29T18:00:00Z');
+const hour = 3_600_000;
+const attempt = 'a'.repeat(64);
+const itemId = 'c0nxdqvtqw';
+const stamp = (hoursAgo: number) => new Date(now - hoursAgo * hour).toISOString();
+
+test('trackerQuotaUsage uses rolling windows, final message usage and price weights', () => {
+	const base = {
+		id: 'claude:message-1',
+		session: 'session1',
+		model: 'claude-opus-5-5',
+		tokens: { input: 1_000_000, output: 0, cacheRead: 0, cacheWrite: 0 }
+	};
+	const report = trackerQuotaUsage(
+		[
+			{ ...base, at: now - hour - 1 },
+			{ ...base, at: now - hour + 1, tokens: { ...base.tokens, output: 1_000_000 } },
+			{ ...base, id: 'hour-boundary', at: now - hour, itemId },
+			{ ...base, id: 'day-boundary', at: now - 24 * hour },
+			{ ...base, id: 'future', at: now + 1 }
+		],
+		now
+	);
+	expect(report.hour.models).toEqual([
+		{ model: 'Claude Opus', weight: 24, tokens: 2_000_000, unpricedTokens: 0 }
+	]);
+	expect(report.day.models).toEqual([
+		{ model: 'Claude Opus', weight: 28, tokens: 3_000_000, unpricedTokens: 0 }
+	]);
+	expect(report.day.consumers.map(({ itemId }) => itemId)).toEqual([undefined, itemId]);
+});
+
+test('reads numeric usage from Claude subagents, Codex rollouts and Gemini transcripts', async () => {
+	const root = await mkdtemp(join(tmpdir(), 'tracker-quota-'));
+	try {
+		const project = join(root, 'claude', `-home-tracker-attempts-${attempt}-worktree`);
+		await fixture(join(project, 'session.jsonl'), [claude(1, 2), claude(1, 20)]);
+		await fixture(join(project, 'session', 'subagents', 'agent.jsonl'), [claude(2, 5)]);
+		const cwd = `/home/tracker/.local/state/tracker/managed/${attempt}/worktree`;
+		await fixture(join(root, 'codex', '2026', '11', '29', 'rollout.jsonl'), [
+			{ type: 'session_meta', payload: { cwd } },
+			codex('gpt-6.2-sol', 2),
+			codexTokens(100, 10, 2),
+			codexTokens(100, 10, 1.5),
+			codex('gpt-6.1-terra', 0.5),
+			codexTokens(125, 12, 0.5)
+		]);
+		await fixture(join(root, 'gemini', 'project', 'chats', 'session.jsonl'), [
+			{
+				type: 'gemini',
+				id: 'one',
+				timestamp: stamp(0.5),
+				model: 'gemini-3.1-pro-preview',
+				tokens: { input: 100, output: 10, cached: 25, thoughts: 5 }
+			}
+		]);
+		const roots = {
+			claude: [join(root, 'claude')],
+			codex: [join(root, 'codex')],
+			gemini: [join(root, 'gemini')]
+		};
+		const owners: [string, { itemId: string; model: string }][] = [
+			[attempt, { itemId, model: 'gpt-6.2-sol' }]
+		];
+		const reading = await readQuotaTranscriptUsage(roots, new Map(owners), now);
+		expect(await releaseRuntimeReading({ roots, owners, at: now })).toEqual(reading);
+		expect(trackerQuotaUsageSchema.safeParse(reading).success).toBe(true);
+		expect(reading.sources).toEqual(['claude', 'codex', 'gemini']);
+		expect(
+			Object.fromEntries(reading.hour.models.map(({ model, tokens }) => [model, tokens]))
+		).toEqual({
+			'Claude Opus': 55,
+			'Codex Terra': 27,
+			Gemini: 115
+		});
+		expect(reading.day.models.find(({ model }) => model === 'Codex Sol')?.tokens).toBe(110);
+		expect(reading.day.consumers.find((row) => row.itemId === itemId)?.tokens).toBe(192);
+		expect(JSON.stringify(reading)).not.toMatch(/private|secret-marker|rollout|messageId/);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+async function releaseRuntimeReading(input: object) {
+	const probe = 'test/support/trackerQuotaBunProbe.ts';
+	const { stdout } = await promisify(execFile)('bun', [probe, JSON.stringify(input)]);
+	return JSON.parse(stdout);
+}
+
+function claude(id: number, output: number) {
+	return {
+		type: 'assistant',
+		timestamp: stamp(0.5),
+		message: {
+			id: String(id),
+			model: 'claude-opus-5-5',
+			content: 'secret-marker',
+			usage: { input_tokens: 15, output_tokens: output }
+		}
+	};
+}
+
+function codex(model: string, hoursAgo: number) {
+	return { type: 'turn_context', timestamp: stamp(hoursAgo), payload: { model } };
+}
+
+function codexTokens(input: number, output: number, hoursAgo: number) {
+	return {
+		type: 'event_msg',
+		timestamp: stamp(hoursAgo),
+		payload: {
+			type: 'token_count',
+			info: { total_token_usage: { input_tokens: input, output_tokens: output } }
+		}
+	};
+}
+
+async function fixture(path: string, rows: object[]) {
+	await mkdir(dirname(path), { recursive: true });
+	await writeFile(path, rows.map((value) => JSON.stringify(value)).join('\n'));
+}

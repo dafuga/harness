@@ -1,0 +1,190 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-personal-agents-projection",
+	"uid": "u_4pplh2kths",
+	"kind": "function",
+	"title": "hubPersonalAgentsProjection",
+	"responsibility": "Merges live work agents and personal workspace agents into list summaries, detail views, and channel catalog options.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubPersonalAgentsProjection.ts"
+		],
+		"symbols": ["mergedAgentSummaries", "buildAgentDetail", "defaultChannelOptions"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "mergedAgentSummaries.view",
+				"type": "HomeView",
+				"required": true,
+				"description": "Home view containing live work agents."
+			},
+			{
+				"name": "mergedAgentSummaries.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true,
+				"description": "Personal workspace snapshot with personal agents, reply tasks, and chess state, or null."
+			},
+			{
+				"name": "buildAgentDetail.agentId",
+				"type": "string",
+				"required": true,
+				"description": "Identifier of the agent whose detail record is requested."
+			},
+			{
+				"name": "buildAgentDetail.view",
+				"type": "HomeView",
+				"required": true,
+				"description": "Home view containing live work agents."
+			},
+			{
+				"name": "buildAgentDetail.personal",
+				"type": "PersonalWorkspaceSnapshot | null",
+				"required": true,
+				"description": "Personal workspace snapshot supplying instructions, follows, channels, tools, and reply tasks, or null."
+			},
+			{
+				"name": "defaultChannelOptions.joined",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Names of channels the agent has already joined."
+			}
+		],
+		"outputs": [
+			{
+				"name": "mergedAgentSummaries",
+				"type": "PersonalAgentSummary[]",
+				"description": "Deduplicated array of work and personal agent summary items."
+			},
+			{
+				"name": "buildAgentDetail",
+				"type": "PersonalAgentDetail | null",
+				"description": "Full PersonalAgentDetail view model for the matching agent, or null if not found."
+			},
+			{
+				"name": "defaultChannelOptions",
+				"type": "AvailableChannelOption[]",
+				"description": "Standard channel catalog entries annotated with whether the agent has already joined each one."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "mergedAgentSummaries",
+				"inputs": [
+					{
+						"name": "mergedAgentSummaries.view",
+						"type": "HomeView",
+						"required": true,
+						"description": "Home view containing live work agents."
+					},
+					{
+						"name": "mergedAgentSummaries.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true,
+						"description": "Personal workspace snapshot with personal agents, reply tasks, and chess state, or null."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergedAgentSummaries",
+						"type": "PersonalAgentSummary[]",
+						"description": "Deduplicated array of work and personal agent summary items."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildAgentDetail",
+				"inputs": [
+					{
+						"name": "buildAgentDetail.agentId",
+						"type": "string",
+						"required": true,
+						"description": "Identifier of the agent whose detail record is requested."
+					},
+					{
+						"name": "buildAgentDetail.view",
+						"type": "HomeView",
+						"required": true,
+						"description": "Home view containing live work agents."
+					},
+					{
+						"name": "buildAgentDetail.personal",
+						"type": "PersonalWorkspaceSnapshot | null",
+						"required": true,
+						"description": "Personal workspace snapshot supplying instructions, follows, channels, tools, and reply tasks, or null."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildAgentDetail",
+						"type": "PersonalAgentDetail | null",
+						"description": "Full PersonalAgentDetail view model for the matching agent, or null if not found."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "defaultChannelOptions",
+				"inputs": [
+					{
+						"name": "defaultChannelOptions.joined",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Names of channels the agent has already joined."
+					}
+				],
+				"outputs": [
+					{
+						"name": "defaultChannelOptions",
+						"type": "AvailableChannelOption[]",
+						"description": "Standard channel catalog entries annotated with whether the agent has already joined each one."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalAgentsProjection.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalAgentsProjection.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

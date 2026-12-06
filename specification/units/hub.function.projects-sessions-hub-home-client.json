@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/hubHomeClient.ts"],
-		"symbols": ["readHome", "homeSnapshot"]
+		"symbols": ["readHome", "homeSnapshot", "homeOutgoing"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -25,6 +25,12 @@
 				"type": "ReadHomeResult | null",
 				"required": true,
 				"description": "Owner access result or null during loading."
+			},
+			{
+				"name": "homeOutgoing.api",
+				"type": "BrowserApi",
+				"required": true,
+				"description": "Authenticated browser API client used to read and submit outgoing drafts."
 			}
 		],
 		"outputs": [
@@ -81,6 +87,26 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "homeOutgoing",
+				"inputs": [
+					{
+						"name": "homeOutgoing.api",
+						"type": "BrowserApi",
+						"required": true,
+						"description": "Authenticated browser API client used to read and submit outgoing drafts."
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeOutgoing",
+						"type": "HomeOutgoingSource",
+						"description": "Outgoing drafts source with read and write methods backed by the Hub browser session."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		],
 		"initialization": []
@@ -93,6 +119,11 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		},

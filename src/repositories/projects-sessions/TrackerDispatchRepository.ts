@@ -25,6 +25,7 @@ import type {
 import {
 	dispatchItem,
 	dispatchLaunchSource,
+	hasUnmanagedSession,
 	trackerBriefProjection
 } from './tracker-dispatch-repository/dispatchItemFields';
 import {
@@ -32,10 +33,13 @@ import {
 	assertLegacyDispatchRollbackSafe,
 	dispatchRunRows,
 	legacyDispatchRuns,
-	legacyUnstarted,
 	managedDispatchRuns
 } from './tracker-dispatch-repository/dispatchRunRows';
-import { commitDecision, dueStartKey } from './tracker-dispatch-repository/dispatchCommit';
+import {
+	commitDecision,
+	dueStartKey,
+	retireLegacyRun
+} from './tracker-dispatch-repository/dispatchCommit';
 import { humanRedoCandidates } from './tracker-dispatch-repository/dispatchHumanRedo';
 import { trackerDispatchControl } from './tracker-dispatch-repository/dispatchLaunchControl';
 import { ensureTrackerRunSchema } from './tracker-dispatch-repository/trackerRunSchema';
@@ -74,6 +78,14 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 		return managedDispatchRuns(this.store.database, this.node);
 	}
 
+	/** Journal writes are synchronous, so no transaction should outlive a tick. */
+	rollbackInterruptedWrite(): boolean {
+		const database = this.store.database;
+		if (!database.inTransaction && !database.isTransaction) return false;
+		database.exec('ROLLBACK');
+		return true;
+	}
+
 	legacyRuns(): TrackerRunReceipt[] {
 		const now = (this.options.now ?? this.store.now)();
 		return legacyDispatchRuns(this.store.database, this.node, now - launchStartupGrace);
@@ -84,19 +96,7 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 	}
 
 	retireLegacy(run: TrackerRunReceipt): void {
-		this.store.commitLocal(() => {
-			const now = (this.options.now ?? this.store.now)();
-			this.store.database
-				.prepare(
-					`UPDATE runs AS r SET state = 'finished', outcome = 'abandoned',
-					failure_reason = 'legacy launch expired before startup', ended_at = ?
-				WHERE r.id = ? AND r.item_id = ? AND r.auto_token = ? AND r.queued_at = ?
-				AND ${legacyUnstarted}
-				AND NOT EXISTS (SELECT 1 FROM meta WHERE k = 'harness_dispatch_run:' || r.id)`
-				)
-				.run(now, run.id, run.item_id, run.auto_token, run.queued_at);
-			return { result: undefined };
-		});
+		retireLegacyRun(this.store, run, (this.options.now ?? this.store.now)());
 	}
 
 	/** Call after quiescing the native writer, before starting the legacy dispatcher. */
@@ -159,27 +159,6 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 			lastDueStartAt: lastDueStartAt === null ? undefined : Number(lastDueStartAt)
 		};
 	}
-}
-
-function hasUnmanagedSession(
-	db: SqliteDatabase,
-	itemId: string,
-	options: TrackerDispatchRepositoryOptions
-): boolean {
-	const now = options.now?.() ?? Date.now();
-	const recent = now - (options.policy?.maxRunMinutes ?? 480) * 60_000;
-	return Boolean(
-		db
-			.prepare(
-				"SELECT 1 FROM runs WHERE item_id = ? AND (auto_token IS NULL OR state = 'observed') AND state IN ('queued','running','verifying','observed') LIMIT 1"
-			)
-			.get(itemId) ??
-		db
-			.prepare(
-				"SELECT 1 FROM remote_runs WHERE item_id = ? AND (auto_token IS NULL OR state = 'observed') AND state IN ('queued','running','verifying','observed') AND coalesce(resumed_at, started_at, queued_at, 0) >= ? LIMIT 1"
-			)
-			.get(itemId, recent)
-	);
 }
 
 function trackerStuckRequests(

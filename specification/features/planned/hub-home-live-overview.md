@@ -26,21 +26,26 @@ When several linked computers answer, the overview holding the newest Tracker ch
 
 ## Computers on Home
 
-Hub web and Harness Mac Home use the shared computer header to show active Tracker agent
-sessions on each computer. The online primary Mac appears first, followed by other online
-computers by name, then offline computers by name. The same order applies to the shared
-Project Overview computer strip. Runs are identified by their origin computer and run number.
-Tracked work delegated to a second computer also counts there, once per run even if it holds
-multiple leases. Finished and
-queued runs do not count. Private runs can contribute to the count without exposing their titles.
+Hub web, Harness Mac and iPhone Home use the shared board to show two meters per computer.
+The name, health chip and available session count share the header line. CPU shows the one-minute
+load against the core count and RAM shows used and total GB. Each reading sits beside its label
+with the bar below it. Healthy, Busy and Overloaded follow Tracker's most severe current health
+reason. Offline computers use the same height with empty meters and no work count. The online
+primary Mac appears first, followed by other online computers by name, then offline computers
+by name. The same order applies to the shared Project Overview computer strip. Any registered
+computer, including dcnuc3, uses the same fleet record.
+
+Runs are identified by their origin computer and run number. Tracked work delegated to a
+second computer also counts there, once per run even if it holds multiple leases. Finished and
+queued runs are excluded. A computer with a current reading and no running Tracker sessions
+shows 0 sessions. Private runs can contribute without exposing titles.
 
 Selecting a computer opens a read-only detail with available and total RAM, one-minute load and
 core count, estimated spare cores, startup disk space, and the sessions using that computer.
-The header and detail use the status and reasons from the same Tracker reading. An offline
-computer has no current resource reading. Earlier Trackers may report delegated work
+The detail shows reported memory pressure and all current Tracker health reasons.
+An offline computer has no current resource reading. Earlier Trackers may report delegated work
 as a count only. Historic completed-item totals are omitted from project rows and retained in
-the source counts. The separate iPhone landing page does not mount the computer header. Its
-shared project summaries follow the same count rule.
+the source counts.
 
 ## Freshness and empty states
 

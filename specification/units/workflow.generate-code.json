@@ -578,6 +578,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.development-tooling-planned-files-write-generated-files",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "config.module-groups",
 			"via": "import",
 			"origin": "derived"

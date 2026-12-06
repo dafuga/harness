@@ -1,0 +1,60 @@
+{
+	"name": "iphone-safe-area-gj4zcv",
+	"goal": "Prove the iPhone item title and close button stay below the top safe area and audit the other full-screen phone surfaces.",
+	"createdAt": "2026-11-29T14:37:51.377Z",
+	"updatedAt": "2026-11-29T14:43:58.233Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:39:55.255Z",
+			"evidence": "Native iPhone 16 Pro Max screenshot shows the status bar over the board item title and close button. Full-screen Home detail, Agents and chat controls must start below the physical safe area."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:39:59.066Z",
+			"evidence": "Existing app-board-home native renderer cases used a 390px viewport with zero safe-area env values. Keep the same cases, emulate the actual top/bottom CSS environment in Chromium, then assert position of the visible controls."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:42:44.835Z",
+			"evidence": "Headless Chromium on harbor-mbp-2 at ec3427d549 used a 62px CSS safe-area inset. The item title and Close viewer, Agents heading and agent chat heading entered the status-bar band. Board and Settings already cleared it."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:42:55.267Z",
+			"evidence": "Apply the device top inset to the iOS viewport-sized dialog shells in remote.css. The board and Settings already inherit the body inset."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T14:43:58.233Z",
+			"evidence": "Unchanged 15-case app-board-home spec passed in headless Chromium with one worker on harbor-mbp-2, including both themes, the item title and close control, the Agents sheet, chat, board and Settings."
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

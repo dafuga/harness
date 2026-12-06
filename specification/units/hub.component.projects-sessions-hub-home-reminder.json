@@ -4,18 +4,19 @@
 	"uid": "u_wppzl5o65z",
 	"kind": "component",
 	"title": "HubHomeReminder",
-	"responsibility": "Shows one personal reminder with its next time and sends Done or Snooze for it.",
+	"responsibility": "Shows one reminder as a one-line row with a short title and a due chip, sends Done for it, and opens its detail dialog for the full text and Snooze.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.harness-harness-icon",
+			"reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-li",
 			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-span",
-			"reports.component.shared-primitives-linkified-text"
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
@@ -54,7 +55,7 @@
 			{
 				"name": "HubHomeReminder",
 				"type": "markup",
-				"description": "A list row with title, next time, repeat word, Done, Snooze and the tap status."
+				"description": "A list row with a short title that opens the detail dialog, a due chip, the project, repeat word and deadline, two small Done and Snooze buttons, and the tap status."
 			}
 		],
 		"errors": [],
@@ -65,6 +66,16 @@
 	"dependencies": [
 		{
 			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.harness-harness-icon",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -94,12 +105,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-linkified-text",
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"unit": "reports.module.projects-sessions-hub-home-reminder-short-title",
 			"via": "import",
 			"origin": "derived"
 		},

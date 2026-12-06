@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.agents-providers-pick-tracker-model-from-runs",
+	"title": "function.agents-providers-pick-tracker-model-from-runs examples",
+	"kind": "headless",
+	"units": ["function.agents-providers-pick-tracker-model-from-runs"],
+	"builds": [],
+	"states": [
+		{
+			"id": "pinned-item-ignores-run-history",
+			"title": "Pinned item ignores run history",
+			"coverage": "required"
+		},
+		{
+			"id": "unpinned-item-with-no-runs-gets-empty-history",
+			"title": "Unpinned item with no finished runs gets an empty history",
+			"coverage": "required"
+		},
+		{
+			"id": "unpinned-item-learns-from-same-project-runs",
+			"title": "Unpinned item learns from finished runs of the same project",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.agents-providers-pick-tracker-model-from-runs.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"pinned-item-ignores-run-history",
+				"unpinned-item-with-no-runs-gets-empty-history",
+				"unpinned-item-learns-from-same-project-runs"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"pinned-item-ignores-run-history",
+				"unpinned-item-with-no-runs-gets-empty-history",
+				"unpinned-item-learns-from-same-project-runs"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"pinned-item-ignores-run-history",
+				"unpinned-item-with-no-runs-gets-empty-history",
+				"unpinned-item-learns-from-same-project-runs"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

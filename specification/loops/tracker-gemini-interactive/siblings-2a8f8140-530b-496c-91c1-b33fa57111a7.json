@@ -1,0 +1,299 @@
+{
+	"schemaVersion": 1,
+	"revision": "0ef98562a1f2342c20a21544a660c8f55f07fa9c",
+	"bugClass": {
+		"id": "interactive-launcher-mode-mismatch",
+		"title": "Interactive sessions launch in one-shot mode",
+		"cause": "An interactive session is started with a one-shot or print-mode CLI flag, so the process emits a single response and exits instead of remaining available for chat. Similar failures can occur when terminal-delivery gates recognize only a fixed set of agent types and omit another interactive launcher. One-shot batch processes that intentionally return one result and exit are outside scope.",
+		"criteria": "Classify another site when its interactive session launcher uses a print, one-shot, or otherwise non-interactive mode that exits after one response, or when interactive terminal-delivery routing gates only on a fixed agent allowlist and omits an interactive launcher. Either mechanism is sufficient. Exclude batch task processes designed to produce one result and exit.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "--print",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "--prompt-interactive",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "--prompt",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "interactive",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "tmux",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "claude",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "codex",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawnSync",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "execFileSync",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "exec",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawn",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "includes",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["interactive", "print", "prompt", "tmux", "claude", "codex"],
+		"pathHints": [
+			{
+				"contains": "src/cli/",
+				"weight": 5
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "worker",
+				"weight": -2
+			},
+			{
+				"contains": "server",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10537,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "772ff43174547f74d880",
+			"path": "src/commands/projects-sessions/TrackerCosSupervisorCommand.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "tmux",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "claude",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 14–17 show a COS supervisor command with Claude, tmux, and start/resume prompt options, but no launch mode or terminal-delivery routing implementation. The excerpt does not establish a one-shot interactive launch or an allowlist omission."
+		},
+		{
+			"id": "2586887d9738c1a4d49d",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/taskProcess.ts",
+			"line": 98,
+			"lastLine": 104,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "codex",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "claude",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "--print",
+					"weight": 5
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 98–104 use `--print` for Gemini inside `runNativeTaskProcess` and pass the result to `collectTaskProcess`. This is a task-process path, which the class excludes; the excerpt does not show an interactive session launcher."
+		},
+		{
+			"id": "74e741ca4646732272f9",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiCommand.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--prompt-interactive",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "--prompt",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "interactive",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 25–29 build the Gemini command with `--prompt-interactive` for the tracker managed session. The visible flag selects interactive mode, so this excerpt does not show a one-shot launch mismatch."
+		},
+		{
+			"id": "58fdebe17a3d7294f827",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerGeminiHardStop.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "--print",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "interactive",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 11 describes `hardStopGeminiHandoff` as stopping a non-interactive Gemini `--print` run past the hard context cap so Tracker can relaunch it. The excerpt identifies an intentional non-interactive run, outside the class."
+		},
+		{
+			"id": "74dacb9369ad22c81021",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess.ts",
+			"line": 87,
+			"lastLine": 90,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "tmux",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "--prompt-interactive",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "--prompt",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "interactive",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "includes",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 87–90 detect `--prompt-interactive` and set `HARNESS_TRACKER_GEMINI=1` for the managed worker. This is an interactive-mode marker, not evidence that an interactive session is launched one-shot or excluded by a delivery allowlist."
+		},
+		{
+			"id": "348e0083d77c3f4edee1",
+			"path": "src/commands/projects-sessions/TrackerServiceCommand.ts",
+			"line": 21,
+			"lastLine": 25,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 21–25 use `spawnSync` for tracker service installation operations and `spawn` to start a detached service. This is service management, not an interactive agent session launcher or terminal-delivery gate."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/interactive-launcher-mode-mismatch.json",
+	"candidateCounts": [
+		{
+			"status": "dismissed",
+			"count": 5
+		},
+		{
+			"status": "not-reviewed",
+			"count": 3618
+		},
+		{
+			"status": "unconfirmed",
+			"count": 1
+		}
+	],
+	"fullReportSha256": "39f993d2e79f4c8c9f0fb16d758539dee2342c069d5d2767481bfcedf32d6a0f"
+}

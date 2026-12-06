@@ -18,6 +18,7 @@ export interface TrackerItemSnapshot extends TrackerMatchRow {
 	readonly options?: string | null;
 	readonly confirm?: string | null;
 	readonly attachments?: string | null;
+	readonly attachment_docs?: string | null;
 	readonly answer_option?: string | null;
 	readonly chief_review?: string | null;
 	readonly project?: string | null;

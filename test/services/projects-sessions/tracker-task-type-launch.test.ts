@@ -47,7 +47,35 @@ test('tracker launch --model starts exactly that model under the Claude preferen
 			expect(latestRun(host, id)).toMatchObject({ cli: 'codex', model, effort });
 			expect(latestRun(host, id).reason).toContain('explicit --model wins');
 		}
+		await verifyRelatedLaunchAdmission(host);
 	}));
+
+async function verifyRelatedLaunchAdmission(host: Parameters<Parameters<typeof withHost>[0]>[0]) {
+	const parent = await create(host, 'Check synthetic parent duplicate protection');
+	const child = await create(host, 'Check synthetic child duplicate protection', { parent });
+	const request = (id: string, force = false) =>
+		host.api('POST', `/items/${id}/launch`, { computer: quotaNode, force });
+	expect((await request(child)).status).toBe(200);
+	const pending = await request(parent);
+	expect.soft(pending.status).toBe(409);
+	expect.soft(pending.body.error).toContain(child);
+	expect((await host.api('POST', `/items/${child}/unlaunch`, {})).body).toMatchObject({
+		auto: null
+	});
+	await launch(host, parent);
+	const running = await request(child);
+	expect.soft(running.status).toBe(409);
+	expect.soft(running.body.error).toContain(parent);
+	host.runtime.store.appendLocal({
+		itemId: child,
+		fields: { auto: 'replicated-child-request', launch_target: quotaNode, launch_source: 'manual' }
+	});
+	await host.tick();
+	expect.soft(latestRun(host, child)).toBeUndefined();
+	const forced = await request(child, true);
+	expect(forced.status).toBe(200);
+	expect.soft(forced.body.auto).toContain('#force-');
+}
 
 test('each launch records its task type and chosen rung', () =>
 	withHost(async (host) => {
@@ -98,7 +126,9 @@ test('a model-quality incident note on Opus sends the next launch to Fable', () 
 		expect(latestRun(host, id).model).toBe('claude-fable-5-2');
 	}));
 
-test('a lost session relaunches one rung up, and a context handoff keeps its model', () =>
+const killed = 'session exited without tracker done (exit 137)';
+
+test('a crash keeps its model once, climbs after a failed restart, and a handoff keeps it', () =>
 	withHost(async (host) => {
 		await host.api('POST', '/autolaunch/prefer', prefer);
 		const id = await create(host, 'Add the synthetic export view');
@@ -113,9 +143,13 @@ test('a lost session relaunches one rung up, and a context handoff keeps its mod
 			ended_at: start + 600_000
 		};
 		const item = items.getStored(id);
+		const sameRung = { model: 'claude-sonnet-5-5', effort: 'medium' };
+		for (const crash of [lost, { ...lost, outcome: 'failed' as const, failure_reason: killed }]) {
+			expect(recoveryRung(crash, item, quotaNode, true)).toMatchObject(sameRung);
+			expect(recoveryRung(crash, item, quotaNode, true)).not.toHaveProperty('climbFrom');
+		}
 		expect(recoveryRung(lost, item, quotaNode)).toMatchObject({
-			model: 'claude-sonnet-5-5',
-			effort: 'medium',
+			...sameRung,
 			climbFrom: { effort: 'medium' }
 		});
 		const note = {

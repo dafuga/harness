@@ -3,14 +3,18 @@ import { TrackerReadError } from './TrackerReadError';
 import { TRACKER_GET_URLS, TRACKER_TIMEOUT_MS } from './trackerReadTargets';
 
 /** Fixed loopback GETs with one deadline, no redirects and no credentials. */
-export async function getTrackerJson(fetcher: typeof fetch, url: string): Promise<unknown> {
+export async function getTrackerJson(
+	fetcher: typeof fetch,
+	url: string,
+	timeoutMs: number = TRACKER_TIMEOUT_MS
+): Promise<unknown> {
 	const controller = new AbortController();
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const expired = new Promise<never>((_resolve, reject) => {
 		timer = setTimeout(() => {
 			controller.abort();
 			reject(new TrackerReadError('tracker read timed out'));
-		}, TRACKER_TIMEOUT_MS);
+		}, timeoutMs);
 	});
 	try {
 		const read = (target: string) =>

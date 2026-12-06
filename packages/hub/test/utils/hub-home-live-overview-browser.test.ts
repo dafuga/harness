@@ -73,10 +73,13 @@ function expectComputerDetails(
 ) {
 	expect(machine).toMatchObject({
 		agentCount: 2,
-		reasons: ['memory pressure is critical'],
+		modelProcessCount: 2,
+		testRunnerCount: 3,
+		reasons: ['5-min load 18 > 15 (1.5x 10 cores)', 'memory pressure is critical'],
 		resources: {
 			ramAvailableMB: 12288,
 			ramTotalMB: 65536,
+			memoryPressure: 'critical',
 			cores: 10,
 			loadOne: 3.5,
 			diskFreeGB: 45.5

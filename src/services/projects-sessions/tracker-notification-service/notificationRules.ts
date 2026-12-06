@@ -13,10 +13,15 @@ const lisbon = 'Europe/Lisbon';
 /** Quiet hours cover only what is meant for Daniel. Chief of Staff and agents receive at any hour. */
 export const danielQuietHours = { start: '22:00', end: '08:00', tz: lisbon };
 
+const minAskRepeatGap = 120 * minute;
+
 export function nextAskAt(numberSent: number, first: number, now: number): number {
+	const minAt = now + minAskRepeatGap;
 	const delay = [120, 360][numberSent - 1];
-	if (delay !== undefined && first + delay * minute > now) return first + delay * minute;
-	return nextReminderSlotAt(now, ['08:00'], lisbon);
+	if (delay !== undefined && first + delay * minute > now)
+		return Math.max(first + delay * minute, minAt);
+	const slot = nextReminderSlotAt(now, ['08:00'], lisbon);
+	return slot >= minAt ? slot : nextReminderSlotAt(minAt, ['08:00'], lisbon);
 }
 
 export function intervalMs(minutes: number | undefined, fallback: number): number {

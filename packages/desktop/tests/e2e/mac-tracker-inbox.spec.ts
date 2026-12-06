@@ -13,7 +13,7 @@ import { TrackerRunReadRepository } from '../../../../src/repositories/projects-
 import { TrackerLocalApiService } from '../../../../src/services/projects-sessions/TrackerLocalApiService';
 import { TrackerMachineService } from '../../../../src/services/projects-sessions/TrackerMachineService';
 import { routePlanImage } from './support/trackerWorkFixture';
-import { verifyMacSchedule, verifyPlanWork } from './support/trackerWorkEvidence';
+import { capturePlanWork, verifyMacSchedule, verifyPlanWork } from './support/trackerWorkEvidence';
 import { TrackerPersistenceService } from '../../../../src/services/projects-sessions/TrackerPersistenceService';
 import {
 	electronFixtureEnvironment,
@@ -109,7 +109,7 @@ for (const viewport of scenario.viewports)
 				await verifyMacWireframeOpen(app, page);
 				await seedMacPlan(store, api);
 				await routePlanImage(page);
-				await page.getByRole('link', { name: 'Home', exact: true }).click();
+				await page.goto(new URL('/tracker?view=work', page.url()).href);
 				await verifyPlanWork(page, `electron-${viewport.id}`);
 				await verifyMacSchedule(page, `electron-${viewport.id}`, items);
 			} finally {
@@ -128,8 +128,15 @@ async function exerciseInbox(
 	items: TrackerItemReadRepository,
 	id: string
 ) {
-	await page.getByRole('link', { name: 'Needs you', exact: true }).click();
-	await page.getByRole('link', { name: 'All Tracker items', exact: true }).click();
+	const account = page.getByRole('button', { name: 'Account', exact: true });
+	await account.click();
+	await expect(account).toHaveAttribute('aria-expanded', 'true');
+	await capturePlanWork(
+		page,
+		`electron-${process.env.SCREENSHOT_LABEL}`,
+		`account-${page.viewportSize()?.width}`
+	);
+	await page.getByRole('link', { name: 'Needs you inbox', exact: true }).click({ timeout: 5000 });
 	await expect(page).toHaveURL(/\/tracker$/);
 	await page.reload();
 	await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible();

@@ -9,7 +9,7 @@ import { trackerHostWork } from '../../../utils/projects-sessions/trackerHostWor
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import type { TrackerHostWorkClaim } from '../../../repositories/projects-sessions/TrackerHostWorkRepository.types';
 import type { TrackerPlacement } from '../../../utils/projects-sessions/trackerMachine.types';
-import { trackerFleetNodes } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
+import { trackerMacRole } from '../../../utils/projects-sessions/trackerMachineStatus';
 import { fetchNativeTracker } from './fetchNativeTracker';
 
 export async function runTrackerHostWork(
@@ -91,9 +91,7 @@ async function waitForHeavyTestHost(config: TrackerNodeConfig) {
 	let announced = false;
 	while (true) {
 		const placement = await readHeavyTestPlacement(config);
-		const candidates = placement.ranked.filter(
-			(row) => row.fits && row.role !== 'shared' && trackerFleetNodes.includes(row.node)
-		);
+		const candidates = placement.ranked.filter((row) => row.fits && trackerMacRole(row.role));
 		for (const { node } of candidates) {
 			if (
 				node === config.node ||

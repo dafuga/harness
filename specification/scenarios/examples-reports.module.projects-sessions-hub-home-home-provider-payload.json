@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-reports.module.projects-sessions-hub-home-home-provider-payload",
+	"title": "reports.module.projects-sessions-hub-home-home-provider-payload examples",
+	"kind": "headless",
+	"units": ["reports.module.projects-sessions-hub-home-home-provider-payload"],
+	"builds": [],
+	"states": [
+		{
+			"id": "treats-missing-invalid-and-future-readings-as-stale",
+			"title": "Treats missing invalid and future readings as stale",
+			"coverage": "required"
+		},
+		{
+			"id": "includes-the-one-hour-boundary",
+			"title": "Includes the one-hour boundary",
+			"coverage": "required"
+		},
+		{
+			"id": "allows-empty-data-and-validates-quota-limits",
+			"title": "Allows empty data and validates quota limits",
+			"coverage": "required"
+		},
+		{
+			"id": "allows-only-provider-routines-in-the-provider-list",
+			"title": "Allows only provider routines in the provider list",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/reports.module.projects-sessions-hub-home-home-provider-payload.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"treats-missing-invalid-and-future-readings-as-stale",
+				"includes-the-one-hour-boundary",
+				"allows-empty-data-and-validates-quota-limits",
+				"allows-only-provider-routines-in-the-provider-list"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"treats-missing-invalid-and-future-readings-as-stale",
+				"includes-the-one-hour-boundary",
+				"allows-empty-data-and-validates-quota-limits",
+				"allows-only-provider-routines-in-the-provider-list"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"treats-missing-invalid-and-future-readings-as-stale",
+				"includes-the-one-hour-boundary",
+				"allows-empty-data-and-validates-quota-limits",
+				"allows-only-provider-routines-in-the-provider-list"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

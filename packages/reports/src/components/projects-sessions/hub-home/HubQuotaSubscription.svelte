@@ -15,6 +15,7 @@
 		warningLabel
 	} from './hubHomePresentation';
 	import { runMoment } from './hubHomeTime';
+	import { quotaWindows, shortLine } from './hubQuotaWindows';
 	let {
 		subscription,
 		now,
@@ -35,6 +36,8 @@
 			Math.ceil(Math.max(...subscription.history.map((reading) => reading.used)) / 20) * 20
 		)
 	);
+	const windows = $derived(quotaWindows(subscription.provider, subscription.limits));
+	const meters = $derived(windows.main ? [windows.main, ...windows.others] : windows.others);
 	const worst = $derived(
 		subscription.limits.filter((limit) => warningFor(limit.left)).sort((a, b) => a.left - b.left)[0]
 	);
@@ -46,6 +49,14 @@
 				: { tone: 'needs-you', label: 'Low' }
 	);
 </script>
+
+{#snippet shortReading()}
+	{#if windows.short}
+		<hx-p class="hh-q-short" data-level={warningFor(windows.short.left) ?? undefined}
+			>{shortLine(windows.short, now)}</hx-p
+		>
+	{/if}
+{/snippet}
 
 <hx-section
 	class={detailed ? `po-card hh-q-plan ${stale ? '' : `po-${status.tone}`}` : 'hh-q-sub'}
@@ -86,13 +97,20 @@
 			<hx-div class="hh-q-meters">
 				{#if !subscription.limits.length}
 					<hx-p class="po-sessions">Remaining quota is unknown.</hx-p>
+				{:else if !windows.main}
+					<hx-p class="po-sessions">Weekly usage is unknown.</hx-p>
+					{@render shortReading()}
 				{/if}
-				{#each subscription.limits as limit (limit.id)}
+				{#each meters as limit (limit.id)}
 					{@const level = warningFor(limit.left)}
+					{@const label =
+						subscription.provider === 'gemini' && limit.id.endsWith('-claude-gpt')
+							? `${limit.id.startsWith('weekly') ? 'Weekly' : '5-hour'} · Antigravity Claude and GPT`
+							: limit.label}
 					<hx-div class="hh-q-meter" data-level={level ?? undefined}>
 						<hx-div class="hh-q-line">
 							<hx-span class="hh-q-label"
-								>{limit.label}
+								>{label}
 								{#if level}<hx-span class="hh-q-flag" data-level={level}
 										><hx-span class="hh-q-mark" aria-hidden="true"></hx-span>{warningLabel(
 											limit
@@ -104,7 +122,7 @@
 						<hx-div
 							class="hh-q-bar"
 							role="meter"
-							aria-label={`${limit.label} remaining`}
+							aria-label={`${label} remaining`}
 							aria-valuemin={0}
 							aria-valuemax={100}
 							aria-valuenow={limit.left}
@@ -112,8 +130,11 @@
 							<hx-span style:width={`${limit.left}%`}></hx-span>
 						</hx-div>
 						<hx-div class="hh-q-line">
-							<hx-span class="hh-q-reset">{quotaReset(limit.resetsAt, now)}</hx-span>
+							<hx-span class="hh-q-reset"
+								>{quotaReset(limit.resetsAt, now, limit.id === windows.main?.id)}</hx-span
+							>
 						</hx-div>
+						{#if limit.id === windows.main?.id}{@render shortReading()}{/if}
 					</hx-div>
 				{/each}
 				{#if subscription.credits}<hx-div class="hh-q-line hh-q-credits"

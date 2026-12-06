@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-reports.function.strings-link-segments",
+	"title": "reports.function.strings-link-segments examples",
+	"kind": "headless",
+	"units": ["reports.function.strings-link-segments"],
+	"builds": [],
+	"states": [
+		{
+			"id": "keeps-prose-as-a-single-unlinked-segment",
+			"title": "Keeps prose as a single unlinked segment",
+			"coverage": "required"
+		},
+		{
+			"id": "keeps-spaces-and-sentence-punctuation-around-links",
+			"title": "Keeps spaces and sentence punctuation around links",
+			"coverage": "required"
+		},
+		{
+			"id": "retains-paired-url-delimiters-and-trims-surrounding-prose",
+			"title": "Retains paired URL delimiters and trims surrounding prose",
+			"coverage": "required"
+		},
+		{
+			"id": "leaves-unsupported-schemes-and-incomplete-addresses-as-text",
+			"title": "Leaves unsupported schemes and incomplete addresses as text",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/reports.function.strings-link-segments.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"keeps-prose-as-a-single-unlinked-segment",
+				"keeps-spaces-and-sentence-punctuation-around-links",
+				"retains-paired-url-delimiters-and-trims-surrounding-prose",
+				"leaves-unsupported-schemes-and-incomplete-addresses-as-text"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"keeps-prose-as-a-single-unlinked-segment",
+				"keeps-spaces-and-sentence-punctuation-around-links",
+				"retains-paired-url-delimiters-and-trims-surrounding-prose",
+				"leaves-unsupported-schemes-and-incomplete-addresses-as-text"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"keeps-prose-as-a-single-unlinked-segment",
+				"keeps-spaces-and-sentence-punctuation-around-links",
+				"retains-paired-url-delimiters-and-trims-surrounding-prose",
+				"leaves-unsupported-schemes-and-incomplete-addresses-as-text"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

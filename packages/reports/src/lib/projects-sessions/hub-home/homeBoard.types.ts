@@ -1,4 +1,5 @@
 // @harness-uid u_ycw5btyp23
+import type { IncludedTrackerItem } from '../project-overview/projectOverviewTracker.types';
 import type { HomeWorkRow } from './homeLive.types';
 
 export type HomeBoardColumn = 'todo' | 'progress' | 'blocked' | 'done';
@@ -27,10 +28,18 @@ export interface HomeBoardCard {
 	notes?: HomeBoardNote[];
 }
 
+/** What a card is ordered by, on the Mac and in the board's own columns. */
+export type HomeBoardRanked = Pick<HomeBoardCard, 'priority' | 'row'> & { column: string };
+
 /** Every item of one project by column, counted before the card limit. */
 export type HomeBoardCount = { project: string } & Record<HomeBoardColumn, number>;
 
 export interface HomeBoard {
 	cards: HomeBoardCard[];
 	counts: HomeBoardCount[];
+}
+
+export interface HomeBoardWork {
+	item: IncludedTrackerItem;
+	row: HomeWorkRow;
 }

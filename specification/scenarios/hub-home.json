@@ -3,7 +3,12 @@
 	"id": "hub-home",
 	"title": "Signed-in Harness Hub home",
 	"kind": "ui",
-	"units": ["hub.page.root"],
+	"units": [
+		"hub.page.root",
+		"reports.style.hub-home-dock",
+		"reports.style.hub-home-dock-chat",
+		"reports.style.hub-home-dock-list"
+	],
 	"states": [
 		{
 			"id": "default",
@@ -60,6 +65,20 @@
 	],
 	"tests": [
 		{
+			"id": "hub-home-board",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test tests/e2e/hub-home-board.spec.ts --workers=1",
+			"cwd": "packages/hub"
+		},
+		{
+			"id": "hub-dock",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test tests/e2e/hub-dock.spec.ts --workers=1",
+			"cwd": "packages/hub"
+		},
+		{
 			"id": "hub-home",
 			"kind": "e2e",
 			"runner": "command",
@@ -70,7 +89,7 @@
 			"id": "hub-home-needs-you",
 			"kind": "e2e",
 			"runner": "command",
-			"target": "bun x playwright test tests/e2e/hub-home-needs-you.spec.ts --workers=1",
+			"target": "bun x playwright test tests/e2e/hub-home-needs-you.spec.ts tests/e2e/hub-home-cache.spec.ts --workers=1",
 			"cwd": "packages/hub"
 		},
 		{

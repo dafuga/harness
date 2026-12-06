@@ -33,6 +33,12 @@
 				"required": false
 			},
 			{
+				"name": "trackerHealthRequest.deadlineMs",
+				"type": "number",
+				"required": false,
+				"default": 10000
+			},
+			{
 				"name": "trackerHealthApiCheck.config",
 				"type": "TrackerNodeConfig",
 				"required": true
@@ -73,6 +79,12 @@
 						"name": "trackerHealthRequest.body",
 						"type": "object",
 						"required": false
+					},
+					{
+						"name": "trackerHealthRequest.deadlineMs",
+						"type": "number",
+						"required": false,
+						"default": 10000
 					}
 				],
 				"outputs": [

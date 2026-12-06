@@ -63,7 +63,7 @@ async function assertClosedLauncher(component: Locator) {
 	await expect(textbox).toHaveValue('');
 	const draft = 'Include empty queries in the search review.';
 	await textbox.fill(draft);
-	await launcher.click();
+	await panel.getByRole('button', { name: 'Close chat' }).click();
 	await expect(panel).toBeHidden();
 	await expect(launcher).toBeFocused();
 	await launcher.press('Enter');

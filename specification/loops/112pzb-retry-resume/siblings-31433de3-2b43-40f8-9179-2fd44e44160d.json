@@ -1,0 +1,7912 @@
+{
+	"schemaVersion": 1,
+	"revision": "3fcedd75ba638c489ca51ad4efb92b16751932e0",
+	"bugClass": {
+		"id": "retry-source-misclassification",
+		"title": "Request source misclassifies retry attempts as manual launches",
+		"cause": "The code uses a request-level launch source to infer who initiated the current attempt. Automatic retries inherit that source, so retries of manually launched requests are mistaken for fresh human launches instead of following retry-specific behavior such as resuming prior state.",
+		"criteria": "Include a site when code decides whether the current attempt was manually initiated from the original request's launch/source/origin field, while automatic retries preserve that field and are distinguished separately (for example by attempt number). Also include sites where retries are classified as manual because they inherit the request source, causing retry handling to take a fresh-launch path. Each mechanism is sufficient independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "launch_source",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "attempt_number",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "attemptNumber",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "launchSource",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "request.source",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "retry_count",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "retryCount",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "resume",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "retry",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "isManual",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "isHumanInitiated",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getLaunchSource",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "dispatch",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "RetryAttempt",
+				"weight": 3
+			},
+			{
+				"kind": "construct",
+				"value": "LaunchRequest",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"manual",
+			"retry",
+			"attempt",
+			"launch_source",
+			"launchsource",
+			"source",
+			"resume",
+			"conversation"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/core/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -2
+			},
+			{
+				"contains": "test/support/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10511,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "20259805533f807bedd6",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runReceipt.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "confirmed",
+			"impact": 3,
+			"evidence": "`runReceipt.ts:49` assigns `launch_source` from the item's launch source while incrementing `attempt` from the prior receipt (`:50`). On a retry that preserves `item.launch.source`, this records the retry as manual when the original source is manual; the excerpt does not show how downstream handling uses the classification."
+		},
+		{
+			"id": "ca758cc98b9ac2c570a6",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunner.ts",
+			"line": 191,
+			"lastLine": 195,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 188–195 pass `reservation.run` into `trackerHostResume` and set `recovery` from `reservation.run.launch_source`. This could relate launch source to resumed host behavior, but the excerpt does not show retry source inheritance, attempt checks, or a fresh-launch decision, so the bug mechanism is not established."
+		},
+		{
+			"id": "630ea34a962e7b558e5f",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runReceipt.types.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`runReceipt.types.ts:24` declares receipt fields `launch_source` and `attempt`, but the excerpt shows only a type definition; it does not show a retry trigger or logic that classifies attempts as manual."
+		},
+		{
+			"id": "fdd597384ee06eb9466e",
+			"path": "src/services/projects-sessions/trackerDispatchLanes.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ea0ddc2c675e8b70da41",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runReceipt.ts",
+			"line": 167,
+			"lastLine": 167,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6683ed71c50d55365603",
+			"path": "src/services/projects-sessions/trackerDispatchQueue.ts",
+			"line": 54,
+			"lastLine": 57,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2c1ba867b7b47260e7a3",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields.ts",
+			"line": 145,
+			"lastLine": 145,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "884cfc4cc4f753b539a1",
+			"path": "src/repositories/projects-sessions/TrackerDispatchRepository.ts",
+			"line": 110,
+			"lastLine": 118,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "596b9aca07284deca1c4",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runTransition.ts",
+			"line": 76,
+			"lastLine": 76,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bd566b308db4f54a56e6",
+			"path": "src/services/projects-sessions/tracker-adapter-poll-service/commitTrackerIntake.ts",
+			"line": 155,
+			"lastLine": 155,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eea5006c3fa36996cf34",
+			"path": "src/services/projects-sessions/tracker-local-api-service/readTrackerRunEndpoint.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae8dc210b637c307f510",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostBrief.ts",
+			"line": 117,
+			"lastLine": 117,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1e43af3221ccac097370",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",
+			"line": 142,
+			"lastLine": 142,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1542421dc381fa5e6a17",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",
+			"line": 159,
+			"lastLine": 159,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1161ef98d250090ecfd7",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryFlag.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cf5c27532284c33257fb",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.ts",
+			"line": 72,
+			"lastLine": 80,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "398023983a17834a3fea",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.ts",
+			"line": 89,
+			"lastLine": 89,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2573702fbdc8ba14f339",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.ts",
+			"line": 199,
+			"lastLine": 199,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "db078f11a16b02a153b7",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealthRuntime.ts",
+			"line": 133,
+			"lastLine": 133,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3c125e67f94c183e2d6d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionRecovery.ts",
+			"line": 140,
+			"lastLine": 140,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "95d0bcc577d3fc076b38",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
+			"line": 208,
+			"lastLine": 208,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "731daf0e6fd2bda94293",
+			"path": "src/services/projects-sessions/trackerDispatchQueue.ts",
+			"line": 174,
+			"lastLine": 174,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "88c4380d51544340b27d",
+			"path": "test/services/projects-sessions/tracker-crash-resume.test.ts",
+			"line": 123,
+			"lastLine": 125,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5687e14f4ec871714233",
+			"path": "src/adapters/projects-sessions/TrackerSchemaAdapter.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1f98eec94113f9ca467f",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchJournalFields.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "703fc871e731e3ae00ec",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
+			"line": 153,
+			"lastLine": 153,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fe877c75bf952a19d8ff",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
+			"line": 185,
+			"lastLine": 188,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f1a1ac63be0629d9945b",
+			"path": "test/services/projects-sessions/tracker-crash-resume.test.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9001f35c4fcb48110e8b",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl.ts",
+			"line": 96,
+			"lastLine": 96,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "950503aa11eec951fa84",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "20dd15e72d64d5a77e31",
+			"path": "src/repositories/projects-sessions/TrackerAdapterRepository.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "30a5cc39836026a88831",
+			"path": "src/repositories/projects-sessions/TrackerAdapterRepository.types.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c521ee61c5118710700a",
+			"path": "src/repositories/projects-sessions/TrackerDispatchRepository.types.ts",
+			"line": 19,
+			"lastLine": 25,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c725b2790d338f5bad5c",
+			"path": "src/repositories/projects-sessions/TrackerDispatchRepository.types.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4b35ac9f019ef83a20ef",
+			"path": "src/repositories/projects-sessions/TrackerDispatchRepository.types.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "83267a02f5dca830176c",
+			"path": "src/repositories/projects-sessions/TrackerItemReadRepository.types.ts",
+			"line": 93,
+			"lastLine": 93,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "57113f339dfa6e368a62",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
+			"line": 167,
+			"lastLine": 167,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "request.source",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6012bcb6990c26ed0254",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/launchIntent.ts",
+			"line": 36,
+			"lastLine": 40,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "request.source",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7d89f70747b86882adb8",
+			"path": "src/utils/projects-sessions/planTrackerItemMutation.types.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "047b2e1ef5b03b7473bc",
+			"path": "src/utils/projects-sessions/trackerItemLaunchFields.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ea66206ad219ef6e4bfe",
+			"path": "src/utils/projects-sessions/trackerTextFields.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b6363d884d8c0e7019fd",
+			"path": "test/services/projects-sessions/tracker-crash-resume.test.ts",
+			"line": 39,
+			"lastLine": 40,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9ea5809ea0b92e0d8ff9",
+			"path": "test/services/projects-sessions/tracker-run-liveness.test.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f8a77b33ecf9445540e0",
+			"path": "test/services/projects-sessions/tracker-watchdog-context.test.ts",
+			"line": 195,
+			"lastLine": 195,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "287dd4455165fe15e3d0",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskEvents.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptNumber",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4e06bf69b477c834acd0",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskEvents.ts",
+			"line": 116,
+			"lastLine": 116,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptNumber",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "49a93bfb0cca43383dc1",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskEvents.ts",
+			"line": 166,
+			"lastLine": 174,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptNumber",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6987a7e1e6812fe33bfc",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskRunRecords.ts",
+			"line": 102,
+			"lastLine": 102,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptNumber",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d64f97d01e77b5c32116",
+			"path": "src/services/agents-providers/ModuleTaskAnalyticsService.types.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptNumber",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "db9d10a0b0a7bba1d8ca",
+			"path": "src/services/agents-providers/ModuleTaskAnalyticsService.types.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptNumber",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d0ce23f49c94a7b0ea7",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/recoveryIntent.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "request.source",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "98695ed4d059a672ff42",
+			"path": "src/services/projects-sessions/WatchdogIdleService.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "isManual",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "74fb4f65a0d0fc2fffdf",
+			"path": "test/services/projects-sessions/tracker-area-dispatch.test.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "62f9e58ecd7faa46fd29",
+			"path": "test/services/projects-sessions/tracker-host-capacity.test.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2eeccc63c1af775c4299",
+			"path": "test/services/projects-sessions/tracker-host-capacity.test.ts",
+			"line": 191,
+			"lastLine": 191,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f3dcd78aee36e17e018c",
+			"path": "test/services/projects-sessions/tracker-host-capacity.test.ts",
+			"line": 203,
+			"lastLine": 203,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f0c7c5fe35624ec56291",
+			"path": "test/utils/projects-sessions/tracker-item-admission.test.ts",
+			"line": 84,
+			"lastLine": 84,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "164f67779058254acb65",
+			"path": "test/utils/projects-sessions/tracker-item-admission.test.ts",
+			"line": 96,
+			"lastLine": 96,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b57eb2e189f3c47fd44",
+			"path": "test/repositories/projects-sessions/tracker-item-read.test.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a4a3afff46fa9cabf7f2",
+			"path": "test/repositories/projects-sessions/trackerItemReadFixture.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d1bac6a3bff6034a1bb2",
+			"path": "test/repositories/projects-sessions/trackerItemReadFixture.ts",
+			"line": 172,
+			"lastLine": 172,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a314f4fc3ac9a6dde105",
+			"path": "test/services/projects-sessions/tracker-due-launch.test.ts",
+			"line": 87,
+			"lastLine": 92,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c9e5ccbc0a6f14540f4",
+			"path": "test/services/projects-sessions/tracker-due-launch.test.ts",
+			"line": 134,
+			"lastLine": 134,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae23e6856f9d9ba6bf99",
+			"path": "test/services/projects-sessions/tracker-native-sync.test.ts",
+			"line": 143,
+			"lastLine": 143,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6bb5bed3dfa91f05f707",
+			"path": "test/services/projects-sessions/tracker-offline-due.test.ts",
+			"line": 153,
+			"lastLine": 153,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "30950c09dc4577b5dd8f",
+			"path": "test/services/projects-sessions/tracker-offline-due.test.ts",
+			"line": 170,
+			"lastLine": 170,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5366c6909c853a16d8f8",
+			"path": "test/support/trackerAreaFixture.ts",
+			"line": 89,
+			"lastLine": 89,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f0974658d4d481d95463",
+			"path": "test/support/trackerDispatchQueueFixture.ts",
+			"line": 116,
+			"lastLine": 116,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1dfb20b5af8ef1e2b261",
+			"path": "test/support/trackerDispatchQueueFixture.ts",
+			"line": 133,
+			"lastLine": 133,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cbbb822aa6d8251ef2e3",
+			"path": "test/support/trackerHostResourceFixture.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d31103f486a2ce51d44",
+			"path": "test/support/trackerLaunchConfigFixture.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "830016c7a8661eb65204",
+			"path": "test/support/trackerLaunchOutcomeFixture.ts",
+			"line": 117,
+			"lastLine": 117,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e86d08f8f4bf18799257",
+			"path": "test/support/trackerManagedLaunchAssertions.ts",
+			"line": 167,
+			"lastLine": 167,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5b0a8646d91ec9b728e1",
+			"path": "test/support/trackerQuotaPauseFixture.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9a008d6d08cc4f0271d2",
+			"path": "test/support/trackerSlotFixture.ts",
+			"line": 150,
+			"lastLine": 150,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "26e6dc30f3dd8b9849d1",
+			"path": "test/support/trackerContextContinuation.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "78625c46757400a1a867",
+			"path": "test/support/trackerNodeProcess.ts",
+			"line": 211,
+			"lastLine": 211,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1cdb05c0ecf5d5b478f8",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerCrashResume.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae4f0f8b021dff7867ed",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runGiveUp.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b3c70b9267a109a44627",
+			"path": "src/services/projects-sessions/TrackerCosSupervisorService.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2e2c685cfdc73359e527",
+			"path": "src/services/agents-providers/ProviderSwitchApplyService.ts",
+			"line": 63,
+			"lastLine": 68,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "788a8562d3d3fee1b4d3",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/providerRedirect.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "762bd2a14cef25bc4154",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/recoveryPick.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ebb39f92508da7cae5c6",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/recoveryPick.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c601d52def244dffd14a",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runIdentity.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e3e06a5cbe024e875a90",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runReceipt.types.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f6dd95c75a84f5b7bec7",
+			"path": "src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorState.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "99f5a46e6b927a970b4d",
+			"path": "src/services/projects-sessions/tracker-cos-supervisor/planCosRestart.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "349966bb2f786ff0dae7",
+			"path": "src/services/projects-sessions/tracker-cos-supervisor/planCosRestart.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "23a7babae4e02e959bd4",
+			"path": "src/services/projects-sessions/tracker-cos-supervisor/reportCosRestart.ts",
+			"line": 36,
+			"lastLine": 38,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "421c4426bc588f1beff7",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "08d2e8353f19cfc16f9d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryHistory.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b31b2144fdcfe01814cb",
+			"path": "src/services/projects-sessions/TrackerCosSupervisorService.ts",
+			"line": 98,
+			"lastLine": 100,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "de4a6244981c77a33136",
+			"path": "src/services/projects-sessions/TrackerCosSupervisorService.types.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "61ab6d9e976253d2da16",
+			"path": "src/services/projects-sessions/WatchdogStartupService.ts",
+			"line": 166,
+			"lastLine": 166,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7dc82f1e4fdbfc69d455",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedClaudeUsage.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4c56af801eb48619e68c",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.ts",
+			"line": 84,
+			"lastLine": 90,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a12c0266afaebcdb1846",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.ts",
+			"line": 94,
+			"lastLine": 97,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a41664abdd4749100fec",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.ts",
+			"line": 103,
+			"lastLine": 106,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e2f58b9cfa83c6fbd34e",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.ts",
+			"line": 112,
+			"lastLine": 114,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "270a83b4437f9af06308",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.ts",
+			"line": 26,
+			"lastLine": 32,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "80cb57067a1c18a188d2",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "19a7d5d54e2f88600994",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c1bf148be4b5512db6b2",
+			"path": "src/services/agents-providers/ProviderSwitchApplyService.ts",
+			"line": 36,
+			"lastLine": 40,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a52d7b44d0e6078345ce",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runResume.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "673c8f7c5814023ae9b7",
+			"path": "src/services/development-tooling/native-picker-bridge-service/NativePickerSwitchService.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a223f52fae89ebaaf0fa",
+			"path": "src/services/projects-sessions/tracker-cos-supervisor/cosSessionCommand.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "421ce595ac713b3ac024",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerCrashResume.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d669febccb04b6a0492b",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFinishedSessions.ts",
+			"line": 63,
+			"lastLine": 67,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7f40467fd24908f3f652",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffTarget.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9178a8267ffe854ef4fb",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerAdapterRoutes.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "93a59a05eb96c39fe500",
+			"path": "src/services/projects-sessions/TrackerCosSupervisorService.types.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e96b557f78d828f1812e",
+			"path": "src/services/projects-sessions/TrackerNotificationService.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2a969e56ff8c2c5796bc",
+			"path": "test/utils/explorer-ui/config-values.test.ts",
+			"line": 9,
+			"lastLine": 12,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retryCount",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "05229650e19540975e0b",
+			"path": "packages/remote/src/services/networking-security/wire-session-service/EventLogService.ts",
+			"line": 32,
+			"lastLine": 40,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d72851c2d7cc1daf41e4",
+			"path": "packages/remote/src/services/networking-security/wire-session-service/WireSessionService.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2aee8f3a1f456a2b7822",
+			"path": "packages/remote/src/services/networking-security/wire-session-service/WireSessionService.ts",
+			"line": 107,
+			"lastLine": 114,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "89e03cb06e23b46b3a5f",
+			"path": "packages/remote/src/services/networking-security/WireClientService.ts",
+			"line": 36,
+			"lastLine": 42,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "794cffb184fabff63e1e",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.ts",
+			"line": 17,
+			"lastLine": 20,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8fbade3bf2af2ae52463",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/codexTaskCommand.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9393f2f642e308c5169c",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/geminiTaskCommand.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3de6c32dacbbaa72fe64",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/trackerHandoff.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b2494c05858ca678d748",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9544ad545fa45c3bdd62",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "352e970d9d58dc3af35c",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.ts",
+			"line": 58,
+			"lastLine": 59,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fe3637b2be36ee6be02b",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.ts",
+			"line": 70,
+			"lastLine": 77,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8b9bdf827cd6d3b3b498",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedPreparation.types.ts",
+			"line": 9,
+			"lastLine": 16,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b1f955e74dfb7c547289",
+			"path": "src/commands/agents-providers/ModuleTaskCommand.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b59741b137197123618d",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cd5011163ed5d2cd9b4d",
+			"path": "src/services/agents-providers/module-task-worker-service/taskCheckLoop.ts",
+			"line": 43,
+			"lastLine": 46,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9d1a6928b22d79047f0f",
+			"path": "src/services/agents-providers/module-task-worker-service/taskCheckLoop.ts",
+			"line": 59,
+			"lastLine": 67,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "96cbf7006ee50ae05f89",
+			"path": "src/services/agents-providers/SwitchVerificationError.ts",
+			"line": 2,
+			"lastLine": 2,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a688c65980bb0350aa29",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c7bec2096c8c7f7c48a3",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runMonitor.ts",
+			"line": 145,
+			"lastLine": 145,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "314dde267b84505d3cae",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runReceipt.types.ts",
+			"line": 105,
+			"lastLine": 105,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e17499fb4ad872984e8a",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runResume.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e022d34872d1de531155",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runTransition.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "227a9518d82a02127831",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runTransition.ts",
+			"line": 34,
+			"lastLine": 35,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "066622cbcae43512e658",
+			"path": "src/services/development-tooling/native-picker-bridge-service/NativePickerBridgeService.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8fd3409b0529ed5d5084",
+			"path": "src/services/development-tooling/native-picker-bridge-service/NativePickerBridgeService.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae3c0daef344bf726eb0",
+			"path": "src/services/development-tooling/native-picker-bridge-service/NativePickerBridgeService.ts",
+			"line": 105,
+			"lastLine": 109,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d5632cb9f182e8514e80",
+			"path": "src/services/development-tooling/native-picker-bridge-service/NativePickerSwitchService.ts",
+			"line": 40,
+			"lastLine": 42,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b9a17f8fda1f1eb42ae",
+			"path": "src/services/execution-runtimes/container-viewer-gate-service/bridgeScreen.ts",
+			"line": 26,
+			"lastLine": 31,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2e786df842cc71b44b1c",
+			"path": "src/services/execution-runtimes/scripted-deploy/DeployRecovery.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "888249370246cf7da623",
+			"path": "src/services/projects-sessions/tracker-cos-supervisor/cosPrompts.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "397fc8743259f9883a1a",
+			"path": "src/services/projects-sessions/tracker-cos-supervisor/cosPrompts.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bcb09839da16e92d9624",
+			"path": "src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorOptions.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a54d0f554a54272d3727",
+			"path": "src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorOptions.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ce2c0408c4fbc841527e",
+			"path": "src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorOptions.types.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eecd6466b89099e98de5",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAutolaunchAdmin.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d42c94d0211abf0b98d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1ee4c454253c82d79d89",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.ts",
+			"line": 85,
+			"lastLine": 85,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a37a4ef8e9a6eb129a34",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bc3ad5510362a508619f",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.types.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d1616223f9e4b634baf5",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchPort.ts",
+			"line": 95,
+			"lastLine": 95,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a55e7b6494f33213ebc7",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchPort.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0549b99b2456ce3955d4",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchPort.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "382809faa7c42317009a",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunEvents.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "607d1cac7e457ceee494",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0c3e7d53f499797e9b04",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSlotInvariants.ts",
+			"line": 167,
+			"lastLine": 167,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d17a83dfc10193c2937d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3046084946029f2d6f70",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerAutolaunchCommand.ts",
+			"line": 9,
+			"lastLine": 9,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae65237439a011663758",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerAutolaunchCommand.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "317cd15b22f862b26b48",
+			"path": "src/services/projects-sessions/TrackerSpokeLoopService.ts",
+			"line": 142,
+			"lastLine": 146,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "28f7580120071b40ec82",
+			"path": "src/services/projects-sessions/TrackerSpokeLoopService.ts",
+			"line": 154,
+			"lastLine": 158,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1b18eb5aa44b3a533a73",
+			"path": "src/services/projects-sessions/watchdog-pane-service/codexStartupMenus.ts",
+			"line": 5,
+			"lastLine": 8,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f3567740d53424a2adb7",
+			"path": "src/services/projects-sessions/WatchdogIdleService.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "da5129db8a6673f9e348",
+			"path": "src/services/projects-sessions/WatchdogPaneService.types.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "980d308e1371aa33d8e1",
+			"path": "src/services/projects-sessions/WatchdogPaneService.types.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2df4d03b768427fbed76",
+			"path": "src/services/projects-sessions/WatchdogRecoveryService.ts",
+			"line": 115,
+			"lastLine": 116,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7f73acf2df967ab70396",
+			"path": "src/services/projects-sessions/WatchdogRecoveryService.ts",
+			"line": 127,
+			"lastLine": 127,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "46c54f9b5a18fc4c8ce0",
+			"path": "src/services/projects-sessions/WatchdogRecoveryService.types.ts",
+			"line": 86,
+			"lastLine": 86,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b56fcbceb094be57c80c",
+			"path": "src/workflows/execution-runtimes/runDeploy.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "64aea6f3d8b69961d5af",
+			"path": "src/workflows/execution-runtimes/runDeploy.types.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a2206d9a850b80c4b96c",
+			"path": "packages/desktop/src/lib/stores/networking-security/remotePhone.svelte.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8be1186f29170947802f",
+			"path": "packages/desktop/src/routes/+page.svelte",
+			"line": 116,
+			"lastLine": 116,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b27b758ef2fbfa76c712",
+			"path": "packages/desktop/src/services/networking-security/remote-host-service/RemoteHostService.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "13ba5e71d06a89d6987b",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/collectTaskProcess.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d175d33f1d73cc01b743",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/geminiTaskCommand.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5eeb2288261ea8e0e5a9",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c430358a8f4c78149115",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
+			"line": 52,
+			"lastLine": 56,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "09cd7d01aadf94c4d10f",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
+			"line": 67,
+			"lastLine": 71,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bf448ce5c3c5594b187b",
+			"path": "src/adapters/agents-providers/ModuleTaskRunnerAdapter.ts",
+			"line": 132,
+			"lastLine": 132,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "520e7bda3e7bff0f730a",
+			"path": "src/adapters/execution-runtimes/container-browser-adapter/dockerHost.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "235c6c2d7228188b05a9",
+			"path": "src/adapters/execution-runtimes/ContainerCdpAdapter.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7db2a5ab136167c98ccf",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.ts",
+			"line": 66,
+			"lastLine": 67,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d46383f9cafe9c406d9e",
+			"path": "src/core/development-tooling/pickerTypes.types.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4008401a73cbfcfdef14",
+			"path": "src/repositories/agents-providers/ModuleTaskRepository.types.ts",
+			"line": 35,
+			"lastLine": 36,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d00e69bf97431d42ebf5",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "56eaec0de6655fdd606b",
+			"path": "src/repositories/projects-sessions/tracker-run-read-repository/trackerRunReplication.ts",
+			"line": 80,
+			"lastLine": 81,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "04e6245b44183b98a69c",
+			"path": "src/repositories/projects-sessions/TrackerAdapterRepository.types.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "681be1a638c31a8b968b",
+			"path": "src/repositories/projects-sessions/TrackerAdapterSourceRepository.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "62570e7a72260306ce8e",
+			"path": "src/repositories/projects-sessions/TrackerAdapterSourceRepository.ts",
+			"line": 135,
+			"lastLine": 135,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e78186af722bb545e462",
+			"path": "src/services/development-tooling/native-picker-bridge-service/NativePickerBridgeService.ts",
+			"line": 28,
+			"lastLine": 30,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7f540a2da4534b144e3f",
+			"path": "packages/desktop/src/services/development-tooling/desktop-bridge-service/HostedProjectService.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5fc28036634e2538bc3d",
+			"path": "scripts/prepare-desktop-experiment/DesktopExperimentService.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f2e0c4d54b8cc463a05a",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/ProviderRequestGate.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9e9d51c357ac701001a0",
+			"path": "src/helpers/attention-timing/attentionTiming.types.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b3900ddb398c9ea4311f",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields.ts",
+			"line": 209,
+			"lastLine": 209,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d49d2a0fa04ced40dd5",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "468686f60d2ffb534a8b",
+			"path": "src/repositories/projects-sessions/tracker-run-read-repository/trackerRunReplication.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f443f57bf3fc4c80bb1a",
+			"path": "src/repositories/projects-sessions/tracker-run-read-repository/trackerRunReplication.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7177b9b45ae31030f5c6",
+			"path": "src/utils/projects-sessions/claudeUnattendedResume.ts",
+			"line": 3,
+			"lastLine": 3,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b4fd86bae2e420a58327",
+			"path": "test/adapters/projects-sessions/tracker-managed-resume.test.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b9712ecb849a68b0878c",
+			"path": "test/adapters/projects-sessions/tracker-managed-resume.test.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "582c70a40097a10ee17b",
+			"path": "test/adapters/projects-sessions/tracker-managed-resume.test.ts",
+			"line": 79,
+			"lastLine": 82,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "747665c7d7571692fb34",
+			"path": "test/adapters/projects-sessions/tracker-managed-resume.test.ts",
+			"line": 96,
+			"lastLine": 104,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b99f993424c2a362349c",
+			"path": "test/services/agents-providers/module-task.test.ts",
+			"line": 83,
+			"lastLine": 89,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "08584a02805bc13d9fe3",
+			"path": "packages/desktop/ios/App/App/Remote/RemotePulse.swift",
+			"line": 18,
+			"lastLine": 18,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "48fb00cfbf86f8e78310",
+			"path": "packages/desktop/ios/App/App/Remote/RemoteRelayClient.swift",
+			"line": 50,
+			"lastLine": 50,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f96fc44dea1194d9a5c7",
+			"path": "packages/desktop/ios/App/App/Remote/RemoteSession.swift",
+			"line": 81,
+			"lastLine": 81,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5f1db9ba37067f47caac",
+			"path": "packages/desktop/ios/App/App/Remote/RemoteSessionLink.swift",
+			"line": 108,
+			"lastLine": 108,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ef034ee26fdcd4275f40",
+			"path": "packages/desktop/src/utils/agents-providers/codex-rpc/codexRpc.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ee32e2ffcd6a7ca88be9",
+			"path": "packages/relay/src/lib/networking-security/sync/SyncRing.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f6c7e26bdb39e36dfaa7",
+			"path": "packages/remote/src/models/networking-security/Remote.types.ts",
+			"line": 51,
+			"lastLine": 59,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e6bbe52b104180edaa95",
+			"path": "packages/remote/src/validators/networking-security/RemoteInputValidator.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1cafd77fc0e95fcbec45",
+			"path": "packages/remote/src/validators/networking-security/RemoteInputValidator.ts",
+			"line": 61,
+			"lastLine": 63,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "67e03526d42e42d7cd34",
+			"path": "src/cli/program/benchmark-service/benchmark-definition/ClaudeBenchmarkAdapter.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "de77893660f31fae799e",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "43c5071638792c1108c7",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerAdapterRequest.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9bb8551d7ac9959e5be6",
+			"path": "src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e3c380e6b4a516b25d44",
+			"path": "src/utils/projects-sessions/isTrackerBlockedOnDaniel.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a28cb4c94dfaa8190c1e",
+			"path": "src/utils/projects-sessions/isTrackerResumeNote.ts",
+			"line": 3,
+			"lastLine": 7,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1b45c0d174a0026f1570",
+			"path": "test/services/agents-providers/module-task-worker.test.ts",
+			"line": 176,
+			"lastLine": 176,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "692e9b247981f8874751",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 143,
+			"lastLine": 146,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2e88e5d981556521bf8a",
+			"path": "test/services/projects-sessions/tracker-crash-resume.test.ts",
+			"line": 57,
+			"lastLine": 64,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "352522db661fbc31af77",
+			"path": "test/services/projects-sessions/watchdog-startup.test.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a821e25145914decc21a",
+			"path": "packages/desktop/ios/App/App/Account/HubAccountHttp.swift",
+			"line": 140,
+			"lastLine": 140,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "664b238bee858687af69",
+			"path": "packages/desktop/ios/App/App/Remote/RemoteChannel.swift",
+			"line": 38,
+			"lastLine": 38,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "627b359d1f5c8e6d8f90",
+			"path": "packages/desktop/ios/App/App/Remote/RemoteSessionLink.swift",
+			"line": 64,
+			"lastLine": 66,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "933c73eea3eafda8942f",
+			"path": "packages/desktop/ios/App/App/Remote/TrackerReplicaBackground.swift",
+			"line": 9,
+			"lastLine": 9,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cd3e92ebde64e745ae2e",
+			"path": "packages/desktop/ios/Checks/Native/Bench.swift",
+			"line": 129,
+			"lastLine": 129,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c46f25cc703815f21a5d",
+			"path": "packages/desktop/ios/Checks/Native/RedirectChecks.swift",
+			"line": 93,
+			"lastLine": 93,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "39a3bfbefd03acbf3fad",
+			"path": "packages/desktop/scripts/ios-acceptance-workspace.ts",
+			"line": 184,
+			"lastLine": 184,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5bb6c990243a417713dd",
+			"path": "packages/desktop/scripts/remote-fixture-host.ts",
+			"line": 172,
+			"lastLine": 172,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "724572bcd5000a64671d",
+			"path": "packages/desktop/scripts/remote-fixture.ts",
+			"line": 9,
+			"lastLine": 9,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9884cfd4c3baf9fcdfdf",
+			"path": "packages/desktop/src/components/shared-primitives/RevisionPicker.svelte",
+			"line": 64,
+			"lastLine": 64,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "638599db71b8a4c28d46",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/RemoteLifecycleService.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f7ac018121454039a38a",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/RemoteLifecycleService.ts",
+			"line": 42,
+			"lastLine": 45,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "860a81304dd8c1cca6d4",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/RemoteLifecycleService.types.ts",
+			"line": 2,
+			"lastLine": 2,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "48a610cb524c999aae73",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/RemoteLifecycleService.types.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f9496bae73232bf665a5",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/TrackerOverviewPublisher.ts",
+			"line": 108,
+			"lastLine": 108,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f194867e6fc12b61cfaf",
+			"path": "packages/reports/src/components/agents-providers/provider-picker/ProviderPicker.svelte",
+			"line": 208,
+			"lastLine": 208,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6e078d5ae54abf89abf8",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeHeader.svelte",
+			"line": 159,
+			"lastLine": 159,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6b8b2f92be9f34de561c",
+			"path": "packages/reports/tests/e2e/support/component-previews/providerPickerApi.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e66c832de27f342c3d59",
+			"path": "packages/reports/tests/e2e/support/component-previews/providerPickerCardVariants.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b0d288b26b9d8f3c5efd",
+			"path": "src/cli/program/benchmark-service/benchmark-definition/CodexBenchmarkAdapter.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c012cd73b1dba54da889",
+			"path": "src/commands/execution-runtimes/DeployCommand.ts",
+			"line": 56,
+			"lastLine": 59,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "27f2173cd4ce313edd3c",
+			"path": "src/commands/projects-sessions/tracker-command/formatNativeTrackerNotes.ts",
+			"line": 27,
+			"lastLine": 28,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7872d3d0ab0bb77197c3",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerAutolaunchRequest.ts",
+			"line": 4,
+			"lastLine": 6,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3094de8353b122abb743",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerAutolaunchRequest.ts",
+			"line": 19,
+			"lastLine": 25,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2599c5a4ef44f639642f",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerAutolaunchRequest.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f297049382c3fd4687f6",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerCli.types.ts",
+			"line": 111,
+			"lastLine": 111,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "95787bef066c4031c41e",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerHelp.ts",
+			"line": 18,
+			"lastLine": 19,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "772ff43174547f74d880",
+			"path": "src/commands/projects-sessions/TrackerCosSupervisorCommand.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7f8e7be1003d1db13137",
+			"path": "src/commands/projects-sessions/TrackerCosSupervisorCommand.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "39e66a771508a7e6910d",
+			"path": "src/commands/projects-sessions/TrackerCosSupervisorCommand.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b22bc9162502e4cc040c",
+			"path": "src/templates/module-system/offlineModule.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "98ffed030f0e9927e0b9",
+			"path": "test/adapters/adapter.claude-benchmark.test.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5c5982ff19c5854f196a",
+			"path": "test/adapters/agents-providers/module-task-runner-gemini.test.ts",
+			"line": 44,
+			"lastLine": 52,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "27f6b2729908de4746f0",
+			"path": "test/adapters/projects-sessions/tracker-managed-resume.test.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bbbe78283bfea063c19a",
+			"path": "test/adapters/projects-sessions/tracker-managed-resume.test.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7beb80de29ad86d554f2",
+			"path": "test/commands/projects-sessions/tracker-adapter-admin-cli.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cfaa0f003e5cbe814400",
+			"path": "test/module-task-verification-scopes.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a39a3d10ab9879c1e961",
+			"path": "test/module-tasks.e2e.test.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b167685052e406af5cb7",
+			"path": "test/repositories/projects-sessions/tracker-notification-queue.test.ts",
+			"line": 62,
+			"lastLine": 63,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a03925e004b2e2f27fec",
+			"path": "test/repositories/projects-sessions/tracker-notification-queue.test.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f97b42e71e8880f0b4fb",
+			"path": "test/services/agents-providers/tracker-dispatcher-due.test.ts",
+			"line": 91,
+			"lastLine": 91,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d0cd9266d4b439fcf59d",
+			"path": "test/services/agents-providers/tracker-dispatcher-outcomes.test.ts",
+			"line": 112,
+			"lastLine": 119,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b8d43b80c57d5cf3bfaf",
+			"path": "test/services/codex-picker-mcp.test.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "35e3af88c0d71eb8bfa9",
+			"path": "test/services/native-picker-switch.test.ts",
+			"line": 94,
+			"lastLine": 94,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "89d998ebc85efdc87d18",
+			"path": "test/services/native-picker-switch.test.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "02daf6f645012d95b04a",
+			"path": "test/services/native-picker-switch.test.ts",
+			"line": 116,
+			"lastLine": 116,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8db899e921c100a497b4",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d2559e051ee855ff8970",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 154,
+			"lastLine": 154,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dd073e014445a83e4e6f",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 179,
+			"lastLine": 179,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "71e5b9bfc142fd98e13c",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 130,
+			"lastLine": 130,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "32eca3bc6c6388b7569b",
+			"path": "test/services/projects-sessions/watchdog-idle.test.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "db3380b47b9609711b64",
+			"path": "test/services/projects-sessions/watchdog-pane.test.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7a2df42e95667c7b3a0f",
+			"path": "test/services/projects-sessions/watchdog-recovery.test.ts",
+			"line": 110,
+			"lastLine": 110,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3ae3924bf05ab83dcfe7",
+			"path": "test/tracker-adapter.e2e.test.ts",
+			"line": 19,
+			"lastLine": 23,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "23f28efbcfee10b6ea46",
+			"path": "test/tracker-adapter.e2e.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "84733edeb8dad77c3f36",
+			"path": "test/tracker-adapter.e2e.test.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3cad3dc347defdd43691",
+			"path": "test/tracker-notification-verification-scopes.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1f8e48c11de561dc7eda",
+			"path": "test/tracker-notification-verification-scopes.ts",
+			"line": 51,
+			"lastLine": 52,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "651ac84e612104c5f1b0",
+			"path": "packages/desktop/test/remote-fixture-script.test.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ff205cd627bb58fb423f",
+			"path": "packages/hub/src/routes/api/sync/syncPolicy.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "967a4f9f70e4d21998dd",
+			"path": "packages/hub/src/routes/api/tracker-overview/deliveries/deliveryPolicy.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "420e65536fee2edb3d1d",
+			"path": "packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f92e863e437422e6533c",
+			"path": "packages/remote/test/services/device-connection.test.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3ada5ccc9191ceb915b2",
+			"path": "packages/remote/test/services/event-log.test.ts",
+			"line": 24,
+			"lastLine": 28,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "26e4d68db58709e98284",
+			"path": "packages/remote/test/services/wire-client.test.ts",
+			"line": 36,
+			"lastLine": 42,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4dfe9fe5fb5705ca1402",
+			"path": "packages/remote/test/services/wire-client.test.ts",
+			"line": 82,
+			"lastLine": 90,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4fa77135f57081447eb6",
+			"path": "packages/remote/test/services/wire-client.test.ts",
+			"line": 93,
+			"lastLine": 93,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b926918148bbe34b8c0a",
+			"path": "packages/remote/test/services/wire-client.test.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "19fed733bf0462a4c5d7",
+			"path": "packages/remote/test/services/wire-session.test.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cd4c721be4469a9806af",
+			"path": "packages/remote/test/services/wire-session.test.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "533a40e7237993cab077",
+			"path": "packages/remote/test/services/wire-session.test.ts",
+			"line": 111,
+			"lastLine": 112,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b7b4841cdc864c60e43",
+			"path": "packages/remote/test/services/wire-session.test.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d6ea41e7a70601e841d5",
+			"path": "packages/remote/test/validators/remote-input.test.ts",
+			"line": 20,
+			"lastLine": 24,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "efb9dcee54dab2cc7956",
+			"path": "packages/remote/test/validators/remote-input.test.ts",
+			"line": 35,
+			"lastLine": 37,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e02eca08b4e40610189e",
+			"path": "test/adapters/accounts-access/vault-cdp-relay.test.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0cdf5838bf5012fcf861",
+			"path": "test/adapters/adapter.claude-benchmark.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bc44bdd4806bb96eaa80",
+			"path": "test/adapters/claude-benchmark.test.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "72179e6314f7d8445c80",
+			"path": "test/adapters/codex-benchmark.test.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "753483267fa0b4a56881",
+			"path": "test/adapters/codex-benchmark.test.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ee433704704228bbcef6",
+			"path": "test/adapters/execution-runtimes/private-browser-agent.test.ts",
+			"line": 173,
+			"lastLine": 173,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ea0ac07f9a10936a24b3",
+			"path": "test/adapters/projects-sessions/tracker-managed-resume.test.ts",
+			"line": 15,
+			"lastLine": 21,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "af522f6d721cc1590953",
+			"path": "test/commands/execution-runtimes/deploy.test.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "91ec2dc7c8588efdd98f",
+			"path": "test/commands/projects-sessions/tracker-adapter-admin-cli.test.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "df0f99bb8e0da6c45b87",
+			"path": "test/commands/projects-sessions/tracker-cli-compat.test.ts",
+			"line": 148,
+			"lastLine": 148,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a2ea1dcd693478eda18b",
+			"path": "test/container-private-browser.e2e.test.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "642c02390cb3c795684b",
+			"path": "test/credential-vault-browser.e2e.test.ts",
+			"line": 137,
+			"lastLine": 137,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "59ca5322b9717b4283b8",
+			"path": "test/remote-verification-scopes.ts",
+			"line": 71,
+			"lastLine": 71,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4e43c74f89959b69a96f",
+			"path": "test/repositories/projects-sessions/tracker-operation.test.ts",
+			"line": 147,
+			"lastLine": 148,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3d59d76d541a47259e2b",
+			"path": "test/scripted-deploy.e2e.test.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cd2939127b83bfda3abd",
+			"path": "test/services/agents-providers/tracker-dispatcher-outcomes.test.ts",
+			"line": 99,
+			"lastLine": 106,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "15bd3d6bbf8825b6fcb2",
+			"path": "test/services/agents-providers/x-digest-send.test.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c3d09b7bc892d683e2fc",
+			"path": "test/services/native-picker-bridge.test.ts",
+			"line": 46,
+			"lastLine": 52,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9eb30b86048400f71148",
+			"path": "test/services/native-picker-bridge.test.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "917c7f0306715760b0be",
+			"path": "test/services/native-picker-switch.test.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1181a9f38084884c646c",
+			"path": "test/services/native-picker-switch.test.ts",
+			"line": 34,
+			"lastLine": 42,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "321de98305a6add64a3b",
+			"path": "test/services/native-picker-switch.test.ts",
+			"line": 43,
+			"lastLine": 46,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bd5731022734de928e36",
+			"path": "test/services/native-picker-switch.test.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7efcff71204cf23b3afd",
+			"path": "test/services/native-picker-switch.test.ts",
+			"line": 80,
+			"lastLine": 86,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "238f1fb39bccd323c368",
+			"path": "test/services/native-picker-switch.test.ts",
+			"line": 158,
+			"lastLine": 163,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ce4e1ee9662082b8a26e",
+			"path": "test/services/projects-sessions/tracker-attention-delivery.test.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b6d81e2cd24eebae0440",
+			"path": "test/services/projects-sessions/tracker-attention-delivery.test.ts",
+			"line": 85,
+			"lastLine": 85,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ac701cca857948d64957",
+			"path": "test/services/projects-sessions/tracker-attention-delivery.test.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "991ab28068e9c2b6423e",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 62,
+			"lastLine": 66,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "926b214e86c6f70a3931",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 73,
+			"lastLine": 81,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c42323011c5a2be0c43",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 191,
+			"lastLine": 193,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "955945263bed119eebe3",
+			"path": "test/services/projects-sessions/tracker-finished-sessions.test.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a4217b1e3edc23429362",
+			"path": "test/services/projects-sessions/tracker-finished-sessions.test.ts",
+			"line": 116,
+			"lastLine": 119,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "394194dfb6d6bc2645cf",
+			"path": "test/services/projects-sessions/tracker-host-brief.test.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b36b7e549fc8285d2c7",
+			"path": "test/services/projects-sessions/tracker-host-capacity.test.ts",
+			"line": 71,
+			"lastLine": 71,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e6990b42b557f692f854",
+			"path": "test/services/projects-sessions/tracker-node-host-effects.test.ts",
+			"line": 74,
+			"lastLine": 76,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0fdafa21e6a34ac9f900",
+			"path": "test/services/projects-sessions/tracker-provider-preference-launch.test.ts",
+			"line": 157,
+			"lastLine": 157,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "035fe6c6d41566b41356",
+			"path": "test/services/projects-sessions/tracker-quota-notice.test.ts",
+			"line": 40,
+			"lastLine": 45,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ddb9d7048cffff77fe22",
+			"path": "test/services/projects-sessions/tracker-quota-pause.test.ts",
+			"line": 84,
+			"lastLine": 84,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7d21265289cabef099ef",
+			"path": "test/services/projects-sessions/tracker-quota-pause.test.ts",
+			"line": 103,
+			"lastLine": 111,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5289f50783094075f764",
+			"path": "test/services/projects-sessions/tracker-quota-pause.test.ts",
+			"line": 158,
+			"lastLine": 158,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "77f96829e48dcebb475d",
+			"path": "test/services/projects-sessions/tracker-quota-pause.test.ts",
+			"line": 167,
+			"lastLine": 167,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "57edf1a232af37b8443f",
+			"path": "test/services/projects-sessions/tracker-slot-invariants.test.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2e8e43772851267c1678",
+			"path": "test/services/projects-sessions/tracker-slot-invariants.test.ts",
+			"line": 185,
+			"lastLine": 185,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6238705bfae737d7fb32",
+			"path": "test/services/projects-sessions/tracker-watchdog-context.test.ts",
+			"line": 154,
+			"lastLine": 154,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "947592931f8249f283c0",
+			"path": "test/services/projects-sessions/watchdog-recovery.test.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "298cd0335435cd8d9c09",
+			"path": "test/services/projects-sessions/watchdog-recovery.test.ts",
+			"line": 159,
+			"lastLine": 166,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4332cc6e8e2a9c204024",
+			"path": "test/services/projects-sessions/watchdog-recovery.test.ts",
+			"line": 169,
+			"lastLine": 172,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "01b9d11f7e050c20899a",
+			"path": "test/services/projects-sessions/watchdog-recovery.test.ts",
+			"line": 195,
+			"lastLine": 195,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7303eb89563e6c8b638f",
+			"path": "test/services/provider-switch-apply.test.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "55a75d02331e16631fc8",
+			"path": "test/services/provider-switch-apply.test.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "518a5318e2bd6a41da09",
+			"path": "test/services/provider-switch-apply.test.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ffdc3b52c687724c3ffc",
+			"path": "test/support/trackerManagedLaunchAssertions.ts",
+			"line": 101,
+			"lastLine": 102,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d5c66874c1e1b6553190",
+			"path": "test/utils/projects-sessions/plan-tracker-item-mutation.test.ts",
+			"line": 182,
+			"lastLine": 188,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "27e324498d8b225914cc",
+			"path": "test/validators/native-picker-idle.test.ts",
+			"line": 4,
+			"lastLine": 4,
+			"score": 2,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "57c0a5948796133f31dc",
+			"path": "packages/desktop/test/desktop-startup.test.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "25e2f8a931495be03a3e",
+			"path": "packages/desktop/test/local-transport-bounds.test.ts",
+			"line": 96,
+			"lastLine": 96,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "910765098c2d646e2fda",
+			"path": "packages/desktop/test/local-transport-bounds.test.ts",
+			"line": 127,
+			"lastLine": 127,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "417052cc62d74310069a",
+			"path": "packages/desktop/test/remote-fixture-script.test.ts",
+			"line": 125,
+			"lastLine": 131,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "707c31b7b53d63a5606b",
+			"path": "packages/desktop/test/remote-host-lifecycle.test.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "61c2b0add15bc45ec05b",
+			"path": "packages/desktop/test/remote-host-lifecycle.test.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c352a7070aa3e7ef5f64",
+			"path": "packages/desktop/test/remote-relay-workerd.test.ts",
+			"line": 121,
+			"lastLine": 121,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "203a9e7f7d568d508ebc",
+			"path": "packages/desktop/test/remote-relay-workerd.test.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "608056d4892c301c5b58",
+			"path": "packages/desktop/test/remote-replay.test.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a6f1e54c9c9cb71c51aa",
+			"path": "packages/desktop/test/remote-review.test.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3b939e013ae2ae6834f3",
+			"path": "packages/desktop/test/services/remote-lifecycle.test.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e99895561358ca4c7170",
+			"path": "packages/desktop/test/services/remote-lifecycle.test.ts",
+			"line": 42,
+			"lastLine": 46,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0f9c8ca7561ef7af8047",
+			"path": "packages/desktop/test/services/remote-lifecycle.test.types.ts",
+			"line": 1,
+			"lastLine": 1,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "76e5a471e7d796e4481d",
+			"path": "packages/hub/test/utils/hub-home-board-waiting.test.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d9aa27062f27f4f6dac",
+			"path": "test/examples/service.kernel-benchmark.test.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8a02d1d46162345d1587",
+			"path": "test/examples/service.native-picker-switch.test.ts",
+			"line": 54,
+			"lastLine": 56,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "08121c180aa045d4df62",
+			"path": "test/examples/service.native-picker-switch.test.ts",
+			"line": 68,
+			"lastLine": 70,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92322f3d631459f12835",
+			"path": "test/services/agents-providers/module-task-claude-only.test.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "227cfd474a679fe63dbd",
+			"path": "test/services/agents-providers/module-task-claude-only.test.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "892267f73121945e7715",
+			"path": "test/services/agents-providers/module-task-claude-only.test.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "34c72718413b83003fd5",
+			"path": "test/services/agents-providers/module-task-claude-only.test.ts",
+			"line": 96,
+			"lastLine": 96,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "debd21e0d95a2cd058ab",
+			"path": "test/services/agents-providers/module-task-claude-only.test.ts",
+			"line": 114,
+			"lastLine": 114,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "192474ccc8976063c52a",
+			"path": "test/support/moduleTaskCheckFixture.ts",
+			"line": 56,
+			"lastLine": 58,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "996eaf3c86892a96644c",
+			"path": "test/support/moduleTaskContextFixture.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "30ade9414cac0152680f",
+			"path": "test/support/trackerCrashResumeFixture.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d559e25fbdb53157b24f",
+			"path": "test/support/trackerCrashResumeFixture.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7d64b31e6285ebaf673b",
+			"path": "test/support/trackerCrashResumeFixture.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3ebc859131d80990d45f",
+			"path": "test/support/trackerDueLaunchFixture.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a5c6ec51fed9a5e7f860",
+			"path": "test/support/trackerUnattendedCallers.ts",
+			"line": 83,
+			"lastLine": 87,
+			"score": 1,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "066f439b544f6731177d",
+			"path": "packages/relay/test/support/relaySocket.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5b80b083fc8b187573ec",
+			"path": "packages/remote/test/support/wireHarness.ts",
+			"line": 55,
+			"lastLine": 56,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "427dcd649ff82842b6ab",
+			"path": "test/examples/adapter.codex-benchmark.test.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b28aca785ebbff30b765",
+			"path": "test/examples/adapter.codex-benchmark.test.ts",
+			"line": 113,
+			"lastLine": 114,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1322f729decb6fd2521d",
+			"path": "test/examples/adapter.codex-benchmark.test.ts",
+			"line": 127,
+			"lastLine": 129,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c350b1773dd138cff6ce",
+			"path": "test/examples/adapter.codex-benchmark.test.ts",
+			"line": 182,
+			"lastLine": 188,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f90faca98c8be0442d76",
+			"path": "test/examples/adapter.codex-benchmark.test.ts",
+			"line": 205,
+			"lastLine": 208,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6e2e4cfee0a066261e34",
+			"path": "test/examples/adapter.cpu-process.test.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eaecb979fef35a41cf8b",
+			"path": "test/examples/command.resources.test.ts",
+			"line": 160,
+			"lastLine": 165,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "df9a2be73dbc50844110",
+			"path": "test/examples/function.line-process.test.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ee6daf124daca10f577e",
+			"path": "test/examples/function.projects-sessions-is-tracker-resume-note.test.ts",
+			"line": 7,
+			"lastLine": 13,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d0ddb600153d03b70e32",
+			"path": "test/examples/function.projects-sessions-is-tracker-resume-note.test.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "29a37691614eded01e22",
+			"path": "test/examples/function.projects-sessions-is-tracker-resume-note.test.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "71c52c5f645ae0313731",
+			"path": "test/examples/function.projects-sessions-is-tracker-resume-note.test.ts",
+			"line": 43,
+			"lastLine": 51,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "39789f2d8aa74ac2c997",
+			"path": "test/examples/function.projects-sessions-is-tracker-resume-note.test.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "84d5641a6c9f74e71ef5",
+			"path": "test/examples/service.native-picker-bridge.test.ts",
+			"line": 133,
+			"lastLine": 139,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4a7c36ae2002e84d01da",
+			"path": "test/examples/service.native-picker-bridge.test.ts",
+			"line": 158,
+			"lastLine": 158,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "34c48f6cea50241436f1",
+			"path": "test/examples/service.native-picker-switch.test.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5729f8e3d12211d344f4",
+			"path": "test/examples/service.native-picker-switch.test.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "342a65d4f2a56a22ba4a",
+			"path": "test/examples/service.provider-switch-apply.test.ts",
+			"line": 52,
+			"lastLine": 60,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "127f12dcf13a25b89f11",
+			"path": "test/examples/service.provider-switch-apply.test.ts",
+			"line": 61,
+			"lastLine": 68,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1dd2f6d1cab2e52521ff",
+			"path": "test/examples/service.provider-switch-apply.test.ts",
+			"line": 86,
+			"lastLine": 92,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d47c36afe61538b890a2",
+			"path": "test/examples/service.provider-switch-apply.test.ts",
+			"line": 103,
+			"lastLine": 110,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "96677c4629b144c446d1",
+			"path": "test/examples/service.provider-switch-apply.test.ts",
+			"line": 113,
+			"lastLine": 116,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cf912baac52aba521efd",
+			"path": "test/examples/service.provider-switch-apply.test.ts",
+			"line": 125,
+			"lastLine": 133,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "beb09e908a7a9068dd20",
+			"path": "test/examples/service.provider-switch-apply.test.ts",
+			"line": 136,
+			"lastLine": 140,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bd7ee27706894d8a04d2",
+			"path": "test/examples/service.provider-switch-apply.test.ts",
+			"line": 166,
+			"lastLine": 167,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "02ffd47b00df689dfe1e",
+			"path": "test/examples/service.provider-switch-apply.test.ts",
+			"line": 177,
+			"lastLine": 182,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "398e09388cff99e1de16",
+			"path": "test/examples/service.provider-switch-apply.test.ts",
+			"line": 188,
+			"lastLine": 194,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "63f550be79d1664cfbb6",
+			"path": "test/support/benchmarkExecutable.ts",
+			"line": 17,
+			"lastLine": 19,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2430fcc7a9aa70b2d760",
+			"path": "test/support/benchmarkExecutable.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "05dec55b682df4872836",
+			"path": "test/support/credential-vault/crossUserCdp.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8d6ce5f440fe1456afd9",
+			"path": "test/support/moduleTaskContextFixture.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a2dd9fb4a3493437ac65",
+			"path": "test/support/runtimeFixtures.ts",
+			"line": 13,
+			"lastLine": 15,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "706d541ad1ab12dba08a",
+			"path": "test/support/runtimeFixtures.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b574a7ac3b61cf2723cb",
+			"path": "test/support/rustModuleScenario.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "94bc59e23ad8f82d8557",
+			"path": "test/support/trackerCosFixture.ts",
+			"line": 19,
+			"lastLine": 22,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a4df9cd5522d15996abe",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7591acafc720913ded26",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 145,
+			"lastLine": 145,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d817139b292d950804bd",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 170,
+			"lastLine": 170,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2a3703e38d905073dbef",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 180,
+			"lastLine": 180,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ea26ed21526bedef61ea",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 142,
+			"lastLine": 142,
+			"score": 0,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "702d2cd08960341b7970",
+			"path": "packages/hub/test/support/githubFake.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ac7d93c47433c0abbba0",
+			"path": "test/examples/command.activity.test.ts",
+			"line": 146,
+			"lastLine": 150,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "39fa10838b79f97d262b",
+			"path": "test/examples/command.console.test.ts",
+			"line": 157,
+			"lastLine": 162,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d7d63bbc191d370c0b3",
+			"path": "test/examples/command.generate.test.ts",
+			"line": 137,
+			"lastLine": 140,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ee78f548bb8d4c0ffe77",
+			"path": "test/examples/command.generate.test.ts",
+			"line": 173,
+			"lastLine": 175,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dc069d22a16bc1a5bbe6",
+			"path": "test/examples/command.report.test.ts",
+			"line": 149,
+			"lastLine": 152,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ec7ccd0f1222f9e66d0f",
+			"path": "test/examples/command.response-check.test.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dd823ab368ef518c31a2",
+			"path": "test/examples/command.scenarios.test.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d4982f1a11e71e9a1fbd",
+			"path": "test/examples/command.scenarios.test.ts",
+			"line": 144,
+			"lastLine": 150,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "89aa62b264c05a0a4f8c",
+			"path": "test/examples/command.scenarios.test.ts",
+			"line": 180,
+			"lastLine": 180,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "130e152abb777efa4492",
+			"path": "test/examples/command.scenarios.test.ts",
+			"line": 189,
+			"lastLine": 189,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "58e6d8bbacecbb6ff17a",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "29287efca2c339946ae0",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5150cb166aba436dc22f",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 66,
+			"lastLine": 68,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a71e19003883703ec9f2",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1236b2e2ac900d770902",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 168,
+			"lastLine": 168,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "48d221b78b58de494e61",
+			"path": "test/support/trackerRecoveryStart.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1b32098fb872fa302233",
+			"path": "test/support/trackerRecoveryStart.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fcd5b6641a5113596df2",
+			"path": "test/support/trackerRecoveryStart.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": -1,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "df380998f78c9eff0f51",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerQueueAdmission.ts",
+			"line": 61,
+			"lastLine": 67,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "Lines 61–67 return a hold for `manual` only when `attempt <= 1`; later attempts bypass that branch, so this site explicitly distinguishes later manual-source attempts. The excerpt does not establish that retries inherit the source or are thereby treated as fresh launches."
+		},
+		{
+			"id": "0d6bb600095567bd0ccf",
+			"path": "src/services/projects-sessions/tracker-local-api-service/trackerManualLaunch.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`trackerManualLaunch.ts:23-31` routes only the explicit `launch` verb to `planTrackerExplicitLaunch`; other verbs handle cancellation or scheduling. No retry-attempt classification is shown."
+		},
+		{
+			"id": "a6d06c94596b5d3b2c5b",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
+			"line": 181,
+			"lastLine": 181,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch_source",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`trackerNodeRuntime.ts:169-181` receives `source` explicitly and assigns it to `launch_source` when creating a launch; active items use `existingNativeLaunch`. The excerpt does not show retries inheriting the request source or misclassifying attempts."
+		},
+		{
+			"id": "a798d21f73599d69a592",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
+			"line": 117,
+			"lastLine": 117,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "request.source",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 110–117 filter launch requests by `request.source` to decide whether non-urgent alerts are shown when auto-launch is disabled. The trigger is alert eligibility, not classifying the current retry attempt as a manual launch."
+		},
+		{
+			"id": "0b2bdac8b9821a1738be",
+			"path": "src/services/projects-sessions/WatchdogPaneService.ts",
+			"line": 180,
+			"lastLine": 182,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "isManual",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "resume",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 174–182 use `isManual(pane)` to gate stopped-pane detection, then match a stop note containing “resume from” against pane timing. The excerpt shows no request source or retry-attempt classification."
+		},
+		{
+			"id": "eef89b90b9c90af55bd6",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskEvents.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "attemptNumber",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 42–50 compute an analytics `attemptNumber` from a claim index for submitted task results. This is event attribution; no launch source, retry inheritance, or manual-versus-retry decision is visible."
+		},
+		{
+			"id": "96aea22cf2636bddba00",
+			"path": "src/services/projects-sessions/trackerDispatchLanes.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "retry",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 34–42 define a retry callback that passes a run to `queue.retry`; candidate claiming and queued retries are separate lanes. No request-source-based manual classification is visible."
+		},
+		{
+			"id": "32dd8ab6672739910cf9",
+			"path": "packages/reports/test/entityConfigFixtures.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "retryCount",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 29–41 define fixture configuration values, including a `retryCount` string. This is test fixture data and contains no attempt classification behavior."
+		},
+		{
+			"id": "5ea99f64da6a5621edce",
+			"path": "src/services/agents-providers/AgentToolSafetyService.ts",
+			"line": 23,
+			"lastLine": 28,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "dispatch",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 23–28 route tool submissions and approvals to `dispatch`; the visible trigger is proposal submission or approval. No launch source, retry handling, or attempt classification is present."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/retry-source-misclassification.json"
+}

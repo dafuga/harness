@@ -14,8 +14,9 @@ export function formatConfigFiles(): PlannedFile[] {
 		},
 		{
 			path: '.prettierignore',
+			// Harness writes loop records as plain JSON, so the format check leaves them alone.
 			contents:
-				'node_modules\ndist\ncoverage\n.svelte-kit\nbuild\n.cache\n*.cpp\n*.h\n*.hpp\n*.py\n*.sh\n*.wasm\n'
+				'node_modules\ndist\ncoverage\n.svelte-kit\nbuild\n.cache\n*.cpp\n*.h\n*.hpp\n*.py\n*.sh\n*.wasm\nspecification/loops\n'
 		}
 	];
 }

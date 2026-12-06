@@ -126,10 +126,10 @@ export class TrackerSpokeLoopService {
 	}
 }
 
-function pendingPushCount({ store, relayOps, link }: TrackerSpokeLoopOptions): number {
+function pendingPushCount({ store, relayOps, link, nodeScoped }: TrackerSpokeLoopOptions): number {
 	const peer = link === 'peer';
 	const { push, replay } = trackerMetaKeys(peer ? 'peer_' : '');
-	const relayAll = (relayOps ?? peer) || store.getMeta(replay) === '1';
+	const relayAll = !nodeScoped && ((relayOps ?? peer) || store.getMeta(replay) === '1');
 	return store.countOpsSince(Number(store.getMeta(push)), relayAll ? undefined : store.node);
 }
 

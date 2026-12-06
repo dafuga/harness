@@ -13,6 +13,9 @@
 			"desktop.component.workspace-shell",
 			"hub.component.account-menu",
 			"hub.component.hub-frame",
+			"reports.component.modal",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section"

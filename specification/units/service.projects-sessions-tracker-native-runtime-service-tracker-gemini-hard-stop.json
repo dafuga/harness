@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-tracker-gemini-hard-stop",
+	"uid": "u_flrkx4ckib",
+	"kind": "service",
+	"title": "trackerGeminiHardStop",
+	"responsibility": "Owns the trackerGeminiHardStop service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerGeminiHardStop.ts"
+		],
+		"symbols": ["hardStopGeminiHandoff"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "hardStopGeminiHandoff.host",
+				"type": "TrackerHardStopHost",
+				"required": true
+			},
+			{
+				"name": "hardStopGeminiHandoff.target",
+				"type": "TrackerHandoffTarget",
+				"required": true
+			},
+			{
+				"name": "hardStopGeminiHandoff.signal",
+				"type": "AbortSignal",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "hardStopGeminiHandoff",
+				"type": "Promise<boolean>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "hardStopGeminiHandoff",
+				"inputs": [
+					{
+						"name": "hardStopGeminiHandoff.host",
+						"type": "TrackerHardStopHost",
+						"required": true
+					},
+					{
+						"name": "hardStopGeminiHandoff.target",
+						"type": "TrackerHandoffTarget",
+						"required": true
+					},
+					{
+						"name": "hardStopGeminiHandoff.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hardStopGeminiHandoff",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "repository.projects-sessions-tracker-dispatch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerGeminiHardStop.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerGeminiHardStop.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

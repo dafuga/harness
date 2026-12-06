@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.agents-providers-tracker-provider-preference",
+	"uid": "u_hvqrt7mn6q",
+	"kind": "adapter",
+	"title": "TrackerProviderPreferenceAdapter",
+	"responsibility": "Read from the local Tracker whether its Claude-only provider preference is on, and report it off whenever the Tracker cannot be read.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/agents-providers/TrackerProviderPreferenceAdapter.ts",
+			"src/adapters/agents-providers/TrackerProviderPreferenceAdapter.types.ts"
+		],
+		"symbols": [
+			"TrackerProviderPreferenceAdapter",
+			"TrackerProviderPreferenceAdapter.constructor",
+			"TrackerProviderPreferenceAdapter.claudeOnlyUntil",
+			"ProviderPreferenceReader",
+			"TrackerProviderPreferenceAdapterConfig",
+			"ProviderPreferenceReader",
+			"TrackerProviderPreferenceAdapterConfig"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerProviderPreferenceAdapter.constructor.config",
+				"type": "TrackerProviderPreferenceAdapterConfig",
+				"required": false,
+				"default": {}
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerProviderPreferenceAdapter.claudeOnlyUntil",
+				"type": "Promise<string | undefined>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "TrackerProviderPreferenceAdapter.claudeOnlyUntil",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerProviderPreferenceAdapter.claudeOnlyUntil",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerProviderPreferenceAdapter.constructor",
+				"inputs": [
+					{
+						"name": "TrackerProviderPreferenceAdapter.constructor.config",
+						"type": "TrackerProviderPreferenceAdapterConfig",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerProviderPreferenceAdapter.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-pick-tracker-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-node",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/agents-providers/TrackerProviderPreferenceAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/agents-providers/TrackerProviderPreferenceAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

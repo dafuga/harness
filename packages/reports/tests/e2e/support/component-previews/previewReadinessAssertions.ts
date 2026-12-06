@@ -2,6 +2,13 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { previewImages } from './imageZoomActions';
 import { settlePreviewAudio } from './audioPreviewReadiness';
 
+export function isBrokenPreviewImage(id: string, variant: string) {
+	return (
+		variant === 'image-error' &&
+		['reports.component.evidence-card', 'reports.component.entity-states'].includes(id)
+	);
+}
+
 /** Loading states are accepted only for the two previews that request them. */
 export async function assertPreviewLoading(content: Locator, id: string, variant: string) {
 	const message = previewLoadingMessage(id, variant);
@@ -64,8 +71,9 @@ export async function assertPreviewMessages(content: Locator, id: string, varian
 	)
 		return;
 	await expect(content).not.toContainText(
-		/This project could not be opened|Design preview unavailable|Preview unavailable|Screenshot unavailable|not listed by the evidence|Not verified|Reading the clip…|TypeError:|ReferenceError:|Checking the GitHub connection…/
+		/This project could not be opened|Design preview unavailable|Preview unavailable|Screenshot unavailable|not listed by the evidence|Reading the clip…|TypeError:|ReferenceError:|Checking the GitHub connection…/
 	);
+	await assertPreviewVerification(content, id, variant);
 	if (`${id}:${variant}` !== 'desktop.component.project-switcher:busy')
 		await expect(content).not.toContainText(/Loading projects?…/);
 	if (
@@ -73,6 +81,13 @@ export async function assertPreviewMessages(content: Locator, id: string, varian
 	)
 		await expect(content).not.toContainText(/No screenshot (?:is )?recorded/);
 	await assertPreviewReadFailure(content, id, variant);
+}
+
+async function assertPreviewVerification(content: Locator, id: string, variant: string) {
+	const expectedUnverified =
+		id === 'reports.component.harness-harness-verdict' &&
+		['icon-unverified', 'icon-unknown', 'icon-no-reason', 'icon-long'].includes(variant);
+	if (!expectedUnverified) await expect(content).not.toContainText('Not verified');
 }
 
 /** Declared failed reads show their precise explanation; ordinary states may not show one. */

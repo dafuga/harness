@@ -37,3 +37,81 @@ test('a passing declared check preserves the original when reduction measurement
 		await f.dispose();
 	}
 }, 30000);
+
+test('verification-only submissions retain their declared and independent checks without a reduction turn', async () => {
+	const f = await moduleTaskFixture({
+		checks: [{ name: 'security-review', scope: 'module', enabled: true }]
+	});
+	try {
+		await f.feature();
+		await writeFile(join(f.root, 'mode'), 'completion-measurement-unavailable');
+		const file = 'src/orders.test.ts';
+		const input = await f.input({
+			verificationOnly: true,
+			verificationFiles: [file],
+			check: { argv: ['bun', 'test', file] },
+			model: 'claude-haiku-5-5'
+		});
+		const added = JSON.parse((await f.cli(['add', '--input', input, '--json'])).stdout);
+		expect(added.task.module.files).toEqual([file]);
+		const worker = await f.cli([
+			'worker',
+			'--worker=owner',
+			'--once',
+			'--allow-task-checks',
+			'--json'
+		]);
+		const { status, result } = JSON.parse(worker.stdout);
+		expect(status).toBe('review');
+		expect(result.checkRounds).toMatchObject([{ status: 'passed' }]);
+		expect(result.changedFiles).toEqual([file]);
+		const receipt = await completionReceipt(result.text);
+		expect(receipt.checks).toMatchObject([
+			{
+				name: 'reduce-module-bytes',
+				status: 'disabled',
+				reason: expect.stringContaining('verification files')
+			},
+			{ name: 'security-review', status: 'failed', required: false }
+		]);
+		expect(receipt.checks[0].providerDurationMs).toBeUndefined();
+		expect(receipt.checks[1]).toMatchObject({
+			durationMs: expect.any(Number),
+			providerDurationMs: expect.any(Number),
+			usage: { reportedCostUsd: 0.002 }
+		});
+		const calls = await readFile(join(f.root, 'calls.ndjson'), 'utf8');
+		expect(calls).not.toContain('Harness completion check: reduce-module-bytes');
+		expect(calls).toContain('Harness completion check: security-review');
+	} finally {
+		await f.dispose();
+	}
+}, 30000);
+
+test('verification-only tasks require a declared check and reject worker writes to module source', async () => {
+	const f = await moduleTaskFixture();
+	try {
+		await f.feature();
+		const file = 'src/orders.test.ts';
+		const input = { verificationOnly: true, model: 'claude-haiku-5-5' };
+		const check = { argv: ['bun', '--version'] };
+		for (const fields of [{ check }, { verificationFiles: [file] }]) {
+			const invalid = await f.cli(
+				['add', '--input', await f.input({ ...input, ...fields })],
+				false
+			);
+			expect(invalid.exitCode).toBe(1);
+			expect(invalid.stderr).toContain('verificationFiles and a declared check');
+		}
+		await f.cli(['add', '--input', await f.input({ ...input, verificationFiles: [file], check })]);
+		const worker = await f.cli(
+			['worker', '--worker=owner', '--once', '--allow-task-checks', '--json'],
+			false
+		);
+		const { status, result } = JSON.parse(worker.stdout);
+		expect(status).toBe('failed');
+		expect(result.error).toContain('outside the assigned module: src/orders.ts');
+	} finally {
+		await f.dispose();
+	}
+}, 30000);

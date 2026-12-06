@@ -44,6 +44,21 @@ const cheaper = rules.replace(
 );
 const start = Date.parse('2026-11-28T20:00:00Z');
 
+test('the top-level Neon directive preserves the named task rows and falls back without Gemini', () => {
+	const taskTable = parseTrackerModelStatus(
+		`## DEFAULT = GEMINI 4 NEON (Daniel 29 Nov 2026 22:2x)\n\n${rules}`
+	);
+	expect(taskTable).toEqual({ ...parsed, defaultGemini: 'neon' });
+	const ordinary = { title: 'Add CSV export to the report' };
+	const options = { taskTable, geminiPlacement: 'neon' as const };
+	expect(pickTrackerModel(ordinary, options).rung).toMatchObject({
+		model: 'gemini-4-neon',
+		effort: 'low'
+	});
+	expect(pickTrackerModel(ordinary, { taskTable }).rung.cli).toBe('codex');
+	expect(pickTrackerModel({ title: 'Coordinate the release' }, options).rung.cli).toBe('claude');
+});
+
 test('reads only the coordinator, design and deploy rows of the Task-type rules table', () => {
 	expect(parseTrackerModelStatus(rules)).toEqual(parsed);
 	expect(parseTrackerModelStatus('# Notes\n| Design | Claude Fable 5.2 high |')).toEqual({});

@@ -6,7 +6,7 @@ import { z } from 'zod';
 const exec = promisify(execFile);
 const oid = z.string().regex(/^[a-f0-9]{40}$/);
 const pull = z.object({
-	baseRefName: z.literal('main'),
+	baseRefName: z.string().min(1),
 	headRefName: z.string(),
 	headRefOid: oid,
 	isCrossRepository: z.literal(false),
@@ -33,12 +33,30 @@ export function trackerLandingGit(cwd: string, signal: AbortSignal) {
 				throw new ExpectedCliError('Fetch and push must address the same repository');
 			return { branch, repo: fetch, sha: oid.parse(await git('rev-parse', 'HEAD')) };
 		},
-		async base() {
-			const output = await git('ls-remote', '--exit-code', 'origin', 'refs/heads/main');
+		...landingGitRefs(git),
+		...landingCommands(command)
+	};
+}
+
+function landingGitRefs(git: (...args: string[]) => Promise<string>) {
+	return {
+		async defaultBranch() {
+			const output = await git('ls-remote', '--symref', 'origin', 'HEAD');
+			const match = /^ref: refs\/heads\/([^\s]+)\s+HEAD$/m.exec(output);
+			if (!match) throw new ExpectedCliError('Could not determine repository default branch');
+			return match[1];
+		},
+		async base(branch = 'main') {
+			const output = await git('ls-remote', '--exit-code', 'origin', `refs/heads/${branch}`);
 			return oid.parse(output.split(/\s/)[0]);
 		},
-		async rebase(base: string, original: string) {
-			await git('fetch', '--no-tags', 'origin', 'refs/heads/main:refs/remotes/origin/main');
+		async rebase(base: string, original: string, branch = 'main') {
+			await git(
+				'fetch',
+				'--no-tags',
+				'origin',
+				`refs/heads/${branch}:refs/remotes/origin/${branch}`
+			);
 			await git('cat-file', '-e', base + '^{commit}');
 			await git('update-ref', 'refs/harness/landing-backups/' + original, original);
 			try {
@@ -59,15 +77,19 @@ export function trackerLandingGit(cwd: string, signal: AbortSignal) {
 					`${head}:refs/heads/${branch}`
 				);
 		},
-		async verifyMerged(sha: string, base: string, head: string) {
-			await git('fetch', '--no-tags', 'origin', 'refs/heads/main:refs/remotes/origin/main');
-			await git('merge-base', '--is-ancestor', sha, 'refs/remotes/origin/main');
+		async verifyMerged(sha: string, base: string, head: string, branch = 'main') {
+			await git(
+				'fetch',
+				'--no-tags',
+				'origin',
+				`refs/heads/${branch}:refs/remotes/origin/${branch}`
+			);
+			await git('merge-base', '--is-ancestor', sha, `refs/remotes/origin/${branch}`);
 			const parent = await git('show', '-s', '--format=%P', sha);
 			const checkedTree = await git('rev-parse', head + '^{tree}');
 			if (parent !== base || (await git('rev-parse', sha + '^{tree}')) !== checkedTree)
 				throw new ExpectedCliError('Squash parent or tree differs from the checked candidate');
-		},
-		...landingCommands(command)
+		}
 	};
 }
 

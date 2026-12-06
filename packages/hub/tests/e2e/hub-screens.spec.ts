@@ -86,7 +86,7 @@ async function homeWithLinks(page: Page) {
 	if (fixture.snapshot.overview.status !== 'ready') throw new Error('Expected Tracker work');
 	for (const project of fixture.snapshot.overview.projects)
 		for (const item of project.items) item.title = `Review ${itemLinks.title}`;
-	await page.goto('/');
+	await page.goto('/?page=tasks');
 	return fixture;
 }
 
@@ -142,8 +142,8 @@ for (const size of sizes) {
 	test(`Hub links open apart from Tracker actions at ${size.id}`, async ({ page }) => {
 		await page.setViewportSize(size);
 		const fixture = await homeWithLinks(page);
-		await showColumn(page, 'Blocked');
-		const board = column(page, 'Blocked');
+		await showColumn(page, 'Needs you');
+		const board = column(page, 'Needs you');
 		const asked = needCards(page).filter({ hasText: itemLinks.title.slice(8, 23) });
 		await checkLink(asked, itemLinks.question);
 		await expect(board.locator('button a, a button')).toHaveCount(0);
@@ -187,7 +187,7 @@ for (const size of sizes) {
 		await page.setViewportSize(size);
 		await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 		await hubHomeFixture(page, 'default');
-		await page.goto('/');
+		await page.goto('/?page=tasks');
 		await expect(page.getByRole('region', { name: 'Overall numbers' })).toBeVisible();
 		await overview(page);
 		await page.getByRole('button', { name: /^Agents,/ }).click();

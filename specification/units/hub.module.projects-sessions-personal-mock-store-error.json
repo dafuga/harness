@@ -1,0 +1,75 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.module.projects-sessions-personal-mock-store-error",
+	"uid": "u_mmrfqp32b5",
+	"kind": "module",
+	"title": "PersonalMockStoreError",
+	"responsibility": "Owns the PersonalMockStoreError library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/lib/projects-sessions/PersonalMockStoreError.ts"],
+		"symbols": ["PersonalMockStoreError", "PersonalMockStoreError.constructor"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "PersonalMockStoreError.constructor.kind",
+				"type": "'not-found' | 'revision-conflict'",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStoreError.constructor.message",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [],
+		"initialization": [
+			{
+				"name": "PersonalMockStoreError.constructor",
+				"inputs": [
+					{
+						"name": "PersonalMockStoreError.constructor.kind",
+						"type": "'not-found' | 'revision-conflict'",
+						"required": true
+					},
+					{
+						"name": "PersonalMockStoreError.constructor.message",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStoreError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/lib/projects-sessions/PersonalMockStoreError.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/lib/projects-sessions/PersonalMockStoreError.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.planning-collaboration-design-canvas-service-design-files",
+	"title": "service.planning-collaboration-design-canvas-service-design-files examples",
+	"kind": "headless",
+	"units": ["service.planning-collaboration-design-canvas-service-design-files"],
+	"builds": [],
+	"states": [
+		{
+			"id": "missing-file-reads-as-null",
+			"title": "Reads a missing file as null",
+			"coverage": "required"
+		},
+		{
+			"id": "write-then-read-replaces-text",
+			"title": "Writes text in one step and reads it back",
+			"coverage": "required"
+		},
+		{
+			"id": "directory-is-refused",
+			"title": "Refuses a path that is not a regular file",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.planning-collaboration-design-canvas-service-design-files.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"missing-file-reads-as-null",
+				"write-then-read-replaces-text",
+				"directory-is-refused"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"missing-file-reads-as-null",
+				"write-then-read-replaces-text",
+				"directory-is-refused"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"missing-file-reads-as-null",
+				"write-then-read-replaces-text",
+				"directory-is-refused"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

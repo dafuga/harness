@@ -29,7 +29,9 @@ export function allowsE2e(): boolean {
 }
 
 export function backgroundArguments(args: string[]): string[] {
-	const priority = process.platform === 'darwin' ? ['/usr/sbin/taskpolicy', '-b'] : [];
+	// Keep background QoS (E-core pinning + throttled I/O) for interactive Macs, not the dedicated runner.
+	const priority =
+		process.platform === 'darwin' && !allowsE2e() ? ['/usr/sbin/taskpolicy', '-b'] : [];
 	return ['-n', String(Math.max(0, 10 - getPriority())), ...priority, ...args];
 }
 

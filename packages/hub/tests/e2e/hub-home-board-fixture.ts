@@ -41,7 +41,23 @@ const waiting = [
 ].map((title, index) => item(`todo-${index}`, title, { updated_at: ago(70 + index) }));
 waiting[0].due = ago(30);
 
-/** Seven to do, two running, one question, one other block and one finished task. */
+/** More questions than any other column shows at first. */
+export function extraQuestions(count: number): TrackerItemRecord[] {
+	return Array.from({ length: count }, (_, index) =>
+		item(`question-${index}`, `Choose sample bed ${index + 1}`, {
+			status: 'blocked',
+			needs_daniel: true,
+			question: `Which plant goes in sample bed ${index + 1}?`,
+			options: [
+				{ label: 'Herbs', effect: 'Plants herbs.', recommended: true },
+				{ label: 'Flowers', effect: 'Plants flowers.' }
+			],
+			askedAt: ago(80 - index)
+		})
+	);
+}
+
+/** Seven to do, two running, one urgent question, one urgent wait and one finished task. */
 export function boardSample(): TrackerSources {
 	return {
 		machines: [{ node: 'studio-mac', status: 'ok' }],
@@ -64,6 +80,7 @@ export function boardSample(): TrackerSources {
 			item('search', 'Index the sample recipes', { status: 'in_progress', agent: 'recipe-site' }),
 			item('catalogue', 'Pick the seed catalogue layout', {
 				status: 'blocked',
+				priority: 'urgent',
 				needs_daniel: true,
 				question: 'Which layout should the catalogue open with?',
 				options: [
@@ -75,7 +92,8 @@ export function boardSample(): TrackerSources {
 			item('sandbox', 'Connect the sample payment sandbox', {
 				status: 'blocked',
 				priority: 'urgent',
-				blocked_reason: 'Waiting for a sample account'
+				blocked_reason:
+					'Draft is ready; waiting on the sample account from ab12cd. Resume after it exists.'
 			}),
 			item('shipped', 'Publish the sample seed list', {
 				status: 'done',

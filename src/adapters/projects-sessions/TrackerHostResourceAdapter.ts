@@ -1,5 +1,4 @@
 // @harness-uid u_q3q7iyuldw
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statfsSync } from 'node:fs';
 import { availableParallelism, freemem, loadavg, totalmem } from 'node:os';
 import { dirname } from 'node:path';
@@ -7,13 +6,18 @@ import type {
 	TrackerHostResources,
 	TrackerHostVolume
 } from '../../utils/projects-sessions/trackerHostResources.types';
+import { readTrackerMetricsCommand } from './tracker-machine-sampler-adapter/readTrackerMemory';
+import { parseTrackerPressureFree } from './tracker-machine-sampler-adapter/trackerMemoryParsers';
 
 /** Admission runs several times per scheduler tick; reuse one memory reading briefly. */
 const memoryAge = 5000;
+/** Each dispatch tick refreshes the Mac reading first, and a tick may run for two minutes. */
+const maximumMemoryAge = 120_000;
 
 /** Read the local computer's load, memory, disk and inode availability. */
 export class TrackerHostResourceAdapter implements TrackerHostResources {
 	private reading?: { at: number; value: ReturnType<TrackerHostResources['memory']> };
+	private refreshing?: Promise<void>;
 
 	constructor(private readonly platform: typeof process.platform = process.platform) {}
 
@@ -27,10 +31,32 @@ export class TrackerHostResourceAdapter implements TrackerHostResources {
 	}
 
 	memory() {
-		const at = Date.now();
-		if (!this.reading || at - this.reading.at >= memoryAge)
-			this.reading = { at, value: this.platform === 'darwin' ? macMemory() : otherMemory() };
-		return this.reading.value;
+		if (this.platform === 'darwin') {
+			void this.refresh();
+			return this.age() < maximumMemoryAge ? this.reading!.value : unknownMemory();
+		}
+		if (this.age() >= memoryAge) this.reading = { at: Date.now(), value: otherMemory() };
+		return this.reading!.value;
+	}
+
+	/**
+	 * Never wait for a Mac reading inside a synchronous process call: Bun 1.2.18 serves requests
+	 * during one, which crashes the service.
+	 */
+	refresh(): Promise<void> {
+		if (this.platform !== 'darwin' || this.age() < memoryAge) return Promise.resolve();
+		this.refreshing ??= macMemory()
+			.then((value) => {
+				this.reading = { at: Date.now(), value };
+			})
+			.finally(() => {
+				this.refreshing = undefined;
+			});
+		return this.refreshing;
+	}
+
+	private age(): number {
+		return this.reading ? Date.now() - this.reading.at : Infinity;
 	}
 
 	volume(path: string): TrackerHostVolume {
@@ -45,21 +71,15 @@ export class TrackerHostResourceAdapter implements TrackerHostResources {
 }
 
 /** macOS free pages alone understate availability; use the system's pressure reading. */
-function macMemory() {
-	try {
-		const output = execFileSync('/usr/bin/memory_pressure', ['-Q'], {
-			encoding: 'utf8',
-			stdio: ['ignore', 'pipe', 'ignore'],
-			timeout: 3000
-		});
-		const match = /System-wide memory free percentage:\s*(\d+)%/.exec(output);
-		if (match) {
-			const freePercent = Number(match[1]);
-			return { freePercent, availableMB: (totalmem() * freePercent) / 100 / 1024 ** 2 };
-		}
-	} catch {
-		// An unknown percentage holds Mac launches.
-	}
+async function macMemory() {
+	const output = await readTrackerMetricsCommand('/usr/bin/memory_pressure', ['-Q']);
+	const freePercent = parseTrackerPressureFree(output);
+	if (freePercent === undefined) return unknownMemory();
+	return { freePercent, availableMB: (totalmem() * freePercent) / 100 / 1024 ** 2 };
+}
+
+/** An unknown percentage holds Mac launches until a reading is available. */
+function unknownMemory() {
 	return { freePercent: null, availableMB: freemem() / 1024 ** 2 };
 }
 

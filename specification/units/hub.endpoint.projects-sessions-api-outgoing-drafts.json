@@ -1,0 +1,248 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.endpoint.projects-sessions-api-outgoing-drafts",
+	"uid": "u_n6dmwj3gpk",
+	"kind": "endpoint",
+	"title": "/(projects-sessions)/api/outgoing-drafts",
+	"responsibility": "Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts",
+			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts",
+			"packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts"
+		],
+		"symbols": ["GET", "POST", "outgoingGateway", "forwardOutgoingDraft", "serveOutgoingDrafts"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "outgoingGateway.input",
+				"type": "unknown",
+				"required": true,
+				"description": "Raw gateway configuration value parsed and validated by the outgoing gateway schema.",
+				"unknownReason": "Raw unparsed gateway configuration JSON string or non-string environment binding validated at runtime."
+			},
+			{
+				"name": "forwardOutgoingDraft.method",
+				"type": "'GET' | 'POST'",
+				"required": true
+			},
+			{
+				"name": "forwardOutgoingDraft.body",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "forwardOutgoingDraft.binding",
+				"type": "z.infer<typeof gateway>",
+				"required": true
+			},
+			{
+				"name": "forwardOutgoingDraft.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "forwardOutgoingDraft.fetcher",
+				"type": "typeof fetch",
+				"required": true
+			},
+			{
+				"name": "serveOutgoingDrafts.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "serveOutgoingDrafts.deps",
+				"type": "OutgoingDraftDeps",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "GET",
+				"type": "unknown"
+			},
+			{
+				"name": "POST",
+				"type": "unknown"
+			},
+			{
+				"name": "outgoingGateway",
+				"type": "unknown"
+			},
+			{
+				"name": "forwardOutgoingDraft",
+				"type": "Promise<Response>"
+			},
+			{
+				"name": "serveOutgoingDrafts",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "HttpError 403",
+				"type": "thrown"
+			},
+			{
+				"name": "HttpError 404",
+				"type": "thrown"
+			},
+			{
+				"name": "HttpError 405",
+				"type": "thrown"
+			},
+			{
+				"name": "HttpError 415",
+				"type": "thrown"
+			},
+			{
+				"name": "HttpError 503",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "outgoingGateway",
+				"inputs": [
+					{
+						"name": "outgoingGateway.input",
+						"type": "unknown",
+						"required": true,
+						"description": "Raw gateway configuration value parsed and validated by the outgoing gateway schema.",
+						"unknownReason": "Raw unparsed gateway configuration JSON string or non-string environment binding validated at runtime."
+					}
+				],
+				"outputs": [
+					{
+						"name": "outgoingGateway",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "forwardOutgoingDraft",
+				"inputs": [
+					{
+						"name": "forwardOutgoingDraft.method",
+						"type": "'GET' | 'POST'",
+						"required": true
+					},
+					{
+						"name": "forwardOutgoingDraft.body",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "forwardOutgoingDraft.binding",
+						"type": "z.infer<typeof gateway>",
+						"required": true
+					},
+					{
+						"name": "forwardOutgoingDraft.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "forwardOutgoingDraft.fetcher",
+						"type": "typeof fetch",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "forwardOutgoingDraft",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "serveOutgoingDrafts",
+				"inputs": [
+					{
+						"name": "serveOutgoingDrafts.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "serveOutgoingDrafts.deps",
+						"type": "OutgoingDraftDeps",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveOutgoingDrafts",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "HttpError 403",
+						"type": "thrown"
+					},
+					{
+						"name": "HttpError 404",
+						"type": "thrown"
+					},
+					{
+						"name": "HttpError 405",
+						"type": "thrown"
+					},
+					{
+						"name": "HttpError 415",
+						"type": "thrown"
+					},
+					{
+						"name": "HttpError 503",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.config.hub-env",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.hub-http",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.tracker-overview-api",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

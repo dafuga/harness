@@ -11,15 +11,9 @@ import { TrackerNativeRuntimeService } from '../../src/services/projects-session
 import { TrackerSupervisorService } from '../../src/services/projects-sessions/TrackerSupervisorService';
 import { readChiefReview } from '../../src/repositories/projects-sessions/tracker-operation-repository/chiefReviewFields';
 import { createTempDirectory } from './temporary';
+import type { BackupAlert } from './trackerBackupFixture.types';
 
 const node = 'daniel-primary-mbp';
-
-interface BackupAlert {
-	status: string;
-	needs_daniel: number;
-	question: string | null;
-	chief_review: string | null;
-}
 
 /**
  * A file-backed hub with an explicit clock and its own backup folders. `sharing` makes a

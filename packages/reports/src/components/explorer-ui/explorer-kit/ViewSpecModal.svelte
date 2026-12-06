@@ -5,6 +5,7 @@
 <script lang="ts">
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
 	import type { Snippet } from 'svelte';
+	import { pinnedDesignSource } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
 	import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
 	import type { LoadSpecDocument } from './SpecDocumentView.types';
 	import {
@@ -19,7 +20,8 @@
 		question,
 		load,
 		answers,
-		onclose
+		onclose,
+		votes
 	}: {
 		attachment: TrackerAttachment;
 		question: string;
@@ -27,6 +29,7 @@
 		/** The ask's choices and Other; `close` shuts this modal once one is picked. */
 		answers: Snippet<[close: () => void]>;
 		onclose: () => void;
+		votes?: Map<number, boolean>;
 	} = $props();
 	const source = $derived(specAttachmentSource(attachment));
 
@@ -58,10 +61,10 @@
 	</hx-header>
 	<hx-div class="spec-layout">
 		<hx-div class="spec-doc" role="region" aria-label="Document" tabindex="0">
-			{#if attachment.bytes > 0}
-				<SpecDocumentView {attachment} {load} />
+			{#if attachment.bytes > 0 || (attachment.kind === 'design' && pinnedDesignSource(source ?? undefined))}
+				<SpecDocumentView {attachment} {load} {votes} />
 			{:else}
-				<hx-p class="spec-status">This design opens outside the app. Use the link above.</hx-p>
+				<hx-p class="spec-status">Use the source link above to open this attachment.</hx-p>
 			{/if}
 		</hx-div>
 		<hx-div class="spec-answers" role="region" aria-label="Answer">

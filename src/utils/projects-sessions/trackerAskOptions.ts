@@ -94,6 +94,12 @@ export function chosenTrackerAskOption(
 	return { index, option: options[index] };
 }
 
+function normalizeAnswerOrigin(value: TrackerItemValue): string {
+	if (value === 'web' || value === 'mac' || value === 'iphone' || value === 'paired-device')
+		return value;
+	throw trackerItemError('unknown Home answer origin');
+}
+
 /** Attachment fields are only ever set by the flag step, already validated and packed. */
 function storedText(value: TrackerItemValue): string | null {
 	return value === null ? null : String(value);
@@ -104,6 +110,7 @@ export const trackerAskNormalizers = {
 	options: normalizeTrackerAskOptions,
 	confirm: normalizeTrackerAskConfirm,
 	answer_option: (value: TrackerItemValue) => (value === null ? null : String(value)),
+	answer_origin: normalizeAnswerOrigin,
 	attachments: storedText,
 	attachment_docs: storedText
 };

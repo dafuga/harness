@@ -1,0 +1,48 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-dock-request",
+	"uid": "u_bbsaendiij",
+	"kind": "function",
+	"title": "hubDockRequest",
+	"responsibility": "Lets a page ask the agent chat dock, which the app shell mounts outside the page, to open one agent's chat.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubDockRequest.svelte.ts"
+		],
+		"symbols": ["hubDockRequest"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "hubDockRequest",
+				"type": "unknown",
+				"description": "An object with agentId (the chat asked for and not yet opened), available (true while a dock is mounted), open(agentId), clear() and attach(), which a mounted dock calls and which returns the function to call when it leaves."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubDockRequest.svelte.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubDockRequest.svelte.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

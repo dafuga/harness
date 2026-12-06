@@ -5,6 +5,7 @@ import type { TrackerHubMachineStore } from '../TrackerHubSyncService.types';
 import type { TrackerMachineService } from '../TrackerMachineService';
 import { checkTrackerOverloads } from '../tracker-machine-service/trackerOverloadAlerts';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
+import type { TrackerTelemetryParts } from './nativeTrackerTelemetry.types';
 
 const interval = 60_000;
 
@@ -28,13 +29,15 @@ export function hubTelemetryTick({
 	machines,
 	runs,
 	scheduler,
-	options
+	options,
+	quotaUsage
 }: {
 	fleet: TrackerHubMachineStore;
 	machines: TrackerMachineService;
 	runs: TrackerRunReadRepository;
 	scheduler?: TrackerDispatchSchedulerService;
 	options: TrackerNativeRuntimeOptions;
+	quotaUsage?: TrackerTelemetryParts['quotaUsage'];
 }) {
 	if (!options.machineSampler) return undefined;
 	const now = options.now ?? Date.now;
@@ -44,7 +47,7 @@ export function hubTelemetryTick({
 		if (now() < next) return;
 		next = now() + interval;
 		// A failed reading must not stop the launcher report or the peers' overload checks.
-		const resources = await machines.sampleLocal().catch(() => undefined);
+		const resources = await machines.sampleLocal(signal).catch(() => undefined);
 		signal.throwIfAborted();
 		const runner = scheduler?.runnerStatus() ?? { enabled: false };
 		const active = runs.activeLocal().filter(({ state }) => state !== 'queued').length;
@@ -53,7 +56,8 @@ export function hubTelemetryTick({
 			at: new Date(now()).toISOString(),
 			runner: { ...runner, active },
 			host_work: machines.localHostWork(),
-			resources
+			resources,
+			quota_usage: quotaUsage?.(now(), signal)
 		});
 		if (raiseAlerts) checkTrackerOverloads(machines, now());
 	};

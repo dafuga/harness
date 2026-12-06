@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Print the weekly and five-hour quota for the local Claude Code subscription."""
+
+import datetime
+from email.utils import parsedate_to_datetime
+import fcntl
+import json
+import math
+import os
+from pathlib import Path
+import pwd
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+SERVICE = "Claude Code-credentials"
+USAGE_URL = "https://api.anthropic.com/api/oauth/usage"
+WINDOWS = ("seven_day", "five_hour")
+DEFAULT_RETRY_SECONDS = 300
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        return None
+
+
+def read_oauth(account):
+    try:
+        result = subprocess.run(
+            ["/usr/bin/security", "find-generic-password", "-s", SERVICE, "-a", account, "-w"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=True,
+            timeout=10,
+        )
+        payload = json.loads(result.stdout)
+        oauth = payload.get("claudeAiOauth") if isinstance(payload, dict) else None
+        return oauth if isinstance(oauth, dict) else {}
+    except (subprocess.SubprocessError, ValueError):
+        return {}
+
+
+def current_token(now_ms):
+    oauth = read_oauth(pwd.getpwuid(os.getuid()).pw_name)
+    token = oauth.get("accessToken")
+    expiry = oauth.get("expiresAt")
+    if (
+        isinstance(token, str)
+        and token
+        and type(expiry) in (int, float)
+        and math.isfinite(expiry)
+        and expiry > now_ms
+    ):
+        return token
+    return None
+
+
+def read_quota(token):
+    request = urllib.request.Request(
+        USAGE_URL,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "anthropic-beta": "oauth-2025-04-20",
+        },
+    )
+    with urllib.request.build_opener(NoRedirect()).open(request, timeout=20) as response:
+        return json.load(response)
+
+
+def quota_windows(payload):
+    windows = {}
+    for name in WINDOWS:
+        window = payload[name]
+        utilization = window["utilization"]
+        reset = datetime.datetime.fromisoformat(window["resets_at"])
+        if (
+            type(utilization) not in (int, float)
+            or not math.isfinite(utilization)
+            or utilization < 0
+            or reset.utcoffset() is None
+        ):
+            raise ValueError("Invalid quota window")
+        windows[name] = {"utilization": utilization, "resets_at": reset.isoformat()}
+    return windows
+
+
+def read_cache(path):
+    try:
+        state = json.loads(path.read_text())
+        retry_at = state.get("retry_at", 0)
+        if not math.isfinite(retry_at):
+            return {}, 0
+        return quota_windows(state["quota"]) if state.get("quota") else {}, retry_at
+    except (FileNotFoundError, AttributeError, KeyError, TypeError, ValueError, OverflowError):
+        return {}, 0
+
+
+def write_cache(path, quota, retry_at=0):
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            json.dump({"quota": quota, "retry_at": retry_at}, stream)
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def retry_deadline(header, now):
+    if header:
+        try:
+            retry_at = now + int(header)
+        except ValueError:
+            try:
+                retry_at = parsedate_to_datetime(header).timestamp()
+            except (ValueError, TypeError, OverflowError, OSError):
+                retry_at = 0
+        except OverflowError:
+            retry_at = 0
+        if retry_at > now and math.isfinite(retry_at):
+            return retry_at
+    return now + DEFAULT_RETRY_SECONDS
+
+
+def cached_quota(quota, now):
+    if quota and all(
+        datetime.datetime.fromisoformat(window["resets_at"]).timestamp() > now
+        for window in quota.values()
+    ):
+        print("claude-usage: rate limited, using cached quota", file=sys.stderr)
+        return quota
+    print("claude-usage: rate limited, no current cached quota", file=sys.stderr)
+    return {}
+
+
+def load_quota(path):
+    quota, retry_at = read_cache(path)
+    now = time.time()
+    if now < retry_at:
+        return cached_quota(quota, now)
+    token = current_token(now * 1000)
+    if not token:
+        path.unlink(missing_ok=True)
+        print("claude-usage: no current Claude Code credential found", file=sys.stderr)
+        return {}
+    try:
+        quota = quota_windows(read_quota(token))
+    except urllib.error.HTTPError as error:
+        with error:
+            if error.code == 429:
+                now = time.time()
+                write_cache(path, quota, retry_deadline(error.headers.get("Retry-After"), now))
+                return cached_quota(quota, now)
+            if error.code in (401, 403):
+                path.unlink(missing_ok=True)
+            print(f"claude-usage: quota endpoint returned HTTP {error.code}", file=sys.stderr)
+            return {}
+    write_cache(path, quota)
+    return quota
+
+
+def main():
+    try:
+        directory = Path.home() / "Library/Caches/harness-claude-usage"
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        # Hold the lock over the request so simultaneous invocations respect the same backoff.
+        with (directory / "lock").open("a") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            quota = load_quota(directory / "quota.json")
+    except (KeyError, TypeError, ValueError, OSError, OverflowError, subprocess.SubprocessError):
+        print("claude-usage: unable to read both quota windows", file=sys.stderr)
+        return 1
+    if not quota:
+        return 1
+    for name, window in quota.items():
+        print(f"{name} {window['utilization']} {window['resets_at']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

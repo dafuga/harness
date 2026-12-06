@@ -1,0 +1,98 @@
+{
+	"schemaVersion": 1,
+	"title": "Game studio: theme, characters, checkpoints and build",
+	"artboards": [
+		{
+			"file": "NewGame.html",
+			"title": "New game: name, pitch, 2D or 3D, camera"
+		},
+		{
+			"file": "Theme2d.html",
+			"title": "Theme: world, art style, colours, mood and sound (2D game)"
+		},
+		{
+			"file": "Theme3d.html",
+			"title": "Theme for a 3D game: styles and lighting change, the steps stay the same"
+		},
+		{
+			"file": "Characters.html",
+			"title": "Characters: one card each, no forms in the list"
+		},
+		{
+			"file": "CharacterDetail.html",
+			"title": "Character: its own panel with picture, role, look, behaviour and abilities"
+		},
+		{
+			"file": "Checkpoints.html",
+			"title": "Checkpoints: the path the game must follow, with branches"
+		},
+		{
+			"file": "CheckpointEdit.html",
+			"title": "Checkpoint editor: what happens, met when, then, and how the AI proves it"
+		},
+		{
+			"file": "PictureDirectEmpty.html",
+			"title": "Reference picture box, just opened: nothing is made until you press Generate"
+		},
+		{
+			"file": "PictureDirectTyping.html",
+			"title": "Reference picture box: you say what to show or change, then Generate"
+		},
+		{
+			"file": "PictureDirectGenerating.html",
+			"title": "Reference picture box while the picture is being made"
+		},
+		{
+			"file": "PictureDirectResult.html",
+			"title": "Reference picture box with the result: use it, or change the words and try again"
+		},
+		{
+			"file": "BuildReady.html",
+			"title": "Build, before starting: what is ready, the estimate and how it works"
+		},
+		{
+			"file": "BuildRunning.html",
+			"title": "Build running: watch the bot prove each checkpoint"
+		},
+		{
+			"file": "BuildNeedsYou.html",
+			"title": "Build paused: the AI asks instead of changing a checkpoint"
+		},
+		{
+			"file": "BuildPassed.html",
+			"title": "Build finished: every checkpoint passed, with its proof"
+		},
+		{
+			"file": "CharactersPhone.html",
+			"title": "Characters (iPhone)"
+		},
+		{
+			"file": "CheckpointsPhone.html",
+			"title": "Checkpoints: the path as one list (iPhone)"
+		},
+		{
+			"file": "CheckpointEditPhone.html",
+			"title": "Checkpoint editor as a full sheet; rules open one at a time (iPhone)"
+		},
+		{
+			"file": "PictureDirectEmptyPhone.html",
+			"title": "Reference picture box, just opened: nothing is made until you press Generate (iPhone)"
+		},
+		{
+			"file": "PictureDirectTypingPhone.html",
+			"title": "Reference picture box: you say what to show or change, then Generate (iPhone)"
+		},
+		{
+			"file": "PictureDirectGeneratingPhone.html",
+			"title": "Reference picture box while the picture is being made (iPhone)"
+		},
+		{
+			"file": "PictureDirectResultPhone.html",
+			"title": "Reference picture box with the result: use it, or change the words and try again (iPhone)"
+		},
+		{
+			"file": "BuildRunningPhone.html",
+			"title": "Build running in mock mode (iPhone)"
+		}
+	]
+}

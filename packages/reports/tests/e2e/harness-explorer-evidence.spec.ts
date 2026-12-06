@@ -8,7 +8,7 @@ import {
 	tip,
 	verdict
 } from './support/explorer';
-import { capturePhase, settled, viewports } from './support/harnessCapture';
+import { capturePhase, viewports } from './support/harnessCapture';
 import { seeded, short } from './support/harnessHistory';
 
 const { commits } = seeded();
@@ -70,18 +70,13 @@ test('page source stays hidden and a missing repository is explicit on its Sourc
 	await expect(heading(page, 'Titles')).toBeVisible();
 	await expect(content(page).getByText(file)).toHaveCount(0);
 	await expect(content(page).getByRole('link', { name: 'Details', exact: true })).toHaveCount(0);
-	await expect(page.getByRole('tab')).toHaveText([
-		'Overview',
-		'Contract',
-		'Uses',
-		'States',
-		'History',
-		'Source'
-	]);
-	await page.getByRole('tab', { name: 'Contract', exact: true }).click();
-	await expectPath(page, main(`pages/${units.page}?tab=contract`));
-	await checkpoint(page, 'evidence-page-contract');
-	await expect(content(page).getByRole('heading', { name: 'Contract', exact: true })).toBeVisible();
+	const tabs = ['Overview', 'Models', 'APIs', 'Uses', 'States', 'History', 'Source'];
+	await checkpoint(page, 'evidence-page-tabs');
+	await expect(page.getByRole('tab')).toHaveText(tabs);
+	await page.getByRole('tab', { name: 'Models', exact: true }).click();
+	await expectPath(page, main(`pages/${units.page}?tab=models`));
+	await expect(page.getByRole('tabpanel', { name: 'Titles models' })).toBeVisible();
+	await checkpoint(page, 'evidence-page-models');
 	await expect(content(page).getByText(file)).toHaveCount(0);
 	await page.getByRole('tab', { name: 'Source', exact: true }).click();
 	await expectPath(page, main(`pages/${units.page}?tab=source`));
@@ -127,16 +122,23 @@ test('a branch tip shows one current screenshot and a selected commit shows pare
 }) => {
 	await page.goto(tip(explorerBranch, `pages/${units.page}`));
 	await checkpoint(page, 'evidence-current-page');
-	await expect(content(page).getByText(`Branch tip · ${short(commits.approved)}`)).toBeVisible();
-	await expect(content(page).getByText(/^Before ·/)).toHaveCount(0);
+	const current = content(page).getByRole('region', { name: 'Current screenshot' });
+	await expect(
+		current.getByRole('figure', { name: short(commits.approved), exact: true })
+	).toBeVisible();
+	await expect(content(page).getByRole('figure', { name: /^Before ·/ })).toHaveCount(0);
 	await expect(content(page).locator('img[src*="/harness/media/"]')).toHaveCount(1);
 	await content(page).getByRole('group', { name: 'Viewport' }).getByText('Mobile').click();
 	await expect(content(page).locator('img[src*="/harness/media/"]')).toHaveCount(1);
 
 	await page.goto(at('main', commits.shout, `pages/${units.page}`));
 	await checkpoint(page, 'evidence-commit-page');
-	await expect(content(page).getByText(`Before · ${short(commits.baseline)}`)).toBeVisible();
-	await expect(content(page).getByText(`After · ${short(commits.shout)}`)).toBeVisible();
+	await expect(
+		content(page).getByRole('figure', { name: `Before · ${short(commits.baseline)}` })
+	).toBeVisible();
+	await expect(
+		content(page).getByRole('figure', { name: `After · ${short(commits.shout)}` })
+	).toBeVisible();
 	await expect(content(page).locator('img[src*="/harness/media/"]')).toHaveCount(2);
 });
 

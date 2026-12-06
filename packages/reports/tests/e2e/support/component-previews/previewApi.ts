@@ -17,6 +17,7 @@ import { routePreview } from './visualUnits';
 const routed = new WeakSet<Page>();
 export const previewOrigin = 'http://127.0.0.1:47999';
 const requests = new Map<string, (route: Route) => Promise<void>>([
+	['/favicon.svg', (route) => route.fulfill({ path: '../desktop/static/favicon.svg' })],
 	['/api/project-activity', activityFixture],
 	['/api/agent', consoleAgentFixture],
 	['/api/video-flags', serveVideoFeedback],

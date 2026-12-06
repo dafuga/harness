@@ -20,7 +20,6 @@ export const hubNode = 'daniel-primary-mbp';
 export const peerNode = 'harbor-mbp-2';
 export const minute = 60_000;
 export const signal = new AbortController().signal;
-
 /** A hub and a spoke that report the readings each test sets, over the signed sync wire. */
 export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
 	const clock = { at: Date.parse('2026-11-26T12:00:00Z') };
@@ -30,6 +29,7 @@ export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
 		node,
 		now,
 		storage: { databaseId: () => `fixture-${node}` },
+		quotaUsage: extra.quotaUsage,
 		machineSampler: { sample: async (at: number) => resourceSample(at, readings[node]) }
 	});
 	const hubDatabase = new DatabaseSync(':memory:');
@@ -39,6 +39,7 @@ export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
 		role: 'hub',
 		syncResponder: {
 			auth: new TrackerSyncAuthService(fixtureSecret),
+			now: () => Date.now(), // Match the signed requests while the resource sample clock advances.
 			machines: trackerFleetMachineStore()
 		},
 		...extra
@@ -58,6 +59,12 @@ export function fleet(extra: Partial<TrackerNativeRuntimeOptions> = {}) {
 		peerDatabase.close();
 	};
 	return { clock, readings, hub, peer, tick, close };
+}
+export async function nextFleetHubReading(nodes: ReturnType<typeof fleet>, reading: Reading) {
+	nodes.readings[hubNode] = reading;
+	nodes.clock.at += minute;
+	await nodes.tick();
+	return (await call(nodes.peer, ['machines', 'mac'])).data;
 }
 
 export async function call(runtime: TrackerNativeRuntimeService, args: string[]) {

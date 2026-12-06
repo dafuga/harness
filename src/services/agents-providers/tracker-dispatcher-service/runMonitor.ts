@@ -22,12 +22,23 @@ export function monitorRun(
 	const { item } = snapshot;
 	if (item?.deleted) return abandon(run, 'item deleted', clock.now);
 	if (item?.status === 'done') return monitorDone(snapshot, run, event, clock);
-	if (event.session === 'lost') return abandonLost(run, clock.now);
+	const ended = monitorEndedSession(run, event, clock.now);
+	if (ended) return ended;
 	if (run.state === 'verifying') {
 		if (!item) return skip('held', 'item missing during verification');
 		return recordRun(reviseRun(run, { state: 'running' }));
 	}
 	return monitorRunning(snapshot, run, event, clock);
+}
+
+function monitorEndedSession(
+	run: TrackerRunReceipt,
+	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>,
+	now: number
+) {
+	if (event.contextHandoff)
+		return abandon(run, 'Managed tmux session ended for context handoff', now, event.usage);
+	return event.session === 'lost' ? abandonLost(run, now, event.usage) : undefined;
 }
 
 function monitorQueued(
@@ -138,11 +149,16 @@ function pastRunCap(run: TrackerRunReceipt, policy: TrackerDispatchPolicy, now: 
 	return now - activeSince(run) > (policy.maxRunMinutes ?? 480) * minute;
 }
 
-function abandonLost(run: TrackerRunReceipt, now: number): TrackerDispatchDecision {
+function abandonLost(
+	run: TrackerRunReceipt,
+	now: number,
+	usage?: TrackerReceiptUsage
+): TrackerDispatchDecision {
 	const lost = finishRun(run, {
 		outcome: 'abandoned',
 		reason: 'Managed tmux session disappeared',
-		now
+		now,
+		usage
 	});
 	return {
 		result: { status: 'recorded', run: lost },
@@ -150,8 +166,8 @@ function abandonLost(run: TrackerRunReceipt, now: number): TrackerDispatchDecisi
 	};
 }
 
-function abandon(run: TrackerRunReceipt, reason: string, now: number) {
-	return recordRun(finishRun(run, { outcome: 'abandoned', reason, now }));
+function abandon(run: TrackerRunReceipt, reason: string, now: number, usage?: TrackerReceiptUsage) {
+	return recordRun(finishRun(run, { outcome: 'abandoned', reason, now, usage }));
 }
 
 export function completeRun(

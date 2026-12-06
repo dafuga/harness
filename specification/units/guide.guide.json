@@ -4,15 +4,16 @@
 	"uid": "u_jblqm64oc6",
 	"kind": "guide",
 	"title": "guide",
-	"responsibility": "Owns the guide static guidance.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Assemble static CLI guides, apply the naming rules for each topic and resolve named guides for the info command.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
+			"src/guides/development-tooling/build.ts",
 			"src/guides/development-tooling/guide.ts",
 			"src/guides/development-tooling/guide.types.ts"
 		],
-		"symbols": ["guides", "findGuide", "availableGuideTopics", "Guide", "Guide"]
+		"symbols": ["buildGuide", "guides", "findGuide", "availableGuideTopics", "Guide", "Guide"]
 	},
 	"contract": {
 		"origin": "declared",

@@ -20,7 +20,7 @@ export const landingRequest = z.strictObject({
 export const landingDecision = z.object({
 	allowed: z.boolean(),
 	reason: z.string(),
-	pinned: z.object({ ticket: z.uuid(), base: sha, head: sha }).optional()
+	pinned: z.object({ ticket: z.uuid(), base: sha, head: sha }).nullish()
 });
 const schema = `CREATE TABLE IF NOT EXISTS tracker_landing_queue (
 position INTEGER PRIMARY KEY AUTOINCREMENT, ticket TEXT NOT NULL UNIQUE, id TEXT NOT NULL,
@@ -132,7 +132,7 @@ function inspectSlot(db: TrackerPersistenceService['database'], req: LandingRequ
 			reason: pinned
 				? 'Merge awaiting reconciliation'
 				: 'No pending merge for this item on this computer',
-			pinned
+			pinned: pinned ?? undefined
 		}
 	};
 }

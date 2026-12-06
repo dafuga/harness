@@ -16,7 +16,7 @@ const fleetAliases = new Map([
 	['mb2', 'harbor-mbp-2'],
 	['box', 'grok-box']
 ]);
-export const trackerFleetNodes = [...fleetAliases.values()];
+export const trackerFleetNodes = [...fleetAliases.values(), 'dcnuc3'];
 
 export function trackerNodeNames(node: string, hub: boolean): string[] {
 	return [

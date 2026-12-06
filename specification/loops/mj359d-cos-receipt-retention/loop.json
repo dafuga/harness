@@ -1,0 +1,67 @@
+{
+	"name": "mj359d-cos-receipt-retention",
+	"goal": "An unchanged open watchdog alert is never re-sent to Chief of Staff after its send receipt ages past the 1,000-receipt cap",
+	"createdAt": "2026-11-28T22:27:10.407Z",
+	"updatedAt": "2026-11-28T22:42:48.781Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-28T22:27:38.411Z",
+			"evidence": "watchdog_cos_sent keeps only the newest 1,000 receipt IDs while stored alerts stay deliverable as long as their item is open. After 1,000 later sends an unchanged alert is sent again. Expected: once."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-28T22:27:40.455Z",
+			"evidence": "The recorded-queue replay delivers 8 alerts, so no test ever crossed the 1,000-receipt cap. Extend the same delivery suite with a standing alert across 1,200 later sends, including rounds where it is temporarily not offered."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-28T22:31:53.849Z",
+			"evidence": "At 3ffe2b4897 the delivery suite failed: the open alert was delivered 2 times, expected 1; the other 7 tests passed."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-28T22:31:56.443Z",
+			"evidence": "98a107c0a7: recordCosReceipts moves receipts of still-open alerts to the newest end before applying the 1,000 cap."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-28T22:31:59.580Z",
+			"evidence": "loop record green passed at 98a107c0a7 with the unchanged test; 62 tests across 10 related Tracker watchdog files passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-11-28T22:42:48.781Z",
+			"evidence": "siblings-7b301d2a-8113-444b-b2f4-464fe356966f.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

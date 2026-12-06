@@ -29,9 +29,12 @@
 	import '$reports/lib/styles/project-overview-responsive.css';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
+	import { sharedNativeHome } from '../../lib/stores/projects-sessions/nativeHome.svelte';
 
-	let { source, mac }: { source: TrackerHomeSource; mac: boolean } = $props();
-	const chat = provideHomeCosChat();
+	let { source, mac, signedIn }: { source: TrackerHomeSource; mac: boolean; signedIn: boolean } =
+		$props();
+	const chat = provideHomeCosChat(undefined, () => (signedIn ? source.outgoing : undefined));
+	const shared = sharedNativeHome();
 	let snapshot = $state.raw<OwnerHomeSnapshot | null>(null);
 	let unavailable = $state(false);
 	let now = $state(Date.now());
@@ -82,11 +85,15 @@
 	}
 
 	onMount(() => {
+		const leave = shared?.showSchemePage();
 		void refresh();
 		const interval = setInterval(() => {
 			if (!document.hidden && (chat.target || Date.now() - now >= 30_000)) void refresh();
 		}, 5_000);
-		return () => clearInterval(interval);
+		return () => {
+			leave?.();
+			clearInterval(interval);
+		};
 	});
 
 	function open(section: HomeSection, id?: string) {
@@ -166,7 +173,7 @@
 			agent={snapshot?.agents.find((agent) => agent.id === 'cos')}
 			now={new Date(now).toISOString()}
 			{send}
-			showCard={false}
+			showCard={signedIn && Boolean(source.outgoing)}
 		/>
 	</hx-section>
 </hx-div>

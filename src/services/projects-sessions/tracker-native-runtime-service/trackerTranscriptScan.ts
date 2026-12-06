@@ -1,5 +1,4 @@
 // @harness-uid u_bl6xl2h4a3
-import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { open, opendir } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
@@ -7,9 +6,11 @@ import { basename, join } from 'node:path';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerTranscriptMatches } from './trackerTranscriptPatterns';
 import { recordTrackerTranscriptExposure } from './trackerTranscriptExposure';
+import { trackerTranscriptCursor } from './trackerTranscriptRecords';
 
 const windowBytes = 128 * 1024;
 const overlapBytes = 1024;
+const awsPrefixBytes = 64;
 const launchHeaderBytes = 512 * 1024;
 const windowsPerTick = 16;
 const marker = 'tracker_secret_scan_started';
@@ -67,11 +68,9 @@ async function scanTranscript(
 	try {
 		const stat = await file.stat();
 		if (!stat.isFile() || stat.mtimeMs < started) return false;
-		const identity = createHash('sha256')
-			.update(JSON.stringify([path, stat.dev, stat.ino]))
-			.digest('hex');
-		const key = 'tracker_secret_scan:' + identity;
-		const cursor = Number(store.getMeta(key) ?? 0);
+		const { dev, ino } = stat;
+		const found = { path, session, dev, ino };
+		const { identity, key, cursor } = await trackerTranscriptCursor(store, file, found);
 		if (cursor && stat.size === cursor) return false;
 		const offset = Math.max(0, cursor > stat.size ? 0 : cursor - overlapBytes);
 		return await scanWindow(store, file, { session, identity, key, offset }, now);
@@ -98,6 +97,9 @@ async function scanWindow(
 		await file.read(head, 0, head.length, 0);
 		const itemId = launcherItem(head);
 		for (const hit of trackerTranscriptMatches(buffer.subarray(0, bytesRead), offset)) {
+			// The prior window saw this key ID with its full query-parameter prefix and record.
+			if (hit.type === 'AWS access key ID' && offset && hit.byte - offset < awsPrefixBytes)
+				continue;
 			recordTrackerTranscriptExposure(store, { ...hit, session, identity, itemId }, now);
 		}
 		store.writeMeta({ [key]: String(offset + bytesRead) });

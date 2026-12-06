@@ -46,10 +46,11 @@ export async function cosDeliveryFixture(
 		store: TrackerPersistenceService;
 		items: TrackerItemReadRepository;
 	}) => void | Promise<void>,
-	node = 'fixture-hub'
+	node = 'fixture-hub',
+	now: () => number = () => noon
 ) {
 	const database = new DatabaseSync(':memory:');
-	const store = new TrackerPersistenceService(database, node, { now: () => noon });
+	const store = new TrackerPersistenceService(database, node, { now });
 	const items = new TrackerItemReadRepository(database);
 	try {
 		await prove({ store, items });

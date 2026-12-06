@@ -39,7 +39,7 @@ export const taskSessionMetricSchema = z.strictObject({
 	finishedAt: z.iso.datetime()
 });
 export const taskExecutionSchema = z.strictObject({
-	provider: z.enum(['claude', 'codex']),
+	provider: z.enum(['claude', 'codex', 'gemini']),
 	model: z.string(),
 	intelligence: z.string(),
 	reportedModel: z.string().nullable(),
@@ -79,7 +79,7 @@ export const taskReviewSchema = z.strictObject({
 	reviewer: z.string(),
 	feedback: z.string(),
 	at: z.iso.datetime(),
-	provider: z.enum(['claude', 'codex']),
+	provider: z.enum(['claude', 'codex', 'gemini']),
 	model: z.string(),
 	intelligence: z.string(),
 	reportedModel: z.string().nullable(),

@@ -20,6 +20,7 @@ export interface NativeAccountContext {
 	readonly environment?: Environment;
 	readonly signedIn: boolean;
 	readonly accountName?: string;
+	readonly accountId?: string;
 	signOut(): void;
 }
 

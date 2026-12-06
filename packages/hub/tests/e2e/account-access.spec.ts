@@ -3,6 +3,7 @@ import { GoogleBrowserCallbackService } from '../../../desktop/src/services/acco
 import { hostedFixture } from './hosted-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 import { macRelease } from './hosted-home';
+import { liveWorkspaceFixture } from './hub-workspace-fixture';
 
 const signIn = { name: 'Sign in with Google' };
 
@@ -10,6 +11,7 @@ test('the Hub opens at Google sign-in and shows Home only after authentication',
 	page
 }) => {
 	const state = await hostedFixture(page, { signedIn: false });
+	await liveWorkspaceFixture(page);
 	await macRelease(page, 'page');
 	await page.route('**/api/hub-home', (route) =>
 		route.fulfill({ json: { agents: [], plans: [], scheduled: [], quota: [] } })
@@ -35,6 +37,7 @@ test('the account menu lists signed-in devices and reaches the linked Macs', asy
 	browserErrors
 }, testInfo) => {
 	await hostedFixture(page);
+	await liveWorkspaceFixture(page);
 	await linkedComputersFixture(page);
 	await page.route('**/api/hub-home', (route) =>
 		route.fulfill({ json: { agents: [], plans: [], scheduled: [], quota: [] } })

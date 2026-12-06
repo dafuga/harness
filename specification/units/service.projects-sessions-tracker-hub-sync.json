@@ -19,6 +19,7 @@
 			"src/services/projects-sessions/tracker-hub-sync/hubHttp.ts",
 			"src/services/projects-sessions/tracker-hub-sync/hubRoutes.ts",
 			"src/services/projects-sessions/tracker-hub-sync/readJournalPage.ts",
+			"src/services/projects-sessions/tracker-hub-sync/serveSyncedDraft.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.types.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.ts",
@@ -51,6 +52,7 @@
 			"recordFleetTelemetry",
 			"parseBody",
 			"readJournalPage",
+			"serveSyncedDraft",
 			"areaClaim",
 			"areaDecision",
 			"areaIntersects",
@@ -74,7 +76,7 @@
 				"name": "TrackerHubSyncService.constructor.options",
 				"type": "TrackerHubOptions",
 				"required": true,
-				"description": "Provides the TrackerHMAC verifier and journal. Optional collaborators provide machine and run stores, due policy, due grants and the observation clock."
+				"description": "Provides the shared TrackerHMAC verifier and journal, with optional per-node verifiers that override the shared verifier for named nodes. Other collaborators provide telemetry, due policy and the clock."
 			},
 			{
 				"name": "TrackerHubSyncService.handle.request",
@@ -113,6 +115,11 @@
 				"required": true
 			},
 			{
+				"name": "readTrackerHubBody.maximum",
+				"type": "number",
+				"required": false
+			},
+			{
 				"name": "trackerHubResponse.status",
 				"type": "number",
 				"required": true
@@ -136,6 +143,12 @@
 				"name": "receiveJournalPush.review",
 				"type": "TrackerHubOptions['reviewIncomingAdds']",
 				"required": false
+			},
+			{
+				"name": "receiveJournalPush.scopedNode",
+				"type": "string",
+				"required": false,
+				"description": "Authenticated node whose identity must match the batch and every operation clock."
 			},
 			{
 				"name": "grantDuePermission.options",
@@ -199,6 +212,26 @@
 				"required": true
 			},
 			{
+				"name": "serveSyncedDraft.service",
+				"type": "TrackerOutgoingDraftService",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.method",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.body",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.peer",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "areaIntersects.left",
 				"type": "string",
 				"required": true
@@ -228,7 +261,7 @@
 			{
 				"name": "TrackerHubSyncService.handle",
 				"type": "Promise<Response>",
-				"description": "The route-specific JSON response or a fixed JSON error with HTTP 400, 401, 404, 413 or 500."
+				"description": "The route-specific JSON response or a fixed JSON error with HTTP 400, 401, 403, 404, 413 or 500. A scoped push returns 403 if its batch contains an operation from another node."
 			},
 			{
 				"name": "TrackerHubSyncService.peers",
@@ -287,7 +320,7 @@
 					{
 						"name": "TrackerHubSyncService.handle",
 						"type": "Promise<Response>",
-						"description": "The route-specific JSON response or a fixed JSON error with HTTP 400, 401, 404, 413 or 500."
+						"description": "The route-specific JSON response or a fixed JSON error with HTTP 400, 401, 403, 404, 413 or 500. A scoped push returns 403 if its batch contains an operation from another node."
 					}
 				],
 				"errors": [
@@ -347,6 +380,11 @@
 						"name": "readTrackerHubBody.request",
 						"type": "TrackerHubRequest",
 						"required": true
+					},
+					{
+						"name": "readTrackerHubBody.maximum",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -403,6 +441,12 @@
 						"name": "receiveJournalPush.review",
 						"type": "TrackerHubOptions['reviewIncomingAdds']",
 						"required": false
+					},
+					{
+						"name": "receiveJournalPush.scopedNode",
+						"type": "string",
+						"required": false,
+						"description": "Authenticated node whose identity must match the batch and every operation clock."
 					}
 				],
 				"outputs": [
@@ -533,6 +577,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "serveSyncedDraft",
+				"inputs": [
+					{
+						"name": "serveSyncedDraft.service",
+						"type": "TrackerOutgoingDraftService",
+						"required": true
+					},
+					{
+						"name": "serveSyncedDraft.method",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "serveSyncedDraft.body",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "serveSyncedDraft.peer",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "serveSyncedDraft",
+						"type": "Response"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "areaIntersects",
 				"inputs": [
 					{
@@ -605,7 +682,7 @@
 						"name": "TrackerHubSyncService.constructor.options",
 						"type": "TrackerHubOptions",
 						"required": true,
-						"description": "Provides the TrackerHMAC verifier and journal. Optional collaborators provide machine and run stores, due policy, due grants and the observation clock."
+						"description": "Provides the shared TrackerHMAC verifier and journal, with optional per-node verifiers that override the shared verifier for named nodes. Other collaborators provide telemetry, due policy and the clock."
 					}
 				],
 				"outputs": [
@@ -664,6 +741,11 @@
 	"dependencies": [
 		{
 			"unit": "service.networking-security-tracker-sync-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		},

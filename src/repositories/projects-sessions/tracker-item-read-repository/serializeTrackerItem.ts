@@ -1,5 +1,6 @@
 // @harness-uid u_xba7ieg4je
 import { isPrivateTrackerReviewNote } from '../../../utils/projects-sessions/isTrackerBlockedOnDaniel';
+import { readTrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream';
 import { trackerAnswerFields } from './trackerAnswerFields';
 import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { trackerAttachments } from '../../../utils/projects-sessions/trackerAttachments';
@@ -27,6 +28,7 @@ export function serializeTrackerItem(
 	now: number
 ): TrackerItem {
 	const log = notesLog(row, notes);
+	const workstream = readTrackerWorkstream(row.workstream);
 	return {
 		id: row.id,
 		...trackerTaskTypeFields(row, log),
@@ -56,6 +58,7 @@ export function serializeTrackerItem(
 		notes: row.notes,
 		...(row.adapter_instructions ? { adapter_instructions: row.adapter_instructions } : {}),
 		...(row.area_claim && { area_claim: row.area_claim }),
+		...(workstream && { workstream }),
 		notes_log: log,
 		needs_daniel: Boolean(row.needs_daniel),
 		question: row.question,

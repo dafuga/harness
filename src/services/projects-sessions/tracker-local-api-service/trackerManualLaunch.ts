@@ -7,9 +7,26 @@ import { normalizeTrackerItemFields } from '../../../utils/projects-sessions/nor
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerItemMutationContext } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
+import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
+import { trackerLaunchOverlap } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 
 export function isTrackerManualLaunch(verb: string | undefined): boolean {
-	return verb === 'launch' || verb === 'unlaunch' || verb === 'schedule-on';
+	return verb === 'launch' || verb === 'schedule-on' || isTrackerLaunchCancellation(verb);
+}
+
+export function isTrackerLaunchCancellation(verb: string | undefined): boolean {
+	return verb === 'unlaunch' || verb === 'unlaunch-never';
+}
+
+/** Reuse the current item's request, but refuse overlapping work on a related item. */
+export function guardTrackerLaunchOverlap(
+	{ store, options }: TrackerLocalApiDependencies,
+	item: TrackerItemSnapshot,
+	force: boolean
+) {
+	const reason = trackerLaunchOverlap(store, item.id, { now: (options.now ?? store.now)() });
+	if (reason && !force) throw trackerItemError(`${reason}. Use --force to override.`, 409);
+	return Boolean(reason);
 }
 
 export function planTrackerManualLaunch(
@@ -19,19 +36,27 @@ export function planTrackerManualLaunch(
 	context: TrackerItemMutationContext
 ) {
 	if (verb !== 'launch') {
-		const off = verb === 'unlaunch';
+		const off = isTrackerLaunchCancellation(verb);
+		const never = verb === 'unlaunch-never';
 		return {
 			itemId: item.id,
 			fields: {
 				...(off && { auto: null, launch_target: null, launch_source: null, launch_pick: null }),
 				schedule_off: off ? 1 : 0,
+				...(never || !off ? { schedule_never: never ? '1' : '0' } : {}),
 				schedule_hold_reason: off ? 'Automatic launch paused by operator' : null,
 				schedule_status: null,
-				'note+': off ? 'auto-launch turned off for 24 hours' : 'automatic due launch allowed'
+				'note+': scheduleChangeNote(verb)
 			}
 		};
 	}
 	return planTrackerExplicitLaunch(item, body, context);
+}
+
+function scheduleChangeNote(verb: string): string {
+	if (verb === 'unlaunch-never') return 'automatic launch disabled until explicitly re-enabled';
+	if (verb === 'unlaunch') return 'auto-launch turned off for 24 hours';
+	return 'automatic due launch allowed';
 }
 
 function planTrackerExplicitLaunch(

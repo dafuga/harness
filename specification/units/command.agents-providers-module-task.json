@@ -11,7 +11,8 @@
 		"source": [
 			"src/commands/agents-providers/ModuleTaskCommand.ts",
 			"src/commands/agents-providers/ModuleTaskCommand.types.ts",
-			"src/commands/agents-providers/TaskWorkerInterruptedError.ts"
+			"src/commands/agents-providers/TaskWorkerInterruptedError.ts",
+			"src/commands/agents-providers/module-task-command/runWorkerPool.ts"
 		],
 		"symbols": [
 			"ModuleTaskCommand",
@@ -19,7 +20,12 @@
 			"ModuleTaskCommand.register",
 			"TaskWorkerInterruptedError",
 			"WorkerFlags",
-			"TaskWorkerInterruptedError"
+			"WorkerPoolOptions",
+			"TaskWorkerInterruptedError",
+			"parseWorkerConcurrency",
+			"workerSlotId",
+			"shouldIdleWait",
+			"runWorkerPool"
 		]
 	},
 	"contract": {
@@ -36,6 +42,36 @@
 				"type": "Command",
 				"required": true,
 				"description": "The Commander parent command that receives the feature, add, schema, list, show, prompt, review, retry, sync and worker subcommands. It must support the command-builder methods chained by this implementation."
+			},
+			{
+				"name": "parseWorkerConcurrency.raw",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "workerSlotId.base",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "workerSlotId.slot",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "workerSlotId.concurrency",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "shouldIdleWait.status",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runWorkerPool.options",
+				"type": "WorkerPoolOptions",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -73,6 +109,93 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "parseWorkerConcurrency",
+				"inputs": [
+					{
+						"name": "parseWorkerConcurrency.raw",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseWorkerConcurrency",
+						"type": "number"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "workerSlotId",
+				"inputs": [
+					{
+						"name": "workerSlotId.base",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "workerSlotId.slot",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "workerSlotId.concurrency",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "workerSlotId",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "shouldIdleWait",
+				"inputs": [
+					{
+						"name": "shouldIdleWait.status",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shouldIdleWait",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "runWorkerPool",
+				"inputs": [
+					{
+						"name": "runWorkerPool.options",
+						"type": "WorkerPoolOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runWorkerPool",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [

@@ -3,6 +3,7 @@ import type { AreaDecision } from './tracker-hub-sync/trackerAreaClaim.types';
 // @harness-uid u_jkomno4o5u
 import type { TrackerSyncAuthService } from '../networking-security/TrackerSyncAuthService';
 
+import type { TrackerOutgoingDraftService } from './TrackerOutgoingDraftService';
 import type { z } from 'zod';
 
 export type TrackerWireValue = z.infer<ReturnType<typeof z.json>>;
@@ -73,6 +74,9 @@ export interface TrackerHubOptions {
 	landing?: (input: unknown, node: string) => LandingDecision;
 	claimAreas?: (input: unknown, node: string) => AreaDecision;
 	auth: TrackerSyncAuthService;
+	nodeAuth?: ReadonlyMap<string, TrackerSyncAuthService>;
+	outgoingDrafts?: TrackerOutgoingDraftService;
+	outgoingOwnerAuth?: TrackerSyncAuthService;
 	store: TrackerHubStore;
 	machines?: TrackerHubMachineStore;
 	runs?: () => TrackerHubRunStore | null | undefined;

@@ -2,6 +2,7 @@
 import { buildHomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLiveOverview';
 import { buildHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeTrackerProjection';
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { readTrackerQuotaUsage } from '$reports/lib/projects-sessions/project-overview/readTrackerQuotaUsage';
 import { readTrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker';
 import type { QuotaSource } from './codexQuotaSource.types';
 import { createHomeProviderReader } from './homeProviderReader';
@@ -15,12 +16,14 @@ export function createHomeSnapshotReader(providerFile?: string, sources?: QuotaS
 	const providers = createHomeProviderReader(providerFile, sources);
 	return async (): Promise<OwnerHomeSnapshot> => {
 		const now = Date.now();
-		const [readings, sources] = await Promise.all([
+		const [readings, sources, quotaUsage] = await Promise.all([
 			providers(now),
-			readTrackerSources(fetch, true).catch(() => null)
+			readTrackerSources(fetch, true).catch(() => null),
+			readTrackerQuotaUsage(fetch)
 		]);
 		const snapshot = buildHomeSnapshot(sources, readings, now);
 		// Added here only: the uploaded copy is built without it and never carries every item.
-		return sources ? { ...snapshot, liveOverview: buildHomeLiveOverview(sources, now) } : snapshot;
+		const live = sources && { liveOverview: buildHomeLiveOverview(sources, now) };
+		return { ...snapshot, ...live, ...(quotaUsage && { quotaUsage }) };
 	};
 }

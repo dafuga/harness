@@ -13,7 +13,7 @@ import {
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { trackerStoredSchedulingHold } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
-import { hasContextCheckpoint, lostWithoutHandoff } from './trackerItemModelEvidence';
+import { crashedRun, hasContextCheckpoint, lostWithoutHandoff } from './trackerItemModelEvidence';
 
 export const maxRecoveryAttempts = 3;
 export const emptyRecoveryState: TrackerRecoveryState = {
@@ -64,14 +64,21 @@ function settledRecoveryRun(run: TrackerListedRun, item: TrackerItem) {
 export function recoveryRung(
 	run: TrackerListedRun | undefined,
 	item: TrackerItem,
-	node: string
+	node: string,
+	firstRestart = false
 ): TrackerLaunchRung | undefined {
 	const recorded = run && recordedRung(run);
-	// A context handoff is not a failure, so it keeps the model it had.
-	if (recorded && hasContextCheckpoint(run, item.notes_log)) return recorded;
+	if (recorded && keepsModel(run, item, firstRestart)) return recorded;
 	const fallback = handLaunchSelection(item, node);
 	if (fallback && handLaunchNode(item, run?.started_at ?? 0) === node) return fallback;
 	return recorded ? relaunchRung(recorded, run, item) : compatibleFallback(run, fallback);
+}
+
+// A context handoff is not a failure, and the first restart after a crash resumes the same
+// conversation, so both keep the model they had.
+function keepsModel(run: TrackerListedRun, item: TrackerItem, firstRestart: boolean) {
+	const notes = item.notes_log;
+	return hasContextCheckpoint(run, notes) || (firstRestart && crashedRun(run, notes));
 }
 
 function compatibleFallback(run?: TrackerListedRun, fallback?: TrackerLaunchRung) {

@@ -8,9 +8,17 @@ export interface TrackerFlatPrice {
 	cacheWrite: number;
 }
 
+export type TrackerProvider = 'claude' | 'codex' | 'gemini';
+
+export interface TrackerProviderSelection {
+	provider: TrackerProvider;
+	model: string;
+	intelligence: string;
+}
+
 export interface TrackerModelRung {
 	id: string;
-	cli: 'claude' | 'codex';
+	cli: TrackerProvider;
 	model: string;
 	effort: string;
 	price: TrackerFlatPrice | null;

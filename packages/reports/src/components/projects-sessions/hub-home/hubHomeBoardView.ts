@@ -1,27 +1,27 @@
 // @harness-uid u_ycw5bvew23
-import {
-	compareHomeBoardCards,
-	homeBoardColumn
-} from '$reports/lib/projects-sessions/hub-home/homeBoardCards';
+import { homeBoardColumn } from '$reports/lib/projects-sessions/hub-home/homeBoardCards';
 import type {
-	HomeBoardCard,
-	HomeBoardColumn
+	HomeBoard,
+	HomeBoardCard
 } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 import type {
 	HomeOpenAsk,
 	HomeSubscription
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import { staleReading } from './hubHomePresentation';
+import { count, quotaProvidersFor, staleReading } from './hubHomePresentation';
+import { quotaWindows } from './hubQuotaWindows';
+import { askedCards } from './hubHomeBoardAsks';
 import type {
 	HomeComputer,
 	HomeLiveOverview
 } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 import type * as View from './hubHomeBoardView.types';
 
-export const boardColumns: { id: HomeBoardColumn; label: string }[] = [
+export const boardColumns: { id: View.BoardColumnId; label: string }[] = [
+	{ id: 'needs', label: 'Needs you' },
 	{ id: 'todo', label: 'To do' },
 	{ id: 'progress', label: 'In progress' },
-	{ id: 'blocked', label: 'Blocked' },
+	{ id: 'waiting', label: 'Waiting' },
 	{ id: 'done', label: 'Done' }
 ];
 
@@ -38,43 +38,28 @@ function cardsFromRows(live: HomeLiveOverview): HomeBoardCard[] {
 	);
 }
 
-/** An ask whose item has no card still has to be answerable from the board. */
-function askCard(ask: HomeOpenAsk): HomeBoardCard {
-	return {
-		column: 'blocked',
-		project: ask.agentName,
-		row: {
-			key: `ask:${ask.itemId}`,
-			itemId: ask.itemId,
-			title: ask.title,
-			state: 'blocked',
-			outcome: null,
-			status: 'blocked',
-			stage: null,
-			now: ask.question,
-			owner: null,
-			computer: null,
-			model: null,
-			startedAt: null,
-			updatedAt: ask.since
-		}
-	};
-}
-
-/** @pure Every card with the open question it waits on; questions sort to the top of Blocked. */
-function askedCards(cards: HomeBoardCard[], asks: HomeOpenAsk[]): View.BoardViewCard[] {
-	const open = new Map(asks.map((ask) => [ask.itemId, ask]));
-	const placed = cards.map((card): View.BoardViewCard => {
-		const ask = card.column === 'done' ? undefined : open.get(card.row.itemId);
-		return ask ? { ...card, column: 'blocked', ask } : card;
-	});
-	const listed = new Set(placed.map((card) => card.row.itemId));
-	const missing = asks.filter((ask) => !listed.has(ask.itemId));
-	return [...placed, ...missing.map((ask) => ({ ...askCard(ask), ask }))].sort(
-		(a, b) =>
-			Number(Boolean(b.ask)) - Number(Boolean(a.ask)) ||
-			(a.ask && b.ask ? a.ask.since.localeCompare(b.ask.since) : compareHomeBoardCards(a, b))
+/** Items the Mac counted but did not send, per drawn column. Every open question is listed. */
+function unsentTotal(
+	board: HomeBoard,
+	asks: HomeOpenAsk[],
+	project: string,
+	column: View.BoardColumnId
+): number {
+	if (column === 'needs') return 0;
+	const sentAs = column === 'waiting' ? 'blocked' : column;
+	const unsent = board.counts
+		.filter((count) => !project || count.project === project)
+		.reduce((sum, count) => {
+			const sent = board.cards.filter((c) => c.project === count.project && c.column === sentAs);
+			return sum + Math.max(0, count[sentAs] - sent.length);
+		}, 0);
+	if (column !== 'waiting') return unsent;
+	/** A question past the card limit was counted as blocked, and is listed under Needs you. */
+	const listed = new Set(board.cards.map((card) => card.row.itemId));
+	const moved = asks.filter(
+		(ask) => !listed.has(ask.itemId) && (!project || ask.agentName === project)
 	);
+	return Math.max(0, unsent - moved.length);
 }
 
 /** Open tasks an older Mac counted but sent no row for. */
@@ -99,19 +84,10 @@ export function boardView(
 		(!project || card.project === project) &&
 		(!query ||
 			`${card.row.title} ${card.project} ${card.row.itemId}`.toLowerCase().includes(query));
-	/** Items the Mac counted but did not send, per column. */
-	const unsent = (column: HomeBoardColumn) => {
-		if (query || !full) return 0;
-		return full.counts
-			.filter((count) => !project || count.project === project)
-			.reduce((sum, count) => {
-				const sent = full.cards.filter((c) => c.project === count.project && c.column === column);
-				return sum + Math.max(0, count[column] - sent.length);
-			}, 0);
-	};
 	const columns = boardColumns.map(({ id, label }) => {
 		const shown = cards.filter((card) => card.column === id && matches(card));
-		return { id, label, cards: shown, total: shown.length + unsent(id) };
+		const unsent = query || !full ? 0 : unsentTotal(full, asks, project, id);
+		return { id, label, cards: shown, total: shown.length + unsent };
 	});
 	const totals = new Map<string, number>();
 	for (const card of cards)
@@ -151,62 +127,59 @@ export function boardSessions(live: HomeLiveOverview | undefined) {
 const computerStates = {
 	ok: 'Healthy',
 	busy: 'Busy',
-	overloaded: 'High load',
+	overloaded: 'Overloaded',
 	offline: 'Offline'
 } as const;
 
-/** A computer's one-minute load as a share of its cores, when it reported both. */
-function loadShare({ status, resources }: HomeComputer) {
-	const { loadOne, cores } = resources ?? {};
-	return status !== 'offline' && loadOne !== undefined && cores
-		? Math.round((loadOne / cores) * 100)
-		: null;
-}
+const resourceNumber = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+const pressureLabel = {
+	normal: 'Normal pressure',
+	warn: 'Elevated pressure',
+	critical: 'Critical pressure'
+} as const;
 
-/** The lines under a computer's name: the wide one, and the phone's short one. */
-function computerLines(
-	status: HomeComputer['status'],
-	running: string | null,
-	load: number | null
-) {
-	if (status === 'offline') return { detail: 'Not reachable', short: computerStates[status] };
-	const share = load === null ? null : `${load}% load`;
+function cpuReading({ loadOne, cores }: NonNullable<HomeComputer['resources']>) {
+	if (loadOne === undefined || !cores) return null;
 	return {
-		detail: [running, share].filter(Boolean).join(' · ') || 'Sessions not reported',
-		short: share ?? running ?? computerStates[status]
+		value: `${resourceNumber.format(loadOne)} load / ${count(cores, 'core')}`,
+		filled: Math.min((100 * loadOne) / cores, 100)
 	};
 }
 
-/** @pure A computer's state word, load share and running sessions, as the Mac reported them. */
-export function boardComputer(machine: HomeComputer, live: HomeLiveOverview | undefined) {
-	const load = loadShare(machine);
-	const sessions = (live?.projects ?? [])
-		.flatMap((project) => project.rows)
-		.filter((row) => row.state === 'running' && row.computer === machine.name).length;
-	/** Without a live overview no session is known to be anywhere, so none is counted. */
-	const running = live ? `${sessions} ${sessions === 1 ? 'session' : 'sessions'}` : null;
+function ramReading({ ramAvailableMB, ramTotalMB }: NonNullable<HomeComputer['resources']>) {
+	if (ramAvailableMB === undefined || !ramTotalMB) return null;
+	const used = Math.max(0, ramTotalMB - ramAvailableMB);
 	return {
-		name: machine.name,
-		status: machine.status,
-		word: computerStates[machine.status],
-		load,
-		...computerLines(machine.status, running, load)
+		value: `${resourceNumber.format(used / 1024)} / ${resourceNumber.format(ramTotalMB / 1024)} GB used`,
+		filled: (100 * used) / ramTotalMB
+	};
+}
+
+/** @pure A computer's reported health, resources and running sessions. */
+export function boardComputer(machine: HomeComputer) {
+	const { name, status, agentCount, remoteRuns } = machine;
+	const offline = status === 'offline';
+	const resources = offline ? {} : (machine.resources ?? {});
+	const sessions = offline ? 0 : (agentCount ?? remoteRuns);
+	return {
+		name,
+		status,
+		word: computerStates[status],
+		cpu: cpuReading(resources),
+		ram: ramReading(resources),
+		pressure: resources.memoryPressure && pressureLabel[resources.memoryPressure],
+		activity: sessions === undefined ? 'Sessions unavailable' : count(sessions, 'session')
 	};
 }
 
 /**
- * @pure One headline limit per provider: Claude's shortest window and Codex's longest, unless a
- * limit on the whole account has run out. Without a current reading there is no limit to show.
+ * @pure Each provider's weekly limit leads and its 5-hour one follows. Without a current reading
+ * there is no limit to show.
  */
 export function boardQuota(quota: HomeSubscription[], now: number) {
-	return (['claude', 'codex'] as const).map((provider) => {
+	return quotaProvidersFor(quota).map((provider) => {
 		const own = quota.find((entry) => entry.provider === provider);
 		const limits = own && !staleReading(own.readAt, now) ? own.limits : [];
-		const wanted = provider === 'claude' ? /5|session/i : /week/i;
-		const limit =
-			limits.find((entry) => entry.left <= 0 && !entry.id.startsWith('weekly-')) ??
-			limits.find((entry) => wanted.test(entry.label)) ??
-			limits[0];
-		return { provider, limit };
+		return { provider, ...quotaWindows(provider, limits) };
 	});
 }

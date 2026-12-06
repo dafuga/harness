@@ -1,0 +1,143 @@
+{
+	"schemaVersion": 1,
+	"id": "script.native-install-activate-native-target",
+	"uid": "u_4vh4l462o2",
+	"kind": "script",
+	"title": "activateNativeTarget",
+	"responsibility": "Runs one target activation under its device lock and completes its receipt only from an exact readback.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/native-install/activateNativeTarget.ts"],
+		"symbols": ["activateNativeTarget"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "activateNativeTarget.root",
+				"type": "string",
+				"required": true,
+				"description": "Private receipt directory or portable copy using the same release and target layout."
+			},
+			{
+				"name": "activateNativeTarget.plan",
+				"type": "NativeInstallPlan",
+				"required": true,
+				"description": "Validated release plan with the exact source revision, owner and target pins."
+			},
+			{
+				"name": "activateNativeTarget.target",
+				"type": "NativeInstallTarget",
+				"required": true,
+				"description": "Activation target from the release plan."
+			},
+			{
+				"name": "activateNativeTarget.effects",
+				"type": "NativeInstallEffects",
+				"required": true,
+				"description": "Target adapter for preflight, activation and live readback."
+			}
+		],
+		"outputs": [
+			{
+				"name": "activateNativeTarget",
+				"type": "Promise<NativeInstallReceipt>",
+				"description": "Target receipt after successful signed revision readback."
+			}
+		],
+		"errors": [
+			{
+				"name": "NativeInstallError",
+				"type": "thrown",
+				"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "activateNativeTarget",
+				"inputs": [
+					{
+						"name": "activateNativeTarget.root",
+						"type": "string",
+						"required": true,
+						"description": "Private receipt directory or portable copy using the same release and target layout."
+					},
+					{
+						"name": "activateNativeTarget.plan",
+						"type": "NativeInstallPlan",
+						"required": true,
+						"description": "Validated release plan with the exact source revision, owner and target pins."
+					},
+					{
+						"name": "activateNativeTarget.target",
+						"type": "NativeInstallTarget",
+						"required": true,
+						"description": "Activation target from the release plan."
+					},
+					{
+						"name": "activateNativeTarget.effects",
+						"type": "NativeInstallEffects",
+						"required": true,
+						"description": "Target adapter for preflight, activation and live readback."
+					}
+				],
+				"outputs": [
+					{
+						"name": "activateNativeTarget",
+						"type": "Promise<NativeInstallReceipt>",
+						"description": "Target receipt after successful signed revision readback."
+					}
+				],
+				"errors": [
+					{
+						"name": "NativeInstallError",
+						"type": "thrown",
+						"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-native-activation-lock",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-plan",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-receipt",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/native-install/activateNativeTarget.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/native-install/activateNativeTarget.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

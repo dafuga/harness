@@ -54,7 +54,7 @@
 				"name": "TrackerSpokeSyncService.constructor.options",
 				"type": "TrackerSpokeOptions",
 				"required": true,
-				"description": "Injected local journal, transport and signing key. Defaults to the hub link, relaying on a peer only, and a 25-second pull wait."
+				"description": "Injected local journal, transport and signing key. Defaults to the hub link and a 25-second pull wait. Node-scoped links push only locally authored operations, including on journal identity reset."
 			},
 			{
 				"name": "TrackerSpokeSyncService.permitDue.id",
@@ -345,7 +345,7 @@
 						"name": "TrackerSpokeSyncService.constructor.options",
 						"type": "TrackerSpokeOptions",
 						"required": true,
-						"description": "Injected local journal, transport and signing key. Defaults to the hub link, relaying on a peer only, and a 25-second pull wait."
+						"description": "Injected local journal, transport and signing key. Defaults to the hub link and a 25-second pull wait. Node-scoped links push only locally authored operations, including on journal identity reset."
 					}
 				],
 				"outputs": [

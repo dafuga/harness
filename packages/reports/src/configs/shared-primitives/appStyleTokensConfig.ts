@@ -21,6 +21,8 @@ const groupPrefixes = {
 export const appStyleTokensConfig = {
 	roots: ['packages/reports/src', 'packages/desktop/src', 'packages/hub/src'],
 	tokenFile: 'packages/reports/src/lib/styles/app-tokens.css',
+	/** The light theme: only catalog colors, reassigned on the root a person switched to light. */
+	themeFile: 'packages/reports/src/lib/styles/app-theme-light.css',
 	groups: Object.keys(groupPrefixes) as (keyof typeof groupPrefixes)[],
 	/** The first group of the foundation inventory, listed compactly after the choices. */
 	foundation: 'Type scale',

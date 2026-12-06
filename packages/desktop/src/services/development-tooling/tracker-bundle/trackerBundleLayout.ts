@@ -9,7 +9,7 @@ export function trackerBundleLayout(home: string) {
 	return {
 		releases: join(state, 'harness-releases'),
 		record: join(state, 'tracker-bundle.json'),
-		lock: join(state, 'tracker-bundle.lock'),
+		lock: join(state, 'native-install', 'mac.lock'),
 		launcher: join(home, '.local/libexec/harness/harness'),
 		entry: join(home, '.local/bin/tracker'),
 		agent: join(home, 'Library/LaunchAgents', `${trackerLabel}.plist`),

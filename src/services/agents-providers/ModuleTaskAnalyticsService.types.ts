@@ -15,7 +15,7 @@ export interface TaskAnalyticsDetail {
 	attempt: string;
 	feature: string;
 	module: string;
-	provider: 'claude' | 'codex';
+	provider: 'claude' | 'codex' | 'gemini';
 	model: string;
 	intelligence: string;
 	reportedModel: string | null;

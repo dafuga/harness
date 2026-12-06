@@ -9,11 +9,11 @@ import {
 	trackerTaskRoute
 } from './classifyTrackerTask';
 import {
-	replacesPin,
 	activePreferenceEnd,
 	claudeOnly,
 	claudePreferenceNote,
-	switchedSelection
+	geminiPreferenceNote,
+	switchedPinSelection
 } from './preferredClaudeRoute';
 import type {
 	TrackerLadderConfig,
@@ -29,21 +29,30 @@ import type {
 	TrackerModelSelectionOptions
 } from './pickTrackerModel.types';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
-import { climbedStep, trackerEscalation } from './trackerEscalation';
+import { climbedStep, geminiOverflowPick, trackerEscalation } from './trackerEscalation';
 import { trackerExplicitModel } from './trackerExplicitModel';
-import { trackerModelRoute } from './trackerModelRoute';
+import {
+	fixedModuleRouteReason,
+	geminiTaskHold,
+	subscriptionRouteReason,
+	trackerModelRoute
+} from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
 
-/** Everything a route depends on, read once for a pick, a retry or a redirect. */
 export function trackerSelectionContext(
 	item: TrackerModelItem,
 	options: TrackerModelSelectionOptions
 ): SelectionContext {
 	const preferred = activePreferenceEnd(options.claudePreferredUntil, options.now);
+	const geminiPreferred = activePreferenceEnd(options.geminiPreferredUntil, options.now);
 	return {
+		allowanceOrder: options.allowanceOrder,
 		preferred,
+		geminiPreferred,
+		geminiPreferredFallback: options.geminiPreferredFallback,
+		codexExhausted: options.codexExhausted,
 		kind: classifyTrackerTask(item),
 		size: sizeOf(item),
 		route: trackerTaskRoute(item),
@@ -51,6 +60,8 @@ export function trackerSelectionContext(
 		since: options.claudePreferredSince,
 		claude: Boolean(preferred) || claudeOnly(options),
 		cfg: options.cfg,
+		geminiPlacement: options.geminiPlacement,
+		geminiClaudeFallback: options.geminiClaudeFallback,
 		table: options.taskTable
 	};
 }
@@ -67,19 +78,23 @@ export function pickTrackerModel(
 		(item.model
 			? pinnedSelection(item, ladder, context)
 			: automaticSelection(item, ladder, context, options));
+	const hold = selection.rung.cli === 'gemini' ? geminiTaskHold(item) : null;
+	if (hold) throw new RangeError(hold);
 	return { ...selection, taskType };
 }
 
-// A model saved on the item before --model choices were recorded.
 function pinnedSelection(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
 	context: SelectionContext
 ) {
-	const { kind, size, preferred, cfg, table } = context;
+	const { kind, size } = context;
 	const rung = parseTrackerModelSpec(item.model ?? '', ladder);
-	if (preferred && replacesPin(item, rung, { ...context, ladder }))
-		return switchedSelection(item, ladder, { kind, until: preferred, cfg, table });
+	const switched = switchedPinSelection(item, rung, ladder, {
+		...context,
+		geminiPreferredFallback: Boolean(context.geminiPreferredFallback ?? geminiTaskHold(item))
+	});
+	if (switched) return switched;
 	const raised = raisedPinReason(item, rung, context);
 	if (!raised) return { rung, kind, reason: `named on the item (${item.model})` };
 	const replacement = trackerModelRoute(item, ladder, {
@@ -101,16 +116,26 @@ function automaticSelection(
 	context: SelectionContext,
 	{ cfg, history, evidence }: TrackerModelSelectionOptions
 ) {
-	const { kind, size, claude, preferred } = context;
+	const { kind, size, claude, preferred, geminiPreferred } = context;
 	const plan = trackerModelRoute(item, ladder, context);
-	const learned = preferred ? { index: 0, why: [] } : adjustByHistory(plan.steps, history, cfg);
+	if (plan.why === 'Gemini automatic placement')
+		return {
+			rung: geminiOverflowPick(ladder, evidence, context.geminiPlacement === 'neon'),
+			kind,
+			reason: plan.why
+		};
+	if ([subscriptionRouteReason, fixedModuleRouteReason].includes(plan.why)) {
+		const rung = plan.steps[climbedStep(plan.steps, evidence)];
+		return { rung, kind, reason: `${kind}/${size}: ${rung.id}. ${plan.why}` };
+	}
+	const learned =
+		preferred || geminiPreferred
+			? { index: 0, why: [] }
+			: adjustByHistory(plan.steps, history, cfg);
 	const climbed = climbedStep(plan.steps, evidence);
 	const step = plan.steps[Math.max(learned.index, climbed)];
 	const notes = climbed > learned.index ? ['climbed past failed attempts on this item'] : [];
-	const escalation =
-		trackerTaskType(item) === 'computer-use'
-			? undefined
-			: trackerEscalation(evidence, { ladder, cfg, claudeOnly: claude });
+	const escalation = automaticEscalation(item, ladder, context, { cfg, evidence });
 	const rung = escalation?.rung ?? step;
 	const label = claude ? `${rung.id} ${rung.effort}` : rung.id;
 	const why = [...learned.why, ...notes, escalation?.why];
@@ -123,8 +148,29 @@ function automaticSelection(
 	};
 }
 
-function routeNotes({ why }: ClaudeRoute, { claude, preferred }: SelectionContext) {
+function automaticEscalation(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	{ claude }: SelectionContext,
+	{ cfg, evidence }: Pick<TrackerModelSelectionOptions, 'cfg' | 'evidence'>
+) {
+	const type = trackerTaskType(item);
+	return ['computer-use', 'deploy'].includes(type)
+		? undefined
+		: trackerEscalation(evidence, {
+				ladder,
+				cfg: type === 'hard' ? cfg : undefined,
+				claudeOnly: claude
+			});
+}
+
+function routeNotes(
+	{ why }: ClaudeRoute,
+	{ claude, preferred, geminiPreferred, geminiClaudeFallback }: SelectionContext
+) {
+	if (geminiPreferred) return [why, geminiPreferenceNote(geminiPreferred)];
 	if (preferred) return [why, claudePreferenceNote(preferred)];
+	if (geminiClaudeFallback) return [why, 'Claude fallback while Gemini and Codex are unavailable'];
 	return [why, claude ? resetWindowNote : ''];
 }
 
@@ -144,7 +190,6 @@ function raisedPinReason(
 	return null;
 }
 
-// Automatic selection starts at its eligibility floor. Learning can only move up.
 function adjustByHistory(
 	ladder: readonly TrackerModelRung[],
 	history?: TrackerModelHistory,
@@ -164,7 +209,6 @@ function adjustByHistory(
 	return { index, why };
 }
 
-/** The success rate that is low enough to move up, if there are enough samples to say so. */
 function poorSuccess(
 	counts: TrackerModelHistory[string],
 	{ minSamples = 3, upBelow = 0.5 }: TrackerLearningConfig = {}

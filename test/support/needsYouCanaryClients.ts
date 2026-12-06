@@ -1,11 +1,17 @@
 import { DatabaseSync } from 'node:sqlite';
 import { vi } from 'vitest';
 import { MacTrackerInboxService } from '../../packages/desktop/src/lib/development-tooling/desktop-initialization/MacTrackerInboxService';
+import { createHomeChatWriter } from '../../packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
 import { deliverHomeChat } from '../../packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeTrackerChat';
 import { optionWrite } from '../../packages/desktop/src/lib/development-tooling/tracker-inbox/trackerInbox';
 import type { InboxDetail } from '../../packages/desktop/src/models/development-tooling/TrackerInbox.types';
 import { agentOpenAsks } from '../../packages/reports/src/lib/projects-sessions/hub-home/homeOpenAsks';
 import type { HomeAgent } from '../../packages/reports/src/lib/projects-sessions/hub-home/hubHome.types';
+import {
+	buildHomeSnapshot,
+	noProviders
+} from '../../packages/reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
+import { readTrackerSources } from '../../packages/reports/src/lib/projects-sessions/project-overview/projectOverviewTracker';
 import type {
 	CanaryAsk,
 	CanaryItem,
@@ -86,7 +92,7 @@ async function tapHubWeb(tracker: RealTracker, id: string, ask: CanaryAsk, optio
 	const input = { id: 'chat-1', agentId: agent.id, itemId: id, question: ask.question };
 	const tap = { ...input, kind: 'answer' as const, text: ask.labels[option - 1], option };
 	const home = { agents: [agent], openAsks: agentOpenAsks([agent]) };
-	const receipt = await deliverHomeChat(tap, home, tracker.send as typeof fetch);
+	const receipt = await deliverHomeChat(tap, home, tracker.send as typeof fetch, 'web');
 	accepted('Hub web', receipt.status === 'sent', receipt.status);
 }
 
@@ -120,6 +126,40 @@ async function tapIphone(tracker: RealTracker, id: string, ask: CanaryAsk, optio
 		option
 	});
 	accepted('iPhone', receipt.status === 'accepted', receipt.status);
+}
+
+/**
+ * The Home screen of the installed Mac app (local bridge) and iPhone app (relayed to that Mac):
+ * both hand the tap to the one writer `initializeDesktop` builds with `createHomeChatWriter`.
+ */
+export async function tapAppHome(
+	tracker: RealTracker,
+	id: string,
+	ask: CanaryAsk,
+	{ option, origin }: { option: number; origin: CanarySurface }
+) {
+	// The daemon serves runs and machines elsewhere; items and the write stay on the real store.
+	const send = (async (url: string, init?: RequestInit) =>
+		['/runs', '/machines'].includes(new URL(url).pathname)
+			? Response.json([])
+			: tracker.send(url, init)) as typeof fetch;
+	const sources = await readTrackerSources(send, true);
+	const listed = buildHomeSnapshot(sources, noProviders, Date.now()).openAsks?.find(
+		(entry) => entry.itemId === id
+	);
+	const receipt = await createHomeChatWriter(send)(
+		{
+			id: '00000000-0000-4000-8000-000000000002',
+			agentId: listed?.agentId,
+			itemId: id,
+			question: ask.question,
+			kind: 'answer',
+			text: ask.labels[option - 1],
+			option
+		},
+		origin === 'mac' ? undefined : origin
+	);
+	accepted('App Home', receipt.status === 'sent', receipt.status);
 }
 
 export const tapThrough: Record<

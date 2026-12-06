@@ -8,7 +8,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { trackerNodeRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
 import { withTempRepo } from '../../support/temporary';
@@ -123,10 +123,11 @@ async function proveManagedForeground({ root, git }: TemporaryRepo) {
 async function proveNativeUsage({ root, git }: TemporaryRepo, competing: boolean, ops?: string) {
 	if (ops) mkdirSync(ops, { mode: 0o700 });
 	else git('commit', '--allow-empty', '-m', 'Fixture source');
-	const { config } = managedFixtureBindings(root);
+	const { config, profiles } = managedFixtureBindings(root);
 	if (competing) writeFileSync(join(root, 'competing-codex-transcript'), '', { mode: 0o600 });
 	const database = new DatabaseSync(':memory:');
 	const signal = new AbortController().signal;
+	vi.stubEnv('HOME', profiles.accountHome);
 	try {
 		const runtime = new TrackerNativeRuntimeService(
 			database,
@@ -168,6 +169,7 @@ async function proveNativeUsage({ root, git }: TemporaryRepo, competing: boolean
 		});
 	} finally {
 		database.close();
+		vi.unstubAllEnvs();
 	}
 }
 

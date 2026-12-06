@@ -100,7 +100,7 @@
 .audio-card audio {
 	width: 100%;
 	height: 40px;
-	color-scheme: dark;
+	color-scheme: inherit;
 }
 .audio-unavailable {
 	padding: var(--hx-space-10) var(--hx-space-12);

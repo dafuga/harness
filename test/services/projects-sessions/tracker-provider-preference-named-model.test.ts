@@ -1,4 +1,6 @@
-import { expect, test } from 'vitest';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, vi } from 'vitest';
 import { retryTrackerModel } from '../../../src/utils/agents-providers/retryTrackerModel';
 import { redirectTrackerRung } from '../../../src/utils/agents-providers/redirectTrackerRung';
 import { quotaHost, quotaNode } from '../../support/trackerQuotaPauseFixture';
@@ -58,6 +60,19 @@ test('a Codex model named on the launch wins over the preference', () =>
 		host.clock.now += 60_000;
 		expect(await launchedRun(host, { model: named })).toEqual([expect.objectContaining(codex)]);
 		expect(await preview(host)).toBe(codex.model);
+	}));
+
+test('the quota host ignores the Codex quota cached by this computer', () =>
+	withTempDir('hnt-prefer-computer-', async (computer) => {
+		const cache = join(computer, '.cache', 'harness', 'tracker-quota');
+		mkdirSync(cache, { recursive: true, mode: 0o700 });
+		const spent = { at: start, usedPercent: 100, creditsBalance: '0', resetsAt: hours(48) };
+		writeFileSync(join(cache, 'codex-rate-limits.json'), JSON.stringify(spent), { mode: 0o600 });
+		vi.stubEnv('HOME', computer);
+		await withHost(async (host) => {
+			addItem(host);
+			expect(await launchedRun(host, { model: named })).toEqual([expect.objectContaining(codex)]);
+		});
 	}));
 
 test('a Codex model saved before the preference is still replaced', () =>

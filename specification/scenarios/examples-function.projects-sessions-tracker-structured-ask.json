@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-tracker-structured-ask",
+	"title": "function.projects-sessions-tracker-structured-ask examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-tracker-structured-ask"],
+	"builds": [],
+	"states": [
+		{
+			"id": "ignores-absent-resolved-and-ignored-flags",
+			"title": "Ignores absent resolved and ignored flags",
+			"coverage": "required"
+		},
+		{
+			"id": "recognizes-an-actionable-choice-list",
+			"title": "Recognizes an actionable choice list",
+			"coverage": "required"
+		},
+		{
+			"id": "classifies-a-chief-of-staff-message-before-options",
+			"title": "Classifies a Chief of Staff message before options",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-incomplete-decision-choices",
+			"title": "Rejects incomplete decision choices",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-tracker-structured-ask.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"ignores-absent-resolved-and-ignored-flags",
+				"recognizes-an-actionable-choice-list",
+				"classifies-a-chief-of-staff-message-before-options",
+				"rejects-incomplete-decision-choices"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"ignores-absent-resolved-and-ignored-flags",
+				"recognizes-an-actionable-choice-list",
+				"classifies-a-chief-of-staff-message-before-options",
+				"rejects-incomplete-decision-choices"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"ignores-absent-resolved-and-ignored-flags",
+				"recognizes-an-actionable-choice-list",
+				"classifies-a-chief-of-staff-message-before-options",
+				"rejects-incomplete-decision-choices"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

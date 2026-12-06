@@ -18,6 +18,24 @@ import type {
 	TrackerGithubIssue
 } from '../TrackerAdapterPollService.types';
 
+const buildFlexityQaApp = 'buildflexity-qa-bot';
+
+export const buildFlexityIssueHandling = [
+	'## BuildFlexity issue handling',
+	`Keep Andriy’s issues open, including reports filed from Slack by app/${buildFlexityQaApp} (${buildFlexityQaApp}[bot]). Andriy closes these issues after retesting.`,
+	'Use Refs #N in PRs and commits. Check GitHub’s closing references before merging and remove any closing reference to these issues. Leave them open when completing Tracker work.',
+	'Once the fix is verified live on staging, request Andriy’s retest through the approved draft path and apply the needs testing on staging label. Only close issues our team opened after verifying the fix live on staging. If authorship is unclear, leave the issue open.'
+].join('\n');
+
+export function githubAccountLogin(login: string): string {
+	return login.toLowerCase().replace(/^app\/(.+)$/, '$1[bot]');
+}
+
+export function isBuildFlexityTester(target: string, actor?: string): boolean {
+	if (target.toLowerCase() !== 'dafuga/buildflexity' || !actor) return false;
+	return ['andriyparik', `${buildFlexityQaApp}[bot]`].includes(githubAccountLogin(actor));
+}
+
 export async function readGithubIntakeRecord(
 	source: TrackerAdapterSource,
 	issue: TrackerGithubIssue,

@@ -7,6 +7,10 @@ extension VaultModel {
         if ProcessInfo.processInfo.arguments.contains("--vault-ui-test") {
             return fixture()
         }
+        // The move screen over an empty Vault: Face ID is skipped, so the button ends in the real "nothing to move" text.
+        if ProcessInfo.processInfo.arguments.contains("--vault-move-fixture") {
+            return VaultModel(authenticate: { _ in LAContext() })
+        }
         #endif
         return VaultModel()
     }

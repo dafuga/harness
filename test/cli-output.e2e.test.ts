@@ -1,7 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { runCommand, runHarness } from './support/cli';
 import { proveTrackerRehearsal } from './support/proveTrackerRehearsal';
 import { withTempDir } from './support/temporary';
@@ -71,17 +71,22 @@ process.exitCode = args[1] === 'ignored' ? 4 : args[1] === 'open' ? 5 : 0;
 				{ mode: 0o700 }
 			);
 			await writeFile(harness, '#!/bin/sh\nexec bun "$HARNESS_CLI_PATH" "$@"\n', { mode: 0o700 });
-			for (const args of [
-				[],
-				['--help'],
-				['check', 'ignored', '--json'],
-				['check', 'open', '--json'],
-				['note', 'abc', '--', '--help', 'quoted "text"', 'a\nb'],
-				['--version']
-			]) {
-				const expected = await runCommand([backend, ...args], home, false, env);
-				expect(await runHarness(['tracker', ...args], home, false, env)).toEqual(expected);
-				expect(await runCommand([shim, ...args], home, false, env)).toEqual(expected);
+			vi.stubEnv('HARNESS_TRACKER_CONFIG', undefined);
+			try {
+				for (const args of [
+					[],
+					['--help'],
+					['check', 'ignored', '--json'],
+					['check', 'open', '--json'],
+					['note', 'abc', '--', '--help', 'quoted "text"', 'a\nb'],
+					['--version']
+				]) {
+					const expected = await runCommand([backend, ...args], home, false, env);
+					expect(await runHarness(['tracker', ...args], home, false, env)).toEqual(expected);
+					expect(await runCommand([shim, ...args], home, false, env)).toEqual(expected);
+				}
+			} finally {
+				vi.unstubAllEnvs();
 			}
 		}),
 	30_000

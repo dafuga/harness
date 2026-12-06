@@ -18,8 +18,12 @@
 	);
 </script>
 
-{#if until}
+{#if until && preference}
 	<hx-p class="po-totals hh-provider-preference" role="status" aria-label="Model provider">
-		Claude only until {until}. Computer use stays on Codex.
+		{#if preference.provider === 'gemini'}
+			Gemini preferred until {until}. Claude fallback if Gemini is unavailable.
+		{:else}
+			Claude only until {until}. Computer use stays on Codex.
+		{/if}
 	</hx-p>
 {/if}

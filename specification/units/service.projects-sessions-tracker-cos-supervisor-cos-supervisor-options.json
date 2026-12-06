@@ -1,0 +1,131 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-cos-supervisor-cos-supervisor-options",
+	"uid": "u_r6ewtje7bn",
+	"kind": "service",
+	"title": "cosSupervisorOptions",
+	"responsibility": "Owns the cosSupervisorOptions service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorOptions.ts",
+			"src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorOptions.types.ts"
+		],
+		"symbols": ["cosSupervisorDefaults", "cosSupervisorArguments", "CosSupervisorInput"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "cosSupervisorDefaults.input",
+				"type": "CosSupervisorInput",
+				"required": true
+			},
+			{
+				"name": "cosSupervisorDefaults.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "cosSupervisorDefaults.exists",
+				"type": "(path: string) => boolean",
+				"required": true
+			},
+			{
+				"name": "cosSupervisorArguments.input",
+				"type": "CosSupervisorInput",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "cosSupervisorDefaults",
+				"type": "CosSupervisorOptions"
+			},
+			{
+				"name": "cosSupervisorArguments",
+				"type": "string[]"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "cosSupervisorDefaults",
+				"inputs": [
+					{
+						"name": "cosSupervisorDefaults.input",
+						"type": "CosSupervisorInput",
+						"required": true
+					},
+					{
+						"name": "cosSupervisorDefaults.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "cosSupervisorDefaults.exists",
+						"type": "(path: string) => boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosSupervisorDefaults",
+						"type": "CosSupervisorOptions"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cosSupervisorArguments",
+				"inputs": [
+					{
+						"name": "cosSupervisorArguments.input",
+						"type": "CosSupervisorInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosSupervisorArguments",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor-cos-prompts",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorOptions.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorOptions.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

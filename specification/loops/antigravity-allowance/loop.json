@@ -1,0 +1,43 @@
+{
+	"name": "antigravity-allowance",
+	"goal": "Prove default Tracker routing uses the shared Antigravity Claude and GPT quota first, observes both windows, disables credits, and shows the quota in Hub.",
+	"createdAt": "2026-12-04T13:20:54.011Z",
+	"updatedAt": "2026-12-04T13:22:40.679Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-04T13:22:40.679Z",
+			"evidence": "One Sonnet probe used the Google AI partner pool with credits disabled; installed agy offers no GPT. Verify independent windows, fallback order, fixed task routes, Hub labels and one native Tracker canary."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -11,7 +11,7 @@
 		"source": [
 			"src/services/projects-sessions/tracker-host-service-install/trackerHealthAgentPlist.ts"
 		],
-		"symbols": ["trackerHealthAgentPlist"]
+		"symbols": ["trackerHealthAgentPlist", "trackerRecoveryAgentPlist"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -30,11 +30,30 @@
 				"name": "trackerHealthAgentPlist.service",
 				"type": "{ path: string; logs: string[] }",
 				"required": false
+			},
+			{
+				"name": "trackerRecoveryAgentPlist.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerRecoveryAgentPlist.input",
+				"type": "TrackerHostInstallInput",
+				"required": true
+			},
+			{
+				"name": "trackerRecoveryAgentPlist.service",
+				"type": "{ path: string; logs: string[] }",
+				"required": false
 			}
 		],
 		"outputs": [
 			{
 				"name": "trackerHealthAgentPlist",
+				"type": "string"
+			},
+			{
+				"name": "trackerRecoveryAgentPlist",
 				"type": "string"
 			}
 		],
@@ -63,6 +82,34 @@
 				"outputs": [
 					{
 						"name": "trackerHealthAgentPlist",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerRecoveryAgentPlist",
+				"inputs": [
+					{
+						"name": "trackerRecoveryAgentPlist.label",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerRecoveryAgentPlist.input",
+						"type": "TrackerHostInstallInput",
+						"required": true
+					},
+					{
+						"name": "trackerRecoveryAgentPlist.service",
+						"type": "{ path: string; logs: string[] }",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerRecoveryAgentPlist",
 						"type": "string"
 					}
 				],

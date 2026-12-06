@@ -2,31 +2,6 @@ import Foundation
 import Observation
 
 @available(iOS 17.0, *)
-struct BrokerClock {
-    private let serverTime: Int64
-    private let receivedAt = ContinuousClock.now
-
-    init() { serverTime = 0 }
-
-    init(serverTime: Int64) throws {
-        guard (0...4_102_444_800_000).contains(serverTime) else { throw BrokerError.malformedResponse }
-        self.serverTime = serverTime
-    }
-
-    var isSynchronized: Bool { serverTime > 0 }
-
-    var now: Int64 {
-        let elapsed = receivedAt.duration(to: .now).components
-        return serverTime + elapsed.seconds * 1_000 + elapsed.attoseconds / 1_000_000_000_000_000
-    }
-
-    func remaining(_ expiresAt: Int64, maximumLifetime: Int64 = 120_000) -> Int64 {
-        guard expiresAt > serverTime, expiresAt - serverTime <= maximumLifetime else { return 0 }
-        return max(0, expiresAt - now)
-    }
-}
-
-@available(iOS 17.0, *)
 @MainActor
 @Observable
 final class BrokerConnection: Identifiable {
@@ -37,6 +12,8 @@ final class BrokerConnection: Identifiable {
 
     var configuration: BrokerConfiguration { stored.configuration }
     var requests: [BrokerRequest] = []
+    var privateOffer: PrivateBrowserOffer?
+    var privateProbeAfter = ContinuousClock.now
     var adds: [VaultAddSummary] = []
     var attemptedAdds: [String: Int64] = [:]
     var publishImportKeyAfter = ContinuousClock.now
@@ -66,7 +43,7 @@ final class BrokerConnection: Identifiable {
     }
 
     func live(_ request: BrokerRequest) -> Bool {
-        releaseClock.remaining(request.expiresAt) > 0 && requests.contains(request)
+        releaseClock.remaining(request) > 0 && requests.contains(request)
     }
 
     func remaining(_ request: VaultAddSummary) -> Int64 {
@@ -96,8 +73,14 @@ final class BrokerConnection: Identifiable {
         queueRevision &+= 1
     }
 
+    func removePrivateOffer() {
+        privateOffer = nil
+        queueRevision &+= 1
+    }
+
     func retryPoll() {
         if pollState == .ready { pollState = .checking }
+        privateProbeAfter = .now
         importProbeAfter = .now
         publishImportKeyAfter = .now
         pollGeneration &+= 1
@@ -149,7 +132,7 @@ extension VaultModel {
         connection.releaseClock = try BrokerClock(serverTime: pending.serverTime)
         var seen: Set<String> = []
         connection.requests = pending.requests.filter { request in
-            connection.releaseClock.remaining(request.expiresAt) > 0
+            connection.releaseClock.remaining(request) > 0
                 && (try? request.verifiedSessionKey()) != nil && seen.insert(request.id).inserted
         }
         return connection.requests.reduce(false) { fresh, request in

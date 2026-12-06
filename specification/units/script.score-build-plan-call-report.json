@@ -1,0 +1,174 @@
+{
+	"schemaVersion": 1,
+	"id": "script.score-build-plan-call-report",
+	"uid": "u_ecpeufu42v",
+	"kind": "script",
+	"title": "callReport",
+	"responsibility": "Owns the callReport build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/score-build-plan/callReport.ts",
+			"scripts/score-build-plan/callReport.types.ts"
+		],
+		"symbols": ["modelStep", "recordedSteps", "callReport", "ModelStep", "Measurement", "ModelStep"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "recordedSteps.measured",
+				"type": "Measurement[]",
+				"required": true
+			},
+			{
+				"name": "recordedSteps.output",
+				"type": "unknown",
+				"required": true,
+				"description": "Raw generator proposal JSON is validated against the accepted selections schema, including the stage roles.",
+				"unknownReason": "Raw generator proposal JSON is validated against the accepted selections schema, including the stage roles."
+			},
+			{
+				"name": "recordedSteps.parts",
+				"type": "Row[]",
+				"required": true
+			},
+			{
+				"name": "recordedSteps.data",
+				"type": "Row[]",
+				"required": true
+			},
+			{
+				"name": "callReport.score",
+				"type": "ReturnType<typeof comparePlans>",
+				"required": true
+			},
+			{
+				"name": "callReport.steps",
+				"type": "ModelStep[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "modelStep",
+				"type": "unknown"
+			},
+			{
+				"name": "recordedSteps",
+				"type": "ModelStep[]"
+			},
+			{
+				"name": "callReport",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "recordedSteps",
+				"inputs": [
+					{
+						"name": "recordedSteps.measured",
+						"type": "Measurement[]",
+						"required": true
+					},
+					{
+						"name": "recordedSteps.output",
+						"type": "unknown",
+						"required": true,
+						"description": "Raw generator proposal JSON is validated against the accepted selections schema, including the stage roles.",
+						"unknownReason": "Raw generator proposal JSON is validated against the accepted selections schema, including the stage roles."
+					},
+					{
+						"name": "recordedSteps.parts",
+						"type": "Row[]",
+						"required": true
+					},
+					{
+						"name": "recordedSteps.data",
+						"type": "Row[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordedSteps",
+						"type": "ModelStep[]"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "callReport",
+				"inputs": [
+					{
+						"name": "callReport.score",
+						"type": "ReturnType<typeof comparePlans>",
+						"required": true
+					},
+					{
+						"name": "callReport.steps",
+						"type": "ModelStep[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "callReport",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.score-build-plan-compare",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.score-build-plan-inputs",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.score-build-plan-stages",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/score-build-plan/callReport.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/score-build-plan/callReport.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

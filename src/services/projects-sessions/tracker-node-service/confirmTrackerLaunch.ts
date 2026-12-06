@@ -30,29 +30,46 @@ async function confirmTrackerLaunch(
 	signal: AbortSignal
 ): Promise<Response> {
 	const response = await write;
-	if (!response.ok) return response;
+	if (!response.ok) return launchRefusal(response);
 	const request = (await response.json()) as TrackerItem;
 	if (!request.auto)
 		return Response.json({ error: 'launch request was not recorded' }, { status: 409 });
 	const { store } = runtime;
 	const items = new TrackerItemReadRepository(store.database);
 	const runs = new TrackerRunReadRepository(store.database, store.node);
-	const node = launchNode(runtime, request);
+	let node = launchNode(runtime, request);
 	const deadline = performance.now() + confirmationMs;
 	while (performance.now() < deadline) {
 		const item = items.getStored(request.id);
+		node = launchNode(runtime, item);
 		const run = runs
 			.list({ itemId: item.id })
 			.filter((candidate) => candidate.auto_token === request.auto && candidate.node === node)
 			.at(-1);
-		if (run) return launchRunResponse(item, run);
+		if (run && run.state !== 'queued') return launchRunResponse(item, run);
 		if (item.deleted || item.auto !== request.auto)
-			return Response.json({ error: 'launch request was withdrawn or replaced' }, { status: 409 });
+			return Response.json(
+				{
+					error: 'launch request was withdrawn or replaced',
+					launch_state: 'refused',
+					launch_eta: null
+				},
+				{ status: 409 }
+			);
 		const hold = itemHold(item) ?? launchHold(runtime, item, node);
 		if (hold) return pendingResponse(hold, node, item.id, 409);
 		await delay(250, undefined, { signal });
 	}
 	return pendingResponse('no run confirmation within 20 seconds', node, request.id, 504);
+}
+
+async function launchRefusal(response: Response) {
+	if (response.status >= 500) return response;
+	const refusal = await response.json();
+	return Response.json(
+		{ ...refusal, launch_state: 'refused', launch_eta: null },
+		{ status: response.status, headers: response.headers }
+	);
 }
 
 function launchNode(runtime: TrackerNativeRuntimeService, item: TrackerItem) {
@@ -64,12 +81,23 @@ function launchRunResponse(
 	item: TrackerItem,
 	run: ReturnType<TrackerRunReadRepository['list']>[number]
 ) {
-	if (run.state !== 'finished' || run.outcome === 'done') return Response.json({ ...item, run });
+	if (run.started_at != null && (run.state !== 'finished' || run.outcome === 'done'))
+		return Response.json({
+			...item,
+			run,
+			launch_state: 'started',
+			launch_started_at: new Date(run.started_at).toISOString()
+		});
 	const hold = run.outcome === 'blocked' && item.auto === run.auto_token ? itemHold(item) : null;
 	const failure = run.failure_reason ?? run.outcome ?? 'run finished before confirmation';
 	const reason = hold ? `${hold} on ${run.node}` : `run #${run.id} on ${run.node}: ${failure}`;
 	return Response.json(
-		{ error: `${reason}. Review with tracker show ${item.id}.`, run },
+		{
+			error: `${reason}. Review with tracker show ${item.id}.`,
+			run,
+			launch_state: 'refused',
+			launch_eta: null
+		},
 		{ status: 409 }
 	);
 }
@@ -108,7 +136,11 @@ function remoteRunner(runtime: TrackerNativeRuntimeService, node: string) {
 function pendingResponse(reason: string, node: string, id: string, status: number) {
 	return Response.json(
 		{
-			error: `${reason} on ${node}. Launch request remains pending. Check tracker show ${id}, or cancel with tracker unlaunch ${id}.`,
+			error: `Launch pending: ${reason} on ${node}. Start ETA unavailable. Check tracker show ${id}, or cancel with tracker unlaunch ${id}.`,
+			launch_state: 'pending',
+			launch_eta: null,
+			reason,
+			cancel: `tracker unlaunch ${id}`,
 			computer: node
 		},
 		{ status }

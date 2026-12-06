@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-reports.function.brand-mark",
+	"title": "reports.function.brand-mark examples",
+	"kind": "headless",
+	"units": ["reports.function.brand-mark"],
+	"builds": [],
+	"states": [
+		{
+			"id": "defines-the-five-equal-tiles-on-the-grid",
+			"title": "Defines the five equal tiles on the grid",
+			"coverage": "required"
+		},
+		{
+			"id": "renders-the-gold-tiles-on-the-rounded-navy-plate",
+			"title": "Renders the gold tiles on the rounded navy plate",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-a-stable-standalone-svg-string",
+			"title": "Returns a stable standalone SVG string",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/reports.function.brand-mark.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"defines-the-five-equal-tiles-on-the-grid",
+				"renders-the-gold-tiles-on-the-rounded-navy-plate",
+				"returns-a-stable-standalone-svg-string"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"defines-the-five-equal-tiles-on-the-grid",
+				"renders-the-gold-tiles-on-the-rounded-navy-plate",
+				"returns-a-stable-standalone-svg-string"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"defines-the-five-equal-tiles-on-the-grid",
+				"renders-the-gold-tiles-on-the-rounded-navy-plate",
+				"returns-a-stable-standalone-svg-string"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

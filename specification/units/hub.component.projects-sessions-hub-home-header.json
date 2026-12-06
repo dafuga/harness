@@ -65,6 +65,13 @@
 				"description": "Display name of the signed-in account shown with its initial."
 			},
 			{
+				"name": "HubHomeHeader.freshness",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Status text for a Home refresh or the time of the displayed saved reading. An empty value leaves the label blank."
+			},
+			{
 				"name": "HubHomeHeader.accountMenu",
 				"type": "Snippet",
 				"required": false,
@@ -96,13 +103,15 @@
 				"name": "HubHomeHeader.board",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Uses board navigation in the top bar and omits the default overview heading and offline-computer banner."
 			},
 			{
 				"name": "HubHomeHeader.open",
 				"type": "OpenHomeSection",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional callback passed to the board navigation bar to open a Home section when board is true."
 			}
 		],
 		"outputs": [

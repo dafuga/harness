@@ -1,0 +1,47 @@
+{
+	"name": "hub-quota-analytics",
+	"goal": "Prove per-host transcript collection, idempotent rollups for both windows, and truthful quota analytics in Hub clients",
+	"createdAt": "2026-11-29T22:52:22.585Z",
+	"updatedAt": "2026-11-30T09:00:56.049Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T22:55:17.738Z",
+			"evidence": "specification/features/planned/hub-home-quota-analytics.md"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-30T09:00:49.666Z",
+			"evidence": "Collector, signed fleet telemetry, linked Home path and Model usage section on branch feat/c0nxdq-quota-usage"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-30T09:00:54.621Z",
+			"evidence": "vitest quota tests 5/5; packages/hub test/utils/hub-home 21 files 116/116; Playwright 76/76 over hub-home-usage + 4 Home specs (36px tap target failed first, passed after fix)"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-11-30T09:00:56.049Z",
+			"evidence": "Scoped gates per CoS UI ruling tzd4cw: root eslint on changed files, hub and desktop svelte-check 0 errors, units check valid, audit has no finding in changed files, desktop/desktop/browser screenshots inspected. Root tsc stops on two desktop alias errors in browserApi.ts that predate this change; 3 tracker-peer-run-history tests fail identically on clean main"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

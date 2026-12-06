@@ -1,0 +1,93 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-quota-usage-codex-quota-event",
+	"uid": "u_qzfkf6yqxd",
+	"kind": "adapter",
+	"title": "codexQuotaEvent",
+	"responsibility": "Owns the codexQuotaEvent integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-quota-usage/codexQuotaEvent.ts"],
+		"symbols": ["codexQuotaEvents"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "codexQuotaEvents.session",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "codexQuotaEvents.initialModel",
+				"type": "string",
+				"required": false,
+				"default": "unknown"
+			}
+		],
+		"outputs": [
+			{
+				"name": "codexQuotaEvents",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "codexQuotaEvents",
+				"inputs": [
+					{
+						"name": "codexQuotaEvents.session",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "codexQuotaEvents.initialModel",
+						"type": "string",
+						"required": false,
+						"default": "unknown"
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexQuotaEvents",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-quota-usage-quota-transcript-fields",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-quota-usage/codexQuotaEvent.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-quota-usage/codexQuotaEvent.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

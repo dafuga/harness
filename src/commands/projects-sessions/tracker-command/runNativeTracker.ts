@@ -1,4 +1,5 @@
 // @harness-uid u_r7qgepnoax
+import { renderNativeTrackerLaunch } from './formatNativeTrackerInspection';
 import { lstatSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import { join } from 'node:path';
@@ -103,9 +104,12 @@ async function sendNativeTracker(
 	const data = response.headers.get('content-type')?.startsWith('application/json')
 		? await response.json()
 		: await response.text();
+	if (request.path.endsWith('/launch?outcome=run'))
+		return renderNativeTrackerLaunch(data, { ok: response.ok, json: Boolean(values.json) }, () =>
+			refuseNativeTrackerRequest(response.status, data as NativeTrackerRefusal, keep)
+		);
 	if (!response.ok)
 		return refuseNativeTrackerRequest(response.status, data as NativeTrackerRefusal, keep);
-	if (request.path.endsWith('/launch?outcome=run')) return renderLaunch(data, Boolean(values.json));
 	if (request.path === '/backup/now') return renderTrackerBackup(data, Boolean(values.json));
 	if (command === 'check') return renderCheck(data, Boolean(values.json));
 	if (values.json) console.log(JSON.stringify(data, null, 2));
@@ -140,22 +144,6 @@ function trackerActor(command: string, by: string | boolean | undefined, node: s
 	const claimed = [by, process.env.TRACKER_AS].find(Boolean);
 	const username = routesAsk && !process.stdin.isTTY ? 'tracker-local' : userInfo().username;
 	return String(claimed ?? `${username}@${node}`);
-}
-
-function renderLaunch(
-	data: NativeTrackerItem & { run?: { id: number; state: string; node: string } },
-	json: boolean
-) {
-	const run = data?.run;
-	if (!Number.isSafeInteger(run?.id) || !run?.state || !run.node) {
-		console.error(
-			'tracker: native launcher returned no run confirmation. Inspect the pending request with tracker show.'
-		);
-		return 1;
-	}
-	if (json) console.log(JSON.stringify(data, null, 2));
-	else console.log(`run #${run.id} ${run.state} on ${run.node}: ${formatNativeTrackerItem(data)}`);
-	return 0;
 }
 
 function trackerRequestBody(command: string, { body }: NativeTrackerRequest, actor: string) {

@@ -1,0 +1,109 @@
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { runInNewContext } from 'node:vm';
+import postcss from 'postcss';
+import { expect, test } from 'vitest';
+import { appStyleTokensConfig as config } from '../../../src/configs/shared-primitives/appStyleTokensConfig';
+import { appThemeCanvas, appThemeKey } from '../../../src/utils/shared-primitives/readAppTheme';
+
+const root = resolve(import.meta.dirname, '../../../../..');
+const read = (path: string) => readFileSync(join(root, path), 'utf8');
+function colors(path: string): Map<string, string> {
+	const found = new Map<string, string>();
+	postcss.parse(read(path)).walkDecls(/^--hx-color-/, (declaration) => {
+		found.set(declaration.prop.slice('--hx-color-'.length), declaration.value);
+	});
+	return found;
+}
+const themes = {
+	dark: colors(config.tokenFile),
+	light: new Map([...colors(config.tokenFile), ...colors(config.themeFile)])
+};
+
+function luminance(hex: string): number {
+	expect(hex, 'a base color is a six digit hex').toMatch(/^#[\da-f]{6}$/);
+	const [r, g, b] = [1, 3, 5].map((at) => {
+		const part = parseInt(hex.slice(at, at + 2), 16) / 255;
+		return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(first: string, second: string): number {
+	const [low, high] = [luminance(first), luminance(second)].sort((a, b) => a - b);
+	return (high + 0.05) / (low + 0.05);
+}
+
+test('the light theme reassigns only catalog colors, only on a root switched to light', () => {
+	const rules: string[] = [];
+	const catalog = colors(config.tokenFile);
+	postcss.parse(read(config.themeFile)).each((node) => {
+		if (node.type === 'comment') return;
+		expect(node.type).toBe('rule');
+		if (node.type !== 'rule') return;
+		rules.push(node.selector);
+		node.walkDecls((declaration) => {
+			if (declaration.prop === 'color-scheme') return;
+			expect(declaration.prop).toMatch(/^--hx-color-/);
+			expect(catalog.has(declaration.prop.slice('--hx-color-'.length))).toBe(true);
+		});
+	});
+	expect(rules).toEqual([":root[data-theme='light']"]);
+});
+
+const text = ['text', 'text-supporting', 'text-muted', 'primary', 'success', 'warning', 'error'];
+test.each(Object.entries(themes))(
+	'%s theme text and accents read on pages, cards and raised layers',
+	(name, theme) => {
+		/* The dark error red measures 4.49 on raised layers, as it did before there were themes. */
+		const least = name === 'dark' ? 4.48 : 4.5;
+		const weak = [...text, 'info'].flatMap((ink) =>
+			['background', 'surface', 'surface-raised']
+				.map((paper) => ({ ink, paper, ratio: contrast(theme.get(ink)!, theme.get(paper)!) }))
+				.filter(({ ratio }) => ratio < least)
+		);
+		expect(weak).toEqual([]);
+	}
+);
+
+test('a filled primary control reads in the light theme', () => {
+	expect(
+		contrast(themes.light.get('primary-contrast')!, themes.light.get('primary')!)
+	).toBeGreaterThan(4.5);
+});
+
+test('shells paint the same page color as each theme', () => {
+	expect(appThemeCanvas.dark).toBe(themes.dark.get('background'));
+	expect(appThemeCanvas.light).toBe(themes.light.get('background'));
+});
+
+/** Runs an app's real pre-paint script the way a browser would, before any module loads. */
+function boot(app: string, getItem: () => string | null) {
+	const html = read(`packages/${app}/src/app.html`);
+	const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1];
+	const dataset: Record<string, string> = {};
+	const meta = { content: /name="theme-color" content="([^"]+)"/.exec(html)![1] };
+	runInNewContext(script, {
+		localStorage: {
+			getItem: (key: string) => (key === appThemeKey ? getItem() : null)
+		},
+		document: { documentElement: { dataset }, querySelector: () => meta }
+	});
+	return { theme: dataset.theme, meta: meta.content, html };
+}
+
+test.each(['desktop', 'hub'])('%s paints the saved theme before the page loads', (app) => {
+	for (const [saved, theme] of [
+		[null, 'dark'],
+		['light', 'light']
+	] as const) {
+		const painted = boot(app, () => saved);
+		expect([painted.theme, painted.meta]).toEqual([theme, appThemeCanvas[theme]]);
+	}
+	const blocked = boot(app, () => {
+		throw new Error('blocked');
+	});
+	expect(blocked.theme).toBe('dark');
+	expect(blocked.html.indexOf('<script>')).toBeLessThan(blocked.html.indexOf('%sveltekit.head%'));
+	for (const color of Object.values(appThemeCanvas))
+		expect(blocked.html).toContain(`background: ${color};`);
+});

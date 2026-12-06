@@ -1,29 +1,42 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { expect, test } from 'vitest';
+import { beforeAll, expect, test } from 'vitest';
 import { VaultDeviceRepository } from '../src/repositories/accounts-access/VaultDeviceRepository';
 import { VaultBrokerService } from '../src/services/accounts-access/VaultBrokerService';
+import { privateBrowserPhonePaths } from '../src/services/execution-runtimes/PrivateBrowserPhoneService';
+import type { PrivateBrowserPhoneOffer } from '../src/services/execution-runtimes/PrivateBrowserPhoneService.types';
 import type { VaultQueueEntry } from '../src/services/accounts-access/VaultBrokerService.types';
 import type {
 	VaultApproval,
 	VaultProof,
 	VaultSessionRequest
 } from '../src/validators/accounts-access/VaultWireValidator.types';
-import { origin, sessionRequest, vaultBroker } from './support/credential-vault/broker';
+import {
+	origin,
+	privateBrowserExecutorFixture,
+	sessionRequest,
+	vaultBroker
+} from './support/credential-vault/broker';
+import { randomNonce } from './support/credential-vault/phone';
 import type { NativeVaultTestRun } from './credential-vault-ios.e2e.test.types';
 
 const deviceId = 'synthetic-native-iphone';
 const ios = 'packages/desktop/ios/App/App';
 const refused = { error: 'Native Vault refused the request.' };
+let binary: string;
+beforeAll(() => {
+	if (process.platform === 'darwin')
+		binary = compileNativePhone(join(vaultBroker().state, 'phone'));
+}, 65_000);
 
 test.skipIf(process.platform !== 'darwin')(
 	'Harness iOS signs the broker queue and decisions and seals to the checked runner',
 	async () => {
 		const fixture = vaultBroker();
 		fixture.clock.now = Date.now();
-		const binary = compileNativePhone(join(fixture.state, 'phone'));
 		const phone = nativePhone(binary);
 		try {
 			const { signingKey } = await phone.read<{ signingKey: string }>();
@@ -38,6 +51,12 @@ test.skipIf(process.platform !== 'darwin')(
 			await verifyDecision(run, 'api-token', 'token', { token: 'synthetic-ios-api-token' });
 			await verifyDecision(run, 'oauth-device', 'grant', null);
 			await verifyDecision(run, 'browser', 'deny', null);
+			await verifyPrivateField(run, signingKey);
+			await verifyPrivateField(run, signingKey, [
+				'fixture-account',
+				'fixture-code',
+				'fixture-challenge'
+			]);
 		} finally {
 			await phone.close();
 		}
@@ -47,25 +66,25 @@ test.skipIf(process.platform !== 'darwin')(
 
 test.skipIf(process.platform !== 'darwin')(
 	'Harness iOS opens the standalone broker’s legacy add fixture and refuses changed envelopes',
-	() => {
-		const binary = compileNativePhone(join(vaultBroker().state, 'legacy-add'));
-		execFileSync(binary, ['test/support/credential-vault/legacy-vault-add-vector.json']);
-	},
-	30_000
+	() => void execFileSync(binary, ['test/support/credential-vault/legacy-vault-add-vector.json'])
 );
 
 function compileNativePhone(binary: string): string {
-	execFileSync('xcrun', [
+	const core = `${ios}/Vault/Core`;
+	const vaultSources = readdirSync(core).filter((file) => file.endsWith('.swift'));
+	const swiftArguments = [
 		'swiftc',
 		`${ios}/Remote/RemoteCoding.swift`,
 		`${ios}/Vault/VaultApprovalRequest.swift`,
 		`${ios}/Vault/VaultApprovalCrypto.swift`,
 		`${ios}/Vault/VaultLegacyAdd.swift`,
+		...vaultSources.map((file) => join(core, file)),
 		'test/support/credential-vault/iosPhone.swift',
 		'test/support/credential-vault/iosLegacyAdd.swift',
 		'-o',
 		binary
-	]);
+	];
+	execFileSync('xcrun', swiftArguments, { timeout: 60_000 });
 	return binary;
 }
 
@@ -144,4 +163,56 @@ async function verifyNativeRefusals(
 	}
 	const wrongMethod = await run.phone.write({ ...challenge(run), request, decision: 'token' });
 	expect(wrongMethod).toEqual(refused);
+}
+
+async function verifyPrivateField(run: NativeVaultTestRun, signingKey: string, fields?: string[]) {
+	const executor = await privateBrowserExecutorFixture(
+		run.fixture.state,
+		{ id: deviceId, signingKey },
+		fields
+	);
+	const { challenge, offer, submit } = privateBrowserPhonePaths;
+	const proof = (path: string, nonce: string, payload: object) =>
+		run.phone.write<VaultProof>({
+			origin,
+			deviceId,
+			nonce,
+			expiresAt: Date.now() + 20_000,
+			privateRequest: { path, payload: Buffer.from(JSON.stringify(payload)).toString('base64url') }
+		});
+	const issue = async (path: string) => {
+		const start = await proof(challenge, randomNonce(), { path, expiresAt: Date.now() + 20_000 });
+		return executor.client.call<{ nonce: string; expiresAt: number }>(challenge, start);
+	};
+	try {
+		const [status, receipt] = await executor.agent('/private-entry');
+		expect(status).toBe(202);
+		expect(await executor.agent('/read')).toEqual([409, { error: 'Read unavailable' }]);
+		const polling = await proof(offer, (await issue(offer)).nonce, {});
+		const { offer: privateOffer } = await executor.client.call<{ offer: PrivateBrowserPhoneOffer }>(
+			offer,
+			polling
+		);
+		expect(privateOffer).toMatchObject({
+			...receipt,
+			field: fields ? 'fixture-form' : 'fixture-code'
+		});
+		const submission = { origin, deviceId, ...(await issue(submit)) };
+		const bad = { ...privateOffer, runnerFingerprint: 'a'.repeat(64) };
+		expect(await run.phone.write({ ...submission, privateOffer: bad })).toEqual(refused);
+		const sealed = await run.phone.write<VaultProof>({ ...submission, privateOffer });
+		const payload = JSON.parse(Buffer.from(sealed.payload, 'base64url').toString('utf8'));
+		expect(payload).not.toHaveProperty('runnerPublicKey');
+		expect(payload).not.toHaveProperty('plaintext');
+		expect(await executor.client.call(submit, sealed)).toEqual({ status: 'completed' });
+		expect(await executor.client.call(submit, sealed)).toEqual({ status: 'unavailable' });
+		expect(executor.disposed()).toBe(2);
+		expect(await executor.agent('/status', 'GET')).toEqual([
+			200,
+			{ phase: 'ready', receipt: { requestId: privateOffer.requestId, outcome: 'completed' } }
+		]);
+		expect(await executor.agent('/read')).toEqual([200, { result: 'ordinary result' }]);
+	} finally {
+		await executor.close();
+	}
 }

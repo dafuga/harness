@@ -7,15 +7,18 @@ import { moduleTaskFixture } from '../../support/moduleTaskFixture';
 import { readFile } from 'node:fs/promises';
 import { taskSelection } from '../../../src/services/agents-providers/module-task-service/taskPrompt';
 import { observedTaskOperation } from '../../support/taskProfiles';
+
+const checkoutFeature = {
+	id: 'checkout',
+	goal: 'Reliable checkout',
+	tldr: 'Build validated orders.'
+};
+
 test('admission rejects missing contracts, unknown modules and mutable task identities', async () => {
 	const f = await moduleTaskFixture();
 	try {
 		const service = new ModuleTaskService(f.root);
-		await service.feature({
-			id: 'checkout',
-			goal: 'Reliable checkout',
-			tldr: 'Build validated orders.'
-		});
+		await service.feature(checkoutFeature);
 		const input = JSON.parse(await readFile(await f.input(), 'utf8'));
 		await expect(service.add({ ...input, wantedContract: undefined })).rejects.toThrow(
 			'wantedContract'
@@ -45,6 +48,17 @@ test('admission rejects missing contracts, unknown modules and mutable task iden
 			service.feature({ id: 'checkout', goal: 'Changed goal', tldr: 'Changed context' })
 		).rejects.toThrow('immutable');
 		expect((await service.show(input.id)).task.wantedContract).toEqual(input.wantedContract);
+		const files = ['src/orders.test.ts', 'src/orders.test.ts'];
+		const examples = await service.add({
+			...input,
+			id: 'orders-examples',
+			verificationOnly: true,
+			verificationFiles: files,
+			check: { argv: ['bun', 'test', files[0]] }
+		});
+		expect(examples.task.module.files).toEqual([files[0]]);
+		expect(examples.task).not.toHaveProperty('verificationOnly');
+		expect((await service.show(input.id)).task.module.files).toEqual(['src/orders.ts']);
 		expect(
 			(await service.prompt(input.id)).startsWith(
 				'Overall goal: Reliable checkout\nFeature TLDR: Build validated orders.\n'
@@ -59,11 +73,7 @@ test('retry preserves abandoned claims and refuses to steal an active owner', as
 	try {
 		const service = new ModuleTaskService(f.root),
 			owner = await service.repository.owner();
-		await service.feature({
-			id: 'checkout',
-			goal: 'Reliable checkout',
-			tldr: 'Build validated orders.'
-		});
+		await service.feature(checkoutFeature);
 		await service.add(JSON.parse(await readFile(await f.input(), 'utf8')));
 		const token = '733715ae-dd63-4896-b94b-58a51d693a58';
 		await service.repository.update((q) => {

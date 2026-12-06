@@ -68,3 +68,24 @@ test('the endpoint refuses bad input and answers unknown names as not found', as
 	f.setActor(null);
 	expect((await get(''))[0]).toBe(401);
 });
+
+test('an attached canvas reads its commit from the member project without listing branches', async () => {
+	const f = fixture();
+	const pinned = 'd'.repeat(40);
+	const resolved: string[] = [];
+	const resolve = f.source.resolve;
+	f.source.resolve = (repository, ref) => {
+		resolved.push(ref);
+		return resolve(repository, ref);
+	};
+	f.source.branches = async () => {
+		throw new Error('A pinned attachment needs no branch');
+	};
+	await expect(
+		f.projection.attachedCanvas(outsider, 'fixture/harness', pinned, 'cards')
+	).rejects.toMatchObject({ code: 'not-found' });
+	expect(resolved).toEqual([]);
+	const canvas = await f.projection.attachedCanvas(actor, 'fixture/harness', pinned, 'cards');
+	expect(resolved).toEqual([pinned]);
+	expect(canvas.boards[0]).toMatchObject({ title: 'Phone', html: board });
+});

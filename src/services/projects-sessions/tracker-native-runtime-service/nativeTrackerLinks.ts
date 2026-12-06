@@ -57,12 +57,13 @@ export function trackerHubMachines(
 			const spokes = stored.filter((value) => nodeOf(value) !== node);
 			// The hub's resource reading is taken once a minute and kept with its recorded report.
 			const own = stored.find((value) => nodeOf(value) === node);
-			const resources = trackerMachineSample.safeParse(own).data?.resources;
+			const { resources, quota_usage } = trackerMachineSample.safeParse(own).data ?? {};
 			return [
 				...spokes,
 				{
 					...(sample as object),
 					...(resources && { resources }),
+					...(quota_usage && { quota_usage }),
 					node,
 					host_work: machineService.localHostWork()
 				}

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, test, vi } from 'vitest';
 import type { Plugin, UserConfig } from 'vite';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect } from '../../../../test/verificationExpect';
 import { recordExampleCases } from '../../../../test/support/recordExampleCases';
 import type { FixtureVariable, ShellConfigModule } from './reports.config.shell-vite.test.types';
@@ -72,6 +72,23 @@ function aliasSummary(config: UserConfig) {
 			Object.entries(alias).map(([find, target]) => [find, existsSync(target)])
 		)
 	};
+}
+
+/** The SvelteKit modules that catalog sources load at run time, each with its importer. */
+function previewedAppImports(): { module: string; source: string }[] {
+	const previewed = /^(components\/.+\.(svelte|ts)|routes\/(.+\/)?\+(page|layout)\.svelte)$/;
+	const runtime = /^\s*import\s+(?!type\b)[^'";]*?from\s+['"](\$app\/[a-z]+)['"]/gm;
+	return ['reports', 'desktop', 'hub'].flatMap((name) => {
+		const root = new URL(`../../../${name}/src/`, import.meta.url);
+		return readdirSync(root, { recursive: true, encoding: 'utf8' })
+			.filter((path) => previewed.test(path))
+			.flatMap((path) =>
+				[...readFileSync(new URL(path, root), 'utf8').matchAll(runtime)].map((found) => ({
+					module: found[1],
+					source: `packages/${name}/src/${path}`
+				}))
+			);
+	});
 }
 
 /** Whether a path the config names exists, relative to the reports package. */
@@ -150,8 +167,20 @@ test('Resolves the selected fixture page and output', async () => {
 	expect(present('tests/e2e/support/shell/activityEntry.ts')).toBe(true);
 	expect(cases.errors.outDir).toBe('output/shell-fixture/errors');
 	expect(present('tests/e2e/support/shell/errorsEntry.ts')).toBe(true);
+	// One SvelteKit module without a stand-in fails the whole fixture build.
+	const imported = previewedAppImports();
+	expect(imported.map((item) => item.module)).toContain('$app/paths');
+	expect(imported.filter((item) => !cases.components.aliases.includes(item.module))).toEqual([]);
 	expect(cases.components.aliases).toEqual(
-		['$app/navigation', '$app/paths', '$app/state', '$desktop', '$reports', '$shared'].sort()
+		[
+			'$app/forms',
+			'$app/navigation',
+			'$app/paths',
+			'$app/state',
+			'$desktop',
+			'$reports',
+			'$shared'
+		].sort()
 	);
 	expect(Object.values(cases.components.targetsPresent).every(Boolean)).toBe(true);
 	recordExampleCases(

@@ -32,7 +32,7 @@ for (const [name, size] of Object.entries(viewports)) {
 		await expect(tip(tab)).toHaveCount(0);
 		await capture(tab, `marks-collapsed-${name}`);
 		await mark.hover();
-		await expect(tip(tab)).toHaveText(`Coverage incomplete${why}`);
+		await expect(tip(tab)).toHaveText(`Coverage incomplete ${why}`);
 		expect(await inside(tab, size)).toBe(true);
 		expect(await fits(tab)).toBe(true);
 		await capture(tab, `marks-open-${name}`);
@@ -64,7 +64,7 @@ test('a tap opens what a mark tells, and a tap elsewhere closes it', async ({
 	await expect(tip(tab)).toHaveCount(0);
 	await context.close();
 });
-test('every collection, a header, the tests and a history show marks without status words', async ({
+test('compact collections omit marks and detail marks avoid duplicate status words', async ({
 	page: tab
 }) => {
 	const page = { category: 'pages' as const, entity: ids.page, commit: commits.middle };
@@ -82,15 +82,14 @@ test('every collection, a header, the tests and a history show marks without sta
 	for (const [position, place] of places.entries()) {
 		await open(tab, place, 'partial');
 		const marks = await shown(tab, '.hx-verdict');
-		if (place.category === 'functions' && !('entity' in place))
-			expect(marks, 'compact function cards omit verification marks').toHaveLength(0);
-		else expect(marks.length, `marks at place ${position}`).toBeGreaterThan(0);
+		if ('entity' in place) expect(marks.length, `marks at place ${position}`).toBeGreaterThan(0);
+		else expect(marks, 'compact collections omit verification marks').toHaveLength(0);
 		expect(marks.join(''), `words beside a mark at place ${position}`).toBe('');
 		expect(await fits(tab)).toBe(true);
 	}
 	await open(tab, page, 'partial');
 	await tab.locator('.ex-head').getByRole('button', { name: 'Coverage incomplete' }).hover();
-	await expect(tip(tab)).toHaveText(`Coverage incomplete${why}`);
+	await expect(tip(tab)).toHaveText(`Coverage incomplete ${why}`);
 	await capture(tab, 'marks-header-open-desktop');
 	await open(tab, { ...page, tab: 'tests' }, 'partial');
 	await tab.getByText('Verification details', { exact: true }).click();
@@ -140,7 +139,9 @@ test('the overview of a long legacy change is short too, with the same reasons t
 }) => {
 	await open(tab, { ...filter, commit: commits.middle }, 'legacy');
 	const change = tab.locator('.ex-change');
-	const [said] = await shown(tab, '.ex-change > span:not(.hx-verdict)');
+	const summary = change.locator('.ex-change-reasons p').first();
+	await expect(summary).toBeVisible();
+	const said = await summary.innerText();
 	expect(said.endsWith('…')).toBe(true);
 	expect(said.split(/\s+/).length).toBeLessThanOrEqual(30);
 	await expect(change.getByText('unit 70').first()).toBeHidden();

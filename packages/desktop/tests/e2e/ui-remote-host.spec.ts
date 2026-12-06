@@ -1,6 +1,6 @@
 import type { Call } from './ui-remote-host.spec.types';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { captured, remoteEvidence } from './remote-evidence';
+import { captured, coldStartNative, remoteEvidence } from './remote-evidence';
 import { alpha, gamma, phone, remoteHostFixture } from './ui-remote-host-fixture';
 const made = async (page: Page, op: string) =>
 	(await page.evaluate(() => (window as unknown as { __calls: Call[] }).__calls)).filter(
@@ -24,9 +24,21 @@ test('the Electron environment manages a linked Mac without pairing controls', a
 	page
 }, testInfo) => {
 	await remoteHostFixture(page, true);
-	const panel = await home(page);
+	await page.addInitScript(() => {
+		const { harness } = window as unknown as { harness: object };
+		Object.assign(harness, {
+			hostedStatus: async () => ({
+				configured: true,
+				state: 'signed-in',
+				actor: { id: 'google:fixture-mac', name: 'Fixture Mac' }
+			})
+		});
+	});
+	await coldStartNative(page, testInfo, 'mac');
+	await page.getByRole('button', { name: 'Account', exact: true }).click();
+	await page.getByRole('button', { name: 'Linked devices', exact: true }).click();
+	const panel = access(page);
 	await expect(page.locator('html')).toHaveAttribute('data-environment', 'electron');
-	await expect(page.getByRole('button', { name: 'Open project', exact: true })).toBeEnabled();
 	await expect(computer(page)).toHaveCount(0);
 	await expect(panel.getByText('This Mac is linked · relay.example.invalid')).toBeVisible();
 	await expect(panel.getByText(/keep working while this Mac is locked and awake/)).toBeVisible();

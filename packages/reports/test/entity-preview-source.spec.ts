@@ -6,7 +6,6 @@ import { frameId } from './entityPreviewData';
 import { sourceText } from './entitySourceFixture';
 import { createHash } from 'node:crypto';
 import type { Page } from '@playwright/test';
-
 const kinds = [
 	['Models', 'models', 'Order', 'app.model.order', 'src/models/orders/Order.types.ts'],
 	['Helpers', 'functions', 'filterOrders', ids.filter, 'src/helpers/orders/filterOrders.ts'],
@@ -27,7 +26,9 @@ async function fileLink(page: Page, path: string, commit: string) {
 		`https://github.com/example/orders/blob/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`
 	);
 	await expect(link).toHaveAttribute('target', '_blank');
-	await expect(link, 'Source paths stay on one line').toHaveCSS('white-space', 'nowrap');
+	const wraps = page.viewportSize()!.width <= 800;
+	await expect(link).toHaveCSS('white-space', wraps ? 'normal' : 'nowrap');
+	if (wraps) await expect(link.locator('.source-name')).toHaveCSS('overflow-wrap', 'anywhere');
 	await expect(link).toHaveAttribute('title', path);
 	await expect(link, 'Source labels omit only the implied root').toHaveText(
 		path.replace(/^src\/services\//, '')
@@ -128,7 +129,6 @@ for (const [viewport, size] of Object.entries(viewports)) {
 		});
 	}
 }
-
 test('source file selection and closing retain the detail Source tab', async ({ page }) => {
 	await open(page, { category: 'services', entity: ids.store, tab: 'source' }, 'source');
 	const address = await where(page);

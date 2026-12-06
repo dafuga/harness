@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-quota-usage-claude-quota-event",
+	"uid": "u_qaqbl4ziky",
+	"kind": "adapter",
+	"title": "claudeQuotaEvent",
+	"responsibility": "Owns the claudeQuotaEvent integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-quota-usage/claudeQuotaEvent.ts"],
+		"symbols": ["claudeQuotaEvent"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "claudeQuotaEvent.row",
+				"type": "QuotaJsonRow",
+				"required": true
+			},
+			{
+				"name": "claudeQuotaEvent.session",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "claudeQuotaEvent",
+				"type": "QuotaUsageEvent | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "claudeQuotaEvent",
+				"inputs": [
+					{
+						"name": "claudeQuotaEvent.row",
+						"type": "QuotaJsonRow",
+						"required": true
+					},
+					{
+						"name": "claudeQuotaEvent.session",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeQuotaEvent",
+						"type": "QuotaUsageEvent | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-quota-usage-quota-transcript-fields",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-quota-usage",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-quota-usage/claudeQuotaEvent.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-quota-usage/claudeQuotaEvent.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

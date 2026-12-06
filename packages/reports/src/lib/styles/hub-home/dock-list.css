@@ -21,7 +21,7 @@
 	color: var(--hx-color-text-muted);
 	font-size: var(--hx-type-size-2xs);
 	font-weight: var(--hx-style-weight-semibold);
-	letter-spacing: 0.08em;
+	letter-spacing: var(--hx-style-tracking-label);
 	text-transform: uppercase;
 }
 .hh-home .hd-group[data-tone='needs-you'] .hd-kicker {

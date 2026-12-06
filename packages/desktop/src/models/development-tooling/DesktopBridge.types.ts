@@ -34,9 +34,13 @@ import type {
 	HomeChatReceipt,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import type { TrackerInboxSource } from './TrackerInbox.types';
 import type { channels } from './DesktopBridgeValues';
-import type { DesignCanvasPage } from '$reports/utils/planning-collaboration/designCanvas.types';
+import type {
+	DesignCanvasData,
+	DesignCanvasPage
+} from '$reports/utils/planning-collaboration/designCanvas.types';
 
 export type ChannelName = (typeof channels)[keyof typeof channels];
 
@@ -159,6 +163,9 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	/** The local tracker's read-only overview; takes no input. Absent on hosts without a local tracker. */
 	projectOverview?(): Promise<OverviewSnapshot>;
 	homeSnapshot?(): Promise<OwnerHomeSnapshot>;
+	/** The signed-in account's preview of a design attached to an open Tracker ask. */
+	homeAskDesign?(input: { id: string }): Promise<DesignCanvasData | null>;
+	homeOutgoing?: HomeOutgoingSource;
 	homeChat?(input: HomeChatInput): Promise<HomeChatReceipt>;
 	/** Direct inbox access on this Mac through the trusted local transport. */
 	trackerInbox?: TrackerInboxSource;

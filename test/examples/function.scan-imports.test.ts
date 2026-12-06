@@ -20,6 +20,10 @@ const tsCode = [
 	"export * from './barrel';",
 	'const loaded = await import(modulePath);',
 	"const fs = require('fs');",
+	"const root = new URL('.', import.meta.url);",
+	"const parent = resolve(import.meta.dirname, '..');",
+	"const assets = new URL('./assets/', import.meta.url);",
+	"const icon = new URL('./assets/icon.svg', import.meta.url);",
 	"fetch('/api/users');"
 ].join('\n');
 
@@ -48,6 +52,7 @@ test('Typescript scan lists imports, reexports and calls in order', () => {
 			detail: 'import(modulePath)'
 		},
 		{ specifier: 'fs', via: 'require', typeOnly: false },
+		{ specifier: './assets/icon.svg', via: 'url', typeOnly: false },
 		{ specifier: '/api/users', via: 'http', typeOnly: false }
 	]);
 	recordExampleCases(

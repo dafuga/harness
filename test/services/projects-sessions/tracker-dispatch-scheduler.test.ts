@@ -51,12 +51,12 @@ async function proveTickRecovery() {
 	let unblock!: () => void;
 	const refresh = vi
 		.fn<NonNullable<TrackerDispatchRunner['refresh']>>()
-		.mockImplementationOnce(
-			() =>
-				new Promise<void>((resolve) => {
-					unblock = resolve;
-				})
-		)
+		.mockImplementationOnce(() => {
+			// Model the open transaction observed in production without real host or provider I/O.
+			database.exec('BEGIN IMMEDIATE');
+			database.prepare('UPDATE items SET title = ? WHERE id = ?').run('Uncommitted', sampleId);
+			return new Promise<void>((resolve) => void (unblock = resolve));
+		})
 		.mockResolvedValue(undefined);
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ key }) => ({
 		type: 'session',
@@ -78,6 +78,8 @@ async function proveTickRecovery() {
 		});
 		expect(refresh.mock.calls[0][0].aborted).toBe(true);
 		expect(scheduler.runnerStatus().last_error).toBe('dispatch tick timed out');
+		store.appendLocal({ itemId: sampleId, fields: { 'note+': 'Journal stays writable' } });
+		expect(repo.readSnapshot(sampleId).item?.title).not.toBe('Uncommitted');
 		await scheduler.tick(signal);
 		unblock();
 		await vi.advanceTimersByTimeAsync(0);
@@ -103,8 +105,10 @@ async function proveIndependentDispatch() {
 		admit: (item) => (item.id === refused ? 'no approved repository' : null)
 	});
 	const localDispatcher = new TrackerDispatcherService(repo, localPolicy);
+	let settleStart: (() => void) | undefined;
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => {
-		if (run.item_id === failed) throw new Error('lost start reply');
+		if (run.item_id === failed)
+			return new Promise<undefined>((resolve) => void (settleStart = () => resolve(undefined)));
 		return { type: 'session', session: { key, id: 'live', startedAt: clock, state: 'live' } };
 	});
 	const scheduler = new TrackerDispatchSchedulerService(repo, localDispatcher, {
@@ -112,28 +116,20 @@ async function proveIndependentDispatch() {
 		runner: { start, observe: async () => undefined }
 	});
 	try {
-		const consumed = 'already000';
-		queueFixtureItem(store, consumed);
-		const previous = await dispatcher.claim(consumed, consumed);
-		if (previous.status !== 'start') throw new Error('fixture failed to reserve a run');
-		await dispatcher.record(consumed, previous.run, {
-			type: 'session',
-			session: { key: previous.key, id: 'existing', startedAt: clock, state: 'live' }
-		});
-		queueFixtureItem(store, refused);
-		queueFixtureItem(store, failed);
-		queueFixtureItem(store, runnable);
-		queueFixtureItem(store);
+		await seedRunningAttempt(store, dispatcher, clock);
+		for (const id of [refused, failed, runnable, sampleId]) queueFixtureItem(store, id);
 		const reserved = await dispatcher.claim(sampleId, sampleToken);
 		if (reserved.status !== 'start') throw new Error('fixture failed to reserve a run');
 		await dispatcher.record(sampleId, reserved.run, { type: 'startup-failed', reason: 'fixture' });
 		store.appendLocal({ itemId: sampleId, fields: { needs_daniel: 1, question: 'Hold fixture' } });
 		clock += 6 * 60_000;
-		const error = await scheduler.tick(signal).then(
-			() => undefined,
-			(reason: unknown) => reason
-		);
-		expect.soft(error).toBeUndefined();
+		vi.useFakeTimers();
+		const tick = scheduler.tick(signal);
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect.soft(start.mock.calls.map(([{ run }]) => run.item_id)).toContain(runnable);
+		expect.soft(start.mock.calls[0]?.[1].aborted).toBe(true);
+		settleStart?.();
+		await tick;
 		expect.soft(scheduler.runnerStatus().waiting[refused]).toBe('no approved repository');
 		await scheduler.tick(signal);
 		expect.soft(repo.readSnapshot(refused).runs).toEqual([]);
@@ -144,30 +140,42 @@ async function proveIndependentDispatch() {
 			runs: [{ state: 'finished' }, { state: 'finished', started_at: null }]
 		});
 	} finally {
+		settleStart?.();
+		vi.useRealTimers();
 		database.close();
 	}
+}
+
+async function seedRunningAttempt(
+	store: TrackerPersistenceService,
+	dispatcher: TrackerDispatcherService,
+	clock: number
+) {
+	const id = 'already000';
+	queueFixtureItem(store, id);
+	const previous = await dispatcher.claim(id, id);
+	if (previous.status !== 'start') throw new Error('fixture failed to reserve a run');
+	await dispatcher.record(id, previous.run, {
+		type: 'session',
+		session: { key: previous.key, id: 'existing', startedAt: clock, state: 'live' }
+	});
 }
 
 async function proveManagedAdoption(root: string) {
 	const dbPath = join(root, 'tracker.db');
 	let state = openDispatcher(dbPath);
 	const fixture = managedRunner(root, () => state, now());
-
 	const { runner } = fixture;
+	const makeScheduler = () =>
+		new TrackerDispatchSchedulerService(state.repo, state.dispatcher, { runner, policy });
 	try {
 		queueFixtureItem(state.store);
-		const scheduler = new TrackerDispatchSchedulerService(state.repo, state.dispatcher, {
-			runner,
-			policy
-		});
+		const scheduler = makeScheduler();
 		await expect.soft(scheduler.tick(signal)).resolves.toBeUndefined();
 		expect(() => state.repo.assertLegacyRollbackSafe()).toThrow('(queued)');
 		state.database.close();
 		state = openDispatcher(dbPath);
-		const restarted = new TrackerDispatchSchedulerService(state.repo, state.dispatcher, {
-			runner,
-			policy
-		});
+		const restarted = makeScheduler();
 		runner.observe.mockResolvedValueOnce({
 			type: 'session',
 			session: { key: 'unrelated-key', id: 'unrelated', startedAt: now(), state: 'live' }
@@ -185,10 +193,8 @@ async function proveManagedAdoption(root: string) {
 		expect(brief).toMatch(
 			/tracker done[\s\S]+only as the final step[\s\S]+Never remove your current working directory/
 		);
-		expect(runner.observe.mock.calls.map(([, key]) => key)).toEqual([
-			fixture.startedKey,
-			fixture.startedKey
-		]);
+		const keys = runner.observe.mock.calls.map(([, key]) => key);
+		expect(keys).toEqual([fixture.startedKey, fixture.startedKey]);
 	} finally {
 		fixture.child?.kill();
 		await fixture.exited;

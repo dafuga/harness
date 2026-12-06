@@ -29,36 +29,38 @@ import { withTempDir } from '../../support/temporary';
 const now = Date.UTC(2026, 10, 25, 15);
 
 test(
-	'oversized CoS alerts fit the 80x24 composer and leave room for the next alert',
+	'CoS gets decision previews ahead of FYIs within the 80x24 composer',
 	() =>
 		cosDeliveryFixture(({ store }) =>
 			withTempDir('hnt-cos-window-', async (root) => {
 				const executable = join(root, 'tmux-fixture');
 				writeFileSync(executable, `#!${process.execPath}\n${claudePaneFixture}`, { mode: 0o700 });
 				writeFileSync(join(root, 'mode'), 'window-80x24');
-				const queue = recordedDependencyQueue().map((alert, index) => ({
-					...alert,
-					item_id: `alert${index}0000`,
-					reason: index === 7 ? 'Urgent access dependency '.repeat(16) : alert.reason,
-					slots: 'Busy slots. '.repeat(140)
-				}));
-				queue.push({
-					...queue[7],
-					id: 'next-alert',
-					item_id: 'next010000',
-					reason: 'Another item needs review.',
-					at: queue[7].at + 1
-				});
+				const gateAsk =
+					'Need your call on the fixture gate, please choose A for today or B for tomorrow. ';
+				const reasons = [
+					'FYI the fixture finished. '.repeat(16),
+					gateAsk.repeat(6),
+					'Please decide on the fixture handoff. '.repeat(9)
+				];
+				const queue = recordedDependencyQueue()
+					.slice(0, 3)
+					.map((alert, index) => ({
+						...alert,
+						kind: 'alert',
+						item_id: `alert${index}0000`,
+						reason: reasons[index],
+						slots: 'Busy slots. '.repeat(140),
+						...(index === 1 && { earlier: 2 })
+					}));
 				const started = performance.now();
 				let clock = Date.UTC(2026, 10, 27, 15);
 				const date = vi
 					.spyOn(Date, 'now')
 					.mockImplementation(() => clock + performance.now() - started);
 				try {
-					const driver = trackerWatchdogPort(
-						{ tmux: executable, chiefOfStaff: true },
-						'daniel-primary-mbp'
-					);
+					const portCfg = { tmux: executable, chiefOfStaff: true as const };
+					const driver = trackerWatchdogPort(portCfg, 'daniel-primary-mbp');
 					const signal = AbortSignal.timeout(22_000);
 					await sendWatchdogAlerts(store, driver, queue, signal);
 					const pane = JSON.parse(readFileSync(join(root, 'state'), 'utf8'));
@@ -69,15 +71,13 @@ test(
 					}
 					const prompts = readCosPrompts(root);
 					expect(prompts).toHaveLength(3);
-					expect(
-						Math.max(...prompts.map((prompt) => Buffer.byteLength(prompt)))
-					).toBeLessThanOrEqual(450);
-					for (const alert of queue.slice(0, 7))
-						expect(prompts.join(' | ')).toContain(
-							`[${alert.item_id.slice(0, 6)}] CoS: credential/access dependency.`
-						);
-					expect(prompts[1]).toContain('[alert7] See the full alert in Tracker.');
-					expect(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]')).toContain('next-alert');
+					const maxBytes = Math.max(...prompts.map((prompt) => Buffer.byteLength(prompt)));
+					expect(maxBytes).toBeLessThanOrEqual(450);
+					expect(prompts[0]).toContain(`[alert1] (+2 earlier) ${queue[1].reason.slice(0, 200)}`);
+					expect(prompts[1]).toContain(queue[2].reason.slice(0, 200));
+					expect(prompts[2]).toContain(queue[0].reason.slice(0, 200));
+					for (const prompt of prompts.slice(0, 2)) expect(prompt).not.toContain('FYI');
+					expect(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]')).toHaveLength(3);
 				} finally {
 					date.mockRestore();
 				}
@@ -131,10 +131,8 @@ function tracker() {
 		now: () => now
 	});
 	const items = new TrackerItemReadRepository(database);
-	const api = new TrackerLocalApiService(store, items, {
-		now: () => now,
-		runs: new TrackerRunReadRepository(database, store.node)
-	});
+	const runs = new TrackerRunReadRepository(database, store.node);
+	const api = new TrackerLocalApiService(store, items, { now: () => now, runs });
 	for (const [itemId, title] of [
 		['decision1', 'Synthetic decision'],
 		['worker001', 'Synthetic worker']
@@ -158,19 +156,30 @@ function tracker() {
 	return { database, store, items, needsYou, post };
 }
 
-test('a watchdog idle ping goes to the Chief of Staff channel only', () => {
-	const { database, store, items, needsYou } = tracker();
+async function withTracker(prove: (fx: ReturnType<typeof tracker>) => void | Promise<void>) {
+	const fx = tracker();
 	try {
+		await prove(fx);
+	} finally {
+		fx.database.close();
+	}
+}
+
+const recordIdle = (
+	store: TrackerPersistenceService,
+	itemId: string,
+	reason: string,
+	identity: string
+) => recordWatchdogAlert(store, { itemId, kind: 'idle', reason, identity }, now);
+
+test('a watchdog idle ping goes to the Chief of Staff channel only', () =>
+	withTracker(({ store, items, needsYou }) => {
 		const before = needsYou();
-		recordWatchdogAlert(
+		recordIdle(
 			store,
-			{
-				itemId: 'worker001',
-				kind: 'idle',
-				reason: 'Session auto-worker-r1 is idle again after a watchdog check-in.',
-				identity: 'pane:1'
-			},
-			now
+			'worker001',
+			'Session auto-worker-r1 is idle again after a watchdog check-in.',
+			'pane:1'
 		);
 		expect(needsYou()).toEqual(before);
 		const item = items.getStored('worker001');
@@ -178,34 +187,22 @@ test('a watchdog idle ping goes to the Chief of Staff channel only', () => {
 		expect(item.notes_log.at(-1)?.text).toMatch(/^watchdog idle:/);
 		// The CoS channel: what `tracker needs-attention` serves and the CoS tick delivers.
 		expect(readWatchdogAlerts(store)['worker001:idle']).toMatchObject({ item_id: 'worker001' });
-	} finally {
-		database.close();
-	}
-});
+	}));
 
-test('a watchdog alert never replaces an open Daniel decision', () => {
-	const { database, store, items, needsYou } = tracker();
-	try {
-		recordWatchdogAlert(
-			store,
-			{ itemId: 'decision1', kind: 'idle', reason: 'Idle again.', identity: 'pane:2' },
-			now
-		);
+test('a watchdog alert never replaces an open Daniel decision', () =>
+	withTracker(({ store, items, needsYou }) => {
+		recordIdle(store, 'decision1', 'Idle again.', 'pane:2');
 		expect(needsYou()).toEqual(['decision1']);
 		expect(items.getStored('decision1').question).toBe('Approve the synthetic spec?');
-	} finally {
-		database.close();
-	}
-});
+	}));
 
 for (const question of [
 	'daniel-primary-mbp: Session auto-x-r1 is idle again after a watchdog check-in. Chief of Staff, please inspect the session.',
 	'CoS: please publish the canvas from your session.',
 	'Chief of Staff: which computer should run this?'
 ])
-	test(`a flag addressed to Chief of Staff never asks Daniel: ${question.slice(0, 24)}`, async () => {
-		const { database, store, items, needsYou, post } = tracker();
-		try {
+	test(`a flag addressed to Chief of Staff never asks Daniel: ${question.slice(0, 24)}`, () =>
+		withTracker(async ({ store, items, needsYou, post }) => {
 			const response = await post('/items/worker001/flag', { question, options });
 			expect(response.status).toBe(200);
 			expect(needsYou()).toEqual(['decision1']);
@@ -218,7 +215,4 @@ for (const question of [
 				{ item_id: 'worker001', kind: 'cos-message', reason: question },
 				{ item_id: 'decision1', kind: 'cos-message', reason: question }
 			]);
-		} finally {
-			database.close();
-		}
-	});
+		}));

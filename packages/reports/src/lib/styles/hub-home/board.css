@@ -1,4 +1,9 @@
 /* @harness-uid u_ycw5bcss23 */
+/* The apps' document styles give paragraphs and headings their own margins; the board and its
+   panel space everything with gaps. Later rules here may still add a margin. */
+.hh-home .hb-board :where(p, h2, h3) {
+	margin: 0;
+}
 /* One or two quiet lines: the page's section padding would leave a hole above the numbers. */
 .hh-home .po-page.hb-header-extras {
 	padding-block: var(--hx-space-12);
@@ -23,8 +28,14 @@
 }
 .hh-home .hb-strip {
 	display: grid;
-	grid-template-columns: 1fr 1fr 3.2fr 2.1fr;
+	grid-template-columns: 1fr 1fr minmax(min(100%, 33rem), 3.2fr) 2.1fr;
 	gap: var(--hx-space-12);
+}
+/* The workspace sidebar takes some of the room used by the standalone board. */
+@media (width > 1100px) {
+	.hh-home .hs-shell .hb-strip {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 3.2fr) minmax(22rem, 2.1fr);
+	}
 }
 .hh-home :is(.hb-stat, .hb-panel) {
 	display: flex;
@@ -34,8 +45,8 @@
 	gap: var(--hx-space-8);
 	min-width: 0;
 	padding: var(--hx-space-16);
-	border: var(--hx-border-thin, 1px) solid var(--hx-color-border);
-	border-radius: var(--hx-radius-large, 12px);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
 	background: var(--hx-color-surface);
 	color: var(--hx-color-text);
 	font: inherit;
@@ -54,18 +65,18 @@
 .hh-home .hb-label {
 	margin: 0;
 	color: var(--hx-color-text-muted);
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.08em;
+	font-size: var(--hx-type-size-xs);
+	font-weight: var(--hx-style-weight-bold);
+	letter-spacing: var(--hx-style-tracking-label);
 	text-transform: uppercase;
 }
 .hh-home .hb-number {
-	font-size: 1.75rem;
-	line-height: 1.1;
+	font-size: var(--hx-type-size-stat);
+	line-height: var(--hx-style-leading-dense);
 }
 .hh-home .hb-sub {
 	color: var(--hx-color-text-muted);
-	font-size: 0.8125rem;
+	font-size: var(--hx-type-size-compact);
 }
 .hh-home .hb-meters {
 	display: grid;
@@ -97,10 +108,41 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+/* Each limit's name goes under its provider's, whole. Both providers share the same rows, so
+   their bars line up however long a name is. */
+.hh-home .hb-quota .hb-meter {
+	display: grid;
+	grid-row: span 4;
+	grid-template-rows: subgrid;
+	align-content: start;
+}
+.hh-home .hb-quota .hb-meter-head {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0;
+}
+.hh-home .hb-quota .hb-meter-head > span {
+	font-size: var(--hx-type-size-compact);
+}
+.hh-home .hb-quota .hb-phrase {
+	display: inline-block;
+}
+.hh-home .hb-sub.hb-short {
+	font-size: var(--hx-type-size-xs);
+}
+.hh-home .hb-sub.hb-short[data-level='low'] {
+	color: var(--hx-color-warning);
+}
+.hh-home .hb-sub.hb-short[data-level='critical'] {
+	color: var(--po-error-text, var(--hx-color-error));
+}
 .hh-home .hb-word {
 	margin-inline-start: auto;
-	font-size: 0.75rem;
-	font-weight: 700;
+	padding-inline: var(--hx-space-2);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-surface-raised);
+	font-size: var(--hx-type-size-2xs);
+	font-weight: var(--hx-style-weight-bold);
 	white-space: nowrap;
 }
 .hh-home .hb-bar {
@@ -119,26 +161,42 @@
 	flex: none;
 	width: 0.625rem;
 	height: 0.625rem;
-	border-radius: 50%;
+	border-radius: var(--hx-radius-round);
 	background: var(--hx-color-info);
 }
-.hh-home .hb-computer[data-state='ok'] .hb-mark {
-	background: var(--hx-color-success);
+.hh-home .hb-computers .hb-meters {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	gap: var(--hx-space-12);
+}
+.hh-home .hb-computer {
+	min-height: 44px;
+	gap: var(--hx-space-4);
+}
+.hh-home .hb-computer .hb-meter-head,
+.hh-home .hb-computer-reading {
+	gap: var(--hx-space-3);
+	white-space: nowrap;
+}
+.hh-home .hb-computer .hb-meter-head strong {
+	font-size: var(--hx-type-size-compact);
+}
+.hh-home .hb-computer-work {
+	font-size: var(--hx-type-size-2xs);
+}
+.hh-home .hb-computer-resource {
+	display: grid;
+	gap: var(--hx-space-2);
+}
+.hh-home .hb-computer-reading {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
 }
 .hh-home .hb-computer[data-state='ok'] .hb-word {
 	color: var(--hx-color-success);
 }
-.hh-home
-	.hb-computer:is([data-state='busy'], [data-state='overloaded'])
-	:is(.hb-mark, .hb-bar > *) {
-	background: var(--hx-color-warning);
-}
 .hh-home .hb-computer:is([data-state='busy'], [data-state='overloaded']) .hb-word {
 	color: var(--home-accent);
-}
-.hh-home .hb-computer[data-state='offline'] .hb-mark {
-	border-radius: 2px;
-	background: var(--hx-color-error);
 }
 .hh-home .hb-computer[data-state='offline'] .hb-word {
 	color: var(--hx-color-error);

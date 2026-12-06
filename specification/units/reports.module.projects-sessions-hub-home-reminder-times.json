@@ -33,7 +33,7 @@
 		"outputs": [
 			{
 				"name": "reminderNextTime",
-				"type": "{ due: boolean; label: string; deadline: string | null }"
+				"type": "{ due: boolean; label: string; tone: 'now' | 'today' | 'later'; when: string; deadline: string | null; }"
 			},
 			{
 				"name": "snoozeChoices",
@@ -60,7 +60,7 @@
 				"outputs": [
 					{
 						"name": "reminderNextTime",
-						"type": "{ due: boolean; label: string; deadline: string | null }"
+						"type": "{ due: boolean; label: string; tone: 'now' | 'today' | 'later'; when: string; deadline: string | null; }"
 					}
 				],
 				"errors": [],
