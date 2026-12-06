@@ -203,3 +203,37 @@ test('matchFailingSectionIds isolates only sections with forbidden tags and find
 		await page.close();
 	}
 }, 60_000);
+
+test('split section draw unescapes double-escaped model css and html before rendering', () =>
+	withTempDir('design-split-double-escaped-', async (root) => {
+		const shell = await loadSharedShell(process.cwd());
+		const desktopHtml = largeEntityDesktopHtml();
+		runner.call.mockReset();
+		runner.call.mockImplementation(async (_cwd: string, req: RecordedDesignCall) => {
+			const ans = answerPhoneSplitCall(req) as { css: string; html: string };
+			const encoded = {
+				css: JSON.stringify(ans.css).slice(1, -1),
+				html: JSON.stringify(ans.html).slice(1, -1) + '\n'
+			};
+			return { model: req.model, costUsd: 0.01, data: encoded };
+		});
+		const phoneBrief =
+			'The request: The EntityPage page.\n\nKeep the content, colour tokens and type of this desktop artboard:\n\n' +
+			desktopHtml;
+		const session: DrawSession = { cwd: root, run: root, budget: 2, attempts: [] };
+		const drawn = await drawLayout(
+			{
+				root: process.cwd(),
+				target: 'the page EntityPage',
+				layout: 'phone',
+				pictures: [],
+				brief: phoneBrief,
+				compare: false,
+				sharedShell: shell
+			},
+			{ session, browser }
+		);
+		expect(drawn.html).not.toContain('\\"');
+		expect(drawn.html).not.toContain('>\\n');
+		expect(drawn.html).toContain('Entity: BuildCommand');
+	}), 60_000);

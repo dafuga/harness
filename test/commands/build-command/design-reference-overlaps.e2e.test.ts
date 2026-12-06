@@ -7,6 +7,7 @@ import {
 	spilledTexts
 } from '../../../src/commands/development-tooling/build-command/designReferenceOverlaps';
 import { withArtboardPage } from '../../../src/commands/development-tooling/build-command/designReferenceRender';
+import { assembleSectionArtboard } from '../../../src/commands/development-tooling/build-command/designSectionSplit';
 import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
 
 const fixtureDir = join(
@@ -94,6 +95,7 @@ test('coveredTexts still catches real in-dialog and visible page overlaps while 
 
 		const srOnlySpillHtml = `<!doctype html><html><body style="margin:0;padding:24px;font:16px/1.4 sans-serif">
 			<label style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);background:#fff;border:1px solid #000">Screen reader only label</label>
+			<div style="width:120px;height:8px;border:1px solid #000;background:#fff">\n  \t\n\u00a0</div>
 			<div style="width:120px;height:12px;border:1px solid #000;background:#fff">Visible text spilling out</div>
 		</body></html>`;
 		await withArtboardPage(
@@ -101,10 +103,58 @@ test('coveredTexts still catches real in-dialog and visible page overlaps while 
 			{ html: srOnlySpillHtml, size: { width: 400, height: 200 } },
 			async (page) => {
 				const spills = await spilledTexts(page);
+				expect(spills).toHaveLength(1);
 				expect(spills.some(([text]) => /Screen reader only/i.test(text))).toBe(false);
 				expect(spills.some(([text]) => /Visible text spilling/i.test(text))).toBe(true);
 			}
 		);
+
+		const doubleEscapedCss =
+			'.scrim {\\n  position: fixed;\\n  inset: 0;\\n  padding: 16px;\\n  background: #f2efe3;\\n}\\n' +
+			'.hx-modal {\\n  padding: 14px;\\n  border: 1px solid #cfd6e0;\\n  border-radius: 16px;\\n  background: #fafcfe;\\n}';
+		const doubleEscapedHtml =
+			'<div class=\\"scrim\\" data-kind=\\"dialog\\">\\n' +
+			'  <section class=\\"hx-modal\\" role=\\"dialog\\">\\n' +
+			'    <h2>Birch specs overview</h2>\\n' +
+			'    <p>Browser viewer · Read-only</p>\\n' +
+			'  </section>\\n' +
+			'</div>\n';
+		const assembled = assembleSectionArtboard(
+			{ title: 'HubBrowserViewerDialog: phone', pageClass: 'hx-page', sharedCss: '' },
+			[
+				{
+					id: 'host',
+					css: '.host-card{width:140px;height:20px;border:1px solid #ccc;background:#fff}',
+					html: '<div class="host-card"></div>'
+				},
+				{ id: 'dialog', css: doubleEscapedCss, html: doubleEscapedHtml }
+			],
+			{ size: { width: 390, height: 844 }, hasSharedShell: false }
+		);
+		expect(assembled.html).not.toContain('\\"scrim\\"');
+		expect(assembled.html).not.toContain('>\\n');
+		await withArtboardPage(
+			browser,
+			{ html: assembled.html, size: { width: 390, height: 844 } },
+			async (page) => {
+				expect(await spilledTexts(page)).toEqual([]);
+				expect(await defectFailure(page)).toBeUndefined();
+			}
+		);
+
+		const normalLiteral = assembleSectionArtboard(
+			{ title: 'Normal: phone', pageClass: 'hx-page', sharedCss: '' },
+			[
+				{
+					id: 'note',
+					css: '.note::after { content: "\\n"; }',
+					html: '<p class="note">Use \\n for newline</p>'
+				}
+			],
+			{ size: { width: 390, height: 844 }, hasSharedShell: false }
+		);
+		expect(normalLiteral.html).toContain('Use \\n for newline');
+		expect(normalLiteral.html).toContain('content: "\\n"');
 	} finally {
 		await browser.close();
 	}
