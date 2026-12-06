@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"VaultRequestsPage\",\"Sidebar\",\"Page header\",\"Brokers\",\"Pending requests\",\"Latest login\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nAlready listed shared components (reuse exact name to add usedBy, or skip): [\"Card frame\",\"Section heading\",\"Broker status list\",\"Broker status row\",\"Broker status badge\"]\nRegion 2/2 (section):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne41|e1|main||||1208x640\ne50|e41|div||||1208x584\ne64|e50|section||||784x240\ne65|e64|div||||784x48\ne66|e65|h2|||Pending requests|112x16\ne67|e64|button||||784x64\ne68|e67|span||||712x40\ne69|e68|span|||Sign in to github.com|712x16\ne70|e68|span|||Atlas-Mac, tracker item TRK-2041, needs a verification code|712x16\ne71|e67|span|||42s|24x16\ne72|e64|button||||784x64\ne73|e72|span||||704x40\ne74|e73|span|||Open AWS console|704x16\ne75|e73|span|||dcnuc3, approval only|704x16\ne76|e72|span|||180s|32x16\ne77|e64|button||||784x64\ne78|e77|span||||712x40\ne79|e78|span|||Import 14 passwords from Chrome|712x16\ne80|e78|span|||Waiting for confirmation|712x16\ne81|e77|span|||95s|24x16\ne82|e50|section||||360x88\ne83|e82|div||||360x48\ne84|e83|h2|||Latest login · Atlas-Mac|152x24\ne85|e82|p|||Latest login: github.com via Atlas-Mac, 2 min ago|360x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0075439,
+    "minutes": 1.8599727754833333,
+    "queuedMinutes": 0.8151913087833343,
+    "usage": {
+      "input_tokens": 2814,
+      "output_tokens": 14525,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Section heading",
+        "description": "Heading text that titles each page section in this region: 'Pending requests' and 'Latest login · Atlas-Mac'.",
+        "usedBy": [
+          "Pending requests",
+          "Latest login"
+        ],
+        "decision": "reuse",
+        "library": "SectionHeading"
+      },
+      {
+        "name": "Card frame",
+        "description": "Container frame that holds a page section's heading and content for the Pending requests and Latest login sections.",
+        "usedBy": [
+          "Pending requests",
+          "Latest login"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "Pending request row",
+        "description": "Repeated clickable row for one pending approval, showing a title, a detail line, and a seconds countdown on the trailing edge.",
+        "usedBy": [
+          "Pending requests"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

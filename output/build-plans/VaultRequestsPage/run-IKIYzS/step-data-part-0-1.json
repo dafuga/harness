@@ -1,0 +1,54 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage VaultRequestsPage outline: section (3 div items); section (4 div items); section (2 div items)\nRegion 1/2 (section):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne41|e1|main||||1208x640\ne50|e41|div||||1208x584\ne51|e50|section||||360x136\ne52|e51|div||||360x48\ne53|e52|h2|||Brokers|48x16\ne54|e51|div||||360x48\ne55|e54|span|||Atlas-Mac|64x16\ne56|e54|span|||Online, checked 12s ago|160x24\nt44|e56|text|||Online, checked 12s ago|160x24\ne57|e56|svg||||8x8\ne59|e51|div||||360x48\ne60|e59|span|||dcnuc3|48x16\ne61|e59|span|||Online, checked 40s ago|160x24\nt49|e61|text|||Online, checked 40s ago|160x24\ne62|e61|svg||||8x8\nAlternate layouts summary: Vault Requests: phone: button:Done, h1:Requests, button:Refresh requests, h2:Brokers, h2:Pending requests, h2:Latest login · Atlas-Mac, p:Latest login: github.com via Atlas-M",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0053957,
+    "minutes": 2.7395188442,
+    "queuedMinutes": 1.9390260940833333,
+    "usage": {
+      "input_tokens": 1992,
+      "output_tokens": 10393,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "BrokerStatusApiClient",
+        "description": "Data source that loads the vault's brokers, each with its name, online or offline state, and last-checked timestamp.",
+        "usedBy": [
+          "BrokerStatusStore"
+        ]
+      },
+      {
+        "name": "BrokerStatusStore",
+        "description": "Holds the broker list and keeps each broker's online state and last-checked time current so elapsed times keep updating. Supplies the list to the Brokers section and the page.",
+        "usedBy": [
+          "Brokers section",
+          "VaultRequestsPage"
+        ]
+      },
+      {
+        "name": "RelativeTimeFormatter",
+        "description": "Helper that turns a broker's last-checked timestamp into a short elapsed-time phrase, such as 12 seconds or 40 seconds, measured against the current time.",
+        "usedBy": [
+          "Brokers section"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

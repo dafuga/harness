@@ -1,0 +1,1197 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "VaultRequestsPage",
+    "designRevision": "22d3280a664900ee78d936529cc3b0df091925bd",
+    "approvalItem": "sb51mrrwbw",
+    "imageFolder": "output/build-plans/VaultRequestsPage/run-IKIYzS",
+    "pictures": [
+      {
+        "name": "VaultRequestsPage",
+        "file": "artboard-0.png",
+        "sha256": "1e69fef63701d9ec5249cc5b1f0eac741d9490d068da23bb915fd7ef480a5c9b",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "98f9ef74fdb8e2c2454221aa559394e341cd939ce1ebe97faba8fa9e544a345e",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-1.png",
+        "sha256": "f157a0ee20ec67f234642719dcacbad3ed04665d47ead9dbf88955b1f7a16108",
+        "width": 1208,
+        "height": 60,
+        "x": 232,
+        "y": 0
+      },
+      {
+        "name": "Brokers",
+        "file": "main-0.png",
+        "sha256": "9f26782c21977e7fbcf9867a51d5f3f2067b7a53911e93bb8b3d76d35453d0fc",
+        "width": 368,
+        "height": 145,
+        "x": 1052,
+        "y": 72
+      },
+      {
+        "name": "Pending requests",
+        "file": "main-1.png",
+        "sha256": "f0d170a3ca07d8e3518d09b01af5cf57b928198797cd893d01ec8dc5089ac2dd",
+        "width": 794,
+        "height": 245,
+        "x": 252,
+        "y": 72
+      },
+      {
+        "name": "Latest login",
+        "file": "main-2.png",
+        "sha256": "f045cb76e3479ea621b38bd5cd9fc8d03327e85e934474d10164fffe38fff45d",
+        "width": 368,
+        "height": 95,
+        "x": 1052,
+        "y": 222
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "9f26782c21977e7fbcf9867a51d5f3f2067b7a53911e93bb8b3d76d35453d0fc",
+        "width": 368,
+        "height": 145,
+        "x": 1052,
+        "y": 72
+      },
+      {
+        "name": "Broker status list",
+        "file": "shared-2.png",
+        "sha256": "f07cff73ceda3830a2390cf5c024aafca822f67596e0eba9b5f0c8129120d12f",
+        "width": 358,
+        "height": 96,
+        "x": 1057,
+        "y": 116
+      },
+      {
+        "name": "Broker status row",
+        "file": "shared-3.png",
+        "sha256": "cbc431416ab881272990d53f363348d567645120de509edbf768f6e92bf55b61",
+        "width": 358,
+        "height": 51,
+        "x": 1057,
+        "y": 116
+      },
+      {
+        "name": "Broker status badge",
+        "file": "shared-4.png",
+        "sha256": "9aa38bdbf25e44675a893e2114c603ab984e4a72274d37e98fbb5546270cd7a0",
+        "width": 167,
+        "height": 30,
+        "x": 1236,
+        "y": 128
+      },
+      {
+        "name": "Pending request row",
+        "file": "shared-5.png",
+        "sha256": "6971678b6d29e9af5e1998c78b3e10dda3e8f64db0d8e2e29c0257cc650e0ff8",
+        "width": 784,
+        "height": 65,
+        "x": 257,
+        "y": 116
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0053957,
+          "minutes": 2.7395188442,
+          "queuedMinutes": 1.9390260940833333,
+          "usage": {
+            "input_tokens": 1992,
+            "output_tokens": 10393,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0061023,
+          "minutes": 1.8797012094333336,
+          "queuedMinutes": 1.0285395481999997,
+          "usage": {
+            "input_tokens": 2143,
+            "output_tokens": 11776,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0020728,
+          "minutes": 1.4592847541666667,
+          "queuedMinutes": 1.2074561611833332,
+          "usage": {
+            "input_tokens": 2463,
+            "output_tokens": 3653,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.001662,
+          "minutes": 0.7060452199833331,
+          "queuedMinutes": 0.4766329261666668,
+          "usage": {
+            "input_tokens": 2420,
+            "output_tokens": 2840,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0026927,
+          "minutes": 0.8814911559666672,
+          "queuedMinutes": 0.5265100232666668,
+          "usage": {
+            "input_tokens": 2412,
+            "output_tokens": 4903,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.002829,
+          "minutes": 1.8271920826833326,
+          "queuedMinutes": 1.4480655719000013,
+          "usage": {
+            "input_tokens": 2085,
+            "output_tokens": 5241,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0038043,
+          "minutes": 0.9667597598999991,
+          "queuedMinutes": 0.4711115820166655,
+          "usage": {
+            "input_tokens": 2283,
+            "output_tokens": 7152,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0078398,
+          "minutes": 1.6074688707833333,
+          "queuedMinutes": 0.5268506847333337,
+          "usage": {
+            "input_tokens": 2573,
+            "output_tokens": 15165,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0075439,
+          "minutes": 1.8599727754833333,
+          "queuedMinutes": 0.8151913087833343,
+          "usage": {
+            "input_tokens": 2814,
+            "output_tokens": 14525,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.002063,
+          "minutes": 0.7890856358333336,
+          "queuedMinutes": 0.527346647033334,
+          "usage": {
+            "input_tokens": 2915,
+            "output_tokens": 3543,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0032937,
+          "minutes": 0.4984873389499999,
+          "queuedMinutes": 0.05126220556666764,
+          "usage": {
+            "input_tokens": 2652,
+            "output_tokens": 6057,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0022913,
+          "minutes": 0.6099797088499996,
+          "queuedMinutes": 0.3047794524333323,
+          "usage": {
+            "input_tokens": 2688,
+            "output_tokens": 4045,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-9",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0006841,
+          "minutes": 0.3409485815499987,
+          "queuedMinutes": 0.2578278793833335,
+          "usage": {
+            "input_tokens": 2231,
+            "output_tokens": 922,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0011998,
+          "minutes": 0.5485934786833337,
+          "queuedMinutes": 0.41041758553333346,
+          "usage": {
+            "input_tokens": 3043,
+            "output_tokens": 1791,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0032619,
+          "minutes": 0.9705602268333333,
+          "queuedMinutes": 0.5595346303666671,
+          "usage": {
+            "input_tokens": 3239,
+            "output_tokens": 5876,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-4",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.006445299999999999,
+          "minutes": 1.8686501447333315,
+          "queuedMinutes": 0.9374597621166672,
+          "usage": {
+            "input_tokens": 3148,
+            "output_tokens": 12261,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 19.553739788033326,
+      "costUsd": 0.0591816,
+      "artboard": "designs/vault-requests-page/Desktop.html",
+      "artboardBlob": "f7151349716262a6e36b1b422a7620ef6b5f9791"
+    },
+    "main": [
+      {
+        "name": "VaultRequestsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Brokers",
+        "description": "Heading \"Brokers\" followed by a list of two broker status rows. Each row shows the broker name, then its status text with a small status icon. Current rows: Atlas-Mac, \"Online, checked 12s ago\"; dcnuc3, \"Online, checked 40s ago\".",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Pending requests",
+        "description": "Section headed 'Pending requests' listing three repeated request entries. Each entry shows a title, a detail line, and a countdown: 'Sign in to github.com' with 'Atlas-Mac, tracker item TRK-2041, needs a verification code' and 42s; 'Open AWS console' with 'dcnuc3, approval only' and 180s; 'Import 14 passwords from Chrome' with 'Waiting for confirmation' and 95s.",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Latest login",
+        "description": "Section headed 'Latest login · Atlas-Mac' with one summary line reading 'Latest login: github.com via Atlas-Mac, 2 min ago'.",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Card container that holds the Brokers section heading and its broker status rows.",
+        "usedBy": [
+          "Brokers",
+          "Pending requests",
+          "Latest login"
+        ],
+        "decision": "reuse",
+        "designMatch": "CardFrame",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Broker status list",
+        "description": "List of broker status rows under the Brokers heading.",
+        "usedBy": [
+          "Brokers"
+        ],
+        "decision": "reuse",
+        "designMatch": "BrokerStatusList",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Broker status row",
+        "description": "Repeated row showing one broker's name and its online status.",
+        "usedBy": [
+          "Broker status list"
+        ],
+        "decision": "reuse",
+        "designMatch": "BrokerStatusRow",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Broker status badge",
+        "description": "Status label with a small status dot and text such as 'Online, checked 12s ago'.",
+        "usedBy": [
+          "Broker status row"
+        ],
+        "decision": "reuse",
+        "designMatch": "BrokerStatusBadge",
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Pending request row",
+        "description": "Repeated clickable row for one pending approval, showing a title, a detail line, and a seconds countdown on the trailing edge.",
+        "usedBy": [
+          "Pending requests"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "BrokerStatusApiClient",
+        "description": "Data source that loads the vault's brokers, each with its name, online or offline state, and last-checked timestamp.",
+        "usedBy": [
+          "BrokerStatusStore"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "BrokerStatusStore",
+        "description": "Holds the broker list and keeps each broker's online state and last-checked time current so elapsed times keep updating. Supplies the list to the Brokers section and the page.",
+        "usedBy": [
+          "Brokers section",
+          "VaultRequestsPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "RelativeTimeFormatter",
+        "description": "Helper that turns a broker's last-checked timestamp into a short elapsed-time phrase, such as 12 seconds or 40 seconds, measured against the current time.",
+        "usedBy": [
+          "Brokers section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "PendingRequestsApiClient",
+        "description": "Fetches the list of pending vault requests (sign-in verification code needed, approval only, and password import waiting for confirmation) along with each request's expiry time.",
+        "usedBy": [
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "PendingRequestsStore",
+        "description": "Holds the current pending vault requests with their loading and error state, and removes a request from the list once it is answered or expires.",
+        "usedBy": [
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "RequestCountdown",
+        "description": "Derives the remaining seconds for each pending request from its expiry time, updates the value as time passes, and reports when a request has expired.",
+        "usedBy": [
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "PendingRequestActions",
+        "description": "Handles activation of a pending request and routes to the response flow that matches its kind: sign-in verification code, approval only, or password import confirmation.",
+        "usedBy": [
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "LatestLoginApiClient",
+        "description": "Fetches the most recent login event, including the site that was signed in to, the device it came from, and when it occurred.",
+        "usedBy": [
+          "Latest login section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "LatestLoginStore",
+        "description": "Holds the most recent login event with its loading and error state so the latest login summary can show the site, device, and time since login.",
+        "usedBy": [
+          "Latest login section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 640
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 640
+        },
+        "artboard": "designs/vault-requests-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 640
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e42",
+        "rect": {
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 56
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 640
+        },
+        "artboard": "designs/vault-requests-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "VaultRequestsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full-page screenshot shows the whole page: sidebar nav from Home to Settings, the header with Done, the Requests title and the refresh button, and the Pending requests, Brokers and Latest login cards. No edge is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1e69fef63701d9ec5249cc5b1f0eac741d9490d068da23bb915fd7ef480a5c9b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "98f9ef74fdb8e2c2454221aa559394e341cd939ce1ebe97faba8fa9e544a345e"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e42"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e42.",
+        "sha256": "f157a0ee20ec67f234642719dcacbad3ed04665d47ead9dbf88955b1f7a16108"
+      },
+      {
+        "name": "Brokers",
+        "image": "main-0.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Brokers card with its heading and both rows: Atlas-Mac with 'Online, checked 12s ago' and dcnuc3 with 'Online, checked 40s ago', each with a green status icon. The card border is intact on all sides, and the neighbouring Latest login and Pending requests cards are not included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9f26782c21977e7fbcf9867a51d5f3f2067b7a53911e93bb8b3d76d35453d0fc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Pending requests",
+        "image": "main-1.png",
+        "elementIds": [
+          "e64"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole card is shown: the 'Pending requests' heading, all three entries with titles, detail lines and countdowns (42s, 180s, 95s), and the bottom border with rounded corners. Nothing beside the section appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f0d170a3ca07d8e3518d09b01af5cf57b928198797cd893d01ec8dc5089ac2dd",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Latest login",
+        "image": "main-2.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole card is shown at 2x: the heading 'Latest login · Atlas-Mac', the divider, the single summary line, and both bottom corners. No neighbouring content appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f045cb76e3479ea621b38bd5cd9fc8d03327e85e934474d10164fffe38fff45d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full card is visible with rounded corners and borders on all sides, plus the Brokers heading, both broker rows and their badges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9f26782c21977e7fbcf9867a51d5f3f2067b7a53911e93bb8b3d76d35453d0fc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Broker status list",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e54",
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both the Atlas-Mac and dcnuc3 rows with their status badges are fully shown; the Brokers heading is not included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f07cff73ceda3830a2390cf5c024aafca822f67596e0eba9b5f0c8129120d12f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Broker status row",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Atlas-Mac row is shown whole with its name and complete status pill; no content from the dcnuc3 row or the heading appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cbc431416ab881272990d53f363348d567645120de509edbf768f6e92bf55b61",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Broker status badge",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The complete pill is visible with rounded ends, the green status dot and the full text 'Online, checked 12s ago'; nothing else is in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9aa38bdbf25e44675a893e2114c603ab984e4a72274d37e98fbb5546270cd7a0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Pending request row",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e67"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full row is visible: bold title 'Sign in to github.com', detail line 'Atlas-Mac, tracker item TRK-2041, needs a verification code', and the '42s' countdown on the trailing edge. The row's border and background are intact on all sides, and no neighbouring heading, tab, or button appears beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6971678b6d29e9af5e1998c78b3e10dda3e8f64db0d8e2e29c0257cc650e0ff8",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 11,
+    "layout": 2,
+    "main": 4,
+    "shared": 5,
+    "behaviors": 9,
+    "chargedAttempts": 16
+  },
+  "inputs": {
+    "manifest": "designs/pages/VaultRequestsPage.json",
+    "artboards": [
+      {
+        "name": "Requests: desktop",
+        "path": "designs/vault-requests-page/Desktop.html",
+        "blob": "f7151349716262a6e36b1b422a7620ef6b5f9791"
+      },
+      {
+        "name": "Vault Requests: phone",
+        "path": "designs/vault-requests-page/Phone.html",
+        "blob": "bfb9c0493d3a083073d1aac46d5efef6116ba474"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "BrokerStatusApiClient",
+          "description": "Data source that loads the vault's brokers, each with its name, online or offline state, and last-checked timestamp.",
+          "usedBy": [
+            "BrokerStatusStore"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "BrokerStatusStore",
+          "description": "Holds the broker list and keeps each broker's online state and last-checked time current so elapsed times keep updating. Supplies the list to the Brokers section and the page.",
+          "usedBy": [
+            "Brokers section",
+            "VaultRequestsPage"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "RelativeTimeFormatter",
+          "description": "Helper that turns a broker's last-checked timestamp into a short elapsed-time phrase, such as 12 seconds or 40 seconds, measured against the current time.",
+          "usedBy": [
+            "Brokers section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "PendingRequestsApiClient",
+          "description": "Fetches the list of pending vault requests (sign-in verification code needed, approval only, and password import waiting for confirmation) along with each request's expiry time.",
+          "usedBy": [
+            "Pending requests section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "PendingRequestsStore",
+          "description": "Holds the current pending vault requests with their loading and error state, and removes a request from the list once it is answered or expires.",
+          "usedBy": [
+            "Pending requests section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "RequestCountdown",
+          "description": "Derives the remaining seconds for each pending request from its expiry time, updates the value as time passes, and reports when a request has expired.",
+          "usedBy": [
+            "Pending requests section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "PendingRequestActions",
+          "description": "Handles activation of a pending request and routes to the response flow that matches its kind: sign-in verification code, approval only, or password import confirmation.",
+          "usedBy": [
+            "Pending requests section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "LatestLoginApiClient",
+          "description": "Fetches the most recent login event, including the site that was signed in to, the device it came from, and when it occurred.",
+          "usedBy": [
+            "Latest login section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "LatestLoginStore",
+          "description": "Holds the most recent login event with its loading and error state so the latest login summary can show the site, device, and time since login.",
+          "usedBy": [
+            "Latest login section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Brokers",
+          "description": "Heading \"Brokers\" followed by a list of two broker status rows. Each row shows the broker name, then its status text with a small status icon. Current rows: Atlas-Mac, \"Online, checked 12s ago\"; dcnuc3, \"Online, checked 40s ago\"."
+        },
+        {
+          "name": "Pending requests",
+          "description": "Section headed 'Pending requests' listing three repeated request entries. Each entry shows a title, a detail line, and a countdown: 'Sign in to github.com' with 'Atlas-Mac, tracker item TRK-2041, needs a verification code' and 42s; 'Open AWS console' with 'dcnuc3, approval only' and 180s; 'Import 14 passwords from Chrome' with 'Waiting for confirmation' and 95s."
+        },
+        {
+          "name": "Latest login",
+          "description": "Section headed 'Latest login · Atlas-Mac' with one summary line reading 'Latest login: github.com via Atlas-Mac, 2 min ago'."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Card container that holds the Brokers section heading and its broker status rows.",
+          "usedBy": [
+            "Brokers",
+            "Pending requests",
+            "Latest login"
+          ],
+          "decision": "reuse",
+          "library": "CardFrame"
+        },
+        {
+          "name": "Broker status list",
+          "description": "List of broker status rows under the Brokers heading.",
+          "usedBy": [
+            "Brokers"
+          ],
+          "decision": "reuse",
+          "library": "BrokerStatusList"
+        },
+        {
+          "name": "Broker status row",
+          "description": "Repeated row showing one broker's name and its online status.",
+          "usedBy": [
+            "Broker status list"
+          ],
+          "decision": "reuse",
+          "library": "BrokerStatusRow"
+        },
+        {
+          "name": "Broker status badge",
+          "description": "Status label with a small status dot and text such as 'Online, checked 12s ago'.",
+          "usedBy": [
+            "Broker status row"
+          ],
+          "decision": "reuse",
+          "library": "BrokerStatusBadge"
+        },
+        {
+          "name": "Pending request row",
+          "description": "Repeated clickable row for one pending approval, showing a title, a detail line, and a seconds countdown on the trailing edge.",
+          "usedBy": [
+            "Pending requests"
+          ],
+          "decision": "reuse",
+          "library": "TextButton"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "VaultRequestsPage",
+      "file": "artboard-0.png",
+      "sha256": "1e69fef63701d9ec5249cc5b1f0eac741d9490d068da23bb915fd7ef480a5c9b",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "98f9ef74fdb8e2c2454221aa559394e341cd939ce1ebe97faba8fa9e544a345e",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-1.png",
+      "sha256": "f157a0ee20ec67f234642719dcacbad3ed04665d47ead9dbf88955b1f7a16108",
+      "width": 1208,
+      "height": 60,
+      "x": 232,
+      "y": 0
+    },
+    {
+      "name": "Brokers",
+      "file": "main-0.png",
+      "sha256": "9f26782c21977e7fbcf9867a51d5f3f2067b7a53911e93bb8b3d76d35453d0fc",
+      "width": 368,
+      "height": 145,
+      "x": 1052,
+      "y": 72
+    },
+    {
+      "name": "Pending requests",
+      "file": "main-1.png",
+      "sha256": "f0d170a3ca07d8e3518d09b01af5cf57b928198797cd893d01ec8dc5089ac2dd",
+      "width": 794,
+      "height": 245,
+      "x": 252,
+      "y": 72
+    },
+    {
+      "name": "Latest login",
+      "file": "main-2.png",
+      "sha256": "f045cb76e3479ea621b38bd5cd9fc8d03327e85e934474d10164fffe38fff45d",
+      "width": 368,
+      "height": 95,
+      "x": 1052,
+      "y": 222
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "9f26782c21977e7fbcf9867a51d5f3f2067b7a53911e93bb8b3d76d35453d0fc",
+      "width": 368,
+      "height": 145,
+      "x": 1052,
+      "y": 72
+    },
+    {
+      "name": "Broker status list",
+      "file": "shared-2.png",
+      "sha256": "f07cff73ceda3830a2390cf5c024aafca822f67596e0eba9b5f0c8129120d12f",
+      "width": 358,
+      "height": 96,
+      "x": 1057,
+      "y": 116
+    },
+    {
+      "name": "Broker status row",
+      "file": "shared-3.png",
+      "sha256": "cbc431416ab881272990d53f363348d567645120de509edbf768f6e92bf55b61",
+      "width": 358,
+      "height": 51,
+      "x": 1057,
+      "y": 116
+    },
+    {
+      "name": "Broker status badge",
+      "file": "shared-4.png",
+      "sha256": "9aa38bdbf25e44675a893e2114c603ab984e4a72274d37e98fbb5546270cd7a0",
+      "width": 167,
+      "height": 30,
+      "x": 1236,
+      "y": 128
+    },
+    {
+      "name": "Pending request row",
+      "file": "shared-5.png",
+      "sha256": "6971678b6d29e9af5e1998c78b3e10dda3e8f64db0d8e2e29c0257cc650e0ff8",
+      "width": 784,
+      "height": 65,
+      "x": 257,
+      "y": 116
+    }
+  ]
+}

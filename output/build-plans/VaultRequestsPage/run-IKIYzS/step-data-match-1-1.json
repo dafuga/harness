@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"PendingRequestsApiClient\",\"description\":\"Fetches the list of pending vault requests (sign-in verification code needed, approval only, and password import waiting for confirmation) along with each request's expiry time.\",\"usedBy\":[\"Pending requests section\"]},{\"name\":\"PendingRequestsStore\",\"description\":\"Holds the current pending vault requests with their loading and error state, and removes a request from the list once it is answered or expires.\",\"usedBy\":[\"Pending requests section\"]},{\"name\":\"RequestCountdown\",\"description\":\"Derives the remaining seconds for each pending request from its expiry time, updates the value as time passes, and reports when a request has expired.\",\"usedBy\":[\"Pending requests section\"]}]\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not mat\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not mat\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native hand\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first his\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native hand\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.001662,
+    "minutes": 0.7060452199833331,
+    "queuedMinutes": 0.4766329261666668,
+    "usage": {
+      "input_tokens": 2420,
+      "output_tokens": 2840,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "PendingRequestsApiClient",
+        "description": "Fetches the list of pending vault requests (sign-in verification code needed, approval only, and password import waiting for confirmation) along with each request's expiry time.",
+        "usedBy": [
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "PendingRequestsStore",
+        "description": "Holds the current pending vault requests with their loading and error state, and removes a request from the list once it is answered or expires.",
+        "usedBy": [
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "RequestCountdown",
+        "description": "Derives the remaining seconds for each pending request from its expiry time, updates the value as time passes, and reports when a request has expired.",
+        "usedBy": [
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,77 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"VaultRequestsPage\",\"Sidebar\",\"Page header\",\"Brokers\",\"Pending requests\",\"Latest login\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/2 (section):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne41|e1|main||||1208x640\ne50|e41|div||||1208x584\ne51|e50|section||||360x136\ne52|e51|div||||360x48\ne53|e52|h2|||Brokers|48x16\ne54|e51|div||||360x48\ne55|e54|span|||Atlas-Mac|64x16\ne56|e54|span|||Online, checked 12s ago|160x24\nt44|e56|text|||Online, checked 12s ago|160x24\ne57|e56|svg||||8x8\ne59|e51|div||||360x48\ne60|e59|span|||dcnuc3|48x16\ne61|e59|span|||Online, checked 40s ago|160x24\nt49|e61|text|||Online, checked 40s ago|160x24\ne62|e61|svg||||8x8",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0078398,
+    "minutes": 1.6074688707833333,
+    "queuedMinutes": 0.5268506847333337,
+    "usage": {
+      "input_tokens": 2573,
+      "output_tokens": 15165,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Card frame",
+        "description": "Card container that holds the Brokers section heading and its broker status rows.",
+        "usedBy": [
+          "Brokers"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading text that titles the Brokers section.",
+        "usedBy": [
+          "Brokers"
+        ],
+        "decision": "reuse",
+        "library": "SectionHeading"
+      },
+      {
+        "name": "Broker status list",
+        "description": "List of broker status rows under the Brokers heading.",
+        "usedBy": [
+          "Brokers"
+        ],
+        "decision": "reuse",
+        "library": "BrokerStatusList"
+      },
+      {
+        "name": "Broker status row",
+        "description": "Repeated row showing one broker's name and its online status.",
+        "usedBy": [
+          "Broker status list"
+        ],
+        "decision": "reuse",
+        "library": "BrokerStatusRow"
+      },
+      {
+        "name": "Broker status badge",
+        "description": "Status label with a small status dot and text such as 'Online, checked 12s ago'.",
+        "usedBy": [
+          "Broker status row"
+        ],
+        "decision": "reuse",
+        "library": "BrokerStatusBadge"
+      }
+    ]
+  },
+  "validation": "passed"
+}

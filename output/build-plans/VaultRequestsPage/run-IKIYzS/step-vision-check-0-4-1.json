@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Card frame\",\"description\":\"Card container that holds the Brokers section heading and its broker status rows.\",\"contains\":[\"h2: Brokers\",\"span: Atlas-Mac\",\"span: Online, checked 12s ago\",\"svg\",\"span: dcnuc3\",\"span: Online, checked 40s ago\"],\"holdsWhole\":[\"section\"]},{\"name\":\"Section heading\",\"description\":\"Heading text that titles the Brokers section.\",\"contains\":[\"h2: Brokers\"],\"holdsWhole\":[\"h2\"],\"enlarged\":5},{\"name\":\"Broker status list\",\"description\":\"List of broker status rows under the Brokers heading.\",\"contains\":[\"span: Atlas-Mac\",\"span: Online, checked 12s ago\",\"svg\",\"span: dcnuc3\",\"span: Online, checked 40s ago\"],\"holdsWhole\":[\"div\",\"div\"],\"enlarged\":2},{\"name\":\"Broker status row\",\"description\":\"Repeated row showing one broker's name and its online status.\",\"contains\":[\"span: Atlas-Mac\",\"span: Online, checked 12s ago\",\"svg\"],\"holdsWhole\":[\"div\"],\"enlarged\":2},{\"name\":\"Broker status badge\",\"description\":\"Status label with a small status dot and text such as 'Online, checked 12s ago'.\",\"contains\":[\"span: Online, checked 12s ago\",\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":4}]",
+    "images": [
+      "4e82c0f88465a9b927504bdf6260955c0fb2d19035702293e3d0ddf35a58bb4c",
+      "e309e78df6d7b25fc75afe8f108f93d6055579e0a650cfb6b322bfac47a27999",
+      "5982c0ddada195ab975fc9e2885d9d29a01eca09478f252bb96ff1cdddaffa4e",
+      "eb79c7445493c33e186e4b45434ddbf0ae3f19f98448d27405e27d733490e9dc",
+      "4c24b49c0dafd0486e4bdf6271fb4150c15ab873408979515239a51cffe296e6"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-4",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.006445299999999999,
+    "minutes": 1.8686501447333315,
+    "queuedMinutes": 0.9374597621166672,
+    "usage": {
+      "input_tokens": 3148,
+      "output_tokens": 12261,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The full card is visible with rounded corners and borders on all sides, plus the Brokers heading, both broker rows and their badges."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The whole word 'Brokers' is visible with no letters cut off, and nothing else appears in the crop."
+      },
+      {
+        "name": "Broker status list",
+        "problem": "none",
+        "reason": "Both the Atlas-Mac and dcnuc3 rows with their status badges are fully shown; the Brokers heading is not included."
+      },
+      {
+        "name": "Broker status row",
+        "problem": "none",
+        "reason": "The Atlas-Mac row is shown whole with its name and complete status pill; no content from the dcnuc3 row or the heading appears."
+      },
+      {
+        "name": "Broker status badge",
+        "problem": "none",
+        "reason": "The complete pill is visible with rounded ends, the green status dot and the full text 'Online, checked 12s ago'; nothing else is in the crop."
+      }
+    ]
+  },
+  "validation": "passed"
+}

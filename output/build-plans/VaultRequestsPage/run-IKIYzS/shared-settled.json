@@ -1,0 +1,63 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Card container that holds the Brokers section heading and its broker status rows.",
+      "usedBy": [
+        "Brokers",
+        "Pending requests",
+        "Latest login"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading text that titles the Brokers section.",
+      "usedBy": [
+        "Brokers",
+        "Pending requests",
+        "Latest login"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    },
+    {
+      "name": "Broker status list",
+      "description": "List of broker status rows under the Brokers heading.",
+      "usedBy": [
+        "Brokers"
+      ],
+      "decision": "reuse",
+      "library": "BrokerStatusList"
+    },
+    {
+      "name": "Broker status row",
+      "description": "Repeated row showing one broker's name and its online status.",
+      "usedBy": [
+        "Broker status list"
+      ],
+      "decision": "reuse",
+      "library": "BrokerStatusRow"
+    },
+    {
+      "name": "Broker status badge",
+      "description": "Status label with a small status dot and text such as 'Online, checked 12s ago'.",
+      "usedBy": [
+        "Broker status row"
+      ],
+      "decision": "reuse",
+      "library": "BrokerStatusBadge"
+    },
+    {
+      "name": "Pending request row",
+      "description": "Repeated clickable row for one pending approval, showing a title, a detail line, and a seconds countdown on the trailing edge.",
+      "usedBy": [
+        "Pending requests"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

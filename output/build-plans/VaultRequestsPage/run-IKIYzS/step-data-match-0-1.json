@@ -1,0 +1,60 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"BrokerStatusApiClient\",\"description\":\"Data source that loads the vault's brokers, each with its name, online or offline state, and last-checked timestamp.\",\"usedBy\":[\"BrokerStatusStore\"]},{\"name\":\"BrokerStatusStore\",\"description\":\"Holds the broker list and keeps each broker's online state and last-checked time current so elapsed times keep updating. Supplies the list to the Brokers section and the page.\",\"usedBy\":[\"Brokers section\",\"VaultRequestsPage\"]},{\"name\":\"RelativeTimeFormatter\",\"description\":\"Helper that turns a broker's last-checked timestamp into a short elapsed-time phrase, such as 12 seconds or 40 seconds, measured against the current time.\",\"usedBy\":[\"Brokers section\"]}]\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native hand\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first his\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native hand\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot \n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not mat\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not mat\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0020728,
+    "minutes": 1.4592847541666667,
+    "queuedMinutes": 1.2074561611833332,
+    "usage": {
+      "input_tokens": 2463,
+      "output_tokens": 3653,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "BrokerStatusApiClient",
+        "description": "Data source that loads the vault's brokers, each with its name, online or offline state, and last-checked timestamp.",
+        "usedBy": [
+          "BrokerStatusStore"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "BrokerStatusStore",
+        "description": "Holds the broker list and keeps each broker's online state and last-checked time current so elapsed times keep updating. Supplies the list to the Brokers section and the page.",
+        "usedBy": [
+          "Brokers section",
+          "VaultRequestsPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "RelativeTimeFormatter",
+        "description": "Helper that turns a broker's last-checked timestamp into a short elapsed-time phrase, such as 12 seconds or 40 seconds, measured against the current time.",
+        "usedBy": [
+          "Brokers section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}
