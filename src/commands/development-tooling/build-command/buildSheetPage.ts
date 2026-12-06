@@ -3,13 +3,16 @@ import { readdir, readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { SheetBand, SheetPartName, SheetPicture, SheetSource } from './buildSheet.types';
 import { rowFailureLines } from './buildSheetHtml';
+import type {
+	BandContext,
+	PictureReader,
+	RecordedView,
+	RunSizes,
+	ViewKey
+} from './buildSheetPage.types';
 import { darkFile, isDarkFile, type SizeName, type ThemeName } from './designSizes';
 import type { PartReport, RowFailure } from './part-tester/partTester.types';
 import type { SizeVerdict } from './part-tester/partThemes.types';
-
-type PictureReader = (file: string) => Promise<SheetPicture | undefined>;
-type ViewKey = `${ThemeName}:${SizeName}`;
-type RecordedView = { size?: SizeName; theme?: ThemeName; image?: string };
 
 async function readJson<T>(file: string): Promise<T | undefined> {
 	const text = await readFile(file, 'utf8').catch(() => undefined);
@@ -20,11 +23,6 @@ async function readJson<T>(file: string): Promise<T | undefined> {
 		return undefined;
 	}
 }
-
-type RunSizes = {
-	sizes?: { views?: RecordedView[] };
-	result?: { sizes?: { views?: RecordedView[] } };
-};
 
 const runViewList = (run: RunSizes | undefined): RecordedView[] =>
 	run?.sizes?.views ?? run?.result?.sizes?.views ?? [];
@@ -81,6 +79,11 @@ async function designFor(
 	return found ? readPicture(join(source.plan, found)) : undefined;
 }
 
+const builtTags = (entry: SizeVerdict): string[] => {
+	const exact = entry.viewport ? [`example-${entry.viewport}`] : [];
+	return entry.size === 'desktop' ? ['built-', ...exact, 'example-'] : [`${entry.size}-`, ...exact];
+};
+
 /** Built screenshot for one `(size, theme)` of the assembled page. */
 async function builtFor(
 	source: { tested: string; stem: string; candidates: string[] },
@@ -94,8 +97,7 @@ async function builtFor(
 			name.endsWith('.png') &&
 			(entry.theme === 'dark' || !name.startsWith(`${source.stem}.dark.`))
 	);
-	const tags = entry.size === 'desktop' ? ['built-', 'example-'] : [`${entry.size}-`];
-	for (const tag of tags) {
+	for (const tag of builtTags(entry)) {
 		const match = themed.find((name) => name.startsWith(`${prefix}${tag}`));
 		if (match) {
 			const picture = await readPicture(join(source.tested, match));
@@ -111,18 +113,16 @@ const failureMatches = (row: RowFailure, entry: SizeVerdict) => {
 	return theme === entry.theme && (row.check === 'render' || size === entry.size);
 };
 
-interface BandContext {
-	design: { plan: string; part: SheetPartName; views: Map<ViewKey, string> };
-	built: { tested: string; stem: string; candidates: string[] };
-	failures: RowFailure[];
-	unjudgedNotes: string[];
-}
-
 const omitDarkBand = (
 	entry: SizeVerdict,
 	design: SheetPicture | undefined,
 	built: SheetPicture | undefined
 ) => entry.theme === 'dark' && entry.verdict === 'not judged' && !design && !built;
+
+const notesFor = (ctx: BandContext, entry: SizeVerdict) => {
+	if (entry.size !== 'desktop') return [];
+	return entry.theme === 'dark' ? ctx.darkUnjudged : ctx.lightUnjudged;
+};
 
 async function onePageBand(
 	ctx: BandContext,
@@ -132,7 +132,7 @@ async function onePageBand(
 	const design = await designFor(ctx.design, entry, readPicture);
 	const built = await builtFor(ctx.built, entry, readPicture);
 	if (omitDarkBand(entry, design, built)) return undefined;
-	const notes = entry.size === 'desktop' && entry.theme === 'light' ? ctx.unjudgedNotes : [];
+	const notes = notesFor(ctx, entry);
 	const matched = ctx.failures.filter((row) => failureMatches(row, entry));
 	const verdict = entry.verdict === 'not judged' ? undefined : entry.verdict;
 	return {
@@ -161,6 +161,7 @@ export async function pageBands(
 		.filter((name) => name.endsWith('.png'))
 		.sort();
 	const shots = (report.screenshots ?? []).map((path) => basename(path));
+	const unjudged = (report.notes ?? []).filter((note) => /look not judged/i.test(note));
 	const ctx: BandContext = {
 		design: { plan: source.plan, part, views },
 		built: {
@@ -169,7 +170,8 @@ export async function pageBands(
 			candidates: [...new Set([...shots, ...dirFiles])]
 		},
 		failures: report.failures ?? [],
-		unjudgedNotes: (report.notes ?? []).filter((note) => /look not judged/i.test(note))
+		lightUnjudged: unjudged.filter((note) => !/^dark:\s*/i.test(note)),
+		darkUnjudged: unjudged.filter((note) => /^dark:\s*/i.test(note))
 	};
 	const bands = (
 		await Promise.all(report.sizes.map((entry) => onePageBand(ctx, entry, readPicture)))
