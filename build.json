@@ -4311,11 +4311,16 @@
           ]
         },
         "sorted": {
-          "rule": "Spent 3",
-          "kind": "tester",
-          "action": "rejudge",
-          "why": "no tester stage judged the worker",
-          "freeUsed": true
+          "rule": "Spent 8",
+          "kind": "reuse",
+          "action": "variant-request",
+          "why": "the differing shared component could not be extended additively",
+          "freeUsed": true,
+          "rows": 3
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/h1hjvd6vg6/shared-6",
+          "rows": 3
         }
       },
       {
