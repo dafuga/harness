@@ -3955,6 +3955,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/SelectFieldButton.svelte: e49 [example] expected: text \"All projects\" visible to a person; seen: not in the page (DOM text: \"Choose a repository\") | Select field button [example] expected: text \"Choose a repository\" rendered without horizontal truncation within 84px; seen: text truncated/overflows at 134px (50px past 84px) | e49 [style] expected: width ~97px, as the design draws Select field button; seen: 147px (overflows design box by 50px) | e50 [look] expected: the icon (e50) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>; seen: another icon: <svg viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg> | e49 [style] expected: no border, as the design draws this part (e49); seen: border 1px solid rgb(207,214,224) | shared-3.png [picture] expected: the part 97x18 px, the size the design crop draws it (each side within 2px or 4%); seen: 97x42 px | shared-3.png [picture] expected: rgb(28,90,153) (blue) over 10% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-3.png [picture] expected: rgb(132,165,200) (blue) over 6% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-3.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-3.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-3.png [picture] expected: the content (text and icons) 91x13 px at 1,4 from its top left corner, as in the design crop; seen: 68x11 px at 14,15 from its top left corner | shared-3.png [picture] expected: text and icons as heavy as in the design crop: 199.9 pixels of full contrast against t",
             "cause": "differs",
             "minutes": 2.660864119366667
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-gk9rranpv9-select-field-button for hub.component.shared-primitives-select-field-button at d4a98fe00a035de4168f25c2067ebd055a715ec0",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.09607900111666726
           }
         ],
         "action": "edit",
