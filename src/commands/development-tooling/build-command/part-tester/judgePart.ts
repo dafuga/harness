@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import { themedAttributes } from '../designSizes';
 import { besideFailures, rightEndFailures } from './partBeside';
+import { judgeInteraction } from './partInteract';
 import { lookFailures } from './partLookChecks';
 import { orderFailures } from './partOrder';
 import { ownRows, pageExample } from './partOwnRows';
@@ -94,6 +95,7 @@ export async function judgePart(given: PartJudgeInput, tools: PartTools): Promis
 			const draw = { html, proof, desktop, layouts };
 			const look = (rows = wanted) => looker({ ...input, rows }, tools, draw, report);
 			await judgeRenders(input, report, example, look);
+			if (example) await judgeInteraction(input, report, { tools, props: example, view: desktop });
 			const slot = { look, snippet: tools.renderer.snippet };
 			report.failures.push(...(await slotLook(wanted, example ?? {}, desktop, slot)));
 			const held = { viewport: size(desktop), page: tools.page, colours: wanted.colours };

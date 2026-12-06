@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { Edges } from './partVisibility.types';
+import type { Edges, WantedRow } from './partVisibility.types';
 
 /**
  * What one control did when a person hovered, focused and clicked it in the mounted part. A
@@ -28,10 +28,21 @@ export interface InteractInput {
 	/** The script that mounts the part: `partClient.mount(target, props)`. */
 	client: string;
 	props: Record<string, unknown>;
-	rows: { kind: 'text' | 'control'; role?: string; value: string }[];
-	/** Where to save the picture of each control before its click and after it. */
-	shot: string;
+	rows: WantedRow[];
 }
+
+/** How one marked control stands in the page: its state, its place and whether it is drawn. */
+export interface ControlReading {
+	state: string | null;
+	disabled: boolean;
+	/** Its box in the viewport, and in the document, where a clip of the page is cut. */
+	edges: Edges;
+	doc: Edges;
+	hidden: boolean;
+}
+
+/** A control a row names that a person can click, before any of its trials. */
+export type MarkedControl = Pick<ControlTrial, 'index' | 'role' | 'name' | 'disabled' | 'stateful'>;
 
 /** What the interaction render saw: a trial for each control, and why it could not run. */
 export interface InteractSight {

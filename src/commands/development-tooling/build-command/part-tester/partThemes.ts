@@ -109,11 +109,13 @@ export function bothThemes(light: PartReport, dark?: PartReport): PartReport {
 	const failures = [...light.failures, ...night(dark.failures)];
 	const tolerated = [...(light.tolerated ?? []), ...night(dark.tolerated ?? [])];
 	const review = oneReview(light, dark);
+	const tried = (light.interacted ?? 0) + (dark.interacted ?? 0);
 	return {
 		...light,
 		...{ failures, verdict: failures.length ? 'fail' : 'pass' },
 		...(tolerated.length ? { tolerated } : {}),
 		...(review ? { eyeReview: review } : {}),
+		...(tried ? { interacted: tried } : {}),
 		notes: [...light.notes, ...dark.notes.map((note) => `dark: ${note}`)],
 		screenshots: [...light.screenshots, ...dark.screenshots]
 	};

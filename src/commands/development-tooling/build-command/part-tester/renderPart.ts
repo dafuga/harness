@@ -2,8 +2,14 @@
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { svelte as sveltePlugin } from '@sveltejs/vite-plugin-svelte';
-import type { EnvironmentModuleNode, createServer as viteServer, ViteDevServer } from 'vite';
+import type {
+	EnvironmentModuleNode,
+	build as viteBuild,
+	createServer as viteServer,
+	ViteDevServer
+} from 'vite';
 import { loadBuildTool } from './loadBuildTool';
+import { bundleClient } from './partInteractClient';
 import type { PartProps, PartRenderer, RenderedPart, TesterProject } from './partTester.types';
 
 /** The package's own import aliases: `$lib`, and whatever its svelte.config.js declares. */
@@ -51,10 +57,13 @@ async function sheetsOf(server: ViteDevServer, url: string): Promise<string> {
 
 /** Vite and its Svelte plugin, loaded when a renderer is opened and never bundled into the CLI. */
 async function rendererTools() {
-	const { createServer } = await loadBuildTool<{ createServer: typeof viteServer }>('vite');
+	const { createServer, build } = await loadBuildTool<{
+		createServer: typeof viteServer;
+		build: typeof viteBuild;
+	}>('vite');
 	const plugin = '@sveltejs/vite-plugin-svelte';
 	const { svelte } = await loadBuildTool<{ svelte: typeof sveltePlugin }>(plugin);
-	return { createServer, svelte };
+	return { createServer, build, svelte };
 }
 
 /**
@@ -66,7 +75,8 @@ export async function openPartRenderer(
 	project: TesterProject
 ): Promise<PartRenderer> {
 	const root = join(repo, project.root);
-	const { createServer, svelte } = await rendererTools();
+	const { createServer, build, svelte } = await rendererTools();
+	const alias = await aliases(root);
 	const server = await createServer({
 		configFile: false,
 		root,
@@ -74,7 +84,7 @@ export async function openPartRenderer(
 		appType: 'custom',
 		cacheDir: join(repo, '.cache/harness/part-tester/vite'),
 		plugins: [svelte({ compilerOptions: { css: 'injected' } })],
-		resolve: { alias: await aliases(root) },
+		resolve: { alias },
 		server: { middlewareMode: true, hmr: false, watch: null, ws: false },
 		optimizeDeps: { noDiscovery: true, include: [] }
 	});
@@ -85,6 +95,7 @@ export async function openPartRenderer(
 		createRawSnippet: (markup: () => { render: () => string }) => unknown;
 	};
 	let styles: Promise<string> | undefined;
+	const clients = new Map<string, Promise<string>>();
 	return {
 		project,
 		snippet: (html) => createRawSnippet(() => ({ render: () => html })),
@@ -105,6 +116,15 @@ export async function openPartRenderer(
 				examples: module.examples as Record<string, PartProps> | undefined,
 				html
 			};
+		},
+		/** The part bundled for the browser, to mount it and take clicks; built once for each part. */
+		client(target: string) {
+			const found = clients.get(target);
+			if (found) return found;
+			const component = join(repo, target);
+			const bundled = bundleClient({ build, svelte }, { root, alias, component });
+			clients.set(target, bundled);
+			return bundled;
 		},
 		/** The project's global stylesheets as one text, imports resolved. */
 		styles: () =>

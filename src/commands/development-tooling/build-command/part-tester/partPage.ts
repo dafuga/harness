@@ -2,6 +2,7 @@
 import { chromium, type Page } from '@playwright/test';
 import type { DesignBox } from '../buildPartRows.types';
 import { captureLaunch, type TextMode } from './captureText';
+import { interactIn } from './partInteractRun';
 import type { LayoutCopy, LayoutMark } from './partLayout.types';
 import type { BoardShot, ProofShot } from './partPicture.types';
 import { screenFacts } from './partPhoneGround';
@@ -150,6 +151,7 @@ export async function openPartPage(
 				await context.close();
 			}
 		},
+		interact: (input) => interactIn(browser, input),
 		close: () => browser.close()
 	};
 }
