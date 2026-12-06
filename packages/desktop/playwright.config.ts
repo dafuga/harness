@@ -1,19 +1,33 @@
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from '@playwright/test';
 
 const verifying = process.env.HARNESS_VERIFY === '1';
 
+/** A loopback port that was free a moment ago, found synchronously for Playwright config loading. */
+function freePort(): number {
+	const script =
+		"const s=require('node:net').createServer();" +
+		"s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()});";
+	return Number(execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' }).trim());
+}
+
 /**
- * An ordinary run owns an isolated Vite fixture, outside the app-managed preview slot, and never takes
- * a server that is already there. HARNESS_DESKTOP_TEST_PORT names another free port.
+ * Each run owns an isolated preview on its own free loopback port, outside the app-managed preview
+ * slot, and never takes a server that is already there. HARNESS_DESKTOP_TEST_PORT pins a specific
+ * port; unnamed runs record their chosen port in the environment for workers and webServer children.
  */
-function previewPort(fallback: string): number {
-	const named = process.env.HARNESS_DESKTOP_TEST_PORT ?? fallback;
+function previewPort(): number {
+	if (process.env.HARNESS_DESKTOP_TEST_PORT === undefined) {
+		const port = freePort();
+		process.env.HARNESS_DESKTOP_TEST_PORT = String(port);
+		return port;
+	}
+	const named = process.env.HARNESS_DESKTOP_TEST_PORT;
 	const port = /^\d+$/.test(named) ? Number(named) : NaN;
 	if (port >= 1024 && port <= 65535) return port;
 	throw new Error(`HARNESS_DESKTOP_TEST_PORT must be a port from 1024 to 65535, not "${named}".`);
 }
-// Verify mode serves the built renderer on 5797 unless HARNESS_DESKTOP_TEST_PORT names another port.
-const port = previewPort(verifying ? '5797' : '5796');
+const port = previewPort();
 const url = `http://127.0.0.1:${port}`;
 // The Electron acceptances launch the built app themselves; only `test:native` names their project.
 const native =
