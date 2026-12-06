@@ -3,7 +3,8 @@ import type { Page } from '@playwright/test';
 import type {
 	ListGeometrySnapshot,
 	SearchBoxSnapshot,
-	StatusBlockSnapshot
+	StatusBlockSnapshot,
+	TileGapSnapshot
 } from './designSelfCheckDefects.types';
 
 function findSearchAndStatus(page: Page): Promise<{
@@ -64,13 +65,74 @@ function findListGeometry(page: Page): Promise<ListGeometrySnapshot[]> {
 	});
 }
 
-/** Search boxes, non-header status blocks, list layout geometry, and visible text. */
+function findTileGaps(page: Page): Promise<TileGapSnapshot[]> {
+	return page.evaluate(() => {
+		const doc = globalThis.document;
+		const shellSkip = 'body,main,.app,.hub-frame,.hub-shell-frame,.hub-shell-content';
+		const isFlowChild = (c: Element) => {
+			const cs = globalThis.getComputedStyle(c);
+			const cr = c.getBoundingClientRect();
+			const okPos = cs.position !== 'absolute' && cs.position !== 'fixed';
+			return (
+				cs.display !== 'none' &&
+				cs.visibility !== 'hidden' &&
+				okPos &&
+				cr.width > 0 &&
+				cr.height > 0
+			);
+		};
+		const measureTile = (el: Element, r: DOMRect): TileGapSnapshot | undefined => {
+			const st = globalThis.getComputedStyle(el);
+			const pad = (parseFloat(st.paddingBottom) || 0) + (parseFloat(st.borderBottomWidth) || 0);
+			const kids = [...el.children]
+				.filter(isFlowChild)
+				.map((c) => c.getBoundingClientRect())
+				.sort((a, b) => a.top - b.top);
+			if (!kids.length) return undefined;
+			const innerGaps = kids.slice(0, -1).map((k, i) => kids[i + 1].top - k.bottom);
+			const worst = Math.max(r.bottom - pad - kids[kids.length - 1].bottom, ...innerGaps);
+			if (worst < 80) return undefined;
+			return {
+				tileWidth: Math.round(r.width),
+				tileHeight: Math.round(r.height),
+				emptyGap: Math.round(worst)
+			};
+		};
+		const containers = [...doc.body.querySelectorAll('div,ul,ol,section')].filter(
+			(el) =>
+				!el.matches(shellSkip) &&
+				!el.closest('nav,header,aside,footer,[role="dialog"],[aria-modal="true"]')
+		);
+		const gaps: TileGapSnapshot[] = [];
+		for (const box of containers) {
+			const disp = globalThis.getComputedStyle(box).display;
+			if (disp !== 'grid' && disp !== 'inline-grid' && disp !== 'flex') continue;
+			const tiles = [...box.children]
+				.map((el) => ({ el, r: el.getBoundingClientRect() }))
+				.filter(({ r }) => r.width >= 100 && r.width <= 520 && r.height >= 80);
+			const cols = new Set(tiles.map(({ r }) => Math.round(r.left / 40))).size;
+			if (tiles.length < 2 || cols < 2) continue;
+			for (const { el, r } of tiles) {
+				const hit = measureTile(el, r);
+				if (hit) gaps.push(hit);
+			}
+		}
+		return gaps;
+	});
+}
+
+/** Search boxes, non-header status blocks, list layout geometry, tile gaps, and visible text. */
 export async function findContentParityExtras(page: Page): Promise<{
 	searchBoxes: SearchBoxSnapshot[];
 	statusBlocks: StatusBlockSnapshot[];
 	lists: ListGeometrySnapshot[];
+	tileGaps: TileGapSnapshot[];
 	bodyText: string;
 }> {
-	const [meta, lists] = await Promise.all([findSearchAndStatus(page), findListGeometry(page)]);
-	return { ...meta, lists };
+	const [meta, lists, tileGaps] = await Promise.all([
+		findSearchAndStatus(page),
+		findListGeometry(page),
+		findTileGaps(page)
+	]);
+	return { ...meta, lists, tileGaps };
 }

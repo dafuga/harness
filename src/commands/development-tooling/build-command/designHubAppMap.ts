@@ -21,7 +21,6 @@ export const hubAppPageNav: Record<string, HubNavSelection> = {
 	hubhomeprojectspage: home,
 	hubneedsyoupage: home,
 	hubblockerspage: home,
-	hubxfeedpage: home,
 	hubexplorerpage: home,
 	huboverviewpage: home,
 	hubtaskspage: tasks,
@@ -32,6 +31,7 @@ export const hubAppPageNav: Record<string, HubNavSelection> = {
 	hubreminderspage: reminders,
 	trackerreminderspage: reminders,
 	hubagentspage: agents,
+	hubxfeedpage: agents,
 	privatebrowserspage: agents,
 	privatebrowserviewerpage: agents,
 	threadpage: agents,
@@ -69,14 +69,14 @@ const navPatterns: [RegExp, HubNavSelection][] = [
 	[/Settings|ConnectDevice|DeviceTrust|DeviceCode|Vault|About/i, settings],
 	[/Reminders?/i, reminders],
 	[/Tasks?|TaskDetail|Tracker(?:Overview|Inbox|Work)/i, tasks],
-	[/Agents?|PrivateBrowser|Thread/i, agents],
+	[/Agents?|PrivateBrowser|Thread|Xfeed/i, agents],
 	[
 		/Projects?|Members|Designs|Lists?|LiveList|ListDetail|ListFields|ListHistory|ListRefresh|ListRowDetail/i,
 		projects
 	],
 	[/Scheduled/i, scheduled],
 	[/Plans?|PlanDetail/i, plans],
-	[/Home|NeedsYou|Blockers|Xfeed|Explorer|Overview/i, home]
+	[/Home|NeedsYou|Blockers|Explorer|Overview/i, home]
 ];
 
 const cleanTarget = (target: string) => target.replace(/^the page\s+/i, '').trim();
