@@ -1,0 +1,69 @@
+{
+	"name": "s02jqc-auto-escalate",
+	"goal": "Auto-escalate struggling sessions one rung up the Gemini ladder, record in quota analytics, and allow independent checker escalate",
+	"createdAt": "2026-12-06T10:59:30.108Z",
+	"updatedAt": "2026-12-06T11:45:43.252Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-06T11:00:44.477Z",
+			"evidence": "Struggling Hydrogen sessions (ha986a 2h on agy trust prompt, amc0km 15h idle without wait timer, n10yxv 14h idle after failed shared check) stay stuck instead of auto-escalating one rung up to Neon medium, and independent checkers have no escalate verb."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-06T11:01:25.820Z",
+			"evidence": "Existing watchdog-pane, watchdog-startup, watchdog-idle, and tracker-host-watchdog tests only check codex/claude idle nudges and startup alerts; none test agy trust detection, the 6 struggle signals, Gemini Hydrogen->Neon ladder escalation with Neon-high Daniel gate, 6h cap, quota analytics recording, or checker escalate."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-06T11:39:05.186Z",
+			"evidence": "Committed failing struggle regression suite at 9395ce58b5; recorded red phase with harness loop record."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-06T11:39:44.421Z",
+			"evidence": "Implemented 6 struggle signals, Gemini Hydrogen->Neon escalation ladder with Daniel gate above Neon:medium, 6h cap, checker escalate verb, and quota analytics recording."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-06T11:40:21.776Z",
+			"evidence": "Committed green fix at 70b6d59d1c and recorded green proof against unchanged regression tests."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-06T11:45:43.252Z",
+			"evidence": "siblings-bcf0ecec-1e7f-4b6f-b846-8f0097fce93f.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
