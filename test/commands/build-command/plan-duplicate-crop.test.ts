@@ -153,4 +153,16 @@ describe('duplicatePictureFaults still rejects genuine duplicate crops', () => {
 			}
 		]);
 	});
+
+	test('still refuses two main sections picking the exact same element id when elements are provided', () => {
+		const box = { x: 24, y: 80, width: 1152, height: 72, sha256: 'same-hash', ids: ['e53'] };
+		const parts = [part('Section A', 'main-1.png', box), part('Section B', 'main-2.png', box)];
+		expect(duplicatePictureFaults(parts, singleItemListElements())).toEqual([
+			{
+				part: 'Section B',
+				duplicateOf: 'Section A',
+				reason: 'Section B has the same picture as Section A: each part must picture its own element.'
+			}
+		]);
+	});
 });
