@@ -4,7 +4,10 @@ import { z } from 'zod';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerDispatchRepository } from '../../../repositories/projects-sessions/TrackerDispatchRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
-import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import {
+	canonicalNode,
+	trackerCloudNode
+} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import { trackerRunnerSample } from './nativeTrackerLinks';
 import {
@@ -105,12 +108,39 @@ function localWait({ scheduler }: TrackerNativeRuntimeService, item: TrackerItem
 }
 
 function peerWait(runtime: TrackerNativeRuntimeService, item: TrackerItem, computer: string) {
+	if (computer === trackerCloudNode) return cloudWait(runtime, item);
 	if (!runtime.fleetSamples) return `queued on ${computer}`;
 	const sample = trackerMachineSamples(runtime).get(computer);
 	if (machineOffline(sample?.at, runtime.now())) return `waiting for ${computer} to sync`;
 	const runner = trackerRunnerSample.safeParse(sample?.runner).data;
 	if (runner?.enabled === false) return `launcher disabled on ${computer}`;
 	return (runner && reportedWait(runner, item)) ?? `queued on ${computer}`;
+}
+
+function cloudWait(runtime: TrackerNativeRuntimeService, item: TrackerItem) {
+	const local = runtime.scheduler?.runnerStatus(Number.MAX_SAFE_INTEGER);
+	if (local?.capacity?.cloud?.enabled) return reportedWait(local, item) ?? 'ready';
+	const remote = remoteCloudHost(runtime);
+	if (remote) return formatCloudHostWait(remote, item);
+	return local ? localWait(runtime, item) : 'queued on claude-cloud';
+}
+
+function formatCloudHostWait(
+	{ node, runner }: { node: string; runner: z.infer<typeof trackerRunnerSample> },
+	item: TrackerItem
+) {
+	if (runner.enabled === false) return `launcher disabled on ${node}`;
+	return reportedWait(runner, item) ?? 'ready';
+}
+
+function remoteCloudHost(runtime: TrackerNativeRuntimeService) {
+	if (!runtime.fleetSamples) return undefined;
+	for (const sample of trackerMachineSamples(runtime).values()) {
+		if (machineOffline(sample.at, runtime.now())) continue;
+		const runner = trackerRunnerSample.safeParse(sample.runner).data;
+		if (runner?.capacity?.cloud?.enabled) return { node: sample.node, runner };
+	}
+	return undefined;
 }
 
 /** A hold reported for an earlier request of this item says nothing about the current one. */

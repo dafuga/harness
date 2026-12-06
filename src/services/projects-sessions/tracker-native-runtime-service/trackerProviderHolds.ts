@@ -4,7 +4,10 @@ import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/Tra
 import type { TrackerProvider } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
 import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
-import { attemptKey } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import {
+	attemptKey,
+	trackerCloudNode
+} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerWatchdogSessionName } from '../WatchdogPaneService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
@@ -158,6 +161,9 @@ export function observeTrackerQuota(
 	}
 }
 
+const cloudClaudeQuota =
+	/you['’]?ve (?:hit|reached) your (?:(?:session|5-hour|weekly|usage) )?limit|you['’]?re out of (?:extra )?usage|credit balance is too low|rate[_ ]limit/i;
+
 /** A headless process may exit before the watchdog can observe its terminal. */
 export function observeTrackerExitQuota(
 	store: TrackerPersistenceService,
@@ -171,15 +177,29 @@ export function observeTrackerExitQuota(
 		now: number;
 	}
 ): void {
-	const geminiRuns = new Map(
-		runs.filter(({ cli }) => cli === 'gemini').map((run) => [attemptKey(run), run])
+	const candidates = new Map(
+		runs
+			.filter(({ cli, launch_target }) => cli === 'gemini' || launch_target === trackerCloudNode)
+			.map((run) => [attemptKey(run), run])
 	);
-	for (const { key, state, diagnostic } of sessions) {
-		const run = geminiRuns.get(key);
-		if (!run || state !== 'exited' || !diagnostic) continue;
-		const notice = trackerQuotaNotice(diagnostic, 'gemini');
-		if (notice)
-			recordExhaustion(store, { run, cli: trackerRunQuotaPool('gemini', run.model), notice, now });
+	for (const { key, state, diagnostic, cloudReason } of sessions) {
+		const run = candidates.get(key);
+		if (!run || state !== 'exited') continue;
+		const text = diagnostic ?? cloudReason;
+		if (!text) continue;
+		if (run.cli === 'gemini') {
+			const notice = trackerQuotaNotice(text, 'gemini');
+			if (notice)
+				recordExhaustion(store, {
+					run,
+					cli: trackerRunQuotaPool('gemini', run.model),
+					notice,
+					now
+				});
+			continue;
+		}
+		if (run.cli === 'claude' && cloudClaudeQuota.test(text))
+			recordExhaustion(store, { run, cli: 'claude', notice: text, now });
 	}
 }
 

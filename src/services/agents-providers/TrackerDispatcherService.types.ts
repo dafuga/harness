@@ -28,6 +28,7 @@ export interface TrackerLaunchOptions {
 	repo?: string | null;
 	model?: string | null;
 	sensitive?: boolean;
+	cloud_eligible?: boolean;
 }
 
 export interface TrackerDispatchItemModel {
@@ -100,6 +101,7 @@ export interface TrackerLaunchPick {
 export interface TrackerDispatchPolicy {
 	node: string;
 	hub?: boolean;
+	cloudEnabled?: boolean;
 	enabled?: boolean;
 	recoverDroppedSessions?: boolean;
 	/** Live operator setting for unattended launches. Explicit launches use the host safety setting. */

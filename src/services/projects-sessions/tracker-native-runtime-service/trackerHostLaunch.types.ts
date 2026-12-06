@@ -59,6 +59,8 @@ export type TrackerHostStartRequest = TrackerHostTarget & {
 	sessionName?: string;
 	/** The crashed attempt on this computer whose checkout and conversation this one continues. */
 	resume?: { key: string };
+	/** Launch target computer, e.g. 'claude-cloud' for non-interactive cloud sessions. */
+	target?: string;
 };
 
 export interface TrackerHostLaunchPort {

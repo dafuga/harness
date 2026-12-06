@@ -148,9 +148,15 @@ export function formatListedRun(run: NativeTrackerListedRun): string {
 		run.failure_reason ? ` - ${run.failure_reason}` : '',
 		run.redone_by ? ` (redone by ${run.redone_by})` : '',
 		session,
+		cloudRunRef(run),
 		claudeResumeHint(run),
 		run.idle_nudges ? `  idle nudges: ${run.idle_nudges}` : ''
 	].join('');
+}
+
+function cloudRunRef({ cloud_url: url, cloud_session_id: id }: NativeTrackerListedRun) {
+	const ref = url ?? id;
+	return ref ? `  cloud ${ref}` : '';
 }
 
 function runTaskType({ rung, task_type }: NativeTrackerListedRun) {

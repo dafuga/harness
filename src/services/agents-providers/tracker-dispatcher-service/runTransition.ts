@@ -61,6 +61,8 @@ function adoptSession(
 			state: 'running',
 			session_id: session.id,
 			...(session.tmux && { tmux: session.tmux }),
+			...(session.cloudSessionId && { cloud_session_id: session.cloudSessionId }),
+			...(session.cloudUrl && { cloud_url: session.cloudUrl }),
 			started_at: session.startedAt,
 			...(session.sourceRepo && { source_repo: session.sourceRepo }),
 			...(session.sessionName && { session_name: session.sessionName }),

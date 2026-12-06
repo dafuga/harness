@@ -1,5 +1,6 @@
 // @harness-uid u_fyf7e7kyi5
 import type {
+	TrackerCloudLaunchConfig,
 	TrackerManagedLaunchConfig,
 	TrackerWorkerClient
 } from '../../../services/projects-sessions/tracker-native-runtime-service/nativeTrackerHostEffects.types';
@@ -56,6 +57,20 @@ export interface TrackerManagedLauncherOptions {
 	client: TrackerWorkerClient;
 	platform?: typeof process.platform;
 	transcriptRoots?: readonly string[];
+	now?: () => number;
+	cloud?: TrackerCloudLaunchConfig;
+}
+
+export interface TrackerCloudReceipt {
+	cloud: true;
+	node: string;
+	itemId: string;
+	runId: number;
+	key: string;
+	token: string;
+	repo: string;
+	claude: string;
+	issuedAt: number;
 }
 
 export interface TrackerManagedStartBindings {
@@ -66,4 +81,6 @@ export interface TrackerManagedStartBindings {
 	};
 	platform: typeof process.platform;
 	client: TrackerWorkerClient;
+	now: () => number;
+	cloud?: TrackerCloudLaunchConfig;
 }

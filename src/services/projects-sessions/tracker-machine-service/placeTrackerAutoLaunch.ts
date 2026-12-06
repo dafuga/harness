@@ -32,7 +32,7 @@ function automaticLaunchTarget(
 
 function launchSubject(fields: Parameters<PlanLaunch>[0]) {
 	const text = (value: unknown) => (typeof value === 'string' ? value : null);
-	const { title, notes, project, agent, model, repo, sensitive } = fields;
+	const { title, notes, project, agent, model, repo, sensitive, cloud_eligible } = fields;
 	return {
 		title: text(title),
 		notes: text(notes),
@@ -40,6 +40,7 @@ function launchSubject(fields: Parameters<PlanLaunch>[0]) {
 		agent: text(agent),
 		model: text(model),
 		repo: text(repo),
-		sensitive: Boolean(sensitive)
+		sensitive: Boolean(sensitive),
+		cloud_eligible: Boolean(cloud_eligible)
 	};
 }

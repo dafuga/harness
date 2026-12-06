@@ -32,7 +32,15 @@ function launchModelChoice({ model }: NonNullable<TrackerDispatchWrites['item']>
 
 export function dispatchJournalFields(item: NonNullable<TrackerDispatchWrites['item']>) {
 	const fields = replacedAsk(item.question);
-	for (const key of ['computer', 'project', 'repo', 'model', 'sensitive', 'status'] as const) {
+	for (const key of [
+		'computer',
+		'project',
+		'repo',
+		'model',
+		'sensitive',
+		'cloud_eligible',
+		'status'
+	] as const) {
 		if (item[key] !== undefined) fields[key] = item[key];
 	}
 	Object.assign(fields, launchModelChoice(item));

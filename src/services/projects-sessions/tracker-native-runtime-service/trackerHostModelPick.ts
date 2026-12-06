@@ -16,6 +16,7 @@ import type {
 	TrackerRetryAttempt
 } from '../../agents-providers/TrackerDispatcherService.types';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import { isCloudTarget } from './trackerCloudAdmission';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import { trackerRetryEvidence } from './trackerItemModelEvidence';
@@ -64,8 +65,13 @@ export function trackerHostModelPolicy(
 	) => {
 		const saved = history.list({ itemId: item.id });
 		const notes = items.getStored(item.id).notes_log;
+		const cloud = isCloudTarget(target ?? item.launch?.target ?? item.computer);
+		const selectionTarget = target ?? item.launch?.target ?? (cloud ? 'claude-cloud' : '');
 		return {
-			...selection(target ?? item.launch?.target ?? '', item, routeFor),
+			...selection(selectionTarget, item, routeFor),
+			...(cloud
+				? { claudePreferredUntil: new Date((now ?? Date.now)() + 60_000).toISOString() }
+				: {}),
 			evidence: trackerRetryEvidence(saved, notes, failing)
 		};
 	};
@@ -75,22 +81,32 @@ export function trackerHostModelPolicy(
 		stallMinutes,
 		maxRunMinutes,
 		taskType: (item: TrackerDispatchItem) => trackerTaskType(item),
-		pickModel(item: TrackerDispatchItem, target?: string) {
-			try {
-				return pickTrackerModelFromRuns(
-					item,
-					() => history.finished(),
-					withEvidence(item, undefined, target)
-				);
-			} catch {
-				return { error: 'Tracker model cannot be selected for this task' };
-			}
+		pickModel: (item: TrackerDispatchItem, target?: string) =>
+			pickHostModel(item, () => history.finished(), withEvidence(item, undefined, target), target),
+		retryModel(item: TrackerDispatchItem, run: TrackerRetryAttempt) {
+			const target = item.launch?.target ?? item.computer ?? undefined;
+			const pick = retryTrackerModel(item, run, withEvidence(item, run, target));
+			return isCloudTarget(target) && pick.cli !== 'claude' ? null : pick;
 		},
-		retryModel: (item: TrackerDispatchItem, run: TrackerRetryAttempt) =>
-			retryTrackerModel(item, run, withEvidence(item, run)),
 		redirectPick: (item: TrackerDispatchItem, rung: TrackerEarlierChoice) =>
 			redirectHostPick(item, rung, withEvidence(item))
 	};
+}
+
+function pickHostModel(
+	item: TrackerDispatchItem,
+	finished: Parameters<typeof pickTrackerModelFromRuns>[1],
+	options: TrackerModelSelectionOptions,
+	target?: string
+) {
+	try {
+		const pick = pickTrackerModelFromRuns(item, finished, options);
+		if (isCloudTarget(target ?? item.launch?.target ?? item.computer) && pick.rung.cli !== 'claude')
+			return { error: 'claude-cloud only supports Claude models' };
+		return pick;
+	} catch {
+		return { error: 'Tracker model cannot be selected for this task' };
+	}
 }
 
 function hostSelection(

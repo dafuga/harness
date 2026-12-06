@@ -4,7 +4,10 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
-import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import {
+	canonicalNode,
+	trackerCloudNode
+} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import { trackerMachineSample } from '../tracker-native-runtime-service/nativeTrackerLinks';
 
@@ -44,7 +47,12 @@ async function confirmTrackerLaunch(
 		node = launchNode(runtime, item);
 		const run = runs
 			.list({ itemId: item.id })
-			.filter((candidate) => candidate.auto_token === request.auto && candidate.node === node)
+			.filter(
+				(candidate) =>
+					candidate.auto_token === request.auto &&
+					(candidate.node === node ||
+						(node === trackerCloudNode && candidate.launch_target === trackerCloudNode))
+			)
 			.at(-1);
 		if (run && run.state !== 'queued') return launchRunResponse(item, run);
 		if (item.deleted || item.auto !== request.auto)
@@ -115,7 +123,10 @@ function launchHold(runtime: TrackerNativeRuntimeService, item: TrackerItem, nod
 		return runtime.scheduler
 			? runnerHold(runtime.scheduler.runnerStatus(Infinity), item)
 			: 'launcher disabled';
-	return runnerHold(remoteRunner(runtime, node), item);
+	const runner = remoteRunner(runtime, node);
+	if (!runner && node === trackerCloudNode && runtime.scheduler)
+		return runnerHold(runtime.scheduler.runnerStatus(Infinity), item);
+	return runnerHold(runner, item);
 }
 
 function runnerHold(runner: ReturnType<typeof remoteRunner>, item: TrackerItem) {
@@ -127,10 +138,17 @@ function runnerHold(runner: ReturnType<typeof remoteRunner>, item: TrackerItem) 
 function remoteRunner(runtime: TrackerNativeRuntimeService, node: string) {
 	for (const value of runtime.fleetSamples?.() ?? []) {
 		const sample = trackerMachineSample.safeParse(value).data;
-		if (sample?.node === node && runtime.now() - Date.parse(sample.at) <= 120_000)
+		if (sample && runtime.now() - Date.parse(sample.at) <= 120_000 && matchesRemoteNode(sample, node))
 			return sample.runner;
 	}
 	return undefined;
+}
+
+function matchesRemoteNode(
+	sample: NonNullable<ReturnType<typeof trackerMachineSample.safeParse>['data']>,
+	node: string
+): boolean {
+	return sample.node === node || (node === trackerCloudNode && Boolean(sample.runner.capacity?.cloud?.enabled));
 }
 
 function pendingResponse(reason: string, node: string, id: string, status: number) {

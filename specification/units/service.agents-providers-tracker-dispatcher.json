@@ -11,6 +11,7 @@
 		"source": [
 			"src/services/agents-providers/TrackerDispatcherService.ts",
 			"src/services/agents-providers/TrackerDispatcherService.types.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/cloudRunMonitor.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/dueGrantHold.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.ts",
@@ -79,7 +80,9 @@
 			"TrackerDispatchStore",
 			"TrackerLaunchRequest",
 			"TrackerAttemptVersion",
+			"monitorCloudOutcome",
 			"dueGrantHold",
+			"trackerCloudNode",
 			"trackerFleetNodes",
 			"trackerNodeNames",
 			"minute",
@@ -250,6 +253,26 @@
 			{
 				"name": "TrackerDispatcherService.creditHumanRedo.runIds",
 				"type": "readonly number[]",
+				"required": true
+			},
+			{
+				"name": "monitorCloudOutcome.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "monitorCloudOutcome.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "monitorCloudOutcome.event",
+				"type": "Extract<TrackerDispatchEvent, { type: 'monitor' }>",
+				"required": true
+			},
+			{
+				"name": "monitorCloudOutcome.clock",
+				"type": "{ policy: TrackerDispatchPolicy; now: number }",
 				"required": true
 			},
 			{
@@ -1290,6 +1313,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "monitorCloudOutcome",
+				"inputs": [
+					{
+						"name": "monitorCloudOutcome.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "monitorCloudOutcome.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "monitorCloudOutcome.event",
+						"type": "Extract<TrackerDispatchEvent, { type: 'monitor' }>",
+						"required": true
+					},
+					{
+						"name": "monitorCloudOutcome.clock",
+						"type": "{ policy: TrackerDispatchPolicy; now: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "monitorCloudOutcome",
+						"type": "TrackerDispatchDecision | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "dueGrantHold",
 				"inputs": [
 					{
@@ -1794,7 +1850,7 @@
 				"outputs": [
 					{
 						"name": "previewDueLaunch",
-						"type": "unknown"
+						"type": "|"
 					}
 				],
 				"errors": [],

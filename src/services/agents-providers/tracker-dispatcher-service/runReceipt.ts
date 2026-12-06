@@ -58,6 +58,7 @@ export function queueRun(
 		started_at: null,
 		ended_at: null,
 		eta_at: null,
+		launch_target: item.launch!.target ?? null,
 		revision: 0
 	};
 }

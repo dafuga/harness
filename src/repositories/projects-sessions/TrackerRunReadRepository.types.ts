@@ -15,6 +15,9 @@ export interface TrackerListedRun extends TrackerRunRow {
 	failure_reason?: string | null;
 	tmux?: string | null;
 	source_repo?: string | null;
+	launch_target?: string | null;
+	cloud_session_id?: string | null;
+	cloud_url?: string | null;
 }
 
 export type TrackerRunTable = 'runs' | 'remote_runs';

@@ -143,6 +143,7 @@ export function trackerEventFields(
 ): Record<string, unknown> {
 	const fields: Record<string, unknown> = { 'note+': event.note };
 	if (event.nudge) fields.adapter_notice = event.id;
+	if (event.itemStatus === 'blocked') return blockedEventFields(item, fields, event.blockedReason);
 	if (!event.state || item.status === 'ignored') return fields;
 	const closed = event.state === 'closed';
 	const status = closed ? 'done' : 'open';
@@ -155,6 +156,21 @@ export function trackerEventFields(
 		if (item.launch_source === 'due') fields.auto = null;
 	}
 	return fields;
+}
+
+function blockedEventFields(
+	item: TrackerAdapterItem,
+	fields: Record<string, unknown>,
+	blockedReason?: string
+) {
+	if (item.status === 'ignored' || item.status === 'done') return fields;
+	return {
+		...fields,
+		status: 'blocked',
+		needs_daniel: 1,
+		resolved: 0,
+		...(blockedReason && { blocked_reason: blockedReason })
+	};
 }
 
 function newItemFields(

@@ -26,6 +26,7 @@ export interface TrackerItemSnapshot extends TrackerMatchRow {
 	readonly computer?: string | null;
 	readonly model?: string | null;
 	readonly sensitive?: boolean | number | string | null;
+	readonly cloud_eligible?: boolean | number | string | null;
 	readonly auto?: string | null;
 	readonly launch_target?: string | null;
 	readonly launch_source?: string | null;

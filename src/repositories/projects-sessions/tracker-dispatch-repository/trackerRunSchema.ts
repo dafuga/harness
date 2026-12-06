@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS runs(
   tmux TEXT, session_name TEXT, session_id TEXT, exit_code INTEGER,
   escalated_from INTEGER, redone_by TEXT,
   input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER, cache_write_tokens INTEGER, cost_usd REAL, credits_balance TEXT,
-  idle_nudges INTEGER NOT NULL DEFAULT 0, idle_nudged_at INTEGER, idle_escalated_at INTEGER, watch_pane TEXT, source_repo TEXT
+  idle_nudges INTEGER NOT NULL DEFAULT 0, idle_nudged_at INTEGER, idle_escalated_at INTEGER, watch_pane TEXT, source_repo TEXT,
+  launch_target TEXT, cloud_session_id TEXT, cloud_url TEXT
 );
 CREATE INDEX IF NOT EXISTS runs_item ON runs(item_id, id);
 CREATE INDEX IF NOT EXISTS runs_state ON runs(state);
@@ -38,7 +39,7 @@ CREATE TABLE IF NOT EXISTS remote_runs(
   failure_reason TEXT, queued_at INTEGER, started_at INTEGER, ended_at INTEGER, resumed_at INTEGER, redone_by TEXT,
   input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER, cache_write_tokens INTEGER, cost_usd REAL,
   auto_token TEXT, tmux TEXT, session_name TEXT, session_id TEXT, escalated_from INTEGER, credits_balance TEXT,
-  idle_nudges INTEGER NOT NULL DEFAULT 0, task_type TEXT,
+  idle_nudges INTEGER NOT NULL DEFAULT 0, task_type TEXT, launch_target TEXT, cloud_session_id TEXT, cloud_url TEXT,
   PRIMARY KEY(node, id)
 );
 CREATE INDEX IF NOT EXISTS remote_runs_item ON remote_runs(item_id, auto_token);
@@ -58,7 +59,10 @@ export function ensureTrackerRunSchema(database: SqliteDatabase): void {
 		for (const [name, type] of [
 			['task_type', 'TEXT'],
 			['activity_at', 'INTEGER'],
-			['observed_at', 'INTEGER']
+			['observed_at', 'INTEGER'],
+			['launch_target', 'TEXT'],
+			['cloud_session_id', 'TEXT'],
+			['cloud_url', 'TEXT']
 		]) {
 			if (!present.has(name)) database.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
 		}

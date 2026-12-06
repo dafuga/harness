@@ -17,6 +17,7 @@ import type { TrackerOccupiedRun } from './trackerHostAdmission.types';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { trackerHostRamSlots, trackerHostResourceAdmission } from './trackerHostResourceAdmission';
 import { trackerRouteBackend } from './trackerHostLaunchPort';
+import { cloudAdmissionHold, isCloudTarget, slotRuns } from './trackerCloudAdmission';
 import {
 	trackerMachineRole,
 	trackerMacRole
@@ -51,14 +52,45 @@ export function trackerHostAdmission(
 		const route = routeFor(item);
 		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
-		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
-		const unavailable = providerAdmissionHold(store, rung, now(), { config, route, item });
-		if (unavailable) return unavailable;
-		const shortage = hostHold(item, route);
-		if (shortage) return shortage;
-		const adapterDue = intent.source === 'due' && item.adapterDueOwner === store.node;
-		return adapterDue ? adapterDueDiskHold({ config, route, dueDisk: adapter?.dueDisk }) : null;
+		if (isCloudTarget(intent.target))
+			return cloudAdmissionHold(store, config, { item, intent, rung, route, now: now() });
+		return localAdmissionHold(
+			store,
+			{ config, adapter, cap, hostHold },
+			{ item, intent, rung, route, now: now() }
+		);
 	};
+}
+
+function localAdmissionHold(
+	store: TrackerPersistenceService,
+	{
+		config,
+		adapter,
+		cap,
+		hostHold
+	}: {
+		config: TrackerHostLaunchConfig;
+		adapter?: TrackerHostAdapterConfig;
+		cap: number;
+		hostHold: ReturnType<typeof trackerHostResourceAdmission>;
+	},
+	input: {
+		item: TrackerDispatchItem;
+		intent: Parameters<TrackerDispatchPolicy['admit']>[1];
+		rung: Parameters<TrackerDispatchPolicy['admit']>[2];
+		route: TrackerHostTarget;
+		now: number;
+	}
+) {
+	const { item, intent, rung, route, now } = input;
+	if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
+	const unavailable = providerAdmissionHold(store, rung, now, { config, route, item });
+	if (unavailable) return unavailable;
+	const shortage = hostHold(item, route);
+	if (shortage) return shortage;
+	const adapterDue = intent.source === 'due' && item.adapterDueOwner === store.node;
+	return adapterDue ? adapterDueDiskHold(config, route, adapter?.dueDisk) : null;
 }
 
 export function trackerHostSessionCap(node: string, config: TrackerHostLaunchConfig): number {
@@ -117,13 +149,6 @@ function geminiAdmissionHold(
 	return null;
 }
 
-/** Only runs the launcher is truly running hold a slot; leftover tmux sessions never do. */
-const slotRuns = `FROM runs r
-	LEFT JOIN meta m ON m.k = 'harness_dispatch_run:' || r.id
-	LEFT JOIN items i ON i.id = r.item_id
-	WHERE r.state IN ('running','verifying')
-	OR (r.state = 'queued' AND json_extract(m.v, '$.dispatch_at') IS NOT NULL)`;
-
 export function occupiedHostSlots(store: TrackerPersistenceService): number {
 	const { count } = store.database.prepare(`SELECT count(*) AS count ${slotRuns}`).get() as {
 		count: number;
@@ -167,15 +192,11 @@ function configuredLane(config: TrackerHostLaunchConfig, route: TrackerHostTarge
 	return !!config.managed.native && (route.platform === 'macos' || process.platform === 'linux');
 }
 
-function adapterDueDiskHold({
-	config,
-	route,
-	dueDisk
-}: {
-	config: TrackerHostLaunchConfig;
-	route: TrackerHostTarget;
-	dueDisk: TrackerHostAdapterConfig['dueDisk'];
-}) {
+function adapterDueDiskHold(
+	config: TrackerHostLaunchConfig,
+	route: TrackerHostTarget,
+	dueDisk: TrackerHostAdapterConfig['dueDisk']
+) {
 	if (!dueDisk) return null;
 	const repoHold = trackerAdapterDiskHold('workdir' in route ? route.workdir : route.repo, dueDisk);
 	if (repoHold || 'driver' in config) return repoHold;

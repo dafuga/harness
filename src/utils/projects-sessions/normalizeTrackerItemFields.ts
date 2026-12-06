@@ -31,6 +31,7 @@ const flagFields = new Set([
 	'resolved',
 	'deleted',
 	'sensitive',
+	'cloud_eligible',
 	'schedule_off',
 	'adapter_closed'
 ]);
