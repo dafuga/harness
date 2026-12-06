@@ -12,11 +12,7 @@
 			"src/workflows/execution-runtimes/runMythos.ts",
 			"src/workflows/execution-runtimes/runMythos.types.ts"
 		],
-		"symbols": [
-			"runMythos",
-			"MythosAction",
-			"MythosRunInput"
-		]
+		"symbols": ["runMythos", "MythosAction", "MythosRunInput"]
 	},
 	"contract": {
 		"origin": "derived",

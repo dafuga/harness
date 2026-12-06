@@ -12,11 +12,7 @@
 			"src/commands/execution-runtimes/MythosCommand.ts",
 			"src/commands/execution-runtimes/MythosCommand.types.ts"
 		],
-		"symbols": [
-			"MythosCommand",
-			"MythosCommand.register",
-			"MythosCommandOptions"
-		]
+		"symbols": ["MythosCommand", "MythosCommand.register", "MythosCommandOptions"]
 	},
 	"contract": {
 		"origin": "derived",

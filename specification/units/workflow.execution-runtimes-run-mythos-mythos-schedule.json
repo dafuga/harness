@@ -8,9 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/workflows/execution-runtimes/run-mythos/mythosSchedule.ts"
-		],
+		"source": ["src/workflows/execution-runtimes/run-mythos/mythosSchedule.ts"],
 		"symbols": [
 			"MYTHOS_LAUNCH_LABEL",
 			"mythosPlistPath",

@@ -8,9 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerArgs.ts"
-		],
+		"source": ["src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerArgs.ts"],
 		"symbols": [
 			"MYTHOS_COLIMA_PROFILE",
 			"MYTHOS_VPN_CONTAINER",
