@@ -5,6 +5,7 @@ import { trackerManagedHostLauncher } from '../../../src/adapters/projects-sessi
 import type { TrackerHostStartRequest } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import { managedFixtureBindings } from '../../support/trackerManagedProcessFixture';
 import { withTempRepo } from '../../support/temporary';
+import { seedManagedFixtureOrigin } from '../../support/trackerManagedGitFixture';
 
 const node = 'daniel-primary-mbp';
 const client = { node, role: 'hub' as const, apiPort: 49281, syncPort: 49282 };
@@ -13,8 +14,9 @@ test(
 	'a provider updated after the launcher was built runs in the next session',
 	{ timeout: 30_000 },
 	() =>
-		withTempRepo(async ({ root, git }) => {
-			git('commit', '--allow-empty', '-m', 'Fixture source');
+		withTempRepo(async (repo) => {
+			const { root } = repo;
+			seedManagedFixtureOrigin(repo);
 			const paths = managedFixtureBindings(root);
 			const log = join(root, 'versions');
 			const codex = join(root, 'codex-link');

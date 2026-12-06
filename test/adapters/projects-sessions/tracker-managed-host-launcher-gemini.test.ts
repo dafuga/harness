@@ -14,10 +14,12 @@ import type {
 } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import { managedFixtureBindings } from '../../support/trackerManagedProcessFixture';
 import { withTempRepo } from '../../support/temporary';
+import { seedManagedFixtureOrigin } from '../../support/trackerManagedGitFixture';
 
 test('runs the mock Antigravity executable in a managed tmux attempt and seals its receipt', () =>
-	withTempRepo(async ({ root, git }) => {
-		git('commit', '--allow-empty', '-m', 'Gemini fixture source');
+	withTempRepo(async (repo) => {
+		const { root } = repo;
+		seedManagedFixtureOrigin(repo);
 		const { config } = managedFixtureBindings(root);
 		const agy = join(root, 'agy');
 		const proof = join(root, 'gemini-proof.json');
