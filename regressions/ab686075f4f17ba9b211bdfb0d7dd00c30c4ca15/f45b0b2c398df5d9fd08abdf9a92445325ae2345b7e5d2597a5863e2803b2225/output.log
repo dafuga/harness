@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-7UMm4v/source
+
+ ✓ test/commands/build-command/build-failure-sort.test.ts (39 tests) 9ms
+ ✓ test/commands/build-command/build-own-rows.test.ts (4 tests) 5ms
+ ✓ test/commands/build-command/build-differ-variant.test.ts (5 tests) 67ms
+
+ Test Files  3 passed (3)
+      Tests  48 passed (48)
+   Start at  01:49:01
+   Duration  4.87s (transform 652ms, setup 478ms, collect 1.66s, tests 81ms, environment 0ms, prepare 113ms)
+
