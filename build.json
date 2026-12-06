@@ -4175,7 +4175,7 @@
         "image": "shared-6.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-        "test": "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts",
         "task": "build-wmyeh91y1s-label-value-pair",
         "uses": [],
         "reused": false,
@@ -4201,9 +4201,20 @@
             "minutes": 2.9824233270833345
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "VaultSettingsPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabelValuePair.svelte: e77 [example] expected: text \"Studio Mac\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e78 [example] expected: text \"Active now\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | Label and value pair [example] expected: text \"Rotate OpenAI key\" rendered without horizontal truncation within 86px; seen: text truncated/overflows at 125px (39px past 86px) | Label and value pair [style] expected: width ~86px, as the design draws Label and value pair; seen: 125px (overflows design box by 39px) | shared-6.png [picture] expected: the part 86x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 86x40 px | shared-6.png [picture] expected: text and icons as heavy as in the design crop: 486.9 pixels of full contrast against the background (within 15%); seen: 343 pixels: 30% lighter (thinner, smaller or paler) | shared-6.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 52% without one, mostly within 85x33 px at 0,5 of the part: another shape, size, weight, colour or place (captured on dcnuc3, handed over from Mac)",
+        "module": "hub.component.shared-primitives-label-value-pair",
+        "registered": "3d0d32964ed02f57ef62a0bddf890f8ac3546e9d",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/label-value-pair.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Trusted computer card",
