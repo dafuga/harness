@@ -29,7 +29,9 @@ export function productRuleProblems(
 		...contentRuleProblems(board)
 	]);
 	const parity = desktop
-		? snapshots.filter((s) => s !== desktop).flatMap((b) => boardParityProblems(desktop, b))
+		? snapshots
+				.filter((s) => s !== desktop && !(s.isOverlay && !desktop.isOverlay))
+				.flatMap((b) => boardParityProblems(desktop, b))
 		: [];
 	return [...singleBoard, ...parity];
 }

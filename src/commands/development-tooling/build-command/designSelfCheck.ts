@@ -152,6 +152,12 @@ async function reviewPrompt(ask: SelfCheckAsk, made: Rendered[], snapshots: Boar
 	const isOverlay =
 		/(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(target) ||
 		(snapshots.length > 0 && snapshots.every((s) => s.isOverlay));
+	const phoneListItem = hasReferences
+		? '(3) any phone list hiding items that desktop shows without a visible "Show N more" control (do not require "Show N more" when phone already shows the same rows as desktop)'
+		: '(3) any phone list hiding items without a visible "Show N more" control';
+	const chipsItem = isOverlay
+		? '(4) inconsistent dialog or sheet controls/content across sizes (do not require host-page sidebar, top-bar status chips/icon badges, or phone bottom tab bar on a phone dialog/sheet; do not flag dimmed host-page content behind a desktop/tablet modal as cut off)'
+		: '(4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar)';
 	const themeItem = isDarkOnly
 		? '(5) wrong dark theme polarity (this screen is dark-only, so dark light-renders are intentional)'
 		: '(5) wrong light/dark theme polarity';
@@ -159,12 +165,12 @@ async function reviewPrompt(ask: SelfCheckAsk, made: Rendered[], snapshots: Boar
 		? '(6) dialog or sheet framing issues'
 		: '(6) app-shell drift from the shared Harness Hub shell (sidebar/logo/phone bottom tab bar, top header bar painted light-blue instead of the cream/dark page canvas, or wrong active nav item for the page)';
 	const listClause = hasReferences
-		? 'layout drift from the reference pictures'
+		? 'layout drift from the reference pictures (preserve approved reference copy, list row counts and sample task titles; the no-pairing rule applies only to device-trust pairing screens/flows)'
 		: 'new collection lists drawn as full-width rows instead of square tiles unless shipped code or n79x63 overview cards use rows';
 	return [
 		'Check the rendered artboards of ' + target + ' against the UI design and product rules below.',
 		'The attached pictures are, in this order: ' + order + '.',
-		`Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure. Report: (1) any designer or explanatory note drawn inside the page frame; (2) any desktop or tablet sidebar shorter than the artboard height; (3) any phone list hiding items without a visible "Show N more" control; (4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar); ${themeItem}; ${shellItem}; (7) ${listClause}, locked states that still display entry data, type-a-code pairing forms or scan-QR pairing flows (check-only number-match verification and rough sign-in location are fine), or search/title/status mismatches across sizes; (8) cut-off or overlapping text, contrast failures, horizontal overflow, or empty icon boxes. An empty findings list passes.`,
+		`Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure. Emit one finding per affected artboard. Report: (1) any designer or explanatory note drawn inside the page frame; (2) any desktop or tablet sidebar shorter than the artboard height; ${phoneListItem}; ${chipsItem}; ${themeItem}; ${shellItem}; (7) ${listClause}, locked states that still display entry data, type-a-code pairing forms or scan-QR pairing flows (check-only number-match verification and rough sign-in location are fine), or search/title/status mismatches across sizes; (8) cut-off or overlapping text, contrast failures, horizontal overflow, or empty icon boxes. An empty findings list passes.`,
 		uiDesignGuide.summary,
 		'Rules:\n- ' + uiDesignGuide.rules.join('\n- '),
 		'Product rules:\n- ' + productRules.join('\n- '),

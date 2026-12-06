@@ -185,7 +185,7 @@ describe('overlay sheet parity against dimmed desktop host page', () => {
 				{ text: 'Laptop overloaded', inTopBar: true },
 				{ text: '3 need you', inTopBar: true }
 			],
-			statusBlocks: [{ text: 'Home status', top: 800 }],
+			statusBlocks: [{ text: 'Home status', top: 800, bottom: 840 }],
 			isOverlay: false
 		};
 		const phoneSheet: BoardSnapshot = {

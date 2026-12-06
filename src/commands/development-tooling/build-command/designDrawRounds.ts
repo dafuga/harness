@@ -4,7 +4,7 @@ import { DesignCanvasService } from '../../../services/planning-collaboration/de
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { drawSources } from './designDrawSources';
 import { boardName, drawLayout, saveArtboards } from './designFromReferences';
-import { referenceLayouts } from './designReferenceArtboards';
+import { layoutReference, referenceLayouts } from './designReferenceArtboards';
 import { extractPageContent } from './designSharedShell';
 import { DesignBudgetExceededError } from './designReferenceDrawing';
 import { selfCheck } from './designSelfCheck';
@@ -34,14 +34,15 @@ function correction(
 	].join('\n\n');
 }
 
-/** With no non-rework reference pictures, later layouts take their content and tokens from desktop. */
+/** When a layout has no reference picture of its own (or during rework), take content and tokens from desktop. */
 export function layoutBrief(state: RoundsState, layout: keyof Drawn): string {
 	const { sources, drawn } = state;
-	if ((sources.pictures.length && !sources.hasRework) || layout === 'desktop' || !drawn.desktop)
+	const hasOwnReference = Boolean(layoutReference(sources.pictures, layout));
+	if ((hasOwnReference && !sources.hasRework) || layout === 'desktop' || !drawn.desktop)
 		return sources.brief;
 	const same =
 		layout === 'tablet'
-			? 'Keep the content, colour tokens, type, full-height sidebar and top-bar status chips of this desktop artboard (never move chips to the bottom or draw designer/explanatory notes):'
+			? 'Keep the dialog/page framing, scrim, controls, content, colour tokens, type, full-height sidebar and top-bar status chips of this desktop artboard (never move chips to the bottom or draw designer/explanatory notes):'
 			: 'Keep the content, colour tokens and type of this desktop artboard; show desktop top-bar status chips as compact icon badges in the top header bar, never hide list items without a visible "Show N more" control, and never draw designer/explanatory notes:';
 	const desktopHtml = sources.sharedShell
 		? extractPageContent(drawn.desktop.html)
@@ -77,7 +78,7 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 				layout,
 				pictures,
 				brief,
-				compare: compare && !hasRework,
+				compare: compare && !hasRework && !fix,
 				fix,
 				existingHtml,
 				sharedShell

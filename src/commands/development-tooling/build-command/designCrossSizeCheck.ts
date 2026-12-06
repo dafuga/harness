@@ -62,7 +62,7 @@ export function crossSizeContentProblems(snapshots: BoardSnapshot[]): DesignProb
 	const baseHead = desktop.heading ? normHeading(desktop.heading) : '';
 	const baseActions = desktop.actions.map(norm);
 	return snapshots
-		.filter((s) => s !== desktop)
+		.filter((s) => s !== desktop && !(s.isOverlay && !desktop.isOverlay))
 		.flatMap((board) => [
 			...(baseHead && normHeading(board.heading ?? '') !== baseHead
 				? [

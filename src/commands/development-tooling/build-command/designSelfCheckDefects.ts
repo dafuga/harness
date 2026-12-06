@@ -88,51 +88,55 @@ function parseCardHeader(headText: string, labelText: string, countText: string)
 	return { title, declaredTotal: num ? Number(num[1]) : undefined };
 }
 
+function findCardsInPage() {
+	const doc = globalThis.document;
+	const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+	const rowQuery = 'ul>li,ol>li,.row,.r';
+	const isCardNode = (el: Element) => {
+		if (el.tagName === 'SECTION' || el.tagName === 'ARTICLE') return true;
+		const cls = typeof el.className === 'string' ? el.className : '';
+		return /(?:^|\s)(?:[\w-]*-)?card(?:\s|$)/i.test(cls);
+	};
+	const scope =
+		[...doc.body.querySelectorAll('[role="dialog"],[aria-modal="true"]')].find((el) => {
+			const s = globalThis.getComputedStyle(el);
+			return (
+				s.display !== 'none' && s.visibility !== 'hidden' && el.getBoundingClientRect().width > 0
+			);
+		}) ?? doc.body;
+	const rawCards = [...scope.querySelectorAll('section,article,.card,[class*="card"]')].filter(
+		(el) => !el.closest('nav,aside,header,footer') && isCardNode(el) && el.querySelector(rowQuery)
+	);
+	const cards = rawCards.filter((el) => !rawCards.some((o) => o !== el && el.contains(o)));
+	const text = (el: Element | null | undefined) => clean(el?.textContent ?? '');
+	const rowText = (row: Element) => {
+		const el = row.querySelector('.row-title,.row-name,.name,.t>strong,.t>b,.t,strong,b,p') ?? row;
+		return clean(((el as HTMLElement).innerText ?? el.textContent ?? '').split('\n')[0] ?? '');
+	};
+	return cards.map((card) => {
+		const head = card.querySelector('h2,h3,h4,.card-head,.card-h,.chead,.ch,.card-title,header');
+		const allRows = [...card.querySelectorAll(rowQuery)].filter((r) => !r.closest('.more,button'));
+		const rows = allRows.filter((r) => !allRows.some((o) => o !== r && o.contains(r))).map(rowText);
+		const moreEl = [...card.querySelectorAll('button,a,[role="button"],.more')].find((el) =>
+			/\b(?:show|view)\s+\d+\s+more\b/i.test(text(el))
+		);
+		const more = /\b(?:show|view)\s+(\d+)\s+more\b/i.exec(text(moreEl));
+		const countEl = [
+			...(head?.querySelectorAll('span,small,.count,[class*="count"],[class*="badge"]') ?? [])
+		].find((el) => /^\(?\d/.test(text(el)));
+		return {
+			headText: text(head),
+			labelText: text(head?.querySelector('h2,h3,h4,b,strong')),
+			countText: text(countEl),
+			rows,
+			moreCount: more ? Number(more[1]) : undefined
+		};
+	});
+}
+
 /** List cards with their group heading, declared total, row titles and "Show N more" count. */
 export async function findCards(page: Page): Promise<CardSnapshot[]> {
-	const raw = await page.evaluate(() => {
-		const doc = globalThis.document;
-		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
-		const rowQuery = 'ul>li,ol>li,.row,.r';
-		const isCardNode = (el: Element) => {
-			if (el.tagName === 'SECTION' || el.tagName === 'ARTICLE') return true;
-			const cls = typeof el.className === 'string' ? el.className : '';
-			return /(?:^|\s)(?:[\w-]*-)?card(?:\s|$)/i.test(cls);
-		};
-		const rawCards = [...doc.body.querySelectorAll('section,article,.card,[class*="card"]')].filter(
-			(el) => !el.closest('nav,aside,header,footer') && isCardNode(el) && el.querySelector(rowQuery)
-		);
-		const cards = rawCards.filter((el) => !rawCards.some((o) => o !== el && el.contains(o)));
-		const text = (el: Element | null | undefined) => clean(el?.textContent ?? '');
-		const rowText = (row: Element) => {
-			const el =
-				row.querySelector('.row-title,.row-name,.name,.t>strong,.t>b,.t,strong,b,p') ?? row;
-			return clean(((el as HTMLElement).innerText ?? el.textContent ?? '').split('\n')[0] ?? '');
-		};
-		return cards.map((card) => {
-			const head = card.querySelector('h2,h3,h4,.card-head,.card-h,.chead,.ch,.card-title,header');
-			const allRows = [...card.querySelectorAll(rowQuery)].filter(
-				(r) => !r.closest('.more,button')
-			);
-			const rows = allRows
-				.filter((r) => !allRows.some((o) => o !== r && o.contains(r)))
-				.map(rowText);
-			const moreEl = [...card.querySelectorAll('button,a,[role="button"],.more')].find((el) =>
-				/\b(?:show|view)\s+\d+\s+more\b/i.test(text(el))
-			);
-			const more = /\b(?:show|view)\s+(\d+)\s+more\b/i.exec(text(moreEl));
-			const countEl = [
-				...(head?.querySelectorAll('span,small,.count,[class*="count"],[class*="badge"]') ?? [])
-			].find((el) => /^\(?\d/.test(text(el)));
-			return {
-				headText: text(head),
-				labelText: text(head?.querySelector('h2,h3,h4,b,strong')),
-				countText: text(countEl),
-				rows,
-				moreCount: more ? Number(more[1]) : undefined
-			};
-		});
-	});
+	const raw = await page.evaluate(findCardsInPage);
 	return raw.map(({ headText, labelText, countText, rows, moreCount }) => ({
 		...parseCardHeader(headText, labelText, countText),
 		rows,
