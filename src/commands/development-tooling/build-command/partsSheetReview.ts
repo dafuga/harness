@@ -30,8 +30,22 @@ const sheetReviewPrompt = [
 
 interface PlanForSheet {
 	main: { name: string; description: string; image: string }[];
-	shared: { name: string; description: string; decision: string; designMatch: string | null; image: string }[];
-	layout?: { name: string; description: string; decision: string; image: string }[];
+	shared: { name: string; description: string; decision?: string; designMatch: string | null; image: string }[];
+	layout?: { name: string; description: string; decision?: string; image: string }[];
+}
+
+function normalizeSheetAction(decision: string | undefined): SheetPart['action'] {
+	const normalized = decision?.trim().toLowerCase();
+	if (normalized === 'adapt' || normalized === 'extend') return 'adapt';
+	if (
+		normalized === 'reuse' ||
+		normalized === 'reuse-planned' ||
+		normalized === 'reuse-existing' ||
+		normalized === 'keep'
+	) {
+		return 'reuse';
+	}
+	return 'NEW';
 }
 
 async function buildSheetParts(run: string, plan: PlanForSheet) {
@@ -41,14 +55,14 @@ async function buildSheetParts(run: string, plan: PlanForSheet) {
 			name: s.name,
 			file: s.image,
 			group: 'shared' as const,
-			action: (s.decision === 'new' ? 'NEW' : s.decision) as SheetPart['action'],
+			action: normalizeSheetAction(s.decision),
 			...(s.designMatch ? { match: s.designMatch } : {})
 		})),
 		...(plan.layout ?? []).map((l) => ({
 			name: l.name,
 			file: l.image,
 			group: 'layout' as const,
-			action: (l.decision === 'new' ? 'NEW' : l.decision) as SheetPart['action']
+			action: normalizeSheetAction(l.decision)
 		}))
 	];
 	const parts: SheetPart[] = [];
