@@ -5,14 +5,24 @@ import { expect, test } from 'vitest';
 import { estimateApiCost } from '../src/services/agents-providers/module-task-analytics-service/modelRunPricing';
 
 const helper = new URL('../scripts/model-metrics', import.meta.url);
-const regression = new URL('./model-metrics.test.py', import.meta.url);
+const regressions = [
+	'model-metrics-antigravity-usage.test.py',
+	'model-metrics-claude-usage.test.py',
+	'model-metrics-codex-usage.test.py',
+	'model-metrics-main.test.py',
+	'model-metrics-report.test.py'
+];
 const million = 1_000_000;
 
-test('the executable model metrics helper passes its offline regression', () => {
+test('the model metrics helper is executable', () => {
 	accessSync(helper, constants.X_OK);
-	execFileSync('python3', [fileURLToPath(regression)], {
+});
+
+test.each(regressions)('%s passes its offline regression', (name) => {
+	execFileSync('python3', [fileURLToPath(new URL(`./${name}`, import.meta.url))], {
+		env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
 		stdio: 'pipe',
-		timeout: 10_000
+		timeout: 20_000
 	});
 });
 
