@@ -18,16 +18,22 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/IconTile.svelte"],
-		"symbols": ["IconTile", "example"]
+		"symbols": ["IconTile", "example", "examples", "IconTile.laptopGlyph"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
-				"name": "IconTile.props",
-				"type": "Record<string, never>",
-				"required": true,
-				"description": "Empty props object. The icon and tile are fixed."
+				"name": "IconTile.variant",
+				"type": "'raised'",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "IconTile.icon",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -45,7 +51,21 @@
 		"errors": [],
 		"errorStatus": "declared",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "IconTile.laptopGlyph",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "IconTile.laptopGlyph",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{
