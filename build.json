@@ -4411,7 +4411,19 @@
         ],
         "module": "hub.component.planning-collaboration-vault-request-review-dialog-session-key-fingerprint-section",
         "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "sorted": {
+          "rule": "Spent 2",
+          "kind": "unsorted",
+          "action": "escalate",
+          "why": "no Spent rule names this failure",
+          "rows": 3
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/main-2",
+          "doctor": "gg0904601x",
+          "rows": 3
+        }
       },
       {
         "name": "Command details disclosure",
