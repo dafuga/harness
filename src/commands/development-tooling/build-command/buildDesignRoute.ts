@@ -61,7 +61,11 @@ async function resolveChild(receipt: LiveReceipt, title: string, mayCreate: bool
 			throw new ExpectedCliError(
 				'Design child creation is unresolved. Check the tracker before retrying.'
 			);
-		const notes = [receipt.designTier && 'design-tier: ' + receipt.designTier, receipt.goal]
+		const notes = [
+			receipt.designTier && 'design-tier: ' + receipt.designTier,
+			receipt.goal,
+			'Never publish claude.ai artifact pages, Claude Docs, Project Reports, or any external page, and never open tabs in Daniel’s browser. Keep all design output in the repository.'
+		]
 			.filter(Boolean)
 			.join('\n');
 		const created = await trackerBuildCall([

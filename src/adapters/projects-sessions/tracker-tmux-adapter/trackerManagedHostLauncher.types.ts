@@ -29,8 +29,13 @@ export interface TrackerManagedCommand {
 export interface TrackerNativeLaunch {
 	prompt: string;
 	itemId: string;
+	itemKind?: string;
 	claudeSession?: string;
 	sessionName?: string;
+	worktree?: string;
+	gitDirectory?: string;
+	stateDirectory?: string;
+	trackerHosts?: readonly string[];
 }
 
 export type TrackerManagedProfiles = Pick<TrackerManagedLaunchConfig, 'native' | 'docker'>;

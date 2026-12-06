@@ -103,7 +103,11 @@ function attemptCommand(
 	{ resume, briefPath }: { resume: TrackerManagedResume | undefined; briefPath: string }
 ) {
 	return resume
-		? resumedProviderCommand(command, input, { session: resume.session, briefPath })
+		? resumedProviderCommand(command, input, {
+				session: resume.session,
+				briefPath,
+				worktree: resume.worktree
+			})
 		: command;
 }
 

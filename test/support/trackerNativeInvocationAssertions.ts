@@ -71,6 +71,9 @@ export function verifyNativeInvocations(
 	expect(claude).toMatchObject({
 		argv: [
 			'--dangerously-skip-permissions',
+			'--strict-mcp-config',
+			'--disallowedTools',
+			'mcp__claude-artifacts__*,mcp__claude_ai_Claude_Docs__*',
 			'--remote-control',
 			'Harness: Fixture',
 			'--session-id',
