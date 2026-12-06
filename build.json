@@ -4310,7 +4310,16 @@
           "ReminderRow"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-c1f4cmmyxc-hub-reminders-personal-reminders-section for hub.component.planning-collaboration-hub-reminders-personal-reminders-section at 935ee0356f181ce7fe73713551eb793b2465542b",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.07449995691666651
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-reminders-personal-reminders-section",
         "registered": "935ee0356f181ce7fe73713551eb793b2465542b"
       },
