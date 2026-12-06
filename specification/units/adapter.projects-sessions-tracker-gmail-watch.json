@@ -1,0 +1,151 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-gmail-watch",
+	"uid": "u_vo2z2t2su5",
+	"kind": "adapter",
+	"title": "TrackerGmailWatchAdapter",
+	"responsibility": "Owns the TrackerGmailWatchAdapter integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/TrackerGmailWatchAdapter.ts",
+			"src/adapters/projects-sessions/TrackerGmailWatchAdapter.types.ts"
+		],
+		"symbols": [
+			"TrackerGmailWatchAdapter",
+			"TrackerGmailWatchAdapter.constructor",
+			"TrackerGmailWatchAdapter.poll",
+			"TrackerGmailWatchAdapterConfig",
+			"GmailPayloadPart",
+			"GmailMessagePayload",
+			"GmailMessageRecord"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerGmailWatchAdapter.constructor.config",
+				"type": "TrackerGmailWatchAdapterConfig",
+				"required": true
+			},
+			{
+				"name": "TrackerGmailWatchAdapter.poll.watches",
+				"type": "readonly TrackerWatch[]",
+				"required": true
+			},
+			{
+				"name": "TrackerGmailWatchAdapter.poll.parentSignal",
+				"type": "AbortSignal",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerGmailWatchAdapter.poll",
+				"type": "Promise<InboundWatchPollResult>"
+			}
+		],
+		"errors": [
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "TrackerGmailWatchAdapter.poll",
+				"inputs": [
+					{
+						"name": "TrackerGmailWatchAdapter.poll.watches",
+						"type": "readonly TrackerWatch[]",
+						"required": true
+					},
+					{
+						"name": "TrackerGmailWatchAdapter.poll.parentSignal",
+						"type": "AbortSignal",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerGmailWatchAdapter.poll",
+						"type": "Promise<InboundWatchPollResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerGmailWatchAdapter.constructor",
+				"inputs": [
+					{
+						"name": "TrackerGmailWatchAdapter.constructor.config",
+						"type": "TrackerGmailWatchAdapterConfig",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerGmailWatchAdapter.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-mock-inbound-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-gmail-send",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-gmail-watch-adapter-gmail-watch-message",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-redact-inbound-watch-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-watch",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/TrackerGmailWatchAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/TrackerGmailWatchAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
