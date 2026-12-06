@@ -1,0 +1,200 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-k4jF8x/source
+
+ ❯ test/commands/build-command/plan-shared-self-check.test.ts (8 tests | 3 failed) 486ms
+   ✓ 2dczsm self-check guards for defects (2), (3), and (4) > Defect (2): self-check rejects plain text fragment listed as a shared component 91ms
+   ✓ 2dczsm self-check guards for defects (2), (3), and (4) > Defect (3): self-check rejects shared component decomposing opaque remote content 84ms
+   ✓ 2dczsm self-check guards for defects (2), (3), and (4) > Defect (4): self-check rejects unmerged duplicate icon/action buttons as separate shared components 60ms
+   ✓ mg40j8 self-check guards for pairing wording and single-use card wrapper > mg40j8 (1): self-check rejects forbidden pairing wording in module, section, and shared names 55ms
+   ✓ mg40j8 self-check guards for pairing wording and single-use card wrapper > mg40j8 (2): self-check rejects single-use NEW card wrapper around CardFrame with one value 43ms
+   × nteq22 self-check guards for close X merge, main/shared duplicates, and chat bubbles > nteq22 (1): self-check rejects non-close icon button merging dialog close X 52ms
+     → promise resolved "{ passed: true, …(7) }" instead of rejecting
+   × nteq22 self-check guards for close X merge, main/shared duplicates, and chat bubbles > nteq22 (2) & (4): self-check rejects main sections labeled Reusable control or duplicating shared parts 48ms
+     → promise resolved "{ passed: true, …(7) }" instead of rejecting
+   × nteq22 self-check guards for close X merge, main/shared duplicates, and chat bubbles > nteq22 (3): self-check rejects chat message bubble planned as CardFrame 46ms
+     → promise resolved "{ passed: true, …(7) }" instead of rejecting
+ ❯ test/commands/build-command/plan-hub-agents-dialog.test.ts (1 test | 1 failed) 7172ms
+   × nteq22 HubAgentsDialog (run-SFE1Ze): close X, main/shared separation, and MessageBubble > keeps close X separate from Send, removes duplicate/reusable main rows, and plans chat bubbles as MessageBubble 7170ms
+     → expected 'Icon-only button with no visible text…' not to match /also covers ["']?close/i
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/plan-hub-agents-dialog.test.ts > nteq22 HubAgentsDialog (run-SFE1Ze): close X, main/shared separation, and MessageBubble > keeps close X separate from Send, removes duplicate/reusable main rows, and plans chat bubbles as MessageBubble
+AssertionError: expected 'Icon-only button with no visible text…' not to match /also covers ["']?close/i
+
+- Expected: 
+/also covers ["']?close/i
+
++ Received: 
+"Icon-only button with no visible text, labelled 'Send', that sends the message. Also covers \"Close\"."
+
+ ❯ test/commands/build-command/plan-hub-agents-dialog.test.ts:39:38
+     37|    );
+     38|    expect(sendPart).toBeDefined();
+     39|    expect(sendPart?.description).not.toMatch(/also covers ["']?close/i…
+       |                                      ^
+     40|    expect(sendPart?.styleVariants?.some((v) => /close/i.test(v.label ?…
+     41| 
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/commands/build-command/plan-shared-self-check.test.ts > nteq22 self-check guards for close X merge, main/shared duplicates, and chat bubbles > nteq22 (1): self-check rejects non-close icon button merging dialog close X
+AssertionError: promise resolved "{ passed: true, …(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "behaviors": 0,
++   "chargedAttempts": 3,
++   "layout": 0,
++   "main": 1,
++   "passed": true,
++   "pictures": 2,
++   "shared": 1,
++   "visual": [
++     {
++       "elementIds": [],
++       "image": "artboard-0.png",
++       "model": "code",
++       "name": "ExamplePage",
++       "reason": "ok",
++       "sha256": "2372f56ba41cbd9b6c2df8277f0342358064017347c04eb724e0f041731277e5",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e2",
++       ],
++       "image": "shared-0.png",
++       "model": "code",
++       "name": "Icon button",
++       "reason": "ok",
++       "sha256": "7bbc6bdcf6a64f655eb9e3edd9b1cc46d488966e4afdedda6986d14c87f72aa5",
++       "verdict": "OK",
++     },
++   ],
+  }
+
+ ❯ test/commands/build-command/plan-shared-self-check.test.ts:210:78
+    208|    });
+    209|    (ctx.plan.shared[0] as { description?: string }).description = 'Ico…
+    210|    await expect(checkDesignPlan(ctx.run, ctx.plan, ctx.tableText, ctx.…
+       |                                                                              ^
+    211|   }));
+    212| 
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/commands/build-command/plan-shared-self-check.test.ts > nteq22 self-check guards for close X merge, main/shared duplicates, and chat bubbles > nteq22 (2) & (4): self-check rejects main sections labeled Reusable control or duplicating shared parts
+AssertionError: promise resolved "{ passed: true, …(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "behaviors": 0,
++   "chargedAttempts": 3,
++   "layout": 0,
++   "main": 2,
++   "passed": true,
++   "pictures": 2,
++   "shared": 0,
++   "visual": [
++     {
++       "elementIds": [],
++       "image": "artboard-0.png",
++       "model": "code",
++       "name": "ExamplePage",
++       "reason": "ok",
++       "sha256": "2372f56ba41cbd9b6c2df8277f0342358064017347c04eb724e0f041731277e5",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e2",
++       ],
++       "image": "main-0.png",
++       "model": "code",
++       "name": "Message composer",
++       "reason": "ok",
++       "sha256": "0a7e07e3b72aac0c47a8339438e83096b1fa2a223e11da102f2c303620a8cff8",
++       "verdict": "OK",
++     },
++   ],
+  }
+
+ ❯ test/commands/build-command/plan-shared-self-check.test.ts:227:110
+    225|     mainExtra: [{ name: 'Message composer', id: 'e2', description: 'Re…
+    226|    });
+    227|    await expect(checkDesignPlan(reusableCtx.run, reusableCtx.plan, reu…
+       |                                                                                                              ^
+    228| 
+    229|    const dupCtx = await writeSelfCheckRun({
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/commands/build-command/plan-shared-self-check.test.ts > nteq22 self-check guards for close X merge, main/shared duplicates, and chat bubbles > nteq22 (3): self-check rejects chat message bubble planned as CardFrame
+AssertionError: promise resolved "{ passed: true, …(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "behaviors": 0,
++   "chargedAttempts": 3,
++   "layout": 0,
++   "main": 1,
++   "passed": true,
++   "pictures": 2,
++   "shared": 1,
++   "visual": [
++     {
++       "elementIds": [],
++       "image": "artboard-0.png",
++       "model": "code",
++       "name": "ExamplePage",
++       "reason": "ok",
++       "sha256": "2372f56ba41cbd9b6c2df8277f0342358064017347c04eb724e0f041731277e5",
++       "verdict": "OK",
++     },
++     {
++       "elementIds": [
++         "e2",
++       ],
++       "image": "shared-0.png",
++       "model": "code",
++       "name": "Card frame",
++       "reason": "ok",
++       "sha256": "6aa1b98ddd07c0c7b85e7af28ba1dec8da222a836a35636b21b973f29ad25537",
++       "verdict": "OK",
++     },
++   ],
+  }
+
+ ❯ test/commands/build-command/plan-shared-self-check.test.ts:261:78
+    259|     description: "Boxed container around one chat message's text and i…
+    260|    });
+    261|    await expect(checkDesignPlan(ctx.run, ctx.plan, ctx.tableText, ctx.…
+       |                                                                              ^
+    262|   }));
+    263| });
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 5 passed (9)
+   Start at  17:14:11
+   Duration  11.12s (transform 226ms, setup 298ms, collect 196ms, tests 7.66s, environment 0ms, prepare 71ms)
+
