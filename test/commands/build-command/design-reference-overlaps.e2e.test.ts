@@ -154,14 +154,16 @@ test('assembleSectionArtboard unescapes double-escaped model css and html while 
 			[
 				{
 					id: 'note',
-					css: '.note::after { content: "\\n"; }',
-					html: '<p class="note">Use \\n for newline</p>'
+					css: ".note::before { content: '\\2022'; } .note::after { content: \"\\n\"; }",
+					html: '<p class="note">Use \\n for newline</p><img src="data:image/svg+xml,%3Csvg%3E%3C/svg%3E" alt="" />'
 				}
 			],
 			{ size: { width: 390, height: 844 }, hasSharedShell: false }
 		);
 		expect(normalLiteral.html).toContain('Use \\n for newline');
+		expect(normalLiteral.html).toContain("content: '\\2022'");
 		expect(normalLiteral.html).toContain('content: "\\n"');
+		expect(normalLiteral.html).toContain('data:image/svg+xml,%3Csvg%3E%3C/svg%3E');
 	} finally {
 		await browser.close();
 	}
