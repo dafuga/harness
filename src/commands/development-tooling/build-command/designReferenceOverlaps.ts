@@ -1,101 +1,133 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
 
+function isHiddenEl(el: Element): boolean {
+	const s = globalThis.getComputedStyle(el);
+	if (/^(hidden|collapse)$/.test(s.visibility) || Number(s.opacity) === 0) return true;
+	if (
+		/^rect\(0px[, ]+0px[, ]+0px[, ]+0px\)$/.test(s.clip) ||
+		/^inset\((?:50|100)%/.test(s.clipPath)
+	)
+		return true;
+	const r = el.getBoundingClientRect();
+	return /^(hidden|clip)$/.test(s.overflow) && r.width <= 1 && r.height <= 1;
+}
+
+function isHidden(node: Element): boolean {
+	for (let el: Element | null = node; el; el = el.parentElement) if (isHiddenEl(el)) return true;
+	return false;
+}
+
+function isBehindOverlay(node: Element, under: Element): boolean {
+	const view = globalThis.innerWidth * globalThis.innerHeight;
+	const clear = new Set(['rgba(0, 0, 0, 0)', 'transparent']);
+	for (let el: Element | null = node; el && !el.contains(under); el = el.parentElement) {
+		if (el.matches('dialog,[role="dialog"],[aria-modal="true"]')) return true;
+		const s = globalThis.getComputedStyle(el);
+		const r = el.getBoundingClientRect();
+		const big = r.width * r.height >= view * 0.15 || /^(fixed|sticky)$/.test(s.position);
+		if (
+			big &&
+			(!clear.has(s.backgroundColor) || Boolean(s.backdropFilter && s.backdropFilter !== 'none'))
+		)
+			return true;
+	}
+	return false;
+}
+
+function coveredTextsInPage(): [string, string][] {
+	const doc = globalThis.document;
+	const clear = new Set(['rgba(0, 0, 0, 0)', 'transparent']);
+	const words = (node: Node) => (node.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+	const lines = (text: Node) => {
+		const r = doc.createRange();
+		r.selectNodeContents(text);
+		return [...r.getClientRects()];
+	};
+	const texts = (under: Node) => {
+		const w = doc.createTreeWalker(under, 4);
+		const out: Node[] = [];
+		while (w.nextNode()) if (words(w.currentNode)) out.push(w.currentNode);
+		return out.filter((t) => !t.parentElement!.closest('svg') && !isHidden(t.parentElement!));
+	};
+	const crosses = (top: Element, own: Element, l: DOMRect) =>
+		texts(top)
+			.filter((n) => !isBehindOverlay(n.parentElement!, own))
+			.flatMap(lines)
+			.some(
+				(o) =>
+					Math.min(l.right, o.right) - Math.max(l.left, o.left) > 2 &&
+					Math.min(l.bottom, o.bottom) - Math.max(l.top, o.top) > 2
+			);
+	const cover = (top: Element, own: Element) => {
+		let box: Element | null = top;
+		while (box && !box.contains(own) && clear.has(globalThis.getComputedStyle(box).backgroundColor))
+			box = box.parentElement;
+		return box?.contains(own) === false ? box : undefined;
+	};
+	return texts(doc.body).flatMap((text) =>
+		lines(text).flatMap((l): [string, string][] => {
+			const own = text.parentElement!;
+			const top = doc.elementFromPoint((l.left + l.right) / 2, (l.top + l.bottom) / 2);
+			if (!top || top.contains(own) || own.contains(top) || isBehindOverlay(top, own)) return [];
+			const hit = cover(top, own);
+			return hit || crosses(top, own, l) ? [[words(own), words(hit ?? top)]] : [];
+		})
+	);
+}
+
+function spilledTextsInPage(): [string, number][] {
+	const doc = globalThis.document;
+	const clear = new Set(['rgba(0, 0, 0, 0)', 'transparent']);
+	const boxed = (el: Element) => {
+		const s = globalThis.getComputedStyle(el);
+		const edged = parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none';
+		return el === doc.body || !clear.has(s.backgroundColor) || edged;
+	};
+	const words = (node: Node) => (node.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+	const spill = (text: Node) => {
+		let box: Element | null = text.parentElement!.closest('*');
+		while (box && !boxed(box)) box = box.parentElement;
+		const held = box && box !== doc.body ? box.getBoundingClientRect() : undefined;
+		const range = doc.createRange();
+		range.selectNodeContents(text);
+		const past = [...range.getClientRects()].map((line) =>
+			held ? Math.max(line.bottom - held.bottom, held.top - line.top) : 0
+		);
+		return Math.max(0, ...past);
+	};
+	const walker = doc.createTreeWalker(doc.body, 4);
+	const spilled: [string, number][] = [];
+	while (walker.nextNode()) {
+		const text = walker.currentNode;
+		if (!words(text) || text.parentElement!.closest('svg') || isHidden(text.parentElement!))
+			continue;
+		const by = spill(text);
+		if (by > 0.5) spilled.push([words(text), Math.round(by)]);
+	}
+	return spilled;
+}
+
 /**
  * Texts with something drawn over them: for each line of letters, what is on top at its centre.
- * It counts when other letters cross the line, or when a small filled box lies over it. A large
- * panel or a fixed bar over the page behind it is meant, as a drawer is, and does not count.
- * Returns [text underneath, text of what covers it] pairs.
+ * It counts when other letters cross the line, or when a small filled box lies over it. A dialog,
+ * large panel, or fixed bar over the page behind it is meant and does not count; visually hidden
+ * labels are skipped. Returns [text underneath, text of what covers it] pairs.
  */
 export function coveredTexts(page: Page): Promise<[string, string][]> {
-	return page.evaluate(() => {
-		const doc = globalThis.document;
-		const view = globalThis.innerWidth * globalThis.innerHeight;
-		const clear = new Set(['rgba(0, 0, 0, 0)', 'transparent']);
-		const filled = (el: Element) => !clear.has(globalThis.getComputedStyle(el).backgroundColor);
-		const words = (node: Node) => (node.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
-		const lines = (text: Node) => {
-			const range = doc.createRange();
-			range.selectNodeContents(text);
-			return [...range.getClientRects()];
-		};
-		const texts = (under: Node) => {
-			const walker = doc.createTreeWalker(under, 4);
-			const found: Node[] = [];
-			while (walker.nextNode()) found.push(walker.currentNode);
-			return found.filter((text) => words(text) && !text.parentElement!.closest('svg'));
-		};
-		/** Letters under `top` that cross this line by more than two pixels each way. */
-		const crosses = (top: Element, line: DOMRect) =>
-			texts(top)
-				.flatMap(lines)
-				.some(
-					(other) =>
-						Math.min(line.right, other.right) - Math.max(line.left, other.left) > 2 &&
-						Math.min(line.bottom, other.bottom) - Math.max(line.top, other.top) > 2
-				);
-		/** The filled element over `under`, between `top` and the element both share. */
-		const cover = (top: Element, under: Element) => {
-			let el: Element | null = top;
-			while (el && !el.contains(under) && !filled(el)) el = el.parentElement;
-			return el?.contains(under) === false ? el : undefined;
-		};
-		const meant = (box: Element) => {
-			const { width, height } = box.getBoundingClientRect();
-			const { position } = globalThis.getComputedStyle(box);
-			return width * height >= view * 0.15 || position === 'fixed' || position === 'sticky';
-		};
-		return texts(doc.body).flatMap((text) => {
-			const own = text.parentElement!;
-			return lines(text).flatMap((line): [string, string][] => {
-				const top = doc.elementFromPoint(
-					(line.left + line.right) / 2,
-					(line.top + line.bottom) / 2
-				);
-				if (!top || top.contains(own) || own.contains(top)) return [];
-				const box = cover(top, own);
-				const over = box ? !meant(box) : crosses(top, line);
-				return over ? [[words(own), words(box ?? top)]] : [];
-			});
-		});
-	});
+	return page.evaluate(
+		`(() => { ${isHiddenEl}; ${isHidden}; ${isBehindOverlay}; return (${coveredTextsInPage})(); })()`
+	);
 }
 
 /**
  * Texts whose letters run past the top or bottom of the nearest box that holds them (anything
  * with a fill or border, short of the page itself), with how many pixels. A list that continues
- * below the artboard is not counted; text cut by its own card is.
+ * below the artboard is not counted; text cut by its own card is. Visually hidden labels are
+ * skipped.
  */
 export function spilledTexts(page: Page): Promise<[string, number][]> {
-	return page.evaluate(() => {
-		const doc = globalThis.document;
-		const clear = new Set(['rgba(0, 0, 0, 0)', 'transparent']);
-		const boxed = (el: Element) => {
-			const s = globalThis.getComputedStyle(el);
-			const edged = parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none';
-			return el === doc.body || !clear.has(s.backgroundColor) || edged;
-		};
-		const words = (node: Node) => (node.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
-		const spill = (text: Node) => {
-			const holder = text.parentElement!.closest('*');
-			let box: Element | null = holder;
-			while (box && !boxed(box)) box = box.parentElement;
-			const held = box && box !== doc.body ? box.getBoundingClientRect() : undefined;
-			const range = doc.createRange();
-			range.selectNodeContents(text);
-			const past = [...range.getClientRects()].map((line) =>
-				held ? Math.max(line.bottom - held.bottom, held.top - line.top) : 0
-			);
-			return Math.max(0, ...past);
-		};
-		const walker = doc.createTreeWalker(doc.body, 4);
-		const spilled: [string, number][] = [];
-		while (walker.nextNode()) {
-			const text = walker.currentNode;
-			if (!words(text) || text.parentElement!.closest('svg')) continue;
-			const by = spill(text);
-			if (by > 0.5) spilled.push([words(text), Math.round(by)]);
-		}
-		return spilled;
-	});
+	return page.evaluate(
+		`(() => { ${isHiddenEl}; ${isHidden}; return (${spilledTextsInPage})(); })()`
+	);
 }
