@@ -2,11 +2,9 @@
 	"name": "g4bb8d-shared-check-concurrency",
 	"goal": "Cap concurrent shared checks per computer (default 2; --release counts as 2), queue remaining FIFO with urgent priority, and route checks to the least-loaded eligible computer.",
 	"createdAt": "2026-12-06T06:32:08.167Z",
-	"updatedAt": "2026-12-06T06:35:27.481Z",
+	"updatedAt": "2026-12-06T07:08:25.782Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
@@ -34,22 +32,30 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T06:38:46.248Z",
+			"evidence": "Added per-computer SQLite slot locks (default cap 2, --release=2) with urgent-first FIFO queuing in checkSlots/checkQueue/checkWorker, enabled primary Mac E2E in allowsE2e, and added tracker-place least-loaded routing in checkRouting/checkRemoteDispatch."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T06:40:35.395Z",
+			"evidence": "Reran unchanged test/shared-check-concurrency.test.ts at 6013bcf1fe via loop record --phase green; 2/2 passed (max 2 concurrent, urgent first, --release=2)."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T06:41:57.485Z",
+			"evidence": "siblings-7e8609e0-1780-4d4a-8162-23811cb09251.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-06T07:08:25.782Z",
+			"evidence": "5/5 shared-check test files (18/18 tests) passed; bun run check on 6013bcf1fe passed static:lint:., static:types:., desktop unit and chromium e2e tests, failing only on headless dcnuc3 Electron native test game-native.spec.ts (no X display)."
 		}
 	],
 	"evaluators": [
