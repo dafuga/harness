@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox, DesignElement, MovedElement } from './buildPartRows.types';
+import { flowDrift } from './designHostFlow';
 import type { HostDriftRead, HostTextDrift, RenderHosts } from './designHostDrift.types';
 
 /** Minimum width slack (px) for a run of text under another computer's fonts. */
@@ -126,6 +127,7 @@ export function hostTextDrift(
 			held.set(item.id, item);
 	}
 	propagateDrift(plan, moved, held);
+	for (const item of flowDrift(plan, moved)) held.set(item.id, item);
 	return {
 		moved: moved.filter(({ id }) => !held.has(id)),
 		drift: moved.filter(({ id }) => held.has(id))

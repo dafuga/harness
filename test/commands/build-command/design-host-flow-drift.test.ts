@@ -38,9 +38,7 @@ describe('cross-host flow drift of stacked text lines', () => {
 
 	test('a frame that grew more than its text lines did still refuses', () => {
 		const moved = fixture.moved.map((item: { id: string; plan: Box; now?: Box }) =>
-			item.id === 'e190'
-				? { ...item, now: { ...item.now!, height: item.plan.height + 60 } }
-				: item
+			item.id === 'e190' ? { ...item, now: { ...item.now!, height: item.plan.height + 60 } } : item
 		);
 		const result = hostTextDrift(fixture.plan, moved, elsewhere);
 		expect(result.moved.map(({ id }: { id: string }) => id)).toContain('e190');
