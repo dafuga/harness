@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "page": "VaultBackupDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "VaultBackupDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Encryption and export status",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "837473152b1658d080c9a5f63f686c08c00c46ab"
+    },
+    {
+      "part": "Phone tab bar",
+      "backdrop": true,
+      "component": "PhoneTabBar",
+      "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+      "owner": "VaultSettingsPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "1d685a3a76131f7b3caa66de61741cb06780aa4d"
+    },
+    {
+      "part": "Select field button",
+      "component": "SelectFieldButton",
+      "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+      "owner": "HubNewProjectDialog",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c"
+    },
+    {
+      "part": "Labeled form row",
+      "component": "LabeledFormRow",
+      "target": "packages/hub/src/components/shared-primitives/LabeledFormRow.svelte",
+      "owner": "HubNewReminderDialog",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "202df533cc5910e81c8db9eae4c3aaad8be16d79"
+    },
+    {
+      "part": "Details list",
+      "component": "DetailsList",
+      "target": "packages/hub/src/components/shared-primitives/DetailsList.svelte",
+      "owner": "NewDeviceAccessDialog",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "d8fe4aa561adbe78c79a099850ba4c06bee15b23"
+    },
+    {
+      "part": "Label-value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "VaultSettingsPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0"
+    },
+    {
+      "part": "Text button",
+      "component": "TextButton",
+      "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+      "owner": "s7weq1",
+      "mark": "reuse-existing",
+      "branch": "share/s7weq1-textbutton-variants",
+      "commit": "7c39484d5706267c2addd7b9de3aa071d0428863"
+    },
+    {
+      "part": "VaultBackupDialog button",
+      "component": "IconOnlyCloseButton",
+      "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
+      "owner": "HubScheduledPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107"
+    }
+  ]
+}
