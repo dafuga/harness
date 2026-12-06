@@ -2,7 +2,15 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { gitRegistry } from '../../../src/commands/development-tooling/build-command/componentRegistryGit';
-import { chip, git, pillClaim, registryRepos, repoConfig } from './componentRegistryRepos';
+import {
+	chip,
+	git,
+	pill,
+	pillClaim,
+	registryRepos,
+	repoConfig,
+	write
+} from './componentRegistryRepos';
 
 let repos: Awaited<ReturnType<typeof registryRepos>>;
 const four = () => Date.parse('2026-12-04T16:00:00.000Z');
@@ -87,3 +95,56 @@ describe('planning a component across computers', { timeout: 60_000 }, () => {
 		});
 	});
 });
+
+describe(
+	'preserving and retrying crop aliases across failures and ref races',
+	{ timeout: 60_000 },
+	() => {
+		const crop = 'a'.repeat(64);
+
+		test('failed() and takeover plan() keep crop, aliases, and note on the ref', async () => {
+			const claim = { ...pillClaim(), crop, aliases: ['StateChip'], note: 'aliased StateChip' };
+			expect(await list(repos.a, 'HubListsPage').plan(claim)).toBe(true);
+			await list(repos.a, 'HubListsPage').failed({ ...pillClaim(), evidence: '/evidence/Pill' });
+			const failedRow = await pillOf(repos.b, 'HubTasksPage');
+			expect(failedRow).toMatchObject({ status: 'FAIL', crop, aliases: ['StateChip'] });
+			expect(failedRow?.note).toContain('aliased StateChip');
+
+			expect(await list(repos.b, 'HubTasksPage').plan(pillClaim(), failedRow)).toBe(true);
+			const taken = await pillOf(repos.a, 'HubListsPage');
+			expect(taken).toMatchObject({
+				owner: 'HubTasksPage',
+				status: 'PLANNED',
+				crop,
+				aliases: ['StateChip']
+			});
+		});
+
+		test('alias() retries on ref races and falls back when a PLANNED ref becomes EXISTING', async () => {
+			expect(await list(repos.a, 'HubListsPage').plan({ ...pillClaim(), crop })).toBe(true);
+			const staleSeen = (await pillOf(repos.b, 'HubTasksPage'))!;
+			expect(await list(repos.a, 'OtherPage').alias!(staleSeen, 'FirstAlias', 'note 1')).toBe(true);
+			expect(await list(repos.b, 'HubTasksPage').alias!(staleSeen, 'SecondAlias', 'note 2')).toBe(
+				true
+			);
+			expect((await pillOf(repos.b, 'HubTasksPage'))?.aliases).toEqual([
+				'FirstAlias',
+				'SecondAlias'
+			]);
+
+			write(repos.a, { [pill]: '<span>pill</span>\n' });
+			git(repos.a, 'commit', '-q', '-m', 'feat: land Pill');
+			const commit = git(repos.a, 'rev-parse', 'HEAD');
+			await list(repos.a, 'HubListsPage').passed({ ...pillClaim(), commit });
+			expect(await list(repos.b, 'HubTasksPage').alias!(staleSeen, 'ThirdAlias', 'note 3')).toBe(
+				true
+			);
+			const rows = await list(repos.b, 'HubTasksPage').view();
+			expect(rows.find((row) => row.component === 'Pill')?.aliases).toEqual([
+				'FirstAlias',
+				'SecondAlias',
+				'ThirdAlias'
+			]);
+		});
+	}
+);

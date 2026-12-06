@@ -75,7 +75,7 @@ describe('the identity of a listed component', () => {
 describe('normalized and plural lookup matrix', () => {
 	const matrixRows = [
 		registryRow('CardFrame', 'vsg883', { aliases: ['Content card frame', 'card-shell'] }),
-		registryRow('StatusChip', 'xy6k6y', { aliases: ['FilterPill'] }),
+		registryRow('StatusChip', 'xy6k6y', { aliases: ['FilterPill', 'v1.2 Pill'] }),
 		registryRow('StatusEntry', 'e1'),
 		registryRow('StatusBadge', 'e2'),
 		registryRow('StatusBox', 'e3'),
@@ -90,6 +90,8 @@ describe('normalized and plural lookup matrix', () => {
 		[`${layoutFiles}/CardShell.svelte`, 'CardFrame'],
 		[`${layoutFiles}/StatusChips.svelte`, 'StatusChip'],
 		[`${layoutFiles}/FilterPills.svelte`, 'StatusChip'],
+		[`${layoutFiles}/v12-pill.svelte`, 'StatusChip'],
+		[`${layoutFiles}/V1.svelte`, undefined],
 		[`${layoutFiles}/StatusEntries.svelte`, 'StatusEntry'],
 		[`${layoutFiles}/StatusBadges.svelte`, 'StatusBadge'],
 		[`${layoutFiles}/StatusBoxes.svelte`, 'StatusBox'],
