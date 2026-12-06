@@ -3998,7 +3998,17 @@
           "owner": "HubWorkDialog",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The design's look could not be read for 10 of 10 parts of HubWorkDialog (HubWorkDialog, Work list toolbar, Work item list, Dialog frame, Page header, StatusBadge, StatusFilterChip, SegmentedControl, and 2 more): e190 is at 380,120 680x720 in the plan and at 380,114 680x732 in the approved artboard as it renders now, and 31 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubWorkDialog) and build again.",
+            "cause": "contract",
+            "minutes": 2.94351902
+          }
+        ],
         "module": "hub.component.shared-primitives-segmented-control",
         "registered": "2bf48fa9fcdbe8c6f8aa8d986fe3e56fe12c47d2",
         "scaffold": "atomic"
