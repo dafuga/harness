@@ -92,7 +92,7 @@ async function judged(rows: object, built: Built, more: object = {}) {
 	return { verdict: report.verdict, failures, notes: report.notes, looks, rows: report.rows };
 }
 
-const reused = { reused: [statCard, tiles] };
+const reused = { reused: [statCard, tiles], frameSlot: true };
 
 describe('a component reused as it is, judged on its own rows', () => {
 	test('(a) a frame whose only difference is the content the page puts in it passes', async () => {
@@ -119,18 +119,21 @@ describe('a component reused as it is, judged on its own rows', () => {
 		expect(frame.notes[1]).toContain('Left to the part that composes it');
 	});
 
-	test('(c) a component with a text prop passes on another text and the width that follows', async () => {
+	test('(c) a non-frame component with wrong text and width fails instead of falsely passing', async () => {
 		const built = { example: { label: 'Online' }, root: { width: 84, height: 31, ...chipStyle } };
-		const chip = await judged(statusChip, built, { reused: [topBar] });
-		expect(chip).toMatchObject({ verdict: 'pass', failures: [] });
-		expect(chip.notes[1]).toBe(
-			'Left to the part that composes it and is judged in full with this page\'s content (Top bar status chips): 1 content row (e59 text "Laptop overloaded"), the size that follows from it (160x31 in the design) and the picture against shared-4.png.'
-		);
-		// Its own example text still comes from a prop: the swap render is run as before.
-		expect(chip.looks).toEqual(['part.example-1440x900.png', 'part.swap-1440x900.png']);
-		const square = { ...built, root: { ...built.root, radius: 4 } };
-		expect((await judged(statusChip, square, { reused: [topBar] })).failures).toEqual([
-			['e55', 'style', 'radius pill, as the design draws this part (e55)', 'radius 4px']
+		const chip = await judged(statusChip, built, { reused: [topBar], frameSlot: false });
+		expect(chip.verdict).toBe('fail');
+		expect(chip.failures).toContainEqual([
+			'e59',
+			'example',
+			'text "Laptop overloaded" visible to a person',
+			'not in the page'
+		]);
+		expect(chip.failures).toContainEqual([
+			'e55',
+			'style',
+			'160x31px, as the design draws this part (e55)',
+			'84x31px'
 		]);
 	});
 });
@@ -168,7 +171,7 @@ describe('what a reused component is not held to is still held somewhere', () =>
 		const alone = await judged(
 			cardFrame(),
 			{ example: {}, root: builtFrame },
-			{ reused: [statCard] }
+			{ reused: [statCard], frameSlot: true }
 		);
 		expect(alone.verdict).toBe('fail');
 		expect(alone.failures.map(([row, check]) => `${row} ${check}`)).toEqual([
@@ -177,7 +180,11 @@ describe('what a reused component is not held to is still held somewhere', () =>
 		expect(alone.notes[0]).toBe(
 			'Reused as it is, but judged in full here: no part that composes it and is judged in full holds e77 text "Needs you", e78 text "3", e79 text "Oldest waiting 40 min".'
 		);
-		const none = await judged(cardFrame(), { example: {}, root: builtFrame }, { reused: [] });
+		const none = await judged(
+			cardFrame(),
+			{ example: {}, root: builtFrame },
+			{ reused: [], frameSlot: true }
+		);
 		expect(none.failures).toHaveLength(5);
 	});
 });
@@ -186,7 +193,7 @@ describe('a reused component with an example of this page', () => {
 	test('a component that exports an example for this page is judged in full with it', async () => {
 		const own = { label: 'Needs you', count: '3', caption: 'Oldest waiting 40 min' };
 		const built = { example: {}, examples: { HubHomePage: own }, root: builtFrame };
-		const frame = await judged(cardFrame(), built, reused);
+		const frame = await judged(cardFrame(), built, { reused: [statCard, tiles] });
 		expect(frame.rows).toBe(3);
 		// Its rows are seen with the page's example, and its size and picture are held as before.
 		expect(frame.failures.map(([row, check]) => `${row} ${check}`)).toEqual([

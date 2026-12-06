@@ -15,9 +15,9 @@ import { slotFillHtml } from './partSlotFill';
 import { slotLook } from './partSlots';
 import { styleFailures } from './partStyleChecks';
 import { surfaceFailures } from './partSurface';
+import { missingRows, noExampleFailure, textWidthFailures } from './partTextWidthChecks';
 import { unreadFailures } from './partUnread';
 import type {
-	LookAt,
 	PartJudgeInput,
 	PartDraw,
 	PartProps,
@@ -26,6 +26,7 @@ import type {
 	RowFailure,
 	Viewport
 } from './partTester.types';
+import type { LookAt } from './partTester.types';
 import type { Edges, PageSight } from './partVisibility.types';
 import {
 	fixedContent,
@@ -40,8 +41,6 @@ import {
 const wide: Viewport = { width: 1440, height: 900 };
 const desk = (input: PartJudgeInput) => input.rows.view ?? input.viewport ?? wide;
 const size = (view: Viewport) => `${view.width}x${view.height}`;
-const label = (row: ContractRow) =>
-	row.kind === 'text' ? `text "${row.value}"` : `${row.role} "${row.value}"`;
 const box = (edges: Edges | null): DesignBox | null =>
 	edges && {
 		x: Math.round(edges[0]),
@@ -82,7 +81,7 @@ export async function judgePart(given: PartJudgeInput, tools: PartTools): Promis
 		report.notes.push(...notes);
 		const example = input.props ?? pageExample(part, input.pageName);
 		if (!example && kind !== 'page' && wanted.rows.length)
-			report.failures.push(noExample(target, desktop));
+			report.failures.push(noExampleFailure(target, desktop));
 		else {
 			const proof = await readDesignProof(input, report, size(desktop));
 			const layouts = await layoutMarks(input.layouts, tools.renderer);
@@ -117,7 +116,8 @@ async function judgeRenders(
 	const rows = wanted.rows;
 	const values = propLeaves(example).map((leaf) => leaf.value);
 	const shown = await look(example ?? {}, desktop, 'example', values);
-	report.failures.push(...missing(rows, shown, size(desktop)));
+	report.failures.push(...missingRows(rows, shown, size(desktop)));
+	report.failures.push(...textWidthFailures(input, shown, size(desktop)));
 	report.failures.push(...noTextFailures(wanted, shown, size(desktop)));
 	report.failures.push(...besideFailures(wanted, shown, size(desktop)));
 	report.failures.push(...rightEndFailures(wanted, shown, size(desktop), kind === 'component'));
@@ -162,25 +162,6 @@ async function swapFailures(
 	return [...unseen, ...fixedContent(rows, held, after, size(desktop))];
 }
 
-const noExample = (target: string, desktop: Viewport): RowFailure => ({
-	...{ row: target, check: 'example', viewport: size(desktop) },
-	expected: `example props exported from ${target} (<script module> export const example)`,
-	seen: 'no `example` export'
-});
-
-const missing = (rows: ContractRow[], sight: PageSight, viewport: string): RowFailure[] =>
-	rows.flatMap((row, index) =>
-		sight.rows[index].ok
-			? []
-			: [
-					{
-						...{ row: row.id, check: 'example' as const, viewport },
-						expected: `${label(row)} ${row.kind === 'text' ? 'visible to a person' : 'reachable by role and name'}`,
-						seen: sight.rows[index].seen
-					}
-				]
-	);
-
 /**
  * One render in the browser: the part's markup inside the project's page, pictured. A part the
  * design crops is as wide as its crop there, except at the phone size; its example render at
@@ -205,7 +186,8 @@ function looker(
 		const loose = (rows.struck ?? []).map((text) => text.value);
 		const first = full && name === 'example';
 		const proof = draw.proof && first ? proofShot(draw.proof) : undefined;
-		const layouts = name === 'example' ? layoutsAt(draw.layouts, viewport, draw.desktop) : undefined;
+		const layouts =
+			name === 'example' ? layoutsAt(draw.layouts, viewport, draw.desktop) : undefined;
 		const seen = { html: document, viewport, rows: rows.rows, values, shot, whole, loose };
 		const look = { ...seen, proof, layouts, screen: name === 'phone' };
 		const sight = await page.look(look);

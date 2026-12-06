@@ -28,9 +28,11 @@ export function tokenSaid(row: ContractRow, seen: SeenLook): LookSaid {
  */
 function standsFor(icon: PartIcon, built: SeenIcon[], taken: Set<number>): number | undefined {
 	const same = built
-		.flatMap(({ points }, at) =>
-			points && !taken.has(at) ? [{ at, gap: iconGap(icon.points, points) }] : []
-		)
+		.flatMap(({ points, name }, at) => {
+			if (!points || taken.has(at)) return [];
+			if (icon.name && name && name !== icon.name) return [];
+			return [{ at, gap: iconGap(icon.points, points) }];
+		})
 		.filter(({ gap }) => gap <= sameIcon)
 		.sort((one, other) => one.gap - other.gap);
 	return (same.find(({ at }) => !iconPaintSaid(icon, built[at])) ?? same[0])?.at;
@@ -52,8 +54,12 @@ function iconFailure(icon: PartIcon, other: SeenIcon | undefined, drawn: [number
 	const none = `no icon: the part draws ${count(drawn[0])} where the design draws ${drawn[1]}`;
 	const seen = other ? `another icon${other.mark ? `: ${other.mark}` : ''}` : none;
 	const beside = icon.by ? ` beside "${icon.by}"` : '';
+	const named = icon.name ? ` [${icon.name}]` : '';
 	const mark = icon.mark ? `: ${icon.mark}` : '';
-	return { expected: `the icon${beside} (${icon.id}) drawn as the design has it${mark}`, seen };
+	return {
+		expected: `the icon${beside}${named} (${icon.id}) drawn as the design has it${mark}`,
+		seen
+	};
 }
 
 /**

@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { matchHubIcon } from '../../../../packages/reports/src/utils/shared-primitives/hubIcons';
 import type { designTree } from './buildDesignTree';
 import type { DesignElement } from './buildPartRows.types';
 import type { ElementLooks } from './designLook.types';
@@ -69,7 +70,12 @@ export function partIcons(region: DesignElement[], source: IconSource): PartIcon
 			[words, at] = [wordsOf(tree, at.id), tree.byId.get(at.parent)];
 		const said = words.length > 48 ? `${words.slice(0, 45)}...` : words;
 		const tile = iconTile(element, source);
-		const more = { ...(said ? { by: said } : {}), ...(tile ? { tile } : {}) };
+		const name = matchHubIcon({ name: icon.name, mark: icon.mark, by: said });
+		const more = {
+			...(name ? { name } : {}),
+			...(said ? { by: said } : {}),
+			...(tile ? { tile } : {})
+		};
 		return [{ id: element.id, box: element.rect, ...icon, ...more }];
 	});
 }

@@ -1,0 +1,179 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.shared-primitives-hub-icons",
+	"uid": "u_ot3pysc43q",
+	"kind": "function",
+	"title": "hubIcons",
+	"responsibility": "Provides the canonical Hub icon set, SVG serialization, and icon-name matching shared by the design drawer, build plans, build briefs, part judge, and Hub UI.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/utils/shared-primitives/hubIcons.ts",
+			"packages/reports/src/utils/shared-primitives/hubIcons.types.ts"
+		],
+		"symbols": [
+			"hubSidebarIconOrder",
+			"hubIcons",
+			"hubIconSvg",
+			"isHubIconName",
+			"matchHubIcon",
+			"HubIconDef",
+			"HubIconMatchInput",
+			"HubIconName",
+			"HubIconShape",
+			"HubSidebarIconName",
+			"HubSidebarIconName",
+			"HubIconName",
+			"HubIconShape",
+			"HubIconDef",
+			"HubIconMatchInput"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "hubIconSvg.name",
+				"type": "HubIconName",
+				"required": true,
+				"description": "Canonical Hub icon identifier to serialize into SVG markup."
+			},
+			{
+				"name": "hubIconSvg.className",
+				"type": "string",
+				"required": false,
+				"default": "",
+				"description": "Optional CSS class attribute applied to the serialized root SVG element."
+			},
+			{
+				"name": "isHubIconName.value",
+				"type": "string",
+				"required": true,
+				"description": "Candidate string checked against the canonical Hub icon catalog keys."
+			},
+			{
+				"name": "matchHubIcon.input",
+				"type": "HubIconMatchInput",
+				"required": true,
+				"description": "Explicit icon name, raw SVG markup, or adjacent nav label used to identify a canonical Hub icon."
+			}
+		],
+		"outputs": [
+			{
+				"name": "hubSidebarIconOrder",
+				"type": "readonly HubSidebarIconName[]",
+				"description": "Ordered list of the eight canonical Hub sidebar navigation icon names."
+			},
+			{
+				"name": "hubIcons",
+				"type": "Record<HubIconName, HubIconDef>",
+				"description": "Map from canonical Hub icon names to their viewBox and vector shape definitions."
+			},
+			{
+				"name": "hubIconSvg",
+				"type": "string",
+				"description": "Rendered SVG element string carrying data-icon for the requested Hub icon."
+			},
+			{
+				"name": "isHubIconName",
+				"type": "value is HubIconName",
+				"description": "Type guard indicating whether the value names a canonical Hub icon."
+			},
+			{
+				"name": "matchHubIcon",
+				"type": "HubIconName | undefined",
+				"description": "Matched canonical Hub icon name, or undefined when the icon is not in the catalog."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "hubIconSvg",
+				"inputs": [
+					{
+						"name": "hubIconSvg.name",
+						"type": "HubIconName",
+						"required": true,
+						"description": "Canonical Hub icon identifier to serialize into SVG markup."
+					},
+					{
+						"name": "hubIconSvg.className",
+						"type": "string",
+						"required": false,
+						"default": "",
+						"description": "Optional CSS class attribute applied to the serialized root SVG element."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hubIconSvg",
+						"type": "string",
+						"description": "Rendered SVG element string carrying data-icon for the requested Hub icon."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isHubIconName",
+				"inputs": [
+					{
+						"name": "isHubIconName.value",
+						"type": "string",
+						"required": true,
+						"description": "Candidate string checked against the canonical Hub icon catalog keys."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isHubIconName",
+						"type": "value is HubIconName",
+						"description": "Type guard indicating whether the value names a canonical Hub icon."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "matchHubIcon",
+				"inputs": [
+					{
+						"name": "matchHubIcon.input",
+						"type": "HubIconMatchInput",
+						"required": true,
+						"description": "Explicit icon name, raw SVG markup, or adjacent nav label used to identify a canonical Hub icon."
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchHubIcon",
+						"type": "HubIconName | undefined",
+						"description": "Matched canonical Hub icon name, or undefined when the icon is not in the catalog."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/utils/shared-primitives/hubIcons.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/utils/shared-primitives/hubIcons.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

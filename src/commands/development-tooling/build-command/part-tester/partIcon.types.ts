@@ -12,6 +12,8 @@ export type IconPoints = number[];
 /** One icon as a page draws it. */
 export interface IconLook {
 	points: IconPoints;
+	/** Canonical icon name from the shared Hub icon set (`data-icon`), when known. */
+	name?: string;
 	/** Its markup without classes, when short enough to be told. */
 	mark?: string;
 	/** The colour most of its line is drawn in, as seen on white: a stroke's, else a fill's. */

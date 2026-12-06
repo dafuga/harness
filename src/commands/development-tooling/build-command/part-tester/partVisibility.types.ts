@@ -48,6 +48,13 @@ export interface WantedRow {
 	look?: { paint?: string[]; focused?: boolean };
 }
 
+/** One visible text that overflows its part container or is horizontally clipped. */
+export interface ClippedText {
+	text: string;
+	fullWidth: number;
+	shownWidth: number;
+}
+
 /** The page's answer for a list of rows and a list of loose values. */
 export interface PageSight extends Partial<PartLookSight> {
 	rows: Sighting[];
@@ -77,4 +84,8 @@ export interface PageSight extends Partial<PartLookSight> {
 	slot?: Edges | null;
 	/** Rows of shared layout parts drawn outside the shared component; set by the tester's page. */
 	copies?: LayoutCopy[];
+	/** Widest visible painted extent inside the part root (including overflowing descendants). */
+	contentWidth?: number;
+	/** Visible texts truncated by horizontal overflow or clipping inside the part root. */
+	clippedTexts?: ClippedText[];
 }
