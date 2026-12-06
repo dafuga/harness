@@ -9,7 +9,8 @@ import { eyeTier } from '../../../src/commands/development-tooling/build-command
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import { withTempDir } from '../../support/temporary';
 import { pictured, tierOne } from './partEyeFixture';
-import { built, designed, looking, pixel, shellPicture } from './partEyeSlotFixture';
+import { built, card, cardSlots, containerPair, containerReport } from './partEyeSlotFixture';
+import { designed, looking, pixel, shellPicture } from './partEyeSlotFixture';
 import { shellPictured, shellReport, slot } from './partEyeSlotFixture';
 import { tones } from './partPictureDraw';
 
@@ -20,13 +21,27 @@ vi.mock(
 );
 
 /** The sidebar's tier-1 fail with this picture pair, judged by the fake reviewer that looks. */
-const looked = (pair: Buffer[], report = shellReport()) =>
+const looked = (
+	pair: Buffer[],
+	report = shellReport(),
+	box?: { x: number; y: number; width: number; height: number }
+) =>
 	withTempDir('part-eye-slot-', async (folder) => {
 		const { reviewer, calls } = looking();
-		const outcome = await eyeTier(await shellPictured(folder, report, pair), {
+		const outcome = await eyeTier(await shellPictured(folder, report, pair, box), {
 			reviewer: () => reviewer
 		});
 		return { report, outcome, calls };
+	});
+
+/** Run the model reviewer (mocked) on a report and return the prompt and pictures it received. */
+const told = (report: PartReport, pair: Buffer[] = [designed(), built()]) =>
+	withTempDir('part-eye-told-', async (folder) => {
+		runner.call.mockReset();
+		runner.call.mockResolvedValue({ model: 'claude-haiku-5-5', costUsd: 0.01, data: {} });
+		const reviewer = () => eyeReviewerFrom({ model: 'haiku' }, {}, folder);
+		await eyeTier(await shellPictured(folder, report, pair), { reviewer });
+		return runner.call.mock.calls[0][1] as { prompt: string; images: Buffer[] };
 	});
 
 describe('a layout with a slot under the eye review', () => {
@@ -97,15 +112,6 @@ describe('a stored bundle of a layout with a slot', () => {
 });
 
 describe('what the reviewer is told of a slot', () => {
-	const told = (report: PartReport) =>
-		withTempDir('part-eye-told-', async (folder) => {
-			runner.call.mockReset();
-			runner.call.mockResolvedValue({ model: 'claude-sonnet-5-5', costUsd: 0.01, data: {} });
-			const reviewer = () => eyeReviewerFrom({ model: 'sonnet' }, {}, folder);
-			await eyeTier(await shellPictured(folder, report, [designed(), built()]), { reviewer });
-			return runner.call.mock.calls[0][1] as { prompt: string; images: Buffer[] };
-		});
-
 	test('the covered area is named a slot that is not judged, and the model gets it covered', async () => {
 		const { prompt, images } = await told(shellReport());
 		expect(prompt).toContain('page content slot');
@@ -183,5 +189,51 @@ describe('a slot that cannot be covered fails closed', () => {
 			const report = await pictured(folder, tierOne());
 			const reviewer = () => eyeReviewerFrom({}, { HARNESS_BUILD_MOCK_EYE: 'too-strict' }, folder);
 			expect(await eyeTier(report, { reviewer })).toBe('too-strict');
+		}));
+});
+
+describe('a container part with plan slots under the eye review', () => {
+	test('a single plan slot with room is covered alike, and outside diffs stay REAL', async () => {
+		const [origin, size] = [{ x: 10, y: 12 }, [card.width + 20, card.height + 24]];
+		const box = { ...origin, width: card.width, height: card.height };
+		const pair = containerPair([cardSlots[1]], { origin, size });
+		const { report, outcome, calls } = await looked(pair, containerReport(), box);
+		expect([outcome, report.eyeReview?.slot]).toEqual(['too-strict', 'body']);
+		expect(eyeReviewLine(report.eyeReview!)).toContain('high, body slot covered)');
+		const [{ design, built: shown }] = calls;
+		const grey = pixel(design, 50, 70);
+		expect([pixel(design, 20, 56), pixel(shown, 159, 101)]).toEqual([grey, grey]);
+		expect([pixel(design, 12, 14), pixel(design, 19, 56)]).toEqual([tones.soft, tones.page]);
+		const diff = containerPair([cardSlots[1]], { mark: tones.dark });
+		expect((await looked(diff, containerReport())).outcome).toBe('real');
+	});
+
+	test('every plan slot of a multi-slot container is covered and named in the prompt', async () => {
+		const pair = containerPair(cardSlots);
+		const report = containerReport({ slots: cardSlots });
+		const { outcome, calls } = await looked(pair, report);
+		expect([outcome, report.eyeReview?.slots]).toEqual(['too-strict', ['toolbar', 'body']]);
+		expect(eyeReviewLine(report.eyeReview!)).toContain('high, toolbar, body slots covered)');
+		const [{ design, built: shown }] = calls;
+		expect([pixel(design, 20, 20), pixel(design, 20, 60)]).toEqual([
+			pixel(shown, 20, 20),
+			pixel(shown, 20, 60)
+		]);
+		expect([pixel(design, 20, 38), pixel(shown, 20, 38)]).toEqual([tones.page, tones.page]);
+		const { prompt, images } = await told(containerReport({ slots: cardSlots }), pair);
+		expect(prompt).toMatch(/toolbar and body slots.*are not judged/);
+		expect(pixel(images[0], 20, 60)).toEqual(pixel(images[1], 20, 60));
+	});
+
+	test('container plan slots that cannot be covered fail closed', () =>
+		withTempDir('part-eye-container-closed-', async (folder) => {
+			const whole = [{ part: 'All', prop: 'children', box: card, frame: true as const }];
+			for (const more of [{ advisory: undefined }, { slots: whole }]) {
+				const report = await shellPictured(folder, containerReport(more), containerPair());
+				const reviewer = () =>
+					eyeReviewerFrom({}, { HARNESS_BUILD_MOCK_EYE: 'too-strict' }, folder);
+				expect(await eyeTier(report, { reviewer })).toBe('not-run');
+				expect(report.notes).toEqual([expect.stringMatching(/^eye review did not run: .*slot/)]);
+			}
 		}));
 });
