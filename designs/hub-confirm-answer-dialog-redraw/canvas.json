@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "HubConfirmAnswerDialog: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "HubConfirmAnswerDialog: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "HubConfirmAnswerDialog: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "HubConfirmAnswerDialog: phone"
+		}
+	]
+}
