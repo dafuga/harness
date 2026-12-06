@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "HubOtherAnswerDialog: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "HubOtherAnswerDialog: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "HubOtherAnswerDialog: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "HubOtherAnswerDialog: phone"
+		}
+	]
+}

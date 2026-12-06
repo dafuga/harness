@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "ProjectGatePage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "ProjectGatePage: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "ProjectGatePage: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "ProjectGatePage: phone"
+		}
+	]
+}
