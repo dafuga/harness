@@ -18,20 +18,16 @@ export function pidAlive(pid: number): boolean {
 
 export function cleanupPids(pids: readonly number[]) {
 	for (const pid of pids) {
-		try {
-			process.kill(pid, 'SIGKILL');
-		} catch {
-			// Already gone.
-		}
+		try { process.kill(pid, 'SIGKILL'); } catch { /* Already gone. */ }
 	}
 }
 
-async function spawnMockTree(attemptDir: string, token: string) {
+async function spawnMockTree(attemptDir: string, token: string, ignoreTerm = false) {
 	mkdirSync(attemptDir, { recursive: true });
 	const pidsFile = join(attemptDir, 'pids.json');
 	const agentFile = join(attemptDir, 'agent.cjs');
 	const script = join(attemptDir, 'launch.sh');
-	writeFileSync(agentFile, mockAgentSource(pidsFile));
+	writeFileSync(agentFile, mockAgentSource(pidsFile, ignoreTerm));
 	writeFileSync(
 		script,
 		`#!/bin/sh\nexec >/dev/null 2>&1\n${JSON.stringify(process.execPath)} ${JSON.stringify(agentFile)} "$1/brief.md"\n`,
@@ -43,10 +39,10 @@ async function spawnMockTree(attemptDir: string, token: string) {
 	return JSON.parse(readFileSync(pidsFile, 'utf8')) as { sh: number; agent: number; grand: number };
 }
 
-function mockAgentSource(pidsFile: string) {
-	return `const { spawn } = require('node:child_process');
+function mockAgentSource(pidsFile: string, ignoreTerm: boolean) {
+	return `${ignoreTerm ? "process.on('SIGTERM', () => {});\n" : ''}const { spawn } = require('node:child_process');
 const { writeFileSync } = require('node:fs');
-const grand = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
+const grand = spawn(process.execPath, ['-e', ${JSON.stringify(ignoreTerm ? "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000)" : 'setInterval(() => {}, 1000)')}], {
 	detached: true, stdio: 'ignore'
 });
 grand.unref();
@@ -66,37 +62,22 @@ export async function verifyCloseIdleAndStopProcessTree(root: string) {
 	const otherToken = trackerManagedToken(node, JSON.stringify(['other00001', 'auto-2', 1]));
 	const pids = await spawnMockTree(attemptDir, token);
 	const otherPids = await spawnMockTree(join(root, otherToken), otherToken);
-	const unrelated = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
-		detached: true,
-		stdio: 'ignore'
-	});
+	const unrelated = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { detached: true, stdio: 'ignore' });
 	unrelated.unref();
 	const stateFile = join(root, 'tmux-state.json');
 	const executable = join(root, 'tmux-close-fixture');
-	writeFileSync(executable, `#!${process.execPath}\n${closeTmuxFixture(stateFile)}`, {
-		mode: 0o700
-	});
-	writeFileSync(
-		join(attemptDir, 'receipt.json'),
-		JSON.stringify({ node, key, itemId, runId: 7, token, tmux: 'auto-gem100-r7', issuedAt: 1_800_000_000_000 })
-	);
+	writeFileSync(executable, `#!${process.execPath}\n${closeTmuxFixture(stateFile)}`, { mode: 0o700 });
+	writeFileSync(join(attemptDir, 'receipt.json'), JSON.stringify({ node, key, itemId, runId: 7, token, tmux: 'auto-gem100-r7', issuedAt: 1_800_000_000_000 }));
 	try {
 		await proveCloseGuards({ executable, node, stateFile, token, otherToken, pids, unrelated: unrelated.pid! });
 		await proveCloseAndStopTree({ root, executable, node, stateFile, itemId, attemptDir, token, otherToken, pids, otherPids, unrelated: unrelated.pid! });
+		await proveMb2AquaSigkill({ root, executable, stateFile });
 	} finally {
 		cleanupPids([pids.sh, pids.agent, pids.grand, otherPids.sh, otherPids.agent, otherPids.grand, unrelated.pid!]);
 	}
 }
 
-async function proveCloseGuards(input: {
-	executable: string;
-	node: string;
-	stateFile: string;
-	token: string;
-	otherToken: string;
-	pids: { sh: number; agent: number; grand: number };
-	unrelated: number;
-}) {
+async function proveCloseGuards(input: { executable: string; node: string; stateFile: string; token: string; otherToken: string; pids: { sh: number; agent: number; grand: number }; unrelated: number }) {
 	const { executable, node, stateFile, token, otherToken, pids, unrelated } = input;
 	const tmux = new TrackerTmuxAdapter({ executable, node });
 	const signal = new AbortController().signal;
@@ -170,20 +151,51 @@ async function proveCloseAndStopTree(input: {
 	}
 }
 
+async function proveMb2AquaSigkill({ root, executable, stateFile }: { root: string; executable: string; stateFile: string }) {
+	const node = 'harbor-mbp-2';
+	const socket = 'tracker-claude-aqua';
+	const itemId = 'mb2gem0001';
+	const key = JSON.stringify([itemId, 'auto-mb2', 1]);
+	const token = trackerManagedToken(node, key);
+	const attemptDir = join(root, token);
+	const pids = await spawnMockTree(attemptDir, token, true);
+	writeFileSync(
+		join(attemptDir, 'receipt.json'),
+		JSON.stringify({ node, key, itemId, runId: 12, token, tmux: 'auto-mb2gem-r12', socket, issuedAt: 1_800_000_000_000 })
+	);
+	try {
+		const tmux = new TrackerTmuxAdapter({ executable, node });
+		const signal = new AbortController().signal;
+		writeFileSync(stateFile, JSON.stringify({ 'auto-mb2gem-r12': { id: '%12', pid: pids.sh, token, socket, screen: 'MOCK\n' } }));
+		const [aquaPane] = await tmux.scan(signal);
+		expect(aquaPane?.key.startsWith(`${socket}:`)).toBe(true);
+		await expect(tmux.closeIdle({ pane: aquaPane, cli: 'gemini', attempt: token, force: true, stillComplete: () => true }, signal)).resolves.toBe(true);
+		expect([pidAlive(pids.sh), pidAlive(pids.agent), pidAlive(pids.grand)]).toEqual([false, false, false]);
+		expect(JSON.parse(readFileSync(stateFile, 'utf8'))).toEqual({});
+	} finally {
+		cleanupPids([pids.sh, pids.agent, pids.grand]);
+	}
+}
+
 function closeTmuxFixture(stateFile: string) {
 	return `
 const fs = require('node:fs');
 const args = process.argv.slice(2);
 const state = JSON.parse(fs.readFileSync(${JSON.stringify(stateFile)}, 'utf8'));
+const socket = args[0] === '-L' ? args[1] : 'default';
 const cmdIndex = args[0] === '-L' ? 2 : 0;
 const cmd = args[cmdIndex];
 const rest = args.slice(cmdIndex + 1);
+const onSocket = Object.entries(state).filter(([, s]) => (s.socket ?? 'default') === socket);
 const line = (n, s) => [n, 1800000000, 71, s.id, s.pid, 1800000000, 2, 2, 0, 0, 0, 0, 1, 1, 'sh'].join('|');
 const targetArg = rest.includes('-t') ? rest[rest.indexOf('-t') + 1] : '';
-const find = () => { const c = targetArg.replace(/^=/, ''); return state[c] ? [c, state[c]] : Object.entries(state).find(([, s]) => s.id === c); };
+const find = () => { const c = targetArg.replace(/^=/, ''); return onSocket.find(([n, s]) => n === c || s.id === c); };
 if (cmd === 'list-panes') {
 	const fmt = rest[rest.indexOf('-F') + 1] ?? '';
-	if (!targetArg) process.stdout.write(Object.entries(state).map(([n, s]) => line(n, s)).join('\\n') + (Object.keys(state).length ? '\\n' : ''));
+	if (!targetArg) {
+		if (!onSocket.length) { process.stderr.write('no server running on ' + socket); process.exit(1); }
+		process.stdout.write(onSocket.map(([n, s]) => line(n, s)).join('\\n') + '\\n');
+	}
 	else {
 		const f = find(); if (!f) { process.stderr.write('can\\'t find session: ' + targetArg); process.exit(1); }
 		process.stdout.write((fmt === '#{pane_id}' ? f[1].id : fmt.includes('pane_pid') ? f[1].id + '|' + f[1].pid : line(f[0], f[1])) + '\\n');

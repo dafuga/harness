@@ -104,6 +104,7 @@ function mockAgyProgram(pidsLedger: string) {
 	return `const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 if (process.argv[2] === 'models') { process.stdout.write('gemini-4-hydrogen-low Gemini 4 Hydrogen (Low)\\n'); process.exit(0); }
+if (process.argv[2] === 'usage') { process.stdout.write(JSON.stringify({ status: 'SUCCESS', response: 'Gemini Models\\tWeekly Limit Remaining\\t100%\\nGemini Models\\tFive Hour Limit Remaining\\t100%' })); process.exit(0); }
 const grand = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { detached: true, stdio: 'ignore' });
 grand.unref();
 const ledger = fs.existsSync(${JSON.stringify(pidsLedger)}) ? JSON.parse(fs.readFileSync(${JSON.stringify(pidsLedger)}, 'utf8')) : {};
