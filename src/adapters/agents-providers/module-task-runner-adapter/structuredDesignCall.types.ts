@@ -15,4 +15,6 @@ export type DesignCall = {
 	limitMs?: number;
 	/** Told once the call holds its reservation, with the milliseconds it waited for it. */
 	onAdmitted?: (queuedMs: number) => void;
+	/** How long the call may wait for a resource reservation before failing. */
+	waitTimeoutMs?: number;
 };

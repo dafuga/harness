@@ -21,6 +21,7 @@ export type Receipt = {
 	model: string;
 	effort: string;
 	minutes: number;
+	queuedMinutes?: number;
 	costUsd: number;
 	usage?: unknown;
 };

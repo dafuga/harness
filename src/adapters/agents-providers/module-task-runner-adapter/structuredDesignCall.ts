@@ -87,7 +87,8 @@ export async function structuredDesignCall(cwd: string, rawRequest: DesignCall) 
 			intelligence: request.effort,
 			cwd,
 			prompt: spec.prompt,
-			signal: request.signal ?? new AbortController().signal
+			signal: request.signal ?? new AbortController().signal,
+			waitTimeoutMs: request.waitTimeoutMs
 		};
 		const response = await taskProcess(spec.command, input, (queued) => {
 			request.onAdmitted?.(performance.now() - asked);
