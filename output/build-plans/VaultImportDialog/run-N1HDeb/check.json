@@ -1,0 +1,161 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "VaultImportDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole page: the Password import request panel with its Import and Services sections, the Face ID and Deny buttons, and the empty beige page background at left. Nothing is cut off and no neighbouring part appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d906d3425c2bb4f38b81594e8e969bb70ae1ff33f212ed7ff659bd2525c7ee96",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Import section",
+      "image": "main-1.png",
+      "elementIds": [
+        "e10"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the IMPORT heading and all four rows (Broker, Source, Entries, Time left) inside the complete rounded card.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Services section",
+      "image": "main-2.png",
+      "elementIds": [
+        "e25"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the SERVICES heading and the Service name / example.com row inside the complete rounded card with its bottom edge visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2c52d96294a850e01614aa1570a2e1f16ad4d34c18e42d84b697400a876a570a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Dialog frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full dialog is visible at about 520x800: the header with title and close icon, the Import rows, the Services row, and both the Import with Face ID and Deny buttons. No edge is cut off and nothing lies beside the dialog.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3d66a106e26bacc187f0d46dba4d8d2b8454ea4e8262c9a23fd82dd3358f0d3f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Page header",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e4"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The header bar shows the full 'Password import request' title and the close X control with its bottom border. Nothing beside it is included and nothing is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ead54afa95a6fb1c6f6ba4836c07ef07f051365b6be3318a06de77de0e94db9e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon only close button",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e6"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole rounded square button outline is visible, with all corners intact and the X glyph centered inside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Details list",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e12",
+        "e27"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both lists are complete with their rounded borders: the Import list shows four rows (Broker, Source, Entries, Time left) and the Services list shows one row (Service name). The plain gap between them is left-out content, not a fault.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9dd7f88be31c76253de183c344cf5178584a4e1dc7bc94d806d7f004736839bb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Detail row",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e16"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "One full row is shown with its label 'Source' and value 'Grok Bot' centered vertically and its bottom divider visible. Nothing is cut off and no other content is present.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1362fdbf552e9dad182f1a6ea03d27e17da9d6b623d9d8786dfbe9e7009930ac",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label value pair",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e14",
+        "e15"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the grey label 'Broker' and the bold value 'Studio Mac' together in one detail row, both complete, with nothing extra beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a487e18a5d84d8dafcc9f0a7af4f311ac5d0adab290f93d21d134049285bb3b0",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Action button",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e32"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole full-width dark gold button with rounded corners on all sides and the complete 'Import with Face ID' label, with nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8377373fe5f1104a5f53f08cff18685404ea6240333258ee770ef2e4e6e1ca77",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 10,
+  "layout": 0,
+  "main": 3,
+  "shared": 7,
+  "behaviors": 6,
+  "chargedAttempts": 16
+}

@@ -1,0 +1,1112 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "VaultImportDialog",
+    "designRevision": "3d71a605622755b385380191585e42c52c68ab42",
+    "approvalItem": "1w6mzysa5q",
+    "imageFolder": "output/build-plans/VaultImportDialog/run-N1HDeb",
+    "pictures": [
+      {
+        "name": "VaultImportDialog",
+        "file": "artboard-0.png",
+        "sha256": "d906d3425c2bb4f38b81594e8e969bb70ae1ff33f212ed7ff659bd2525c7ee96",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Import section",
+        "file": "main-1.png",
+        "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+        "width": 479,
+        "height": 200,
+        "x": 941,
+        "y": 89
+      },
+      {
+        "name": "Services section",
+        "file": "main-2.png",
+        "sha256": "2c52d96294a850e01614aa1570a2e1f16ad4d34c18e42d84b697400a876a570a",
+        "width": 479,
+        "height": 74,
+        "x": 941,
+        "y": 301
+      },
+      {
+        "name": "Dialog frame",
+        "file": "shared-0.png",
+        "sha256": "3d66a106e26bacc187f0d46dba4d8d2b8454ea4e8262c9a23fd82dd3358f0d3f",
+        "width": 520,
+        "height": 800,
+        "x": 920,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "shared-1.png",
+        "sha256": "ead54afa95a6fb1c6f6ba4836c07ef07f051365b6be3318a06de77de0e94db9e",
+        "width": 519,
+        "height": 73,
+        "x": 921,
+        "y": 0
+      },
+      {
+        "name": "Icon only close button",
+        "file": "shared-3.png",
+        "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+        "width": 40,
+        "height": 40,
+        "x": 1380,
+        "y": 14
+      },
+      {
+        "name": "Details list",
+        "file": "shared-5.png",
+        "sha256": "9dd7f88be31c76253de183c344cf5178584a4e1dc7bc94d806d7f004736839bb",
+        "width": 479,
+        "height": 263,
+        "x": 941,
+        "y": 112
+      },
+      {
+        "name": "Detail row",
+        "file": "shared-6.png",
+        "sha256": "1362fdbf552e9dad182f1a6ea03d27e17da9d6b623d9d8786dfbe9e7009930ac",
+        "width": 469,
+        "height": 42,
+        "x": 946,
+        "y": 159
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-7.png",
+        "sha256": "a487e18a5d84d8dafcc9f0a7af4f311ac5d0adab290f93d21d134049285bb3b0",
+        "width": 445,
+        "height": 25,
+        "x": 958,
+        "y": 125
+      },
+      {
+        "name": "Action button",
+        "file": "shared-8.png",
+        "sha256": "8377373fe5f1104a5f53f08cff18685404ea6240333258ee770ef2e4e6e1ca77",
+        "width": 479,
+        "height": 53,
+        "x": 941,
+        "y": 387
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0044357,
+          "minutes": 0.92228338915,
+          "queuedMinutes": 0.26040262034999995,
+          "usage": {
+            "input_tokens": 2037,
+            "output_tokens": 8464,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0019195000000000002,
+          "minutes": 1.1530791294499998,
+          "queuedMinutes": 0.9302151499833333,
+          "usage": {
+            "input_tokens": 2625,
+            "output_tokens": 3314,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0020869,
+          "minutes": 0.41927692916666637,
+          "queuedMinutes": 0.1693833852000001,
+          "usage": {
+            "input_tokens": 2644,
+            "output_tokens": 3645,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0075717,
+          "minutes": 1.26007817195,
+          "queuedMinutes": 0.22447743534999998,
+          "usage": {
+            "input_tokens": 3107,
+            "output_tokens": 14522,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.03398,
+          "minutes": 4.876949648433333,
+          "queuedMinutes": 0.22553147294999992,
+          "usage": {
+            "input_tokens": 2650,
+            "output_tokens": 67430,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0018851,
+          "minutes": 1.2496112637833343,
+          "queuedMinutes": 1.0026275324166676,
+          "usage": {
+            "input_tokens": 2536,
+            "output_tokens": 3263,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0018114000000000001,
+          "minutes": 1.1345560920833337,
+          "queuedMinutes": 0.8804820341166671,
+          "usage": {
+            "input_tokens": 2379,
+            "output_tokens": 3147,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0010627,
+          "minutes": 0.35935732038333273,
+          "queuedMinutes": 0.22046816391666652,
+          "usage": {
+            "input_tokens": 2472,
+            "output_tokens": 1631,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0079288,
+          "minutes": 1.779361553833333,
+          "queuedMinutes": 0.6837289637333326,
+          "usage": {
+            "input_tokens": 2463,
+            "output_tokens": 15365,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-4",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0019317,
+          "minutes": 1.7099119743833338,
+          "queuedMinutes": 1.4474374660333327,
+          "usage": {
+            "input_tokens": 2472,
+            "output_tokens": 3369,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.00038580000000000005,
+          "minutes": 1.470152032500001,
+          "queuedMinutes": 1.4193088391833337,
+          "usage": {
+            "input_tokens": 2353,
+            "output_tokens": 301,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0031905,
+          "minutes": 1.607296558399999,
+          "queuedMinutes": 1.1868815632833323,
+          "usage": {
+            "input_tokens": 2950,
+            "output_tokens": 5791,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0015685,
+          "minutes": 1.6954143620333324,
+          "queuedMinutes": 1.4976978545000001,
+          "usage": {
+            "input_tokens": 2870,
+            "output_tokens": 2563,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0029096,
+          "minutes": 1.9833173688333345,
+          "queuedMinutes": 1.6092747542666679,
+          "usage": {
+            "input_tokens": 2806,
+            "output_tokens": 5258,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-7",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0072276,
+          "minutes": 2.7309147524333346,
+          "queuedMinutes": 1.6767055047499986,
+          "usage": {
+            "input_tokens": 2936,
+            "output_tokens": 13868,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-12",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.001068,
+          "minutes": 0.8896506517833331,
+          "queuedMinutes": 0.7532885766499986,
+          "usage": {
+            "input_tokens": 2320,
+            "output_tokens": 1672,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 25.2412111986,
+      "costUsd": 0.08096350000000001,
+      "artboard": "designs/vault-import-dialog/Desktop.html",
+      "artboardBlob": "57f8dce9adca03b64192d78c479c5f99983dbd99"
+    },
+    "main": [
+      {
+        "name": "VaultImportDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Import section",
+        "description": "Block (472x192) with an \"Import\" heading above four stacked label and value rows: Broker \"Studio Mac\", Source \"Grok Bot\", Entries \"1\", and Time left \"42s\".",
+        "usedBy": [
+          "VaultImportDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Services section",
+        "description": "Block (472x64) with a \"Services\" heading above one label and value row: Service name \"example.com\".",
+        "usedBy": [
+          "VaultImportDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Dialog frame",
+        "description": "Dialog panel about 520 by 800 that holds the password import request header, the Import and Services sections, and the decision buttons.",
+        "usedBy": [
+          "VaultImportDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "DialogFrame",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Page header",
+        "description": "Header bar at the top of the dialog, about 520 by 72, holding the request title and the close control.",
+        "usedBy": [
+          "VaultImportDialog"
+        ],
+        "decision": "adapt",
+        "designMatch": "PageHeader",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Icon only close button",
+        "description": "About 32 by 32 icon only control with a 16 px close glyph and the accessible label Close.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Details list",
+        "description": "Stacked list that groups detail rows under a section heading. The Import list holds four rows and the Services list holds one.",
+        "usedBy": [
+          "Import section",
+          "Services section"
+        ],
+        "decision": "reuse",
+        "designMatch": "DetailsList",
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Detail row",
+        "description": "Row about 472 by 40 showing one detail as a label and a value, for example Broker with Studio Mac or Service name with example.com.",
+        "usedBy": [
+          "Import section",
+          "Services section"
+        ],
+        "decision": "reuse",
+        "designMatch": "DetailRow",
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Label text and value text shown together inside each detail row.",
+        "usedBy": [
+          "Import section",
+          "Services section"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabelValuePair",
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Action button",
+        "description": "Full width button about 472 by 48 labeled Import with Face ID that confirms the password import. Also covers \"Deny\".",
+        "usedBy": [
+          "Dialog frame"
+        ],
+        "decision": "adapt",
+        "designMatch": "ConfirmAnswerButton",
+        "image": "shared-8.png",
+        "styleVariants": [
+          {
+            "style": "bg:rgb(250, 252, 254);fg:rgb(161, 24, 31);border:rgb(232, 160, 163)",
+            "label": "Deny",
+            "elementId": "e33",
+            "usedBy": [
+              "VaultImportDialog",
+              "Dialog frame"
+            ]
+          }
+        ]
+      }
+    ],
+    "data": [
+      {
+        "name": "password import request store",
+        "description": "Holds the pending password import request details shown in the dialog, including its expiry time and covered services, and the request's current status.",
+        "usedBy": [
+          "VaultImportDialog",
+          "VaultImportDialog import section",
+          "VaultImportDialog services section",
+          "VaultImportDialog decision buttons"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "password import request API client",
+        "description": "Loads the pending password import request for the dialog and submits the approve or deny decision for that request.",
+        "usedBy": [
+          "password import decision actions",
+          "vault import dialog controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "import request countdown",
+        "description": "Calculates the seconds left before the pending import request expires from its expiry time and signals when time runs out.",
+        "usedBy": [
+          "VaultImportDialog import section",
+          "vault import dialog controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "biometric verification client",
+        "description": "Requests biometric user verification from the device before an import is approved and reports whether the verification succeeded or was cancelled.",
+        "usedBy": [
+          "password import decision actions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "password import decision actions",
+        "description": "Approve runs biometric verification before submitting the decision; deny submits the decision directly. Both paths record the outcome in the request store.",
+        "usedBy": [
+          "VaultImportDialog Import with Face ID button",
+          "VaultImportDialog Deny button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "vault import dialog controller",
+        "description": "Opens the dialog for a given password import request, closes it on dismiss, on a completed decision, or when the request expires, and keeps the store, countdown, and decision actions in sync.",
+        "usedBy": [
+          "VaultImportDialog",
+          "VaultImportDialog Close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": []
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "VaultImportDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole page: the Password import request panel with its Import and Services sections, the Face ID and Deny buttons, and the empty beige page background at left. Nothing is cut off and no neighbouring part appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d906d3425c2bb4f38b81594e8e969bb70ae1ff33f212ed7ff659bd2525c7ee96",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Import section",
+        "image": "main-1.png",
+        "elementIds": [
+          "e10"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the IMPORT heading and all four rows (Broker, Source, Entries, Time left) inside the complete rounded card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Services section",
+        "image": "main-2.png",
+        "elementIds": [
+          "e25"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the SERVICES heading and the Service name / example.com row inside the complete rounded card with its bottom edge visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2c52d96294a850e01614aa1570a2e1f16ad4d34c18e42d84b697400a876a570a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Dialog frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full dialog is visible at about 520x800: the header with title and close icon, the Import rows, the Services row, and both the Import with Face ID and Deny buttons. No edge is cut off and nothing lies beside the dialog.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3d66a106e26bacc187f0d46dba4d8d2b8454ea4e8262c9a23fd82dd3358f0d3f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Page header",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e4"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The header bar shows the full 'Password import request' title and the close X control with its bottom border. Nothing beside it is included and nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ead54afa95a6fb1c6f6ba4836c07ef07f051365b6be3318a06de77de0e94db9e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon only close button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e6"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole rounded square button outline is visible, with all corners intact and the X glyph centered inside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Details list",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e12",
+          "e27"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both lists are complete with their rounded borders: the Import list shows four rows (Broker, Source, Entries, Time left) and the Services list shows one row (Service name). The plain gap between them is left-out content, not a fault.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9dd7f88be31c76253de183c344cf5178584a4e1dc7bc94d806d7f004736839bb",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Detail row",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e16"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "One full row is shown with its label 'Source' and value 'Grok Bot' centered vertically and its bottom divider visible. Nothing is cut off and no other content is present.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1362fdbf552e9dad182f1a6ea03d27e17da9d6b623d9d8786dfbe9e7009930ac",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e14",
+          "e15"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the grey label 'Broker' and the bold value 'Studio Mac' together in one detail row, both complete, with nothing extra beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a487e18a5d84d8dafcc9f0a7af4f311ac5d0adab290f93d21d134049285bb3b0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Action button",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e32"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole full-width dark gold button with rounded corners on all sides and the complete 'Import with Face ID' label, with nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8377373fe5f1104a5f53f08cff18685404ea6240333258ee770ef2e4e6e1ca77",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 0,
+    "main": 3,
+    "shared": 7,
+    "behaviors": 6,
+    "chargedAttempts": 16
+  },
+  "inputs": {
+    "manifest": "designs/pages/VaultImportDialog.json",
+    "artboards": [
+      {
+        "name": "Vault import: desktop",
+        "path": "designs/vault-import-dialog/Desktop.html",
+        "blob": "57f8dce9adca03b64192d78c479c5f99983dbd99"
+      },
+      {
+        "name": "VaultImportDialog: phone",
+        "path": "designs/vault-import-dialog/Phone.html",
+        "blob": "a61b3826106e975267ef8035fe6617cc4e27a41d"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "password import request store",
+          "description": "Holds the pending password import request details shown in the dialog, including its expiry time and covered services, and the request's current status.",
+          "usedBy": [
+            "VaultImportDialog",
+            "VaultImportDialog import section",
+            "VaultImportDialog services section",
+            "VaultImportDialog decision buttons"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "password import request API client",
+          "description": "Loads the pending password import request for the dialog and submits the approve or deny decision for that request.",
+          "usedBy": [
+            "password import decision actions",
+            "vault import dialog controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "import request countdown",
+          "description": "Calculates the seconds left before the pending import request expires from its expiry time and signals when time runs out.",
+          "usedBy": [
+            "VaultImportDialog import section",
+            "vault import dialog controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "biometric verification client",
+          "description": "Requests biometric user verification from the device before an import is approved and reports whether the verification succeeded or was cancelled.",
+          "usedBy": [
+            "password import decision actions"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "password import decision actions",
+          "description": "Approve runs biometric verification before submitting the decision; deny submits the decision directly. Both paths record the outcome in the request store.",
+          "usedBy": [
+            "VaultImportDialog Import with Face ID button",
+            "VaultImportDialog Deny button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "vault import dialog controller",
+          "description": "Opens the dialog for a given password import request, closes it on dismiss, on a completed decision, or when the request expires, and keeps the store, countdown, and decision actions in sync.",
+          "usedBy": [
+            "VaultImportDialog",
+            "VaultImportDialog Close button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Import section",
+          "description": "Block (472x192) with an \"Import\" heading above four stacked label and value rows: Broker \"Studio Mac\", Source \"Grok Bot\", Entries \"1\", and Time left \"42s\"."
+        },
+        {
+          "name": "Services section",
+          "description": "Block (472x64) with a \"Services\" heading above one label and value row: Service name \"example.com\"."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Dialog frame",
+          "description": "Dialog panel about 520 by 800 that holds the password import request header, the Import and Services sections, and the decision buttons.",
+          "usedBy": [
+            "VaultImportDialog"
+          ],
+          "decision": "reuse",
+          "library": "DialogFrame"
+        },
+        {
+          "name": "Page header",
+          "description": "Header bar at the top of the dialog, about 520 by 72, holding the request title and the close control.",
+          "usedBy": [
+            "VaultImportDialog"
+          ],
+          "decision": "adapt",
+          "library": "PageHeader"
+        },
+        {
+          "name": "Icon only close button",
+          "description": "About 32 by 32 icon only control with a 16 px close glyph and the accessible label Close.",
+          "usedBy": [
+            "Page header"
+          ],
+          "decision": "reuse",
+          "library": "IconOnlyCloseButton"
+        },
+        {
+          "name": "Details list",
+          "description": "Stacked list that groups detail rows under a section heading. The Import list holds four rows and the Services list holds one.",
+          "usedBy": [
+            "Import section",
+            "Services section"
+          ],
+          "decision": "reuse",
+          "library": "DetailsList"
+        },
+        {
+          "name": "Detail row",
+          "description": "Row about 472 by 40 showing one detail as a label and a value, for example Broker with Studio Mac or Service name with example.com.",
+          "usedBy": [
+            "Import section",
+            "Services section"
+          ],
+          "decision": "reuse",
+          "library": "DetailRow"
+        },
+        {
+          "name": "Label value pair",
+          "description": "Label text and value text shown together inside each detail row.",
+          "usedBy": [
+            "Import section",
+            "Services section"
+          ],
+          "decision": "reuse",
+          "library": "LabelValuePair"
+        },
+        {
+          "name": "Action button",
+          "description": "Full width button about 472 by 48 labeled Import with Face ID that confirms the password import. Also covers \"Deny\".",
+          "usedBy": [
+            "Dialog frame"
+          ],
+          "decision": "adapt",
+          "library": "ConfirmAnswerButton",
+          "styleVariants": [
+            {
+              "style": "bg:rgb(250, 252, 254);fg:rgb(161, 24, 31);border:rgb(232, 160, 163)",
+              "label": "Deny",
+              "elementId": "e33",
+              "usedBy": [
+                "VaultImportDialog",
+                "Dialog frame"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "VaultImportDialog",
+      "file": "artboard-0.png",
+      "sha256": "d906d3425c2bb4f38b81594e8e969bb70ae1ff33f212ed7ff659bd2525c7ee96",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Import section",
+      "file": "main-1.png",
+      "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+      "width": 479,
+      "height": 200,
+      "x": 941,
+      "y": 89
+    },
+    {
+      "name": "Services section",
+      "file": "main-2.png",
+      "sha256": "2c52d96294a850e01614aa1570a2e1f16ad4d34c18e42d84b697400a876a570a",
+      "width": 479,
+      "height": 74,
+      "x": 941,
+      "y": 301
+    },
+    {
+      "name": "Dialog frame",
+      "file": "shared-0.png",
+      "sha256": "3d66a106e26bacc187f0d46dba4d8d2b8454ea4e8262c9a23fd82dd3358f0d3f",
+      "width": 520,
+      "height": 800,
+      "x": 920,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "shared-1.png",
+      "sha256": "ead54afa95a6fb1c6f6ba4836c07ef07f051365b6be3318a06de77de0e94db9e",
+      "width": 519,
+      "height": 73,
+      "x": 921,
+      "y": 0
+    },
+    {
+      "name": "Icon only close button",
+      "file": "shared-3.png",
+      "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+      "width": 40,
+      "height": 40,
+      "x": 1380,
+      "y": 14
+    },
+    {
+      "name": "Details list",
+      "file": "shared-5.png",
+      "sha256": "9dd7f88be31c76253de183c344cf5178584a4e1dc7bc94d806d7f004736839bb",
+      "width": 479,
+      "height": 263,
+      "x": 941,
+      "y": 112
+    },
+    {
+      "name": "Detail row",
+      "file": "shared-6.png",
+      "sha256": "1362fdbf552e9dad182f1a6ea03d27e17da9d6b623d9d8786dfbe9e7009930ac",
+      "width": 469,
+      "height": 42,
+      "x": 946,
+      "y": 159
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-7.png",
+      "sha256": "a487e18a5d84d8dafcc9f0a7af4f311ac5d0adab290f93d21d134049285bb3b0",
+      "width": 445,
+      "height": 25,
+      "x": 958,
+      "y": 125
+    },
+    {
+      "name": "Action button",
+      "file": "shared-8.png",
+      "sha256": "8377373fe5f1104a5f53f08cff18685404ea6240333258ee770ef2e4e6e1ca77",
+      "width": 479,
+      "height": 53,
+      "x": 941,
+      "y": 387
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"password import request store\",\"description\":\"Holds the pending password import request details shown in the dialog, including its expiry time and covered services, and the request's current status.\",\"usedBy\":[\"VaultImportDialog\",\"VaultImportDialog import section\",\"VaultImportDialog services section\",\"VaultImportDialog decision buttons\"]},{\"name\":\"password import request API client\",\"description\":\"Loads the pending password import request for the dialog and submits the approve or deny decision for that request.\",\"usedBy\":[\"password import decision actions\",\"vault import dialog controller\"]},{\"name\":\"import request countdown\",\"description\":\"Calculates the seconds left before the pending import request expires from its expiry time and signals when time runs out.\",\"usedBy\":[\"VaultImportDialog import section\",\"vault import dialog controller\"]}]\nExisting repo modules:\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized conte\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first his\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultImportDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultImportDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultRequestReviewDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultAddLoginDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultAddLoginDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestReviewDialog.ts: Renders shared Hub navigation links, the active location, and optional count badges beside\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0019195000000000002,
+    "minutes": 1.1530791294499998,
+    "queuedMinutes": 0.9302151499833333,
+    "usage": {
+      "input_tokens": 2625,
+      "output_tokens": 3314,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "password import request store",
+        "description": "Holds the pending password import request details shown in the dialog, including its expiry time and covered services, and the request's current status.",
+        "usedBy": [
+          "VaultImportDialog",
+          "VaultImportDialog import section",
+          "VaultImportDialog services section",
+          "VaultImportDialog decision buttons"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "password import request API client",
+        "description": "Loads the pending password import request for the dialog and submits the approve or deny decision for that request.",
+        "usedBy": [
+          "password import decision actions",
+          "vault import dialog controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "import request countdown",
+        "description": "Calculates the seconds left before the pending import request expires from its expiry time and signals when time runs out.",
+        "usedBy": [
+          "VaultImportDialog import section",
+          "vault import dialog controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

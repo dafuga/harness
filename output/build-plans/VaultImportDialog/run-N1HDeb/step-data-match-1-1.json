@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"biometric verification client\",\"description\":\"Requests biometric user verification from the device before an import is approved and reports whether the verification succeeded or was cancelled.\",\"usedBy\":[\"password import decision actions\"]},{\"name\":\"password import decision actions\",\"description\":\"Approve runs biometric verification before submitting the decision; deny submits the decision directly. Both paths record the outcome in the request store.\",\"usedBy\":[\"VaultImportDialog Import with Face ID button\",\"VaultImportDialog Deny button\"]},{\"name\":\"vault import dialog controller\",\"description\":\"Opens the dialog for a given password import request, closes it on dismiss, on a completed decision, or when the request expires, and keeps the store, countdown, and decision actions in sync.\",\"usedBy\":[\"VaultImportDialog\",\"VaultImportDialog Close button\"]}]\nExisting repo modules:\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultImportDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized conte\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultRequestReviewDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultImportDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first his\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/NewDeviceAccessDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultAddLoginDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestReviewDialog.ts: Renders shared Hub navigation links, the active location, and optional count badges beside\n- packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestsPage.ts: Renders shared Hub navigation links, the active location, and optional count badges beside\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0020869,
+    "minutes": 0.41927692916666637,
+    "queuedMinutes": 0.1693833852000001,
+    "usage": {
+      "input_tokens": 2644,
+      "output_tokens": 3645,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "biometric verification client",
+        "description": "Requests biometric user verification from the device before an import is approved and reports whether the verification succeeded or was cancelled.",
+        "usedBy": [
+          "password import decision actions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "password import decision actions",
+        "description": "Approve runs biometric verification before submitting the decision; deny submits the decision directly. Both paths record the outcome in the request store.",
+        "usedBy": [
+          "VaultImportDialog Import with Face ID button",
+          "VaultImportDialog Deny button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "vault import dialog controller",
+        "description": "Opens the dialog for a given password import request, closes it on dismiss, on a completed decision, or when the request expires, and keeps the store, countdown, and decision actions in sync.",
+        "usedBy": [
+          "VaultImportDialog",
+          "VaultImportDialog Close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

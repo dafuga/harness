@@ -1,0 +1,99 @@
+{
+  "components": [
+    {
+      "name": "Dialog frame",
+      "description": "Dialog panel about 520 by 800 that holds the password import request header, the Import and Services sections, and the decision buttons.",
+      "usedBy": [
+        "VaultImportDialog"
+      ],
+      "decision": "reuse",
+      "library": "DialogFrame"
+    },
+    {
+      "name": "Page header",
+      "description": "Header bar at the top of the dialog, about 520 by 72, holding the request title and the close control.",
+      "usedBy": [
+        "Header"
+      ],
+      "decision": "adapt",
+      "library": "PageHeader"
+    },
+    {
+      "name": "Page title heading",
+      "description": "Title text Password import request at the top of the dialog.",
+      "usedBy": [
+        "Header"
+      ],
+      "decision": "reuse",
+      "library": "PageTitleHeading"
+    },
+    {
+      "name": "Icon only close button",
+      "description": "About 32 by 32 icon only control with a 16 px close glyph and the accessible label Close.",
+      "usedBy": [
+        "Header"
+      ],
+      "decision": "reuse",
+      "library": "IconOnlyCloseButton"
+    },
+    {
+      "name": "Section heading",
+      "description": "Section title text for the Import and Services sections.",
+      "usedBy": [
+        "Import section",
+        "Services section"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    },
+    {
+      "name": "Details list",
+      "description": "Stacked list that groups detail rows under a section heading. The Import list holds four rows and the Services list holds one.",
+      "usedBy": [
+        "Import section",
+        "Services section"
+      ],
+      "decision": "reuse",
+      "library": "DetailsList"
+    },
+    {
+      "name": "Detail row",
+      "description": "Row about 472 by 40 showing one detail as a label and a value, for example Broker with Studio Mac or Service name with example.com.",
+      "usedBy": [
+        "Import section",
+        "Services section"
+      ],
+      "decision": "reuse",
+      "library": "DetailRow"
+    },
+    {
+      "name": "Label value pair",
+      "description": "Label text and value text shown together inside each detail row.",
+      "usedBy": [
+        "Import section",
+        "Services section"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "Action button",
+      "description": "Full width button about 472 by 48 labeled Import with Face ID that confirms the password import.",
+      "usedBy": [
+        "Decision buttons"
+      ],
+      "decision": "adapt",
+      "library": "ConfirmAnswerButton"
+    },
+    {
+      "name": "Deny button",
+      "description": "Full width button about 472 by 48 labeled Deny that declines the password import request.",
+      "usedBy": [
+        "Decision buttons"
+      ],
+      "decision": "reuse",
+      "library": "DenyButton"
+    }
+  ],
+  "notes": []
+}
