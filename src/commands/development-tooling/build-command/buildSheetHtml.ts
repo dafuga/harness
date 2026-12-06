@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { SheetBand, SheetPicture, SheetVerdict } from './buildSheet.types';
+import type { RowFailure } from './part-tester/partTester.types';
 
 /** The sheet's width and the width of each of its two picture columns, in CSS pixels. */
 export const sheetWidth = 1920;
@@ -33,7 +34,7 @@ const fields = (value: unknown) =>
 	(value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
 
 /** Failures in reading order: picture, look, a look that was not judged, then every other check. */
-export function failureLines(failures: unknown[], unjudged: string[]): string[] {
+function failureLines(failures: unknown[], unjudged: string[]): string[] {
 	const place = (failure: unknown) => {
 		const at = firstChecks.indexOf(text(fields(failure).check) ?? '');
 		return at < 0 ? firstChecks.length + 1 : at;
@@ -45,6 +46,10 @@ export function failureLines(failures: unknown[], unjudged: string[]): string[] 
 		.sort((one, other) => one.at - other.at)
 		.map(({ line }) => line);
 }
+
+/** Typed failure-line formatter for structured tester failures and unjudged-look notes. */
+export const rowFailureLines = (failures: RowFailure[], unjudged: string[]): string[] =>
+	failureLines(failures, unjudged);
 
 /**
  * Pure: what the sheet shows of a tester verdict file. Fields it does not know are ignored and

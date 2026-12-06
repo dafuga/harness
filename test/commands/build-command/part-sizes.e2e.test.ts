@@ -1,13 +1,28 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
+import {
+	fixBuildJudge,
+	pageJudgmentFromReport
+} from '../../../src/commands/development-tooling/build-command/buildJudge';
+import {
+	readSheetBands,
+	writeBuildSheet
+} from '../../../src/commands/development-tooling/build-command/buildSheet';
 import type { BuildRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
-import { doneCard, mockPlan, sizesFolder, sizesRows, sizesWorkspace } from './designSizesFixture';
+import {
+	doneCard,
+	mockPlan,
+	sizesFolder,
+	sizesPage,
+	sizesRows,
+	sizesWorkspace
+} from './designSizesFixture';
 
 const target = 'packages/hub/src/components/projects-sessions/DoneCard.svelte';
+const pageTarget = 'packages/hub/src/routes/sizes/+page.svelte';
 const { PATH, HOME, TMPDIR, LD_LIBRARY_PATH } = process.env;
 let workspace: Awaited<ReturnType<typeof sizesWorkspace>>;
 let fixed: BuildRows;
@@ -83,5 +98,99 @@ describe('a part judged on that design', () => {
 		expect(exit).toBe(1);
 		expect(report.failures.every((row) => row.size === 'tablet')).toBe(true);
 		expect(verdicts).toEqual(every((_, size) => (size === 'tablet' ? 'fail' : 'pass')));
+	}, 180_000);
+});
+
+/** Assembled whole page wrapping the section markup at desktop, tablet and phone in both themes. */
+function assembledPage({ literal = false, tabletHeading = 24 } = {}) {
+	const ground = literal ? '#ffffff' : 'var(--hx-fixture-ground)';
+	return `<main><section><h3>Done today</h3><p>Bread and oat milk</p></section></main>
+<style>
+	main { box-sizing: border-box; min-height: 100vh; padding: 16px; background: ${ground}; color: var(--hx-fixture-ink); }
+	section { box-sizing: border-box; width: 400px; margin: 0; padding: 12px; border: 1px solid var(--hx-fixture-line); background: ${ground}; color: var(--hx-fixture-ink); font: 14px/20px Arial, sans-serif; }
+	h3 { margin: 0 0 8px; font: 700 20px/28px Arial, sans-serif; letter-spacing: 0; color: var(--hx-fixture-ink); }
+	p { margin: 0; font: 14px/20px Arial, sans-serif; }
+	@media (max-width: 1100px) { section { width: 600px; } h3 { font-size: ${tabletHeading}px; } }
+	@media (max-width: 600px) { section { width: 340px; } h3 { font-size: 18px; } }
+</style>
+`;
+}
+
+async function judgedPage(stem: string, source: string) {
+	mkdirSync(dirname(join(workspace.root, pageTarget)), { recursive: true });
+	writeFileSync(join(workspace.root, pageTarget), source);
+	const argv = ['--part', sizesPage, '--kind', 'page', '--target', pageTarget];
+	argv.push('--rows', sizesRows, '--out', out, '--stem', stem);
+	const prev = process.env.HARNESS_BUILD_MOCK_EYE;
+	process.env.HARNESS_BUILD_MOCK_EYE = 'real';
+	try {
+		const exit = await partTesterCheck(argv, workspace.root);
+		const report = JSON.parse(readFileSync(join(out, `${stem}.json`), 'utf8')) as PartReport;
+		const verdicts = report.sizes!.map(({ theme, size, verdict }) => `${theme} ${size} ${verdict}`);
+		return { exit, report, verdicts };
+	} finally {
+		if (prev === undefined) delete process.env.HARNESS_BUILD_MOCK_EYE;
+		else process.env.HARNESS_BUILD_MOCK_EYE = prev;
+	}
+}
+
+describe('an assembled kind:page judged across desktop, tablet and phone (light + dark)', () => {
+	test('passes all six viewports/themes, records receipt judgment, and renders six sheet bands', async () => {
+		const { exit, report, verdicts } = await judgedPage('page-matching', assembledPage());
+		expect(report.failures).toEqual([]);
+		expect(exit).toBe(0);
+		expect(verdicts).toEqual(every(() => 'pass'));
+		expect(pageJudgmentFromReport(report)).toEqual({
+			part: sizesPage,
+			verdict: 'pass',
+			sizes: report.sizes,
+			judged: 6,
+			passed: 6,
+			failed: 0
+		});
+		const planDir = join(workspace.root, sizesFolder);
+		const parts = [
+			{ name: sizesPage, kind: 'page' as const, image: 'artboard-0.png', stem: 'page-matching' }
+		];
+		const bands = await readSheetBands({ plan: planDir, tested: out, parts });
+		expect(
+			bands.map((band) => [band.name, band.verdict, Boolean(band.design), Boolean(band.built)])
+		).toEqual([
+			[`${sizesPage} (desktop · light)`, 'pass', true, true],
+			[`${sizesPage} (tablet · light)`, 'pass', true, true],
+			[`${sizesPage} (phone · light)`, 'pass', true, true],
+			[`${sizesPage} (desktop · dark)`, 'pass', true, true],
+			[`${sizesPage} (tablet · dark)`, 'pass', true, true],
+			[`${sizesPage} (phone · dark)`, 'pass', true, true]
+		]);
+		const sheetPath = join(out, 'page-sheet.png');
+		await writeBuildSheet({
+			...{ title: sizesPage, root: workspace.root, plan: planDir, tested: out, parts },
+			...{ out: sheetPath, ...(LD_LIBRARY_PATH ? { libs: LD_LIBRARY_PATH } : {}) }
+		});
+		expect(existsSync(sheetPath)).toBe(true);
+	}, 180_000);
+});
+
+describe('an assembled kind:page catches tablet and dark-theme mismatches', () => {
+	test('fails tablet mismatch and dark-theme mismatch on the assembled page', async () => {
+		const tablet = await judgedPage('page-tablet-fail', assembledPage({ tabletHeading: 18 }));
+		expect(tablet.exit).toBe(1);
+		expect(tablet.verdicts).toEqual(every((_, size) => (size === 'tablet' ? 'fail' : 'pass')));
+		expect(pageJudgmentFromReport(tablet.report)).toMatchObject({
+			verdict: 'fail',
+			judged: 6,
+			passed: 4,
+			failed: 2
+		});
+
+		const dark = await judgedPage('page-dark-fail', assembledPage({ literal: true }));
+		expect(dark.exit).toBe(1);
+		expect(dark.verdicts.slice(0, 3)).toEqual(every(() => 'pass').slice(0, 3));
+		expect(dark.verdicts[3]).toBe('dark desktop fail');
+		expect(pageJudgmentFromReport(dark.report)).toMatchObject({
+			verdict: 'fail',
+			judged: 6
+		});
 	}, 180_000);
 });
