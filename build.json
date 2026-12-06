@@ -3832,7 +3832,7 @@
         "image": "layout-0.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts",
         "task": "build-h1hjvd6vg6-sidebar",
         "uses": [],
         "reused": false,
@@ -3858,11 +3858,26 @@
             "minutes": 0.047459521116666535
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubRemindersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): packages/hub/src/components/shared-primitives/Sidebar.svelte [render] expected: the part renders; seen: failed to resolve \"extends\":\"./.svelte-kit/tsconfig.json\" in /home/harness/.local/state/harness/hridzp-rerun-nxr4bv/packages/reports/tsconfig.json",
+        "module": "hub.component.shared-primitives-sidebar",
+        "registered": "4edec38b8f5b01c12b4002762af95d9e353f75cb",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/sidebar.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.private-browsers-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.vault-request-review-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.vault-requests-page.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Page header",
