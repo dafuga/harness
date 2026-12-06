@@ -4206,8 +4206,22 @@
           "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte: e37 [style] expected: border 1px solid rgb(207,214,224), 36x36px, as the design draws this part (e37); seen: border 1px solid rgb(182,200,219), 40x40px | shared-4.png [picture] expected: the part 36x36 px, the size the design crop draws it (each side within 2px or 4%); seen: 40x40 px | shared-4.png [picture] expected: rgb(207,214,224) (light grey tinted blue) over 7% of the part, as in the design crop; seen: that colour over 2% of the built part; the built part is mostly rgb(242,245,250) (light grey) | shared-4.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-4.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on all four sides, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-4.png [picture] expected: text and icons as heavy as in the design crop: 23.9 pixels of full contrast against the background (within 15%); seen: 31.7 pixels: 33% heavier (bolder, larger or darker)",
+            "cause": "differs",
+            "minutes": 2.5715785592166553
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Request details section",
