@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="artboard-size" content="390x844" />
+<meta name="viewport" content="width=390" /><title>Linked Mac sheet: unlink confirmation (iPhone)</title>
+<style>:root {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #b2b8bf;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #228065;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #ad434b;
+	--hx-color-info: #4875a4;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-text: #0d1a26;
+	--hx-color-border: #d2d6dc;
+	--hx-color-primary-soft: #f3c33b38;
+	--hx-color-primary-tint: #f3c33b57;
+	--hx-color-primary-wash: #f3c33b24;
+	--hx-color-primary-line: #6e612f73;
+	--hx-color-direct: #f2e0a8;
+	--hx-color-primary-light: #ba9936;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-success-soft: #34d3992e;
+	--hx-color-success-line: #22806566;
+	--hx-color-added: #a9c8b7;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
+	--hx-color-error-soft: #f2545b1f;
+	--hx-color-error-line: #ad434b66;
+	--hx-color-removed: #dab3ae;
+	--hx-color-info-soft: #73b7ff29;
+	--hx-color-info-line: #4875a466;
+	--hx-color-indirect: #b7c4cd;
+	--hx-color-scrim: #f2efe3db;
+	--hx-color-scrim-strong: #f2efe3db;
+	--hx-color-shadow: #0d1a2629;
+	--hx-color-surface-raised: #e4e8ed;
+	--hx-color-hover: #0d1a260d;
+	--hx-color-selected: #0d1a2614;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-accent: #6e612f;
+	--hx-shadow-popover: 0 8px 24px #0d1a2629;
+	--hx-shadow-overlay: 0 16px 40px #0d1a2629;
+	--hx-shadow-dialog: 0 24px 80px #0d1a2629;
+	--hx-shadow-sheet: 0 -24px 64px #0d1a2629;
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #2c4259;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #34d399;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-info: #73b7ff;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-primary-soft: #f3c33b1f;
+	--hx-color-primary-tint: #f3c33b38;
+	--hx-color-primary-wash: #f3c33b0f;
+	--hx-color-primary-line: #f3c33b73;
+	--hx-color-direct: #5e552d;
+	--hx-color-primary-light: #f3d06b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-success-soft: #34d39924;
+	--hx-color-success-line: #34d39966;
+	--hx-color-added: #1b5b4e;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
+	--hx-color-error-soft: #f2545b24;
+	--hx-color-error-line: #f2545b66;
+	--hx-color-removed: #5d2e39;
+	--hx-color-info-soft: #73b7ff24;
+	--hx-color-info-line: #73b7ff66;
+	--hx-color-indirect: #315172;
+	--hx-color-scrim: #0d1a26cc;
+	--hx-color-scrim-strong: #0d1a26eb;
+	--hx-color-shadow: #0d1a26e6;
+	--hx-color-surface-raised: #14273a;
+	--hx-color-hover: #f2f5fa0d;
+	--hx-color-selected: #f2f5fa14;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-accent: #f3c33b;
+	--hx-shadow-popover: 0 8px 24px #0d1a26e6;
+	--hx-shadow-overlay: 0 16px 40px #0d1a26e6;
+	--hx-shadow-dialog: 0 24px 80px #0d1a26e6;
+	--hx-shadow-sheet: 0 -24px 64px #0d1a26e6;
+	color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { background: var(--hx-color-background); color: var(--hx-color-text);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+ul { list-style: none; }
+.stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.behind { padding: 32px; display: grid; gap: 12px; }
+.behind h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.row { display: flex; justify-content: space-between; align-items: center; min-height: 44px;
+  padding: 8px 0; border-bottom: 1px solid var(--hx-color-border); }
+.muted { color: var(--hx-color-text-muted); }
+.scrim { position: absolute; inset: 0; background: var(--hx-color-scrim-strong); }
+.dialog { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 480px; max-width: calc(100% - 32px); background: var(--hx-color-surface);
+  border: 1px solid var(--hx-color-border); border-radius: 16px; box-shadow: var(--hx-shadow-dialog);
+  display: grid; }
+.dialog-head { padding: 20px 24px 12px; display: grid; gap: 4px; }
+.dialog-head h1 { font-size: 18px; font-weight: 600; }
+.dialog-body { padding: 4px 24px 16px; display: grid; gap: 12px; }
+.dialog-foot { padding: 16px 24px 20px; display: flex; justify-content: space-between; gap: 12px;
+  border-top: 1px solid var(--hx-color-border); }
+.label { font-size: 12px; color: var(--hx-color-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.projects li { display: flex; justify-content: space-between; align-items: center; min-height: 44px;
+  border-bottom: 1px solid var(--hx-color-border); padding: 8px 0; }
+.projects li:last-child { border-bottom: 0; }
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--hx-color-text-supporting); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hx-color-success); display: inline-block; }
+.notice { border: 1px solid var(--hx-color-error-line); background: var(--hx-color-error-soft);
+  border-radius: 12px; padding: 12px 14px; color: var(--hx-color-text); }
+.notice strong { display: block; margin-bottom: 2px; }
+.btn { min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 10px; font: inherit;
+  border: 1px solid var(--hx-color-border-strong); background: transparent; color: var(--hx-color-text);
+  display: inline-flex; align-items: center; justify-content: center; }
+.btn-primary { background: var(--hx-color-primary); border-color: var(--hx-color-primary); color: var(--hx-color-primary-contrast); }
+.btn-danger { border-color: var(--hx-color-error-line); color: var(--hx-color-error); background: var(--hx-color-error-soft); }
+.foot-actions { display: flex; gap: 8px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: auto; transform: none; width: 100%; max-width: none;
+  border-radius: 20px 20px 0 0; box-shadow: var(--hx-shadow-sheet); border-left: 0; border-right: 0; border-bottom: 0; }
+.grip { width: 40px; height: 5px; border-radius: 3px; background: var(--hx-color-border-strong); margin: 8px auto 0; }
+.sheet .dialog-foot { flex-direction: column-reverse; }
+.sheet .dialog-foot .btn { width: 100%; }
+.sheet .foot-actions { width: 100%; flex-direction: column-reverse; }
+.sheet .foot-actions .btn { width: 100%; }
+.sheet .dialog-head { padding-top: 12px; }
+.phone-gutter { padding: 0 16px; }
+
+</style></head>
+<body class=""><div class="stage" style="width:390px;height:844px">
+<div class="behind">
+  <h2>Linked computers</h2>
+  <div class="row"><span>Work Mac</span><span class="muted">Online</span></div>
+  <div class="row"><span>Studio Mac</span><span class="muted">Offline</span></div>
+</div><div class="scrim"></div>
+<div class="grip"></div><section class="dialog sheet" role="dialog" aria-modal="true" aria-labelledby="lc-title">
+  <div class="dialog-head"><h1 id="lc-title">Unlink Work Mac?</h1>
+    <span class="muted"><span class="muted">Confirm before this Mac is removed</span></span></div>
+  <div class="dialog-body"><p>Harness will stop showing this Mac and its open projects on this account. You can link it again by signing in to Harness on the Mac.</p></div>
+  <div class="dialog-foot"><button class="btn btn-danger">Unlink this Mac</button>
+<button class="btn">Cancel</button></div>
+</section>
+</div></body></html>
