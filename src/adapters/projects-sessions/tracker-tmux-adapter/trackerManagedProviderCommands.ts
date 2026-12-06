@@ -60,7 +60,10 @@ export async function trackerManagedProviderCommand(
 	if (backend === 'docker') return dockerTrackerCommand(docker, input, briefPath);
 	if (host !== (platform === 'macos' ? 'darwin' : 'linux') || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
-	if (selection.provider === 'gemini') return trackerGeminiCommand(native, input, prompt);
+	if (selection.provider === 'gemini') {
+		const gemini = trackerGeminiCommand(native, input, prompt);
+		return gemini && { ...gemini, username: await trackerAccountName() };
+	}
 	const claudeSession = trackerClaudeSessionId(trackerManagedToken(input.node, input.key));
 	return nativeTrackerProviderCommand(native, selection, {
 		prompt,
@@ -148,7 +151,7 @@ export function trackerManagedProviderEnvironment(
 	const { home, username } = command;
 	return {
 		HOME: home,
-		...(username && { USER: username }),
+		...(username && { USER: username, LOGNAME: username }),
 		TERM: 'xterm-256color',
 		PATH: `${trackerBin}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin`
 	};
