@@ -1,5 +1,6 @@
 // @harness-uid u_r7qgepnoax
-import { isBoundRepository } from '../../../../scripts/shared-checks/boundCheckPlan';
+import type * as BoundCheckPlanModule from '../../../../scripts/shared-checks/boundCheckPlan';
+import type * as CheckSubmissionModule from '../../../../scripts/shared-checks/checkSubmission';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -127,6 +128,10 @@ function landingCommands(
 		async check(id: string, head: string, base: string) {
 			const repo = repositoryName(await command('git', ['remote', 'get-url', 'origin']));
 			const expectedTree = await command('git', ['rev-parse', head + '^{tree}']);
+			// Loaded on demand: the check scripts pull in bun-only modules the node CLI cannot import.
+			const { isBoundRepository } = (await sharedCheckModule(
+				'boundCheckPlan'
+			)) as typeof BoundCheckPlanModule;
 			const output = isBoundRepository(repo)
 				? await checkBound(cwd, id, head, signal)
 				: await checkFromRepository(command, id, head);
@@ -148,8 +153,9 @@ function landingCommands(
 }
 
 async function checkBound(cwd: string, item: string, head: string, signal: AbortSignal) {
-	const { runBoundLandingCheck } =
-		await import('../../../../scripts/shared-checks/checkSubmission');
+	const { runBoundLandingCheck } = (await sharedCheckModule(
+		'checkSubmission'
+	)) as typeof CheckSubmissionModule;
 	return runBoundLandingCheck(
 		cwd,
 		item,
@@ -215,4 +221,9 @@ function verifyReceipt(output: string, head: string, base: string, expectedTree:
 		receipt.tree !== expectedTree
 	)
 		throw new ExpectedCliError('Shared check did not verify the exact landing tree');
+}
+
+/** Load a shared-check script by computed URL so the node bundle never inlines its bun-only imports. */
+function sharedCheckModule(name: string): Promise<unknown> {
+	return import(new URL(`../../../../scripts/shared-checks/${name}.ts`, import.meta.url).href);
 }
