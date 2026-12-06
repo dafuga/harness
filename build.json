@@ -4019,6 +4019,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabelValuePair.svelte: e44 [example] expected: text \"Broker\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e45 [example] expected: text \"Atlas-Mac\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | shared-1.png [picture] expected: the part 303x34 px, the size the design crop draws it (each side within 2px or 4%); seen: 303x40 px | shared-1.png [picture] expected: the content (text and icons) 68x28 px at 1,3 from its top left corner, as in the design crop; seen: 124x34 px at 1,4 from its top left corner | shared-1.png [picture] expected: text and icons as heavy as in the design crop: 301 pixels of full contrast against the background (within 15%); seen: 474.5 pixels: 58% heavier (bolder, larger or darker) | shared-1.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 25% without one, mostly within 53x26 px at 0,5 of the part: another shape, size, weight, colour or place",
             "cause": "differs",
             "minutes": 2.5535905017
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-0zk96dmeef-label-value-pair for hub.component.shared-primitives-label-value-pair at b1f8be8d2afce825dcf3e01bf27301d2d026d82f",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.07340714306666826
           }
         ],
         "action": "edit",
