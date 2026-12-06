@@ -71,7 +71,7 @@ test('mythosRunnerArgs keeps secrets out of container args and builds mode-0600 
 	const runnerArgs = mythosRunnerRunArgs();
 	expect(runnerArgs).toContain(`--network=container:${MYTHOS_VPN_CONTAINER}`);
 	const tar = buildNordVpnSecretsTar(creds);
-	expect(tar.subarray(100, 108).toString('ascii')).toContain('0000600');
+	expect(tar.subarray(512 + 100, 512 + 108).toString('ascii')).toContain('0000600');
 });
 
 test('MythosRunnerAdapter verifies CA exit with PT host and streams API key via stdin', async () => {
@@ -87,7 +87,7 @@ test('MythosRunnerAdapter verifies CA exit with PT host and streams API key via 
 	});
 	expect(status.containerCountry).toBe('CA');
 	expect(status.hostCountry).toBe('PT');
-	expect(tarCopies[0]?.destination).toBe('/run/secrets');
+	expect(tarCopies[0]?.destination).toBe('/run');
 	expect(dockerCalls.some((c) => c[0] === 'start')).toBe(true);
 	const exitCode = await adapter.runClaude({
 		apiKey: 'sk-ant-api03-testkey1234567890abcdefghijklmnop',

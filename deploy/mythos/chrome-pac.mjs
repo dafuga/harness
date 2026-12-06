@@ -3,7 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import process from 'node:process';
 import { URL } from 'node:url';
+import { parseArgs as parseCliArgs } from 'node:util';
 
 export const MYTHOS_PAC_DOMAINS = ['claude.com', 'anthropic.com', 'claude.ai'];
 
@@ -95,4 +97,99 @@ export async function loadPlaywright() {
 		}
 		throw new Error('Playwright module is unavailable for Anthropic Console automation.');
 	}
+}
+
+export function parseConsoleArgs(argv) {
+	const env = process.env;
+	const { values } = parseCliArgs({
+		args: argv,
+		options: {
+			mode: { type: 'string', default: 'create' },
+			proxy: { type: 'string', default: 'http://127.0.0.1:18888' },
+			'profile-dir': { type: 'string', default: env.MYTHOS_CONSOLE_PROFILE ?? '' },
+			'cdp-url': { type: 'string', default: env.MYTHOS_CONSOLE_CDP ?? '' },
+			'keys-url': {
+				type: 'string',
+				default: env.MYTHOS_KEYS_URL ?? 'https://platform.claude.com/settings/keys'
+			},
+			'country-url': {
+				type: 'string',
+				default: env.MYTHOS_COUNTRY_URL ?? 'https://ipinfo.io/country'
+			},
+			'key-name': {
+				type: 'string',
+				default: `mythos-runner-${new Date().toISOString().slice(0, 10)}`
+			},
+			'revoke-id': { type: 'string', default: '' },
+			email: { type: 'string', default: 'danielfugere28@gmail.com' },
+			'alert-item': { type: 'string', default: env.MYTHOS_ALERT_ITEM ?? '' }
+		}
+	});
+	return {
+		mode: values.mode,
+		proxy: values.proxy,
+		profileDir: values['profile-dir'],
+		cdpUrl: values['cdp-url'] || (values['profile-dir'] ? '' : 'http://127.0.0.1:9333'),
+		keysUrl: values['keys-url'],
+		countryUrl: values['country-url'],
+		keyName: values['key-name'],
+		revokeKeyId: values['revoke-id'],
+		email: values.email,
+		alertItem: values['alert-item']
+	};
+}
+
+export async function readCreatedSecret(page) {
+	const deadline = Date.now() + 12_000;
+	while (Date.now() < deadline) {
+		const secret = await page.evaluate(() => {
+			const root =
+				globalThis.document.querySelector(
+					'[role="dialog"]:last-of-type, [role="alertdialog"]:last-of-type'
+				) || globalThis.document.body;
+			for (const node of root.querySelectorAll('input, textarea, code, pre, span, p, div')) {
+				const raw = ('value' in node && node.value ? node.value : node.textContent) || '';
+				const m = /sk-ant-(?!admin)[A-Za-z0-9_-]{25,}/u.exec(raw.trim());
+				if (m && !raw.includes('...')) return m[0];
+			}
+			return '';
+		});
+		if (secret) return secret;
+		await page.waitForTimeout(200);
+	}
+	throw new Error('Captured key did not match Anthropic workspace API key format.');
+}
+
+export async function lookupConsoleKeyHint(page, org, id) {
+	return page.evaluate(
+		async ({ id: targetId, org: orgId }) => {
+			const r = await globalThis
+				.fetch(`/api/console/organizations/${orgId}/api_keys`)
+				.catch(() => null);
+			const list = r?.ok ? await r.json().catch(() => null) : null;
+			const items = Array.isArray(list) ? list : (list?.data ?? []);
+			return items.find((k) => k?.id === targetId)?.partial_key_hint ?? '';
+		},
+		{ id, org }
+	);
+}
+
+export async function revokeKeyViaConsoleApi(page, org, id) {
+	const res = await page.evaluate(
+		async ({ id: targetId, org: orgId }) => {
+			for (const [m, body] of [
+				['DELETE', undefined],
+				['POST', JSON.stringify({ status: 'inactive' })]
+			]) {
+				const r = await globalThis.fetch(
+					`/api/console/organizations/${orgId}/api_keys/${encodeURIComponent(targetId)}`,
+					{ method: m, headers: body ? { 'Content-Type': 'application/json' } : undefined, body }
+				);
+				if (r.ok) return { ok: true, status: r.status };
+			}
+			return { ok: false, status: 400 };
+		},
+		{ id, org }
+	);
+	if (!res.ok) throw new Error(`Console key revocation returned HTTP ${res.status}.`);
 }

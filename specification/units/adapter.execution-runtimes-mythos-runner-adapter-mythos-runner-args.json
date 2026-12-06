@@ -17,6 +17,7 @@
 			"MYTHOS_RUNNER_IMAGE",
 			"MYTHOS_PROXY_PORT",
 			"MYTHOS_LABEL",
+			"MYTHOS_GLUETUN_VOLUME",
 			"mythosColimaStartArgs",
 			"mythosColimaEndpoint",
 			"mythosVpnCreateArgs",
@@ -80,6 +81,10 @@
 			},
 			{
 				"name": "MYTHOS_LABEL",
+				"type": "unknown"
+			},
+			{
+				"name": "MYTHOS_GLUETUN_VOLUME",
 				"type": "unknown"
 			},
 			{

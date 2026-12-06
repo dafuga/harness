@@ -171,7 +171,12 @@
 						"type": "Promise<{ updated: boolean; plistPath: string }>"
 					}
 				],
-				"errors": [],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{

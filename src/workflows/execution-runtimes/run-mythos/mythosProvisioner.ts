@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
@@ -73,15 +74,26 @@ export async function ensureAutomationChromePacProxy(
 	if (!updated) return { updated: false, plistPath };
 	writeFileSync(plistPath, content, { mode: 0o600 });
 	if (reloadLaunchd) {
-		const gui = `gui/${process.getuid?.() ?? 501}`;
-		await exec('launchctl', ['bootout', `${gui}/${CHROME_9333_LABEL}`]).catch(() => undefined);
-		await exec('launchctl', ['bootstrap', gui, plistPath]).catch(() => {
-			throw new ExpectedCliError(
-				`Failed to reload ${CHROME_9333_LABEL} LaunchAgent with Mythos PAC.`
-			);
-		});
+		await reloadLaunchAgent(plistPath);
 	}
 	return { updated: true, plistPath };
+}
+
+async function reloadLaunchAgent(plistPath: string): Promise<void> {
+	const gui = `gui/${process.getuid?.() ?? 501}`;
+	await exec('launchctl', ['bootout', `${gui}/${CHROME_9333_LABEL}`]).catch(() => undefined);
+	for (let i = 0; i < 6; i++) {
+		await delay(500);
+		if (
+			await exec('launchctl', ['bootstrap', gui, plistPath]).then(
+				() => true,
+				() => false
+			)
+		) {
+			return;
+		}
+	}
+	throw new ExpectedCliError(`Failed to reload ${CHROME_9333_LABEL} LaunchAgent with Mythos PAC.`);
 }
 
 /** Revokes an old Anthropic key through the Console UI/session over the CA VPN proxy. */

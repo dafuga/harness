@@ -119,7 +119,7 @@ async function executeClaude(
 		throw new ExpectedCliError('No Mythos API key in secret store. Run: harness mythos rotate');
 	}
 	const args = [...input.args];
-	if (input.prompt) args.unshift('-p', input.prompt);
+	if (input.prompt) args.push('-p', input.prompt);
 	return runner.runClaude({
 		apiKey,
 		model: input.model ?? MYTHOS_MODEL,

@@ -92,7 +92,7 @@ test('runMythos stores credentials from stdin and launches claude-mythos-5-2 in 
 		});
 		const code = await runMythos({
 			action: 'run',
-			args: [],
+			args: ['--output-format', 'json'],
 			prompt: 'Reply with OK',
 			store,
 			runner
@@ -101,7 +101,7 @@ test('runMythos stores credentials from stdin and launches claude-mythos-5-2 in 
 		expect(JSON.parse(execRuns[0].stdinLine)).toEqual({
 			apiKey: TEST_KEY,
 			model: 'claude-mythos-5-2',
-			args: ['-p', 'Reply with OK']
+			args: ['--output-format', 'json', '-p', 'Reply with OK']
 		});
 	});
 });
