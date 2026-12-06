@@ -60,6 +60,37 @@ test('renderPartsSheet falls back safely when part.action is unmapped or undefin
 	expect(png!.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
 });
 
+const REVIEW_SHEET_FIXTURE = {
+	main: [
+		{ name: 'HubTrackerOverviewPage', description: 'Page', image: 'artboard-0.png' },
+		{ name: 'Project grid', description: 'Main grid', image: 'main-0.png' }
+	],
+	shared: [
+		{
+			name: 'CardFrame',
+			description: 'Card container',
+			decision: 'reuse-planned',
+			designMatch: 'CardFrame',
+			image: 'shared-0.png'
+		},
+		{
+			name: 'StatusBadge',
+			description: 'Status pill',
+			decision: 'extend',
+			designMatch: 'StatusBadge',
+			image: 'shared-1.png'
+		},
+		{
+			name: 'CustomChip',
+			description: 'Unmapped decision',
+			decision: 'custom-unmapped',
+			designMatch: null,
+			image: 'shared-2.png'
+		}
+	],
+	layout: [{ name: 'HubShell', description: 'App shell', decision: 'keep', image: 'layout-0.png' }]
+};
+
 test('runPartsSheetReview normalizes reuse-planned and unmapped decisions before rendering parts-sheet.png', () =>
 	withTempRepo(async ({ root }) => {
 		const run = join(root, 'run-vdOcnp');
@@ -76,21 +107,12 @@ test('runPartsSheetReview normalizes reuse-planned and unmapped decisions before
 		const verdict = await runPartsSheetReview(
 			run,
 			'HubTrackerOverviewPage',
-			{ input: { name: 'HubTrackerOverviewPage', cwd: root, budget: 1, replies: repliesDir }, run, attempts: [] },
 			{
-				main: [
-					{ name: 'HubTrackerOverviewPage', description: 'Page', image: 'artboard-0.png' },
-					{ name: 'Project grid', description: 'Main grid', image: 'main-0.png' }
-				],
-				shared: [
-					{ name: 'CardFrame', description: 'Card container', decision: 'reuse-planned', designMatch: 'CardFrame', image: 'shared-0.png' },
-					{ name: 'StatusBadge', description: 'Status pill', decision: 'extend', designMatch: 'StatusBadge', image: 'shared-1.png' },
-					{ name: 'CustomChip', description: 'Unmapped decision', decision: 'custom-unmapped', designMatch: null, image: 'shared-2.png' }
-				],
-				layout: [
-					{ name: 'HubShell', description: 'App shell', decision: 'keep', image: 'layout-0.png' }
-				]
-			}
+				input: { name: 'HubTrackerOverviewPage', cwd: root, budget: 1, replies: repliesDir },
+				run,
+				attempts: []
+			},
+			REVIEW_SHEET_FIXTURE
 		);
 
 		expect(verdict).toBeUndefined();

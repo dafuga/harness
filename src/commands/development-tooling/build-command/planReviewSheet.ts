@@ -130,7 +130,12 @@ function drawBadge(
 	const padX = 5;
 	const width = textWidth(label, 1) + padX * 2;
 	fillRect(canvas, { x: origin.x, y: origin.y, width, height: 15 }, colours.bg);
-	drawText(canvas, label, { x: origin.x + padX, y: origin.y + 4 }, { colour: colours.fg, scale: 1 });
+	drawText(
+		canvas,
+		label,
+		{ x: origin.x + padX, y: origin.y + 4 },
+		{ colour: colours.fg, scale: 1 }
+	);
 	return origin.x + width + 6;
 }
 

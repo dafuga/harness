@@ -30,7 +30,13 @@ const sheetReviewPrompt = [
 
 interface PlanForSheet {
 	main: { name: string; description: string; image: string }[];
-	shared: { name: string; description: string; decision?: string; designMatch: string | null; image: string }[];
+	shared: {
+		name: string;
+		description: string;
+		decision?: string;
+		designMatch: string | null;
+		image: string;
+	}[];
 	layout?: { name: string; description: string; decision?: string; image: string }[];
 }
 
@@ -49,8 +55,19 @@ function normalizeSheetAction(decision: string | undefined): SheetPart['action']
 }
 
 async function buildSheetParts(run: string, plan: PlanForSheet) {
-	const entries: { name: string; file: string; group: SheetPart['group']; action: SheetPart['action']; match?: string }[] = [
-		...plan.main.slice(1).map((m) => ({ name: m.name, file: m.image, group: 'page part' as const, action: 'NEW' as const })),
+	const entries: {
+		name: string;
+		file: string;
+		group: SheetPart['group'];
+		action: SheetPart['action'];
+		match?: string;
+	}[] = [
+		...plan.main.slice(1).map((m) => ({
+			name: m.name,
+			file: m.image,
+			group: 'page part' as const,
+			action: 'NEW' as const
+		})),
 		...plan.shared.map((s) => ({
 			name: s.name,
 			file: s.image,
@@ -66,12 +83,22 @@ async function buildSheetParts(run: string, plan: PlanForSheet) {
 		}))
 	];
 	const parts: SheetPart[] = [];
-	const summary: { name: string; group: SheetPart['group']; action: SheetPart['action']; match: string | null }[] = [];
+	const summary: {
+		name: string;
+		group: SheetPart['group'];
+		action: SheetPart['action'];
+		match: string | null;
+	}[] = [];
 	for (const entry of entries) {
 		const crop = await readFile(join(run, entry.file)).catch(() => undefined);
 		if (!crop) continue;
 		parts.push({ name: entry.name, group: entry.group, action: entry.action, crop });
-		summary.push({ name: entry.name, group: entry.group, action: entry.action, match: entry.match ?? null });
+		summary.push({
+			name: entry.name,
+			group: entry.group,
+			action: entry.action,
+			match: entry.match ?? null
+		});
 	}
 	return { parts, summary };
 }
