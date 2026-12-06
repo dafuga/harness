@@ -18,14 +18,16 @@
 <svelte:head><title>Harness · Reminders</title></svelte:head>
 <HubFrame section="Reminders">
 	{#if session.actor}
-		<hx-div class="home-scheme">
-			<HubRemindersPage
-				reminders={snapshot?.reminders ?? null}
-				now={source.now}
-				send={source.send}
-				receipt={source.receipt}
-			/>
-		</hx-div>
+		<hx-div class="home-scheme"
+			><hx-div class="home-page hh-home">
+				<HubRemindersPage
+					reminders={snapshot?.reminders ?? null}
+					now={source.now}
+					send={source.send}
+					receipt={source.receipt}
+				/>
+			</hx-div></hx-div
+		>
 	{:else}
 		<LoginPanel compact />
 	{/if}
