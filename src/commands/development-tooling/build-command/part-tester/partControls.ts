@@ -5,7 +5,7 @@ import { iconPaint } from './iconPaint';
 import { fieldRead } from './partField';
 import { seenIcons } from './partIcon';
 import { controlLook, designLooks, partLook, textLook } from './partLook';
-import { sideways } from './partSideways';
+import { partExtent, sideways } from './partSideways';
 import { controlStyle, designStyles, fillColours, rootStyle } from './partStyle';
 import { textStyle, textType, themeTokens } from './partStyle';
 import {
@@ -148,7 +148,8 @@ export function sightPage(rows: WantedRow[], values: string[], loose: string[] =
 		}),
 		...partLook(root, (svg) => iconPaint(svg, root)),
 		...partBoxes(root),
-		...sideways(root)
+		...sideways(root),
+		...partExtent(root)
 	};
 }
 

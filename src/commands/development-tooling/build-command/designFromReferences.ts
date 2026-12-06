@@ -3,6 +3,7 @@ import { mkdir, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
+import { hubIcons } from '../../../../packages/reports/src/utils/shared-primitives/hubIcons';
 import { drawArtboard } from './designReferenceDrawing';
 import { largestFills, pictureFills } from './designReferenceFills';
 import { referenceFailure, renderedCheck, shrunkPictures } from './designReferenceRender';
@@ -46,8 +47,11 @@ function layoutStepPrompt(
 		layout === 'phone' && ask.sharedShell
 			? ` Never draw custom V/X/H/diamond SVG or CSS logos in Phone <header>; if a header brand is shown, use only ${ask.sharedShell.logoSvg} beside "${ask.sharedShell.brand}".`
 			: '';
+	const iconRule = ask.sharedShell
+		? ` For page icons, use the canonical Hub icon set (${Object.keys(hubIcons).join(', ')}) and set data-icon="<name>" on each <svg> so plans and builds share one icon source.`
+		: '';
 	const shellNote = renderedShell
-		? `\n\nShared layout component from the registry (DO NOT draw your own sidebar, logo, nav links, or phone bottom tab bar, and never style [data-harness-component='sidebar'] or .sidebar-brand pseudo-elements; the command wraps your output inside this exact shell with active nav "${layout === 'phone' ? renderedShell.activeTab : renderedShell.activeNav}"):\n${renderedShell.markup}\n\nKeep the top header bar on the SAME page canvas background (var(--hx-color-background) — cream in light mode, deep navy in dark mode — with a 1px solid var(--hx-color-border) bottom border; NEVER paint the top header bar with var(--hx-color-surface) or a contrasting light-blue band). Draw ONLY the page content and its <style> block to sit inside <div class="hub-shell-content"><!-- PAGE_CONTENT --></div> (return {"title","html"} without <!doctype>, <html>, <meta name="artboard-size">, <aside>, or .tabbar).${phoneLogoNote}`
+		? `\n\nShared layout component from the registry (DO NOT draw your own sidebar, logo, nav links, or phone bottom tab bar, and never style [data-harness-component='sidebar'] or .sidebar-brand pseudo-elements; the command wraps your output inside this exact shell with active nav "${layout === 'phone' ? renderedShell.activeTab : renderedShell.activeNav}"):\n${renderedShell.markup}\n\nKeep the top header bar on the SAME page canvas background (var(--hx-color-background) — cream in light mode, deep navy in dark mode — with a 1px solid var(--hx-color-border) bottom border; NEVER paint the top header bar with var(--hx-color-surface) or a contrasting light-blue band). Draw ONLY the page content and its <style> block to sit inside <div class="hub-shell-content"><!-- PAGE_CONTENT --></div> (return {"title","html"} without <!doctype>, <html>, <meta name="artboard-size">, <aside>, or .tabbar).${phoneLogoNote}${iconRule}`
 		: '';
 	if (ask.fix) return `${prompt}${shellNote}\n\n${ask.fix}`;
 	if (ask.existingHtml)

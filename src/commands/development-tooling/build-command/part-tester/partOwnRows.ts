@@ -79,8 +79,9 @@ export function ownRows(
 	input: PartJudgeInput,
 	examples?: Record<string, PartProps>
 ): { input: PartJudgeInput; notes: string[] } {
-	const { rows, reused, pageName } = input;
-	const ownOnly = !examples || !pageName || !Object.hasOwn(examples, pageName) || input.frameSlot;
+	void examples;
+	const { rows, reused } = input;
+	const ownOnly = Boolean(input.frameSlot) && !input.layout;
 	if (!reused || !ownOnly) return { input, notes: [] };
 	const unheld = rows.rows.filter((row) => !reused.some((part) => holds(part, row)));
 	if (!reused.length || unheld.length) return { input, notes: [fullNote(unheld)] };

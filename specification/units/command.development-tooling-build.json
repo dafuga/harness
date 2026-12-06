@@ -350,6 +350,7 @@
 			"src/commands/development-tooling/build-command/part-tester/partTesterCheck.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterHash.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterProject.ts",
+			"src/commands/development-tooling/build-command/part-tester/partTextWidthChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partType.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTypeChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTypeWords.ts",
@@ -1581,6 +1582,7 @@
 			"ShellPlace",
 			"ShellSeen",
 			"sideways",
+			"partExtent",
 			"partSightGlobal",
 			"partSightScript",
 			"slotFillMark",
@@ -1650,6 +1652,10 @@
 			"partTesterEntry",
 			"partTesterHash",
 			"partTesterProject",
+			"missingRowSeen",
+			"noExampleFailure",
+			"missingRows",
+			"textWidthFailures",
 			"typeFacts",
 			"LinePieces",
 			"linePieces",
@@ -1690,6 +1696,7 @@
 			"SeenControl",
 			"Sighting",
 			"WantedRow",
+			"ClippedText",
 			"PageSight",
 			"paletteRadius",
 			"lab",
@@ -1843,6 +1850,7 @@
 			"named",
 			"selectElements",
 			"Pick",
+			"normalizeButtonName",
 			"settleSharedParts",
 			"SizeVariant",
 			"StyleVariant",
@@ -9977,6 +9985,12 @@
 				"description": "Root element of the rendered part."
 			},
 			{
+				"name": "partExtent.root",
+				"type": "Element",
+				"required": true,
+				"description": "Root element of the rendered part whose horizontal extent and clipped text are measured."
+			},
+			{
 				"name": "slotPlaceholder.slot",
 				"type": "PartSlot",
 				"required": true
@@ -10265,6 +10279,66 @@
 				"required": false,
 				"default": "process.cwd()",
 				"description": "Repository the part is built in, where the package's root layout is read. Defaults to process.cwd()."
+			},
+			{
+				"name": "missingRowSeen.seen",
+				"type": "string",
+				"required": true,
+				"description": "Original visibility failure reason reported for a missing row."
+			},
+			{
+				"name": "missingRowSeen.texts",
+				"type": "string[]",
+				"required": true,
+				"description": "Visible DOM texts rendered in the part."
+			},
+			{
+				"name": "noExampleFailure.target",
+				"type": "string",
+				"required": true,
+				"description": "Target component path missing an example export."
+			},
+			{
+				"name": "noExampleFailure.desktop",
+				"type": "Viewport",
+				"required": true,
+				"description": "Desktop viewport dimensions used for the failure record."
+			},
+			{
+				"name": "missingRows.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "Fixed contract rows expected to appear in the rendered part."
+			},
+			{
+				"name": "missingRows.sight",
+				"type": "PageSight",
+				"required": true,
+				"description": "Rendered page sight containing row visibility checks and DOM texts."
+			},
+			{
+				"name": "missingRows.viewport",
+				"type": "string",
+				"required": true,
+				"description": "Viewport label such as 1440x960 for emitted missing-row failures."
+			},
+			{
+				"name": "textWidthFailures.input",
+				"type": "Pick<PartJudgeInput, 'kind' | 'layout' | 'rows'>",
+				"required": true,
+				"description": "Part judge input carrying kind, layout flag, and contract rows/box."
+			},
+			{
+				"name": "textWidthFailures.sight",
+				"type": "PageSight",
+				"required": true,
+				"description": "Rendered page sight including built bounds, contentWidth, and clippedTexts."
+			},
+			{
+				"name": "textWidthFailures.viewport",
+				"type": "string",
+				"required": true,
+				"description": "Viewport label such as 1440x960 for any emitted failures."
 			},
 			{
 				"name": "typeFacts.el",
@@ -11703,6 +11777,12 @@
 				"name": "selectElements.pass",
 				"type": "Pass",
 				"required": true
+			},
+			{
+				"name": "normalizeButtonName.part",
+				"type": "SharedPart",
+				"required": true,
+				"description": "Proposed shared component entry evaluated for label-named button normalization."
 			},
 			{
 				"name": "settleSharedParts.parts",
@@ -30030,6 +30110,26 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "partExtent",
+				"inputs": [
+					{
+						"name": "partExtent.root",
+						"type": "Element",
+						"required": true,
+						"description": "Root element of the rendered part whose horizontal extent and clipped text are measured."
+					}
+				],
+				"outputs": [
+					{
+						"name": "partExtent",
+						"type": "{ contentWidth?: number; clippedTexts?: ClippedText[]; }",
+						"description": "Measured widest visible content width and any horizontally clipped or overflowing text entries inside the part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "partSightScript",
 				"inputs": [],
 				"outputs": [
@@ -30785,6 +30885,122 @@
 						"name": "partTesterProject",
 						"type": "TesterProject",
 						"description": "The project root, light theme attributes and global styles to load: the Hub's as declared, another package's as its root layout imports them; none without a root layout."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "missingRowSeen",
+				"inputs": [
+					{
+						"name": "missingRowSeen.seen",
+						"type": "string",
+						"required": true,
+						"description": "Original visibility failure reason reported for a missing row."
+					},
+					{
+						"name": "missingRowSeen.texts",
+						"type": "string[]",
+						"required": true,
+						"description": "Visible DOM texts rendered in the part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "missingRowSeen",
+						"type": "string",
+						"description": "Failure description enriched with rendered DOM texts when a row is absent."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "noExampleFailure",
+				"inputs": [
+					{
+						"name": "noExampleFailure.target",
+						"type": "string",
+						"required": true,
+						"description": "Target component path missing an example export."
+					},
+					{
+						"name": "noExampleFailure.desktop",
+						"type": "Viewport",
+						"required": true,
+						"description": "Desktop viewport dimensions used for the failure record."
+					}
+				],
+				"outputs": [
+					{
+						"name": "noExampleFailure",
+						"type": "RowFailure",
+						"description": "Row failure reporting that a non-page component exports no example props."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "missingRows",
+				"inputs": [
+					{
+						"name": "missingRows.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "Fixed contract rows expected to appear in the rendered part."
+					},
+					{
+						"name": "missingRows.sight",
+						"type": "PageSight",
+						"required": true,
+						"description": "Rendered page sight containing row visibility checks and DOM texts."
+					},
+					{
+						"name": "missingRows.viewport",
+						"type": "string",
+						"required": true,
+						"description": "Viewport label such as 1440x960 for emitted missing-row failures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "missingRows",
+						"type": "RowFailure[]",
+						"description": "Missing-row failures enriched with rendered DOM texts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "textWidthFailures",
+				"inputs": [
+					{
+						"name": "textWidthFailures.input",
+						"type": "Pick<PartJudgeInput, 'kind' | 'layout' | 'rows'>",
+						"required": true,
+						"description": "Part judge input carrying kind, layout flag, and contract rows/box."
+					},
+					{
+						"name": "textWidthFailures.sight",
+						"type": "PageSight",
+						"required": true,
+						"description": "Rendered page sight including built bounds, contentWidth, and clippedTexts."
+					},
+					{
+						"name": "textWidthFailures.viewport",
+						"type": "string",
+						"required": true,
+						"description": "Viewport label such as 1440x960 for any emitted failures."
+					}
+				],
+				"outputs": [
+					{
+						"name": "textWidthFailures",
+						"type": "RowFailure[]",
+						"description": "Row failures for horizontally truncated text or component width mismatches."
 					}
 				],
 				"errors": [],
@@ -33896,6 +34112,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "normalizeButtonName",
+				"inputs": [
+					{
+						"name": "normalizeButtonName.part",
+						"type": "SharedPart",
+						"required": true,
+						"description": "Proposed shared component entry evaluated for label-named button normalization."
+					}
+				],
+				"outputs": [
+					{
+						"name": "normalizeButtonName",
+						"type": "string",
+						"description": "Style-based button name (ActionButton or IconButton) or the original name when already style-based."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "settleSharedParts",
 				"inputs": [
 					{
@@ -34572,6 +34808,11 @@
 		},
 		{
 			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.shared-primitives-hub-icons",
 			"via": "import",
 			"origin": "derived"
 		},

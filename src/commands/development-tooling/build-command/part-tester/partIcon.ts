@@ -61,6 +61,11 @@ export function iconColour(svg: Element, parts: (colour: string) => number[]): s
 	return [...lengths].sort((one, other) => other[1] - one[1])[0]?.[0];
 }
 
+const iconDataName = (svg: Element) => {
+	const raw = svg.getAttribute('data-icon')?.trim();
+	return raw ? { name: raw } : {};
+};
+
 /**
  * An svg as an icon: its outline in hundredths of the box around what it draws, its markup and
  * the box it is laid out in; with `parts`, the colours it is drawn in too.
@@ -82,7 +87,7 @@ export function iconLook(svg: Element, parts?: (colour: string) => number[]): Ic
 	const drawnIn = { ...(colour ? { colour } : {}), ...(others.length ? { others } : {}) };
 	const frame = svg.getBoundingClientRect();
 	const size = { width: tenth(frame.width), height: tenth(frame.height) };
-	return { points, ...(mark ? { mark } : {}), ...drawnIn, size };
+	return { points, ...iconDataName(svg), ...(mark ? { mark } : {}), ...drawnIn, size };
 }
 
 /** Whether an element is an icon of its own: an svg that is not drawn inside another. */

@@ -39,10 +39,12 @@ function colourWords({ colour, others = [] }: PartIcon, colours: ColourToken[]) 
 	return main && rest ? `${main}, other shapes in ${rest}` : main;
 }
 
-/** What is told of one icon: its markup, then its size, its colour and its tile when the contract has them. */
+/** What is told of one icon: its canonical source name (when known), markup, size, colour and tile. */
 function iconWords(icon: PartIcon, colours: ColourToken[], named = true) {
-	const { mark, size, tile } = icon;
+	const { name, mark, size, tile } = icon;
+	const source = name && `hubIcons.${name} ($reports/utils/shared-primitives/hubIcons)`;
 	const said = [
+		source,
 		mark,
 		size && `${size.width}x${size.height}px`,
 		colourWords(icon, colours),

@@ -1,6 +1,10 @@
 // @harness-uid u_kw7hf3onif
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import {
+	hubIconSvg,
+	hubSidebarIconOrder
+} from '../../../../packages/reports/src/utils/shared-primitives/hubIcons';
 import type { ShellNavItem, ShellTabItem } from './designSharedShell.types';
 
 /** Convert Svelte atom `<hx-*>` tags from registry components into standard HTML/SVG elements. */
@@ -23,11 +27,16 @@ export function extractSidebarLogo(svelte: string): string {
 	);
 }
 
-/** Extract the 8 nav icons (`0..6` + `else`) from `Sidebar.DefaultIcon.svelte`. */
+/** Extract the 8 nav icons (`0..6` + `else`) from `Sidebar.DefaultIcon.svelte`, using the canonical `hubIcons` set. */
 export function extractSidebarIcons(svelte: string): string[] {
-	const svgs = [...svelte.matchAll(/<hx-svg\b[\s\S]*?<\/hx-svg\s*>/gi)].map((m) =>
-		stripHxTags(m[0]).replace(/\s+/g, ' ').trim()
-	);
+	if (/hubIcons/.test(svelte)) return defaultSidebarIcons;
+	const svgs = [...svelte.matchAll(/<hx-svg\b[\s\S]*?<\/hx-svg\s*>/gi)].map((m, i) => {
+		const raw = stripHxTags(m[0]).replace(/\s+/g, ' ').trim();
+		const name = hubSidebarIconOrder[i];
+		return !name || /data-icon="/i.test(raw)
+			? raw
+			: raw.replace(/^<svg\b/i, `<svg data-icon="${name}"`);
+	});
 	return svgs.length === 8 ? svgs : defaultSidebarIcons;
 }
 
@@ -151,16 +160,9 @@ export const defaultPhoneTabs: Omit<ShellTabItem, 'iconSvg'>[] = [
 	{ label: 'More' }
 ];
 
-export const defaultSidebarIcons = [
-	'<svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z" /></svg>',
-	'<svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="3" height="10" rx=".6" /><rect x="6.5" y="3" width="3" height="6.5" rx=".6" /><rect x="10.5" y="3" width="3" height="8" rx=".6" /></svg>',
-	'<svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z" /><path d="M6.5 14h3" /></svg>',
-	'<svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="5" width="10" height="8" rx="2" /><path d="M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01" /></svg>',
-	'<svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z" /></svg>',
-	'<svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" /><path d="M2.5 7h11M5.5 2v3M10.5 2v3" /></svg>',
-	'<svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5.2L12.5 5.8v7.7H4z" /><path d="M6.5 8.5h3.5M6.5 11h3.5" /></svg>',
-	'<svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5h11M2.5 11h11" /><circle class="sidebar-knob" cx="6" cy="5" r="1.6" /><circle class="sidebar-knob" cx="10.5" cy="11" r="1.6" /></svg>'
-];
+export const defaultSidebarIcons = hubSidebarIconOrder.map((name) =>
+	hubIconSvg(name, 'sidebar-icon')
+);
 
 const defaultPhoneIcons = [
 	'<path d="M3.5 11L12 4l8.5 7" /><path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8" />',
