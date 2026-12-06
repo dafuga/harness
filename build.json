@@ -4300,8 +4300,21 @@
           "commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/PageTitleHeading.svelte matches its design: 0 rows seen | Reused as it is from the shared component list, so judged on its own rows only: the style of e38 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (HubRemindersPage): 1 content row (e38 text \"Reminders\"), the size that follows from it (93x27 in the design) and the picture against shared-0.png.",
+            "minutes": 0.05699351549999944
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "StatusChip",
