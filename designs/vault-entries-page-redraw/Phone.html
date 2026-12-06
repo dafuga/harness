@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x844">
+<title>Vault saved logins: phone</title>
+<style>
+/* Light tokens on :root */
+:root {
+  color-scheme: light;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface: #f2f5fa;
+  --hx-color-surface-raised: #e4e8ed;
+  --hx-color-surface-card: #fafcfe;
+  --hx-color-control: #ffffff;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #3b4650;
+  --hx-color-text-muted: #56606a;
+  --hx-color-border: #d2d6dc;
+  --hx-color-border-strong: #b2b8bf;
+  --hx-color-primary: #755200;
+  --hx-color-primary-fill: #f3c33b;
+  --hx-color-on-fill: #0d1a26;
+  --hx-color-hover: #0d1a260d;
+  --hx-color-selected: #0d1a2614;
+  --hx-color-success: #0c6645;
+  --hx-color-success-ink: #0c6645;
+  --hx-color-success-soft: #34d3992e;
+
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-type-size-2xs: 0.6875rem;
+  --hx-type-size-xs: 0.75rem;
+  --hx-type-size-sm: 0.875rem;
+  --hx-type-size-md: 0.9375rem;
+  --hx-type-size-base: 1rem;
+  --hx-type-size-lg: 1.125rem;
+  --hx-type-size-xl: 1.25rem;
+  --hx-type-size-tab-label: 10px;
+  --hx-style-leading-normal: 1.5;
+  --hx-style-leading-tab: 20px;
+
+  --hx-space-2: 2px;
+  --hx-space-4: 4px;
+  --hx-space-6: 6px;
+  --hx-space-8: 8px;
+  --hx-space-10: 10px;
+  --hx-space-12: 12px;
+  --hx-space-14: 14px;
+  --hx-space-16: 16px;
+  --hx-space-20: 20px;
+  --hx-space-28: 28px;
+
+  --hx-radius-compact: 6px;
+  --hx-radius-small: 8px;
+  --hx-radius-large: 12px;
+  --hx-radius-pill: 999px;
+}
+
+/* Dark tokens under :root[data-theme="dark"] */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-background: #0d1a26;
+  --hx-color-surface: #101f2d;
+  --hx-color-surface-raised: #14273a;
+  --hx-color-surface-card: #14273a;
+  --hx-color-control: #14273a;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-fill: #f3c33b;
+  --hx-color-on-fill: #0d1a26;
+  --hx-color-hover: #f2f5fa0d;
+  --hx-color-selected: #f2f5fa14;
+  --hx-color-success: #34d399;
+  --hx-color-success-ink: #34d399;
+  --hx-color-success-soft: #34d39924;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 844px;
+  overflow: hidden;
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body);
+  font-size: var(--hx-type-size-sm);
+  line-height: var(--hx-style-leading-normal);
+}
+
+button, input { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--hx-color-primary);
+  outline-offset: 2px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--hx-color-background);
+}
+
+.i {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hx-space-12);
+  min-height: 44px;
+  padding: var(--hx-space-16) var(--hx-space-16) 0;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: var(--hx-type-size-xl);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hx-space-6);
+  min-height: 28px;
+  padding: 0 var(--hx-space-10);
+  border-radius: var(--hx-radius-pill);
+  background: var(--hx-color-success-soft);
+  color: var(--hx-color-success-ink);
+  font-size: var(--hx-type-size-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.badge .i {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hx-space-16);
+  padding: var(--hx-space-12) var(--hx-space-16) 0;
+}
+
+/* Group 1: search and actions above the main piece */
+.actions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--hx-space-12);
+}
+
+.btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hx-space-8);
+  min-height: 44px;
+  padding: 0 var(--hx-space-16);
+  border: 1px solid var(--hx-color-border-strong);
+  border-radius: var(--hx-radius-compact);
+  background: var(--hx-color-surface-raised);
+  color: var(--hx-color-text);
+  font-size: var(--hx-type-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--hx-color-primary-fill);
+  border-color: var(--hx-color-primary-fill);
+  color: var(--hx-color-on-fill);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--hx-space-10);
+  min-height: 44px;
+  padding: 0 var(--hx-space-14);
+  border: 1px solid var(--hx-color-border-strong);
+  border-radius: var(--hx-radius-compact);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text-muted);
+}
+
+.search:focus-within { border-color: var(--hx-color-primary); }
+
+.search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--hx-color-text);
+  font-size: var(--hx-type-size-sm);
+}
+
+.search input::placeholder { color: var(--hx-color-text-muted); }
+
+/* Group 2: the main piece, one card of square login tiles (same as desktop) */
+.card {
+  background: var(--hx-color-surface-card);
+  border: 1px solid var(--hx-color-border);
+  border-radius: var(--hx-radius-large);
+  overflow: hidden;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hx-space-8) var(--hx-space-12);
+  min-height: 56px;
+  padding: 0 var(--hx-space-10) 0 var(--hx-space-16);
+}
+
+.card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--hx-space-10);
+  min-width: 0;
+}
+
+.card-title h2 {
+  margin: 0;
+  font-size: var(--hx-type-size-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.muted {
+  color: var(--hx-color-text-muted);
+  font-size: var(--hx-type-size-xs);
+}
+
+.quiet {
+  min-height: 44px;
+  padding: 0 var(--hx-space-10);
+  border: 0;
+  background: none;
+  color: var(--hx-color-text-muted);
+  font-size: var(--hx-type-size-sm);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--hx-space-12);
+  padding: var(--hx-space-4) var(--hx-space-16) var(--hx-space-16);
+}
+
+.tile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  padding: var(--hx-space-14);
+  border: 1px solid var(--hx-color-border);
+  border-radius: var(--hx-radius-large);
+  background: var(--hx-color-surface);
+  color: var(--hx-color-text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.tile-card:hover { background: var(--hx-color-selected); }
+
+.mono {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hx-color-border);
+  border-radius: var(--hx-radius-small);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text-supporting);
+  font-size: var(--hx-type-size-base);
+  font-weight: 600;
+}
+
+.tile-name {
+  margin-top: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--hx-type-size-md);
+  font-weight: 600;
+  color: var(--hx-color-text);
+}
+
+.tile-meta {
+  max-width: 100%;
+  margin-top: var(--hx-space-4);
+  overflow-wrap: anywhere;
+  color: var(--hx-color-text-muted);
+  font-size: var(--hx-type-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Group 3: quiet status below the main piece */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hx-space-10);
+  margin: 0;
+  padding: 0 var(--hx-space-4);
+  color: var(--hx-color-text-muted);
+  font-size: var(--hx-type-size-sm);
+}
+
+.status .i { color: var(--hx-color-text-muted); }
+
+/* Hub bottom tab bar */
+.tabbar {
+  margin-top: auto;
+  padding: var(--hx-space-6) var(--hx-space-4) var(--hx-space-28);
+  background: var(--hx-color-surface);
+  border-top: 1px solid var(--hx-color-border);
+}
+
+.tabs { display: flex; align-items: stretch; }
+
+.tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hx-space-2);
+  padding: 0 var(--hx-space-2);
+  border-radius: var(--hx-radius-compact);
+  color: var(--hx-color-text-muted);
+  text-decoration: none;
+  font-size: var(--hx-type-size-tab-label);
+  line-height: var(--hx-style-leading-tab);
+  font-weight: 500;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tab .i { width: 22px; height: 22px; }
+
+.tab[aria-current="page"] { color: var(--hx-color-text); }
+.tab[aria-current="page"] .i { color: var(--hx-color-primary); }
+</style>
+</head>
+<body>
+<!-- @harness-view overview -->
+<div class="app">
+  <header class="topbar">
+    <h1>Vault</h1>
+    <span class="badge" role="img" aria-label="Vault unlocked, 3 saved">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>
+      3
+    </span>
+  </header>
+
+  <main class="main">
+    <div class="actions">
+      <button class="btn" type="button">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        Lock vault
+      </button>
+      <button class="btn btn-primary" type="button">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add login
+      </button>
+    </div>
+
+    <div class="search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      <input type="search" placeholder="Search logins" aria-label="Search logins">
+    </div>
+
+    <section class="card" aria-labelledby="logins-title">
+      <header class="card-head">
+        <div class="card-title">
+          <h2 id="logins-title">Login entries</h2>
+          <span class="muted">3 saved</span>
+        </div>
+        <button class="quiet" type="button">Sort A–Z</button>
+      </header>
+      <div class="tiles">
+        <button class="tile-card" type="button">
+          <span class="mono" aria-hidden="true">A</span>
+          <span class="tile-name">Atlas</span>
+          <span class="tile-meta">sample.atlas</span>
+        </button>
+        <button class="tile-card" type="button">
+          <span class="mono" aria-hidden="true">B</span>
+          <span class="tile-name">Birch</span>
+          <span class="tile-meta">sample.birch</span>
+        </button>
+        <button class="tile-card" type="button">
+          <span class="mono" aria-hidden="true">C</span>
+          <span class="tile-name">Cedar</span>
+          <span class="tile-meta">sample.cedar</span>
+        </button>
+      </div>
+    </section>
+
+    <p class="status">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v1.5M15 9v1.5M9 15c1.5 1.3 4.5 1.3 6 0"/></svg>
+      <span>Vault unlocked. Face ID unlocks entries.</span>
+      <button class="quiet" type="button">Face ID settings</button>
+    </p>
+  </main>
+
+  <nav class="tabbar" aria-label="Hub sections">
+    <div class="tabs">
+      <a class="tab" href="#">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </a>
+      <a class="tab" href="#">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>
+        <span>Tasks</span>
+      </a>
+      <a class="tab" href="#">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/></svg>
+        <span>Reminders</span>
+      </a>
+      <a class="tab" href="#">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 4v3M9.5 12.5h.01M14.5 12.5h.01"/></svg>
+        <span>Agents</span>
+      </a>
+      <a class="tab" href="#" aria-current="page">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg>
+        <span>More</span>
+      </a>
+    </div>
+  </nav>
+</div>
+</body>
+</html>
