@@ -4240,6 +4240,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 6.9740209313
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7: 3 rows seen",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 1.3173333330390353e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
