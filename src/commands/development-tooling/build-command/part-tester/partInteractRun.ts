@@ -4,6 +4,7 @@ import type {
 	ControlReading,
 	ControlTrial,
 	InteractInput,
+	InPageFunctions,
 	InteractSight,
 	MarkedControl
 } from './partInteract.types';
@@ -24,10 +25,10 @@ let script: Promise<string> | undefined;
 /** The in-page functions of the interaction render, bundled once. */
 const inPage = () => (script ??= partSightScript('partInteractPage.ts', pageGlobal));
 
-type InPage = Record<string, (...asked: unknown[]) => unknown>;
 const call = <T>(page: Page, method: string, ...asked: unknown[]) =>
 	page.evaluate(
-		([name, fn, rest]) => (globalThis as unknown as Record<string, InPage>)[name][fn](...rest),
+		([name, fn, rest]) =>
+			(globalThis as unknown as Record<string, InPageFunctions>)[name][fn](...rest),
 		[pageGlobal, method, asked] as const
 	) as Promise<T>;
 

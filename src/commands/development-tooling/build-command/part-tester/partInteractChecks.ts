@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { ControlTrial } from './partInteract.types';
+import type { ControlTrial, Said } from './partInteract.types';
 import type { RowFailure } from './partTester.types';
 import type { Edges } from './partVisibility.types';
 
@@ -11,8 +11,6 @@ const place = ([left, top, right, bottom]: Edges) =>
 const moved = (from: Edges, to: Edges) =>
 	from.some((edge, side) => Math.abs(edge - to[side]) > drift);
 const is = (trial: ControlTrial) => `${trial.role} "${trial.name}"`;
-
-type Said = { expected: string; seen: string };
 
 /** Pure: a hovered control that moved, or vanished. */
 function hovering(trial: ControlTrial): Said[] {

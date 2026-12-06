@@ -56,14 +56,14 @@ async function sheetsOf(server: ViteDevServer, url: string): Promise<string> {
 }
 
 /** Vite and its Svelte plugin, loaded when a renderer is opened and never bundled into the CLI. */
-async function rendererTools() {
+async function rendererTools(root: string) {
 	const { createServer, build } = await loadBuildTool<{
 		createServer: typeof viteServer;
 		build: typeof viteBuild;
 	}>('vite');
 	const plugin = '@sveltejs/vite-plugin-svelte';
 	const { svelte } = await loadBuildTool<{ svelte: typeof sveltePlugin }>(plugin);
-	return { createServer, build, svelte };
+	return { createServer, build, svelte, alias: await aliases(root) };
 }
 
 /**
@@ -75,8 +75,7 @@ export async function openPartRenderer(
 	project: TesterProject
 ): Promise<PartRenderer> {
 	const root = join(repo, project.root);
-	const { createServer, build, svelte } = await rendererTools();
-	const alias = await aliases(root);
+	const { createServer, build, svelte, alias } = await rendererTools(root);
 	const server = await createServer({
 		configFile: false,
 		root,

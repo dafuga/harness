@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import type { svelte as sveltePlugin } from '@sveltejs/vite-plugin-svelte';
+import type { build as viteBuild } from 'vite';
 import type { Edges, WantedRow } from './partVisibility.types';
 
 /**
@@ -49,3 +51,15 @@ export interface InteractSight {
 	trials: ControlTrial[];
 	skipped?: string;
 }
+
+/** The tools the client bundle is built with, loaded once by the renderer. */
+export interface ClientTools {
+	build: typeof viteBuild;
+	svelte: typeof sveltePlugin;
+}
+
+/** What is wrong with one control, said as what a person expects and what they see. */
+export type Said = { expected: string; seen: string };
+
+/** The functions the interaction script defines in a page, by name. */
+export type InPageFunctions = Record<string, (...asked: unknown[]) => unknown>;

@@ -1,16 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import { join } from 'node:path';
-import type { svelte as sveltePlugin } from '@sveltejs/vite-plugin-svelte';
-import type { build as viteBuild } from 'vite';
+import type { ClientTools } from './partInteract.types';
 
 /** The global the mounting script defines in a page: `partClient.mountPart(target, props)`. */
 export const partClientGlobal = 'partClient';
-
-/** The tools the client bundle is built with, loaded once by the renderer. */
-export interface ClientTools {
-	build: typeof viteBuild;
-	svelte: typeof sveltePlugin;
-}
 
 /** The module the bundle starts from: it mounts the part's component into a target, as the app does. */
 const entryCode = (component: string) => `
