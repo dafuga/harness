@@ -3810,7 +3810,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "registering-target",
+  "status": "queued-task",
   "costUsd": 0,
   "inventoryMinutes": 0.055057074983333336,
   "taskBuild": {
@@ -3845,10 +3845,24 @@
           "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
           "state": "reuse"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e6 [look] expected: the icon beside \"Home Home\" [home] (e6) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M3 11l9-8 9 8v10H3z\"/></svg>; seen: another icon: <svg viewBox=\"0 0 14 14\"><rect width=\"14\" height=\"14\" rx=\"4\"/></svg> | e9 [look] expected: the icon beside \"Tasks Tasks 3\" [tasks] (e9) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M12 4v16\"/></svg>; seen: another icon: <svg data-icon=\"plans\" viewBox=\"0 0 16 16\"><!--[--><!--[0--><path d=\"M4 2.5h5.2L12.5 5.8v7.7H4z\"/><!--]--><!--[0--><path d=\"M6.5 8.5h3.5M6.5 11h3.5\"/><!--]--><!--]--></svg> | e18 [look] expected: the icon beside \"Agents Agents\" [agents] (e18) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"9\" width=\"16\" height=\"11\" rx=\"3\"/><path d=\"M12 4v5\"/></svg>; seen: another icon: <svg data-icon=\"scheduled\" viewBox=\"0 0 16 16\"><!--[--><!--[1--><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><!--]--><!--[0--><path d=\"M2.5 7h11M5.5 2v3M10.5 2v3\"/><!--]--><!--]--></svg> | e25 [look] expected: the icon beside \"Scheduled Scheduled\" [scheduled] (e25) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16\"/></svg>; seen: another icon: <svg data-icon=\"agents\" viewBox=\"0 0 16 16\"><!--[--><!--[1--><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><!--]--><!--[0--><path d=\"M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01\"/><!--]--><!--]--></svg> | e29 [look] expected: the icon beside \"Plans Plans\" [plans] (e29) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><path d=\"M6 3h9l4 4v14H6z\"/></svg>; seen: another icon: <svg data-icon=\"home\" viewBox=\"0 0 16 16\"><!--[--><!--[0--><path d=\"M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z\"/><!--]--><!--]--></svg>",
+            "cause": "differs",
+            "minutes": 2.6881387462666666
+          }
+        ],
         "existing": {
           "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Page header",
@@ -4159,6 +4173,184 @@
     ],
     "concurrency": 12,
     "reserveUsd": 0.25,
-    "featureAdded": true
+    "featureAdded": true,
+    "judge": {
+      "rows": "output/build-plans/HubRemindersPage/run-HrIDzp/part-rows.json",
+      "hash": "2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43",
+      "out": "/home/harness/.local/state/harness/build-a4wjkh-HubRemindersPage/.cache/harness/part-tester/HubRemindersPage/run-HrIDzp"
+    },
+    "reuse": {
+      "file": "output/build-plans/HubRemindersPage/run-HrIDzp/reuse.md",
+      "units": [
+        {
+          "name": "Card",
+          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+          "kit": true,
+          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
+          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
+        },
+        {
+          "name": "Pill",
+          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+          "kit": true,
+          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
+          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
+        },
+        {
+          "name": "Notice",
+          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+          "kit": true,
+          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
+          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
+        },
+        {
+          "name": "EmptyState",
+          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+          "kit": true,
+          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
+          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
+        },
+        {
+          "name": "DataTable",
+          "import": "$shared/shared-primitives/DataTable.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
+          "kit": true,
+          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
+          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
+        },
+        {
+          "name": "DetailList",
+          "import": "$shared/shared-primitives/DetailList.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+          "kit": true,
+          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
+          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
+        },
+        {
+          "name": "CodeLine",
+          "import": "$shared/shared-primitives/CodeLine.svelte",
+          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
+          "kit": true,
+          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
+          "props": "{ text, mode = 'clip', action, className = '' }"
+        },
+        {
+          "name": "Select",
+          "import": "$shared/Select.svelte",
+          "source": "packages/reports/src/components/Select.svelte",
+          "kit": true,
+          "purpose": "Provides a labeled native selection control with shared report styling.",
+          "props": "{ value = $bindable(''), ...props }"
+        },
+        {
+          "name": "SegmentedChoice",
+          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
+          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
+          "kit": true,
+          "purpose": "Offers a labeled group of string-valued choices.",
+          "props": "{ value = $bindable(''), options, label }"
+        },
+        {
+          "name": "Status",
+          "import": "$shared/shared-primitives/status/Status.svelte",
+          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
+          "kit": true,
+          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
+          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
+        },
+        {
+          "name": "ComparePanes",
+          "import": "$shared/shared-primitives/ComparePanes.svelte",
+          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
+          "kit": true,
+          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
+          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
+        },
+        {
+          "name": "Modal",
+          "import": "$shared/Modal.svelte",
+          "source": "packages/reports/src/components/Modal.svelte",
+          "kit": true,
+          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrandMark",
+          "import": "$shared/BrandMark.svelte",
+          "source": "packages/reports/src/components/BrandMark.svelte",
+          "kit": true,
+          "purpose": "Draws the modular Harness H using the surrounding text color.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "AddDesignButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+          "kit": false,
+          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
+          "props": "{ label, onclick, disabled = false }"
+        },
+        {
+          "name": "AnswerTextarea",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
+          "kit": false,
+          "purpose": "Owns the AnswerTextarea Svelte component.",
+          "props": "{ placeholder, label }"
+        },
+        {
+          "name": "AreaOptionButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
+          "kit": false,
+          "purpose": "Owns the AreaOptionButton Svelte component.",
+          "props": "{ label, onclick }"
+        },
+        {
+          "name": "BrokerStatusBadge",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusBadge Svelte component.",
+          "props": "{ text }"
+        },
+        {
+          "name": "BrokerStatusList",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusList Svelte component.",
+          "props": "{ rows }"
+        },
+        {
+          "name": "BrokerStatusRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusRow Svelte component.",
+          "props": "{ name, status }"
+        },
+        {
+          "name": "CanvasListRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
+          "kit": false,
+          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
+          "props": "{ item, onSelect }"
+        },
+        {
+          "name": "CloseIconButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+          "kit": false,
+          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
+          "props": "{ label, variant = 'outlined', onclick }"
+        }
+      ]
+    }
   }
 }
