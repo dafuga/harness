@@ -7,7 +7,7 @@ import { recordExampleCases } from '../support/recordExampleCases';
 import { withTempDir } from '../support/temporary';
 import { expect } from '../verificationExpect';
 
-const unitsHeadsUpBytes = 16777216;
+const unitsHeadsUpBytes = 33554432;
 const ledgerHeadsUpBytes = 2097152;
 const ledgerPath = 'specification/budgets/ledger.ndjson';
 
