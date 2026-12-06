@@ -7,6 +7,7 @@ export type PicturedPart = CropRect & {
 	file: string;
 	sha256: string;
 	usedBy?: string[];
+	ids?: string[];
 };
 /** A part whose picture duplicates another part of the same kind. */
 export type DuplicateFault = { part: string; duplicateOf: string; reason: string };

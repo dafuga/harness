@@ -147,18 +147,14 @@ async function saveReview(run: string, rows: Row[]) {
 	return visual;
 }
 /** Re-opens any passed part whose picture duplicates another same-kind part so the picker separates them. */
-function flagDuplicateCrops(parts: Row[], boardFile: string) {
+function flagDuplicateCrops(parts: Row[], boardFile: string, elements: Context['elements']) {
 	const okRows = parts.filter((r) => r.ok && r.file !== boardFile);
-	const faults = duplicatePictureFaults(
-		okRows.map((r) => ({ ...r.picture, name: r.name, file: r.file, usedBy: r.usedBy }))
-	);
+	const pictured = okRows.map((r) => ({ ...r.picture, name: r.name, file: r.file, usedBy: r.usedBy, ids: r.ids }));
 	const byName = new Map(okRows.map((r) => [r.name, r]));
-	for (const fault of faults) {
+	for (const fault of duplicatePictureFaults(pictured, elements)) {
 		const row = byName.get(fault.part);
 		if (!row) continue;
-		row.ok = false;
-		row.problem = 'unrelated';
-		row.reason = fault.reason;
+		Object.assign(row, { ok: false, problem: 'unrelated', reason: fault.reason });
 		row.priorFailures.push('unrelated: ' + fault.reason);
 	}
 }
@@ -167,7 +163,7 @@ async function runPass(c: Context, pending: Row[], pass: Pass) {
 	const cut = pending.filter((r) => r.file !== c.board.file);
 	await selectElements(c, cut, pass);
 	await verifyAll(c, pending, pass);
-	flagDuplicateCrops(c.parts ?? pending, c.board.file);
+	flagDuplicateCrops(c.parts ?? pending, c.board.file, c.elements);
 	const failures = (c.parts ?? pending).filter((r) => !r.ok).map(receipt);
 	await writeFile(
 		join(c.session.run, 'content-check-' + pass.index + '.json'),

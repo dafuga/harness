@@ -96,7 +96,7 @@ async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 		const fault = many ?? partPictureFault(elements, part, board);
 		if (fault) throw new ExpectedCliError(fault);
 	}
-	const duplicate = duplicatePictureFault(plan);
+	const duplicate = duplicatePictureFault(plan, elements, visual);
 	if (duplicate) throw new ExpectedCliError(duplicate);
 	const sharedFault = sharedPlanFault(plan, elements, visual);
 	if (sharedFault) throw new ExpectedCliError(sharedFault);
