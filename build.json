@@ -4352,7 +4352,16 @@
           "NewReminderButton"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-c33x8nxtpy-hub-reminders-reminders-toolbar for hub.component.planning-collaboration-hub-reminders-reminders-toolbar at 230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.08742288043334459
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
         "registered": "230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
         "scaffold": "atomic"
