@@ -80,30 +80,25 @@ async function fillVerificationCode(page, code) {
 }
 
 async function extractCredentials(page) {
-	const setupBtn = page
-		.getByRole('button', { name: /set up nordvpn manually|service credentials|show|reveal/iu })
-		.first();
-	if (await setupBtn.isVisible({ timeout: 2_000 }).catch(() => false)) {
-		await setupBtn.click({ timeout: 5_000 }).catch(() => undefined);
+	const passField = page.locator('[data-testid="AuthorizedCard__password"]').first();
+	if (await passField.isVisible({ timeout: 10_000 }).catch(() => false)) {
+		const userField = page.locator('.AuthorizedCard__input-field:not(input)').first();
+		const openvpnUser = ((await userField.textContent()) || '').trim();
+		const openvpnPassword = ((await passField.inputValue()) || '').trim();
+		if (openvpnUser && openvpnPassword) return { openvpnUser, openvpnPassword };
 	}
 	const inputs = page.locator('input[readonly]:visible, code:visible, pre:visible');
 	await inputs.first().waitFor({ state: 'visible', timeout: 15_000 });
-	const openvpnUser = (
-		(await inputs
-			.nth(0)
-			.inputValue()
-			.catch(() => '')) ||
-		(await inputs.nth(0).textContent()) ||
-		''
-	).trim();
-	const openvpnPassword = (
-		(await inputs
-			.nth(1)
-			.inputValue()
-			.catch(() => '')) ||
-		(await inputs.nth(1).textContent()) ||
-		''
-	).trim();
+	const read = async (idx) =>
+		(
+			(await inputs
+				.nth(idx)
+				.inputValue()
+				.catch(() => '')) ||
+			(await inputs.nth(idx).textContent()) ||
+			''
+		).trim();
+	const [openvpnUser, openvpnPassword] = [await read(0), await read(1)];
 	if (!openvpnUser || !openvpnPassword) {
 		throw new Error('Could not read NordVPN service credentials from dashboard.');
 	}
