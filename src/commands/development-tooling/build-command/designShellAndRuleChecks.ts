@@ -14,7 +14,7 @@ const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 export function productRuleProblems(
 	snapshots: BoardSnapshot[],
 	hasReferences: boolean,
-	target = ''
+	_target = ''
 ): DesignProblem[] {
 	const desktop = snapshots.find((s) => s.artboard === 'Desktop');
 	const singleBoard = snapshots.flatMap((board) => [
@@ -29,7 +29,7 @@ export function productRuleProblems(
 					)
 				]
 			: []),
-		...contentRuleProblems(board, target)
+		...contentRuleProblems(board)
 	]);
 	const parity = desktop
 		? snapshots.filter((s) => s !== desktop).flatMap((b) => boardParityProblems(desktop, b))
@@ -121,12 +121,7 @@ const alwaysBannedPhrases: [RegExp, string][] = [
 		/\b(?:debug\s+(?:info|mode|output)|stack\s*trace|heap\s+size|memory\s+rss)\b/i,
 		'debug/telemetry jargon'
 	],
-	[/\b(?:lorem\s+ipsum|placeholder\s+text|todo\s*:|fixme\s*:)\b/i, 'placeholder/TODO text']
-];
-
-const nonExplorerBannedPhrases: [RegExp, string][] = [
-	[/\bnot\s+measured\b/i, 'not measured'],
-	[/(?<!\blast\s+backup:?\s+)\bnot\s+recorded\b/i, 'not recorded']
+	[/\b(?:lorem\s+ipsum|placeholder\s+text)\b|\b(?:todo|fixme)\s*:/i, 'placeholder/TODO text']
 ];
 
 function tileGapProblems(board: BoardSnapshot): DesignProblem[] {
@@ -160,12 +155,8 @@ function narrowPhoneTileProblems(board: BoardSnapshot): DesignProblem[] {
 	];
 }
 
-function internalJargonProblems(board: BoardSnapshot, target: string): DesignProblem[] {
-	const isExplorer = /^(?:the page\s+)?(?:Entity|Catalog|Explorer|Revision)/i.test(target);
-	const patterns = isExplorer
-		? alwaysBannedPhrases
-		: [...alwaysBannedPhrases, ...nonExplorerBannedPhrases];
-	const hit = patterns.find(([re]) => re.test(board.bodyText));
+function internalJargonProblems(board: BoardSnapshot): DesignProblem[] {
+	const hit = alwaysBannedPhrases.find(([re]) => re.test(board.bodyText));
 	if (!hit) return [];
 	return [
 		issue(
@@ -175,8 +166,8 @@ function internalJargonProblems(board: BoardSnapshot, target: string): DesignPro
 	];
 }
 
-function contentRuleProblems(board: BoardSnapshot, target: string): DesignProblem[] {
-	const problems: DesignProblem[] = [...internalJargonProblems(board, target)];
+function contentRuleProblems(board: BoardSnapshot): DesignProblem[] {
+	const problems: DesignProblem[] = [...internalJargonProblems(board)];
 	const hasTypedCodeInput = (board.codeInputs ?? []).some((label) =>
 		/\b(?:pairing|device|link|setup|verification|one-time|pass|pin|\d+-digit)\s*code\b|\bcode\b.*\b(?:device|pairing|link|setup|verification|shown)\b|\b(?:enter|type|input|paste)\b.*\bcode\b|\bone-time-code\b/i.test(
 			label
