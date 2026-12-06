@@ -82,6 +82,18 @@ function looseControls(held: Elements, grouped: Set<string>) {
 	}
 	return kinds;
 }
+function groupKind(elements: Elements, group: string[]): 'card' | 'row' {
+	const items = group
+		.map((id) => elements.find((e) => e.id === id))
+		.filter((e): e is RenderedItem => Boolean(e));
+	if (!items.length) return 'row';
+	const { width, height } = items[0].rect;
+	const boxy = height >= 64 && width / Math.max(height, 1) <= 2.2;
+	const sideBySide =
+		items.length >= 2 &&
+		Math.abs(items[1].rect.x - items[0].rect.x) > Math.abs(items[1].rect.y - items[0].rect.y);
+	return boxy || sideBySide ? 'card' : 'row';
+}
 /**
  * Whether one build is too much for a part (rule Spent 6, as far as a plan can tell): it holds a
  * repeated group together with its frame, or more than one kind of control.
@@ -91,7 +103,10 @@ export function oversizedPart(elements: Elements, ids: string[]): Oversize | und
 	const { groups, taken } = framedGroups(elements, held);
 	const kinds = looseControls(held, taken);
 	const mixed = kinds.size > 1 ? [...kinds] : [];
-	const rows = groups.map((group) => ({ kind: 'row', instances: preferClear(elements, group) }));
+	const rows = groups.map((group) => ({
+		kind: groupKind(elements, group),
+		instances: preferClear(elements, group)
+	}));
 	const needs: ChildNeed[] = [...mixed.map(([kind, instances]) => ({ kind, instances })), ...rows];
 	if (!needs.length) return undefined;
 	const reasons = [
@@ -109,7 +124,8 @@ export function plannedAlike(elements: Elements, need: ChildNeed, planned: Plann
 	return planned.find((part) => {
 		if (part.ids.length !== 1) return false;
 		const el = elements.find((e) => e.id === part.ids[0]);
-		const control = need.kind !== 'row' && Boolean(el && controlKind(el));
+		const isGroupItem = need.kind === 'row' || need.kind === 'card';
+		const control = !isGroupItem && Boolean(el && controlKind(el));
 		return need.instances.some((id) =>
 			control ? sameTree(elements, id, part.ids[0]) : drawnAlike(elements, id, part.ids[0])
 		);
@@ -127,7 +143,8 @@ export function coveredInside(
 	return planned.some((part) => {
 		const held = heldElements(elements, part.ids);
 		const inside = part.ids.every((id) => own.has(id)) && held.length < size;
-		if (need.kind === 'row') return inside && held.some((e) => need.instances.includes(e.id));
+		if (need.kind === 'row' || need.kind === 'card')
+			return inside && held.some((e) => need.instances.includes(e.id));
 		return (
 			(inside || part.usedBy.includes(parent.name)) &&
 			held.some((e) => controlKind(e) === need.kind)

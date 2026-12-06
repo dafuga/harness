@@ -1,7 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { attachControlSizeVariants, mergeControlVariants } from './controlVariants';
+import {
+	attachControlSizeVariants,
+	mergeControlVariants,
+	unmappedControlNeeds
+} from './controlVariants';
 import { elementBoxes } from './designCropCandidates';
 import { cropCuts } from './designCropFacts';
 import { hasVisibleDetail } from './designCropSheet';
@@ -9,6 +13,10 @@ import { replaceCrop, type DesignPicture } from './designPlanPictures';
 import { coveredInside, heldElements, oversizedPart, plannedAlike } from './oversizedParts';
 import { paddedCropBoxes } from './paddedCropBoxes';
 import { partPictureFinding } from './partPictureFault';
+import {
+	dropRepeatedInstanceUnions,
+	dropSingleUseNestedWrappers
+} from './repeatedInstanceUnion';
 import { reviewDesignCrops } from './reviewDesignCrops';
 import { sharedCropFault } from './sharedPartCrop';
 import type { Context } from './reviewDesignCrops.types';
@@ -29,8 +37,12 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 		for (const file of files) await rm(join(context.session.run, file), { force: true });
 	};
 	await removeFiles(mergeControlVariants(context.elements, stages, review));
+	await removeFiles(dropRepeatedInstanceUnions(context.elements, stages, review, name));
+	await removeFiles(dropSingleUseNestedWrappers(context.elements, stages, review));
 	await splitOversizedParts(context, stages, review);
 	await removeFiles(mergeControlVariants(context.elements, stages, review));
+	await removeFiles(dropRepeatedInstanceUnions(context.elements, stages, review, name));
+	await removeFiles(dropSingleUseNestedWrappers(context.elements, stages, review));
 	attachControlSizeVariants(context.elements, stages, review, {
 		pageName: name,
 		layouts: context.layouts
@@ -58,6 +70,11 @@ async function splitOversizedParts(context: Context, stages: PlanSections, revie
 	const size = (part: Piece) => heldElements(context.elements, part.ids).length;
 	// The smallest first: a larger part around it then finds its children already planned.
 	for (const part of [...planned].sort((a, b) => size(a) - size(b))) await splitPart(split, part);
+	const missing = unmappedControlNeeds(context.elements, stages, review, {
+		pageName: context.session.input.name,
+		layouts: context.layouts
+	});
+	for (const { parent, need } of missing) await cutChild(split, parent, need);
 	const file = join(context.session.run, 'split-parts.json');
 	await writeFile(file, JSON.stringify(split.receipts, null, 2) + '\n');
 }
@@ -103,11 +120,11 @@ function freeName(pictures: Review['pictures'], wanted: string) {
 	return name;
 }
 function describe(context: Context, parent: string, kind: string, id: string) {
-	if (kind === 'row')
+	if (kind === 'row' || kind === 'card')
 		return (
-			'One row of the repeated group in ' +
+			`One ${kind} of the repeated group in ` +
 			parent +
-			', which keeps the frame and composes the rows.'
+			`, which keeps the frame and composes the ${kind}s.`
 		);
 	const element = context.elements.find((e) => e.id === id)!;
 	const words = element.text || element.label;

@@ -5,6 +5,7 @@ import {
 	sharedTarget,
 	withPlanMarks
 } from '../../../src/commands/development-tooling/build-command/componentRegistryPlan';
+import { reconcileMatchingCrops } from '../../../src/commands/development-tooling/build-command/componentRegistryRelease';
 import type { RegistryRow } from '../../../src/commands/development-tooling/build-command/componentRegistry.types';
 import { layoutFiles } from './buildLayoutFixture';
 import {
@@ -145,5 +146,30 @@ describe('two pages whose plans share a component', () => {
 		expect((await lists.again()).status).toBe('built');
 		expect([...lists.modelCalls('Pill'), ...lists.modelCalls('ListRow')]).toEqual([]);
 		expect(lists.part('Pill').registry).toMatchObject({ state: 'reuse', owner: 'HubTasksPage' });
+	});
+
+	test('matches a differently named shared part against a PLANNED component with the same crop', async () => {
+		const crop = '7'.repeat(64);
+		const planned = { ...plannedRow('ComputerCard', 'HubNeedsYouPage'), crop };
+		const selfReserved = { ...plannedRow('ComputerRow', 'VaultSettingsPage'), crop };
+		const plan = {
+			name: 'VaultSettingsPage',
+			folder: '.',
+			main: [{ name: 'VaultSettingsPage' }],
+			shared: [{ name: 'Computer row', crop }]
+		};
+		const marked = markPlan(plan, [planned], { page: 'VaultSettingsPage', package: hub });
+		expect(marked.find((m) => m.part === 'Computer row')).toMatchObject({
+			mark: 'reuse-planned',
+			component: 'ComputerCard',
+			owner: 'HubNeedsYouPage'
+		});
+		const list = fakeRegistry([planned, selfReserved]);
+		await reconcileMatchingCrops('.', list.as('VaultSettingsPage'), plan, {
+			page: 'VaultSettingsPage',
+			package: hub
+		});
+		expect(planned.aliases).toEqual(['ComputerRow']);
+		expect(list.rows.find((row) => row.component === 'ComputerRow')).toBeUndefined();
 	});
 });

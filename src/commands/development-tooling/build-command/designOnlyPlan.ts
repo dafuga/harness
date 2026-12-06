@@ -3,12 +3,24 @@ import type { designResult } from './generateDesignPlan';
 import { table } from './buildOutput';
 import type { ChangePlan } from './planChange.types';
 import type { PlannedLayout } from './layoutParts.types';
-import type { SizeVariant } from './settleSharedParts.types';
+import type { SizeVariant, StyleVariant } from './settleSharedParts.types';
 
-const withSizeVariants = (description: string, variants?: SizeVariant[]) =>
-	variants?.length
-		? `${description} (Size variant${variants.length > 1 ? 's' : ''}: ${variants.map((v) => v.size).join(', ')})`
-		: description;
+const withSizeVariants = (
+	description: string,
+	sizeVariants?: SizeVariant[],
+	styleVariants?: StyleVariant[]
+) => {
+	const parts = [description];
+	if (sizeVariants?.length)
+		parts.push(
+			`(Size variant${sizeVariants.length > 1 ? 's' : ''}: ${sizeVariants.map((v) => v.size).join(', ')})`
+		);
+	if (styleVariants?.length)
+		parts.push(
+			`(Style variant${styleVariants.length > 1 ? 's' : ''}: ${styleVariants.map((v) => (v.label ? `${v.label} [${v.style}]` : v.style)).join(', ')})`
+		);
+	return parts.join(' ');
+};
 
 const fileName = (path: string) =>
 	path
@@ -122,7 +134,7 @@ export function formatDesignOnlyPlan(
 			['Part', 'What it does', 'Used by', 'Decision', 'Design library match', 'Image'],
 			plan.shared.map((p) => [
 				p.name,
-				withSizeVariants(p.description, p.sizeVariants),
+				withSizeVariants(p.description, p.sizeVariants, p.styleVariants),
 				p.usedBy.join(', '),
 				p.decision,
 				p.designMatch ?? '—',

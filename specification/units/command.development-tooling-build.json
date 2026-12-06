@@ -394,6 +394,8 @@
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
+			"src/commands/development-tooling/build-command/repeatedInstanceUnion.ts",
+			"src/commands/development-tooling/build-command/repeatedInstanceUnion.types.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/reviewFeedback.ts",
@@ -892,6 +894,7 @@
 			"sharedTip",
 			"mergeControlVariants",
 			"attachControlSizeVariants",
+			"unmappedControlNeeds",
 			"VariantScan",
 			"undefinedProperties",
 			"undefinedFailure",
@@ -1811,6 +1814,10 @@
 			"sameTree",
 			"drawnAlike",
 			"clearInstance",
+			"dropRepeatedInstanceUnions",
+			"dropSingleUseNestedWrappers",
+			"SharedSingle",
+			"HeldPart",
 			"reviewDesignCrops",
 			"Context",
 			"Pass",
@@ -5254,6 +5261,26 @@
 				"type": "{ pageName: string; layouts?: PlannedLayout[] }",
 				"required": true,
 				"description": "Target page name and planned shared layout components."
+			},
+			{
+				"name": "unmappedControlNeeds.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "unmappedControlNeeds.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "unmappedControlNeeds.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "unmappedControlNeeds.at",
+				"type": "{ pageName: string; layouts?: PlannedLayout[] }",
+				"required": true
 			},
 			{
 				"name": "undefinedProperties.html",
@@ -11506,6 +11533,41 @@
 			{
 				"name": "clearInstance.id",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "dropRepeatedInstanceUnions.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "dropRepeatedInstanceUnions.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "dropRepeatedInstanceUnions.review",
+				"type": "Review",
+				"required": true
+			},
+			{
+				"name": "dropRepeatedInstanceUnions.pageName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "dropSingleUseNestedWrappers.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "dropSingleUseNestedWrappers.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "dropSingleUseNestedWrappers.review",
+				"type": "Review",
 				"required": true
 			},
 			{
@@ -19205,6 +19267,39 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "unmappedControlNeeds",
+				"inputs": [
+					{
+						"name": "unmappedControlNeeds.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "unmappedControlNeeds.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "unmappedControlNeeds.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "unmappedControlNeeds.at",
+						"type": "{ pageName: string; layouts?: PlannedLayout[] }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unmappedControlNeeds",
+						"type": "{ parent: string; need: ChildNeed }[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "undefinedProperties",
@@ -33269,6 +33364,67 @@
 					{
 						"name": "clearInstance",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dropRepeatedInstanceUnions",
+				"inputs": [
+					{
+						"name": "dropRepeatedInstanceUnions.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "dropRepeatedInstanceUnions.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "dropRepeatedInstanceUnions.review",
+						"type": "Review",
+						"required": true
+					},
+					{
+						"name": "dropRepeatedInstanceUnions.pageName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dropRepeatedInstanceUnions",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dropSingleUseNestedWrappers",
+				"inputs": [
+					{
+						"name": "dropSingleUseNestedWrappers.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "dropSingleUseNestedWrappers.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "dropSingleUseNestedWrappers.review",
+						"type": "Review",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dropSingleUseNestedWrappers",
+						"type": "string[]"
 					}
 				],
 				"errors": [],

@@ -4,12 +4,20 @@ import type { Elements, RenderedItem } from './designCropCandidates.types';
 import { elementsOutsideLayouts } from './designPlanStages';
 import type { PlannedLayout } from './layoutParts.types';
 import { controlKind, heldElements } from './oversizedParts';
+import type { ChildNeed } from './oversizedParts.types';
 import { sameSize, treeReader } from './repeatedInstance';
 import type { SharedPart, SizeVariant } from './settleSharedParts.types';
 import type { PlanSections, Review } from './splitPlanParts.types';
 
 const unique = (items: string[]) => [...new Set(items)];
 const sizeBox = ({ width, height }: SizeVariant) => ({ rect: { x: 0, y: 0, width, height } });
+
+function noteMappedControl(part: SharedPart, el: RenderedItem) {
+	const label = (el.text || el.label).trim();
+	if (!label || part.description.toLowerCase().includes(label.toLowerCase())) return;
+	const sep = part.description.endsWith('.') ? ' ' : '. ';
+	part.description = `${part.description}${sep}Also covers "${label}".`;
+}
 
 function addSizeVariant(
 	part: SharedPart,
@@ -29,6 +37,28 @@ function addSizeVariant(
 		size: `${width}x${height}`,
 		width,
 		height,
+		elementId: el.id,
+		usedBy: unique(usedBy)
+	});
+}
+
+function addStyleVariant(
+	part: SharedPart,
+	primary: RenderedItem,
+	el: RenderedItem,
+	usedBy: string[]
+) {
+	if (!primary.style || !el.style || primary.style === el.style) return;
+	const variants = (part.styleVariants ??= []);
+	const existing = variants.find((v) => v.style === el.style);
+	if (existing) {
+		existing.usedBy = unique([...existing.usedBy, ...usedBy]);
+		return;
+	}
+	const label = (el.text || el.label).trim();
+	variants.push({
+		style: el.style,
+		...(label ? { label } : {}),
 		elementId: el.id,
 		usedBy: unique(usedBy)
 	});
@@ -65,7 +95,7 @@ export function mergeControlVariants(elements: Elements, stages: PlanSections, r
 		const el = controlOf(byId, visual, part.name);
 		if (!el) continue;
 		const shape = tree(el);
-		const match = kept.find((k) => k.shape === shape && !sameSize(k.el, el));
+		const match = kept.find((k) => k.shape === shape && (!sameSize(k.el, el) || (k.el.style && el.style && k.el.style !== el.style)));
 		if (!match) {
 			kept.push({ part, el, shape });
 			continue;
@@ -76,6 +106,8 @@ export function mergeControlVariants(elements: Elements, stages: PlanSections, r
 		}
 		match.part.usedBy = unique([...match.part.usedBy, ...part.usedBy]);
 		addSizeVariant(match.part, match.el, el, part.usedBy);
+		addStyleVariant(match.part, match.el, el, part.usedBy);
+		noteMappedControl(match.part, el);
 		dropped.add(part.name);
 	}
 	return dropMerged(stages, review, dropped);
@@ -95,11 +127,13 @@ function heldByPart(elements: Elements, stages: PlanSections, review: Review) {
 function recordVariantsFor(part: SharedPart, primary: RenderedItem, scan: VariantScan) {
 	const shape = scan.tree(primary);
 	for (const el of scan.pageElements) {
-		if (el.id === primary.id || scan.tree(el) !== shape || sameSize(primary, el)) continue;
+		if (el.id === primary.id || scan.tree(el) !== shape) continue;
 		const owner =
 			scan.owners.find((o) => o.name !== part.name && o.held.has(el.id))?.name ?? scan.pageName;
-		addSizeVariant(part, primary, el, [owner]);
+		noteMappedControl(part, el);
 		if (!part.usedBy.includes(owner)) part.usedBy.push(owner);
+		if (!sameSize(primary, el)) addSizeVariant(part, primary, el, [owner]);
+		addStyleVariant(part, primary, el, [owner]);
 	}
 }
 
@@ -126,4 +160,46 @@ export function attachControlSizeVariants(
 		const primary = controlOf(byId, visual, part.name);
 		if (primary) recordVariantsFor(part, primary, scan);
 	}
+}
+
+function insideAnotherControl(byId: Map<string, RenderedItem>, el: RenderedItem): boolean {
+	for (let up = byId.get(el.parent); up; up = byId.get(up.parent))
+		if (controlKind(up)) return true;
+	return false;
+}
+
+/**
+ * Pure: finds visible controls outside shared layouts whose element tree is not yet covered by
+ * any planned shared control, grouped by tree so each control shape is cut once.
+ */
+export function unmappedControlNeeds(
+	elements: Elements,
+	stages: PlanSections,
+	review: Review,
+	at: { pageName: string; layouts?: PlannedLayout[] }
+): { parent: string; need: ChildNeed }[] {
+	const pageElements = elementsOutsideLayouts(elements, at.layouts ?? []);
+	const byId = new Map(pageElements.map((e) => [e.id, e]));
+	const visual = new Map(review.visual.map((v) => [v.name, v.elementIds ?? []]));
+	const tree = treeReader(pageElements);
+	const covered = new Set<string>();
+	for (const part of stages.shared.components) {
+		const el = controlOf(byId, visual, part.name);
+		if (el) covered.add(tree(el));
+	}
+	const grouped = new Map<string, ChildNeed>();
+	for (const el of pageElements) {
+		const kind = controlKind(el);
+		if (!kind || insideAnotherControl(byId, el)) continue;
+		const shape = tree(el);
+		if (covered.has(shape)) continue;
+		const entry = grouped.get(shape) ?? { kind, instances: [] };
+		entry.instances.push(el.id);
+		grouped.set(shape, entry);
+	}
+	const owners = heldByPart(pageElements, stages, review);
+	return [...grouped.values()].map((need) => ({
+		parent: owners.find((o) => o.held.has(need.instances[0]))?.name ?? at.pageName,
+		need
+	}));
 }

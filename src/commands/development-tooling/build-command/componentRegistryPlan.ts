@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import { z } from 'zod';
-import { findRow } from './componentRegistry';
+import { findCropRow, findRow } from './componentRegistry';
 import type { PlanMark, PlanMarks, RegistryPort, RegistryRow } from './componentRegistry.types';
 
 /** What marking reads of a plan part: a published plan's part and a fresh plan's row both fit. */
@@ -15,6 +15,7 @@ export interface MarkablePart {
 	designMatch?: string | null;
 	backdrop?: boolean;
 	variant?: string | null;
+	crop?: string;
 }
 
 /** A plan as marking reads it: its page, its sections, its shared parts and its layout rows. */
@@ -48,9 +49,12 @@ export function sharedTarget(pkg: string, part: MarkablePart): string {
 /** A top bar is no part since 3 Dec 2026: no build makes it, so no plan lists it. */
 const dropped = (part: MarkablePart) => part.layoutRole === 'top-bar';
 
+const matchRow = (rows: RegistryRow[], target: string, crop?: string) =>
+	findRow(rows, target) ?? (crop ? findCropRow(rows, target, crop) : undefined);
+
 function markShared(part: MarkablePart, rows: RegistryRow[], at: MarkContext): PlanMark {
 	const target = sharedTarget(at.package, part);
-	const row = findRow(rows, target);
+	const row = matchRow(rows, target, part.crop);
 	const named = { part: part.name, ...(part.backdrop ? { backdrop: true } : {}) };
 	const own = { ...named, component: sharedName(part), target, owner: at.page };
 	if (!row) {

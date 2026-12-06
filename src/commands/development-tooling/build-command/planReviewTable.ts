@@ -35,6 +35,11 @@ const sizeLabel = (variants?: ReviewPart['sizeVariants']) =>
 		? ` (size variant${variants.length > 1 ? 's' : ''}: ${variants.map((v) => v.size).join(', ')})`
 		: '';
 
+const styleLabel = (variants?: ReviewPart['styleVariants']) =>
+	variants?.length
+		? ` (style variant${variants.length > 1 ? 's' : ''}: ${variants.map((v) => (v.label ? `${v.label} [${v.style}]` : v.style)).join(', ')})`
+		: '';
+
 /** Pure: a crop's file name, which also keys its picture in the review document. */
 const crop = (part: ReviewPart) => (part.image ? part.image.split('/').at(-1)! : undefined);
 
@@ -83,7 +88,7 @@ export function planReviewTable(
 		const image = crop(part);
 		const picture = image ? `![${cell(part.name)}](${image})` : 'No crop';
 		const users = part.usedBy.length ? part.usedBy.map(cell).join(', ') : '—';
-		return `| ${cell(part.name)} | ${picture} | ${reuse(mark) + sizeLabel(part.sizeVariants)} | ${users} |`;
+		return `| ${cell(part.name)} | ${picture} | ${reuse(mark) + sizeLabel(part.sizeVariants) + styleLabel(part.styleVariants)} | ${users} |`;
 	});
 	const markdown = [
 		`# Plan for ${plan.name}`,

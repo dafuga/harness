@@ -78,3 +78,22 @@ describe('oversized parts', () => {
 		).toBeUndefined();
 	});
 });
+
+describe('tile vs row naming', () => {
+	test('names boxy side-by-side tiles as cards instead of rows', () => {
+		const tile = (id: string, x: number) => [
+			{ ...item(id, 'grid', 'li', [x, 10, 171, 162]), painted: true },
+			item(id + 'a', id, 'div', [x + 12, 22, 88, 24]),
+			item(id + 'b', id, 'span', [x + 12, 120, 96, 29])
+		];
+		const grid: Elements = [
+			{ ...item('grid', '-', 'ul', [0, 0, 720, 180]), painted: true },
+			...tile('c1', 10),
+			...tile('c2', 193),
+			...tile('c3', 376)
+		];
+		expect(oversizedPart(grid, ['grid'])!.needs).toEqual([
+			{ kind: 'card', instances: ['c1', 'c2', 'c3'] }
+		]);
+	});
+});

@@ -112,6 +112,13 @@ async function applyCropAlias(
 	return ok;
 }
 
+const canAdoptMatch = (matched: RegistryRow | undefined, target: string, page: string) =>
+	Boolean(
+		matched &&
+			matched.target !== target &&
+			(matched.status === 'EXISTING' || (matched.status === 'PLANNED' && matched.owner !== page))
+	);
+
 async function reconcileSelfReservation(
 	port: RegistryPort,
 	rows: RegistryRow[],
@@ -120,8 +127,8 @@ async function reconcileSelfReservation(
 ) {
 	if (byName.owner !== info.page || byName.status === 'EXISTING' || byName.commit) return;
 	const matched = findCropRow(rows, byName.target, info.crop, new Set([info.key]));
-	if (matched?.status !== 'EXISTING' || matched.target === byName.target) return;
-	if (await applyCropAlias(port, matched, info)) await port.release(byName);
+	if (!canAdoptMatch(matched, byName.target, info.page)) return;
+	if (await applyCropAlias(port, matched!, info)) await port.release(byName);
 }
 
 async function reconcilePart(
