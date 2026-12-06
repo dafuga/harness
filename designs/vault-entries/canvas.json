@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"title": "Vault entries: the list of saved credentials, add and edit (web, Mac, iPhone)",
+	"artboards": [
+		{
+			"file": "EntriesDesktop.html",
+			"title": "Vault entries: the list (web and Mac)"
+		},
+		{
+			"file": "EntriesPhone.html",
+			"title": "Vault entries: the list (iPhone)"
+		},
+		{
+			"file": "EntryDialogDesktop.html",
+			"title": "Vault entry dialog: edit (web and Mac)"
+		},
+		{
+			"file": "EntriesTablet.html",
+			"title": "Vault entries: the list (iPad)"
+		}
+	]
+}
