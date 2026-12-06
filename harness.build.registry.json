@@ -471,6 +471,20 @@
 			"note": "REGISTRY v1 layout"
 		},
 		{
+			"component": "ReminderList",
+			"target": "packages/hub/src/components/shared-primitives/ReminderList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/ReminderList.svelte",
+				"packages/hub/test/components/shared-primitives/reminder-list.test.ts"
+			],
+			"owner": "HubRemindersPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "b3a11073687c6f0154b9b384fcbeb91cff36d1c1",
+			"receipt": "51d15bb8ecb33b4a2650eb0a228b5678ec7636d613aaf033087bb3fc4d145ae6",
+			"at": "2026-12-06T08:30:25.986Z"
+		},
+		{
 			"component": "ReminderRow",
 			"target": "packages/hub/src/components/shared-primitives/ReminderRow.svelte",
 			"files": [
