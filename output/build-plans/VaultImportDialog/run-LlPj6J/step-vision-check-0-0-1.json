@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"VaultImportDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: Password import request\",\"svg\",\"h2: Import\",\"span: Broker\",\"span: Studio Mac\",\"span: Source\",\"span: Grok Bot\",\"span: Entries\",\"span: 1\",\"span: Time left\",\"span: 42s\",\"h2: Services\",\"span: Service name\",\"span: example.com\"],\"holdsWhole\":[]},{\"name\":\"Header\",\"description\":\"Dialog title bar with the heading 'Password import request'. The close button is a shared dialog control and is excluded.\",\"contains\":[\"h1: Password import request\"],\"holdsWhole\":[\"h1\"],\"section\":true,\"enlarged\":3},{\"name\":\"Import summary\",\"description\":\"Heading 'Import' followed by four repeated label/value rows: Broker (Studio Mac), Source (Grok Bot), Entries (1), and Time left (42s). The repeated rows form one section.\",\"contains\":[\"h2: Import\",\"span: Broker\",\"span: Studio Mac\",\"span: Source\",\"span: Grok Bot\",\"span: Entries\",\"span: 1\",\"span: Time left\",\"span: 42s\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Services\",\"description\":\"Heading 'Services' followed by one requested service entry with the label 'Service name' and the value 'example.com'.\",\"contains\":[\"h2: Services\",\"span: Service name\",\"span: example.com\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Action row\",\"description\":\"Contains the 'Import with Face ID' and 'Deny' buttons for responding to the import request.\",\"contains\":[\"button: Import with Face ID\",\"button: Deny\"],\"holdsWhole\":[\"div\"],\"section\":true}]",
+    "images": [
+      "0921b141f19f18b831d7b25f5b3d3f232be46221ae8243eeaefdba085a859a12",
+      "6b07faac0818d6900a84fba7555c004b0d6c97df382b2f80a4216e075c8a18e8",
+      "6d61303e924807a6cfe92aace1d2e55c883194fa0189e184161f9c1b16be552d",
+      "4cf7bc76db36d6e85560902ea83820d3802cee05615b4bc0613603cb9d2a0844",
+      "ad3915d5add9d72382d0d70c309003b49cf0f99b920fe14f1e48d8fb381b18c3"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0261204,
+    "minutes": 12.38806307006667,
+    "usage": {
+      "input_tokens": 3869,
+      "output_tokens": 51467,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "VaultImportDialog",
+        "problem": "none",
+        "reason": "The full-page capture shows the whole dialog: title, Import card with four rows, Services entry, and both buttons, with the page background at left. Nothing is cut off."
+      },
+      {
+        "name": "Header",
+        "problem": "none",
+        "reason": "Enlarged 3x, the heading 'Password import request' is shown whole with a small margin. No close button or other content is in the crop, so at design size it is complete."
+      },
+      {
+        "name": "Import summary",
+        "problem": "none",
+        "reason": "The IMPORT heading and its rounded card are shown whole, with all four rows (Broker/Studio Mac, Source/Grok Bot, Entries/1, Time left/42s). Nothing from the Services block or the buttons appears."
+      },
+      {
+        "name": "Services",
+        "problem": "none",
+        "reason": "The SERVICES heading and its single entry card (Service name / example.com) are shown whole, with the card border visible on all sides. No other block is included."
+      },
+      {
+        "name": "Action row",
+        "problem": "none",
+        "reason": "Both buttons, the filled 'Import with Face ID' and the outlined 'Deny', are shown whole with their edges visible. Nothing else is included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

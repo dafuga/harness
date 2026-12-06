@@ -1,0 +1,867 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "VaultImportDialog",
+    "designRevision": "3d71a605622755b385380191585e42c52c68ab42",
+    "approvalItem": "1w6mzysa5q",
+    "imageFolder": "output/build-plans/VaultImportDialog/run-LlPj6J",
+    "pictures": [
+      {
+        "name": "VaultImportDialog",
+        "file": "artboard-0.png",
+        "sha256": "d906d3425c2bb4f38b81594e8e969bb70ae1ff33f212ed7ff659bd2525c7ee96",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Header",
+        "file": "main-0.png",
+        "sha256": "fc0691f7d8ffddbf4ab40804c0bf0df44d1fa378130cc79bc47b66290ed0187d",
+        "width": 229,
+        "height": 30,
+        "x": 941,
+        "y": 19
+      },
+      {
+        "name": "Import summary",
+        "file": "main-1.png",
+        "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+        "width": 479,
+        "height": 200,
+        "x": 941,
+        "y": 89
+      },
+      {
+        "name": "Services",
+        "file": "main-2.png",
+        "sha256": "2c52d96294a850e01614aa1570a2e1f16ad4d34c18e42d84b697400a876a570a",
+        "width": 479,
+        "height": 74,
+        "x": 941,
+        "y": 301
+      },
+      {
+        "name": "Action row",
+        "file": "main-3.png",
+        "sha256": "e85e3f2d30849524e503219d00b509c3be7fd1cebebb0e47f012e7c68cb7e0e2",
+        "width": 479,
+        "height": 108,
+        "x": 941,
+        "y": 387
+      },
+      {
+        "name": "Icon button",
+        "file": "shared-0.png",
+        "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+        "width": 40,
+        "height": 40,
+        "x": 1380,
+        "y": 14
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-1.png",
+        "sha256": "42cadfaf2a7ab7513e4438b3086febeb804a4cf33742aded26e0af5fa8358428",
+        "width": 479,
+        "height": 286,
+        "x": 941,
+        "y": 89
+      },
+      {
+        "name": "Detail card",
+        "file": "shared-2.png",
+        "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+        "width": 479,
+        "height": 200,
+        "x": 941,
+        "y": 89
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-3.png",
+        "sha256": "1362fdbf552e9dad182f1a6ea03d27e17da9d6b623d9d8786dfbe9e7009930ac",
+        "width": 469,
+        "height": 42,
+        "x": 946,
+        "y": 159
+      },
+      {
+        "name": "Action button",
+        "file": "shared-4.png",
+        "sha256": "8377373fe5f1104a5f53f08cff18685404ea6240333258ee770ef2e4e6e1ca77",
+        "width": 479,
+        "height": 53,
+        "x": 941,
+        "y": 387
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0107265,
+          "minutes": 3.20530615375,
+          "usage": {
+            "input_tokens": 6565,
+            "output_tokens": 20140,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0066042,
+          "minutes": 1.8702007324166663,
+          "usage": {
+            "input_tokens": 2972,
+            "output_tokens": 12614,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0313683,
+          "minutes": 7.541365987166667,
+          "usage": {
+            "input_tokens": 3578,
+            "output_tokens": 62021,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0109817,
+          "minutes": 5.853042427833332,
+          "usage": {
+            "input_tokens": 3012,
+            "output_tokens": 21361,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0065229,
+          "minutes": 6.822910918383335,
+          "usage": {
+            "input_tokens": 3209,
+            "output_tokens": 12404,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0261204,
+          "minutes": 12.38806307006667,
+          "usage": {
+            "input_tokens": 3869,
+            "output_tokens": 51467,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 37.68088928961667,
+      "costUsd": 0.092324,
+      "artboard": "designs/vault-import-dialog/Desktop.html",
+      "artboardBlob": "57f8dce9adca03b64192d78c479c5f99983dbd99"
+    },
+    "main": [
+      {
+        "name": "VaultImportDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Header",
+        "description": "Dialog title bar with the heading 'Password import request'. The close button is a shared dialog control and is excluded.",
+        "usedBy": [
+          "VaultImportDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Import summary",
+        "description": "Heading 'Import' followed by four repeated label/value rows: Broker (Studio Mac), Source (Grok Bot), Entries (1), and Time left (42s). The repeated rows form one section.",
+        "usedBy": [
+          "VaultImportDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Services",
+        "description": "Heading 'Services' followed by one requested service entry with the label 'Service name' and the value 'example.com'.",
+        "usedBy": [
+          "VaultImportDialog"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Action row",
+        "description": "Contains the 'Import with Face ID' and 'Deny' buttons for responding to the import request.",
+        "usedBy": [
+          "VaultImportDialog"
+        ],
+        "image": "main-3.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Icon button",
+        "description": "Icon-only button in the dialog header with the accessible label Close. It shows only a small close glyph and no visible text. Matches the existing IconOnlyCloseButton primitive.",
+        "usedBy": [
+          "Header"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Boxed container around grouped content in the dialog body. It is the frame that the Import summary and Services groups sit in. Matches the existing CardFrame primitive.",
+        "usedBy": [
+          "Detail card"
+        ],
+        "decision": "reuse",
+        "designMatch": "CardFrame",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Detail card",
+        "description": "Titled card built from the card frame, holding a section heading and label value pairs. The Import summary group shows Broker, Source, Entries and Time left pairs. The Services group shows a Service name pair.",
+        "usedBy": [
+          "Import summary",
+          "Services"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "A label text paired with its value text, such as Broker with Studio Mac, Time left with 42s, or Service name with example.com. Matches the existing LabelValuePair primitive.",
+        "usedBy": [
+          "Detail card"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabelValuePair",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Action button",
+        "description": "Labeled button for dialog actions, covering primary, secondary and plain variants. It shows Import with Face ID and Deny in the action area.",
+        "usedBy": [
+          "Action row"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-4.png",
+        "styleVariants": [
+          {
+            "style": "bg:rgb(250, 252, 254);fg:rgb(161, 24, 31);border:rgb(232, 160, 163)",
+            "label": "Deny",
+            "elementId": "e33",
+            "usedBy": [
+              "Action row"
+            ]
+          }
+        ]
+      }
+    ],
+    "data": [
+      {
+        "name": "Password import request store / API",
+        "description": "Loads the pending password import request and holds its requesting source, broker device, entry count, expiry deadline, requested services and current status for the dialog.",
+        "usedBy": [
+          "VaultImportDialog import summary section",
+          "VaultImportDialog services section",
+          "VaultImportDialog action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Request expiry timer controller",
+        "description": "Tracks the seconds remaining until the request's expiry deadline and signals when the request has lapsed.",
+        "usedBy": [
+          "VaultImportDialog import summary section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Requested services helper",
+        "description": "Pure helper that normalizes the requested service entries (service name and host) into a stable, display-ready order.",
+        "usedBy": [
+          "VaultImportDialog services section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Device biometric confirmation",
+        "description": "Requests the device biometric check that must succeed before an approval of the import request is submitted.",
+        "usedBy": [
+          "VaultImportDialog action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Import decision actions",
+        "description": "Submits the approve or deny decision for the pending import request, with approval gated on successful biometric confirmation.",
+        "usedBy": [
+          "VaultImportDialog action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Dialog open/close controller",
+        "description": "Owns the open or closed state of the import dialog and handles its close control.",
+        "usedBy": [
+          "VaultImportDialog header close control",
+          "VaultImportDialog panel"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": []
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "VaultImportDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full-page capture shows the whole dialog: title, Import card with four rows, Services entry, and both buttons, with the page background at left. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d906d3425c2bb4f38b81594e8e969bb70ae1ff33f212ed7ff659bd2525c7ee96",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Header",
+        "image": "main-0.png",
+        "elementIds": [
+          "e5"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Enlarged 3x, the heading 'Password import request' is shown whole with a small margin. No close button or other content is in the crop, so at design size it is complete.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fc0691f7d8ffddbf4ab40804c0bf0df44d1fa378130cc79bc47b66290ed0187d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Import summary",
+        "image": "main-1.png",
+        "elementIds": [
+          "e10"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The IMPORT heading and its rounded card are shown whole, with all four rows (Broker/Studio Mac, Source/Grok Bot, Entries/1, Time left/42s). Nothing from the Services block or the buttons appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Services",
+        "image": "main-2.png",
+        "elementIds": [
+          "e25"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The SERVICES heading and its single entry card (Service name / example.com) are shown whole, with the card border visible on all sides. No other block is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2c52d96294a850e01614aa1570a2e1f16ad4d34c18e42d84b697400a876a570a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Action row",
+        "image": "main-3.png",
+        "elementIds": [
+          "e31"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both buttons, the filled 'Import with Face ID' and the outlined 'Deny', are shown whole with their edges visible. Nothing else is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e85e3f2d30849524e503219d00b509c3be7fd1cebebb0e47f012e7c68cb7e0e2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon button",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e6"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The rounded button frame is complete on all four sides with its light border, and the close X glyph sits centred inside. Only the button and its svg are shown, with a small margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e10",
+          "e25"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both the Import group and the Services group are shown whole inside the frame, with their headings, label value rows and bottom edges visible. Nothing beside the frame is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "42cadfaf2a7ab7513e4438b3086febeb804a4cf33742aded26e0af5fa8358428",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Detail card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e10"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Import card is shown whole with its IMPORT heading and the Broker, Source, Entries and Time left pairs, with borders on all sides. No Services content is included, and one intact representative card is enough.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e16"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Source and Grok Bot pair is shown across its full row, from the left text to the right value, with the bottom divider visible. No other content is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1362fdbf552e9dad182f1a6ea03d27e17da9d6b623d9d8786dfbe9e7009930ac",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Action button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e32"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Import with Face ID button is shown whole, with rounded corners and its label centred. The Deny button is not included, which is fine since one intact representative button suffices.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8377373fe5f1104a5f53f08cff18685404ea6240333258ee770ef2e4e6e1ca77",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 0,
+    "main": 5,
+    "shared": 5,
+    "behaviors": 6,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/VaultImportDialog.json",
+    "artboards": [
+      {
+        "name": "Vault import: desktop",
+        "path": "designs/vault-import-dialog/Desktop.html",
+        "blob": "57f8dce9adca03b64192d78c479c5f99983dbd99"
+      },
+      {
+        "name": "VaultImportDialog: phone",
+        "path": "designs/vault-import-dialog/Phone.html",
+        "blob": "a61b3826106e975267ef8035fe6617cc4e27a41d"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Password import request store / API",
+          "description": "Loads the pending password import request and holds its requesting source, broker device, entry count, expiry deadline, requested services and current status for the dialog.",
+          "usedBy": [
+            "VaultImportDialog import summary section",
+            "VaultImportDialog services section",
+            "VaultImportDialog action row"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Request expiry timer controller",
+          "description": "Tracks the seconds remaining until the request's expiry deadline and signals when the request has lapsed.",
+          "usedBy": [
+            "VaultImportDialog import summary section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Requested services helper",
+          "description": "Pure helper that normalizes the requested service entries (service name and host) into a stable, display-ready order.",
+          "usedBy": [
+            "VaultImportDialog services section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Device biometric confirmation",
+          "description": "Requests the device biometric check that must succeed before an approval of the import request is submitted.",
+          "usedBy": [
+            "VaultImportDialog action row"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Import decision actions",
+          "description": "Submits the approve or deny decision for the pending import request, with approval gated on successful biometric confirmation.",
+          "usedBy": [
+            "VaultImportDialog action row"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Dialog open/close controller",
+          "description": "Owns the open or closed state of the import dialog and handles its close control.",
+          "usedBy": [
+            "VaultImportDialog header close control",
+            "VaultImportDialog panel"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Header",
+          "description": "Dialog title bar with the heading 'Password import request'. The close button is a shared dialog control and is excluded."
+        },
+        {
+          "name": "Import summary",
+          "description": "Heading 'Import' followed by four repeated label/value rows: Broker (Studio Mac), Source (Grok Bot), Entries (1), and Time left (42s). The repeated rows form one section."
+        },
+        {
+          "name": "Services",
+          "description": "Heading 'Services' followed by one requested service entry with the label 'Service name' and the value 'example.com'."
+        },
+        {
+          "name": "Action row",
+          "description": "Contains the 'Import with Face ID' and 'Deny' buttons for responding to the import request."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Icon button",
+          "description": "Icon-only button in the dialog header with the accessible label Close. It shows only a small close glyph and no visible text. Matches the existing IconOnlyCloseButton primitive.",
+          "usedBy": [
+            "Header"
+          ],
+          "decision": "reuse",
+          "library": "IconOnlyCloseButton"
+        },
+        {
+          "name": "Card frame",
+          "description": "Boxed container around grouped content in the dialog body. It is the frame that the Import summary and Services groups sit in. Matches the existing CardFrame primitive.",
+          "usedBy": [
+            "Detail card"
+          ],
+          "decision": "reuse",
+          "library": "CardFrame"
+        },
+        {
+          "name": "Detail card",
+          "description": "Titled card built from the card frame, holding a section heading and label value pairs. The Import summary group shows Broker, Source, Entries and Time left pairs. The Services group shows a Service name pair.",
+          "usedBy": [
+            "Import summary",
+            "Services"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label value pair",
+          "description": "A label text paired with its value text, such as Broker with Studio Mac, Time left with 42s, or Service name with example.com. Matches the existing LabelValuePair primitive.",
+          "usedBy": [
+            "Detail card"
+          ],
+          "decision": "reuse",
+          "library": "LabelValuePair"
+        },
+        {
+          "name": "Action button",
+          "description": "Labeled button for dialog actions, covering primary, secondary and plain variants. It shows Import with Face ID and Deny in the action area.",
+          "usedBy": [
+            "Action row"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "styleVariants": [
+            {
+              "style": "bg:rgb(250, 252, 254);fg:rgb(161, 24, 31);border:rgb(232, 160, 163)",
+              "label": "Deny",
+              "elementId": "e33",
+              "usedBy": [
+                "Action row"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "VaultImportDialog",
+      "file": "artboard-0.png",
+      "sha256": "d906d3425c2bb4f38b81594e8e969bb70ae1ff33f212ed7ff659bd2525c7ee96",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Header",
+      "file": "main-0.png",
+      "sha256": "fc0691f7d8ffddbf4ab40804c0bf0df44d1fa378130cc79bc47b66290ed0187d",
+      "width": 229,
+      "height": 30,
+      "x": 941,
+      "y": 19
+    },
+    {
+      "name": "Import summary",
+      "file": "main-1.png",
+      "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+      "width": 479,
+      "height": 200,
+      "x": 941,
+      "y": 89
+    },
+    {
+      "name": "Services",
+      "file": "main-2.png",
+      "sha256": "2c52d96294a850e01614aa1570a2e1f16ad4d34c18e42d84b697400a876a570a",
+      "width": 479,
+      "height": 74,
+      "x": 941,
+      "y": 301
+    },
+    {
+      "name": "Action row",
+      "file": "main-3.png",
+      "sha256": "e85e3f2d30849524e503219d00b509c3be7fd1cebebb0e47f012e7c68cb7e0e2",
+      "width": 479,
+      "height": 108,
+      "x": 941,
+      "y": 387
+    },
+    {
+      "name": "Icon button",
+      "file": "shared-0.png",
+      "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+      "width": 40,
+      "height": 40,
+      "x": 1380,
+      "y": 14
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-1.png",
+      "sha256": "42cadfaf2a7ab7513e4438b3086febeb804a4cf33742aded26e0af5fa8358428",
+      "width": 479,
+      "height": 286,
+      "x": 941,
+      "y": 89
+    },
+    {
+      "name": "Detail card",
+      "file": "shared-2.png",
+      "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+      "width": 479,
+      "height": 200,
+      "x": 941,
+      "y": 89
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-3.png",
+      "sha256": "1362fdbf552e9dad182f1a6ea03d27e17da9d6b623d9d8786dfbe9e7009930ac",
+      "width": 469,
+      "height": 42,
+      "x": 946,
+      "y": 159
+    },
+    {
+      "name": "Action button",
+      "file": "shared-4.png",
+      "sha256": "8377373fe5f1104a5f53f08cff18685404ea6240333258ee770ef2e4e6e1ca77",
+      "width": 479,
+      "height": 53,
+      "x": 941,
+      "y": 387
+    }
+  ]
+}

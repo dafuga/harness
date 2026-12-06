@@ -1,0 +1,160 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "VaultImportDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full-page capture shows the whole dialog: title, Import card with four rows, Services entry, and both buttons, with the page background at left. Nothing is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d906d3425c2bb4f38b81594e8e969bb70ae1ff33f212ed7ff659bd2525c7ee96",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Header",
+      "image": "main-0.png",
+      "elementIds": [
+        "e5"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Enlarged 3x, the heading 'Password import request' is shown whole with a small margin. No close button or other content is in the crop, so at design size it is complete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "fc0691f7d8ffddbf4ab40804c0bf0df44d1fa378130cc79bc47b66290ed0187d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Import summary",
+      "image": "main-1.png",
+      "elementIds": [
+        "e10"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The IMPORT heading and its rounded card are shown whole, with all four rows (Broker/Studio Mac, Source/Grok Bot, Entries/1, Time left/42s). Nothing from the Services block or the buttons appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Services",
+      "image": "main-2.png",
+      "elementIds": [
+        "e25"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The SERVICES heading and its single entry card (Service name / example.com) are shown whole, with the card border visible on all sides. No other block is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2c52d96294a850e01614aa1570a2e1f16ad4d34c18e42d84b697400a876a570a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Action row",
+      "image": "main-3.png",
+      "elementIds": [
+        "e31"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both buttons, the filled 'Import with Face ID' and the outlined 'Deny', are shown whole with their edges visible. Nothing else is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e85e3f2d30849524e503219d00b509c3be7fd1cebebb0e47f012e7c68cb7e0e2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon button",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e6"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The rounded button frame is complete on all four sides with its light border, and the close X glyph sits centred inside. Only the button and its svg are shown, with a small margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e10",
+        "e25"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both the Import group and the Services group are shown whole inside the frame, with their headings, label value rows and bottom edges visible. Nothing beside the frame is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "42cadfaf2a7ab7513e4438b3086febeb804a4cf33742aded26e0af5fa8358428",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Detail card",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e10"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The Import card is shown whole with its IMPORT heading and the Broker, Source, Entries and Time left pairs, with borders on all sides. No Services content is included, and one intact representative card is enough.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2eeed91dc5ee0fe360249e11cebc675a39e12016a9d66155006dc5ae100b8286",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label value pair",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e16"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The Source and Grok Bot pair is shown across its full row, from the left text to the right value, with the bottom divider visible. No other content is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1362fdbf552e9dad182f1a6ea03d27e17da9d6b623d9d8786dfbe9e7009930ac",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Action button",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e32"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The Import with Face ID button is shown whole, with rounded corners and its label centred. The Deny button is not included, which is fine since one intact representative button suffices.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8377373fe5f1104a5f53f08cff18685404ea6240333258ee770ef2e4e6e1ca77",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 10,
+  "layout": 0,
+  "main": 5,
+  "shared": 5,
+  "behaviors": 6,
+  "chargedAttempts": 6
+}

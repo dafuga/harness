@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "page": "VaultImportDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "VaultImportDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Header",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Import summary",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Services",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Action row",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Icon button",
+      "component": "IconOnlyCloseButton",
+      "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
+      "owner": "HubScheduledPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Detail card",
+      "component": "DetailCard",
+      "target": "packages/hub/src/components/shared-primitives/DetailCard.svelte",
+      "owner": "VaultImportDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Label value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Action button",
+      "component": "TextButton",
+      "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+      "owner": "s7weq1",
+      "mark": "reuse-existing",
+      "branch": "share/s7weq1-textbutton-variants",
+      "commit": "7c39484d5706267c2addd7b9de3aa071d0428863"
+    }
+  ]
+}
