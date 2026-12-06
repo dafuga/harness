@@ -53,7 +53,8 @@ export async function killUnchangedPane(
 	const owner = `#{==:#{HARNESS_TRACKER_ATTEMPT},${attempt ?? ''}}`;
 	const guard = `#{&&:${identity},${owner}}`;
 	const closed = 'tracker-session-closed';
-	if (attempt && /^[a-f0-9]{64}$/.test(attempt)) {
+	const managed = Boolean(attempt && /^[a-f0-9]{64}$/.test(attempt));
+	if (managed) {
 		const verified = await command([
 			'if-shell',
 			'-F',
@@ -64,17 +65,18 @@ export async function killUnchangedPane(
 		]);
 		if (verified.code !== 0 || verified.stdout.trim() !== verifiedReply) return false;
 		const terminated = await terminateManagedProcessTree(
-			{ panePid: panePidFromRaw(raw), token: attempt },
+			{ panePid: panePidFromRaw(raw), token: attempt! },
 			signal
 		);
 		if (!terminated) return false;
 	}
+	const killGuard = managed ? `#{&&:#{==:#{pane_id},${id}},${owner}}` : guard;
 	const result = await command([
 		'if-shell',
 		'-F',
 		'-t',
 		id,
-		guard,
+		killGuard,
 		`display-message -p ${closed} ; kill-session -t ${id}`
 	]);
 	if (result.code === 0) return result.stdout.trim() === closed;

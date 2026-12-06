@@ -20,6 +20,8 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedProcessTree.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedProcessTree.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedProviderCommands.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedResume.types.ts",
@@ -68,6 +70,12 @@
 			"hasManagedStartupEvidence",
 			"confirmManagedClaudeStartup",
 			"managedSessionName",
+			"ManagedProcessTarget",
+			"readManagedProcessTable",
+			"terminateManagedProcessTree",
+			"ProcessRow",
+			"ManagedProcessTarget",
+			"TrackedPid",
 			"validateManagedProfiles",
 			"privateTrackerDirectory",
 			"trackerManagedProviderCommand",
@@ -340,6 +348,21 @@
 				"required": true
 			},
 			{
+				"name": "readManagedProcessTable.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "terminateManagedProcessTree.target",
+				"type": "ManagedProcessTarget",
+				"required": true
+			},
+			{
+				"name": "terminateManagedProcessTree.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
 				"name": "validateManagedProfiles.profiles",
 				"type": "TrackerManagedProfiles",
 				"required": true
@@ -564,6 +587,11 @@
 			{
 				"name": "killUnchangedPane.command",
 				"type": "(args: string[]) => ReturnType<typeof runTrackerHostCommand>",
+				"required": true
+			},
+			{
+				"name": "killUnchangedPane.signal",
+				"type": "AbortSignal",
 				"required": true
 			},
 			{
@@ -1268,6 +1296,47 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "readManagedProcessTable",
+				"inputs": [
+					{
+						"name": "readManagedProcessTable.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readManagedProcessTable",
+						"type": "Promise<ProcessRow[] | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "terminateManagedProcessTree",
+				"inputs": [
+					{
+						"name": "terminateManagedProcessTree.target",
+						"type": "ManagedProcessTarget",
+						"required": true
+					},
+					{
+						"name": "terminateManagedProcessTree.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "terminateManagedProcessTree",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "validateManagedProfiles",
 				"inputs": [
 					{
@@ -1727,6 +1796,11 @@
 						"name": "killUnchangedPane.command",
 						"type": "(args: string[]) => ReturnType<typeof runTrackerHostCommand>",
 						"required": true
+					},
+					{
+						"name": "killUnchangedPane.signal",
+						"type": "AbortSignal",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -2104,6 +2178,11 @@
 	"dependencies": [
 		{
 			"unit": "adapter.agents-providers-module-task-runner-adapter-task-usage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-bounded-command",
 			"via": "import",
 			"origin": "derived"
 		},
