@@ -103,11 +103,12 @@ describe('a build of selected parts', () => {
 });
 
 describe('selected part outcomes', () => {
-	test('a selected part passes its two attempts and its tester like any part; a failure blocks the build', async () => {
+	test('a selected part climbs its ladder and passes its tester like any part; a failure blocks the build', async () => {
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' }));
 		const { result, calls } = await run(selected('Pill, Header'), fake);
 		expect(calls.filter((call) => call.startsWith('work')).sort()).toEqual([
 			'work hub.HubListsHeader',
+			'work hub.Pill',
 			'work hub.Pill',
 			'work hub.Pill'
 		]);
@@ -131,7 +132,8 @@ describe('selected part outcomes', () => {
 describe('continue on a build of selected parts', () => {
 	test('retries the blocked selected part and never starts the parts left out', async () => {
 		const receipt = selected('Pill, Header');
-		const stopped = { status: 'failed', error: 'stopped at the 17 min part limit' };
+		// A lost login spends no step: the part is blocked with its whole ladder still to climb.
+		const stopped = { status: 'failed', error: 'Invalid API key · Please run /login', costUsd: 0 };
 		await run(
 			receipt,
 			fakePorts((module) => (module === 'hub.Pill' ? { ...stopped, checkPassed: false } : {}))

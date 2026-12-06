@@ -7,7 +7,7 @@ describe('what adoption refuses, before it touches the tree', () => {
 		await expect(adopt(made, request)).rejects.toThrow(words);
 		expect(made.calls).toEqual([]);
 		expect(made.save).not.toHaveBeenCalled();
-		expect(made.pill.stages).toHaveLength(3);
+		expect(made.pill.stages).toHaveLength(7);
 	};
 
 	test('a part the plan does not have', async () => {

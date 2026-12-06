@@ -31,7 +31,7 @@ function report(verdict: PartReport['verdict']): PartReport {
 	} as unknown as PartReport;
 }
 
-/** A build whose Pill failed its tester with both coder turns spent, its last candidate kept. */
+/** A build whose Pill failed its tester on every step of its ladder, its last candidate kept. */
 function failedBuild() {
 	const receipt = receiptFixture();
 	receipt.status = 'build-blocked';
@@ -41,8 +41,25 @@ function failedBuild() {
 	pill.checkpoint = kept;
 	pill.stages = [
 		{ ...row, stage: 'contracts', result: 'pass', costUsd: 0 },
-		{ ...row, stage: 'code', result: 'fail', cause: 'code', turns: 2, costUsd: 0.04 },
-		{ ...row, stage: 'tester', result: 'fail', cause: 'contract', costUsd: 0 }
+		...(['haiku-write-1', 'haiku-write-2', 'haiku-write-3'] as const).flatMap((step) => [
+			{
+				...row,
+				stage: 'code' as const,
+				result: 'fail' as const,
+				cause: 'code' as const,
+				step,
+				turns: 2,
+				costUsd: 0.01
+			},
+			{
+				...row,
+				stage: 'tester' as const,
+				result: 'fail' as const,
+				cause: 'contract' as const,
+				step,
+				costUsd: 0
+			}
+		])
 	];
 	return { receipt, pill };
 }

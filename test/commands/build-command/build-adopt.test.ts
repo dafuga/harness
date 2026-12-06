@@ -26,7 +26,7 @@ describe('adopting a kept candidate', () => {
 		]);
 		expect(made.save).toHaveBeenCalled();
 		for (const call of Object.values(made.coders)) expect(call).not.toHaveBeenCalled();
-		// Its two turns stay spent: adoption is no third try.
+		// Its ladder stays spent: adoption is no further step.
 		expect(turnsLeft(made.pill)).toBe(0);
 	});
 
@@ -154,6 +154,6 @@ describe('a kept candidate that does not pass', () => {
 		const made = rig('pass', { check: async () => Promise.reject(new Error('no browser')) });
 		await expect(adopt(made)).rejects.toThrow('no browser');
 		expect(made.calls.at(-1)).toMatch(/^restore HEAD /);
-		expect(made.pill.stages).toHaveLength(3);
+		expect(made.pill.stages).toHaveLength(7);
 	});
 });

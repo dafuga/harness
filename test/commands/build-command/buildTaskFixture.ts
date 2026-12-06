@@ -160,7 +160,7 @@ const fakeHandoff = (handed: string[]) => async (input: { part: { component: str
  * A worker turn stays in flight for `ticks(index)` event-loop turns, so parallel turns overlap.
  */
 export function fakePorts(
-	outcome: Partial<WorkerOutcome> | ((module: string) => Partial<WorkerOutcome>) = {},
+	outcome: Partial<WorkerOutcome> | ((module: string, run: number) => Partial<WorkerOutcome>) = {},
 	fail: { add?: string; lost?: number; ran?: boolean; sheet?: string } = {},
 	ticks: (index: number) => number = () => 1
 ) {
@@ -171,6 +171,7 @@ export function fakePorts(
 	const handed: string[] = [];
 	const added: Record<string, unknown>[] = [];
 	const landed = new Set<string>();
+	const runs = new Map<string, number>();
 	let clock = 0;
 	let started = 0;
 	let flying = 0;
@@ -185,6 +186,7 @@ export function fakePorts(
 		work: async (worker: string, module: string, files: string[], allowed?: number) => {
 			calls.push(`work ${worker} ${module} ${files.join(',')}`);
 			turns.push([module, allowed]);
+			const run = runs.set(module, (runs.get(module) ?? 0) + 1).get(module)!;
 			peak = Math.max(peak, ++flying);
 			for (let left = ticks(started++); left > 0; left--) await turn();
 			flying--;
@@ -194,7 +196,7 @@ export function fakePorts(
 				model: 'claude-haiku-5-5',
 				costUsd: 0.5,
 				checkPassed: true,
-				...(typeof outcome === 'function' ? outcome(module) : outcome)
+				...(typeof outcome === 'function' ? outcome(module, run) : outcome)
 			};
 		},
 		land: async (parts: { component: string; files: string[] }[]) => {

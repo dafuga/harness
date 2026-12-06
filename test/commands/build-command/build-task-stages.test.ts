@@ -109,10 +109,15 @@ describe('bottom-up task build stops', () => {
 		expect(result.taskBuild!.parts[0].stages[0]).toMatchObject({ cause: 'contract' });
 	});
 
-	test('a second tester failure blocks the build and names the contract or test as the cause', async () => {
+	test('a last ladder step that fails the tester blocks the build and names the contract or test as the cause', async () => {
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' }));
 		const { result } = await run(receiptFixture(), fake);
-		expect(works(fake.calls).sort()).toEqual(['hub.HubListsHeader', 'hub.Pill', 'hub.Pill']);
+		expect(works(fake.calls).sort()).toEqual([
+			'hub.HubListsHeader',
+			'hub.Pill',
+			'hub.Pill',
+			'hub.Pill'
+		]);
 		expect(result.status).toBe('build-blocked');
 		expect(result.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
 			stage: 'tester',
@@ -178,8 +183,9 @@ describe('bottom-up task build part limit', () => {
 		const building = run(receiptFixture(), fake);
 		try {
 			await vi.waitFor(() => expect(turns).toHaveLength(2));
-			await vi.advanceTimersByTimeAsync(17 * 60_000);
-			expect(turns.map((turn) => turn.signal.aborted)).toEqual([true, true]);
+			// Each ladder step is its own worker run with its own limit: three steps a part.
+			for (let step = 0; step < 3; step++) await vi.advanceTimersByTimeAsync(17 * 60_000);
+			expect(turns.map((turn) => turn.signal.aborted)).toEqual(Array(6).fill(true));
 			const { result } = await building;
 			expect(result.taskBuild!.parts[0].stages.at(-1)).toMatchObject({
 				stage: 'code',

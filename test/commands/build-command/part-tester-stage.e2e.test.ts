@@ -116,9 +116,9 @@ describe('the tester stage of a part, on the real Item row of build 9b01f29ba', 
 	}, 480_000);
 	afterAll(() => (vi.unstubAllEnvs(), workspace?.remove()));
 
-	test('fails the row whose item name no person can see, on both attempts', () => {
+	test('fails the row whose item name no person can see, on every ladder step', () => {
 		// Its own test passes: it strips the tags from server markup and calls the rest visible.
-		expect(tester('Item row')).toEqual(['fail', 'fail']);
+		expect(tester('Item row')).toEqual(['fail', 'fail', 'fail']);
 		expect(output.get('hub.ItemRow')).toMatch(
 			/e92 \[example 1440x900\] expected: text "Oat milk" visible to a person; seen: in the markup but hidden/
 		);
@@ -137,7 +137,7 @@ describe('the tester stage of a part, on the real Item row of build 9b01f29ba', 
 		const checks = [...said.matchAll(/^- \S+ \[(\w+) /gm)].map(([, check]) => check);
 		expect(checks.length).toBeGreaterThan(0);
 		expect(new Set(checks)).toEqual(new Set(['picture']));
-		expect(tester('Shown item row')).toEqual(['fail', 'fail']);
+		expect(tester('Shown item row')).toEqual(['fail', 'fail', 'fail']);
 	});
 
 	test('the receipt names the fixed rows and the hash of rows and tester', () => {

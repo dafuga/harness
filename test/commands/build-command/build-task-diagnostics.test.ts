@@ -36,17 +36,21 @@ describe('build failure diagnostics', () => {
 		});
 		const receipt = await run();
 		const stages = receipt.taskBuild!.parts[0].stages;
-		expect(stages.filter((row) => row.stage === 'code')).toMatchObject([
-			{ result: 'fail', detail: 'worker failed: Declared task check failed after 4 rounds.' }
-		]);
-		expect(stages.filter((row) => row.stage === 'tester')).toMatchObject([
-			{
+		// Each of the three ladder steps failed its check and left the tester's verdict.
+		expect(stages.filter((row) => row.stage === 'code')).toMatchObject(
+			Array(3).fill({
+				result: 'fail',
+				detail: 'worker failed: Declared task check failed after 4 rounds.'
+			})
+		);
+		expect(stages.filter((row) => row.stage === 'tester')).toMatchObject(
+			['code', 'code', 'contract'].map((cause) => ({
 				actor: 'harness part tester',
 				result: 'fail',
-				cause: 'code',
+				cause,
 				detail: `judge ${judge.hash}: verdict on Pill`
-			}
-		]);
+			}))
+		);
 	});
 
 	test('a zero-cost login error records cause auth and stops starting more parts in the wave', async () => {

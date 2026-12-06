@@ -66,12 +66,12 @@ const judgedOnce = {
 };
 
 describe('requeueing a child part when the page tester names it', () => {
-	test('a child that already used its retry is not rebuilt for the page', async () => {
+	test('a child that spent its whole ladder is not rebuilt for the page', async () => {
 		let headerRuns = 0;
 		const fake = fakePorts((module) => {
 			if (module !== 'hub.HubListsHeader') return module === 'hub.HubListsPage' ? judgedOnce : {};
-			headerRuns++;
-			return { checkPassed: true, turns: 2 };
+			// Two steps failed the tester and the third passed: nothing is left to rebuild it with.
+			return { checkPassed: ++headerRuns === 3, turns: 2 };
 		});
 		const landed = fake.ports.source;
 		fake.ports.judge = async () => judge;
@@ -85,7 +85,7 @@ describe('requeueing a child part when the page tester names it', () => {
 			async () => undefined
 		);
 		expect(receipt.status).toBe('build-blocked');
-		expect(headerRuns).toBe(1);
+		expect(headerRuns).toBe(3);
 	});
 
 	test('rebuilds and lands the blamed child once, then retries the page to built', async () => {

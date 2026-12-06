@@ -144,10 +144,15 @@ describe('parallel build record', () => {
 		);
 	});
 
-	test('a part that fails twice blocks only the parts that compose it', async () => {
+	test('a part that fails every ladder step blocks only the parts that compose it', async () => {
 		const fake = fakePorts((module) => ({ checkPassed: module !== 'hub.Pill' }));
 		const { result } = await run(receiptFixture(), buildPlanFixture(), fake);
-		expect(works(fake.calls).sort()).toEqual(['hub.HubListsHeader', 'hub.Pill', 'hub.Pill']);
+		expect(works(fake.calls).sort()).toEqual([
+			'hub.HubListsHeader',
+			'hub.Pill',
+			'hub.Pill',
+			'hub.Pill'
+		]);
 		expect(short(fake.calls)).toContain('land HubListsHeader');
 		expect(result.status).toBe('build-blocked');
 		expect(fake.notes.at(-1)).toMatch(/1 passed, 1 failed\nPill \| .* \| tester fail \(contract\)/);
