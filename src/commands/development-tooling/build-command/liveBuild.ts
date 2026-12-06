@@ -6,6 +6,7 @@ import { buildInventory } from './buildInventory';
 import { buildRequest } from './buildStages';
 import { resolveBuildItem, trackerBuildCall } from './buildTracker';
 import { buildBranch, publishingReceipt, readLiveReceipt, writeLiveReceipt } from './liveReceipt';
+import { advanceApprovedReview, isDeliveryReviewItem } from './reviewApprovalNext';
 import {
 	continueTaskBuild,
 	positiveOption,
@@ -77,10 +78,13 @@ export async function manageLiveBuild(
 	options: { concurrency?: string } = {}
 ) {
 	const current = await readLiveReceipt(item);
-	if (!current)
+	if (!current) {
+		if (action === 'continue' && (await isDeliveryReviewItem(item)))
+			return advanceApprovedReview(process.cwd(), item);
 		throw new ExpectedCliError(
 			'Unknown build item. Use its full ID and fetch its build branch on a new checkout.'
 		);
+	}
 	const { receipt, commit } = current;
 	if (action === 'status') return receipt;
 	return publishingReceipt(item, async () => {

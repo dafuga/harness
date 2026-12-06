@@ -29,6 +29,8 @@ export interface BuildOptions {
 	redraw?: boolean;
 	/** Review comments fed back into design or plan rework. */
 	feedback?: string;
+	/** Wait for a pinned Approve answer and start the next command automatically. */
+	follow?: boolean;
 	model?: string;
 	intelligence?: string;
 	target?: string;
