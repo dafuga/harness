@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><title>Projects overview, desktop dark</title>
+<meta name="artboard-size" content="1280x900">
+<style>
+:root{--bg:#f6f8fb;--surface:#ffffff;--raised:#eef2f7;--border:#d5dde8;--text:#0d1a26;--muted:#4f5f73;--supporting:#2c4259;--primary:#f3c33b;--primary-ink:#0d1a26;--info:#1d5fb0;--success:#17724a;--warning:#8a5a00;--error:#b42331;--radius:8px;--font:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme="dark"]{--bg:#0d1a26;--surface:#101f2d;--raised:#14273a;--border:#1f3144;--text:#f2f5fa;--muted:#8fa1b8;--supporting:#cbd5e1;--primary:#f3c33b;--primary-ink:#0d1a26;--info:#73b7ff;--success:#34d399;--warning:#f3ad41;--error:#f2545b;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d1a26;--surface:#101f2d;--raised:#14273a;--border:#1f3144;--text:#f2f5fa;--muted:#8fa1b8;--supporting:#cbd5e1;--primary:#f3c33b;--primary-ink:#0d1a26;--info:#73b7ff;--success:#34d399;--warning:#f3ad41;--error:#f2545b;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px}
+.frame{width:1280px;height:900px;overflow:hidden;padding:24px;display:flex;flex-direction:column;gap:16px}
+.nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px}
+.brand{width:24px;height:24px;border-radius:6px;background:var(--primary);margin-right:10px}
+.nav a{color:var(--muted);padding:6px 10px;border-radius:6px;font-size:13px;text-decoration:none}
+.nav a.on{color:var(--text);background:var(--raised);box-shadow:inset 2px 0 0 var(--primary)}
+h1{margin:0;font-size:26px;font-weight:650;line-height:1.2}
+.sub{color:var(--muted);margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--border);border-radius:999px;padding:6px 12px;color:var(--supporting);background:var(--surface);min-height:32px}
+.chip.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.pill{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:3px 9px;font-size:12px;border:1px solid var(--border);color:var(--supporting)}
+.pill.ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--success)}
+.pill.busy::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--info)}
+.pill.over::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--warning)}
+.pill.off::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.band-h{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card.needs{border-color:var(--primary)}
+.card-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.name{font-weight:600;font-size:15px}
+.state{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;border:1px solid var(--border)}
+.state.needs{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.state.blocked{color:var(--error);border-color:var(--error-line,var(--error))}
+.state.active{color:var(--info)}
+.state.done{color:var(--success)}
+.muted{color:var(--muted);font-size:13px}
+.q{font-size:14px;color:var(--text)}
+.row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--border);padding-top:8px;font-size:13px}
+.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--border);background:var(--raised);color:var(--text);font:inherit;font-size:13px;text-decoration:none;width:max-content}
+.btn.primary{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.compact .card{padding:10px}
+.hair{height:1px;background:var(--border)}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+@media (max-width:480px){.frame{padding:16px}}
+</style></head><body><div class="frame" role="main" aria-label="Projects overview, desktop dark">
+<nav class="nav" aria-label="Main"><span class="brand" aria-hidden="true"></span><a href="#" class="">Home</a><a href="#" class="on">Projects</a><a href="#" class="">Agents</a><a href="#" class="">Tasks</a><a href="#" class="">Reminders</a></nav><div class="sub">Projects · 19 projects · 3 live sessions</div><h1>9 need you, 2 blocked</h1><div class="bar"><span class="pill ok">harbor-mbp-2 ok</span><span class="pill busy">dcnuc3 busy</span><span class="pill over">box overloaded</span><span class="pill off">mb2 offline</span></div><div class="bar" role="group" aria-label="Filter"><button class="chip on" type="button">All <span class="muted">19</span></button><button class="chip " type="button">Needs you <span class="muted">9</span></button><button class="chip " type="button">Blocked <span class="muted">2</span></button><button class="chip " type="button">Active <span class="muted">3</span></button><button class="chip " type="button">Quiet <span class="muted">4</span></button><button class="chip " type="button">Done <span class="muted">1</span></button></div><p class="band-h">Needs attention</p><div class="grid"><article class="card needs"><div class="card-h"><span class="name">Harness merge</span><span class="state needs">Needs you</span></div><p class="q">Approve merge order for the tracker PRs?</p><div class="row"><span class="muted">In progress: Hub sync · ETA Dec 9</span></div><div class="bar"><a class="btn primary" href="#">Open item</a></div></article><article class="card blocked"><div class="card-h"><span class="name">Mobile release</span><span class="state blocked">Blocked</span></div><p class="q">Waiting on signing certificate renewal.</p><div class="row"><span class="muted">2 blocked · no live session</span><span class="muted">Last: Dec 5</span></div></article></div><p class="band-h">Active</p><div class="grid"><article class="card active"><div class="card-h"><span class="name">Game studio</span><span class="state active">Active</span></div><div class="muted">Live session on harbor-mbp-2</div><div class="q">Build pipeline: character sheets</div><div class="row"><span class="muted">In progress: 3 · ETA Dec 8</span><span class="muted">Last: 12:04</span></div></article></div><p class="band-h">Quiet</p><div class="grid compact"><article class="card "><div class="card-h"><span class="name">Docs site</span><span class="state ">Quiet</span></div><div class="muted">Open work not started: 4</div><div class="row"><span class="muted">In progress: 1 · No ETA</span><span class="muted">Stale</span></div></article><article class="card "><div class="card-h"><span class="name">Website refresh</span><span class="state ">Quiet</span></div><div class="muted">Open work not started: 4</div><div class="row"><span class="muted">In progress: 1 · No ETA</span><span class="muted">Stale</span></div></article><article class="card "><div class="card-h"><span class="name">Tax filing prep</span><span class="state ">Quiet</span></div><div class="muted">Open work not started: 4</div><div class="row"><span class="muted">In progress: 1 · No ETA</span><span class="muted">Stale</span></div></article><article class="card "><div class="card-h"><span class="name">Hub copy review</span><span class="state ">Quiet</span></div><div class="muted">Open work not started: 4</div><div class="row"><span class="muted">In progress: 1 · No ETA</span><span class="muted">Stale</span></div></article></div><p class="band-h">Done</p><div class="grid compact"><article class="card done"><div class="card-h"><span class="name">Billing audit</span><span class="state done">Done</span></div><div class="muted">All 6 items done</div><div class="row"><span class="muted">Updated Dec 3</span><span class="muted">6/6</span></div></article><article class="card done"><div class="card-h"><span class="name">Invoice tooling</span><span class="state done">Done</span></div><div class="muted">All 6 items done</div><div class="row"><span class="muted">Updated Dec 3</span><span class="muted">6/6</span></div></article><article class="card done"><div class="card-h"><span class="name">Mac installer</span><span class="state done">Done</span></div><div class="muted">All 6 items done</div><div class="row"><span class="muted">Updated Dec 3</span><span class="muted">6/6</span></div></article><article class="card done"><div class="card-h"><span class="name">Backup checks</span><span class="state done">Done</span></div><div class="muted">All 6 items done</div><div class="row"><span class="muted">Updated Dec 3</span><span class="muted">6/6</span></div></article></div>
+</div></body></html>

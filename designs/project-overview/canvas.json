@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"title": "Project overview",
+	"artboards": [
+		{
+			"file": "DesktopDark.html",
+			"title": "Desktop, dark"
+		},
+		{
+			"file": "DesktopLight.html",
+			"title": "Desktop, light (proposal)"
+		},
+		{
+			"file": "PhoneDark.html",
+			"title": "Phone, dark"
+		},
+		{
+			"file": "PhoneLight.html",
+			"title": "Phone, light (proposal)"
+		},
+		{
+			"file": "CardStates.html",
+			"title": "Card states"
+		}
+	]
+}
