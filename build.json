@@ -4666,6 +4666,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 4.914530556166665
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 51d15bb8ecb33b4a2650eb0a228b5678ec7636d613aaf033087bb3fc4d145ae6: packages/hub/src/components/shared-primitives/PhoneTabBar.svelte expected the shared layout component PhoneTabBar.svelte draws Phone tab bar, once: every page uses the same one and none draws a copy of it; seen 6 of 7 rows of Phone tab bar are drawn outside the shared component: \"Home\" in <span> at 48,74, \"3\" in <span.sidebar-count> at 179,123, \"Tasks\" in <span> at 48,122, and 3 more (+144 more)",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 1.5429999912157654e-7
           }
         ],
         "module": "hub.page.projects-sessions-reminders",
