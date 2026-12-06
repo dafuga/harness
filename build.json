@@ -4044,7 +4044,7 @@
         "image": "shared-5.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
-        "test": "packages/hub/test/components/shared-primitives/detail-row.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/detail-row.private-browsers-page.test.ts",
         "task": "build-bzf357n3t9-detail-row",
         "uses": [],
         "reused": false,
@@ -4070,9 +4070,20 @@
             "minutes": 2.561093023483333
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "PrivateBrowsersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/DetailRow.svelte: e59 [example] expected: text \"openai.com - Sign in\" visible to a person; seen: not in the page (DOM text: \"Account | Personal account\") | e56 [look] expected: the icon (e56) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M2.5 8h11M8 2.5c2 2.2 2 8.8 0 11M8 2.5c-2 2.2-2 8.8 0 11\"/></svg>; seen: no icon: the part draws 0 icons where the design draws 1 | shared-5.png [picture] expected: the part 270x20 px, the size the design crop draws it (each side within 2px or 4%); seen: 270x17 px | shared-5.png [picture] expected: the content (text and icons) 162x15 px at 1,3 from its top left corner, as in the design crop; seen: 268x11 px at 1,3 from its top left corner | shared-5.png [picture] expected: text and icons as heavy as in the design crop: 488.3 pixels of full contrast against the background (within 15%); seen: 376 pixels: 23% lighter (thinner, smaller or paler) | shared-5.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 63% without one, mostly within 158x14 px at 4,4 of the part: another shape, size, weight, colour or place",
+        "module": "hub.component.shared-primitives-detail-row",
+        "registered": "9bf7ac16adc9d5bd8501ac39cbd9854486234fb4",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/detail-row.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/detail-row.private-browsers-page.test.ts"
+          ]
+        }
       },
       {
         "name": "CardFrame",
