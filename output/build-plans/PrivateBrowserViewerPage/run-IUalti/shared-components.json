@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "page": "PrivateBrowserViewerPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "PrivateBrowserViewerPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Browser toolbar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Remote page viewer",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Session status line",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb"
+    },
+    {
+      "part": "Icon button",
+      "component": "IconButton",
+      "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Address field",
+      "component": "AddressField",
+      "target": "packages/hub/src/components/shared-primitives/AddressField.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Action button",
+      "component": "TextButton",
+      "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+      "owner": "s7weq1",
+      "mark": "reuse-existing",
+      "branch": "share/s7weq1-textbutton-variants",
+      "commit": "7c39484d5706267c2addd7b9de3aa071d0428863"
+    }
+  ]
+}
