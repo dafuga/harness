@@ -1,0 +1,88 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultImportDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultRequestReviewDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultImportDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultAddLoginDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultAddLoginDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestReviewDialog.ts: Renders shared Hub navigation links, the active location, and optional count badges beside page content.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubBrowserViewerDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubComputerDetailDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubInviteDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewProjectDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewReminderDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNotificationSettingsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlanDetailDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlansDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubPlansPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubScheduledPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubTaskDetailPage.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubViewSpecDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubWorkDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/NewDeviceAccessDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/PrivateTakeoverDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting text, status and acti\n- packages/hub/src/components/shared-primitives/PageHeader.examples/DeployDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/FilterDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubBrowserViewerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubComputerDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubConfirmAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubInviteDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubNewProjectDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubNotificationSettingsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlanDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubPlansDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubViewSpecDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubWorkDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/ModelPickerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/PhoneConnectionDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/PrivateTakeoverDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/PageHeader.examples/TrackerInboxDetailDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestsPage.ts: Renders shared Hub navigation links, the active location, and optional count badges beside page content.\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubSettingsHomePage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplied controls, choosing\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\nApproved primary design for VaultImportDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||224x800\ne2|-|div||||704x800\ne3|-|section||||520x800\ne4|e3|div||||520x72\ne5|e4|h1|||Password import request|224x24\ne6|e4|button||Close||32x32\ne7|e6|svg||||16x16\ne9|e3|div||||520x448\ne10|e9|div||||472x192\ne11|e10|h2|||Import|472x16\ne12|e10|div||||472x168\ne13|e12|div||||472x40\ne14|e13|span|||Broker|48x16\ne15|e13|span|||Studio Mac|80x16\ne16|e12|div||||472x40\ne17|e16|span|||Source|48x16\ne18|e16|span|||Grok Bot|56x16\ne19|e12|div||||472x40\ne20|e19|span|||Entries|48x16\ne21|e19|span|||1|8x16\ne22|e12|div||||472x40\ne23|e22|span|||Time left|56x16\ne24|e22|span|||42s|24x16\ne25|e9|div||||472x64\ne26|e25|h2|||Services|472x16\ne27|e25|div||||472x40\ne28|e27|div||||472x40\ne29|e28|span|||Service name|88x16\ne30|e28|span|||example.com|88x16\ne31|e9|div||||472x104\ne32|e31|button|||Import with Face ID|472x48\ne33|e31|button|||Deny|472x48\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"VaultImportDialog: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x680\\ne2|e1|div||||40x8\\ne3|e1|div||||360x56\\ne4|e3|button||Close||48x48\\ne5|e4|svg||||24x24\\ne7|e3|h1|||Password import request|208x24\\ne8|e1|h2|||Import|352x16\\ne9|e1|div||||360x192\\ne10|e9|div||||352x48\\ne11|e10|span|||Broker|48x16\\ne12|e10|span|||Studio Mac|80x16\\ne13|e9|div||||352x48\\ne14|e13|span|||Source|48x16\\ne15|e13|span|||Grok Bot on the box|136x16\\ne16|e9|div||||352x48\\ne17|e16|span|||Entries|48x16\\ne18|e16|span|||1|8x16\\ne19|e9|div||||352x48\\ne20|e19|span|||Time left|56x16\\ne21|e19|span|||42s|24x16\\ne22|e1|h2|||Services|352x16\\ne23|e1|div||||360x48\\ne24|e23|div||||360x48\\ne25|e24|span|||Service name|88x16\\ne26|e24|span|||github.com|80x16\\ne27|e1|div||||360x104\\ne28|e27|button|||Import with Face ID|360x48\\nt27|e28|text|||Import with Face ID|360x48\\ne29|e28|svg||||24x24\\ne31|e27|button|||Deny|360x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0107265,
+    "minutes": 3.20530615375,
+    "usage": {
+      "input_tokens": 6565,
+      "output_tokens": 20140,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Password import request store / API",
+        "description": "Loads the pending password import request and holds its requesting source, broker device, entry count, expiry deadline, requested services and current status for the dialog.",
+        "usedBy": [
+          "VaultImportDialog import summary section",
+          "VaultImportDialog services section",
+          "VaultImportDialog action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Request expiry timer controller",
+        "description": "Tracks the seconds remaining until the request's expiry deadline and signals when the request has lapsed.",
+        "usedBy": [
+          "VaultImportDialog import summary section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Requested services helper",
+        "description": "Pure helper that normalizes the requested service entries (service name and host) into a stable, display-ready order.",
+        "usedBy": [
+          "VaultImportDialog services section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Device biometric confirmation",
+        "description": "Requests the device biometric check that must succeed before an approval of the import request is submitted.",
+        "usedBy": [
+          "VaultImportDialog action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Import decision actions",
+        "description": "Submits the approve or deny decision for the pending import request, with approval gated on successful biometric confirmation.",
+        "usedBy": [
+          "VaultImportDialog action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Dialog open/close controller",
+        "description": "Owns the open or closed state of the import dialog and handles its close control.",
+        "usedBy": [
+          "VaultImportDialog header close control",
+          "VaultImportDialog panel"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

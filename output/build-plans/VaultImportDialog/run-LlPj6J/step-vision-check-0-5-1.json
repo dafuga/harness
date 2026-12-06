@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Icon button\",\"description\":\"Icon-only button in the dialog header with the accessible label Close. It shows only a small close glyph and no visible text. Matches the existing IconOnlyCloseButton primitive.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Card frame\",\"description\":\"Boxed container around grouped content in the dialog body. It is the frame that the Import summary and Services groups sit in. Matches the existing CardFrame primitive.\",\"contains\":[\"h2: Import\",\"span: Broker\",\"span: Studio Mac\",\"span: Source\",\"span: Grok Bot\",\"span: Entries\",\"span: 1\",\"span: Time left\",\"span: 42s\",\"h2: Services\",\"span: Service name\",\"span: example.com\"],\"holdsWhole\":[\"div\",\"div\"]},{\"name\":\"Detail card\",\"description\":\"Titled card built from the card frame, holding a section heading and label value pairs. The Import summary group shows Broker, Source, Entries and Time left pairs. The Services group shows a Service name pair.\",\"contains\":[\"h2: Import\",\"span: Broker\",\"span: Studio Mac\",\"span: Source\",\"span: Grok Bot\",\"span: Entries\",\"span: 1\",\"span: Time left\",\"span: 42s\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Label value pair\",\"description\":\"A label text paired with its value text, such as Broker with Studio Mac, Time left with 42s, or Service name with example.com. Matches the existing LabelValuePair primitive.\",\"contains\":[\"span: Source\",\"span: Grok Bot\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Action button\",\"description\":\"Labeled button for dialog actions, covering primary, secondary and plain variants. It shows Import with Face ID and Deny in the action area.\",\"contains\":[\"button: Import with Face ID\"],\"holdsWhole\":[\"button\"]}]",
+    "images": [
+      "671f571ef5da1bcbce79c6fdf9580a72d5e7293bfb6d93f6d74402f7f998c380",
+      "9fa89ad1dd78c3ae5fa1300e80b538c32d54bcbdb9ca350dfef45ba6ec6b5109",
+      "6d61303e924807a6cfe92aace1d2e55c883194fa0189e184161f9c1b16be552d",
+      "3916f83214db1f40fe577c08a101a5742d19dcc9a16141176cadecb8d47185c1",
+      "26d3c0888798d3d368a9619280354314651d2407f7194a3ec8ca9023a5a36eef"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0065229,
+    "minutes": 6.822910918383335,
+    "usage": {
+      "input_tokens": 3209,
+      "output_tokens": 12404,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Icon button",
+        "problem": "none",
+        "reason": "The rounded button frame is complete on all four sides with its light border, and the close X glyph sits centred inside. Only the button and its svg are shown, with a small margin."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Both the Import group and the Services group are shown whole inside the frame, with their headings, label value rows and bottom edges visible. Nothing beside the frame is included."
+      },
+      {
+        "name": "Detail card",
+        "problem": "none",
+        "reason": "The Import card is shown whole with its IMPORT heading and the Broker, Source, Entries and Time left pairs, with borders on all sides. No Services content is included, and one intact representative card is enough."
+      },
+      {
+        "name": "Label value pair",
+        "problem": "none",
+        "reason": "The Source and Grok Bot pair is shown across its full row, from the left text to the right value, with the bottom divider visible. No other content is included."
+      },
+      {
+        "name": "Action button",
+        "problem": "none",
+        "reason": "The Import with Face ID button is shown whole, with rounded corners and its label centred. The Deny button is not included, which is fine since one intact representative button suffices."
+      }
+    ]
+  },
+  "validation": "passed"
+}

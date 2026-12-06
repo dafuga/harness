@@ -1,0 +1,55 @@
+{
+  "components": [
+    {
+      "name": "Icon button",
+      "description": "Icon-only button in the dialog header with the accessible label Close. It shows only a small close glyph and no visible text. Matches the existing IconOnlyCloseButton primitive.",
+      "usedBy": [
+        "Header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Boxed container around grouped content in the dialog body. It is the frame that the Import summary and Services groups sit in. Matches the existing CardFrame primitive.",
+      "usedBy": [
+        "Detail card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Detail card",
+      "description": "Titled card built from the card frame, holding a section heading and label value pairs. The Import summary group shows Broker, Source, Entries and Time left pairs. The Services group shows a Service name pair.",
+      "usedBy": [
+        "Import summary",
+        "Services"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "A label text paired with its value text, such as Broker with Studio Mac, Time left with 42s, or Service name with example.com. Matches the existing LabelValuePair primitive.",
+      "usedBy": [
+        "Detail card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Action button",
+      "description": "Labeled button for dialog actions, covering primary, secondary and plain variants. It shows Import with Face ID and Deny in the action area.",
+      "usedBy": [
+        "Action row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": [
+    "Icon button: library set to none, decision new",
+    "Card frame: library set to none, decision new",
+    "Label value pair: library set to none, decision new"
+  ]
+}
