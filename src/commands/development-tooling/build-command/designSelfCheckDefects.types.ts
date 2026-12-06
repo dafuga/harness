@@ -49,6 +49,13 @@ export interface TileGapSnapshot {
 	emptyGap: number;
 }
 
+export interface NarrowTileSnapshot {
+	tileWidth: number;
+	tileHeight: number;
+	containerWidth: number;
+	columns: number;
+}
+
 export type BrandLogoStatus = 'shared' | 'custom' | 'empty' | 'missing';
 
 export interface RawBrandLogo {
@@ -94,6 +101,7 @@ export interface BoardSnapshot {
 	statusBlocks: StatusBlockSnapshot[];
 	lists: ListGeometrySnapshot[];
 	tileGaps?: TileGapSnapshot[];
+	narrowTiles?: NarrowTileSnapshot[];
 	bodyText: string;
 	isOverlay?: boolean;
 	codeInputs?: string[];

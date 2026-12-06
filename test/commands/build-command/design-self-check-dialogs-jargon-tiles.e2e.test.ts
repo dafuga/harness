@@ -4,10 +4,15 @@ import { productRuleProblems } from '../../../src/commands/development-tooling/b
 import { withTempDir } from '../../support/temporary';
 import { pageFixtureDraw } from './designPageDrawFixture';
 
+const boardSizes: Record<string, { width: number; height: number }> = {
+	Phone: { width: 390, height: 844 },
+	Tablet: { width: 834, height: 1194 },
+	Desktop: { width: 1440, height: 900 }
+};
+
 const emptyBoard = (artboard: string, overrides: Partial<BoardSnapshot> = {}): BoardSnapshot => ({
 	artboard,
-	width: artboard === 'Phone' ? 390 : artboard === 'Tablet' ? 834 : 1440,
-	height: artboard === 'Phone' ? 844 : artboard === 'Tablet' ? 1194 : 900,
+	...(boardSizes[artboard] ?? boardSizes.Desktop),
 	notes: [],
 	cards: [],
 	actions: [],
