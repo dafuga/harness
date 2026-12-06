@@ -1,0 +1,62 @@
+{
+  "components": [
+    {
+      "name": "Action button",
+      "description": "Labeled action button showing an icon and the text 'New project'. Generic kind that covers primary, secondary and plain action variants. Rough size 136x40.",
+      "usedBy": [
+        "Projects top bar",
+        "New project button"
+      ],
+      "decision": "adapt",
+      "library": "LabeledIconButton"
+    },
+    {
+      "name": "Tab list",
+      "description": "Container that groups the status filter tabs into one tab list in the Filter tabs section. Rough size 120x40.",
+      "usedBy": [
+        "Filter tabs"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status filter tab",
+      "description": "Labeled tab showing the text 'All' or 'Active', used to filter the projects by status. Rough sizes 48x32 and 64x32.",
+      "usedBy": [
+        "Tab list",
+        "Filter tabs"
+      ],
+      "decision": "adapt",
+      "library": "StatusFilterChip"
+    },
+    {
+      "name": "Item list",
+      "description": "List container that holds the project cards as its repeated items in the Projects grid. Rough size 1224x472.",
+      "usedBy": [
+        "Projects grid"
+      ],
+      "decision": "reuse",
+      "library": "ItemList"
+    },
+    {
+      "name": "Card frame",
+      "description": "Boxed container around one project's content: a letter monogram, the project name and a status badge where one is shown. Rough size 216x216.",
+      "usedBy": [
+        "Item list",
+        "Project card"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Status badge",
+      "description": "Small status indicator combining a dot and the 'Active' label, shown inside project cards.",
+      "usedBy": [
+        "Project card"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    }
+  ],
+  "notes": []
+}

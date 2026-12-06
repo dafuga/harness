@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Item list",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "clipped",
+      "reason": "The list holds ten project cards across about 1224x472, but the crop shows only the first card (Harness, Active). A list includes its own contents, so the other nine cards and most of the list's extent are missing.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+      "priorFailures": [
+        "clipped: The list holds ten project cards across about 1224x472, but the crop shows only the first card (Harness, Active). A list includes its own contents, so the other nine cards and most of the list's extent are missing."
+      ],
+      "retries": []
+    }
+  ]
+}

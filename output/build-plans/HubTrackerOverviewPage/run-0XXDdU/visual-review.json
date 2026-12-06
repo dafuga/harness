@@ -1,0 +1,219 @@
+[
+  {
+    "name": "HubTrackerOverviewPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full page is visible: sidebar with brand, all nav items and Settings, top bar with title and button, filter tabs and all ten project cards, with the page edges intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "66fa88ae797b59c388f35893312c059ec20e09d3d25abdc27a044bfffb355fe4",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671"
+  },
+  {
+    "name": "Projects top bar",
+    "image": "main-0.png",
+    "elementIds": [
+      "e52"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the Projects title and the New project button, both held by the top bar as its description states. The header band is complete, and no filter tabs or grid edge appear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "New project button",
+    "image": "main-1.png",
+    "elementIds": [
+      "e54"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole yellow button with the plus icon and New project label is inside the crop, with a small even margin on all sides and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter tabs",
+    "image": "main-2.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole tab container is inside the crop, with its rounded border on all four sides, showing the selected All tab and the Active tab.",
+    "model": "claude-haiku-5-5",
+    "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Projects grid",
+    "image": "main-3.png",
+    "elementIds": [
+      "e61"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "All ten project cards in two rows of five are visible with their top and bottom borders. No filter tabs or sidebar appear in the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7d7f27d0d3ff73625bdf3288cdbc529302b1d5a55f1dcecd95b01a89ba4a4128",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Project card",
+    "image": "main-4.png",
+    "elementIds": [
+      "e62",
+      "e68",
+      "e74",
+      "e80",
+      "e84",
+      "e90",
+      "e94",
+      "e98",
+      "e102",
+      "e106"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The section crop shows the whole Projects grid: all ten cards, with the Active dot and label on the four active ones and avatar plus name on the rest. No card is cut off and no other content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "fa645bb022a09737a2e0deaf2948838a3efb79721b50d6d888fa3c7f1c07afdc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Action button",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e54"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole yellow button, with the plus icon and the 'New project' label, sits inside the crop with a small margin. Nothing outside the button appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "52dfdda1a5ccd9b3f8ea508c696c6ae961fb14705bdcaf7f230f6476e137de40",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Tab list",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full rounded container is visible with both the selected 'All' tab and the 'Active' tab inside. Edges and corners are intact and no other content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "979196f50ca09868b1d60b002eba27790985742207b43343c80d579218e6dc0b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status filter tab",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e59"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "A single 'All' tab is shown whole, with all four rounded corners and only a thin margin. One representative tab is enough for this kind of part.",
+    "model": "claude-haiku-5-5",
+    "sha256": "fbdee739bd58a0e873b347c5b682816a449fd9126728d1c1bbd769c34a123368",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Item list",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The crop shows one intact project card (li) with its H badge, Harness title and Active status. A list needs only one intact representative item, and the surrounding margin is within 4px, so nothing is clipped or extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+    "priorFailures": [
+      "clipped: The list holds ten project cards across about 1224x472, but the crop shows only the first card (Harness, Active). A list includes its own contents, so the other nine cards and most of the list's extent are missing."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Rounded card border is visible on all four sides with the H monogram, Harness name and Active badge inside. Only a small beige margin lies outside the card.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The dot and the complete Active label are visible at 4x with clear space around them. No other element appears in the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Tab list tab",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Cut by code from one design element to split Tab list; whole and not blank.",
+    "model": "code",
+    "sha256": "ab903e934617a25588cd27cbc00e0d7d61ccf315498bf2f42cd7943db4d71fa5",
+    "priorFailures": [],
+    "retries": []
+  }
+]
