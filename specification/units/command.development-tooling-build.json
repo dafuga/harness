@@ -208,11 +208,19 @@
 			"src/commands/development-tooling/build-command/designReviewPost.types.ts",
 			"src/commands/development-tooling/build-command/designSelfCheck.ts",
 			"src/commands/development-tooling/build-command/designSelfCheck.types.ts",
+			"src/commands/development-tooling/build-command/designSelfCheckContent.ts",
 			"src/commands/development-tooling/build-command/designSelfCheckDefects.ts",
 			"src/commands/development-tooling/build-command/designSelfCheckDefects.types.ts",
 			"src/commands/development-tooling/build-command/designSelfCheckHeader.ts",
 			"src/commands/development-tooling/build-command/designSelfCheckShell.ts",
+			"src/commands/development-tooling/build-command/designSharedShell.ts",
+			"src/commands/development-tooling/build-command/designSharedShell.types.ts",
+			"src/commands/development-tooling/build-command/designSharedShellExtract.ts",
+			"src/commands/development-tooling/build-command/designSharedShellHtml.ts",
+			"src/commands/development-tooling/build-command/designSharedShellTokens.ts",
 			"src/commands/development-tooling/build-command/designShellAndRuleChecks.ts",
+			"src/commands/development-tooling/build-command/designShellChecks.ts",
+			"src/commands/development-tooling/build-command/designShellReRender.ts",
 			"src/commands/development-tooling/build-command/designViewport.ts",
 			"src/commands/development-tooling/build-command/drawnDesignApproval.ts",
 			"src/commands/development-tooling/build-command/duplicatePartPicture.ts",
@@ -1084,6 +1092,7 @@
 			"Rendered",
 			"DesignProblem",
 			"CheckRound",
+			"findContentParityExtras",
 			"findDesignerNotes",
 			"findSidebar",
 			"findCards",
@@ -1094,17 +1103,47 @@
 			"SearchBoxSnapshot",
 			"StatusBlockSnapshot",
 			"ListGeometrySnapshot",
+			"BrandLogoStatus",
+			"RawBrandLogo",
 			"BoardSnapshot",
 			"DefectCheck",
 			"findHeaderMeta",
 			"findStatusChips",
 			"findTopIconBadges",
 			"findCodeInputs",
+			"findBrandMeta",
 			"measureRenderLuma",
 			"findShellMeta",
-			"findContentParityExtras",
-			"shellConsistencyProblems",
+			"extractPageContent",
+			"isNonShellTarget",
+			"usesHubShell",
+			"expectedShellSelection",
+			"loadSharedShell",
+			"renderSharedShell",
+			"isFullArtboardHtml",
+			"composeSharedShellArtboard",
+			"ShellNavItem",
+			"ShellTabItem",
+			"SharedHubShell",
+			"SharedShellLayout",
+			"stripHxTags",
+			"extractSidebarLogo",
+			"extractSidebarIcons",
+			"extractPhoneTabBar",
+			"parseSidebarExample",
+			"registryTarget",
+			"defaultNavItems",
+			"defaultPhoneTabs",
+			"defaultSidebarIcons",
+			"defaultSidebarCss",
+			"defaultPhoneTabCss",
+			"escHtml",
+			"extractPageContent",
+			"loadThemeTokens",
 			"productRuleProblems",
+			"shellConsistencyProblems",
+			"findPinnedDesignReview",
+			"reRenderSharedShell",
 			"declaredSize",
 			"readDesignViewport",
 			"drawnCanvasName",
@@ -5424,13 +5463,8 @@
 				"default": []
 			},
 			{
-				"name": "layoutBrief.sources",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "layoutBrief.drawn",
-				"type": "unknown",
+				"name": "layoutBrief.state",
+				"type": "RoundsState",
 				"required": true
 			},
 			{
@@ -6442,6 +6476,11 @@
 				"required": true
 			},
 			{
+				"name": "findContentParityExtras.page",
+				"type": "Page",
+				"required": true
+			},
+			{
 				"name": "findDesignerNotes.page",
 				"type": "Page",
 				"required": true
@@ -6477,6 +6516,11 @@
 				"required": true
 			},
 			{
+				"name": "findBrandMeta.page",
+				"type": "Page",
+				"required": true
+			},
+			{
 				"name": "measureRenderLuma.page",
 				"type": "Page",
 				"required": true
@@ -6497,8 +6541,133 @@
 				"required": true
 			},
 			{
-				"name": "findContentParityExtras.page",
-				"type": "Page",
+				"name": "isNonShellTarget.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "usesHubShell.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "expectedShellSelection.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "loadSharedShell.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderSharedShell.shell",
+				"type": "SharedHubShell",
+				"required": true
+			},
+			{
+				"name": "renderSharedShell.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderSharedShell.layout",
+				"type": "ReferenceLayout",
+				"required": true
+			},
+			{
+				"name": "renderSharedShell.size",
+				"type": "ArtboardSize",
+				"required": true
+			},
+			{
+				"name": "isFullArtboardHtml.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "composeSharedShellArtboard.shell",
+				"type": "SharedHubShell",
+				"required": true
+			},
+			{
+				"name": "composeSharedShellArtboard.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "composeSharedShellArtboard.board",
+				"type": "{ layout: ReferenceLayout; size: ArtboardSize }",
+				"required": true
+			},
+			{
+				"name": "composeSharedShellArtboard.contentHtml",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "stripHxTags.markup",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractSidebarLogo.svelte",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractSidebarIcons.svelte",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractPhoneTabBar.svelte",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseSidebarExample.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "registryTarget.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "registryTarget.component",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "registryTarget.fallback",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "escHtml.value",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractPageContent.fullHtml",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "loadThemeTokens.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "productRuleProblems.snapshots",
+				"type": "BoardSnapshot[]",
+				"required": true
+			},
+			{
+				"name": "productRuleProblems.hasReferences",
+				"type": "boolean",
 				"required": true
 			},
 			{
@@ -6517,13 +6686,23 @@
 				"required": true
 			},
 			{
-				"name": "productRuleProblems.snapshots",
-				"type": "BoardSnapshot[]",
+				"name": "findPinnedDesignReview.call",
+				"type": "DesignTrackerCall",
 				"required": true
 			},
 			{
-				"name": "productRuleProblems.hasReferences",
-				"type": "boolean",
+				"name": "findPinnedDesignReview.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "findPinnedDesignReview.itemId",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "reRenderSharedShell.run",
+				"type": "PageRun",
 				"required": true
 			},
 			{
@@ -19426,13 +19605,8 @@
 				"name": "layoutBrief",
 				"inputs": [
 					{
-						"name": "layoutBrief.sources",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "layoutBrief.drawn",
-						"type": "unknown",
+						"name": "layoutBrief.state",
+						"type": "RoundsState",
 						"required": true
 					},
 					{
@@ -19444,7 +19618,7 @@
 				"outputs": [
 					{
 						"name": "layoutBrief",
-						"type": "unknown"
+						"type": "string"
 					}
 				],
 				"errors": [],
@@ -21588,6 +21762,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "findContentParityExtras",
+				"inputs": [
+					{
+						"name": "findContentParityExtras.page",
+						"type": "Page",
+						"required": true,
+						"description": "Playwright page rendering an artboard."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findContentParityExtras",
+						"type": "Promise<{ searchBoxes: SearchBoxSnapshot[]; statusBlocks: StatusBlockSnapshot[]; lists: ListGeometrySnapshot[]; bodyText: string; }>",
+						"description": "Search input placement, non-header status blocks, repeating list geometry, and visible text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "findDesignerNotes",
 				"inputs": [
 					{
@@ -21726,6 +21920,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "findBrandMeta",
+				"inputs": [
+					{
+						"name": "findBrandMeta.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findBrandMeta",
+						"type": "Promise<{ brand?: string; brandLogo?: BrandLogoStatus; }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "measureRenderLuma",
 				"inputs": [
 					{
@@ -21778,20 +21990,354 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "findContentParityExtras",
+				"name": "isNonShellTarget",
 				"inputs": [
 					{
-						"name": "findContentParityExtras.page",
-						"type": "Page",
-						"required": true,
-						"description": "Playwright page rendering an artboard."
+						"name": "isNonShellTarget.target",
+						"type": "string",
+						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "findContentParityExtras",
-						"type": "Promise<{ searchBoxes: SearchBoxSnapshot[]; statusBlocks: StatusBlockSnapshot[]; lists: ListGeometrySnapshot[]; bodyText: string; }>",
-						"description": "Search input placement, non-header status blocks, repeating list geometry, and visible text."
+						"name": "isNonShellTarget",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "usesHubShell",
+				"inputs": [
+					{
+						"name": "usesHubShell.target",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "usesHubShell",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "expectedShellSelection",
+				"inputs": [
+					{
+						"name": "expectedShellSelection.target",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "expectedShellSelection",
+						"type": "{ sidebar?: string; phoneTab?: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "loadSharedShell",
+				"inputs": [
+					{
+						"name": "loadSharedShell.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadSharedShell",
+						"type": "Promise<SharedHubShell>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderSharedShell",
+				"inputs": [
+					{
+						"name": "renderSharedShell.shell",
+						"type": "SharedHubShell",
+						"required": true
+					},
+					{
+						"name": "renderSharedShell.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "renderSharedShell.layout",
+						"type": "ReferenceLayout",
+						"required": true
+					},
+					{
+						"name": "renderSharedShell.size",
+						"type": "ArtboardSize",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderSharedShell",
+						"type": "SharedShellLayout"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isFullArtboardHtml",
+				"inputs": [
+					{
+						"name": "isFullArtboardHtml.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isFullArtboardHtml",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "composeSharedShellArtboard",
+				"inputs": [
+					{
+						"name": "composeSharedShellArtboard.shell",
+						"type": "SharedHubShell",
+						"required": true
+					},
+					{
+						"name": "composeSharedShellArtboard.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "composeSharedShellArtboard.board",
+						"type": "{ layout: ReferenceLayout; size: ArtboardSize }",
+						"required": true
+					},
+					{
+						"name": "composeSharedShellArtboard.contentHtml",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "composeSharedShellArtboard",
+						"type": "{ rendered: SharedShellLayout; html: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stripHxTags",
+				"inputs": [
+					{
+						"name": "stripHxTags.markup",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stripHxTags",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractSidebarLogo",
+				"inputs": [
+					{
+						"name": "extractSidebarLogo.svelte",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractSidebarLogo",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractSidebarIcons",
+				"inputs": [
+					{
+						"name": "extractSidebarIcons.svelte",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractSidebarIcons",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractPhoneTabBar",
+				"inputs": [
+					{
+						"name": "extractPhoneTabBar.svelte",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractPhoneTabBar",
+						"type": "{ icons: string[]; css: string; tabs: Omit<ShellTabItem, 'iconSvg'>[]; }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseSidebarExample",
+				"inputs": [
+					{
+						"name": "parseSidebarExample.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseSidebarExample",
+						"type": "{ brand: string; items: Omit<ShellNavItem, 'iconSvg'>[]; settings: Omit<ShellNavItem, 'iconSvg'>; }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "registryTarget",
+				"inputs": [
+					{
+						"name": "registryTarget.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "registryTarget.component",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "registryTarget.fallback",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "registryTarget",
+						"type": "Promise<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "escHtml",
+				"inputs": [
+					{
+						"name": "escHtml.value",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "escHtml",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractPageContent",
+				"inputs": [
+					{
+						"name": "extractPageContent.fullHtml",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractPageContent",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "loadThemeTokens",
+				"inputs": [
+					{
+						"name": "loadThemeTokens.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadThemeTokens",
+						"type": "Promise<{ light: string; dark: string }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "productRuleProblems",
+				"inputs": [
+					{
+						"name": "productRuleProblems.snapshots",
+						"type": "BoardSnapshot[]",
+						"required": true,
+						"description": "Artboard snapshots across Desktop, Tablet, and Phone."
+					},
+					{
+						"name": "productRuleProblems.hasReferences",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether reference PNGs were supplied for an existing approved row layout."
+					}
+				],
+				"outputs": [
+					{
+						"name": "productRuleProblems",
+						"type": "DesignProblem[]",
+						"description": "Findings for rule 7 row lists, locked state entry leaks, search/status drift, pairing codes, sign-in locations, or personal handles."
 					}
 				],
 				"errors": [],
@@ -21830,30 +22376,55 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "productRuleProblems",
+				"name": "findPinnedDesignReview",
 				"inputs": [
 					{
-						"name": "productRuleProblems.snapshots",
-						"type": "BoardSnapshot[]",
-						"required": true,
-						"description": "Artboard snapshots across Desktop, Tablet, and Phone."
+						"name": "findPinnedDesignReview.call",
+						"type": "DesignTrackerCall",
+						"required": true
 					},
 					{
-						"name": "productRuleProblems.hasReferences",
-						"type": "boolean",
-						"required": true,
-						"description": "Whether reference PNGs were supplied for an existing approved row layout."
+						"name": "findPinnedDesignReview.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "findPinnedDesignReview.itemId",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
-						"name": "productRuleProblems",
-						"type": "DesignProblem[]",
-						"description": "Findings for rule 7 row lists, locked state entry leaks, search/status drift, pairing codes, sign-in locations, or personal handles."
+						"name": "findPinnedDesignReview",
+						"type": "Promise<{ item: string; canvas: string; previousCommit: string } | undefined>"
 					}
 				],
 				"errors": [],
-				"errorStatus": "declared"
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reRenderSharedShell",
+				"inputs": [
+					{
+						"name": "reRenderSharedShell.run",
+						"type": "PageRun",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reRenderSharedShell",
+						"type": "Promise<DrawnPage>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "declaredSize",
