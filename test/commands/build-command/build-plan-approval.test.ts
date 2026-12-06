@@ -65,6 +65,7 @@ describe('the plan approval gate after review', () => {
 			const path = join(root, 'designs/pages/HubListsPage.json');
 			const design = JSON.parse(await readFile(path, 'utf8'));
 			await writeFile(path, JSON.stringify({ ...design, revision: 'b'.repeat(40) }));
+			expect(await publishedBuildPlan(root, 'HubListsPage')).toBeUndefined();
 			await expect(checkPlanApproval(root, plan, approved)).rejects.toThrow(/design .*changed/);
 		}));
 

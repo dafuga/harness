@@ -30,7 +30,7 @@ beforeAll(async () => {
 	);
 	const tree = join(workspace.root, realPlanFolder, 'elements.json');
 	const elements = JSON.parse(readFileSync(tree, 'utf8')) as { rect: { x: number } }[];
-	elements[1].rect.x += 1;
+	elements[1].rect.x += 2;
 	writeFileSync(tree, JSON.stringify(elements));
 }, 120_000);
 afterAll(() => workspace?.remove());
