@@ -201,18 +201,18 @@ describe('mock mode', () => {
 	test('without the switch the build model runner is asked once, with both pictures', () =>
 		withTempDir('part-eye-live-', async (folder) => {
 			runner.call.mockReset();
-			runner.call.mockResolvedValue({ model: 'claude-opus-5-5', costUsd: 0.09, data: real(2) });
+			runner.call.mockResolvedValue({ model: 'claude-haiku-5-5', costUsd: 0.09, data: real(2) });
 			const report = await pictured(folder, tierOne());
-			const reviewer = () => eyeReviewerFrom({ disputed: 'opus' }, {}, folder);
+			const reviewer = () => eyeReviewerFrom({ disputed: true }, {}, folder);
 			expect(await eyeTier(report, { reviewer })).toBe('real');
 			expect(runner.call).toHaveBeenCalledTimes(1);
 			const [cwd, request] = runner.call.mock.calls[0];
 			expect(cwd).toBe(folder);
-			expect(request).toMatchObject({ model: 'claude-opus-5-5', effort: 'high' });
+			expect(request).toMatchObject({ model: 'claude-haiku-5-5', effort: 'max' });
 			expect(request.images.map((image: Buffer) => image.readUInt32BE(16))).toEqual([42, 40]);
 			for (const word of ['Failed rows', 'e212', 'another icon', '[look'])
 				expect(request.prompt).not.toContain(word);
-			expect(report.eyeReview).toMatchObject({ model: 'claude-opus-5-5', costUsd: 0.09 });
+			expect(report.eyeReview).toMatchObject({ model: 'claude-haiku-5-5', costUsd: 0.09 });
 			expect(report.eyeReview?.mock).toBeUndefined();
 			expect(report.failures).toEqual(strictRows());
 		}));

@@ -7,8 +7,8 @@ import type { ReferenceLayout } from './designReferenceArtboards.types';
 /** What one model call makes: the artboard of one layout, or the review of the renders. */
 export type ReferenceStage = ReferenceLayout | 'review';
 
-/** A model rung a reference drawing may start from. */
-export type ReferenceRung = 'haiku' | 'antigravity-claude-sonnet-5-5' | 'sonnet';
+/** A model rung a reference drawing uses (always Haiku max). */
+export type ReferenceRung = 'haiku';
 
 /** One artboard a model drew. */
 export type DrawnArtboard = z.output<typeof referenceArtboard>;

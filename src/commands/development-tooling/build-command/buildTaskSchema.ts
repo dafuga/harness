@@ -8,6 +8,7 @@ const ladderStep = z.enum([
 	'haiku-wire-2',
 	'haiku-write-1',
 	'haiku-write-2',
+	'haiku-write-3',
 	'sonnet-write-1'
 ]);
 

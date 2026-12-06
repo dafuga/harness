@@ -14,8 +14,8 @@ import type { Context, Label, Pass, Row } from './reviewDesignCrops.types';
 import type { CropRect } from './designCropCandidates.types';
 import type { CropProblem } from './designCropFacts.types';
 import { table } from './buildOutput';
-/** Each attempt tries the first model twice, then each costlier model once. */
-const ladder = [0, 0, 1, 2];
+/** Each attempt tries Haiku max twice with error feedback before resetting the crop pick. */
+const ladder = [0, 0];
 /** How often a part still rejected after the ladder is started again from nothing. */
 const retries = 2;
 const findings = z.strictObject({

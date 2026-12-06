@@ -79,8 +79,9 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
  // Without a row for the title text alone, the pretend model can only pick the whole heading again.
  const id=tag=>(lines.find(s=>s.includes('|'+tag+'|'))??lines.find(s=>s.includes('|h1|'))).split('|')[0],again=r=>r.failed.length>0;
  const has=name=>Bun.file(import.meta.dir+'/'+name).exists(),grow=await has('grow-retry');
- const title=r=>grow||model.includes('sonnet')?'main':r.failed.some(f=>f.includes('breadcrumb'))?'text':'h1';
- const pick={'Send button':r=>again(r)?'button':'Empty sample','Page title':r=>again(r)?title(r):'header','Unread count':r=>again(r)?'p':model.includes('haiku')?['h1','span']:'span'};
+ const retried=prompt.includes('Correct the measured validation failure');
+ const title=r=>grow||(!retried&&!r.failed.some(f=>f.includes('breadcrumb')))?'main':r.failed.some(f=>f.includes('breadcrumb'))?'text':'h1';
+ const pick={'Send button':r=>again(r)?'button':'Empty sample','Page title':r=>again(r)?title(r):'header','Unread count':r=>again(r)?'p':retried?'span':['h1','span']};
  output={items:rows.map(r=>({name:r.name,ids:[pick[r.name]?.(r)??'main'].flat().map(id)}))};
  if(await has('omit-selection')&&rows.some(r=>r.failed.length>1))output={items:[]};
 }else if(prompt.startsWith('Inspect each crop')&&images.length){
@@ -98,9 +99,9 @@ if(prompt.startsWith('Step 1.')&&prompt.includes('Empty sample')){
   return['none',wrong?'Wrong pictured control':'Visible requested design content'];
  };
  output={items:rows.map(r=>{const[problem,reason]=judge(r);return r.contains?{name:r.name,problem,reason}:{name:r.name,ok:problem==='none',reason};})};
- if(await flag('omit-verdict')&&model.includes('opus'))output={items:[]};
+ if(await flag('omit-verdict')&&rows.every(r=>r.name==='Page title'))output={items:[]};
 }else process.exit(4);
-if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && model.includes('haiku'))output.components[0].decision='unsure';
+if(await Bun.file(import.meta.dir+'/retry-shared').exists() && prompt.startsWith('Step 3.') && !prompt.includes('Correct the measured validation failure'))output.components[0].decision='unsure';
 console.log(JSON.stringify({type:'system',subtype:'init',model}));
 console.log(JSON.stringify({type:'result',structured_output:output,total_cost_usd:0,modelUsage:{[model]:{}}}));`;
 async function providerFixtures(root: string, tracker: unknown) {

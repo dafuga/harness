@@ -1,45 +1,31 @@
 // @harness-uid u_kw7hf3onif
 import {
-	ladderFrom,
-	parseTrackerModelSpec
-} from '../../../../utils/agents-providers/parseTrackerModelSpec';
+	assertHaikuMaxSpec,
+	commandEffort,
+	commandModel,
+	commandModelSpec
+} from '../commandModelRoute';
 import { eyeAnswerSchema, eyePairPrompt } from './partEyePrompt';
 import type { EyeAsk, EyeLimits, EyeModel, EyeReviewer } from './partEyeReview.types';
 import { signInProcess } from './partEyeSignIn';
 import { reviewFailure } from './partEyeWhy';
 
-/** Who reviews a tier-1 fail unless another model is asked. */
-export const defaultEyeModel = 'claude-sonnet-5-5:high';
-
-/** The stronger models a disputed verdict is reviewed again with. */
-const disputedModels: Record<string, string> = {
-	...{ opus: 'claude-opus-5-5', 'claude-opus-5-5': 'claude-opus-5-5' },
-	...{ fable: 'claude-fable-5-2', 'claude-fable-5-2': 'claude-fable-5-2' }
-};
-
-function disputedModel(asked: string | true): string {
-	const model = disputedModels[asked === true ? 'opus' : asked.toLowerCase()];
-	if (!model) throw new RangeError(`a disputed review is run by opus or fable, not "${asked}"`);
-	return model;
-}
+/** Who reviews a tier-1 fail: always Claude Haiku at max effort. */
+export const defaultEyeModel = commandModelSpec;
 
 /**
- * Pure: the model and effort that review, from what was asked: `model[:effort]` as the tracker
- * and the plan steps name models, at high effort unless one is given; Sonnet when nothing is
- * asked; Opus or Fable for a disputed verdict. Throws for a model the build's Claude runner
- * cannot call.
+ * Pure: the model and effort that review: always Claude Haiku at max effort, with no lower effort
+ * and no escalation to another model.
  */
 export function eyeModelChoice({ model, disputed }: Pick<EyeAsk, 'model' | 'disputed'>): EyeModel {
-	const spec = disputed ? disputedModel(disputed) : (model ?? defaultEyeModel);
-	const chosen = parseTrackerModelSpec(spec.includes(':') ? spec : `${spec}:high`, ladderFrom());
-	if (chosen.cli !== 'claude')
-		throw new RangeError(`the eye reviewer must be a Claude model, not ${chosen.model}`);
-	return { model: chosen.model, effort: chosen.effort };
+	if (typeof disputed === 'string') assertHaikuMaxSpec(disputed, 'the eye reviewer');
+	assertHaikuMaxSpec(model, 'the eye reviewer');
+	return { model: commandModel, effort: commandEffort };
 }
 
 /**
  * Pure: a build's reviewer as it is kept in the receipt and passed to every part check:
- * `model:effort`, Sonnet high unless the build was started with another.
+ * always `claude-haiku-5-5:max`.
  */
 export function buildEyeModel(asked?: string): string {
 	const { model, effort } = eyeModelChoice({ model: asked });

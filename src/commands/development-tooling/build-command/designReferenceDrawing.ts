@@ -4,12 +4,9 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
-import {
-	ladderFrom,
-	parseTrackerModelSpec
-} from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 import { parsePositiveIntegerEnvironmentValue } from '../../../adapters/agents-providers/module-task-runner-adapter/taskProcess';
+import { commandModelRoute, commandModelSpec, isHaikuMaxSpec } from './commandModelRoute';
 import { referenceArtboard } from './designReferenceArtboards';
 import type {
 	DesignAnswer,
@@ -24,11 +21,10 @@ import type {
 export class DesignBudgetExceededError extends ExpectedCliError {}
 const budgetEpsilon = 1e-9;
 
-export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'antigravity-claude-sonnet-5-5'];
+export const referenceRungs: readonly ReferenceRung[] = ['haiku'];
 /**
- * The first model per stage; --model overrides it. A failed call or check climbs a rung, so a
- * cheaper first model costs one cheap attempt on the stages it cannot do. A call that never
- * started says nothing about its model: it ends the run instead.
+ * The model per stage: every design draw and self-check review stays on Haiku max and retries on
+ * Haiku max with validation feedback instead of escalating to another model.
  */
 export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
 	desktop: 'haiku',
@@ -40,29 +36,16 @@ export const referenceStartRung: Record<ReferenceStage, ReferenceRung> = {
 const callMs = () =>
 	parsePositiveIntegerEnvironmentValue(process.env.HARNESS_DESIGN_CALL_MS, 480_000);
 
-const modelAliases: Record<string, ReferenceRung> = {
-	haiku: 'haiku',
-	'claude-haiku-5-5': 'haiku',
-	'antigravity-claude-sonnet-5-5': 'antigravity-claude-sonnet-5-5',
-	'antigravity-claude-sonnet-5-5:high': 'antigravity-claude-sonnet-5-5',
-	agy: 'antigravity-claude-sonnet-5-5',
-	sonnet: 'sonnet',
-	'claude-sonnet-5-5': 'sonnet'
-};
-
-/** Whether `model` asks to start on Haiku (including omitted `--model`). */
+/** Whether `model` names Haiku max (including omitted `--model`). */
 export function startsWithHaiku(model: string | undefined): boolean {
-	return model === undefined || modelAliases[model.trim().toLowerCase()] === 'haiku';
+	return isHaikuMaxSpec(model);
 }
 
-/** The rungs a stage may use: Haiku stays on Haiku (initial + 2 retries, never escalating). */
-export function rungsFrom(model: string | undefined, stage: ReferenceStage): ReferenceRung[] {
-	const raw =
-		model === undefined ? referenceStartRung[stage] : modelAliases[model.trim().toLowerCase()];
-	if (!raw)
-		throw new ExpectedCliError('--model takes haiku, antigravity-claude-sonnet-5-5, or sonnet.');
-	if (raw === 'haiku') return ['haiku', 'haiku', 'haiku'];
-	return [raw, raw];
+/** The attempts a stage uses: always Haiku max (initial + 2 retries with error feedback, never escalating). */
+export function rungsFrom(model: string | undefined, _stage: ReferenceStage): ReferenceRung[] {
+	if (!isHaikuMaxSpec(model))
+		throw new ExpectedCliError(`--model must be haiku or ${commandModelSpec}.`);
+	return ['haiku', 'haiku', 'haiku'];
 }
 
 const named = (stage: ReferenceStage) =>
@@ -165,7 +148,7 @@ function recordDrawFailure(receipt: DrawAttempt, error: unknown) {
 async function measuredDraw<T>(
 	session: DrawSession,
 	step: DrawStep<T>,
-	rung: ReferenceRung,
+	_rung: ReferenceRung,
 	n: number
 ) {
 	const budget = session.budget - spentUsd(session);
@@ -173,8 +156,7 @@ async function measuredDraw<T>(
 		throw new DesignBudgetExceededError(
 			'Design budget exhausted before the ' + named(step.stage) + '.'
 		);
-	const parsed = parseTrackerModelSpec(rung, ladderFrom());
-	const selected = /haiku/i.test(parsed.model) ? { ...parsed, effort: 'max' } : parsed;
+	const selected = commandModelRoute();
 	const started = performance.now();
 	console.error(
 		'Design model: ' + step.stage + ' ' + selected.model + ' (' + selected.effort + ')'

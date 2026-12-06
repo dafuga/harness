@@ -2,6 +2,7 @@
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { changeLookup } from './buildChangeLookup';
+import { commandEffort, commandModel, commandModelSpec, isHaikuMaxSpec } from './commandModelRoute';
 import { readPlanMarks, withPlanMarks } from './componentRegistryPlan';
 import { buildEyeModel } from './part-tester/partEyeModel';
 import { publishedBuildPlan } from './publishedBuildPlan';
@@ -71,17 +72,16 @@ function eyeOption(asked?: string) {
 
 /** The code model, the eye reviewer and the limits of a build, from its command line. */
 export function coderOptions(options: BuildOptions) {
-	const codeModel = options.model ?? 'claude-haiku-5-5';
-	const isHaiku = /haiku/i.test(codeModel);
-	const raw = (options.intelligence ?? (isHaiku ? 'max' : 'medium')) as TaskBuild['intelligence'];
-	if (!intelligences.includes(raw))
+	if (!isHaikuMaxSpec(options.model))
+		throw new ExpectedCliError(`--model must be ${commandModelSpec}.`);
+	const intelligence = (options.intelligence ?? commandEffort) as TaskBuild['intelligence'];
+	if (!intelligences.includes(intelligence))
 		throw new ExpectedCliError('--intelligence must be one of ' + intelligences.join(', ') + '.');
-	const intelligence = isHaiku ? 'max' : raw;
 	const concurrency = positiveOption(options.concurrency, '--concurrency', true);
 	const reserveUsd = positiveOption(options.reserveUsd, '--reserve-usd', false);
 	return {
-		codeModel,
-		intelligence,
+		codeModel: commandModel,
+		intelligence: commandEffort,
 		eyeModel: eyeOption(options.eyeModel),
 		...(concurrency ? { concurrency } : {}),
 		...(reserveUsd ? { reserveUsd } : {}),

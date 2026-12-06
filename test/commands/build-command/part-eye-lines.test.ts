@@ -137,32 +137,40 @@ describe('what the reviewer is told', () => {
 });
 
 describe('the reviewer model', () => {
-	test('Sonnet at high effort unless another is asked', () => {
-		expect(eyeModelChoice({})).toEqual({ model: 'claude-sonnet-5-5', effort: 'high' });
-		expect(eyeModelChoice({ model: 'claude-sonnet-5-5' }).effort).toBe('high');
-		expect(eyeModelChoice({ model: 'claude-opus-5-5:xhigh' })).toEqual({
-			model: 'claude-opus-5-5',
-			effort: 'xhigh'
+	test('always uses Haiku at max effort', () => {
+		expect(eyeModelChoice({})).toEqual({ model: 'claude-haiku-5-5', effort: 'max' });
+		expect(eyeModelChoice({ model: 'haiku' })).toEqual({
+			model: 'claude-haiku-5-5',
+			effort: 'max'
+		});
+		expect(eyeModelChoice({ model: 'claude-haiku-5-5:max' })).toEqual({
+			model: 'claude-haiku-5-5',
+			effort: 'max'
 		});
 	});
 
-	test('a disputed review goes to Opus or Fable', () => {
-		expect(eyeModelChoice({ disputed: 'opus' }).model).toBe('claude-opus-5-5');
+	test('a disputed review stays on Haiku max and refuses escalation to other models', () => {
 		expect(eyeModelChoice({ disputed: true })).toEqual({
-			model: 'claude-opus-5-5',
-			effort: 'high'
+			model: 'claude-haiku-5-5',
+			effort: 'max'
 		});
-		expect(eyeModelChoice({ model: 'claude-sonnet-5-5', disputed: 'fable' })).toEqual({
-			model: 'claude-fable-5-2',
-			effort: 'high'
+		expect(eyeModelChoice({ disputed: 'haiku' })).toEqual({
+			model: 'claude-haiku-5-5',
+			effort: 'max'
 		});
-		expect(eyeModelChoice({ disputed: 'claude-fable-5-2' }).model).toBe('claude-fable-5-2');
+		expect(() => eyeModelChoice({ disputed: 'opus' })).toThrow(/claude-haiku-5-5:max/);
+		expect(() => eyeModelChoice({ disputed: 'fable' })).toThrow(/claude-haiku-5-5:max/);
 	});
 
-	test('a model the build runner cannot call is refused', () => {
-		expect(() => eyeModelChoice({ disputed: 'haiku' })).toThrow(/opus or fable/);
-		expect(() => eyeModelChoice({ model: 'gpt-6.2-sol' })).toThrow(/Claude model/);
-		expect(() => eyeModelChoice({ model: 'sonnet-9' })).toThrow(/unknown model/);
+	test('any non-Haiku or lower-effort reviewer model is refused', () => {
+		expect(() => eyeModelChoice({ model: 'claude-sonnet-5-5:high' })).toThrow(
+			/claude-haiku-5-5:max/
+		);
+		expect(() => eyeModelChoice({ model: 'claude-haiku-5-5:medium' })).toThrow(
+			/claude-haiku-5-5:max/
+		);
+		expect(() => eyeModelChoice({ model: 'gpt-6.2-sol' })).toThrow(/claude-haiku-5-5:max/);
+		expect(() => eyeModelChoice({ model: 'sonnet-9' })).toThrow(/claude-haiku-5-5:max/);
 	});
 });
 
@@ -184,14 +192,19 @@ describe('the reviewer model of a build', () => {
 		expect(partJudgeArgv(build, build.parts[0], judge)).not.toContain('--eye-model');
 	});
 
-	test('a new build reviews with Sonnet at high effort unless --eye-model names another', () => {
-		expect(buildEyeModel()).toBe('claude-sonnet-5-5:high');
-		expect(coderOptions({}).eyeModel).toBe('claude-sonnet-5-5:high');
-		expect(coderOptions({ eyeModel: 'fable' }).eyeModel).toBe('claude-fable-5-2:high');
-		expect(coderOptions({ eyeModel: 'claude-opus-5-5:xhigh' }).eyeModel).toBe(
-			'claude-opus-5-5:xhigh'
+	test('a new build always reviews with Haiku at max effort', () => {
+		expect(buildEyeModel()).toBe('claude-haiku-5-5:max');
+		expect(coderOptions({}).eyeModel).toBe('claude-haiku-5-5:max');
+		expect(coderOptions({ eyeModel: 'haiku' }).eyeModel).toBe('claude-haiku-5-5:max');
+		expect(coderOptions({ eyeModel: 'claude-haiku-5-5:max' }).eyeModel).toBe(
+			'claude-haiku-5-5:max'
 		);
-		expect(() => coderOptions({ eyeModel: 'gpt-6.2-sol' })).toThrow(/--eye-model: .*Claude model/);
+		expect(() => coderOptions({ eyeModel: 'fable' })).toThrow(
+			/--eye-model: .*claude-haiku-5-5:max/
+		);
+		expect(() => coderOptions({ eyeModel: 'gpt-6.2-sol' })).toThrow(
+			/--eye-model: .*claude-haiku-5-5:max/
+		);
 	});
 });
 

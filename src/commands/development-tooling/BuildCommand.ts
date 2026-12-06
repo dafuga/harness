@@ -31,17 +31,11 @@ function mockOn(asked: boolean | undefined) {
 /** Code-stage options for a page with a published plan. */
 function codeOptions(command: Command) {
 	return command
-		.option('--model <id>', 'Model that writes the code (default claude-haiku-5-5).')
+		.option('--model <id>', 'Model that writes the code (always claude-haiku-5-5:max).')
 		.addOption(
-			new Option('--intelligence <level>', 'Code model effort.').choices([
-				'low',
-				'medium',
-				'high',
-				'xhigh',
-				'max'
-			])
+			new Option('--intelligence <level>', 'Code model effort (always max).').choices(['max'])
 		)
-		.option('--eye-model <id>', 'Eye reviewer of failed parts (default claude-sonnet-5-5:high).')
+		.option('--eye-model <id>', 'Eye reviewer of failed parts (always claude-haiku-5-5:max).')
 		.option('--target <path>', 'Route file to create when the page has none yet.')
 		.option('--parts <names>', 'Build only these named parts from the plan, comma-separated.')
 		.option('--concurrency <count>', 'Part tasks that run at once in a wave (default 12).')
@@ -54,10 +48,7 @@ function codeOptions(command: Command) {
 /** `harness design page` alone draws a page that has no approved design. */
 function pageDrawOptions(command: Command) {
 	command
-		.option(
-			'--model <id>',
-			'First drawing model (haiku, antigravity-claude-sonnet-5-5, or sonnet).'
-		)
+		.option('--model <id>', 'Drawing model (always haiku / claude-haiku-5-5:max).')
 		.option('--redraw', 'Draw an approved page again, from its approved artboards.')
 		.option(
 			'--shell-only',
