@@ -1,0 +1,144 @@
+{
+	"schemaVersion": 1,
+	"revision": "2d0ee3d32b4ee8c3b43a4dc04f8f0ca7dcf67a93",
+	"bugClass": {
+		"id": "mobile-row-overflow",
+		"title": "Long row text wraps beside fixed columns",
+		"cause": "A list row places unconstrained free-text beside fixed-width numeric columns. At narrow viewports, the text cell cannot shrink or truncate, so long titles wrap excessively and disrupt row readability.",
+		"criteria": "A site exhibits this cause if a runtime list or table row combines potentially long free-text with fixed-width numeric columns and, at phone widths, the text cell wraps into many short lines because it lacks an effective shrink, clamp, truncation, or responsive layout rule. Each condition may appear through CSS layout constraints or through component/template markup that preserves fixed columns alongside the title.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "white-space: nowrap",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "min-width: 0",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "text-overflow: ellipsis",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "grid-template-columns:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "flex-shrink: 0",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "overflow-wrap: anywhere",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "word-break: break-word",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:component",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "@media",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "white-space",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "line-clamp",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "minmax",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "gridTemplateColumns",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "flex",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "ResizeObserver",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"title",
+			"row",
+			"list",
+			"table",
+			"column",
+			"numeric",
+			"overflow",
+			"wrap",
+			"truncate",
+			"mobile",
+			"viewport",
+			"white-space"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 3
+			},
+			{
+				"contains": ".svelte",
+				"weight": 2
+			},
+			{
+				"contains": ".css",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -2
+			}
+		]
+	}
+}
