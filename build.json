@@ -4266,8 +4266,22 @@
           "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte: shared-5.png [picture] expected: the part 44x44 px, the size the design crop draws it (each side within 2px or 4%); seen: 40x40 px | shared-5.png [picture] expected: no large area of rgb(174,194,216) (blue): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-5.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(174,194,216) (blue) on all four sides | shared-5.png [picture] expected: text and icons as heavy as in the design crop: 20.1 pixels of full contrast against the background (within 15%); seen: 31.7 pixels: 58% heavier (bolder, larger or darker) | shared-5.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 45% without one, mostly within 40x40 px at 0,0 of the part: another shape, size, weight, colour or place",
+            "cause": "differs",
+            "minutes": 1.1920329828333343
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Encryption and export status",
