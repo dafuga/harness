@@ -112,6 +112,12 @@ function common(colours: Rgb[]): Rgb | undefined {
 	return dominant(tones(strip, [{ x: 0, y: 0, width: colours.length, height: 1 }]));
 }
 
+/** A line that reaches one end of its side at the very edge of the box turns no round corner. */
+function reaches(picture: PartPicture, side: Side, at: number, outside: Rgb): boolean {
+	const found = meet(picture, side, at, outside);
+	return Boolean(found?.line) && found?.deep === 0;
+}
+
 /**
  * The line one side draws where the part starts, and the share of the side that draws it: of
  * its middle third, where even a pill is straight, and of its whole length.
@@ -123,7 +129,8 @@ function tracedLine(picture: PartPicture, side: Side, outside: Rgb) {
 	const middle = lines.slice(third, starts.length - third);
 	const drawn = (some: (Rgb | undefined)[]) => some.filter(Boolean).length / (some.length || 1);
 	const colour = common(middle.flatMap((line) => (line ? [line] : [])));
-	return { side, colour, middle: drawn(middle), whole: drawn(lines) };
+	const straight = [0, starts.length - 1].every((at) => reaches(picture, side, at, outside));
+	return { side, colour, middle: drawn(middle), whole: drawn(lines), straight };
 }
 
 /** The corners of the part, measured on the edge it draws: its border line, else its fill. */
@@ -145,7 +152,8 @@ function tracedFrame(picture: PartPicture, inside: Rgb, outside: Rgb): PictureFr
 	const lines = sides.map((side) => tracedLine(picture, side, outside));
 	const drawn = lines.filter((line) => line.colour && line.middle >= lineShare);
 	const colour = common(drawn.map((line) => line.colour as Rgb));
-	const pair = [0, 1].some((at) => drawn.includes(lines[at]) && drawn.includes(lines[at + 2]));
+	const curving = drawn.filter((line) => !line.straight);
+	const pair = [0, 1].some((at) => curving.includes(lines[at]) && curving.includes(lines[at + 2]));
 	const round = colour && (drawn.length >= 3 || pair) ? corners(picture, outside, colour) : {};
 	if (colour && (drawn.length >= 3 || (round.radius ?? 0) >= 1.5))
 		return { sides: [...sides], colour, ...round };

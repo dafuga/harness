@@ -28,6 +28,7 @@
 			"src/commands/development-tooling/build-command/buildChildRequeue.ts",
 			"src/commands/development-tooling/build-command/buildColourFacts.ts",
 			"src/commands/development-tooling/build-command/buildColourFacts.types.ts",
+			"src/commands/development-tooling/build-command/buildColourHue.ts",
 			"src/commands/development-tooling/build-command/buildColourTokens.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.types.ts",
@@ -307,6 +308,7 @@
 			"src/commands/development-tooling/build-command/part-tester/partPicture.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPicture.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPictureBoard.ts",
+			"src/commands/development-tooling/build-command/part-tester/partPictureBorder.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPictureChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPicturePalette.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPicturePieces.ts",
@@ -443,6 +445,7 @@
 			"applyColourFacts",
 			"Colours",
 			"Drawn",
+			"nearestInHue",
 			"hex",
 			"partColours",
 			"withColourTokens",
@@ -1426,6 +1429,7 @@
 			"driftSeen",
 			"DesignDrift",
 			"designDrift",
+			"ownBorder",
 			"backgroundFailures",
 			"areaFailures",
 			"frameFailures",
@@ -2104,6 +2108,21 @@
 			{
 				"name": "applyColourFacts.colours",
 				"type": "ColourToken[]",
+				"required": true
+			},
+			{
+				"name": "nearestInHue.close",
+				"type": "{ name: string; distance: number }[]",
+				"required": true
+			},
+			{
+				"name": "nearestInHue.board",
+				"type": "Rgb",
+				"required": true
+			},
+			{
+				"name": "nearestInHue.colourOf",
+				"type": "(name: string) => Rgb",
 				"required": true
 			},
 			{
@@ -8801,6 +8820,16 @@
 				"required": true
 			},
 			{
+				"name": "ownBorder.design",
+				"type": "PictureFacts",
+				"required": true
+			},
+			{
+				"name": "ownBorder.border",
+				"type": "StyleBorder",
+				"required": false
+			},
+			{
 				"name": "backgroundFailures.design",
 				"type": "PictureFacts",
 				"required": true
@@ -11835,6 +11864,34 @@
 					{
 						"name": "applyColourFacts",
 						"type": "PartRows"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nearestInHue",
+				"inputs": [
+					{
+						"name": "nearestInHue.close",
+						"type": "{ name: string; distance: number }[]",
+						"required": true
+					},
+					{
+						"name": "nearestInHue.board",
+						"type": "Rgb",
+						"required": true
+					},
+					{
+						"name": "nearestInHue.colourOf",
+						"type": "(name: string) => Rgb",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nearestInHue",
+						"type": "string[]"
 					}
 				],
 				"errors": [],
@@ -26617,6 +26674,29 @@
 					{
 						"name": "designDrift",
 						"type": "Promise<DesignDrift | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ownBorder",
+				"inputs": [
+					{
+						"name": "ownBorder.design",
+						"type": "PictureFacts",
+						"required": true
+					},
+					{
+						"name": "ownBorder.border",
+						"type": "StyleBorder",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownBorder",
+						"type": "PictureFacts"
 					}
 				],
 				"errors": [],

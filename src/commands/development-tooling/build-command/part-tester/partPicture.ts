@@ -2,6 +2,7 @@
 import { readdir, readFile, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import type { DesignBox, PartRows } from '../buildPartRows.types';
+import { ownBorder } from './partPictureBorder';
 import { designDrift } from './partPictureBoard';
 import { picturePalette } from './partPicturePalette';
 import { placesNotes, proofPieces } from './partPicturePieces';
@@ -131,7 +132,8 @@ export async function readDesignProof(
 		const proof = {
 			...{ crop: asked.crop, picture: part, room, shot, whole: !rows.box, own, mask },
 			...{ board: rows.board, mustFill: needsOwnFill(input), inner: rows.inner, pieces },
-			slots: slotMasks(rows.slots, rows.box)
+			slots: slotMasks(rows.slots, rows.box),
+			border: rows.style?.border
 		};
 		return { ...proof, ...(place ? { place } : {}), ...(backdrop ? { backdrop } : {}) };
 	} catch (error) {
@@ -204,9 +206,10 @@ export async function judgePicture(
 			);
 	const measure = comparePictures(picturePalette(wanted, colours), seen);
 	const inner = innerMeasure(design.inner, seen, measure.seen);
-	report.picture = { crop: design.crop, built: sized, ...measure, ...inner };
+	const own = ownBorder(measure.design, design.border);
+	report.picture = { crop: design.crop, built: sized, ...measure, ...inner, design: own };
 	const failures = pictureFailures(report.picture, row.row, viewport);
 	report.notes.push(...placesNotes(failures.length, row.row, proof.pieces));
 	if (failures.some((failure) => failure.expected.startsWith('background '))) return failures;
-	return [...failures, ...(await standaloneFill(design, report.picture.design, row.row, viewport))];
+	return [...failures, ...(await standaloneFill(design, own, row.row, viewport))];
 }
