@@ -1,0 +1,45 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Framed box (bordered or filled surface) that wraps a block of content; here it is the box around the pairing code.",
+      "usedBy": [
+        "Pairing code card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Pairing code card",
+      "description": "Specific card that shows the pairing code 482 913 as its only content.",
+      "usedBy": [
+        "Pairing code"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Action button",
+      "description": "Button with the visible label 'Get a new code'.",
+      "usedBy": [
+        "Get a new code button"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label and value pair",
+      "description": "Pairs the label 'This device' with the value 'harbor-mbp-2 (MacBook Pro, macOS)'.",
+      "usedBy": [
+        "This device row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": [
+    "Card frame: library set to none, decision new",
+    "Action button: library set to none, decision new",
+    "Label and value pair: library set to none, decision new"
+  ]
+}
