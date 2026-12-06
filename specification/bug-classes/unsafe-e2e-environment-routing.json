@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"revision": "a7990c228d420d3cc2dbe35b226c04aabab37f98",
+	"bugClass": {
+		"id": "unsafe-e2e-environment-routing",
+		"title": "E2E runs in an unsafe host environment",
+		"cause": "E2E execution is routed to an environment that lacks the required native display or isolation, allowing fixtures to reach host services and live resource-consuming CLIs.",
+		"criteria": "Classify another site when its E2E configuration or fixture setup either routes native desktop/browser automation to a headless or otherwise display-less environment, or lets E2E fixtures access host services or live CLIs without isolation. Either condition independently qualifies.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "headless: true",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "xvfb-run",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "process.env.DISPLAY",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "electron",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "tracker",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "quota",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "baseURL",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "test.beforeEach",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "test.describe",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"e2e",
+			"electron",
+			"headless",
+			"display",
+			"fixture",
+			"tracker",
+			"quota",
+			"isolation"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "test/support/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/",
+				"weight": 1
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -1
+			}
+		]
+	}
+}

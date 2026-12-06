@@ -14,6 +14,7 @@ import { writeFile, appendFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { nativeImageFixture } from './native-image-fixture';
+import { isolateDesktopFixture } from './support/isolateDesktopFixture';
 import {
 	electronFixtureEnvironment,
 	withSeededHub
@@ -139,13 +140,7 @@ export async function launch(profile: string) {
  const { app } = require('electron');
  app.setPath('userData', ${JSON.stringify(profile)});
  app.setAppPath(${JSON.stringify(desktop)});
- const original = globalThis.fetch;
- globalThis.fetch = async (input, options) => {
-  if (String(input) !== 'https://api.openai.com/v1/images/generations') return original(input, options);
-  const body = JSON.parse(String(options?.body));
-  if (body.model !== 'gpt-image-2' || !body.prompt.includes('Consequences:')) throw new Error('Incorrect image request');
-  return new Response(JSON.stringify({ data: [{ b64_json: ${JSON.stringify(png)} }] }));
- };
+ ${isolateDesktopFixture({ imagePngBase64: png })}
  require(${JSON.stringify(join(desktop, 'dist/main.cjs'))});
  `
 	);
