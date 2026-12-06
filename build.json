@@ -3828,7 +3828,7 @@
         "image": "layout-0.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.vault-settings-page.test.ts",
         "task": "build-wmyeh91y1s-sidebar",
         "uses": [],
         "reused": false,
@@ -3854,11 +3854,27 @@
             "minutes": 3.1337742743
           }
         ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "VaultSettingsPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e11 [style] expected: no background fill, as the design draws \"Home\"; seen: background rgb(236,237,238) | e50 [style] expected: background rgb(236,237,238), as the design draws \"Settings\"; seen: no background (captured on dcnuc3, handed over from Mac)",
+        "module": "hub.component.shared-primitives-sidebar",
+        "registered": "3d0d32964ed02f57ef62a0bddf890f8ac3546e9d",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/sidebar.hub-browser-viewer-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.hub-members-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.hub-reminders-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.private-browser-viewer-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.private-browsers-page.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.vault-request-review-dialog.test.ts",
+            "packages/hub/test/components/shared-primitives/sidebar.vault-requests-page.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/sidebar.vault-settings-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Phone tab bar",
