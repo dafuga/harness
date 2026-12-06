@@ -7,6 +7,7 @@ import { publishedBuildPlan } from './publishedBuildPlan';
 import { advanceApprovedReview, resolveApprovedReview } from './reviewApprovalNext';
 import type { DesignTrackerCall } from './designReviewPost.types';
 import type {
+	DesignToPlanStep,
 	FollowPlanReceipt,
 	FollowReviewOptions,
 	FollowReviewOutcome,
@@ -99,13 +100,6 @@ export async function followPlanReviewToBuild(
 	});
 	return { status: 'started', commit: ask.commit, result: started.result };
 }
-
-type DesignToPlanStep =
-	| { stop: FollowReviewOutcome }
-	| {
-			design: { item: string; commit: string; result: unknown };
-			planned: Awaited<ReturnType<typeof advanceApprovedReview>>;
-	  };
 
 async function runDesignToPlan(
 	root: string,

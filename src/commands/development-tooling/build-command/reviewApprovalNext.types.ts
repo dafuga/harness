@@ -93,3 +93,18 @@ export interface FollowReviewOutcome {
 	plan?: { item?: string; commit?: string; result: unknown };
 	build?: { commit?: string; result: unknown };
 }
+
+export interface VerifyReviewContext {
+	root: string;
+	itemId: string;
+	page: string;
+	readItem: (id: string) => Promise<unknown>;
+	expectedCommit?: string;
+}
+
+export type DesignToPlanStep =
+	| { stop: FollowReviewOutcome }
+	| {
+			design: { item: string; commit: string; result: unknown };
+			planned: AdvanceReviewResult;
+	  };

@@ -12,7 +12,8 @@ import type { DesignTrackerCall } from './designReviewPost.types';
 import type {
 	AdvanceReviewOptions,
 	AdvanceReviewResult,
-	ApprovedReviewNext
+	ApprovedReviewNext,
+	VerifyReviewContext
 } from './reviewApprovalNext.types';
 
 const reviewHeader = z.object({
@@ -21,14 +22,6 @@ const reviewHeader = z.object({
 	project: z.string().nullish(),
 	question: z.string().nullish()
 });
-
-interface VerifyContext {
-	root: string;
-	itemId: string;
-	page: string;
-	readItem: (id: string) => Promise<unknown>;
-	expectedCommit?: string;
-}
 
 function pageFromTitle(title: string | undefined, kind: 'design' | 'plan') {
 	const pattern = kind === 'design' ? /^Review design:\s*(.+)$/ : /^Review plan:\s*(.+)$/;
@@ -47,7 +40,7 @@ async function verifyApprovedDesign({
 	page,
 	readItem,
 	expectedCommit
-}: VerifyContext) {
+}: VerifyReviewContext) {
 	const decision = await resolveTrackerBuildDesignDecision(itemId, readItem);
 	if (decision?.decision !== 'approved')
 		throw new ExpectedCliError(
@@ -71,7 +64,13 @@ async function verifyApprovedDesign({
 	};
 }
 
-async function verifyApprovedPlan({ root, itemId, page, readItem, expectedCommit }: VerifyContext) {
+async function verifyApprovedPlan({
+	root,
+	itemId,
+	page,
+	readItem,
+	expectedCommit
+}: VerifyReviewContext) {
 	const plan = await publishedBuildPlan(root, page);
 	if (!plan) throw new ExpectedCliError(`No current published plan was found for ${page}.`);
 	const review = await readPlanReview(root, plan.folder);
