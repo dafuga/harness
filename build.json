@@ -3814,7 +3814,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.3266656099999999,
   "inventoryMinutes": 0.08349150333333334,
   "taskBuild": {
     "plan": "output/build-plans/PrivateBrowsersPage/run-nc5NKL",
@@ -4143,6 +4143,15 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.14252468051666511
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 2ffaac141baf8add2d86680c478c77875fb4856e",
+            "costUsd": 0.3266656099999999,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 23.7020874985
           }
         ],
         "action": "edit",
@@ -4157,8 +4166,21 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/card-frame.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
-        }
+        },
+        "checkpoint": "2ffaac141baf8add2d86680c478c77875fb4856e"
       },
       {
         "name": "SessionCard",
