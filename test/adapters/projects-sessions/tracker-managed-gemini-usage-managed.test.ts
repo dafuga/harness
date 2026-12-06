@@ -4,9 +4,8 @@ import { expect, test } from 'vitest';
 import { trackerManagedGeminiUsage } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiUsage';
 import { trackerManagedToken } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt';
 import { attemptKey } from '../../../src/services/agents-providers/tracker-dispatcher-service/launchEligibility';
+import type { TrackerRunReceipt } from '../../../src/services/agents-providers/TrackerDispatcherService.types';
 import { withTempRepo } from '../../support/temporary';
-
-type Run = Parameters<NonNullable<ReturnType<typeof trackerManagedGeminiUsage>>>[0];
 
 /** The NUC service user keeps attempts under tracker/managed, the Macs under tracker-native/attempts. */
 test.each(['tracker-native/attempts', 'tracker/managed'])(
@@ -16,7 +15,7 @@ test.each(['tracker-native/attempts', 'tracker/managed'])(
 			const startedAt = Date.now() - 5_000;
 			const base = { node: 'dcnuc3', item_id: 'gemini0004', id: 4, queued_at: startedAt };
 			const fields = { ...base, attempt: 1, cli: 'gemini', started_at: startedAt };
-			const token = trackerManagedToken(base.node, attemptKey(fields as Run));
+			const token = trackerManagedToken(base.node, attemptKey(fields as TrackerRunReceipt));
 			const logs = join(root, 'brain', 'conversation', '.system_generated', 'logs');
 			mkdirSync(logs, { recursive: true });
 			const rows = [
@@ -33,7 +32,7 @@ test.each(['tracker-native/attempts', 'tracker/managed'])(
 			);
 			const read = trackerManagedGeminiUsage(join(root, 'brain'));
 			await expect(
-				read({ ...fields, session_id: token } as Run, new AbortController().signal)
+				read({ ...fields, session_id: token } as TrackerRunReceipt, new AbortController().signal)
 			).resolves.toEqual({
 				input_tokens: 90,
 				cache_read_tokens: 40,
