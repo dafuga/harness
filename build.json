@@ -3814,7 +3814,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.3266656099999999,
+  "costUsd": 0.6898960999999999,
   "inventoryMinutes": 0.08349150333333334,
   "taskBuild": {
     "plan": "output/build-plans/PrivateBrowsersPage/run-nc5NKL",
@@ -3992,6 +3992,16 @@
             "result": "fail",
             "cause": "infra",
             "minutes": 33.49745524198333
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "costUsd": 0.36323049,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 32.39473921851667
           }
         ],
         "action": "edit",
@@ -4007,7 +4017,8 @@
           "added": [
             "packages/hub/test/components/shared-primitives/status-badge.private-browsers-page.test.ts"
           ]
-        }
+        },
+        "checkpoint": "5b094ef3cad2e76229dba6a7c923034c818081e6"
       },
       {
         "name": "LabeledIconButton",
