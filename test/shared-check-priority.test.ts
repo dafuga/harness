@@ -141,9 +141,9 @@ test('CheckQueue backfills legacy queue rows so promoted rows revert when waiter
 		(home) => {
 			const db = new DatabaseSync(join(home, 'queue.sqlite'));
 			db.exec(
-				'CREATE TABLE requests (id TEXT PRIMARY KEY, priority INTEGER NOT NULL, request TEXT NOT NULL, result TEXT, notified INTEGER NOT NULL DEFAULT 0)'
+				'CREATE TABLE slot_requests (id TEXT PRIMARY KEY, priority INTEGER NOT NULL, request TEXT NOT NULL, result TEXT, notified INTEGER NOT NULL DEFAULT 0)'
 			);
-			db.prepare('INSERT INTO requests (id, priority, request) VALUES (?, ?, ?)').run(
+			db.prepare('INSERT INTO slot_requests (id, priority, request) VALUES (?, ?, ?)').run(
 				'legacy-lone',
 				1,
 				JSON.stringify({

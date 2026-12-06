@@ -122,7 +122,7 @@ function unclaimedPending(db: Database, limit?: number): CheckRequest[] {
 	const suffix = limit ? ` LIMIT ${limit}` : '';
 	return db
 		.query<{ request: string }, []>(
-			`SELECT r.request FROM requests r LEFT JOIN claimed_requests c ON c.request_id = r.id
+			`SELECT r.request FROM slot_requests r LEFT JOIN claimed_requests c ON c.request_id = r.id
 			WHERE r.result IS NULL AND c.request_id IS NULL ORDER BY r.priority, r.rowid${suffix}`
 		)
 		.all()

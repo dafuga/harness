@@ -55,7 +55,7 @@ export class CheckQueue {
 	pending(): CheckRequest[] {
 		return this.db
 			.query<{ request: string }, []>(
-				'SELECT request FROM requests WHERE result IS NULL ORDER BY priority, rowid'
+				'SELECT request FROM slot_requests WHERE result IS NULL ORDER BY priority, rowid'
 			)
 			.all()
 			.map((row) => JSON.parse(row.request));
@@ -93,28 +93,22 @@ export class CheckQueue {
 	}
 
 	interrupted(batch: CheckRequest[]): boolean {
-		const completed = this.db.query('SELECT 1 FROM requests WHERE id = ? AND result IS NOT NULL');
-		return batch.some(({ id }) => completed.get(id) !== null);
+		return hasInterrupted(this.db, batch);
 	}
 
 	result(id: string): CheckResult | undefined {
 		const row = this.db
-			.query<{ result: string | null }, [string]>('SELECT result FROM requests WHERE id = ?')
+			.query<{ result: string | null }, [string]>('SELECT result FROM slot_requests WHERE id = ?')
 			.get(id);
 		return row?.result ? JSON.parse(row.result) : undefined;
 	}
 
 	unreported(): Array<{ request: CheckRequest; result: CheckResult }> {
-		return this.db
-			.query<{ request: string; result: string }, []>(
-				'SELECT request, result FROM requests WHERE result IS NOT NULL AND notified = 0'
-			)
-			.all()
-			.map(({ request, result }) => ({ request: JSON.parse(request), result: JSON.parse(result) }));
+		return unreportedRequests(this.db);
 	}
 
 	reported(id: string): void {
-		this.db.query('UPDATE requests SET notified = 1 WHERE id = ?').run(id);
+		this.db.query('UPDATE slot_requests SET notified = 1 WHERE id = ?').run(id);
 	}
 
 	cached(tree: string, check: string): boolean {
@@ -150,4 +144,18 @@ export class CheckQueue {
 	close(): void {
 		this.db.close();
 	}
+}
+
+function hasInterrupted(db: Database, batch: CheckRequest[]): boolean {
+	const completed = db.query('SELECT 1 FROM slot_requests WHERE id = ? AND result IS NOT NULL');
+	return batch.some(({ id }) => completed.get(id) !== null);
+}
+
+function unreportedRequests(db: Database): Array<{ request: CheckRequest; result: CheckResult }> {
+	return db
+		.query<{ request: string; result: string }, []>(
+			'SELECT request, result FROM slot_requests WHERE result IS NOT NULL AND notified = 0'
+		)
+		.all()
+		.map(({ request, result }) => ({ request: JSON.parse(request), result: JSON.parse(result) }));
 }

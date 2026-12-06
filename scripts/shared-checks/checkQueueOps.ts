@@ -10,17 +10,17 @@ import {
 import { ensureSlotSchema } from './checkSlots';
 import type { CheckRequest, CheckResult } from './sharedCheck.types';
 
-const schema = `CREATE TABLE IF NOT EXISTS requests (
+const schema = `CREATE TABLE IF NOT EXISTS slot_requests (
 	id TEXT PRIMARY KEY, priority INTEGER NOT NULL, base_priority INTEGER, request TEXT NOT NULL,
 	result TEXT, notified INTEGER NOT NULL DEFAULT 0
 );
-CREATE INDEX IF NOT EXISTS requests_waiting ON requests(priority) WHERE result IS NULL;
+CREATE INDEX IF NOT EXISTS slot_requests_waiting ON slot_requests(priority) WHERE result IS NULL;
 CREATE TABLE IF NOT EXISTS cache (tree TEXT NOT NULL, check_id TEXT NOT NULL, PRIMARY KEY(tree, check_id));
 CREATE TABLE IF NOT EXISTS plans (
 	tree TEXT NOT NULL, base TEXT NOT NULL, version INTEGER NOT NULL, plan TEXT NOT NULL,
 	PRIMARY KEY(tree, base, version)
 );
-CREATE TRIGGER IF NOT EXISTS requests_keep_cancellation BEFORE UPDATE OF result ON requests
+CREATE TRIGGER IF NOT EXISTS slot_requests_keep_cancellation BEFORE UPDATE OF result ON slot_requests
 WHEN json_extract(OLD.result, '$.status') = 'cancelled' BEGIN SELECT RAISE(IGNORE); END`;
 
 export function openQueueDb(home: string): Database {
@@ -39,7 +39,9 @@ export function insertRequest(db: Database, request: CheckRequest, superseded?: 
 		if (pending) return pending;
 	}
 	const rank = checkPriorityRank[request.priority];
-	db.query('INSERT INTO requests (id, priority, base_priority, request) VALUES (?, ?, ?, ?)').run(
+	db.query(
+		'INSERT INTO slot_requests (id, priority, base_priority, request) VALUES (?, ?, ?, ?)'
+	).run(
 		request.id,
 		rank,
 		rank,
@@ -54,9 +56,9 @@ export function persistFinished(
 	results: ReadonlyMap<string, CheckResult>,
 	batch: CheckRequest[]
 ): boolean {
-	const completed = db.query('SELECT 1 FROM requests WHERE id = ? AND result IS NOT NULL');
+	const completed = db.query('SELECT 1 FROM slot_requests WHERE id = ? AND result IS NOT NULL');
 	if (batch.some(({ id }) => completed.get(id) !== null)) return false;
-	const persist = db.query('UPDATE requests SET result = ? WHERE id = ?');
+	const persist = db.query('UPDATE slot_requests SET result = ? WHERE id = ?');
 	for (const [id, result] of results) persist.run(JSON.stringify(result), id);
 	rebalanceCheckPriorities(db);
 	return true;
@@ -82,7 +84,7 @@ export async function withWorkerLatch(home: string, action: () => Promise<void>)
 export function pendingExactRequest(db: Database, request: CheckRequest): string | undefined {
 	return db
 		.query<{ id: string }, [string, string, string, string | null]>(
-			`SELECT id FROM requests WHERE result IS NULL
+			`SELECT id FROM slot_requests WHERE result IS NULL
 				AND json_extract(request, '$.exact') = 1 AND json_extract(request, '$.release') = 0
 				AND json_extract(request, '$.repo') = ? AND json_extract(request, '$.commit') = ?
 				AND json_extract(request, '$.item') = ? AND json_extract(request, '$.base') IS ?
@@ -101,7 +103,7 @@ export function cancelRequest(
 		.query<
 			{ request: string; result: string | null },
 			[string]
-		>('SELECT request, result FROM requests WHERE id = ?')
+		>('SELECT request, result FROM slot_requests WHERE id = ?')
 		.get(id);
 	const request: CheckRequest | undefined = row ? JSON.parse(row.request) : undefined;
 	if (!request || request.repo !== repo)
@@ -120,7 +122,7 @@ export function cancelRequest(
 		elapsedMs: 0,
 		detail: replacement ? `Superseded by request ${replacement.id}.` : 'Cancelled on this host.'
 	};
-	db.query('UPDATE requests SET result = ? WHERE id = ?').run(JSON.stringify(result), id);
+	db.query('UPDATE slot_requests SET result = ? WHERE id = ?').run(JSON.stringify(result), id);
 	return result;
 }
 
