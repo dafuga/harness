@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<style>
+:root{--bg:#f3eee1;--surface:#fbfaf6;--raised:#eeeadf;--text:#0d1a26;--soft:#2f3c48;--muted:#59636d;
+--border:#d5d4cc;--strong:#b3b4b0;--gold:#f3c33b;--gold-soft:#f8e6ad;--gold-ink:#6b5a20;--on-gold:#0d1a26;
+--ok:#2f7d4f;--error:#b0414a;--scrim:rgba(243,238,225,.86)}
+:root[data-theme="dark"]{--bg:#0d1a26;--surface:#101f2d;--raised:#14273a;--text:#f2f5fa;--soft:#cbd5e1;
+--muted:#8fa1b8;--border:#1f3144;--strong:#2c4259;--gold-soft:#2a2d28;--gold-ink:#f4cf63;
+--ok:#5cc089;--error:#f2545b;--scrim:rgba(13,26,38,.84)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 ui-sans-serif,system-ui,sans-serif;position:relative;height:100vh;overflow:hidden}
+.page{padding:28px 32px;color:var(--muted)}
+.page h1{font-size:22px;color:var(--text);margin-bottom:6px}
+.scrim{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center}
+.dialog{width:520px;background:var(--surface);border:1px solid var(--strong);border-radius:14px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.dialog h2{font-size:17px;margin-bottom:4px}
+.lead{color:var(--muted);margin-bottom:16px}
+.steps{list-style:none;display:grid;gap:8px;margin-bottom:16px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;color:var(--soft);font-size:13px}
+.steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:99px;background:var(--raised);color:var(--muted);display:grid;place-items:center;font-size:12px}
+.code{border:1px solid var(--strong);background:var(--raised);border-radius:10px;padding:16px;display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.qr{width:112px;height:112px;border-radius:8px;background:var(--surface);border:1px solid var(--strong);display:grid;place-items:center;color:var(--muted);font-size:12px;flex:none}
+.code-text small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.code-text strong{font-size:22px;letter-spacing:.12em;font-variant-numeric:tabular-nums;color:var(--text)}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:4px}
+.dot{width:8px;height:8px;border-radius:99px;background:var(--muted)}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.btn{border:1px solid var(--strong);background:transparent;color:var(--text);border-radius:9px;padding:9px 16px;font:inherit;min-height:44px}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:700}
+.btn.link{border-color:transparent;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Project overview</h1>
+  <p>Phone not connected yet.</p>
+</div>
+<div class="scrim" role="presentation">
+  <div class="dialog" role="dialog" aria-labelledby="pcd-title">
+    <h2 id="pcd-title">Connect your iPhone</h2>
+    <p class="lead">Scan the code with the Harness iPhone app, or type the code in. Nothing is shared until you approve it on the phone.</p>
+    <ol class="steps">
+      <li>Open Harness on your iPhone and choose Connect a Mac.</li>
+      <li>Scan this code, or enter the six-digit code below.</li>
+      <li>Approve the connection on the phone.</li>
+    </ol>
+    <div class="code">
+      <div class="qr" aria-label="Pairing QR code">QR code</div>
+      <div class="code-text">
+        <small>Pairing code, valid 5 minutes</small>
+        <strong>482 915</strong>
+      </div>
+    </div>
+    <div class="status"><span class="dot"></span>Waiting for your phone</div>
+    <div class="actions">
+      <button class="btn link">Cancel</button>
+      <button class="btn">New code</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
