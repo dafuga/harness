@@ -4337,6 +4337,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 31.04844657846666
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015: main-2.png expected the part 630x65 px, the size the design crop draws it (each side within 2px or 4%); seen 630x61 px (+1 more)",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 3.129499964416027e-7
           }
         ],
         "module": "hub.component.planning-collaboration-vault-request-review-dialog-session-key-fingerprint-section",
