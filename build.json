@@ -3840,7 +3840,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "registering-target",
+  "status": "build-blocked",
   "costUsd": 0,
   "inventoryMinutes": 0.14002978293333335,
   "taskBuild": {
@@ -4135,6 +4135,9 @@
     ],
     "concurrency": 12,
     "reserveUsd": 0.25,
-    "featureAdded": true
+    "featureAdded": true,
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-HubWorkDialog/.cache/harness/part-tester/HubWorkDialog/run-hlgx82/sheet.png"
+    }
   }
 }
