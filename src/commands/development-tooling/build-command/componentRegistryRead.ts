@@ -86,7 +86,9 @@ export function partCropSha(
 ): string | undefined {
 	if (part.crop) return part.crop;
 	if (!part.image) return undefined;
-	const hit = pictures?.find((pic) => pic.file === part.image || pic.name === part.name);
+	const hit =
+		pictures?.find((pic) => pic.file === part.image) ??
+		pictures?.find((pic) => pic.name === part.name);
 	if (hit?.sha256) return hit.sha256;
 	const full = join(root, folder, part.image);
 	return existsSync(full) ? createHash('sha256').update(readFileSync(full)).digest('hex') : undefined;
