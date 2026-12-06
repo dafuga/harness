@@ -6,7 +6,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { commandModelRoute } from './commandModelRoute';
-import { planCallLimits, withCallDeadline } from './planCallDeadline';
+import { planAdmissionWaitMs, planCallLimits, withCallDeadline } from './planCallDeadline';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 import { replayReply } from './planReplay';
 const word = z.string().trim().min(1);
@@ -54,13 +54,20 @@ async function measuredCall(
 	if (input.verbose)
 		console.error('Plan model: ' + stage + ' ' + selected.model + ' (' + selected.effort + ')');
 	const request = { ...selected, budget, schema, images, prompt };
+	let queuedMinutes: number | undefined;
 	const result = input.replies
 		? await replayReply(input.replies, step, at.attempt)
 		: await withCallDeadline(
-				(signal, start) => {
-					start();
-					return structuredDesignCall(input.cwd, { ...request, signal });
-				},
+				(signal, start) =>
+					structuredDesignCall(input.cwd, {
+						...request,
+						signal,
+						waitTimeoutMs: planAdmissionWaitMs,
+						onAdmitted: (queuedMs) => {
+							queuedMinutes = queuedMs / 60000;
+							start();
+						}
+					}),
 				{ stage, run: session.run, ...planCallLimits(), report: (line) => console.error(line) }
 			);
 	const receipt = {
@@ -72,6 +79,7 @@ async function measuredCall(
 		effort: selected.effort,
 		costUsd: result.costUsd,
 		minutes: (performance.now() - started) / 60000,
+		...(queuedMinutes !== undefined ? { queuedMinutes } : {}),
 		usage: result.usage
 	};
 	attempts.push(receipt);

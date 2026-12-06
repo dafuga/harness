@@ -60,7 +60,7 @@ export async function taskProcess(
 				: runNativeTaskProcess(command, run, resources);
 		},
 		process.env,
-		{ signal: input.signal }
+		{ signal: input.signal, waitTimeoutMs: input.waitTimeoutMs }
 	);
 }
 

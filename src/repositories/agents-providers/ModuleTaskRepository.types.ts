@@ -31,6 +31,8 @@ export interface TaskRunInput extends TaskSelection {
 	/** Verified extracted frames for this unit; passed as native image inputs. */
 	images?: string[];
 	signal: AbortSignal;
+	/** How long the task may wait in the resource queue before admission fails. */
+	waitTimeoutMs?: number;
 	platform?: TaskPlatform;
 	/** Present only when a worker will run a declared check and may resume this conversation. */
 	session?: { resume?: string };
