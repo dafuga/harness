@@ -32,6 +32,8 @@ import type { BuildTargetInput, BuiltPartInput, TaskBuildPorts } from './buildTa
 const partLimitMinutes = 17;
 
 const queuedResourceNotice = 'waiting for resources (memory pressure)';
+const resourceWaitRx =
+	/resource queue|resource reservation|resource request|waiting for resource|memory pressure/i;
 
 /** Aborts as a timeout once resource admission starts it, so queue waits never burn the part limit. */
 export function partLimit(
@@ -112,6 +114,9 @@ function workerOutcomeError(
 	return limit.signal.aborted && error ? limit.reason : error;
 }
 
+const isBlockedOnResources = (status: string, admitted: boolean, error?: string) =>
+	status === 'failed' && !admitted && resourceWaitRx.test(error ?? '');
+
 export function workerOutcome(outcome: Worked, limit: ReturnType<typeof partLimit>) {
 	// A worker that claimed nothing ran no coder turn.
 	if (!('task' in outcome)) {
@@ -120,7 +125,7 @@ export function workerOutcome(outcome: Worked, limit: ReturnType<typeof partLimi
 	}
 	const result = outcome.result;
 	const executions = result.executions ?? [];
-	const blockedOnResources = outcome.status === 'failed' && !limit.admitted();
+	const blockedOnResources = isBlockedOnResources(outcome.status, limit.admitted(), result.error);
 	return {
 		status: blockedOnResources ? ('blocked' as const) : outcome.status,
 		// A turn the limit stopped fails with the limit, in place of the CLI's interruption.

@@ -160,14 +160,19 @@ describe('bottom-up task build part limit', () => {
 		const turns: { signal: AbortSignal; end: () => void }[] = [];
 		// The worker service as an aborted turn leaves it: the spend so far and the CLI's error.
 		const stopped = { error: 'Task CLI interrupted.', executions: [{ apiCost: { usd: 0.25 } }] };
-		const once = vi.spyOn(ModuleTaskWorkerService.prototype, 'once').mockImplementation(
-			(_worker, _modules, signal) =>
-				new Promise((resolve) => {
-					const end = () => resolve({ status: 'failed', task: 'stub', result: stopped } as never);
-					signal!.addEventListener('abort', end);
-					turns.push({ signal: signal!, end });
-				})
-		);
+		const once = vi.spyOn(ModuleTaskWorkerService.prototype, 'once').mockImplementation(function (
+			this: unknown,
+			_worker,
+			_modules,
+			signal
+		) {
+			(this as { options?: { onAdmitted?: () => void } }).options?.onAdmitted?.();
+			return new Promise((resolve) => {
+				const end = () => resolve({ status: 'failed', task: 'stub', result: stopped } as never);
+				signal!.addEventListener('abort', end);
+				turns.push({ signal: signal!, end });
+			});
+		});
 		const fake = fakePorts();
 		fake.ports.work = taskBuildPorts('.', 'zv81my49pj').work;
 		const building = run(receiptFixture(), fake);
