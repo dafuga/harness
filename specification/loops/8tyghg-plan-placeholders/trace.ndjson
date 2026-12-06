@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-06T20:54:15.304Z","name":"8tyghg-plan-placeholders","goal":"Replace template {placeholder} text in plan artboards with sample data, fail plan self-check on remaining {word} placeholders, and verify #1194 Card frame dedupe","template":"bug-fix","templateLineage":["bug-fix"]}

@@ -14,7 +14,8 @@ export type SharedPrimitiveRole =
 	| 'label-value-pair'
 	| 'progress-bar'
 	| 'item-list'
-	| 'message-bubble';
+	| 'message-bubble'
+	| 'segmented-control';
 
 export type SharedLibraryEntry = {
 	name: string;

@@ -10,6 +10,7 @@ import { postPlanReview } from './planReviewPost';
 import { planMarksDigest, planPublication, readPlanReview } from './planReviewRecord';
 import { planReplies } from './planReplay';
 import { findReviewFeedback, latestPlanReviewItem } from './reviewFeedback';
+import { followPlanReviewToBuild } from './reviewApprovalFollow';
 import { trackerBuildCall } from './buildTracker';
 import type { PlanMarks } from './componentRegistry.types';
 import type { PostedPlan } from './planReviewPost.types';
@@ -66,7 +67,17 @@ export async function planTarget(kind: BuildKind, name: string, options: BuildOp
 	const review = replies
 		? undefined
 		: await planReview(root, run, shared?.marks, { target: options.target, item });
+	const followed = replies ? undefined : await maybeFollowPlan(root, name, run.folder, options);
+	if (followed) return followed;
 	return planOutput(plan, shared, { detailed, mocked: replies !== undefined, review });
+}
+
+async function maybeFollowPlan(root: string, name: string, folder: string, options: BuildOptions) {
+	if (!options.follow) return undefined;
+	const saved = await readPlanReview(root, folder);
+	return saved
+		? followPlanReviewToBuild(root, name, saved, { mock: options.mock, target: options.target })
+		: undefined;
 }
 
 /** The plan as printed, with its shared marks and review; a MOCK plan says so first. */

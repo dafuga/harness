@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
+import { fillArtboardPlaceholders } from './artboardPlaceholders';
 import type { PageHeaderRule } from './buildAppSettings.types';
 import { renderedCropBoxes } from './designCropCandidates';
 import { showArtboard } from './designPlanArtboard';
@@ -21,7 +22,7 @@ export async function capture(
 	const { run, pageHeaders } = at;
 	const pictures = [];
 	for (const [i, item] of design[kind].entries()) {
-		const html = await design.tree.read(item.path);
+		const html = fillArtboardPlaceholders(await design.tree.read(item.path));
 		const viewport = await showArtboard(page, html);
 		const image = await page.screenshot({ animations: 'disabled' });
 		const opts = { artboard: item.path, artboardIndex: i, phoneOnly: i > 0, pageHeaders };

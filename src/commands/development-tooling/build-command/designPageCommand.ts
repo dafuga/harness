@@ -7,6 +7,7 @@ import { savedPageDesign } from './designDrawSources';
 import { drawPageDesign } from './designPageDraw';
 import { discoverDesignPages, formatDesignPages } from './designPageInventory';
 import { findReviewFeedback } from './reviewFeedback';
+import { followApprovedReviews } from './reviewApprovalFollow';
 import type { Command } from 'commander';
 import type { BuildOptions } from './buildStages.types';
 import type { PageDesignReceipt } from './designPageDraw.types';
@@ -59,6 +60,13 @@ export async function designPage(name: string, options: BuildOptions) {
 			? undefined
 			: await approved(name, options);
 	if (kept) return kept;
+	if (options.follow) {
+		return followApprovedReviews(process.cwd(), name, {
+			mock: options.mock,
+			target: options.target,
+			runDesign: () => (options.mock ? drawMock : drawLive)(name, options)
+		});
+	}
 	const receipt = await (options.mock ? drawMock : drawLive)(name, options);
 	const whole = [options.json, options.verbose, receipt.status === 'blocked'].some(Boolean);
 	return whole ? receipt : formatPageDesign(receipt);

@@ -6,6 +6,7 @@ import type { PlannedLayout } from './layoutParts.types';
 import { controlKind, heldElements } from './oversizedParts';
 import type { ChildNeed } from './oversizedParts.types';
 import { sameSize, treeReader } from './repeatedInstance';
+import { segmentedControlOptionIds } from './segmentedControlRole';
 import type { SharedPart, SizeVariant } from './settleSharedParts.types';
 import { buttonGroupKey, canonicalizeMergedButton, opaqueDescendantIds } from './sharedPartFilters';
 import type { PlanSections, Review } from './splitPlanParts.types';
@@ -120,12 +121,11 @@ function heldByPart(elements: Elements, stages: PlanSections, review: Review) {
 		.sort((a, b) => a.held.size - b.held.size);
 }
 
-function recordVariantsFor(part: SharedPart, primary: RenderedItem, scan: VariantScan) {
+function recordVariantsFor(part: SharedPart, primary: RenderedItem, scan: VariantScan, skip: Set<string>) {
 	const shape = partControlShape(part, primary, scan.tree);
 	for (const el of scan.pageElements) {
-		if (el.id === primary.id || scan.tree(el) !== shape) continue;
-		const owner =
-			scan.owners.find((o) => o.name !== part.name && o.held.has(el.id))?.name ?? scan.pageName;
+		if (el.id === primary.id || skip.has(el.id) || scan.tree(el) !== shape) continue;
+		const owner = scan.owners.find((o) => o.name !== part.name && o.held.has(el.id))?.name ?? scan.pageName;
 		noteMappedControl(part, el);
 		if (!part.usedBy.includes(owner)) part.usedBy.push(owner);
 		if (!sameSize(primary, el)) addSizeVariant(part, primary, el, [owner]);
@@ -168,9 +168,10 @@ export function attachControlSizeVariants(
 		owners: heldByPart(pageElements, stages, review),
 		pageName: at.pageName
 	};
+	const segOptions = segmentedControlOptionIds(pageElements);
 	for (const part of stages.shared.components) {
 		const primary = controlOf(byId, visual, part.name);
-		if (primary) recordVariantsFor(part, primary, scan);
+		if (primary) recordVariantsFor(part, primary, scan, segOptions);
 	}
 }
 
@@ -199,10 +200,11 @@ export function unmappedControlNeeds(
 		const el = controlOf(byId, visual, part.name);
 		if (el) covered.add(shapeOf(el));
 	}
+	const segOptions = segmentedControlOptionIds(pageElements);
 	const grouped = new Map<string, ChildNeed>();
 	for (const el of pageElements) {
 		const kind = controlKind(el);
-		if (!kind || insideAnotherControl(byId, el)) continue;
+		if (!kind || segOptions.has(el.id) || insideAnotherControl(byId, el)) continue;
 		const shape = shapeOf(el);
 		if (covered.has(shape)) continue;
 		const entry = grouped.get(shape) ?? { kind, instances: [] };

@@ -2,6 +2,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CommitTreeAdapter } from '../../../adapters/git-source-history/CommitTreeAdapter';
+import { fillArtboardPlaceholders } from './artboardPlaceholders';
 import { changedRegions } from './designChangeRegions';
 import { showArtboard } from './designPlanArtboard';
 import { fitParts } from './planChangeFit';
@@ -28,7 +29,7 @@ async function earlierBoard(request: ChangeRequest, revision: string) {
 	const tree = await CommitTreeAdapter.open(request.root, revision);
 	const html = await tree.read(request.design.artboards[0].path).catch(() => null);
 	if (html === null) return null;
-	await showArtboard(request.page, html);
+	await showArtboard(request.page, fillArtboardPlaceholders(html));
 	return request.page.screenshot({ animations: 'disabled' });
 }
 /**
