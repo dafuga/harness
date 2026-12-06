@@ -4,6 +4,7 @@ import { basename, join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { trackerAttachmentLimits as limits } from '../../../utils/projects-sessions/trackerAttachmentLimits';
 import { resolveTitledItem, trackerBuildCall } from './buildTracker';
+import { pushPlanRef } from './designPlanArtboard';
 import { planNewColourRoles } from './planReviewColours';
 import {
 	planMarksDigest,
@@ -34,6 +35,7 @@ export async function postPlanReview(root: string, plan: PostedPlan, options: Pl
 	const call = options.call ?? trackerBuildCall;
 	const commit = await planPublication(root, plan.folder);
 	if (!commit) throw new ExpectedCliError('The plan has no publication.json to pin its review to.');
+	await pushPlanRef(root, commit);
 	const readColours = options.readColourRoles ?? planNewColourRoles;
 	const colourRoles = await readColours(root, plan, options.target);
 	const doc = await writeReviewDocument(root, plan, options, colourRoles);

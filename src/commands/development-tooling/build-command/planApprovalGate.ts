@@ -69,10 +69,15 @@ async function savedDesignRevision(root: string, name: string) {
  */
 async function changedPlanFiles(root: string, folder: string, commit: string) {
 	const git = new GitAdapter(root);
-	const listed = await git.attempt(['ls-tree', '-r', commit, '--', folder]);
+	const ref = `refs/harness/build-plans/${commit}`;
+	let listed = await git.attempt(['ls-tree', '-r', commit, '--', folder]);
+	if (listed === undefined) {
+		await git.attempt(['fetch', '--quiet', '--no-tags', 'origin', `${ref}:${ref}`]);
+		listed = await git.attempt(['ls-tree', '-r', commit, '--', folder]);
+	}
 	if (listed === undefined)
 		throw new ExpectedCliError(
-			`The reviewed plan commit ${commit} is not here. Fetch refs/harness/build-plans/${commit}.`
+			`The reviewed plan commit ${commit} is not here. Fetch ${ref}.`
 		);
 	const head = new Map(entries(await git.run(['ls-tree', '-r', 'HEAD', '--', folder])));
 	const reviewed = entries(listed);
