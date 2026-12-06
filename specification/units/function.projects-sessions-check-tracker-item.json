@@ -24,6 +24,7 @@
 			"TrackerDuplicateDetails",
 			"TrackerCandidateRow",
 			"TrackerItemRequestError",
+			"trackerItemDuplicateGuard",
 			"trackerAddDuplicateProbes",
 			"trackerQuestionDuplicateProbe",
 			"trackerItemError"
@@ -50,6 +51,26 @@
 				"required": false,
 				"default": {},
 				"description": "Optional agent filter and item ID to exclude. Defaults to neither filter."
+			},
+			{
+				"name": "trackerItemDuplicateGuard.fields",
+				"type": "Record<string, TrackerItemValue>",
+				"required": true
+			},
+			{
+				"name": "trackerItemDuplicateGuard.context",
+				"type": "TrackerItemMutationContext",
+				"required": true
+			},
+			{
+				"name": "trackerItemDuplicateGuard.force",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "trackerItemDuplicateGuard.current",
+				"type": "TrackerItemSnapshot",
+				"required": false
 			},
 			{
 				"name": "trackerAddDuplicateProbes.fields",
@@ -151,6 +172,39 @@
 						"name": "checkTrackerItem",
 						"type": "TrackerItemMatches",
 						"description": "Ranked matches split into ignored and open items."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerItemDuplicateGuard",
+				"inputs": [
+					{
+						"name": "trackerItemDuplicateGuard.fields",
+						"type": "Record<string, TrackerItemValue>",
+						"required": true
+					},
+					{
+						"name": "trackerItemDuplicateGuard.context",
+						"type": "TrackerItemMutationContext",
+						"required": true
+					},
+					{
+						"name": "trackerItemDuplicateGuard.force",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "trackerItemDuplicateGuard.current",
+						"type": "TrackerItemSnapshot",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerItemDuplicateGuard",
+						"type": "{ parent?: string; probes: TrackerDuplicateProbe[] }"
 					}
 				],
 				"errors": [],

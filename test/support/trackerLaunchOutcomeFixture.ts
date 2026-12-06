@@ -136,15 +136,11 @@ function seedUnlaunchableItems(runtime: TrackerNativeRuntimeService, database: D
 		.run(runtime.now(), runtime.now());
 }
 function launchReply(runtime: TrackerNativeRuntimeService, id: string, query = '?outcome=run') {
-	return trackerNodeApi(
-		new Request(`http://tracker-fixture.invalid/items/${id}/launch${query}`, {
-			method: 'POST',
-			body: '{}'
-		}),
-		runtime,
-		new TrackerSupervisorService(runtime),
-		'fixture'
-	);
+	const req = new Request(`http://tracker-fixture.invalid/items/${id}/launch${query}`, {
+		method: 'POST',
+		body: '{}'
+	});
+	return trackerNodeApi(req, runtime, new TrackerSupervisorService(runtime), 'fixture');
 }
 export async function verifyIdleCapacityQueue(
 	runtime: TrackerNativeRuntimeService,
@@ -184,11 +180,11 @@ export async function verifyIdleCapacityQueue(
 	});
 	const at = Date.parse(queued.updated_at) + 30 * 60_000;
 	watchLaunchRequests(runtime.store, at);
-	expect(
+	const hasStuck = () =>
 		runtime
 			.watchdog!.alerts()
-			.some(({ kind, item_id }) => item_id === 'idle-task1' && kind === 'launch-queue-stuck')
-	).toBe(false);
+			.some(({ kind, item_id }) => item_id === 'idle-task1' && kind === 'launch-queue-stuck');
+	expect(hasStuck()).toBe(false);
 	watchLaunchRequests(runtime.store, at + 1);
 	expect(runtime.watchdog!.alerts()).toEqual(
 		expect.arrayContaining([

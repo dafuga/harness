@@ -75,6 +75,7 @@
 			"nativeTrackerFlagBody",
 			"nativeTrackerAnswerBody",
 			"nativeTrackerBlockBody",
+			"nativeTrackerActionBody",
 			"nativeTrackerAutolaunchRequest",
 			"NativeTrackerRefusal",
 			"NativeTrackerListener",
@@ -349,6 +350,21 @@
 			},
 			{
 				"name": "nativeTrackerBlockBody.values",
+				"type": "NativeTrackerAskValues",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerActionBody.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerActionBody.words",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerActionBody.values",
 				"type": "NativeTrackerAskValues",
 				"required": true
 			},
@@ -787,6 +803,10 @@
 			},
 			{
 				"name": "nativeTrackerBlockBody",
+				"type": "unknown"
+			},
+			{
+				"name": "nativeTrackerActionBody",
 				"type": "unknown"
 			},
 			{
@@ -1477,6 +1497,34 @@
 					}
 				],
 				"errorStatus": "found"
+			},
+			{
+				"name": "nativeTrackerActionBody",
+				"inputs": [
+					{
+						"name": "nativeTrackerActionBody.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerActionBody.words",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerActionBody.values",
+						"type": "NativeTrackerAskValues",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerActionBody",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "nativeTrackerAutolaunchRequest",
