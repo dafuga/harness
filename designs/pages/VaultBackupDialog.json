@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "page": "VaultBackupDialog",
+  "decision": "approved",
+  "approvalItem": "38c8yjrkvv",
+  "revision": "6adb1974a6aa2d8b6f939110a514d1d3d0e46729",
+  "artboards": [
+    {
+      "name": "VaultBackupDialog: desktop",
+      "path": "designs/vault-backup-dialog-redraw/Desktop.html",
+      "blob": "e3800332ab106281c1a42ca258e9c16ec2648e63"
+    },
+    {
+      "name": "VaultBackupDialog: tablet",
+      "path": "designs/vault-backup-dialog-redraw/Tablet.html",
+      "blob": "0c79394b944323a4c054fa9d557a7b121de1d3a6"
+    },
+    {
+      "name": "VaultBackupDialog: phone",
+      "path": "designs/vault-backup-dialog-redraw/Phone.html",
+      "blob": "e64a86a159a77befddf9528cdee1052510177208"
+    }
+  ],
+  "library": []
+}
