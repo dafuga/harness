@@ -3838,7 +3838,8 @@
           "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
           "owner": "HubRemindersPage",
           "branch": "build/integration-4dec",
-          "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb"
+          "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3863,7 +3864,8 @@
           "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
           "owner": "HubRemindersPage",
           "branch": "build/integration-4dec",
-          "commit": "3889a020710992737182921072541e68e3bba41b"
+          "commit": "3889a020710992737182921072541e68e3bba41b",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3888,9 +3890,11 @@
           "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
           "owner": "xsfsb8",
           "branch": "share/xsfsb8-status-badge-metadata",
-          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Action button",
@@ -3908,7 +3912,8 @@
           "mark": "new-shared",
           "component": "ActionButton",
           "target": "packages/hub/src/components/shared-primitives/ActionButton.svelte",
-          "owner": "VaultSettingsPage"
+          "owner": "VaultSettingsPage",
+          "state": "build"
         },
         "stages": []
       },
@@ -3930,9 +3935,11 @@
           "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
           "owner": "vsg883",
           "branch": "share/vsg883-card-frame-label-value",
-          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Icon tile",
@@ -3952,9 +3959,11 @@
           "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
           "owner": "HubDesignsPage",
           "branch": "build/integration-4dec",
-          "commit": "1af1db960ae621828b24f240ad597c32fb78c984"
+          "commit": "1af1db960ae621828b24f240ad597c32fb78c984",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Label and value pair",
@@ -3974,9 +3983,11 @@
           "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
           "owner": "vsg883",
           "branch": "share/vsg883-card-frame-label-value",
-          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Trusted computer card",
@@ -3999,7 +4010,8 @@
           "mark": "new-shared",
           "component": "TrustedComputerCard",
           "target": "packages/hub/src/components/shared-primitives/TrustedComputerCard.svelte",
-          "owner": "VaultSettingsPage"
+          "owner": "VaultSettingsPage",
+          "state": "build"
         },
         "stages": []
       },
@@ -4021,7 +4033,8 @@
           "mark": "new-shared",
           "component": "CardList",
           "target": "packages/hub/src/components/shared-primitives/CardList.svelte",
-          "owner": "VaultSettingsPage"
+          "owner": "VaultSettingsPage",
+          "state": "build"
         },
         "stages": []
       },
