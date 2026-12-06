@@ -88,7 +88,7 @@ async function measuredCall(
 }
 function failureFeedback(stage: string, message: string, data: unknown) {
 	const note = '\nCorrect the measured validation failure: ' + message;
-	if (stage !== 'shared') return note;
+	if (stage !== 'shared' && !/^shared-part-\d+$/.test(stage)) return note;
 	return (
 		note +
 		'\nPrior shared proposal: ' +
