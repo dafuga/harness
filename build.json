@@ -3927,7 +3927,8 @@
             }
           ]
         },
-        "checkpoint": "ba64c2f7fd9296de5e245085dcb852211c42dc3b"
+        "checkpoint": "ba64c2f7fd9296de5e245085dcb852211c42dc3b",
+        "landed": "57cc6635b3bd0de168fa40e65c80acef1d2a0b41"
       },
       {
         "name": "Page header",
@@ -4164,7 +4165,8 @@
             }
           ]
         },
-        "checkpoint": "2382d6808cf63c25d157696c1eddf41e134b7a0e"
+        "checkpoint": "2382d6808cf63c25d157696c1eddf41e134b7a0e",
+        "landed": "57cc6635b3bd0de168fa40e65c80acef1d2a0b41"
       },
       {
         "name": "Phone tab bar",
@@ -4257,7 +4259,8 @@
             }
           ]
         },
-        "checkpoint": "6c7ec79305f593cb564e3785a4a4e0ca6ab2fd65"
+        "checkpoint": "6c7ec79305f593cb564e3785a4a4e0ca6ab2fd65",
+        "landed": "57cc6635b3bd0de168fa40e65c80acef1d2a0b41"
       },
       {
         "name": "PageTitleHeading",
