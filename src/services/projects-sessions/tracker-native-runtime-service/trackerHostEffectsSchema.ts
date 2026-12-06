@@ -79,6 +79,17 @@ const egressPilot = z
 			return z.NEVER;
 		}
 	});
+const sandboxToolRule = z.string().trim().min(1).max(160);
+const claudeSandboxProfile = z.strictObject({
+	name: z.string().trim().min(1).max(80),
+	models: z.array(z.string().trim().min(1).max(80)).min(1).max(20),
+	itemKinds: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+	tools: z.array(sandboxToolRule).min(1).max(40),
+	allowedTools: z.array(sandboxToolRule).min(1).max(80),
+	disallowedTools: z.array(sandboxToolRule).max(80),
+	allowedDomains: z.array(egressHost).min(1).max(50),
+	extraAllowWrite: z.array(absolutePath).max(20).optional()
+});
 const managedLauncher = z
 	.strictObject({
 		tmux: absolutePath,
@@ -91,7 +102,8 @@ const managedLauncher = z
 				claude: absolutePath,
 				agy: absolutePath.optional(),
 				profile: absolutePath,
-				egress: egressPilot.optional()
+				egress: egressPilot.optional(),
+				sandboxProfiles: z.array(claudeSandboxProfile).max(20).optional()
 			})
 			.optional(),
 		docker: z

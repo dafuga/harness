@@ -187,6 +187,7 @@ async function launchApprovedItem(
 			node,
 			route,
 			reservation,
+			itemKind: item.kind ?? undefined,
 			cpuBudget,
 			resume: trackerHostResume(store, item, reservation.run),
 			sessionName: trackerRouteSessionName(item, route),

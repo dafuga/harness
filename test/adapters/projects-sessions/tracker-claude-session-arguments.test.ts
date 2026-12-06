@@ -17,7 +17,7 @@ function disallowedToolsOf(argv: string[]): string[] {
 }
 
 const native = { codex: '/bin/codex', claude: '/bin/claude', profile: '/profile' };
-const claudeRequest: TrackerHostStartRequest = {
+const sonnetRequest: TrackerHostStartRequest = {
 	node: 'daniel-primary-mbp',
 	runId: 1,
 	itemId: 'gzq6ngp2w9',
@@ -27,11 +27,11 @@ const claudeRequest: TrackerHostStartRequest = {
 	key: JSON.stringify(['gzq6ngp2w9', 'reserved', 1]),
 	platform: 'macos',
 	queuedAt: Date.now(),
-	selection: { provider: 'claude', model: 'claude-haiku-5-5', intelligence: 'medium' }
+	selection: { provider: 'claude', model: 'claude-sonnet-5-5', intelligence: 'medium' }
 };
 
-test('tracker-launched Claude sessions disable MCP connectors and exclude artifact and Claude Docs tools', async () => {
-	const args = claudeSessionArguments('claude-haiku-5-5', {
+test('non-Haiku tracker-launched Claude sessions disable MCP connectors and exclude artifact and Claude Docs tools', async () => {
+	const args = claudeSessionArguments('claude-sonnet-5-5', {
 		prompt: 'Read your brief',
 		itemId: 'gzq6ngp2w9',
 		claudeSession: '11111111-1111-4111-8111-111111111111'
@@ -43,7 +43,7 @@ test('tracker-launched Claude sessions disable MCP connectors and exclude artifa
 
 	const command = await trackerManagedProviderCommand(
 		{ native },
-		claudeRequest,
+		sonnetRequest,
 		'/brief.md',
 		'darwin'
 	);
@@ -53,7 +53,7 @@ test('tracker-launched Claude sessions disable MCP connectors and exclude artifa
 		expect.arrayContaining(['mcp__claude-artifacts__*', 'mcp__claude_ai_Claude_Docs__*'])
 	);
 
-	const resumed = resumedProviderCommand(command!, claudeRequest, {
+	const resumed = resumedProviderCommand(command!, sonnetRequest, {
 		session: '11111111-1111-4111-8111-111111111111',
 		briefPath: '/brief.md'
 	});
@@ -66,7 +66,7 @@ test('tracker-launched Claude sessions disable MCP connectors and exclude artifa
 test('egress-restricted tracker Claude sessions merge web and artifact connector denials into one flag', () => {
 	const policy = trackerEgressPolicy({ trackerHosts: ['hub.example.com'] });
 	const args = claudeSessionArguments(
-		'claude-haiku-5-5',
+		'claude-sonnet-5-5',
 		{
 			prompt: 'Read your brief',
 			itemId: 'gzq6ngp2w9',

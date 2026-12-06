@@ -1,41 +1,90 @@
 // @harness-uid u_5r4yfz7bnz
 import { trackerEgressArguments } from '../../../utils/projects-sessions/trackerEgressPolicy';
 import type { TrackerEgressPolicy } from '../../../utils/projects-sessions/trackerEgressPolicy.types';
+import {
+	TRACKER_CLAUDE_DISALLOWED_ARTIFACT_TOOLS,
+	claudeSandboxDisallowedTools,
+	claudeSandboxSettings,
+	resolveTrackerClaudeSandboxProfile
+} from './trackerClaudeSandboxProfile';
+import type { TrackerClaudeSandboxProfile } from './trackerClaudeSandboxProfile.types';
 import type { TrackerNativeLaunch } from './trackerManagedHostLauncher.types';
-
-const disallowedTools = ['mcp__claude-artifacts__*', 'mcp__claude_ai_Claude_Docs__*'];
 
 /**
  * Permission and session flags: skip prompts, disable external MCP/artifact publishing connectors,
- * name the session for Remote Control, fix its id so its transcript can be found, and keep
- * in-session model switches away from Fable unless the run itself is on Fable.
+ * apply matching sandbox profiles (all Haiku sessions by default), name the session for Remote
+ * Control, fix its id so its transcript can be found, and keep in-session model switches away from
+ * Fable unless the run itself is on Fable.
  */
 export function claudeSessionArguments(
 	model: string,
 	launch: TrackerNativeLaunch,
-	egress?: TrackerEgressPolicy
+	egress?: TrackerEgressPolicy,
+	configuredProfiles?: readonly TrackerClaudeSandboxProfile[]
 ): string[] {
-	const { sessionName, claudeSession } = launch;
 	const availableModels = ['opus', 'sonnet', 'haiku', ...(/fable/i.test(model) ? ['fable'] : [])];
-	const session = claudeSession ? ['--session-id', claudeSession] : [];
+	const session = launch.claudeSession ? ['--session-id', launch.claudeSession] : [];
+	const profile = resolveTrackerClaudeSandboxProfile(model, launch.itemKind, configuredProfiles);
+	if (profile)
+		return sandboxSessionArguments(profile, launch, { availableModels, session, egress });
 	if (!egress)
 		return [
 			'--dangerously-skip-permissions',
 			'--strict-mcp-config',
 			'--disallowedTools',
-			disallowedTools.join(','),
-			...(sessionName ? ['--remote-control', sessionName] : []),
+			TRACKER_CLAUDE_DISALLOWED_ARTIFACT_TOOLS.join(','),
+			...(launch.sessionName ? ['--remote-control', launch.sessionName] : []),
 			...session,
 			'--settings',
 			JSON.stringify({ availableModels })
 		];
+	return egressSessionArguments(egress, availableModels, session);
+}
+
+function sandboxSessionArguments(
+	profile: TrackerClaudeSandboxProfile,
+	launch: TrackerNativeLaunch,
+	options: { availableModels: string[]; session: string[]; egress?: TrackerEgressPolicy }
+): string[] {
+	const { sessionName, worktree, stateDirectory, trackerHosts } = launch;
+	const { availableModels, session, egress } = options;
+	const sandbox = claudeSandboxSettings(profile, {
+		worktree,
+		stateDirectory,
+		trackerHosts: egress ? [...(trackerHosts ?? []), ...egress.hosts] : trackerHosts
+	});
+	const disallowed = claudeSandboxDisallowedTools(profile, egress ? ['WebFetch', 'WebSearch'] : []);
+	return [
+		'--dangerously-skip-permissions',
+		'--strict-mcp-config',
+		'--tools',
+		profile.tools.join(','),
+		'--allowedTools',
+		profile.allowedTools.join(','),
+		'--disallowedTools',
+		disallowed.join(','),
+		...(!egress && sessionName ? ['--remote-control', sessionName] : []),
+		...session,
+		'--settings',
+		JSON.stringify({ availableModels, sandbox })
+	];
+}
+
+function egressSessionArguments(
+	egress: TrackerEgressPolicy,
+	availableModels: string[],
+	session: string[]
+): string[] {
 	// An egress-restricted session gets no remote channel. Claude takes one --settings value.
 	const restricted = trackerEgressArguments('claude', egress);
 	const at = restricted.indexOf('--settings') + 1;
 	restricted[at] = JSON.stringify({ ...JSON.parse(restricted[at]), availableModels });
 	const disallowedAt = restricted.indexOf('--disallowedTools') + 1;
 	if (disallowedAt > 0)
-		restricted[disallowedAt] = [restricted[disallowedAt], ...disallowedTools].join(',');
-	else restricted.push('--disallowedTools', disallowedTools.join(','));
+		restricted[disallowedAt] = [
+			restricted[disallowedAt],
+			...TRACKER_CLAUDE_DISALLOWED_ARTIFACT_TOOLS
+		].join(',');
+	else restricted.push('--disallowedTools', TRACKER_CLAUDE_DISALLOWED_ARTIFACT_TOOLS.join(','));
 	return [...restricted, '--dangerously-skip-permissions', ...session];
 }
