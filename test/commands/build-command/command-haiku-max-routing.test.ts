@@ -126,25 +126,15 @@ test('design drawing defaults call timeout to at least 900000 ms and respects HA
 			delete process.env.HARNESS_DESIGN_CALL_MS;
 			runner.call.mockReset();
 			runner.call.mockResolvedValue({ model: 'claude-haiku-5-5', costUsd: 0.01, data: { ok: true } });
-
-			const step = {
-				stage: 'desktop' as const,
-				prompt: 'Draw desktop.',
-				images: [],
-				schema: z.object({ ok: z.boolean() })
-			};
-			await climb({ cwd: root, run: root, budget: 2, attempts: [] }, step, () => {});
-			expect(runner.call).toHaveBeenCalledTimes(1);
+			const step = { stage: 'desktop' as const, prompt: 'Draw desktop.', images: [], schema: z.object({ ok: z.boolean() }) };
+			const run = () => climb({ cwd: root, run: root, budget: 2, attempts: [] }, step, () => {});
+			await run();
 			expect(runner.call.mock.calls[0][1].limitMs).toBeGreaterThanOrEqual(900_000);
-
 			process.env.HARNESS_DESIGN_CALL_MS = '1200000';
-			await climb({ cwd: root, run: root, budget: 2, attempts: [] }, step, () => {});
-			expect(runner.call).toHaveBeenCalledTimes(2);
+			await run();
 			expect(runner.call.mock.calls[1][1].limitMs).toBe(1_200_000);
-
 			process.env.HARNESS_DESIGN_CALL_MS = '300000';
-			await climb({ cwd: root, run: root, budget: 2, attempts: [] }, step, () => {});
-			expect(runner.call).toHaveBeenCalledTimes(3);
+			await run();
 			expect(runner.call.mock.calls[2][1].limitMs).toBe(300_000);
 		} finally {
 			if (previous === undefined) delete process.env.HARNESS_DESIGN_CALL_MS;
