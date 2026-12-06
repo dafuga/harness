@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='artboard-size' content='834x1194'>
+<title>Pair a computer: tablet</title>
+<style>
+:root{
+ color-scheme:light;
+ --hx-color-background:#f2efe3;
+ --hx-color-surface:#f2f5fa;
+ --hx-color-surface-raised:#e4e8ed;
+ --hx-color-surface-card:#fafcfe;
+ --hx-color-control:#ffffff;
+ --hx-color-text:#0d1a26;
+ --hx-color-text-supporting:#3b4650;
+ --hx-color-text-muted:#56606a;
+ --hx-color-border:#d2d6dc;
+ --hx-color-border-strong:#b2b8bf;
+ --hx-color-primary:#755200;
+ --hx-color-primary-fill:#f3c33b;
+ --hx-color-primary-soft:#f3c33b38;
+ --hx-color-on-fill:#0d1a26;
+ --hx-color-success:#0c6645;
+ --hx-color-success-ink:#0c6645;
+ --hx-color-chip-run:#d4eee2;
+ --hx-color-chip-run-text:#0c6645;
+ --hx-color-chip-grey:#e3e6eb;
+ --hx-color-chip-grey-text:#33414f;
+ --hx-color-scrim:#f2efe3db;
+ --hx-color-shadow:#0d1a2629;
+ --hx-color-selected:#0d1a2614;
+ --hx-font-family-body:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+ --hx-radius-control:6px;
+ --hx-radius:10px;
+ --hx-radius-sheet:14px;
+ --hx-radius-pill:999px;
+ --hx-shadow-dialog:0 24px 80px var(--hx-color-shadow);
+}
+:root[data-theme='dark']{
+ color-scheme:dark;
+ --hx-color-background:#0d1a26;
+ --hx-color-surface:#101f2d;
+ --hx-color-surface-raised:#14273a;
+ --hx-color-surface-card:#14273a;
+ --hx-color-control:#14273a;
+ --hx-color-text:#f2f5fa;
+ --hx-color-text-supporting:#cbd5e1;
+ --hx-color-text-muted:#8fa1b8;
+ --hx-color-border:#1f3144;
+ --hx-color-border-strong:#2c4259;
+ --hx-color-primary:#f3c33b;
+ --hx-color-primary-fill:#f3c33b;
+ --hx-color-primary-soft:color-mix(in srgb,#f3c33b 12%,transparent);
+ --hx-color-on-fill:#0d1a26;
+ --hx-color-success:#34d399;
+ --hx-color-success-ink:#34d399;
+ --hx-color-chip-run:color-mix(in srgb,#34d399 14%,transparent);
+ --hx-color-chip-run-text:#34d399;
+ --hx-color-chip-grey:#1f3144;
+ --hx-color-chip-grey-text:#cbd5e1;
+ --hx-color-scrim:color-mix(in srgb,#0d1a26 80%,transparent);
+ --hx-color-shadow:color-mix(in srgb,#0d1a26 90%,transparent);
+ --hx-color-selected:color-mix(in srgb,#f2f5fa 8%,transparent);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{width:834px;height:1194px;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:15px;line-height:1.5}
+.shell{position:relative;width:834px;height:1194px;display:grid;grid-template-columns:220px minmax(0,1fr)}
+.side{height:100%;display:flex;flex-direction:column;gap:8px;padding:20px 14px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 16px;font-size:1.125rem;font-weight:700}
+.brand svg{flex:none}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--hx-radius-control);color:var(--hx-color-text-supporting);font-weight:500;text-decoration:none}
+.nav a[aria-current='page']{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.nav svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:16px;height:72px;padding:0 24px;border-bottom:1px solid var(--hx-color-border)}
+.top h1{margin:0;font-size:1.5rem;line-height:1.2;letter-spacing:-0.02em}
+.content{display:flex;flex-direction:column;gap:20px;padding:24px}
+.bar{display:flex;align-items:center;gap:12px}
+.btn{min-height:44px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:600;white-space:nowrap;background:var(--hx-color-control);color:var(--hx-color-text);border:1px solid var(--hx-color-border-strong);border-radius:var(--hx-radius-control);cursor:pointer}
+.btn.primary{background:var(--hx-color-primary-fill);border-color:var(--hx-color-primary-fill);color:var(--hx-color-on-fill)}
+.card{overflow:hidden;background:var(--hx-color-surface-card);border:1px solid var(--hx-color-border);border-radius:var(--hx-radius)}
+.card-head{display:flex;align-items:center;min-height:52px;padding:0 20px;border-bottom:1px solid var(--hx-color-border)}
+.card-head h2{margin:0;font-size:1rem;font-weight:600}
+.empty{padding:20px;color:var(--hx-color-text-muted);font-size:.875rem}
+.quiet{margin:0;color:var(--hx-color-text-muted);font-size:.8125rem}
+.chip{display:inline-flex;align-items:center;flex:none;min-height:24px;padding:0 10px;border-radius:var(--hx-radius-pill);font-size:.8125rem;font-weight:600;white-space:nowrap}
+.chip-run{background:var(--hx-color-chip-run);color:var(--hx-color-chip-run-text)}
+.chip-grey{background:var(--hx-color-chip-grey);color:var(--hx-color-chip-grey-text)}
+.scrim{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--hx-color-scrim)}
+.dialog{display:flex;flex-direction:column;width:640px;max-width:100%;min-width:0;background:var(--hx-color-surface);border:1px solid var(--hx-color-border-strong);border-radius:var(--hx-radius-sheet);box-shadow:var(--hx-shadow-dialog)}
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 24px 8px}
+.dhead h2{margin:0;font-size:1.5rem;line-height:1.2;letter-spacing:-0.02em}
+.dhead p{margin:6px 0 0;color:var(--hx-color-text-muted);font-size:.875rem}
+.icon-btn{flex:none;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:var(--hx-radius-control);color:var(--hx-color-text-supporting);cursor:pointer}
+.body{display:flex;flex-direction:column;gap:20px;padding:20px 24px 24px}
+.sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lbl{font-size:.8125rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--hx-color-text-supporting)}
+.card>.row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:10px 16px}
+.card>.row+.row{border-top:1px solid var(--hx-color-border)}
+.name{flex:none;font-size:.9375rem;font-weight:600}
+.meta{display:inline-flex;align-items:center;gap:8px;min-width:0;color:var(--hx-color-text-muted);font-size:.875rem;text-align:right;overflow-wrap:anywhere}
+.link{color:var(--hx-color-primary);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.match{display:flex;flex-direction:column;gap:14px;padding:18px 20px}
+.match-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hint{margin:0;color:var(--hx-color-text-muted);font-size:.8125rem}
+.code{display:flex;align-items:center;justify-content:center;min-height:72px;background:var(--hx-color-surface-raised);border-radius:var(--hx-radius);color:var(--hx-color-text);font-size:2.5rem;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{min-height:56px;padding:0 8px;font:inherit;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;background:var(--hx-color-control);color:var(--hx-color-text);border:1px solid var(--hx-color-border-strong);border-radius:var(--hx-radius-control);cursor:pointer}
+.tile[aria-pressed='true']{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary)}
+.faceid{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 14px;background:var(--hx-color-control);border:1px solid var(--hx-color-border);border-radius:var(--hx-radius-control)}
+.faceid-text{display:flex;align-items:center;gap:10px;min-width:0;font-size:.875rem;font-weight:600;color:var(--hx-color-text)}
+.faceid-text svg{flex:none;color:var(--hx-color-text-supporting)}
+.dfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:16px 24px;border-top:1px solid var(--hx-color-border)}
+.status{display:flex;align-items:center;gap:8px;min-width:0;color:var(--hx-color-text-muted);font-size:.8125rem}
+.dot{flex:none;width:8px;height:8px;border-radius:var(--hx-radius-pill);background:var(--hx-color-text-muted)}
+.actions{display:flex;align-items:center;gap:12px;margin-left:auto}
+.k-fill{fill:var(--hx-color-primary-fill)}
+.k-on{stroke:var(--hx-color-on-fill)}
+.k-ok{stroke:var(--hx-color-success-ink)}
+</style>
+</head>
+<body>
+<!-- @harness-view overview -->
+<div class='shell'>
+ <aside class='side'>
+  <div class='brand'>
+   <svg width='28' height='28' viewBox='0 0 28 28' aria-hidden='true'><rect class='k-fill' x='2' y='2' width='24' height='24' rx='7'/><path class='k-on' d='M8 9l6 11 6-11' fill='none' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>
+   <span>Harness Hub</span>
+  </div>
+  <nav class='nav' aria-label='Harness Hub'>
+   <a href='#'><svg viewBox='0 0 20 20' aria-hidden='true'><path d='M3.5 9.2 10 4l6.5 5.2V16a1 1 0 0 1-1 1h-3.5v-4.5h-4V17H4.5a1 1 0 0 1-1-1z'/></svg>Home</a>
+   <a href='#'><svg viewBox='0 0 20 20' aria-hidden='true'><rect x='3.5' y='3.5' width='13' height='13' rx='3'/><path d='m6.8 10.1 2.2 2.2 4.2-4.4'/></svg>Tasks</a>
+   <a href='#'><svg viewBox='0 0 20 20' aria-hidden='true'><path d='M5.5 13.5V9a4.5 4.5 0 0 1 9 0v4.5l1.3 1.6H4.2z'/><path d='M8.5 17.2a1.6 1.6 0 0 0 3 0'/></svg>Reminders</a>
+   <a href='#'><svg viewBox='0 0 20 20' aria-hidden='true'><circle cx='10' cy='10' r='6.5'/><circle cx='10' cy='10' r='2.2'/></svg>Agents</a>
+   <a href='#'><svg viewBox='0 0 20 20' aria-hidden='true'><path d='M3.5 6a1.5 1.5 0 0 1 1.5-1.5h3.2l1.6 1.7h5.7A1.5 1.5 0 0 1 16.5 7.7v6.8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 14.5z'/></svg>Projects</a>
+   <a href='#'><svg viewBox='0 0 20 20' aria-hidden='true'><rect x='3.5' y='4.5' width='13' height='12' rx='2'/><path d='M3.5 8.5h13M7 2.8v3.2M13 2.8v3.2'/></svg>Scheduled</a>
+   <a href='#'><svg viewBox='0 0 20 20' aria-hidden='true'><path d='M7 5.5h9.5M7 10h9.5M7 14.5h9.5'/><path d='M3.5 5.5h.1M3.5 10h.1M3.5 14.5h.1'/></svg>Plans</a>
+   <a href='#' aria-current='page'><svg viewBox='0 0 20 20' aria-hidden='true'><circle cx='10' cy='10' r='2.6'/><path d='M10 2.8v2.1M10 15.1v2.1M2.8 10h2.1M15.1 10h2.1M5 5l1.5 1.5M13.5 13.5 15 15M5 15l1.5-1.5M13.5 6.5 15 5'/></svg>Settings</a>
+  </nav>
+ </aside>
+
+ <div class='main'>
+  <header class='top'>
+   <h1>Settings</h1>
+   <span class='chip chip-run'>Broker online</span>
+  </header>
+  <div class='content'>
+   <div class='bar'>
+    <button class='btn' type='button'>Pair a computer</button>
+   </div>
+   <section class='card' aria-labelledby='paired-title'>
+    <div class='card-head'><h2 id='paired-title'>Paired computers</h2></div>
+    <div class='empty'>No computers paired yet.</div>
+   </section>
+   <p class='quiet'>Last checked a minute ago.</p>
+  </div>
+ </div>
+
+ <div class='scrim'>
+  <section class='dialog' role='dialog' aria-modal='true' aria-labelledby='pair-title'>
+   <div class='dhead'>
+    <div>
+     <h2 id='pair-title'>Pair a computer</h2>
+     <p>Confirm the computer and broker, then approve on your iPhone.</p>
+    </div>
+    <button class='icon-btn' type='button' aria-label='Close'>
+     <svg width='20' height='20' viewBox='0 0 20 20' aria-hidden='true'><path d='M5 5l10 10M15 5L5 15' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'/></svg>
+    </button>
+   </div>
+
+   <div class='body'>
+    <section class='sec'>
+     <span class='lbl'>Confirm</span>
+     <div class='card'>
+      <div class='row'>
+       <span class='name'>Studio Mac</span>
+       <span class='meta'>Computer</span>
+      </div>
+      <div class='row'>
+       <span class='name'>Broker</span>
+       <span class='meta'><a class='link' href='https://broker.harness.dev' target='_blank' rel='noopener noreferrer'>https://broker.harness.dev</a></span>
+      </div>
+      <div class='row'>
+       <span class='name'>Google sign-in</span>
+       <span class='meta'>
+        <svg width='16' height='16' viewBox='0 0 16 16' aria-hidden='true'><circle class='k-ok' cx='8' cy='8' r='6.5' fill='none' stroke-width='1.6'/><path class='k-ok' d='M5 8.2l2 2 4-4.2' fill='none' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>
+        Signed in from Atlas
+       </span>
+      </div>
+     </div>
+    </section>
+
+    <section class='sec'>
+     <span class='lbl'>Approve on iPhone</span>
+     <div class='card match'>
+      <div class='match-head'>
+       <span class='hint'>Shown on Studio Mac</span>
+       <span class='chip chip-run'>Matched</span>
+      </div>
+      <div class='code' aria-label='Number shown on Studio Mac'>47</div>
+      <p class='hint'>Tap the matching number on your iPhone.</p>
+      <div class='tiles' role='group' aria-label='Numbers on your iPhone'>
+       <button class='tile' type='button' aria-pressed='true'>47</button>
+       <button class='tile' type='button' aria-pressed='false'>12</button>
+       <button class='tile' type='button' aria-pressed='false'>83</button>
+      </div>
+      <div class='faceid'>
+       <span class='faceid-text'>
+        <svg width='22' height='22' viewBox='0 0 22 22' aria-hidden='true'><path d='M3 7.5V5a2 2 0 0 1 2-2h2.5M14.5 3H17a2 2 0 0 1 2 2v2.5M19 14.5V17a2 2 0 0 1-2 2h-2.5M7.5 19H5a2 2 0 0 1-2-2v-2.5' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round'/><path d='M8 8.5v1.5M14 8.5v1.5M8 13c.9 1.2 2 1.8 3 1.8s2.1-.6 3-1.8' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round'/></svg>
+        Approve with Face ID on your iPhone
+       </span>
+       <span class='chip chip-grey'>Waiting</span>
+      </div>
+     </div>
+    </section>
+   </div>
+
+   <div class='dfoot'>
+    <div class='status'><span class='dot'></span><span>Waiting for Face ID on your iPhone</span></div>
+    <div class='actions'>
+     <button class='btn' type='button'>Cancel</button>
+     <button class='btn primary' type='button'>Pair computer</button>
+    </div>
+   </div>
+  </section>
+ </div>
+</div>
+</body>
+</html>
