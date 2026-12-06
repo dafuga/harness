@@ -18,10 +18,16 @@ afterAll(async () => {
 	await browser?.close();
 });
 
-const hubLinks =
-	'<a href="#">Home</a><a href="#">Tasks</a><a href="#">Reminders</a><a href="#">Agents</a><a href="#">Projects</a><a href="#">Scheduled</a><a href="#">Plans</a><a href="#">Settings</a>';
-const hubTabs =
-	'<a href="#">Home</a><a href="#">Tasks</a><a href="#">Reminders</a><a href="#">Agents</a><a href="#">More</a>';
+const hubBrand =
+	'<div class="brand"><svg class="sidebar-logo" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="4"/></svg>Harness Hub</div>';
+const hubLinks = (active = 'Home') =>
+	['Home', 'Tasks', 'Reminders', 'Agents', 'Projects', 'Scheduled', 'Plans', 'Settings']
+		.map((l) => `<a href="#"${l === active ? ' aria-current="page"' : ''}>${l}</a>`)
+		.join('');
+const hubTabs = (active = 'Home') =>
+	['Home', 'Tasks', 'Reminders', 'Agents', 'More']
+		.map((l) => `<a href="#"${l === active ? ' aria-current="page"' : ''}>${l}</a>`)
+		.join('');
 
 function hubShellCss(w: number, h: string, dir: 'row' | 'column', darkOnly = false) {
 	const themeCss = darkOnly
@@ -93,7 +99,7 @@ test('passes a legit dark-only page while review prompt omits light-polarity req
 		let reviewPrompt = '';
 		const boards = threeBoards(
 			(layout) =>
-				`${layout === 'phone' ? '' : `<aside><div class="brand">Harness Hub</div><nav>${hubLinks}</nav></aside>`}<main><h1>Game Preview</h1><section class="panel"><p>Dark studio canvas ready for preview playback across all artboards.</p></section></main>${layout === 'phone' ? `<nav class="tabbar">${hubTabs}</nav>` : ''}`,
+				`${layout === 'phone' ? '' : `<aside>${hubBrand}<nav>${hubLinks('Home')}</nav></aside>`}<main><h1>Game Preview</h1><section class="panel"><p>Dark studio canvas ready for preview playback across all artboards.</p></section></main>${layout === 'phone' ? `<nav class="tabbar">${hubTabs('Home')}</nav>` : ''}`,
 			{ darkOnly: true }
 		);
 		const check = await runSelfCheck(root, 'DarkPreviewPage', boards, {
@@ -110,7 +116,7 @@ test('allows a page whose real code uses rows with a row reference without contr
 		let reviewPrompt = '';
 		const boards = threeBoards(
 			(layout) =>
-				`${layout === 'phone' ? '' : `<aside><div class="brand">Harness Hub</div><nav>${hubLinks}</nav></aside>`}<main><h1>Reminders</h1><section class="card"><h2>Work</h2><ul class="rows"><li><span class="name">Send Atlas invoice</span><div class="ac"><span role="button">Done</span></div></li><li><span class="name">Rotate Birch key</span><div class="ac"><span role="button">Done</span></div></li><li><span class="name">Plan Cedar release</span><div class="ac"><span role="button">Done</span></div></li></ul></section></main>${layout === 'phone' ? `<nav class="tabbar">${hubTabs}</nav>` : ''}`,
+				`${layout === 'phone' ? '' : `<aside>${hubBrand}<nav>${hubLinks('Reminders')}</nav></aside>`}<main><h1>Reminders</h1><section class="card"><h2>Work</h2><ul class="rows"><li><span class="name">Send Atlas invoice</span><div class="ac"><span role="button">Done</span></div></li><li><span class="name">Rotate Birch key</span><div class="ac"><span role="button">Done</span></div></li><li><span class="name">Plan Cedar release</span><div class="ac"><span role="button">Done</span></div></li></ul></section></main>${layout === 'phone' ? `<nav class="tabbar">${hubTabs('Reminders')}</nav>` : ''}`,
 			{
 				extraCss: `.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px}.rows{list-style:none;padding:0}.rows li{display:flex;justify-content:space-between;padding:12px 0;min-height:44px}`
 			}
@@ -130,9 +136,7 @@ test('passes a Vault screen inside the shared Hub shell with div phone tabs, sub
 		const boards = threeBoards(
 			(layout) => {
 				const sidebar =
-					layout === 'phone'
-						? ''
-						: `<aside><div class="brand">Harness Hub</div><nav>${hubLinks}</nav></aside>`;
+					layout === 'phone' ? '' : `<aside>${hubBrand}<nav>${hubLinks('Settings')}</nav></aside>`;
 				const tabbar =
 					layout === 'phone'
 						? `<nav class="tabbar"><div>Home</div><div>Tasks</div><div>Reminders</div><div>Agents</div><div class="on">More</div></nav>`
@@ -169,10 +173,8 @@ test('passes a 2-card grid on desktop and tablet without flagging row lists or c
 		const boards = threeBoards(
 			(layout) => {
 				const sidebar =
-					layout === 'phone'
-						? ''
-						: `<aside><div class="brand">Harness Hub</div><nav>${hubLinks}</nav></aside>`;
-				const tabbar = layout === 'phone' ? `<nav class="tabbar">${hubTabs}</nav>` : '';
+					layout === 'phone' ? '' : `<aside>${hubBrand}<nav>${hubLinks('Home')}</nav></aside>`;
+				const tabbar = layout === 'phone' ? `<nav class="tabbar">${hubTabs('Home')}</nav>` : '';
 				return `${sidebar}<main><h1>Overview</h1><section class="grid"><article class="card"><h4>Active</h4><ul class="rows"><li>Atlas build</li><li>Birch deploy</li><li>Cedar audit</li></ul></article><article class="card"><h4>Queued</h4><ul class="rows"><li>Delta sync</li><li>Echo backup</li><li>Foxtrot test</li></ul></article></section></main>${tabbar}`;
 			},
 			{
@@ -185,10 +187,10 @@ test('passes a 2-card grid on desktop and tablet without flagging row lists or c
 
 test('handles date headings (MON 23 NOV), icon spans in counts, and ul.nav li sidebars without false positives', () =>
 	withTempDir('sc-dates-and-nav-', async (root) => {
-		const ulSidebar = `<aside><div class="brand">Harness Hub</div><nav><ul class="nav"><li>Home</li><li>Tasks</li><li>Reminders</li><li>Agents</li><li>Projects</li><li>Scheduled</li><li>Plans</li><li>Settings</li></ul></nav></aside>`;
+		const ulSidebar = `<aside>${hubBrand}<nav><ul class="nav"><li>Home</li><li>Tasks</li><li>Reminders</li><li>Agents</li><li>Projects</li><li class="active">Scheduled</li><li>Plans</li><li>Settings</li></ul></nav></aside>`;
 		const boards = threeBoards(
 			(layout) =>
-				`${layout === 'phone' ? '' : ulSidebar}<main><h1>Scheduled</h1><section class="card"><h3 class="day">MON 23 NOV</h3><ul class="rows"><li>Dependency sweep</li><li>Backup run</li></ul></section><section class="col"><h2><span class="mk"></span>To do<span class="count">3</span></h2><ul class="rows">${layout === 'phone' ? '<li>Task A</li>' : '<li>Task A</li><li>Task B</li><li>Task C</li>'}</ul>${layout === 'phone' ? '<button class="col-more" type="button">Show 2 more</button>' : ''}</section></main>${layout === 'phone' ? `<nav class="tabbar">${hubTabs}</nav>` : ''}`,
+				`${layout === 'phone' ? '' : ulSidebar}<main><h1>Scheduled</h1><section class="card"><h3 class="day">MON 23 NOV</h3><ul class="rows"><li>Dependency sweep</li><li>Backup run</li></ul></section><section class="col"><h2><span class="mk"></span>To do<span class="count">3</span></h2><ul class="rows">${layout === 'phone' ? '<li>Task A</li>' : '<li>Task A</li><li>Task B</li><li>Task C</li>'}</ul>${layout === 'phone' ? '<button class="col-more" type="button">Show 2 more</button>' : ''}</section></main>${layout === 'phone' ? `<nav class="tabbar">${hubTabs('More')}</nav>` : ''}`,
 			{
 				extraCss: `aside .nav{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px}aside .nav li{padding:6px}.card,.col{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px}.rows{list-style:none;padding:0}.rows li{padding:10px 0;min-height:44px}`
 			}

@@ -2,6 +2,7 @@
 import type { ReferenceLayout, ReferencePicture } from './designReferenceArtboards.types';
 import type { DesignRework, PageDrawOptions } from './designPageDraw.types';
 import type { DesignTrackerCall } from './designReviewPost.types';
+import type { SharedHubShell } from './designSharedShell.types';
 
 export interface SourceAsk {
 	root: string;
@@ -16,4 +17,5 @@ export interface DrawSources {
 	pictures: ReferencePicture[];
 	reworkHtml?: Partial<Record<ReferenceLayout, string>>;
 	hasRework?: boolean;
+	sharedShell?: SharedHubShell;
 }

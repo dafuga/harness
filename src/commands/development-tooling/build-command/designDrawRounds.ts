@@ -25,7 +25,8 @@ function correction(drawn: Drawn, layout: keyof Drawn, problems: DesignProblem[]
 }
 
 /** With no non-rework reference pictures, later layouts take their content and tokens from desktop. */
-export function layoutBrief({ sources, drawn }: RoundsState, layout: keyof Drawn) {
+export function layoutBrief(state: RoundsState, layout: keyof Drawn): string {
+	const { sources, drawn } = state;
 	if ((sources.pictures.length && !sources.hasRework) || layout === 'desktop' || !drawn.desktop)
 		return sources.brief;
 	const same =
@@ -48,7 +49,7 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 		const model = escalatedModel(fix, tools.session.model);
 		const { root, target, compare } = ask;
 		const brief = layoutBrief(state, layout);
-		const { pictures, reworkHtml, hasRework } = state.sources;
+		const { pictures, reworkHtml, hasRework, sharedShell } = state.sources;
 		const existingHtml = own ? undefined : reworkHtml?.[layout];
 		state.drawn[layout] = await drawLayout(
 			{
@@ -60,7 +61,8 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 				compare: compare && !hasRework,
 				fix,
 				existingHtml,
-				model
+				model,
+				sharedShell
 			},
 			tools
 		);
