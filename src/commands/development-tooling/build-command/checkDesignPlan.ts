@@ -8,6 +8,7 @@ import { partPictureFault } from './partPictureFault';
 import { duplicatePictureFault } from './duplicatePartPicture';
 import { layoutPlanFault } from './layoutPlanFault';
 import { modulePlanFault } from './modulePlanFault';
+import { planForbiddenTermsFault } from './planForbiddenTerms';
 import { sharedPlanFault } from './sharedPlanFault';
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
@@ -43,7 +44,8 @@ function plannedRowFiles(plan: CheckInput) {
 function checkPlanPolicies(plan: CheckInput, visual: Visual[]) {
 	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
 		throw new ExpectedCliError('Invalid design library decision.');
-	const planFault = layoutPlanFault(plan, visual) ?? modulePlanFault(plan);
+	const planFault =
+		layoutPlanFault(plan, visual) ?? modulePlanFault(plan) ?? planForbiddenTermsFault(plan);
 	if (planFault) throw new ExpectedCliError(planFault);
 }
 export async function checkDesignPlan(

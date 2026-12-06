@@ -2,11 +2,8 @@
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 import { matchSharedLibrary } from './sharedLibraryCatalog';
-import {
-	buttonGroupKey,
-	isPlainTextFragment,
-	opaqueDescendantIds
-} from './sharedPartFilters';
+import { buttonGroupKey, isPlainTextFragment, opaqueDescendantIds } from './sharedPartFilters';
+import { singleUseLibraryWrapperFault } from './singleUseLibraryWrapper';
 
 function visualByImage(visual: Visual[]) {
 	return new Map(visual.map((v) => [v.image, v.elementIds ?? []]));
@@ -22,7 +19,12 @@ function plainTextSharedFault(plan: CheckInput, elements: Elements, vis: Map<str
 	return undefined;
 }
 
-function opaqueEmbeddedFault(plan: CheckInput, elements: Elements, visual: Visual[], vis: Map<string, string[]>) {
+function opaqueEmbeddedFault(
+	plan: CheckInput,
+	elements: Elements,
+	visual: Visual[],
+	vis: Map<string, string[]>
+) {
 	const inside = opaqueDescendantIds(elements, plan.main, visual);
 	if (!inside.size) return undefined;
 	for (const part of plan.shared) {
@@ -65,7 +67,11 @@ function obviousLibraryMatches(plan: CheckInput, elements: Elements, vis: Map<st
 	return obvious;
 }
 
-function missingLibraryMatchFault(plan: CheckInput, elements: Elements, vis: Map<string, string[]>) {
+function missingLibraryMatchFault(
+	plan: CheckInput,
+	elements: Elements,
+	vis: Map<string, string[]>
+) {
 	if (!plan.sharedLibrary?.length || !plan.shared.length) return undefined;
 	if (plan.shared.some((p) => p.decision !== 'new' && Boolean(p.designMatch))) return undefined;
 	const obvious = obviousLibraryMatches(plan, elements, vis);
@@ -88,6 +94,7 @@ export function sharedPlanFault(
 		plainTextSharedFault(plan, elements, vis) ??
 		opaqueEmbeddedFault(plan, elements, visual, vis) ??
 		unmergedControlFault(plan, elements, vis) ??
+		singleUseLibraryWrapperFault(plan, elements, vis) ??
 		missingLibraryMatchFault(plan, elements, vis)
 	);
 }
