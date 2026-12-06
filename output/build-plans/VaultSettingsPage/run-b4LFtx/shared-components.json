@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "page": "VaultSettingsPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "VaultSettingsPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Vault settings title",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Trusted computer count",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Backup button",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Notifications button",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Trusted computers list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Trust and backup footnote",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb"
+    },
+    {
+      "part": "Phone tab bar",
+      "component": "PhoneTabBar",
+      "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "3889a020710992737182921072541e68e3bba41b"
+    },
+    {
+      "part": "Status badge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "xsfsb8",
+      "mark": "reuse-existing",
+      "branch": "share/xsfsb8-status-badge-metadata",
+      "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+    },
+    {
+      "part": "Action button",
+      "component": "ActionButton",
+      "target": "packages/hub/src/components/shared-primitives/ActionButton.svelte",
+      "owner": "VaultSettingsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Card list",
+      "component": "CardList",
+      "target": "packages/hub/src/components/shared-primitives/CardList.svelte",
+      "owner": "VaultSettingsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Trusted computer card",
+      "component": "TrustedComputerCard",
+      "target": "packages/hub/src/components/shared-primitives/TrustedComputerCard.svelte",
+      "owner": "VaultSettingsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Icon tile",
+      "component": "IconTile",
+      "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
+      "owner": "HubDesignsPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "1af1db960ae621828b24f240ad597c32fb78c984"
+    },
+    {
+      "part": "Label and value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    }
+  ]
+}
