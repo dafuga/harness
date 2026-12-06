@@ -1,0 +1,149 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-5rSxWr/source
+
+ ❯ test/commands/build-command/build-failure-sort.test.ts (39 tests | 1 failed) 12ms
+   ✓ the sorting of the failures of 5 December > covers the 30 real fails, each distinct 3ms
+   ✓ the sorting of the failures of 5 December > maxmqw Form field list 0ms
+   ✓ the sorting of the failures of 5 December > av2f8z Page header 0ms
+   ✓ the sorting of the failures of 5 December > sbk6ze Schedule chip 0ms
+   ✓ the sorting of the failures of 5 December > 6y3r76 Date and time list 0ms
+   ✓ the sorting of the failures of 5 December > 6y3r76 Labeled form row 0ms
+   ✓ the sorting of the failures of 5 December > 6y3r76 Form field list 0ms
+   ✓ the sorting of the failures of 5 December > 6y3r76 Text input 0ms
+   ✓ the sorting of the failures of 5 December > 7s8739 Sign-in helper text 0ms
+   ✓ the sorting of the failures of 5 December > 7s8739 Brand mark 0ms
+   ✓ the sorting of the failures of 5 December > 1vsvq4 Dialog frame 0ms
+   ✓ the sorting of the failures of 5 December > 9f5y8p Running browsers list 0ms
+   ✓ the sorting of the failures of 5 December > 9f5y8p Sidebar 0ms
+   ✓ the sorting of the failures of 5 December > 6ze785 Dialog frame 0ms
+   ✓ the sorting of the failures of 5 December > 9f5y8p Browser session list 0ms
+   ✓ the sorting of the failures of 5 December > g39g3g Dialog frame 0ms
+   ✓ the sorting of the failures of 5 December > ybm50s Sidebar 0ms
+   ✓ the sorting of the failures of 5 December > dm9z5b Status filter bar 0ms
+   ✓ the sorting of the failures of 5 December > mz4a3j Labeled icon button 0ms
+   ✓ the sorting of the failures of 5 December > rw1amk Content card frame 0ms
+   ✓ the sorting of the failures of 5 December > 8kxr0e Link list 0ms
+   ✓ the sorting of the failures of 5 December > 327v4d Card frame 0ms
+   ✓ the sorting of the failures of 5 December > sbk6ze Item row 0ms
+   ✓ the sorting of the failures of 5 December > 5aedth Page header 0ms
+   ✓ the sorting of the failures of 5 December > jg08yk Touch ID confirm button 0ms
+   ✓ the sorting of the failures of 5 December > 2xmkbn Page header 0ms
+   ✓ the sorting of the failures of 5 December > zb3x17 Page header 0ms
+   ✓ the sorting of the failures of 5 December > tb76cv Page header 0ms
+   ✓ the sorting of the failures of 5 December > a9hkre Sidebar 0ms
+   ✓ the sorting of the failures of 5 December > jzysds Page header 0ms
+   ✓ the sorting of the failures of 5 December > mqr1ez Page header 0ms
+   ✓ the sorting of the failures of 5 December > j5byqt Main heading 0ms
+   ✓ the sorting of the failures of 5 December > rx2vpc Touch ID confirm button 0ms
+   ✓ the sorting of the failures of 5 December > every Spent class from 3 to 8 and every action is met 0ms
+   ✓ once the free rejudge is used > a tester or host fault that stays is escalated, not judged for ever 0ms
+   ✓ once the free rejudge is used > visual rows go on to the next kind 0ms
+   ✓ what no real failure of the day shows > two turns that failed on different rows are split (Spent 6) 0ms
+   ✓ what no real failure of the day shows > a failure no rule names is left unsorted and escalated 0ms
+   × what no real failure of the day shows > a differing reused component failing after 1 turn or free rejudge routes to variant-request 4ms
+     → expected 'Spent 2 unsorted escalate' to be 'Spent 8 reuse variant-request' // Object.is equality
+ ❯ test/commands/build-command/build-own-rows.test.ts (4 tests | 1 failed) 9ms
+   ✓ the check of a component a build reuses as it is > names every part above it that this build judges in full, nearest first 2ms
+   ✓ the check of a component a build reuses as it is > a part above that is itself reused or existing is not one that holds its rows 0ms
+   ✓ the check of a component a build reuses as it is > a part built here, and a layout the plan matched itself, are checked as before 0ms
+   × the check of a component a build reuses as it is > keeps extendedReused and --reused when an extended part was marked differs, and detects only children snippet slots 4ms
+     → expected false to be true // Object.is equality
+ ❯ test/commands/build-command/build-differ-variant.test.ts (5 tests | 2 failed) 79ms
+   × automatic additive extension for a differing reused leaf component (#907) > extends a differing reuse-existing leaf component and publishes own files without caller tests 24ms
+     → expected [ …(4) ] to deeply equal [ …(3) ]
+   × automatic additive extension for a differing reused leaf component (#907) > continues and publishes an extended component after a 0-turn failure marked it differs 5ms
+     → expected { component: 'StatusChip', …(7) } to match object { state: 'reuse', published: true }
+(7 matching properties omitted from actual)
+   ✓ variant-request routing with no failure-doctor hand-off (#907) > compat refusal on an extended shared component routes to variant-request without a doctor item 21ms
+   ✓ variant-request routing with no failure-doctor hand-off (#907) > 0-turn failure or unextendable differing component becomes a variant-request without doctor hand-off 0ms
+   ✓ extended children-slot frames keep own-rows judging (#907, CardFrame rw1amkw9k8) > reusedArgv keeps --reused on an extended shared part and frameSlot leaves parent content out 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-differ-variant.test.ts > automatic additive extension for a differing reused leaf component (#907) > extends a differing reuse-existing leaf component and publishes own files without caller tests
+AssertionError: expected [ …(4) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+    "packages/hub/test/components/shared-primitives/status-chip.test.ts",
++   "packages/hub/test/routes/hub-home-page.test.ts",
+    "packages/hub/test/components/shared-primitives/status-chip.hub-lists-page.test.ts",
+  ]
+
+ ❯ test/commands/build-command/build-differ-variant.test.ts:122:76
+    120|   expect(built.part('StatusChip')).toMatchObject({ action: 'edit', ext…
+    121|   expect(built.modelCalls('StatusChip')).toHaveLength(2);
+    122|   expect(built.list.rows.find((r) => r.component === 'StatusChip')?.fi…
+       |                                                                            ^
+    123|    `${layoutFiles}/StatusChip.svelte`,
+    124|    own,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/commands/build-command/build-differ-variant.test.ts > automatic additive extension for a differing reused leaf component (#907) > continues and publishes an extended component after a 0-turn failure marked it differs
+AssertionError: expected { component: 'StatusChip', …(7) } to match object { state: 'reuse', published: true }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "published": true,
+-   "state": "reuse",
++   "state": "differs",
+  }
+
+ ❯ test/commands/build-command/build-differ-variant.test.ts:143:45
+    141|   expect(built.part('StatusChip').registry).toMatchObject({ state: 'di…
+    142|   expect((await built.again()).status).toBe('built');
+    143|   expect(built.part('StatusChip').registry).toMatchObject({ state: 're…
+       |                                             ^
+    144|   expect(built.list.calls).toContain('passed StatusChip f00d');
+    145|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/commands/build-command/build-failure-sort.test.ts > what no real failure of the day shows > a differing reused component failing after 1 turn or free rejudge routes to variant-request
+AssertionError: expected 'Spent 2 unsorted escalate' to be 'Spent 8 reuse variant-request' // Object.is equality
+
+Expected: "Spent 8 reuse variant-request"
+Received: "Spent 2 unsorted escalate"
+
+ ❯ test/commands/build-command/build-failure-sort.test.ts:125:76
+    123|  test('a differing reused component failing after 1 turn or free rejud…
+    124|   const differs = { ...judged('existing component differs'), cause: 'd…
+    125|   expect(said(facts(differs, coded, judged('judge ab12: e1 expected x'…
+       |                                                                            ^
+    126|    'Spent 8 reuse variant-request'
+    127|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/commands/build-command/build-own-rows.test.ts > the check of a component a build reuses as it is > keeps extendedReused and --reused when an extended part was marked differs, and detects only children snippet slots
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/commands/build-command/build-own-rows.test.ts:80:42
+     78|    registry: { mark: 'reuse-existing', state: 'differs' }
+     79|   });
+     80|   expect(extendedReused(failedExtended)).toBe(true);
+       |                                          ^
+     81|   const b = {
+     82|    judge,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  4 failed | 44 passed (48)
+   Start at  01:48:40
+   Duration  4.83s (transform 629ms, setup 460ms, collect 1.62s, tests 101ms, environment 0ms, prepare 113ms)
+
