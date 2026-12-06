@@ -3813,7 +3813,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0,
   "inventoryMinutes": 0.06505160689999999,
   "taskBuild": {
@@ -4437,6 +4437,9 @@
           "props": "{ label }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-VaultImportDialog/.cache/harness/part-tester/VaultImportDialog/run-LlPj6J/sheet.png"
     }
   }
 }
