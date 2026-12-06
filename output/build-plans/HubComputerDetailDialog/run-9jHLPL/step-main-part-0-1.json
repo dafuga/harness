@@ -1,0 +1,44 @@
+{
+  "inputs": {
+    "prompt": "Step 2. Identify ONLY the page-specific content sections using ONLY elements present in the inventory below. One section per contiguous group. Group repeated instances. Exclude the root, shared controls, reusable rows/groups/button bars/composers (never label a main section as \"Reusable control\" — those belong only in Step 3 Shared components), and anything inside the shared layout components (never create a section for sidebar nav or a dialog/page header that is already in Layout components; top-bar elements ARE ordinary page content).\nFocus ONLY on this region slice. If it continues an already-named section, reuse its exact name or return an empty sections list.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubComputerDetailDialog outline: div (3 div items); div (3 div items); div (3 h2 items)\nPlanned code modules: [\"ComputerDetailApiClient\",\"ComputerDetailStore\",\"ComputerHealthEvaluator\",\"ResourceUsageFormatter\",\"RunningSessionsSummary\",\"SessionLinkBuilder\"]\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||640x624\ne196|e190|div||||640x528\ne197|e196|div||||584x136\ne198|e197|div|||High CPU · Low free memory|552x24\ne199|e197|div|||CPU 84% / 75% · RAM 89% / 80% target|552x24\ne200|e197|div||||552x40\ne201|e200|svg||||16x16\ne204|e200|span|||Pause heavy builds until memory drops below 80%.|552x40\ne205|e196|div||||584x176\ne206|e205|div||||552x40\ne207|e206|span|||RAM|32x24\ne208|e206|span|||4.2 GB free of 32 GB|136x24\ne209|e205|div||||552x40\ne210|e209|span|||CPU · 1 minute|96x24\ne211|e209|span|||6.4 load / 8 cores · 2 estimated free cores|272x24\ne212|e205|div||||552x40\ne213|e212|span|||Startup disk|80x24\ne214|e212|span|||48 GB free|72x24\ne215|e196|div||||584x136\ne216|e215|h2|||Running sessions|552x24\ne217|e215|div||||552x48\ne218|e217|a|||Review hub layout|120x24\ne219|e217|span|||From Chief of Staff|128x24\ne220|e215|div|||2 without listed details|552x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "main-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0037846,
+    "minutes": 2.4828403027666672,
+    "queuedMinutes": 1.9788923812499997,
+    "usage": {
+      "input_tokens": 2291,
+      "output_tokens": 7111,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "sections": [
+      {
+        "name": "Health summary",
+        "description": "Status block at the top of the content showing the headline 'High CPU · Low free memory', the readings 'CPU 84% / 75% · RAM 89% / 80% target', and an icon with the recommendation 'Pause heavy builds until memory drops below 80%.'"
+      },
+      {
+        "name": "Resource usage",
+        "description": "Unheaded group of three repeated metric rows: 'RAM' with '4.2 GB free of 32 GB', 'CPU · 1 minute' with '6.4 load / 8 cores · 2 estimated free cores', and 'Startup disk' with '48 GB free'."
+      },
+      {
+        "name": "Running sessions",
+        "description": "Section headed 'Running sessions' with a session entry that links to 'Review hub layout' and is labeled 'From Chief of Staff', followed by the note '2 without listed details'."
+      }
+    ]
+  },
+  "validation": "passed"
+}

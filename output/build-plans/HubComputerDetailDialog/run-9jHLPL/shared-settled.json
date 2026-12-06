@@ -1,0 +1,32 @@
+{
+  "components": [
+    {
+      "name": "LabelValuePair",
+      "description": "Label and value row in the Resource usage list for RAM, CPU · 1 minute, and Startup disk, each showing a short label and its value.",
+      "usedBy": [
+        "Resource usage"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "SessionCard",
+      "description": "Running session row in the Running sessions list, showing the session title link Review hub layout and its source From Chief of Staff.",
+      "usedBy": [
+        "Running sessions"
+      ],
+      "decision": "reuse",
+      "library": "SessionCard"
+    },
+    {
+      "name": "SectionHeading",
+      "description": "Section title heading for the Running sessions list.",
+      "usedBy": [
+        "Running sessions"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    }
+  ],
+  "notes": []
+}

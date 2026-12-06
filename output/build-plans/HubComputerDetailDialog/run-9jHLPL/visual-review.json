@@ -1,0 +1,144 @@
+[
+  {
+    "name": "HubComputerDetailDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole Home page the description names, with the Laptop dialog over it. Nothing is cut off, and no foreign part sits beside the page.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d89b0efa2e9c8284efa9ca3b41c7e3c72023c5c1012a9e22f5c5db675d3881d5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e190"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+    "sha256": "b727630424ee3f38a2f4e6260a75909fa3f5b4eedfd816cf8e53bd3e59acba41"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e191.",
+    "sha256": "a8eac98528ef0b65818e890e36a4e441e176ef49f1e122d129198697183d0357"
+  },
+  {
+    "name": "Health summary",
+    "image": "main-0.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole status block inside its intact card: headline, CPU/RAM readings, warning icon and the 'Pause heavy builds' recommendation. Nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "939c04d428aadd0c4df810394b237519f3cb7599f21ef6f24c0fe2060820bc18",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Resource usage",
+    "image": "main-1.png",
+    "elementIds": [
+      "e205"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all three unheaded metric rows (RAM, CPU · 1 minute, Startup disk) with their values, inside the intact card border. No heading or other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2f27593ba3ddb3e4fceeda5517b61113ce61610a0d00c96610a5457760baa876",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Running sessions",
+    "image": "main-2.png",
+    "elementIds": [
+      "e215"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'Running sessions' heading, the Review hub layout entry with its From Chief of Staff chip, and the '2 without listed details' note, all within the intact card.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1aef46d6be3b47f01c1e7e7aac40e797ac4b5c47a389f0d4f31b477a56b4ed5a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "LabelValuePair",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e206"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one complete label-value row, 'RAM' and '4.2 GB free of 32 GB', with the value fully visible. No neighbouring rows or other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9d3f1888e07ba9eaf3aa91b9b9cf50de6ae634d235176e15ec5b56fe9910ff86",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "SessionCard",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e217"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full session row with the Review hub layout link and From Chief of Staff chip inside its complete bordered card. No heading or other parts.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b96ae6d1dda221ee53da5d0be07a7c34ee931393c8b5ae7342dcd86fed0a7693",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Resource usage row",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e209"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Cut by code from one design element to split Resource usage; whole and not blank.",
+    "model": "code",
+    "sha256": "a47f4434b764c82da9e97eaa37df3dba00571ba0971280ba930119d4f5bd853d",
+    "priorFailures": [],
+    "retries": []
+  }
+]

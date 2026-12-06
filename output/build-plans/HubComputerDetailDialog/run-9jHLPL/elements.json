@@ -1,0 +1,523 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(242, 245, 250);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "640x624",
+    "rect": {
+      "x": 400,
+      "y": 167,
+      "width": 640,
+      "height": 626
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "640x104",
+    "rect": {
+      "x": 401,
+      "y": 168,
+      "width": 638,
+      "height": 101
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Laptop",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "64x32",
+    "rect": {
+      "x": 427,
+      "y": 190,
+      "width": 66,
+      "height": 30
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e191",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Overloaded",
+    "painted": true,
+    "style": "bg:rgb(227, 230, 234);fg:rgb(68, 77, 88);border:none",
+    "trimmed": false,
+    "size": "104x24",
+    "rect": {
+      "x": 427,
+      "y": 227,
+      "width": 107,
+      "height": 25
+    }
+  },
+  {
+    "parent": "e193",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Overloaded",
+    "trimmed": false,
+    "id": "t4",
+    "size": "104x24",
+    "rect": {
+      "x": 427,
+      "y": 227,
+      "width": 107,
+      "height": 25
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e193",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 437,
+      "y": 234,
+      "width": 10,
+      "height": 11
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "640x528",
+    "rect": {
+      "x": 401,
+      "y": 268,
+      "width": 638,
+      "height": 524
+    }
+  },
+  {
+    "id": "e197",
+    "parent": "e196",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(242, 238, 223);fg:rgb(26, 35, 48);border:rgb(217, 213, 196)",
+    "trimmed": false,
+    "size": "584x136",
+    "rect": {
+      "x": 427,
+      "y": 288,
+      "width": 586,
+      "height": 133
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e197",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "High CPU · Low free memory",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "552x24",
+    "rect": {
+      "x": 444,
+      "y": 303,
+      "width": 552,
+      "height": 21
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e197",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "CPU 84% / 75% · RAM 89% / 80% target",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "552x24",
+    "rect": {
+      "x": 444,
+      "y": 333,
+      "width": 552,
+      "height": 21
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e197",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(241, 233, 207);fg:rgb(138, 106, 16);border:rgb(214, 196, 138)",
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 444,
+      "y": 363,
+      "width": 552,
+      "height": 43
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e200",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 457,
+      "y": 376,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e204",
+    "parent": "e200",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Pause heavy builds until memory drops below 80%.",
+    "painted": true,
+    "style": "bg:rgb(241, 233, 207);fg:rgb(138, 106, 16);border:rgb(214, 196, 138)",
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 444,
+      "y": 363,
+      "width": 552,
+      "height": 43
+    }
+  },
+  {
+    "id": "e205",
+    "parent": "e196",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(242, 238, 223);fg:rgb(26, 35, 48);border:rgb(217, 213, 196)",
+    "trimmed": false,
+    "size": "584x176",
+    "rect": {
+      "x": 427,
+      "y": 438,
+      "width": 586,
+      "height": 174
+    }
+  },
+  {
+    "id": "e206",
+    "parent": "e205",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 444,
+      "y": 453,
+      "width": 552,
+      "height": 42
+    }
+  },
+  {
+    "id": "e207",
+    "parent": "e206",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "RAM",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "32x24",
+    "rect": {
+      "x": 444,
+      "y": 463,
+      "width": 32,
+      "height": 22
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e206",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "4.2 GB free of 32 GB",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "136x24",
+    "rect": {
+      "x": 862,
+      "y": 463,
+      "width": 134,
+      "height": 22
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e205",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(217, 213, 196)",
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 444,
+      "y": 504,
+      "width": 552,
+      "height": 42
+    }
+  },
+  {
+    "id": "e210",
+    "parent": "e209",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "CPU · 1 minute",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "96x24",
+    "rect": {
+      "x": 444,
+      "y": 515,
+      "width": 99,
+      "height": 21
+    }
+  },
+  {
+    "id": "e211",
+    "parent": "e209",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "6.4 load / 8 cores · 2 estimated free cores",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "272x24",
+    "rect": {
+      "x": 727,
+      "y": 515,
+      "width": 269,
+      "height": 21
+    }
+  },
+  {
+    "id": "e212",
+    "parent": "e205",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:none;fg:rgb(26, 35, 48);border:rgb(217, 213, 196)",
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 444,
+      "y": 555,
+      "width": 552,
+      "height": 42
+    }
+  },
+  {
+    "id": "e213",
+    "parent": "e212",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Startup disk",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "80x24",
+    "rect": {
+      "x": 444,
+      "y": 566,
+      "width": 83,
+      "height": 21
+    }
+  },
+  {
+    "id": "e214",
+    "parent": "e212",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "48 GB free",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "72x24",
+    "rect": {
+      "x": 925,
+      "y": 566,
+      "width": 71,
+      "height": 21
+    }
+  },
+  {
+    "id": "e215",
+    "parent": "e196",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(242, 238, 223);fg:rgb(26, 35, 48);border:rgb(217, 213, 196)",
+    "trimmed": false,
+    "size": "584x136",
+    "rect": {
+      "x": 427,
+      "y": 629,
+      "width": 586,
+      "height": 137
+    }
+  },
+  {
+    "id": "e216",
+    "parent": "e215",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Running sessions",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "552x24",
+    "rect": {
+      "x": 444,
+      "y": 644,
+      "width": 552,
+      "height": 23
+    }
+  },
+  {
+    "id": "e217",
+    "parent": "e215",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "552x48",
+    "rect": {
+      "x": 444,
+      "y": 676,
+      "width": 552,
+      "height": 44
+    }
+  },
+  {
+    "id": "e218",
+    "parent": "e217",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "Review hub layout",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "120x24",
+    "rect": {
+      "x": 457,
+      "y": 688,
+      "width": 123,
+      "height": 21
+    }
+  },
+  {
+    "id": "e219",
+    "parent": "e217",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "From Chief of Staff",
+    "painted": true,
+    "style": "bg:rgb(205, 238, 224);fg:rgb(12, 102, 69);border:none",
+    "trimmed": false,
+    "size": "128x24",
+    "rect": {
+      "x": 854,
+      "y": 687,
+      "width": 129,
+      "height": 22
+    }
+  },
+  {
+    "id": "e220",
+    "parent": "e215",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "2 without listed details",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "552x24",
+    "rect": {
+      "x": 444,
+      "y": 730,
+      "width": 552,
+      "height": 21
+    }
+  }
+]

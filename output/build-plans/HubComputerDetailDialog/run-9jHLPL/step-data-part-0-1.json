@@ -1,0 +1,75 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubComputerDetailDialog outline: div (3 div items); div (3 div items); div (3 h2 items)\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||640x624\ne196|e190|div||||640x528\ne197|e196|div||||584x136\ne198|e197|div|||High CPU · Low free memory|552x24\ne199|e197|div|||CPU 84% / 75% · RAM 89% / 80% target|552x24\ne200|e197|div||||552x40\ne201|e200|svg||||16x16\ne204|e200|span|||Pause heavy builds until memory drops below 80%.|552x40\ne205|e196|div||||584x176\ne206|e205|div||||552x40\ne207|e206|span|||RAM|32x24\ne208|e206|span|||4.2 GB free of 32 GB|136x24\ne209|e205|div||||552x40\ne210|e209|span|||CPU · 1 minute|96x24\ne211|e209|span|||6.4 load / 8 cores · 2 estimated free cores|272x24\ne212|e205|div||||552x40\ne213|e212|span|||Startup disk|80x24\ne214|e212|span|||48 GB free|72x24\ne215|e196|div||||584x136\ne216|e215|h2|||Running sessions|552x24\ne217|e215|div||||552x48\ne218|e217|a|||Review hub layout|120x24\ne219|e217|span|||From Chief of Staff|128x24\ne220|e215|div|||2 without listed details|552x24\nAlternate layouts summary: Computer detail: phone: h1:Laptop, p:High CPU · Low free memory, p:CPU 84% / 75% · RAM 89% / 80% target, p:Pause heavy builds until memory drop, h2:Running sessions, a:Review hub layout, a:Sync build queue, p:2 without listed details",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0069698,
+    "minutes": 2.4653149361166666,
+    "queuedMinutes": 1.4731455722166666,
+    "usage": {
+      "input_tokens": 2223,
+      "output_tokens": 13495,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "ComputerDetailApiClient",
+        "description": "Requests the detail snapshot for one computer, covering its health readings, resource figures, and running sessions.",
+        "usedBy": [
+          "ComputerDetailStore"
+        ]
+      },
+      {
+        "name": "ComputerDetailStore",
+        "description": "Holds the detail loaded for the selected computer, along with its loading and error state, so the dialog sections render from one source.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ]
+      },
+      {
+        "name": "ComputerHealthEvaluator",
+        "description": "Compares CPU and memory readings with their target thresholds to derive health status labels and the build-pause advice.",
+        "usedBy": [
+          "Health summary section"
+        ]
+      },
+      {
+        "name": "ResourceUsageFormatter",
+        "description": "Derives and formats display-ready memory, disk, and CPU figures from raw readings, including an estimated count of free CPU cores from load and core count.",
+        "usedBy": [
+          "Health summary section",
+          "Resource usage section"
+        ]
+      },
+      {
+        "name": "RunningSessionsSummary",
+        "description": "Splits a computer's running sessions into those with listed details, each with its origin and link target, and a count of sessions without listed details.",
+        "usedBy": [
+          "Running sessions section"
+        ]
+      },
+      {
+        "name": "SessionLinkBuilder",
+        "description": "Builds the in-app destination that a running session's link navigates to.",
+        "usedBy": [
+          "RunningSessionsSummary"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,50 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"LabelValuePair\",\"description\":\"Label and value row in the Resource usage list for RAM, CPU · 1 minute, and Startup disk, each showing a short label and its value.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"SessionCard\",\"description\":\"Running session row in the Running sessions list, showing the session title link Review hub layout and its source From Chief of Staff.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"SectionHeading\",\"description\":\"Section title heading for the Running sessions list.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||640x624\ne196|e190|div||||640x528\ne197|e196|div||||584x136\ne198|e197|div|||High CPU · Low free memory|552x24\ne199|e197|div|||CPU 84% / 75% · RAM 89% / 80% target|552x24\ne200|e197|div||||552x40\ne201|e200|svg||||16x16\ne204|e200|span|||Pause heavy builds until memory drops below 80%.|552x40\ne205|e196|div||||584x176\ne206|e205|div||||552x40\ne207|e206|span|||RAM|32x24\ne208|e206|span|||4.2 GB free of 32 GB|136x24\ne209|e205|div||||552x40\ne210|e209|span|||CPU · 1 minute|96x24\ne211|e209|span|||6.4 load / 8 cores · 2 estimated free cores|272x24\ne212|e205|div||||552x40\ne213|e212|span|||Startup disk|80x24\ne214|e212|span|||48 GB free|72x24\ne215|e196|div||||584x136\ne216|e215|h2|||Running sessions|552x24\ne217|e215|div||||552x48\ne218|e217|a|||Review hub layout|120x24\ne219|e217|span|||From Chief of Staff|128x24\ne220|e215|div|||2 without listed details|552x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0015373000000000001,
+    "minutes": 0.4690346763999997,
+    "queuedMinutes": 0.2717015944499988,
+    "usage": {
+      "input_tokens": 2463,
+      "output_tokens": 2582,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "LabelValuePair",
+        "ids": [
+          "e206"
+        ]
+      },
+      {
+        "name": "SessionCard",
+        "ids": [
+          "e217"
+        ]
+      },
+      {
+        "name": "SectionHeading",
+        "ids": [
+          "e216"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
