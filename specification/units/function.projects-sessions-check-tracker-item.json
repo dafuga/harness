@@ -55,22 +55,27 @@
 			{
 				"name": "trackerItemDuplicateGuard.fields",
 				"type": "Record<string, TrackerItemValue>",
-				"required": true
+				"required": true,
+				"description": "Normalized Tracker item fields for the add or update request."
 			},
 			{
 				"name": "trackerItemDuplicateGuard.context",
 				"type": "TrackerItemMutationContext",
-				"required": true
+				"required": true,
+				"description": "Mutation planning context with candidate rows and current timestamp."
 			},
 			{
 				"name": "trackerItemDuplicateGuard.force",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "True when --new or --force bypasses the duplicate refusal check."
 			},
 			{
 				"name": "trackerItemDuplicateGuard.current",
 				"type": "TrackerItemSnapshot",
-				"required": false
+				"required": false,
+				"default": null,
+				"description": "Existing Tracker item snapshot when updating an existing item. Defaults to undefined on add."
 			},
 			{
 				"name": "trackerAddDuplicateProbes.fields",
@@ -125,7 +130,8 @@
 				"name": "trackerItemError.body",
 				"type": "TrackerDuplicateDetails",
 				"required": false,
-				"description": "Optional duplicate details attached to the error for structured clients."
+				"default": null,
+				"description": "Optional duplicate details attached to the error for structured clients. Defaults to undefined."
 			}
 		],
 		"outputs": [
@@ -174,8 +180,14 @@
 						"description": "Ranked matches split into ignored and open items."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "TrackerItemRequestError",
+						"type": "thrown",
+						"description": "Thrown when search text is empty or whitespace."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "trackerItemDuplicateGuard",
@@ -183,32 +195,38 @@
 					{
 						"name": "trackerItemDuplicateGuard.fields",
 						"type": "Record<string, TrackerItemValue>",
-						"required": true
+						"required": true,
+						"description": "Normalized Tracker item fields for the add or update request."
 					},
 					{
 						"name": "trackerItemDuplicateGuard.context",
 						"type": "TrackerItemMutationContext",
-						"required": true
+						"required": true,
+						"description": "Mutation planning context with candidate rows and current timestamp."
 					},
 					{
 						"name": "trackerItemDuplicateGuard.force",
 						"type": "boolean",
-						"required": true
+						"required": true,
+						"description": "True when --new or --force bypasses the duplicate refusal check."
 					},
 					{
 						"name": "trackerItemDuplicateGuard.current",
 						"type": "TrackerItemSnapshot",
-						"required": false
+						"required": false,
+						"default": null,
+						"description": "Existing Tracker item snapshot when updating an existing item. Defaults to undefined on add."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerItemDuplicateGuard",
-						"type": "{ parent?: string; probes: TrackerDuplicateProbe[] }"
+						"type": "{ parent?: string; probes: TrackerDuplicateProbe[] }",
+						"description": "Resolved parent ID and duplicate probes for the requested item mutation."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "trackerAddDuplicateProbes",
@@ -294,17 +312,19 @@
 						"name": "trackerItemError.body",
 						"type": "TrackerDuplicateDetails",
 						"required": false,
-						"description": "Optional duplicate details attached to the error for structured clients."
+						"default": null,
+						"description": "Optional duplicate details attached to the error for structured clients. Defaults to undefined."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerItemError",
-						"type": "TrackerItemRequestError"
+						"type": "TrackerItemRequestError",
+						"description": "Structured request error carrying status and optional duplicate matches."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
