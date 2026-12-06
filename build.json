@@ -4152,6 +4152,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 23.7020874985
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 8bf154887e802d6a7befa6d866458a2b231de40e1900c9f66be49e8d12db843c: 0 rows seen",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 2.5586666694531837e-7
           }
         ],
         "action": "edit",
