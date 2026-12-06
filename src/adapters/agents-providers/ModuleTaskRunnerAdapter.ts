@@ -37,7 +37,11 @@ export class ModuleTaskRunnerAdapter implements TaskRunner {
 			(current) =>
 				this.execute(
 					completionCommand(this.command(current), current.provider, completion === true),
-					taskImageInput(current)
+					taskImageInput(current),
+					(queued) => {
+						queued.onAdmitted?.();
+						return queued;
+					}
 				),
 			(events, code, current) => {
 				if (current.provider === 'claude') return this.claude(events, code, current);
@@ -50,11 +54,13 @@ export class ModuleTaskRunnerAdapter implements TaskRunner {
 		const result = [...events].reverse().find((e) => e.type === 'result');
 		if (code !== 0 || !result || result.is_error) {
 			const quotaRejected = events.some(rejectedQuotaEvent);
+			const authError = claudeAuthFailure(events, result);
 			throw Object.assign(
 				new ModuleTaskRunError(
 					quotaRejected
 						? 'Claude quota exhausted.'
-						: 'Claude task failed; inspect CLI authentication, permissions or model access.'
+						: (authError ??
+								'Claude task failed; inspect CLI authentication, permissions or model access.')
 				),
 				{ quotaRejected, quotaResetsAt: quotaReset(events) }
 			);
@@ -172,6 +178,14 @@ function rejectedQuotaEvent(event: TaskPublicEvent): boolean {
 		return true;
 	if (event.type === 'assistant' && event.error === 'rate_limit') return true;
 	return typeof event.error === 'object' && event.error?.type === 'rate_limit_error';
+}
+function claudeAuthFailure(events: TaskPublicEvent[], result?: TaskPublicEvent): string | null {
+	const auth = events.find(
+		(event) => event.error === 'authentication_failed' || event.api_error === 'no_credential'
+	);
+	const code = result?.api_error ?? auth?.api_error;
+	if (!auth && code !== 'no_credential') return null;
+	return `Claude authentication failed (${code ?? 'authentication_failed'}): ${result?.result ?? 'inspect CLI credentials'}.`;
 }
 function completedClaudeTask(
 	events: TaskPublicEvent[],

@@ -33,6 +33,8 @@ export interface TaskRunInput extends TaskSelection {
 	signal: AbortSignal;
 	/** How long the task may wait in the resource queue before admission fails. */
 	waitTimeoutMs?: number;
+	/** Called once the host resource governor admits the task to run. */
+	onAdmitted?: () => void;
 	platform?: TaskPlatform;
 	/** Present only when a worker will run a declared check and may resume this conversation. */
 	session?: { resume?: string };
