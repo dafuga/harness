@@ -4079,7 +4079,7 @@
         "image": "shared-6.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-chip.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/status-chip.hub-members-page.test.ts",
         "task": "build-gk9rranpv9-status-chip",
         "uses": [],
         "reused": false,
@@ -4105,9 +4105,21 @@
             "minutes": 2.5772042925
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubMembersPage",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusChip.svelte: e61 [example] expected: text \"Owner\" visible to a person; seen: not in the page (DOM text: \"spec\") | e61 [style] expected: width ~112px, as the design draws Role chip; seen: 47px | e61 [style] expected: background rgb(228,232,237), padding 5px 12px 5px 12px, 112x26px, text colour rgb(59,70,80), as the design draws this part (e61); seen: background rgb(232,243,255), padding 0px 9px 0px 9px, 46x22px, text colour rgb(27,90,153) | shared-6.png [picture] expected: the part 112x26 px, the size the design crop draws it (each side within 2px or 4%); seen: 47x22 px | shared-6.png [picture] expected: no background of its own: the design crop shows rgb(228,232,237) (light grey) behind the part, the colour around it; seen: background rgb(221,234,250) (light blue) | shared-6.png [picture] expected: rgb(228,232,237) (light grey) over 93% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(221,234,250) (light blue) | shared-6.png [picture] expected: no large area of rgb(221,234,250) (light blue): the design crop has it over 0% of the part; seen: over 86% of the built part | shared-6.png [picture] expected: the content (text and icons) 41x10 px at 36,8 from its top left corner, as in the design crop; seen: 28x10 px at 9,8 from its top left corner | shared-6.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 69% without one, mostly within 41x9 px at 36,9 of the part: another shape, size, weight, colour or place",
+        "module": "hub.component.shared-primitives-status-chip",
+        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/status-chip.hub-reminders-page.test.ts",
+            "packages/hub/test/components/shared-primitives/status-chip.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/status-chip.hub-members-page.test.ts"
+          ]
+        }
       },
       {
         "name": "Status badge",
