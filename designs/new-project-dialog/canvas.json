@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"title": "New project dialog: default, game chosen, creating and error on desktop, tablet and phone",
+	"artboards": [
+		{
+			"file": "DefaultDesktop.html",
+			"title": "New project opened from Home: name, App or Game, Create disabled until a name is typed (desktop)"
+		},
+		{
+			"file": "GameChosenDesktop.html",
+			"title": "New project, Game chosen: 2D or 3D dimension shown beside the type (desktop)"
+		},
+		{
+			"file": "CreatingDesktop.html",
+			"title": "New project while creating: fields locked, button reads Creating (desktop)"
+		},
+		{
+			"file": "ErrorDesktop.html",
+			"title": "New project after a failed create: the error stays beside the form with the name kept (desktop)"
+		},
+		{
+			"file": "DefaultTablet.html",
+			"title": "New project opened from Home: name, App or Game, Create disabled until a name is typed (tablet)"
+		},
+		{
+			"file": "GameChosenTablet.html",
+			"title": "New project, Game chosen: 2D or 3D dimension shown beside the type (tablet)"
+		},
+		{
+			"file": "CreatingTablet.html",
+			"title": "New project while creating: fields locked, button reads Creating (tablet)"
+		},
+		{
+			"file": "ErrorTablet.html",
+			"title": "New project after a failed create: the error stays beside the form with the name kept (tablet)"
+		},
+		{
+			"file": "DefaultPhone.html",
+			"title": "New project opened from Home: name, App or Game, Create disabled until a name is typed (phone)"
+		},
+		{
+			"file": "GameChosenPhone.html",
+			"title": "New project, Game chosen: 2D or 3D dimension shown beside the type (phone)"
+		},
+		{
+			"file": "CreatingPhone.html",
+			"title": "New project while creating: fields locked, button reads Creating (phone)"
+		},
+		{
+			"file": "ErrorPhone.html",
+			"title": "New project after a failed create: the error stays beside the form with the name kept (phone)"
+		}
+	]
+}

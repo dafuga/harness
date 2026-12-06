@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="artboard-size" content="834x1112" /><title>New project opened from Home: name, App or Game, Create disabled until a name is typed (tablet)</title>
+<style>:root {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #b2b8bf;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #228065;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #ad434b;
+	--hx-color-info: #4875a4;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-text: #0d1a26;
+	--hx-color-border: #d2d6dc;
+	--hx-color-primary-soft: #f3c33b38;
+	--hx-color-primary-tint: #f3c33b57;
+	--hx-color-primary-wash: #f3c33b24;
+	--hx-color-primary-line: #6e612f73;
+	--hx-color-direct: #f2e0a8;
+	--hx-color-primary-light: #ba9936;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-success-soft: #34d3992e;
+	--hx-color-success-line: #22806566;
+	--hx-color-added: #a9c8b7;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
+	--hx-color-error-soft: #f2545b1f;
+	--hx-color-error-line: #ad434b66;
+	--hx-color-removed: #dab3ae;
+	--hx-color-info-soft: #73b7ff29;
+	--hx-color-info-line: #4875a466;
+	--hx-color-indirect: #b7c4cd;
+	--hx-color-scrim: #f2efe3db;
+	--hx-color-scrim-strong: #f2efe3db;
+	--hx-color-shadow: #0d1a2629;
+	--hx-color-surface-raised: #e4e8ed;
+	--hx-color-hover: #0d1a260d;
+	--hx-color-selected: #0d1a2614;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-accent: #6e612f;
+	--hx-shadow-popover: 0 8px 24px #0d1a2629;
+	--hx-shadow-overlay: 0 16px 40px #0d1a2629;
+	--hx-shadow-dialog: 0 24px 80px #0d1a2629;
+	--hx-shadow-sheet: 0 -24px 64px #0d1a2629;
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #2c4259;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #34d399;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-info: #73b7ff;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-primary-soft: #f3c33b1f;
+	--hx-color-primary-tint: #f3c33b38;
+	--hx-color-primary-wash: #f3c33b0f;
+	--hx-color-primary-line: #f3c33b73;
+	--hx-color-direct: #5e552d;
+	--hx-color-primary-light: #f3d06b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-success-soft: #34d39924;
+	--hx-color-success-line: #34d39966;
+	--hx-color-added: #1b5b4e;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
+	--hx-color-error-soft: #f2545b24;
+	--hx-color-error-line: #f2545b66;
+	--hx-color-removed: #5d2e39;
+	--hx-color-info-soft: #73b7ff24;
+	--hx-color-info-line: #73b7ff66;
+	--hx-color-indirect: #315172;
+	--hx-color-scrim: #0d1a26cc;
+	--hx-color-scrim-strong: #0d1a26eb;
+	--hx-color-shadow: #0d1a26e6;
+	--hx-color-surface-raised: #14273a;
+	--hx-color-hover: #f2f5fa0d;
+	--hx-color-selected: #f2f5fa14;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-accent: #f3c33b;
+	--hx-shadow-popover: 0 8px 24px #0d1a26e6;
+	--hx-shadow-overlay: 0 16px 40px #0d1a26e6;
+	--hx-shadow-dialog: 0 24px 80px #0d1a26e6;
+	--hx-shadow-sheet: 0 -24px 64px #0d1a26e6;
+	color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--hx-color-background);color:var(--hx-color-text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+.backdrop{position:absolute;inset:0;padding:32px;display:grid;gap:14px;align-content:start;opacity:.5}
+.bar{height:22px;border-radius:6px;background:var(--hx-color-surface-raised)}
+.bar.short{width:38%}.bar.wide{width:70%}
+.scrim{position:absolute;inset:0;background:var(--hx-color-scrim-strong)}
+.dialog{position:absolute;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:16px;box-shadow:var(--hx-shadow-dialog);padding:28px;display:flex;flex-direction:column;gap:18px}
+h2{margin:0;font-size:20px;font-weight:650}
+.intro{margin:0;color:var(--hx-color-text-muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.wide{grid-column:1/-1}
+.field{display:grid;gap:6px;min-width:0}
+.caption{color:var(--hx-color-text-muted);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.input,.select{min-height:44px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-background);display:flex;align-items:center;padding:0 12px;font-size:15px;color:var(--hx-color-text)}
+.placeholder{color:var(--hx-color-text-muted)}
+.input.focus{outline:3px solid var(--hx-color-primary);outline-offset:2px;border-color:var(--hx-color-primary)}
+.input.disabled,.select.disabled{opacity:.55}
+.select::after{content:"⌄";margin-left:auto;color:var(--hx-color-text-muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--hx-color-border);border-radius:10px;overflow:hidden;min-height:44px}
+.seg div{display:flex;align-items:center;justify-content:center;font-size:15px}
+.seg .on{background:var(--hx-color-selected);font-weight:650;color:var(--hx-color-text)}
+.seg .off{color:var(--hx-color-text-muted)}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border:1px solid var(--hx-color-border);background:transparent;color:var(--hx-color-text)}
+.btn.primary{background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);border-color:var(--hx-color-primary)}
+.btn.disabled{opacity:.45}
+.btn.secondary.disabled{opacity:.55}
+.error{margin:0;border-radius:10px;background:var(--hx-color-error-soft);border:1px solid var(--hx-color-error-line);color:var(--hx-color-error);padding:12px 14px;font-size:14px}
+.status{margin:0;color:var(--hx-color-text-muted);font-size:13px}
+.sheet{position:absolute;inset:0;background:var(--hx-color-surface);padding:20px 16px;display:flex;flex-direction:column;gap:18px}
+.sheet .actions{margin-top:auto;flex-direction:column-reverse}
+.sheet .btn{width:100%}
+.top{display:flex;justify-content:space-between;align-items:center}
+.close{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--hx-color-text-muted);font-size:22px}
+</style></head>
+<body style="position:relative;width:834px;height:1112px"><div class="backdrop"><div class="bar wide"></div><div class="bar short"></div><div class="bar wide"></div><div class="bar"></div><div class="bar short"></div><div class="bar wide"></div></div><div class="scrim"></div><div class="dialog" style="left:50%;top:50%;transform:translate(-50%,-50%);width:560px;max-width:calc(100% - 32px)"><div class="top"><h2>New project</h2><div class="close" aria-hidden="true">×</div></div><p class="intro wide">An app or a game, created and opened on this device.</p><div class="grid"><div class="field wide"><span class="caption">Name</span><div class="input focus " ><span class="placeholder">e.g. Harbor Notes</span></div></div><div class="field wide"><span class="caption">Project type</span><div class="select ">App</div></div></div><div class="actions"><div class="btn secondary ">Cancel</div><div class="btn primary disabled">Create project</div></div></div></body></html>
