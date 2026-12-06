@@ -8,6 +8,7 @@ import type { ContainerBrowserHost, DockerEndpoint } from '../ContainerBrowserAd
 import type { MythosRunnerHost } from '../MythosRunnerAdapter.types';
 import {
 	buildNordVpnSecretsTar,
+	MYTHOS_GLUETUN_VOLUME,
 	MYTHOS_LABEL,
 	MYTHOS_RUNNER_CONTAINER,
 	MYTHOS_RUNNER_IMAGE,
@@ -121,10 +122,26 @@ export async function setupVpnAndRunner(
 	for (const name of [MYTHOS_RUNNER_CONTAINER, MYTHOS_VPN_CONTAINER]) {
 		await host.docker(['rm', '--force', name]).catch(() => undefined);
 	}
+	await host
+		.docker(
+			[
+				'run',
+				'--rm',
+				`--volume=${MYTHOS_GLUETUN_VOLUME}:/gluetun`,
+				'--entrypoint=/gluetun-entrypoint',
+				MYTHOS_VPN_IMAGE,
+				'update',
+				'-enduser',
+				'-providers',
+				'nordvpn'
+			],
+			120_000
+		)
+		.catch(() => undefined);
 	await host.docker(mythosVpnCreateArgs(options.nordVpn, proxyPort));
 	const tar = buildNordVpnSecretsTar(options.nordVpn);
 	try {
-		await host.copyTarToContainer(MYTHOS_VPN_CONTAINER, '/run/secrets', tar);
+		await host.copyTarToContainer(MYTHOS_VPN_CONTAINER, '/run', tar);
 	} finally {
 		tar.fill(0);
 	}
