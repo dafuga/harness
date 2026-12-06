@@ -1,0 +1,50 @@
+{
+  "components": [
+    {
+      "name": "Action button",
+      "description": "Button kind used for the sort options in the sort order control, shown here as text-only buttons labelled 'Soonest first' and 'By project' with no icon. The kind also covers primary and secondary variants, which do not appear in this design.",
+      "usedBy": [
+        "Sort order control"
+      ],
+      "decision": "adapt",
+      "library": "TextButton"
+    },
+    {
+      "name": "Filter chip",
+      "description": "Labelled filter control in the work list toolbar that reads 'Show done'. In the approved design it is a text-only span with no child elements, so it shows only its label.",
+      "usedBy": [
+        "Show done control"
+      ],
+      "decision": "adapt",
+      "library": "StatusFilterChip"
+    },
+    {
+      "name": "Task list",
+      "description": "Container for the repeated task rows of the work item list. It shows no visible text of its own.",
+      "usedBy": [
+        "Work item list"
+      ],
+      "decision": "reuse",
+      "library": "ItemList"
+    },
+    {
+      "name": "Task row",
+      "description": "Repeated wide strip for one work item. Shows a title line, a dot-separated meta line such as 'Nudge · Chief of Staff · Needs you', and a due-time status badge.",
+      "usedBy": [
+        "Task list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Short text badge inside a task row showing due timing or overdue state, such as 'overdue 20m', 'in 25m', 'tomorrow 07:00' or the weekday 'Mon'.",
+      "usedBy": [
+        "Task row"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    }
+  ],
+  "notes": []
+}

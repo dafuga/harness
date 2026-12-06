@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Work item row\",\"description\":\"Single repeated item in the work item list: the item title on the first line, a secondary line of three middle-dot separated fields ending in a status (Needs you, In progress, or Blocked), and a relative due label at the trailing edge. Due labels take forms such as overdue with a duration, minutes or hours until due, tomorrow with or without a time, or a weekday.\",\"contains\":[\"div: Approve the Nudge production window\",\"div: Nudge · Chief of Staff · Needs you\",\"span: overdue 20m\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Action button\",\"description\":\"Button kind used for the sort options in the sort order control, shown here as text-only buttons labelled 'Soonest first' and 'By project' with no icon. The kind also covers primary and secondary variants, which do not appear in this design.\",\"contains\":[\"button: Soonest first\"],\"holdsWhole\":[\"button\"],\"enlarged\":5},{\"name\":\"Filter chip\",\"description\":\"Labelled filter control in the work list toolbar that reads 'Show done'. In the approved design it is a text-only span with no child elements, so it shows only its label.\",\"contains\":[\"span: Show done\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Task list\",\"description\":\"Container for the repeated task rows of the work item list. It shows no visible text of its own.\",\"contains\":[\"div: Approve the Nudge production window\",\"div: Nudge · Chief of Staff · Needs you\",\"span: overdue 20m\",\"div: Nudge real-call tests on staging\",\"div: Nudge · Grok Bot · In progress\",\"span: in 25m\",\"div: Replay spoke queues after hub restart\",\"div: Tracker · Tracker keeper · In progress\",\"span: in 1h\",\"div: Hub home redesign mockups\",\"div: Harness · Harness builder · In progress\",\"span: in 6h\",\"div: Morning brief template refresh\",\"div: Chief of Staff · Chief of Staff · In progress\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Task row\",\"description\":\"Repeated wide strip for one work item. Shows a title line, a dot-separated meta line such as 'Nudge · Chief of Staff · Needs you', and a due-time status badge.\",\"contains\":[\"div: Approve the Nudge production window\",\"div: Nudge · Chief of Staff · Needs you\",\"span: overdue 20m\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "ec42fb70f2f1f38ccdafe1f0b7e89c6bcad3f1bed1d4ace6133287e6f4d4efcc",
+      "fb13e938c41ef12a92fde3676740363525ca4138432cc8eb8b17211d5f2db6ab",
+      "5e0b423b8da1ecfa902623667b4f85c40956e7604ca8cf4b94e0e0af773a8616",
+      "d61326df33b09ff669b0b50618951891c22669912dc7a9b88021228dd0352588",
+      "ec42fb70f2f1f38ccdafe1f0b7e89c6bcad3f1bed1d4ace6133287e6f4d4efcc"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0079057,
+    "minutes": 8.64472540486666,
+    "queuedMinutes": 7.612436663200008,
+    "usage": {
+      "input_tokens": 3752,
+      "output_tokens": 15061,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Work item row",
+        "problem": "none",
+        "reason": "Whole single row visible: bold title, meta line ending in Needs you, and the pink overdue 20m badge at the trailing edge, with nothing beside it."
+      },
+      {
+        "name": "Action button",
+        "problem": "none",
+        "reason": "Full rounded button outline with the label Soonest first inside; the one representative instance is complete with no neighbouring content."
+      },
+      {
+        "name": "Filter chip",
+        "problem": "none",
+        "reason": "Pill outline is complete at both rounded ends with the Show done label inside; the crop holds no other element."
+      },
+      {
+        "name": "Task list",
+        "problem": "none",
+        "reason": "Bordered card with rounded top and bottom corners holds all eleven repeated rows and no heading or other text, so the container is whole."
+      },
+      {
+        "name": "Task row",
+        "problem": "none",
+        "reason": "Single wide strip with the title, the meta line and the overdue 20m badge all whole; no neighbouring element is in the crop."
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,92 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Work list toolbar\",\"description\":\"Top bar of the dialog body, above the work item list. Holds the sort order control (Soonest first, By project) and the Show done control. This is ordinary page content, not part of the dialog header.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Work item list\",\"description\":\"Dialog body below the toolbar, holding the 11 repeated work item rows stacked in one list. Each row uses the Work item row control.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Sort order control\",\"description\":\"Two side-by-side buttons, Soonest first and By project, in the toolbar that choose how work items are ordered.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Show done control\",\"description\":\"Labeled Show done control in the toolbar, placed after the sort order control, that controls whether completed items appear in the work item list.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Work item row\",\"description\":\"Single repeated item in the work item list: the item title on the first line, a secondary line of three middle-dot separated fields ending in a status (Needs you, In progress, or Blocked), and a relative due label at the trailing edge. Due labels take forms such as overdue with a duration, minutes or hours until due, tomorrow with or without a time, or a weekday.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Action button\",\"description\":\"Button kind used for the sort options in the sort order control, shown here as text-only buttons labelled 'Soonest first' and 'By project' with no icon. The kind also covers primary and secondary variants, which do not appear in this design.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter chip\",\"description\":\"Labelled filter control in the work list toolbar that reads 'Show done'. In the approved design it is a text-only span with no child elements, so it shows only its label.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Task list\",\"description\":\"Container for the repeated task rows of the work item list. It shows no visible text of its own.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Task row\",\"description\":\"Repeated wide strip for one work item. Shows a title line, a dot-separated meta line such as 'Nudge · Chief of Staff · Needs you', and a due-time status badge.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Short text badge inside a task row showing due timing or overdue state, such as 'overdue 20m', 'in 25m', 'tomorrow 07:00' or the weekday 'Mon'.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|Work in progress||680x720\ne191|e190|div||||680x72\ne192|e191|div||||152x40\ne193|e192|h1|||Work in progress|152x24\ne194|e192|div|||12 tasks across 6 projects|152x16\ne195|e191|button||×||32x32\ne196|e195|svg||||16x16\ne198|e190|div||||680x48\ne199|e198|div||||200x32\ne200|e199|button|||Soonest first|104x24\ne201|e199|button|||By project|88x24\ne202|e198|span|||Show done|88x32\ne203|e190|div||||640x584\ne204|e203|div||||640x56\ne205|e204|div||||248x32\ne206|e205|div|||Approve the Nudge production window|248x16\ne207|e205|div|||Nudge · Chief of Staff · Needs you|248x16\ne208|e204|span|||overdue 20m|88x24\ne209|e203|div||||640x56\ne210|e209|div||||200x32\ne211|e210|div|||Nudge real-call tests on staging|200x16\ne212|e210|div|||Nudge · Grok Bot · In progress|200x16\ne213|e209|span|||in 25m|56x24\ne214|e203|div||||640x56\ne215|e214|div||||240x32\ne216|e215|div|||Replay spoke queues after hub restart|240x16\ne217|e215|div|||Tracker · Tracker keeper · In progress|240x16\ne218|e214|span|||in 1h|48x24\ne219|e203|div||||640x56\ne220|e219|div||||208x32\ne221|e220|div|||Hub home redesign mockups|208x16\ne222|e220|div|||Harness · Harness builder · In progress|208x16\ne223|e219|span|||in 6h|48x24\ne224|e203|div||||640x56\ne225|e224|div||||216x32\ne226|e225|div|||Morning brief template refresh|216x16\ne227|e225|div|||Chief of Staff · Chief of Staff · In progress|216x16\ne228|e224|span|||tomorrow 07:00|104x24\ne229|e203|div||||640x56\ne230|e229|div||||176x32\ne231|e230|div|||Tunnel health check|176x16\ne232|e230|div|||Grok box · Grok Bot · In progress|176x16\ne233|e229|span|||tomorrow|72x24\ne234|e203|div||||640x56\ne235|e234|div||||200x32\ne236|e235|div|||Signed desktop release pipeline|200x16\ne237|e235|div|||Harness · Release bot · Blocked|200x16\ne238|e234|span|||Mon|40x24\ne239|e203|div||||640x56\ne240|e239|div||||168x32\ne241|e240|div|||Pricing FAQ copy review|168x16\ne242|e240|div|||Website · Research · In progress|168x16\ne243|e239|span|||Mon|40x24\ne244|e203|div||||640x56\ne245|e244|div||||160x32\ne246|e245|div|||Carrier busy retry|160x16\ne247|e245|div|||Nudge · Grok Bot · In progress|160x16\ne248|e244|span|||Tue|40x24\ne249|e203|div||||640x56\ne250|e249|div||||200x32\ne251|e250|div|||Tracker check command|200x16\ne252|e250|div|||Tracker · Tracker keeper · In progress|200x16\ne253|e249|span|||Wed|40x24\ne254|e203|div||||640x56\ne255|e254|div||||208x32\ne256|e255|div|||iOS paired overview checks|208x16\ne257|e255|div|||Harness · Harness builder · In progress|208x16\ne258|e254|span|||Thu|40x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.006146,
+    "minutes": 5.065853338199994,
+    "queuedMinutes": 4.303478427083324,
+    "usage": {
+      "input_tokens": 3965,
+      "output_tokens": 11499,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Work list toolbar",
+        "ids": [
+          "e198"
+        ]
+      },
+      {
+        "name": "Work item list",
+        "ids": [
+          "e203"
+        ]
+      },
+      {
+        "name": "Sort order control",
+        "ids": [
+          "e199"
+        ]
+      },
+      {
+        "name": "Show done control",
+        "ids": [
+          "e202"
+        ]
+      },
+      {
+        "name": "Work item row",
+        "ids": [
+          "e204"
+        ]
+      },
+      {
+        "name": "Action button",
+        "ids": [
+          "e200"
+        ]
+      },
+      {
+        "name": "Filter chip",
+        "ids": [
+          "e202"
+        ]
+      },
+      {
+        "name": "Task list",
+        "ids": [
+          "e203"
+        ]
+      },
+      {
+        "name": "Task row",
+        "ids": [
+          "e204"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e208"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
