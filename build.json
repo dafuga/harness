@@ -3840,7 +3840,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.12038150943333335,
   "taskBuild": {
@@ -4113,7 +4113,10 @@
         "task": "build-1xen70ntt2-vault-backup-dialog-encryption-and-export-status",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-vault-backup-dialog-encryption-and-export-status",
+        "registered": "bf88de8ced89c01068a0557d61999822db38a4d7",
+        "scaffold": "atomic"
       },
       {
         "name": "VaultBackupDialog",
@@ -4133,8 +4136,14 @@
           "Encryption and export status"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.accounts-access-vault-backup-dialog",
+        "registered": "bf88de8ced89c01068a0557d61999822db38a4d7",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
