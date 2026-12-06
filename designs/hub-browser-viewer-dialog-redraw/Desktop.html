@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<title>HubBrowserViewerDialog: desktop</title>
+<style>
+:root{
+  color-scheme:light;
+  --hx-color-primary:#755200;
+  --hx-color-primary-contrast:#ffffff;
+  --hx-color-primary-soft:#f3c33b38;
+  --hx-color-primary-line:#6e612f73;
+  --hx-color-primary-ink:#6b4a00;
+  --hx-color-warning:#8f4300;
+  --hx-color-warning-soft:#f3ad4124;
+  --hx-color-warning-ink:#6e4c12;
+  --hx-color-success:#0c6645;
+  --hx-color-background:#f2efe3;
+  --hx-color-surface-card:#fafcfe;
+  --hx-color-surface-card-line:#cfd6e0;
+  --hx-color-control:#ffffff;
+  --hx-color-text:#0d1a26;
+  --hx-color-text-supporting:#3b4650;
+  --hx-color-text-muted:#56606a;
+  --hx-color-border:#d2d6dc;
+  --hx-color-border-strong:#b2b8bf;
+  --hx-color-scrim:#f2efe3db;
+  --hx-color-shadow:#0d1a2629;
+  --hx-font-family-body:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --hx-font-family-code:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --hx-type-size-xs:0.75rem;
+  --hx-type-size-compact:0.8125rem;
+  --hx-type-size-sm:0.875rem;
+  --hx-type-size-md:0.9375rem;
+  --hx-type-size-lg:1.125rem;
+  --hx-type-size-xl:1.25rem;
+  --hx-type-size-2xl:1.5rem;
+  --hx-style-weight-medium:500;
+  --hx-style-weight-semibold:600;
+  --hx-space-4:4px;--hx-space-6:6px;--hx-space-8:8px;--hx-space-10:10px;--hx-space-12:12px;--hx-space-14:14px;--hx-space-16:16px;--hx-space-18:18px;--hx-space-20:20px;--hx-space-24:24px;--hx-space-32:32px;
+  --hx-radius-compact:6px;--hx-radius:10px;--hx-radius-large:12px;--hx-radius-sheet:14px;--hx-radius-pill:999px;
+  --hx-border-thin:1px;--hx-border-thick:2px;
+  --hx-shadow-selected:inset var(--hx-border-thick) 0 0 var(--hx-color-primary);
+  --hx-shadow-dialog:0 24px 80px var(--hx-color-shadow);
+  --hx-layout-dialog-offset:min(12vh,96px);
+  --hx-layer-overlay:50;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --hx-color-primary:#f3c33b;
+  --hx-color-primary-contrast:#0d1a26;
+  --hx-color-primary-soft:color-mix(in srgb,var(--hx-color-primary) 12%,transparent);
+  --hx-color-primary-line:color-mix(in srgb,var(--hx-color-primary) 45%,transparent);
+  --hx-color-primary-ink:var(--hx-color-primary);
+  --hx-color-warning:#f3ad41;
+  --hx-color-warning-soft:color-mix(in srgb,var(--hx-color-warning) 14%,transparent);
+  --hx-color-warning-ink:var(--hx-color-warning);
+  --hx-color-success:#34d399;
+  --hx-color-background:#0d1a26;
+  --hx-color-surface-card:#14273a;
+  --hx-color-surface-card-line:#2c4259;
+  --hx-color-control:#14273a;
+  --hx-color-text:#f2f5fa;
+  --hx-color-text-supporting:#cbd5e1;
+  --hx-color-text-muted:#8fa1b8;
+  --hx-color-border:#1f3144;
+  --hx-color-border-strong:#2c4259;
+  --hx-color-scrim:color-mix(in srgb,var(--hx-color-background) 80%,transparent);
+  --hx-color-shadow:color-mix(in srgb,var(--hx-color-background) 90%,transparent);
+}
+*{box-sizing:border-box}
+html{height:100%;background:var(--hx-color-background)}
+body{margin:0;width:1440px;height:900px;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:var(--hx-type-size-sm);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,b{margin:0}
+.shell{position:relative;display:flex;width:100%;height:100%;overflow:hidden;background:var(--hx-color-background)}
+.side{flex:0 0 240px;display:flex;flex-direction:column;height:100%;padding:var(--hx-space-20) var(--hx-space-14);border-right:var(--hx-border-thin) solid var(--hx-color-border);background:var(--hx-color-background)}
+.brand{display:flex;align-items:center;gap:var(--hx-space-10);min-height:44px;padding:0 var(--hx-space-8)}
+.hx-brandmark{width:28px;height:28px;flex:none}
+.bm-bg{fill:var(--hx-color-primary)}
+.bm-mark{fill:none;stroke:var(--hx-color-primary-contrast);stroke-width:3;stroke-linecap:round}
+.brand-name{font-size:var(--hx-type-size-md);font-weight:var(--hx-style-weight-semibold);color:var(--hx-color-text)}
+.nav{display:flex;flex-direction:column;gap:var(--hx-space-4);margin-top:var(--hx-space-20)}
+.nav a{display:flex;align-items:center;gap:var(--hx-space-12);min-height:44px;padding:0 var(--hx-space-12);border-radius:var(--hx-radius-compact);color:var(--hx-color-text-supporting);text-decoration:none;font-size:var(--hx-type-size-sm);font-weight:var(--hx-style-weight-medium)}
+.nav a.on{background:var(--hx-color-primary-soft);color:var(--hx-color-text);font-weight:var(--hx-style-weight-semibold);box-shadow:var(--hx-shadow-selected)}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+.top{display:flex;align-items:center;gap:var(--hx-space-12);flex:none;min-height:72px;padding:0 var(--hx-space-32);background:var(--hx-color-background)}
+.top h1{font-size:var(--hx-type-size-2xl);font-weight:var(--hx-style-weight-semibold);line-height:1.2;color:var(--hx-color-text)}
+.chip{display:inline-flex;align-items:center;gap:var(--hx-space-6);min-height:28px;padding:0 var(--hx-space-10);border-radius:var(--hx-radius-pill);background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink);font-size:var(--hx-type-size-xs);font-weight:var(--hx-style-weight-semibold);white-space:nowrap}
+.dot{width:8px;height:8px;flex:none;fill:currentColor}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--hx-space-24);padding:var(--hx-space-8) var(--hx-space-32) var(--hx-space-32)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--hx-space-12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--hx-space-8);min-height:44px;padding:0 var(--hx-space-18);border:var(--hx-border-thin) solid var(--hx-color-border-strong);border-radius:var(--hx-radius-compact);background:var(--hx-color-control);color:var(--hx-color-text);font-family:inherit;font-size:var(--hx-type-size-sm);font-weight:var(--hx-style-weight-semibold);white-space:nowrap;cursor:pointer}
+.btn .ic{width:18px;height:18px}
+.btn.primary{background:var(--hx-color-primary);border-color:var(--hx-color-primary);color:var(--hx-color-primary-contrast)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--hx-space-16)}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-width:0;aspect-ratio:1/1;padding:var(--hx-space-18);border:var(--hx-border-thin) solid var(--hx-color-surface-card-line);border-radius:var(--hx-radius-large);background:var(--hx-color-surface-card);color:var(--hx-color-text);text-decoration:none}
+.tile .ic{width:28px;height:28px;color:var(--hx-color-primary-ink)}
+.tile-name{display:block;font-size:var(--hx-type-size-lg);font-weight:var(--hx-style-weight-semibold)}
+.tile-meta{display:block;margin-top:var(--hx-space-4);font-size:var(--hx-type-size-xs);color:var(--hx-color-text-muted)}
+.scrim{position:absolute;inset:0;z-index:var(--hx-layer-overlay);display:flex;justify-content:center;align-items:flex-start;padding:var(--hx-layout-dialog-offset) var(--hx-space-24) var(--hx-space-24);background:var(--hx-color-scrim)}
+.hx-modal{display:flex;flex-direction:column;gap:var(--hx-space-16);width:1080px;max-width:100%;padding:var(--hx-space-24);border:var(--hx-border-thin) solid var(--hx-color-surface-card-line);border-radius:var(--hx-radius-sheet);background:var(--hx-color-surface-card);color:var(--hx-color-text);box-shadow:var(--hx-shadow-dialog)}
+.m-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--hx-space-16)}
+.m-head h2{font-size:var(--hx-type-size-xl);font-weight:var(--hx-style-weight-semibold);line-height:1.3}
+.m-sub{margin-top:var(--hx-space-4);font-size:var(--hx-type-size-compact);color:var(--hx-color-text-muted)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:var(--hx-border-thin) solid var(--hx-color-border-strong);border-radius:var(--hx-radius-compact);background:var(--hx-color-control);color:var(--hx-color-text);cursor:pointer}
+.icon-btn .ic{width:20px;height:20px}
+.toolbar{display:flex;align-items:center;gap:var(--hx-space-8)}
+.addr{display:flex;align-items:center;gap:var(--hx-space-10);flex:1;min-width:0;min-height:44px;padding:0 var(--hx-space-14);border:var(--hx-border-thin) solid var(--hx-color-border-strong);border-radius:var(--hx-radius);background:var(--hx-color-control);color:var(--hx-color-text-supporting);font-family:var(--hx-font-family-code);font-size:var(--hx-type-size-compact);overflow-wrap:anywhere}
+.addr .ic{width:16px;height:16px;flex:none;color:var(--hx-color-text-muted)}
+.viewer{display:flex;flex-direction:column;min-height:440px;padding:var(--hx-space-24);border:var(--hx-border-thin) solid var(--hx-color-border);border-radius:var(--hx-radius);background:var(--hx-color-background)}
+.view-body{display:flex;align-items:stretch;gap:var(--hx-space-16);flex:1;min-height:0}
+.paper{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--hx-space-14);padding:var(--hx-space-32);border:var(--hx-border-thin) solid var(--hx-color-border);border-radius:var(--hx-radius);background:var(--hx-color-control)}
+.crumb{font-size:var(--hx-type-size-xs);color:var(--hx-color-text-muted)}
+.paper h3{font-size:var(--hx-type-size-2xl);font-weight:var(--hx-style-weight-semibold);line-height:1.2}
+.lede{font-size:var(--hx-type-size-sm);line-height:1.6;color:var(--hx-color-text-supporting)}
+.flow{display:block;width:100%;height:auto}
+.fb{fill:var(--hx-color-surface-card);stroke:var(--hx-color-border-strong);stroke-width:1}
+.fb.hi{fill:var(--hx-color-primary-soft);stroke:var(--hx-color-primary-line)}
+.fl{fill:none;stroke:var(--hx-color-text-muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ft{fill:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:15px;font-weight:600}
+.facts{flex:0 0 280px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:var(--hx-space-12)}
+.fact{display:flex;flex-direction:column;justify-content:space-between;align-self:start;min-width:0;aspect-ratio:1/1;padding:var(--hx-space-14);border:var(--hx-border-thin) solid var(--hx-color-surface-card-line);border-radius:var(--hx-radius-large);background:var(--hx-color-surface-card)}
+.fact .ic{width:22px;height:22px;color:var(--hx-color-text-muted)}
+.fact-label{display:block;font-size:var(--hx-type-size-xs);color:var(--hx-color-text-muted)}
+.fact-value{display:block;margin-top:var(--hx-space-4);font-size:var(--hx-type-size-sm);font-weight:var(--hx-style-weight-semibold);color:var(--hx-color-text);overflow-wrap:break-word}
+.fact-value.is-muted{color:var(--hx-color-text-muted);font-weight:var(--hx-style-weight-medium)}
+.status{display:flex;align-items:center;gap:var(--hx-space-8);font-size:var(--hx-type-size-compact);color:var(--hx-color-text-muted)}
+.status .dot{fill:var(--hx-color-success)}
+</style>
+</head>
+<body>
+<!-- @harness-view overview -->
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <svg class="hx-brandmark" viewBox="0 0 32 32" aria-hidden="true"><rect class="bm-bg" x="0" y="0" width="32" height="32" rx="9"/><path class="bm-mark" d="M10 9v14M22 9v14M10 16h12"/></svg>
+      <span class="brand-name">Harness Hub</span>
+    </div>
+    <nav class="nav" aria-label="Hub">
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Tasks</a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Reminders</a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg>Agents</a>
+      <a href="#" class="on" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Projects</a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Scheduled</a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><path d="M8 2v16M16 6v16"/></svg>Plans</a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</a>
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <h1>Projects</h1>
+      <span class="chip"><svg class="dot" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>2 need review</span>
+    </header>
+    <div class="content">
+      <div class="actions">
+        <button class="btn primary" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New project</button>
+      </div>
+      <div class="grid">
+        <a class="tile" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><div><b class="tile-name">Atlas</b><span class="tile-meta">8 pages</span></div></a>
+        <a class="tile" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><div><b class="tile-name">Birch</b><span class="tile-meta">12 pages</span></div></a>
+        <a class="tile" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><div><b class="tile-name">Cedar</b><span class="tile-meta">5 pages</span></div></a>
+        <a class="tile" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><div><b class="tile-name">Studio Mac</b><span class="tile-meta">3 pages</span></div></a>
+        <a class="tile" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><div><b class="tile-name">Juniper</b><span class="tile-meta">6 pages</span></div></a>
+        <a class="tile" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><div><b class="tile-name">Maple</b><span class="tile-meta">9 pages</span></div></a>
+        <a class="tile" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><div><b class="tile-name">Quarry</b><span class="tile-meta">2 pages</span></div></a>
+        <a class="tile" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><div><b class="tile-name">Willow</b><span class="tile-meta">4 pages</span></div></a>
+      </div>
+    </div>
+  </div>
+  <div class="scrim">
+    <section class="hx-modal" role="dialog" aria-modal="true" aria-labelledby="hbv-title">
+      <div class="m-head">
+        <div>
+          <h2 id="hbv-title">Birch specs overview</h2>
+          <p class="m-sub">Browser viewer · Read-only</p>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="toolbar">
+        <button class="icon-btn" type="button" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+        <button class="icon-btn" type="button" aria-label="Forward"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+        <button class="icon-btn" type="button" aria-label="Reload"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+        <div class="addr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>/projects/birch/specs/overview</span></div>
+        <button class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Open in new tab</button>
+      </div>
+      <div class="viewer">
+        <div class="view-body">
+          <div class="paper">
+            <p class="crumb">Birch / Specs</p>
+            <h3>Overview</h3>
+            <p class="lede">Birch brings together field notes, hardware specs and sign-off steps for the spring build. Each section names the source note it came from.</p>
+            <svg class="flow" viewBox="0 0 720 120" role="img" aria-label="Field notes lead to specs, then sign-off">
+              <rect class="fb" x="8" y="28" width="184" height="64" rx="10"/>
+              <rect class="fb hi" x="268" y="28" width="184" height="64" rx="10"/>
+              <rect class="fb" x="528" y="28" width="184" height="64" rx="10"/>
+              <path class="fl" d="M200 60H256M464 60H520"/>
+              <path class="fl" d="M248 54L256 60L248 66M512 54L520 60L512 66"/>
+              <text class="ft" x="100" y="66" text-anchor="middle">Field notes</text>
+              <text class="ft" x="360" y="66" text-anchor="middle">Specs</text>
+              <text class="ft" x="620" y="66" text-anchor="middle">Sign-off</text>
+            </svg>
+          </div>
+          <div class="facts" role="group" aria-label="Page details">
+            <div class="fact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+              <div><span class="fact-label">Owner</span><b class="fact-value">Atlas team</b></div>
+            </div>
+            <div class="fact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <div><span class="fact-label">Pages linked</span><b class="fact-value">4</b></div>
+            </div>
+            <div class="fact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+              <div><span class="fact-label">Last reviewed</span><b class="fact-value is-muted">not recorded</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="status"><svg class="dot" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>Synced 2 min ago on Studio Mac</p>
+    </section>
+  </div>
+</div>
+</body>
+</html>
