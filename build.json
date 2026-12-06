@@ -3995,6 +3995,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e79 [example] expected: text \"Connected\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | Status badge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 76px; seen: text truncated/overflows at 103px (27px past 76px) | e79 [style] expected: width ~98px, as the design draws Status badge; seen: 136px (overflows design box by 38px) | e80 [look] expected: something painted rgb(12,102,69), as the design paints this element; seen: painted here: rgb(236,223,180), rgb(110,76,18) | e79 [style] expected: background rgb(218,247,237), border 1px solid rgb(167,204,193), padding 4px 10px 4px 10px, 97x28px, text colour rgb(12,102,69), font-weight 500, line-height 18px (1.5), as the design draws this part (e79); seen: background rgb(236,223,180), no border, padding 0px 10px 0px 10px, 135x24px, text colour rgb(110,76,18), font-weight 600, line-height normal | shared-0.png [picture] expected: the part 98x29 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-0.png [picture] expected: background rgb(214,245,236) (light green) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-0.png [picture] expected: rgb(214,245,236) (light green) over 71% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-0.png [picture] expected: rgb(143,198,181) (green) over 10% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-0.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-0.png [picture] expected: no large area of rgb(110,76,18) (dark brown): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-0.png [picture] expe (captured on dcnuc3, handed over from Mac)",
             "cause": "differs",
             "minutes": 3.0533365284666654
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-wmyeh91y1s-status-badge for hub.component.shared-primitives-status-badge at 3d0d32964ed02f57ef62a0bddf890f8ac3546e9d",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.060792399316665253
           }
         ],
         "action": "edit",
