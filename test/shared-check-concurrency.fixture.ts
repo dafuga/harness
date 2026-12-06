@@ -1,14 +1,9 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkClientSource, git } from './shared-checks.fixture';
-import type { Fixture } from './shared-checks.test.types';
-
-export interface ConcurrencyFixture extends Fixture {
-	traceDir: string;
-	holdFile: string;
-	commits: string[];
-}
+import { checkClientSource, initResourceQueue } from './shared-check-result.fixture';
+import { git } from './shared-checks.fixture';
+import type { ConcurrencyFixture } from './shared-check-concurrency.fixture.types';
 
 function writeRepoFile(repo: string, path: string, content: string): void {
 	const file = join(repo, path);
@@ -61,6 +56,7 @@ export function concurrencyFixture(): ConcurrencyFixture {
 	writeFileSync(holdFile, 'hold');
 	writeFileSync(client, checkClientSource(notes));
 	writeRepoFile(folder, '.config/harness/tracker.json', '{"node":"harbor-mbp-2"}');
+	initResourceQueue(join(home, 'resources'));
 	mkdirSync(repo);
 	git(repo, 'init', '-q', '-b', 'main');
 	git(repo, 'config', 'user.name', 'Check proof');

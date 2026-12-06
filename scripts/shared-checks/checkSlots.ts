@@ -3,6 +3,7 @@ import { Database } from 'bun:sqlite';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { checkSlotWeight } from './checkScheduling';
+export { withReportLock } from './checkQueueOps';
 import type { ClaimedSlotRun, SlotLock } from './checkSlots.types';
 import type { CheckRequest } from './sharedCheck.types';
 
@@ -22,16 +23,24 @@ export function ensureSlotSchema(db: Database): void {
 }
 
 export function activeSlotCount(db: Database, home: string): number {
-	reapDeadRuns(db, home);
-	return sumActiveSlots(db);
+	return db
+		.transaction(() => {
+			reapDeadRuns(db, home);
+			return sumActiveSlots(db);
+		})
+		.immediate();
 }
 
 export function hasClaimableBatch(db: Database, home: string, capacity: number): boolean {
-	reapDeadRuns(db, home);
-	const first = unclaimedPending(db, 1)[0];
-	return Boolean(
-		first && sumActiveSlots(db) + checkSlotWeight(first.release, capacity) <= capacity
-	);
+	return db
+		.transaction(() => {
+			reapDeadRuns(db, home);
+			const first = unclaimedPending(db, 1)[0];
+			return Boolean(
+				first && sumActiveSlots(db) + checkSlotWeight(first.release, capacity) <= capacity
+			);
+		})
+		.immediate();
 }
 
 export function claimBatchRun(options: {
@@ -86,17 +95,6 @@ export function releaseSlotRun(db: Database, runId: string, locks: readonly Data
 		}).immediate();
 	} finally {
 		closeLocks(locks);
-	}
-}
-
-export async function withReportLock(home: string, action: () => Promise<void>): Promise<void> {
-	const latch = new Database(join(home, 'report.sqlite'));
-	try {
-		latch.exec('PRAGMA busy_timeout=5000');
-		latch.exec('BEGIN IMMEDIATE');
-		await action();
-	} finally {
-		latch.close();
 	}
 }
 

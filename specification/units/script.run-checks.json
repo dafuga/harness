@@ -108,6 +108,7 @@
 			"withWorkerLatch",
 			"pendingExactRequest",
 			"cancelRequest",
+			"withReportLock",
 			"dispatchRemoteCheck",
 			"remoteCheckScript",
 			"dispatchRemoteCheck",
@@ -128,10 +129,12 @@
 			"localTrackerNode",
 			"allowsE2e",
 			"backgroundArguments",
+			"ensureWorkerPath",
 			"checkEnvironment",
 			"checkTypeConfig",
 			"trackerNote",
 			"runCiPart",
+			"withReportLock",
 			"ClaimedSlotRun",
 			"ensureSlotSchema",
 			"activeSlotCount",
@@ -139,7 +142,6 @@
 			"claimBatchRun",
 			"claimExternalSlot",
 			"releaseSlotRun",
-			"withReportLock",
 			"ClaimedSlotRun",
 			"SlotLock",
 			"unitTestCommand",
@@ -681,6 +683,16 @@
 				"required": false
 			},
 			{
+				"name": "withReportLock.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withReportLock.action",
+				"type": "() => Promise<void>",
+				"required": true
+			},
+			{
 				"name": "dispatchRemoteCheck.target",
 				"type": "string",
 				"required": true
@@ -737,12 +749,12 @@
 			},
 			{
 				"name": "checkSlotWeight.capacity",
-				"type": "unknown",
+				"type": "number",
 				"required": false
 			},
 			{
 				"name": "localTrackerNode.home",
-				"type": "unknown",
+				"type": "string",
 				"required": false
 			},
 			{
@@ -754,6 +766,11 @@
 			{
 				"name": "backgroundArguments.args",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "ensureWorkerPath.pathValue",
+				"type": "string | undefined",
 				"required": true
 			},
 			{
@@ -844,16 +861,6 @@
 			{
 				"name": "releaseSlotRun.locks",
 				"type": "readonly Database[]",
-				"required": true
-			},
-			{
-				"name": "withReportLock.home",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "withReportLock.action",
-				"type": "() => Promise<void>",
 				"required": true
 			},
 			{
@@ -2229,6 +2236,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "withReportLock",
+				"inputs": [
+					{
+						"name": "withReportLock.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withReportLock.action",
+						"type": "() => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withReportLock",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "dispatchRemoteCheck",
 				"inputs": [
 					{
@@ -2379,7 +2409,7 @@
 					},
 					{
 						"name": "checkSlotWeight.capacity",
-						"type": "unknown",
+						"type": "number",
 						"required": false
 					}
 				],
@@ -2397,7 +2427,7 @@
 				"inputs": [
 					{
 						"name": "localTrackerNode.home",
-						"type": "unknown",
+						"type": "string",
 						"required": false
 					}
 				],
@@ -2442,6 +2472,24 @@
 					{
 						"name": "backgroundArguments",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ensureWorkerPath",
+				"inputs": [
+					{
+						"name": "ensureWorkerPath.pathValue",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureWorkerPath",
+						"type": "string"
 					}
 				],
 				"errors": [],
@@ -2672,29 +2720,6 @@
 					{
 						"name": "releaseSlotRun",
 						"type": "void"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "withReportLock",
-				"inputs": [
-					{
-						"name": "withReportLock.home",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "withReportLock.action",
-						"type": "() => Promise<void>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "withReportLock",
-						"type": "Promise<void>"
 					}
 				],
 				"errors": [],

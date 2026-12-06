@@ -23,6 +23,10 @@ export function dispatchRemoteCheck(
 		'StrictHostKeyChecking=yes',
 		'-o',
 		'ConnectTimeout=5',
+		'-o',
+		'ServerAliveInterval=10',
+		'-o',
+		'ServerAliveCountMax=3',
 		'--',
 		target,
 		remoteCheckScript(request, Boolean(bundle))
