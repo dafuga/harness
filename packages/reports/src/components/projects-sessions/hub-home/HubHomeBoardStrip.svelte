@@ -87,6 +87,7 @@
 							class="hb-meter hb-computer"
 							data-state={state.status}
 							aria-haspopup="dialog"
+							title={machine.reasons?.join(' · ') || undefined}
 							onclick={(event) => {
 								trigger = event.currentTarget;
 								chosen = machine.name;
@@ -95,6 +96,9 @@
 							<hx-span class="hb-meter-head">
 								<hx-strong title={state.name}>{boardComputerName(state.name)}</hx-strong>
 								<hx-span class="hb-word">{state.word}</hx-span>
+								{#if state.reason}
+									<hx-span class="hb-sub hb-computer-reason">· {state.reason}</hx-span>
+								{/if}
 								{#if state.activity}
 									<hx-span class="hb-sub hb-computer-work">{state.activity}</hx-span>
 								{/if}

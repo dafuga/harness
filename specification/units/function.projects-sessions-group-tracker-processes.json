@@ -16,6 +16,7 @@
 			"parseTrackerProcesses",
 			"classifyTrackerProcess",
 			"groupTrackerProcesses",
+			"groupTrackerSystemProcesses",
 			"TrackerProcessRow",
 			"Tree"
 		]
@@ -59,6 +60,24 @@
 				"type": "ReadonlyMap<number, string>",
 				"required": true,
 				"description": "tmux session name of each pane process id, used to label groups."
+			},
+			{
+				"name": "groupTrackerSystemProcesses.rows",
+				"type": "readonly TrackerProcessRow[]",
+				"required": true,
+				"description": "Parsed process table of one computer."
+			},
+			{
+				"name": "groupTrackerSystemProcesses.argsByPid",
+				"type": "ReadonlyMap<number, string>",
+				"required": true,
+				"description": "Command line of each process id, used only to group known system families."
+			},
+			{
+				"name": "groupTrackerSystemProcesses.agents",
+				"type": "readonly TrackerProcessGroup[]",
+				"required": true,
+				"description": "Already-grouped agent sessions whose subtrees are excluded from system groups."
 			}
 		],
 		"outputs": [
@@ -155,6 +174,38 @@
 						"name": "groupTrackerProcesses",
 						"type": "TrackerProcessGroup[]",
 						"description": "One group for each outermost agent session, test runner or browser, with process count, CPU and memory."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "groupTrackerSystemProcesses",
+				"inputs": [
+					{
+						"name": "groupTrackerSystemProcesses.rows",
+						"type": "readonly TrackerProcessRow[]",
+						"required": true,
+						"description": "Parsed process table of one computer."
+					},
+					{
+						"name": "groupTrackerSystemProcesses.argsByPid",
+						"type": "ReadonlyMap<number, string>",
+						"required": true,
+						"description": "Command line of each process id, used only to group known system families."
+					},
+					{
+						"name": "groupTrackerSystemProcesses.agents",
+						"type": "readonly TrackerProcessGroup[]",
+						"required": true,
+						"description": "Already-grouped agent sessions whose subtrees are excluded from system groups."
+					}
+				],
+				"outputs": [
+					{
+						"name": "groupTrackerSystemProcesses",
+						"type": "TrackerSystemProcessGroup[]",
+						"description": "Non-agent process groups with safe family labels, process counts, CPU and memory."
 					}
 				],
 				"errors": [],

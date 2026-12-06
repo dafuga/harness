@@ -8,6 +8,7 @@ import {
 } from '../../../src/adapters/projects-sessions/tracker-machine-sampler-adapter/trackerMemoryParsers';
 import {
 	groupTrackerProcesses,
+	groupTrackerSystemProcesses,
 	parseTrackerProcesses
 } from '../../../src/utils/projects-sessions/groupTrackerProcesses';
 import { TrackerMachineSamplerAdapter } from '../../../src/adapters/projects-sessions/TrackerMachineSamplerAdapter';
@@ -91,4 +92,31 @@ test('counts Claude Code launched from its versioned install path', () => {
 		['claude', 40],
 		['claude', 41]
 	]);
+});
+
+test('groups iOS Simulator, orphaned Harness helpers, Ollama and Chrome without leaking command lines', () => {
+	const rows = parseTrackerProcesses(
+		[
+			'100 1 204800 40.0 launchd_sim',
+			'101 100 102400 20.0 SpringBoard',
+			'200 1 51200 35.0 node',
+			'201 200 25600 15.0 node',
+			'300 1 1048576 12.0 ollama_llama_server',
+			'400 1 524288 8.0 Google Chrome Helper'
+		].join('\n')
+	);
+	const args = new Map([
+		[100, '/Library/Developer/CoreSimulator/Volumes/iOS/launchd_sim --secret=sim'],
+		[200, 'node /tmp/harness-services-abc123/helper.js --token=secret-helper'],
+		[300, '/usr/local/bin/ollama runner --model qwen3:8b'],
+		[400, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome Helper']
+	]);
+	const groups = groupTrackerSystemProcesses(rows, args, []);
+	expect(groups).toEqual([
+		{ pid: 100, label: 'iOS Simulator', procs: 2, cpu: 60, rss_mb: 300 },
+		{ pid: 200, label: 'Orphaned Harness test helpers', procs: 2, cpu: 50, rss_mb: 75 },
+		{ pid: 300, label: 'Ollama', procs: 1, cpu: 12, rss_mb: 1024 },
+		{ pid: 400, label: 'Google Chrome', procs: 1, cpu: 8, rss_mb: 512 }
+	]);
+	expect(JSON.stringify(groups)).not.toContain('secret-helper');
 });
