@@ -30,7 +30,7 @@ const noTextRule =
 function exampleRule(part: BuildPart) {
 	if (part.extended) return pageExampleRule(part);
 	return part.kind === 'page'
-		? 'If the page takes props, export example props the same way a part does (<script module> export const example); a page without props needs none.'
+		? 'If the page takes props, export example props the same way a part does (<script module> export const example = { ... };) and read each top-level key of example directly in $props() with its own default (such as let { sidebar = example.sidebar, ... } = $props(), never wrapped in one prop like content): the tester renders the page with props: example and again with every value in example replaced by a marker, so every marker must show and no example row may remain; a page without props needs none.'
 		: `Example props: export the props that reproduce the design crop from ${part.target} itself, as plain data: <script module lang="ts">export const example = { ... };</script>. The tester renders the part with them and looks for every row. Then it replaces every text and number in them with a marker and renders again: every marker must be visible and no row may remain, so nothing a row shows may be fixed content or stop at a part this one composes.`;
 }
 

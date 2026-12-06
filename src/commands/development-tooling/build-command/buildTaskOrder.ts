@@ -126,7 +126,8 @@ function buildPart(place: Place, part: PlanPart, kind: BuildPartKind, uses: Plan
 		...file,
 		task: `build-${place.item.toLowerCase()}-${kebab(component)}`,
 		uses: uses.map((child) => child.name),
-		reused: kind === 'component' && place.exists(file.target),
+		// Plans marked against the shared-component list settle reuse via followPlan + settleExisting.
+		reused: kind === 'component' && !mark && place.exists(file.target),
 		...(mark ? { registry: mark } : {}),
 		stages: []
 	};

@@ -52,10 +52,13 @@ const baseGuidance =
 function stageGuidance(layouts: PlannedLayout[]) {
 	if (!layouts.length) return baseGuidance;
 	const names = layouts.map((l) => `${l.name} (${l.id}, ${l.layoutRole})`).join(', ');
+	const topBar = layouts.some((l) => l.layoutRole === 'page-header')
+		? ''
+		: ' top-bar elements are ordinary page content and should be planned normally.';
 	return (
-		'Use plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: ' +
-		names +
-		'. Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.'
+		`Use plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: ${names}. ` +
+		`Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component;${topBar} ` +
+		'Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.'
 	);
 }
 const checkNotRedrawn = (names: string[], layouts: PlannedLayout[]) => {
@@ -127,7 +130,6 @@ export async function runDesignStages(
 		layouts = boards[0].layouts ?? [],
 		repoModules = boards[0].repoModules ?? emptyCatalog,
 		guidance = stageGuidance(layouts),
-		inventory = boardInventory(name, boards),
 		sectionInventory = boardInventory(
 			name,
 			boards,
@@ -135,7 +137,7 @@ export async function runDesignStages(
 		);
 	const data = await proposeDataStage(session, {
 		guidance,
-		inventory,
+		inventory: boardInventory(name, boards),
 		repoModules,
 		feedback: input.feedback
 	});
@@ -155,7 +157,7 @@ export async function runDesignStages(
 	const owners = [name, ...layouts.map((l) => l.name), ...main.sections.map((x) => x.name)];
 	const shared = await sharedComponents(
 		session,
-		{ inventory, owners, layouts, guidance, feedback: input.feedback },
+		{ inventory: sectionInventory, owners, layouts, guidance, feedback: input.feedback },
 		library
 	);
 	return { data, main, shared, steps: session.attempts, crops: [] as DesignPicture[] };

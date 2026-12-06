@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { Viewport } from './partTester.types';
 import type { WantedRow } from './partVisibility.types';
 
 /** A shared layout part a part must use: its plan name and the shared component's file. */
@@ -15,6 +16,7 @@ export interface UsedLayout {
 export interface LayoutMark extends UsedLayout {
 	marks: string[];
 	rows: WantedRow[];
+	view?: Viewport;
 }
 
 /** One row of a layout part that the page draws outside the shared component. */

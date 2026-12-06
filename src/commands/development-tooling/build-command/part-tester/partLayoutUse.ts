@@ -2,7 +2,7 @@
 import { posix } from 'node:path';
 import type { BuildRows } from '../buildPartRows.types';
 import type { LayoutCopy, LayoutMark } from './partLayout.types';
-import type { PartRenderer, RowFailure } from './partTester.types';
+import type { PartRenderer, RowFailure, Viewport } from './partTester.types';
 
 const scoped = /\bsvelte-[\w-]+/g;
 /** The first element of rendered markup, past Svelte's hydration comments. */
@@ -28,8 +28,30 @@ const told = 3;
 export function askedLayouts(given: string | undefined, fixed: BuildRows): LayoutMark[] {
 	const pairs = given ? (JSON.parse(given) as [string, string][]) : [];
 	return pairs.map(([name, target]) => {
-		const rows = fixed.parts.find((part) => part.part === name)?.rows ?? [];
-		return { name, target, marks: [], rows };
+		const part = fixed.parts.find((part) => part.part === name);
+		return {
+			name,
+			target,
+			marks: [],
+			rows: part?.rows ?? [],
+			...(part?.view ? { view: part.view } : {})
+		};
+	});
+}
+
+/**
+ * Pure: keeps every shared layout's own marks so sibling components' elements are never flagged as
+ * copies, while checking rows only at the viewport where the design draws that layout part.
+ */
+export function layoutsAt(
+	layouts: LayoutMark[] = [],
+	viewport: Viewport,
+	desktop: Viewport
+): LayoutMark[] {
+	return layouts.map((layout) => {
+		const shown = layout.view ?? desktop;
+		const match = shown.width === viewport.width && shown.height === viewport.height;
+		return match ? layout : { ...layout, rows: [] };
 	});
 }
 

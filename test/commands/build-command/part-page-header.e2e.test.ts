@@ -127,3 +127,37 @@ test('the page header harness.build.json names is detected, and its part passes 
 	expect({ exit, failures: report.failures }).toEqual({ exit: 0, failures: [] });
 	expect(report.picture?.crop).toBe(join(out, 'desktop.png'));
 }, 180_000);
+
+test('a layout PageHeader with phone facts fails when phone hides chips at font-size 0', async () => {
+	const { root } = workspace;
+	const out = join(root, '.cache/out-phone');
+	mkdirSync(out, { recursive: true });
+	const drawn = await drawnHeader(root, join(out, 'desktop.png'));
+	const phoneHeader = 'packages/hub/src/components/shared-primitives/PhoneChipHeader.svelte';
+	const component = `<script module lang="ts">export const example = { title: 'Reminders' };</script>
+<script lang="ts">let { title }: { title: string } = $props();</script>
+<header class="bar"><h1>{title}</h1><span class="chip" role="img" aria-label="Laptop overloaded">Laptop overloaded</span></header>
+<style>.bar{display:flex;justify-content:space-between;align-items:center;height:64px;padding:0 24px}
+@media(max-width:600px){.chip{font-size:0;width:44px;height:44px}}</style>`;
+	mkdirSync(dirname(join(root, phoneHeader)), { recursive: true });
+	writeFileSync(join(root, phoneHeader), component);
+	const phone = {
+		width: 390,
+		height: 844,
+		rows: [
+			{ id: 'p1', kind: 'text', value: 'Reminders', box: { x: 16, y: 16, width: 105, height: 24 } },
+			{ id: 'p2', kind: 'text', value: '1', box: { x: 236, y: 13, width: 6, height: 12 } },
+			{ id: 'p39', kind: 'control', role: 'button', value: '1 laptop overloaded', box: { x: 206, y: 6, width: 44, height: 44 } }
+		],
+		absent: []
+	};
+	const parts = [{ part: 'Page header', picture: 'desktop.png', box: { ...drawn.box, width: 1220 }, rows: [{ id: 'e1', kind: 'text', value: 'Reminders', box: drawn.rows[0].box }], phone }];
+	const fixed = join(out, 'phone-rows.json');
+	writeFileSync(fixed, JSON.stringify({ pageName: 'HubRemindersPage', viewport: { width: 1440, height: 960 }, read: { blob: 'f1x'.padEnd(40, '0'), viewport: { width: 1440, height: 960 }, elements: 8 }, parts }));
+	const args = ['--part', 'Page header', '--target', phoneHeader, '--kind', 'layout', '--rows', fixed, '--out', out, '--stem', 'phone-header'];
+	const exit = await partTesterCheck(args, root);
+	const report = JSON.parse(await readFile(join(out, 'phone-header.json'), 'utf8')) as PartReport;
+	expect(exit).toBe(1);
+	expect(report.failures.some((f) => f.check === 'phone' && f.row === 'p39')).toBe(true);
+	expect(report.failures.some((f) => f.seen?.includes('1220px wide'))).toBe(false);
+}, 180_000);

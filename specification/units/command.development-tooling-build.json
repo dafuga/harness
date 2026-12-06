@@ -500,6 +500,7 @@
 			"innerBrief",
 			"buildInventory",
 			"fixBuildJudge",
+			"phoneJudgeParts",
 			"forgetVerdict",
 			"judgeVerdict",
 			"lostChild",
@@ -922,6 +923,7 @@
 			"MockDesignItem",
 			"MockDesignTracker",
 			"maxFixRounds",
+			"layoutBrief",
 			"drawRounds",
 			"RoundsAsk",
 			"RoundsState",
@@ -1366,6 +1368,7 @@
 			"LayoutCopy",
 			"layoutCopies",
 			"askedLayouts",
+			"layoutsAt",
 			"layoutMarks",
 			"copyFailures",
 			"colourParts",
@@ -2562,6 +2565,24 @@
 				"type": "JudgeScope",
 				"required": false,
 				"default": {}
+			},
+			{
+				"name": "phoneJudgeParts.main",
+				"type": "PublishedPlan['main']",
+				"required": true,
+				"description": "Main plan parts including sections and page entries."
+			},
+			{
+				"name": "phoneJudgeParts.shared",
+				"type": "PublishedPlan['shared']",
+				"required": true,
+				"description": "Shared plan parts including layout and component entries."
+			},
+			{
+				"name": "phoneJudgeParts.pages",
+				"type": "PublishedPlan['main']",
+				"required": true,
+				"description": "Whole-page entries excluded from the shared-phone-slice list."
 			},
 			{
 				"name": "forgetVerdict.judge",
@@ -5403,6 +5424,21 @@
 				"default": []
 			},
 			{
+				"name": "layoutBrief.sources",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "layoutBrief.drawn",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "layoutBrief.layout",
+				"type": "keyof Drawn",
+				"required": true
+			},
+			{
 				"name": "drawRounds.ask",
 				"type": "RoundsAsk",
 				"required": true
@@ -5646,11 +5682,11 @@
 				"description": "The phone artboard as read, or the reason it was not."
 			},
 			{
-				"name": "withPhone.sections",
+				"name": "withPhone.parts",
 				"type": "PlanPart[]",
 				"required": false,
 				"default": [],
-				"description": "The plan's sections, which share the phone rows. Defaults to none."
+				"description": "The plan's sections or layout parts, which share the phone rows. Defaults to none."
 			},
 			{
 				"name": "phoneClaim.desk",
@@ -7680,11 +7716,6 @@
 				"default": "component"
 			},
 			{
-				"name": "containerStyle.kind",
-				"type": "BuildPartKind",
-				"required": true
-			},
-			{
 				"name": "containerStyle.rows",
 				"type": "PartRows",
 				"required": true
@@ -8414,6 +8445,25 @@
 				"name": "askedLayouts.fixed",
 				"type": "BuildRows",
 				"required": true
+			},
+			{
+				"name": "layoutsAt.layouts",
+				"type": "LayoutMark[]",
+				"required": false,
+				"default": [],
+				"description": "Marked layout parts loaded for the page."
+			},
+			{
+				"name": "layoutsAt.viewport",
+				"type": "Viewport",
+				"required": true,
+				"description": "Active render viewport being judged."
+			},
+			{
+				"name": "layoutsAt.desktop",
+				"type": "Viewport",
+				"required": true,
+				"description": "Default desktop viewport used when a layout part omits view."
 			},
 			{
 				"name": "layoutMarks.layouts",
@@ -13089,6 +13139,38 @@
 						"description": "A plan file that is not JSON, a rows or fact file that cannot be written, or a failed Git commit of them."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneJudgeParts",
+				"inputs": [
+					{
+						"name": "phoneJudgeParts.main",
+						"type": "PublishedPlan['main']",
+						"required": true,
+						"description": "Main plan parts including sections and page entries."
+					},
+					{
+						"name": "phoneJudgeParts.shared",
+						"type": "PublishedPlan['shared']",
+						"required": true,
+						"description": "Shared plan parts including layout and component entries."
+					},
+					{
+						"name": "phoneJudgeParts.pages",
+						"type": "PublishedPlan['main']",
+						"required": true,
+						"description": "Whole-page entries excluded from the shared-phone-slice list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneJudgeParts",
+						"type": "PlanPart[]",
+						"description": "Primary-artboard sections and shared non-backdrop layout parts that share the phone artboard."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -19341,6 +19423,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "layoutBrief",
+				"inputs": [
+					{
+						"name": "layoutBrief.sources",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "layoutBrief.drawn",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "layoutBrief.layout",
+						"type": "keyof Drawn",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutBrief",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "drawRounds",
 				"inputs": [
 					{
@@ -19841,11 +19951,11 @@
 						"description": "The phone artboard as read, or the reason it was not."
 					},
 					{
-						"name": "withPhone.sections",
+						"name": "withPhone.parts",
 						"type": "PlanPart[]",
 						"required": false,
 						"default": [],
-						"description": "The plan's sections, which share the phone rows. Defaults to none."
+						"description": "The plan's sections or layout parts, which share the phone rows. Defaults to none."
 					}
 				],
 				"outputs": [
@@ -24475,11 +24585,6 @@
 				"name": "containerStyle",
 				"inputs": [
 					{
-						"name": "containerStyle.kind",
-						"type": "BuildPartKind",
-						"required": true
-					},
-					{
 						"name": "containerStyle.rows",
 						"type": "PartRows",
 						"required": true
@@ -26121,6 +26226,39 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "layoutsAt",
+				"inputs": [
+					{
+						"name": "layoutsAt.layouts",
+						"type": "LayoutMark[]",
+						"required": false,
+						"default": [],
+						"description": "Marked layout parts loaded for the page."
+					},
+					{
+						"name": "layoutsAt.viewport",
+						"type": "Viewport",
+						"required": true,
+						"description": "Active render viewport being judged."
+					},
+					{
+						"name": "layoutsAt.desktop",
+						"type": "Viewport",
+						"required": true,
+						"description": "Default desktop viewport used when a layout part omits view."
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutsAt",
+						"type": "LayoutMark[]",
+						"description": "Layouts keeping own marks across all parts while clearing expected rows outside matching viewports."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "layoutMarks",

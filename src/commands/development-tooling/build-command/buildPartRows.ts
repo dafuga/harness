@@ -29,21 +29,46 @@ function heldBy({ placeholder }: DesignElement): { placeholder?: string } {
  * The rows one design element asks for: the text a person reads at it, and itself as a control
  * when it has a name. Its text is its own; with elements drawn in its lines (`read`), theirs too.
  */
-function elementRows(element: DesignElement, read?: ReadText): ContractRow[] {
-	// A `text` pseudo-element repeats its parent's own text; a glyph alone ("×") is an icon.
+function subtreeText(tree: ReturnType<typeof designTree>, element: DesignElement): string {
+	if (elementRole(element) !== 'button' || tidy(element.label) || tidy(element.text)) return '';
+	return tree
+		.under(element.id)
+		.filter((child) => child.tag !== 'text')
+		.map((child) => tidy(child.text))
+		.filter(Boolean)
+		.join(' ');
+}
+
+function rowText(element: DesignElement, read?: ReadText): string {
 	const own = element.tag === 'text' ? '' : tidy(element.text);
-	const text = /[\p{L}\p{N}]/u.test(own) ? (read?.value ?? own) : '';
+	if (!/[\p{L}\p{N}]/u.test(own)) return '';
+	return read?.value ?? own;
+}
+
+function controlRow(
+	element: DesignElement,
+	row: { id: string; box: DesignBox },
+	labelText: string
+): ContractRow[] {
 	const role = elementRole(element);
-	const name = tidy(element.label) || own;
+	const own = element.tag === 'text' ? '' : tidy(element.text);
+	const name = tidy(element.label) || own || labelText;
+	if (!controls.has(role) || !name) return [];
+	return [{ ...row, kind: 'control', role, value: name, ...heldBy(element) }];
+}
+
+function elementRows(
+	element: DesignElement,
+	read?: ReadText,
+	labelText = ''
+): ContractRow[] {
+	// A `text` pseudo-element repeats its parent's own text; a glyph alone ("×") is an icon.
+	const text = rowText(element, read);
 	const row = { id: element.id, box: element.rect };
-	const runs = read ? { runs: read.runs } : {};
-	const field = heldBy(element);
-	return [
-		...(text ? [{ ...row, kind: 'text' as const, value: text, ...runs }] : []),
-		...(controls.has(role) && name
-			? [{ ...row, kind: 'control' as const, role, value: name, ...field }]
-			: [])
-	];
+	const textRows: ContractRow[] = text
+		? [{ ...row, kind: 'text', value: text, ...(read ? { runs: read.runs } : {}) }]
+		: [];
+	return [...textRows, ...controlRow(element, row, labelText)];
 }
 
 /** Element ids a data row cites in its "used by" text: `e49`, and every id of `e52–e55`. */
@@ -79,7 +104,9 @@ export function buildPartRows(input: PartRowsInput): BuildRows {
 	for (const part of visual.filter((row) => row.elementIds.length)) {
 		const elements = [...new Set(part.elementIds.flatMap(tree.under))];
 		for (const element of elements) held.add(element.id);
-		const read = elements.flatMap((element) => elementRows(element, reads.get(element.id)));
+		const read = elements.flatMap((element) =>
+			elementRows(element, reads.get(element.id), subtreeText(tree, element))
+		);
 		const rows = read.map((row) => {
 			const data = cited.filter(({ ids }) => tree.inside(ids, row.id)).map(({ row }) => row.name);
 			return data.length ? { ...row, data } : row;
