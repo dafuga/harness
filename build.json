@@ -3843,11 +3843,13 @@
           "mark": "reuse-existing",
           "component": "CardFrame",
           "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
-          "owner": "vsg883",
-          "branch": "share/vsg883-card-frame-label-value",
-          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+          "owner": "PrivateBrowsersPage",
+          "branch": "build/integration-4dec",
+          "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Pairing code card",
@@ -3867,7 +3869,8 @@
           "mark": "new-shared",
           "component": "PairingCodeCard",
           "target": "packages/hub/src/components/shared-primitives/PairingCodeCard.svelte",
-          "owner": "NewDeviceCodePage"
+          "owner": "NewDeviceCodePage",
+          "state": "build"
         },
         "stages": []
       },
@@ -3889,9 +3892,11 @@
           "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
           "owner": "s7weq1",
           "branch": "share/s7weq1-textbutton-variants",
-          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863"
+          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Label and value pair",
@@ -3909,11 +3914,13 @@
           "mark": "reuse-existing",
           "component": "LabelValuePair",
           "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-          "owner": "vsg883",
-          "branch": "share/vsg883-card-frame-label-value",
-          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+          "owner": "VaultSettingsPage",
+          "branch": "build/integration-4dec",
+          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Heading and account line",
