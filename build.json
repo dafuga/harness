@@ -3813,7 +3813,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.29472698999999997,
   "inventoryMinutes": 0.10371180243333333,
   "taskBuild": {
@@ -4611,6 +4611,9 @@
           "props": "{ label, variant = 'outlined', onclick }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-HubMembersPage/.cache/harness/part-tester/HubMembersPage/run-avFRyY/sheet.png"
     }
   }
 }
