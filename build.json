@@ -3845,9 +3845,11 @@
           "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
           "owner": "HubScheduledPage",
           "branch": "build/integration-4dec",
-          "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107"
+          "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Card frame",
@@ -3867,9 +3869,11 @@
           "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
           "owner": "vsg883",
           "branch": "share/vsg883-card-frame-label-value",
-          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Label value pair",
@@ -3887,11 +3891,13 @@
           "mark": "reuse-existing",
           "component": "LabelValuePair",
           "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-          "owner": "vsg883",
-          "branch": "share/vsg883-card-frame-label-value",
-          "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+          "owner": "VaultSettingsPage",
+          "branch": "build/integration-4dec",
+          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Detail card",
@@ -3912,7 +3918,8 @@
           "mark": "new-shared",
           "component": "DetailCard",
           "target": "packages/hub/src/components/shared-primitives/DetailCard.svelte",
-          "owner": "VaultImportDialog"
+          "owner": "VaultImportDialog",
+          "state": "build"
         },
         "stages": []
       },
@@ -3934,9 +3941,11 @@
           "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
           "owner": "s7weq1",
           "branch": "share/s7weq1-textbutton-variants",
-          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863"
+          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Header",
