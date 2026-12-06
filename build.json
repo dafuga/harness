@@ -4451,7 +4451,16 @@
           "owner": "HubRemindersPage",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-krqtcjfpqw-reminder-list for hub.component.shared-primitives-reminder-list at 01ddb722a3ec49718d122803ed7c2a751197ee6a",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.0636803751999978
+          }
+        ],
         "module": "hub.component.shared-primitives-reminder-list",
         "registered": "01ddb722a3ec49718d122803ed7c2a751197ee6a",
         "scaffold": "atomic"
