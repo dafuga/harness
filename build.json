@@ -4161,6 +4161,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e80 [example] expected: text \"Pending\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | Status badge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 43px; seen: text truncated/overflows at 103px (60px past 43px) | e80 [style] expected: width ~65px, as the design draws Status badge; seen: 136px (overflows design box by 71px) | e80 [style] expected: background rgb(253,243,228), 64x19px, as the design draws this part (e80); seen: background rgb(236,223,180), 135x24px | shared-7.png [picture] expected: the part 65x20 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-7.png [picture] expected: background rgb(242,236,227) (light orange) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-7.png [picture] expected: rgb(242,236,227) (light orange) over 69% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-7.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-7.png [picture] expected: the content (text and icons) 47x13 px at 9,5 from its top left corner, as in the design crop; seen: 115x12 px at 10,8 from its top left corner | shared-7.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 50% without one, mostly within 19x10 px at 29,5 of the part: another shape, size, weight, colour or place",
             "cause": "differs",
             "minutes": 2.5484179552333313
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-gk9rranpv9-status-badge for hub.component.shared-primitives-status-badge at d4a98fe00a035de4168f25c2067ebd055a715ec0",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.10151519108333547
           }
         ],
         "action": "edit",
