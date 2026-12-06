@@ -85,8 +85,11 @@ test('large phone draw (EntityPage Phone) splits by extracted desktop sections s
 			{ session, browser }
 		);
 		assertBoundedHaikuCalls(calls, 4);
-		for (const call of calls)
+		for (const call of calls) {
 			expect(call.prompt.includes('Contract item 12') && call.prompt.includes('History item 12')).toBe(false);
+			expect(call.prompt).not.toMatch(/square tiles/i);
+		}
+		expect(calls.slice(1).some((c) => c.prompt.includes('content-height compact tiles'))).toBe(true);
 		expect(drawn.html).toContain('Entity: BuildCommand');
 		expect(drawn.html).toContain('Contract 1');
 		expect(drawn.html).toContain('History 1');
@@ -124,6 +127,11 @@ test('selfCheck vision review splits multi-artboard renders into bounded <=2 ima
 			expect(call.model).toBe('claude-haiku-5-5');
 			expect(call.effort).toBe('max');
 			expect(call.images.length).toBeLessThanOrEqual(2);
+			expect(call.prompt).not.toContain('Compare all three sizes');
+			expect(call.prompt).not.toMatch(/across sizes/i);
+			expect(call.prompt).not.toMatch(/square tiles/i);
+			expect(call.prompt).toMatch(/Review ONLY the attached (Desktop|Tablet|Phone)/i);
+			expect(call.prompt).toMatch(/never report.*unattached/i);
 		}
 		expect(check.problems).toEqual([
 			{ artboard: 'Phone', theme: 'dark', problem: 'Low contrast on secondary label.' }

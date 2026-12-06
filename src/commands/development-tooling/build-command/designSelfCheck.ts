@@ -135,9 +135,37 @@ function structuralProblems(
 	return uniqueProblems(all);
 }
 
-async function reviewPrompt(ask: SelfCheckAsk, made: Rendered[], snapshots: BoardSnapshot[]) {
+function reviewScopeClauses(target: string, singleBoard?: string) {
+	if (!singleBoard)
+		return {
+			lead: `Check the rendered artboards of ${target} against the UI design and product rules below.`,
+			scopeLead: 'Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure.',
+			chipItem:
+				'(4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar)',
+			crossSizeClause: ', or search/title/status mismatches across sizes'
+		};
+	const chipRule =
+		singleBoard === 'Phone'
+			? 'phone uses compact icon badges with counts in the top header bar'
+			: 'chips must sit in the top header bar';
+	return {
+		lead: `Check the attached ${singleBoard} artboard renders of ${target} against the UI design and product rules below.`,
+		scopeLead: `Review ONLY the attached ${singleBoard} pictures (other sizes are reviewed separately; never report missing or unattached artboards or compare against unattached sizes).`,
+		chipItem: `(4) status/attention chips or badges in the wrong place (${chipRule})`,
+		crossSizeClause: ''
+	};
+}
+
+async function reviewPrompt(
+	ask: SelfCheckAsk,
+	made: Rendered[],
+	snapshots: BoardSnapshot[],
+	part?: string
+) {
 	const { root, target, hasReferences } = ask;
 	const order = made.map((s, i) => i + 1 + '. ' + s.artboard + ' ' + s.theme).join('; ');
+	const boards = [...new Set(made.map((s) => s.artboard))];
+	const singleBoard = part || boards.length === 1 ? boards[0] : undefined;
 	const productRules = await designProductRules(root);
 	const isDarkOnly = made.some((s) => s.theme === 'light' && s.darkOnly);
 	const isOverlay =
@@ -151,11 +179,12 @@ async function reviewPrompt(ask: SelfCheckAsk, made: Rendered[], snapshots: Boar
 		: '(6) app-shell drift from the shared Harness Hub shell (sidebar/logo/phone bottom tab bar, top header bar painted light-blue instead of the cream/dark page canvas, or wrong active nav item for the page)';
 	const listClause = hasReferences
 		? 'layout drift from the reference pictures'
-		: 'new collection lists drawn as full-width rows instead of square tiles unless shipped code or n79x63 overview cards use rows';
+		: 'new collection lists drawn as full-width rows instead of content-height compact tiles unless shipped code or n79x63 overview cards use rows';
+	const { lead, scopeLead, chipItem, crossSizeClause } = reviewScopeClauses(target, singleBoard);
 	return [
-		'Check the rendered artboards of ' + target + ' against the UI design and product rules below.',
+		lead,
 		'The attached pictures are, in this order: ' + order + '.',
-		`Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure. Report: (1) any designer or explanatory note drawn inside the page frame; (2) any desktop or tablet sidebar shorter than the artboard height; (3) any phone list hiding items without a visible "Show N more" control; (4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar); ${themeItem}; ${shellItem}; (7) ${listClause}, tall tiles with large empty vertical gaps instead of content-height rows, internal/debug jargon (like "Run time not measured"), locked states that still display entry data, type-a-code pairing forms or scan-QR pairing flows (check-only number-match verification and rough sign-in location are fine), or search/title/status mismatches across sizes; (8) cut-off or overlapping text, contrast failures, horizontal overflow, or empty icon boxes. An empty findings list passes.`,
+		`${scopeLead} Report: (1) any designer or explanatory note drawn inside the page frame; (2) any desktop or tablet sidebar shorter than the artboard height; (3) any phone list hiding items without a visible "Show N more" control; ${chipItem}; ${themeItem}; ${shellItem}; (7) ${listClause}, tall tiles with large empty vertical gaps instead of content-height rows, internal/debug jargon (like "Run time not measured"), locked states that still display entry data, type-a-code pairing forms or scan-QR pairing flows (check-only number-match verification and rough sign-in location are fine)${crossSizeClause}; (8) cut-off or overlapping text, contrast failures, horizontal overflow, or empty icon boxes. An empty findings list passes.`,
 		uiDesignGuide.summary,
 		'Rules:\n- ' + uiDesignGuide.rules.join('\n- '),
 		'Product rules:\n- ' + productRules.join('\n- '),
@@ -167,7 +196,7 @@ async function reviewGroup(ask: SelfCheckAsk, shots: Rendered[], snaps: BoardSna
 	const { session, browser, round } = ask;
 	const pictures = shots.map((shot) => ({ ...shot, x: 0, y: 0 }));
 	const images = await shrunkPictures(browser, pictures, { run: session.run, prefix: `check-${round}${part ? '-' + part : ''}` });
-	const prompt = await reviewPrompt(ask, shots, snaps);
+	const prompt = await reviewPrompt(ask, shots, snaps, part);
 	const step = { stage: 'review' as const, ...(part ? { part } : {}), prompt, images, schema: reviewAnswer };
 	return (await climb(session, step, () => {})).findings;
 }

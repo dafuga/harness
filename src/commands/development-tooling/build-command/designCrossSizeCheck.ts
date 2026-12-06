@@ -73,20 +73,27 @@ export function crossSizeContentProblems(snapshots: BoardSnapshot[]): DesignProb
 						)
 					]
 				: []),
-			...actionParityProblems(baseActions, board),
+			...actionParityProblems(baseActions, board, desktop.isOverlay === true || board.isOverlay === true),
 			...cardParityProblems(desktop.cards, board)
 		]);
 }
 
-function actionParityProblems(baseActions: string[], board: BoardSnapshot): DesignProblem[] {
+function actionParityProblems(
+	baseActions: string[],
+	board: BoardSnapshot,
+	isOverlay: boolean
+): DesignProblem[] {
 	const wantActions = new Set(baseActions);
 	const gotActions = new Set(board.actions.map(norm).filter(Boolean));
+	const skipMissing = isOverlay && board.artboard === 'Phone';
 	return [
-		...baseActions
-			.filter((a) => !gotActions.has(a))
-			.map((a) =>
-				issue(board.artboard, `${board.artboard} is missing action "${a}" shown on desktop.`)
-			),
+		...(skipMissing
+			? []
+			: baseActions
+					.filter((a) => !gotActions.has(a))
+					.map((a) =>
+						issue(board.artboard, `${board.artboard} is missing action "${a}" shown on desktop.`)
+					)),
 		...[...gotActions]
 			.filter((a) => !wantActions.has(a))
 			.map((a) =>

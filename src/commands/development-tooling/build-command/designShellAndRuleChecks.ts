@@ -10,7 +10,7 @@ const issue = (artboard: string, problem: string, theme?: string): DesignProblem
 
 const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
-/** Catch full-width row lists instead of rule 7 square tiles, search/status drift, locked contradiction, and product rule violations. */
+/** Catch full-width row lists instead of rule 7 content-height compact tiles, search/status drift, locked contradiction, and product rule violations. */
 export function productRuleProblems(
 	snapshots: BoardSnapshot[],
 	hasReferences: boolean,
@@ -73,7 +73,7 @@ function rowListGridProblems(board: BoardSnapshot, desktop?: BoardSnapshot): Des
 		? [
 				issue(
 					board.artboard,
-					`${board.artboard} draws a list as full-width single-column rows (${rowList.avgWidth}x${rowList.avgHeight}px) instead of compact square tiles in a multi-column grid (rule 7).`
+					`${board.artboard} draws a list as full-width single-column rows (${rowList.avgWidth}x${rowList.avgHeight}px) instead of content-height compact tiles in a multi-column grid (rule 7).`
 				)
 			]
 		: [];

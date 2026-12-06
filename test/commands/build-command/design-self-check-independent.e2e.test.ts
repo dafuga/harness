@@ -131,7 +131,7 @@ test('allows a page whose real code uses rows with a row reference without contr
 		});
 		expect(check.problems).toEqual([]);
 		expect(reviewPrompt.toLowerCase()).not.toMatch(
-			/lists drawn as full-width rows instead of square tiles/
+			/lists drawn as full-width rows instead of content-height compact tiles/
 		);
 	}));
 
@@ -166,10 +166,16 @@ test('passes a phone-only sheet without requiring bottom tabs or flagging UI cal
 nav{display:flex;gap:8px;padding-top:8px}
 nav button{flex:1;min-height:44px}
 </style></head><body><section class="sheet" role="dialog" aria-modal="true"><h1>Approve sign-in</h1><p class="callout">Tap the matching number shown on your new device, then approve with Face ID.</p><nav><button type="button">Cancel</button><button type="button">Deny</button></nav></section></body></html>`;
-		const check = await runSelfCheck(root, 'VaultUnlockSheet', [
-			{ name: 'Phone', title: 'Phone', size: { width: 390, height: 844 }, html: sheetHtml }
-		]);
+		let reviewPrompt = '';
+		const check = await runSelfCheck(
+			root,
+			'VaultUnlockSheet',
+			[{ name: 'Phone', title: 'Phone', size: { width: 390, height: 844 }, html: sheetHtml }],
+			{ onReviewPrompt: (p) => (reviewPrompt = p) }
+		);
 		expect(check.problems).toEqual([]);
+		expect(reviewPrompt).not.toContain('Compare all three sizes');
+		expect(reviewPrompt).toMatch(/Review ONLY the attached Phone/i);
 	}));
 
 test('passes a 2-card grid on desktop and tablet without flagging row lists or collapsing nested/untitled cards', () =>
