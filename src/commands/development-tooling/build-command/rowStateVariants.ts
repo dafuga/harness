@@ -13,7 +13,8 @@ function styleKey(el: RenderedItem): string {
  * different visual states (selected/hover/disabled/needs-you), aligned in the same column.
  */
 export function sameRowStateVariant(a: RenderedItem, b: RenderedItem): boolean {
-	if (a.id === b.id || a.tag !== b.tag || controlKind(a) !== controlKind(b)) return false;
+	const kind = controlKind(a);
+	if (a.id === b.id || a.tag !== b.tag || !kind || kind !== controlKind(b)) return false;
 	if (a.rect.height <= 56 || b.rect.height <= 56) return false;
 	if (Math.abs(a.rect.x - b.rect.x) > 8 || Math.abs(a.rect.width - b.rect.width) > 8) return false;
 	return Math.abs(a.rect.height - b.rect.height) <= 20;
