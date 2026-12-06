@@ -4154,9 +4154,15 @@
         "sorted": {
           "rule": "Spent 3",
           "kind": "tester",
-          "action": "rejudge",
-          "why": "no tester stage judged the worker",
-          "freeUsed": true
+          "action": "escalate",
+          "why": "no tester stage judged the worker; the free rejudge did not clear it",
+          "freeUsed": true,
+          "rows": 2
+        },
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/cpgf7gm5rq/main-1",
+          "doctor": "jh9myzvhht",
+          "rows": 2
         }
       },
       {
