@@ -14,6 +14,7 @@ export interface MarkablePart {
 	source?: string | null;
 	decision?: string;
 	designMatch?: string | null;
+	plannedBy?: string;
 	backdrop?: boolean;
 	variant?: string | null;
 	crop?: string;
@@ -45,7 +46,10 @@ const sharedFolder = (pkg: string) =>
 export function sharedTarget(pkg: string, part: MarkablePart): string {
 	const raw =
 		part.kind === 'layout' || (part.designMatch && part.decision !== 'adapt')
-			? part.designMatch?.split('/').at(-1)?.replace(/\.svelte$/i, '')
+			? part.designMatch
+					?.split('/')
+					.at(-1)
+					?.replace(/\.svelte$/i, '')
 			: undefined;
 	const match = raw ? pascal(raw) : undefined;
 	return part.source ?? posix.join(sharedFolder(pkg), `${match ?? sharedName(part)}.svelte`);
@@ -57,15 +61,32 @@ const dropped = (part: MarkablePart) => part.layoutRole === 'top-bar';
 const matchRow = (rows: RegistryRow[], target: string, crop?: string) =>
 	findRow(rows, target) ?? (crop ? findCropRow(rows, target, crop) : undefined);
 
+function unlistedMark(
+	part: MarkablePart,
+	target: string,
+	at: MarkContext,
+	named: { part: string; backdrop?: boolean }
+): PlanMark {
+	if (at.exists?.(target))
+		return {
+			...named,
+			component: sharedName(part),
+			target,
+			owner: 'this checkout',
+			mark: 'reuse-existing'
+		};
+	if (part.decision === 'reuse-planned' && part.plannedBy) {
+		const component = part.designMatch ? pascal(part.designMatch) : sharedName(part);
+		return { ...named, component, target, owner: part.plannedBy, mark: 'reuse-planned' };
+	}
+	return { ...named, component: sharedName(part), target, owner: at.page, mark: 'new-shared' };
+}
+
 function markShared(part: MarkablePart, rows: RegistryRow[], at: MarkContext): PlanMark {
 	const target = sharedTarget(at.package, part);
 	const row = matchRow(rows, target, part.crop);
 	const named = { part: part.name, ...(part.backdrop ? { backdrop: true } : {}) };
-	const own = { ...named, component: sharedName(part), target, owner: at.page };
-	if (!row) {
-		if (!at.exists?.(target)) return { ...own, mark: 'new-shared' };
-		return { ...own, mark: 'reuse-existing', owner: 'this checkout' };
-	}
+	if (!row) return unlistedMark(part, target, at, named);
 	const listed = { ...named, component: row.component, target: row.target, owner: row.owner };
 	if (row.status !== 'EXISTING')
 		return { ...listed, mark: row.owner === at.page ? 'new-shared' : 'reuse-planned' };
