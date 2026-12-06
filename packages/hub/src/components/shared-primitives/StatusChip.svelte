@@ -5,15 +5,21 @@
 	export const example = { text: 'spec' };
 
 	export const examples = {
-		HubRemindersPage: { text: 'Laptop overloaded', tone: 'warning' }
+		HubRemindersPage: { text: 'Laptop overloaded', tone: 'warning' },
+		HubMembersPage: { text: 'Owner', tone: 'neutral' } as const
 	};
 </script>
 
 <script lang="ts">
-	let { text, tone = 'default' }: { text: string; tone?: 'default' | 'warning' } = $props();
+	let { text, tone = 'default' }: { text: string; tone?: 'default' | 'warning' | 'neutral' } =
+		$props();
 </script>
 
-<hx-span class="status-chip" class:warning={tone === 'warning'} data-harness-component="status-chip"
+<hx-span
+	class="status-chip"
+	class:warning={tone === 'warning'}
+	class:neutral={tone === 'neutral'}
+	data-harness-component="status-chip"
 	>{#if tone === 'warning'}<svg
 			class="status-chip-icon"
 			viewBox="0 0 24 24"
@@ -65,5 +71,18 @@
 		width: 14px;
 		height: 14px;
 		color: var(--hx-color-text);
+	}
+
+	.status-chip.neutral {
+		justify-content: center;
+		min-width: 112px;
+		height: 26px;
+		padding: 5px 12px;
+		background: var(--hx-color-surface-raised);
+		color: var(--hx-color-text-supporting);
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: normal;
+		line-height: normal;
 	}
 </style>

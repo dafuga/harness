@@ -26,7 +26,7 @@
 			},
 			{
 				"name": "StatusChip.tone",
-				"type": "'default' | 'warning'",
+				"type": "'default' | 'warning' | 'neutral'",
 				"required": false,
 				"default": "default"
 			}
