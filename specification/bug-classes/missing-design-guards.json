@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"revision": "b4ddfc346ba2953f1939f8f86b02bcf7c0918483",
+	"bugClass": {
+		"id": "missing-design-guards",
+		"title": "Design page creation lacks duplicate and naming validation",
+		"cause": "Design-page discovery and creation do not enforce shared invariants: multiple canvases can represent the same user flow, forbidden pairing names can pass, and drawing can begin before duplicate or naming checks run.",
+		"criteria": "A site exhibits this cause if its design-page discovery can surface duplicate canvases for one flow, or its page-creation/draw path permits a forbidden pairing name or starts drawing without a pre-draw duplicate and naming guard. Either failure path qualifies independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "drawPageDesign",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "HubConnectDevicePage",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "PhonePairingPage",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "VaultPairingDialog",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "pairing",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "drawPageDesign",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "findDuplicate",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "validateName",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "createPage",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"design",
+			"page",
+			"canvas",
+			"pairing",
+			"duplicate",
+			"draw"
+		],
+		"pathHints": [
+			{
+				"contains": "specification/designs/",
+				"weight": 5
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "test/commands/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			}
+		]
+	}
+}

@@ -1,0 +1,71 @@
+{
+	"name": "4dx65c-duplicate-device-trust",
+	"goal": "Fix harness design page discovery and pre-draw check: one page per user flow, flag near-duplicates, forbid pairing naming, keep HubConnectDevicePage and exclude PhonePairingPage and VaultPairingDialog",
+	"createdAt": "2026-12-06T09:46:12.646Z",
+	"updatedAt": "2026-12-06T10:42:14.053Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-06T09:46:24.902Z",
+			"evidence": "Unapproved page discovery in designs/ included 3 canvases for the single trust-a-new-computer flow (HubConnectDevicePage, PhonePairingPage, VaultPairingDialog), two with forbidden pairing naming, and drawPageDesign lacked a pre-draw duplicate/pairing guard."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-06T09:47:24.022Z",
+			"evidence": "Existing design tests check single-page rendering and self-check rules after drawing; none test page discovery, one-page-per-flow deduplication, near-duplicate flagging, or pre-draw pairing naming checks. Adding design-page-discovery.e2e.test.ts with the 3 device-trust page entries and pre-draw CLI checks."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-06T10:30:06.200Z",
+			"evidence": "Red regression recorded at 7785baeea6: 4/4 tests in test/commands/build-command/design-page-discovery.e2e.test.ts failed with AssertionError: expected 1 to be +0."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-06T10:30:51.886Z",
+			"evidence": "Implemented designPageInventory, designPageSimilarity, registerDesignPages (harness design pages), checkPageBeforeDraw in drawPageDesign, and pairing-naming rule."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-06T10:37:57.328Z",
+			"evidence": "Green regression passed at b4ddfc346b paired with red 7785baeea6."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-06T10:40:53.962Z",
+			"evidence": "siblings-e35e6848-ab43-40e0-a5b7-cf52c999cb65.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-06T10:42:14.053Z",
+			"evidence": "At b4ddfc346b: design-page-discovery.e2e.test.ts (4/4) and 5 other design Vitest suites pass; tsc 0, eslint 0, prettier 0, root audit clean on PR files, check-doc-links and check-verification-forwards pass, command.development-tooling-build clean in units check."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
