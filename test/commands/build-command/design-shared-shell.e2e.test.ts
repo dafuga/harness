@@ -215,3 +215,44 @@ test('loadSharedShell extracts canonical 14x14 rect logo and 8 default icons fro
 	expect(extracted).toContain('<h1>Vault</h1>');
 	expect(extracted).not.toContain('HARNESS_SHELL_TOKENS_START');
 });
+
+test(
+	'drawer supplies shared Hub shell and canonical logo for ProjectOverviewPage and EntityPage',
+	() =>
+		withTempDir('design-shell-project-entity-', async (root) => {
+			for (const page of ['ProjectOverviewPage', 'EntityPage']) {
+				const prompts: { stage: string; prompt: string }[] = [];
+				const receipt = await drawPageDesign(
+					root,
+					page,
+					{ goal: `${page} inside shared Hub layout` },
+					{
+						call: mockDesignTracker().call,
+						publisher: mockDesignPublisher,
+						compareReferences: false,
+						model: async (_cwd, { prompt }) => {
+							if (prompt.startsWith('Check the rendered artboards')) {
+								prompts.push({ stage: 'review', prompt });
+								return { costUsd: 0, data: { findings: [] } };
+							}
+							const layout = /Draw the (\w+) layout/.exec(prompt)![1];
+							prompts.push({ stage: layout, prompt });
+							return {
+								costUsd: 0,
+								data: { title: `${page}: ${layout}`, html: vaultContentOnlyHtml(layout) }
+							};
+						}
+					}
+				);
+				expect(receipt.status).toBe('review');
+				expect(receipt.checks[0]?.problems).toEqual([]);
+				const desktopPrompt = prompts.find((p) => p.stage === 'desktop')!.prompt;
+				expect(desktopPrompt).toContain('data-harness-component="sidebar"');
+				expect(desktopPrompt).toContain('class="sidebar-logo"');
+				expect(prompts.find((p) => p.stage === 'phone')!.prompt).toContain(
+					'data-harness-component="phone-tab-bar"'
+				);
+			}
+		}),
+	90_000
+);
