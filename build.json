@@ -4217,8 +4217,22 @@
           "commit": "0e6132b41e8502e36fcff00cdcf2b41b07790772",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte: shared-6.png [picture] expected: the part 44x45 px, the size the design crop draws it (each side within 2px or 4%); seen: 48x48 px",
+            "cause": "differs",
+            "minutes": 2.553105736866667
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "ReminderRow",
