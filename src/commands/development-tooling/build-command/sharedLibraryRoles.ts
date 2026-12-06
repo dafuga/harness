@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { Elements, RenderedItem } from './designCropCandidates.types';
+import { isChatMessageBubble } from './messageBubbleRole';
 import { controlKind, heldElements } from './oversizedParts';
 import type { SharedPrimitiveRole } from './sharedLibraryCatalog.types';
 
@@ -49,6 +50,16 @@ function isCardFrame(partName: string, el: RenderedItem, elements: Elements): bo
 	return kids.length >= 2 && /\b(card|frame|surface|panel|container|box)\b/i.test(partName);
 }
 
+function inferBlockRole(
+	partName: string,
+	el: RenderedItem,
+	elements: Elements
+): SharedPrimitiveRole | undefined {
+	if (isChatMessageBubble({ name: partName }, el, elements)) return 'message-bubble';
+	if (isCardFrame(partName, el, elements)) return 'card-frame';
+	return el.tag === 'ul' || el.tag === 'ol' ? 'item-list' : undefined;
+}
+
 function inferContainerRole(
 	partName: string,
 	el: RenderedItem,
@@ -59,9 +70,7 @@ function inferContainerRole(
 		return el.painted || /\brow\b/i.test(partName) ? 'detail-row' : 'label-value-pair';
 	if (isStatusPill(partName, el, visibleTextOf(elements, el)))
 		return /\bchip\b/i.test(partName) ? 'status-chip' : 'status-badge';
-	if (isCardFrame(partName, el, elements)) return 'card-frame';
-	if (el.tag === 'ul' || el.tag === 'ol') return 'item-list';
-	return undefined;
+	return inferBlockRole(partName, el, elements);
 }
 
 /** Pure: classifies a rendered shared component into a canonical UI primitive role. */

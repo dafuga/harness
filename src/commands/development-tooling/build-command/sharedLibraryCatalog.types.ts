@@ -13,7 +13,8 @@ export type SharedPrimitiveRole =
 	| 'detail-row'
 	| 'label-value-pair'
 	| 'progress-bar'
-	| 'item-list';
+	| 'item-list'
+	| 'message-bubble';
 
 export type SharedLibraryEntry = {
 	name: string;

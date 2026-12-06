@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-06T17:09:48.903Z","name":"nteq22-plan-close-dupes-bubbles","goal":"Fix plan command: never merge close X with Send, prevent main/shared duplicates and Reusable control in main, and map chat bubbles to MessageBubble instead of CardFrame","template":"bug-fix","templateLineage":["bug-fix"]}

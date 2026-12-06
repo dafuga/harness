@@ -28,10 +28,12 @@ export type CheckInput = {
 	main: { name?: string; description?: string; image: string }[];
 	shared: {
 		name?: string;
+		description?: string;
 		image: string;
 		decision: string;
 		designMatch: string | null;
 		usedBy?: string[];
+		styleVariants?: { label?: string; elementId?: string }[];
 	}[];
 	data: unknown[];
 	generation: { steps: { stage: string; costUsd: number }[]; costUsd: number };
