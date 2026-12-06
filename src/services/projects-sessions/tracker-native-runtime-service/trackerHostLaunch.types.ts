@@ -12,6 +12,7 @@ import type {
 	TrackerReceiptUsage
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
+import type { TrackerClaudeSandboxContext } from '../../../adapters/projects-sessions/tracker-tmux-adapter/trackerClaudeSandboxProfile.types';
 import type { TrackerHostRepository } from './nativeTrackerHostEffects.types';
 import type { claudeStartupFailure, hostSession, hostStart } from './trackerHostLaunchSchema';
 
@@ -47,6 +48,7 @@ export type TrackerHostStartReply = z.infer<typeof hostStart>;
 export type TrackerHostStartRequest = TrackerHostTarget & {
 	node: string;
 	itemId: string;
+	itemKind?: string;
 	runId: number;
 	key: string;
 	selection: TrackerProviderSelection;
@@ -59,6 +61,8 @@ export type TrackerHostStartRequest = TrackerHostTarget & {
 	sessionName?: string;
 	/** The crashed attempt on this computer whose checkout and conversation this one continues. */
 	resume?: { key: string };
+	/** Sandbox filesystem/network scope resolved by the managed host launcher. */
+	sandbox?: TrackerClaudeSandboxContext;
 };
 
 export interface TrackerHostLaunchPort {

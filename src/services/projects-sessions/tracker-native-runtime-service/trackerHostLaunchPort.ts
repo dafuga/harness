@@ -89,6 +89,7 @@ export async function startTrackerHost(
 		node: string;
 		route: TrackerHostTarget;
 		reservation: TrackerReservedStart;
+		itemKind?: string;
 		brief: string;
 		cpuBudget?: number;
 		sessionName?: string;
@@ -100,6 +101,7 @@ export async function startTrackerHost(
 		node,
 		route,
 		reservation: { run, key, selection },
+		itemKind,
 		brief,
 		cpuBudget,
 		sessionName,
@@ -109,6 +111,7 @@ export async function startTrackerHost(
 		{
 			node,
 			itemId: run.item_id,
+			...(itemKind && { itemKind }),
 			runId: run.id,
 			key,
 			selection,

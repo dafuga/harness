@@ -91,7 +91,12 @@ async function startManagedSession(
 	const briefPath = join(runDirectory, 'brief.md');
 	// Resolved before the attempt is reserved, so a broken link leaves nothing behind.
 	const { trackerBin, trackerExecutable, profiles } = executables();
-	const command = await trackerManagedProviderCommand(profiles, input, briefPath, platform);
+	const command = await trackerManagedProviderCommand(
+		profiles,
+		withSandboxContext(input, runDirectory, directory),
+		briefPath,
+		platform
+	);
 	if (!command || !validStartInput(input)) return { status: 'rejected' };
 	const rejected = existsSync(runDirectory)
 		? undefined
@@ -121,6 +126,16 @@ async function startManagedSession(
 	// tmux can fail after the worker ran, so its refusal only counts without a session.
 	if (!session && refusal) throw new Error(refusal);
 	return managedStartReply(session);
+}
+
+function withSandboxContext(
+	input: TrackerHostStartRequest,
+	runDirectory: string,
+	stateDirectory: string
+): TrackerHostStartRequest {
+	if (input.sandbox) return input;
+	const worktree = 'workdir' in input ? input.workdir : join(runDirectory, 'worktree');
+	return { ...input, sandbox: { worktree, stateDirectory } };
 }
 
 function managedStartReply(session: TrackerHostSession | undefined): TrackerHostStartReply {
