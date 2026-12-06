@@ -31,9 +31,9 @@ export class SharedCheckCache {
 	constructor(
 		private readonly queue: CheckQueue,
 		private readonly candidate: CandidateTree,
-		remote: string | undefined = defaultCacheRemote(candidate.repo)
+		remote: string | null | undefined = defaultCacheRemote(candidate.repo)
 	) {
-		this.remote = remote;
+		this.remote = remote ?? undefined;
 	}
 
 	readShared(checks: readonly SharedCheck[]): void {
