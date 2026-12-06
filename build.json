@@ -3813,7 +3813,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.7346097500000002,
   "inventoryMinutes": 0.06958748738333334,
   "taskBuild": {
@@ -4744,6 +4744,9 @@
           "props": "{ label }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-VaultRequestReviewDialog/.cache/harness/part-tester/VaultRequestReviewDialog/run-d3et16/sheet.png"
     }
   }
 }
