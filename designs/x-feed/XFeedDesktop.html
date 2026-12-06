@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="artboard-size" content="1440x900" /><title>X feed: Following on the web and Mac (desktop)</title>
+<style>:root {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #b2b8bf;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #228065;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #ad434b;
+	--hx-color-info: #4875a4;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-text: #0d1a26;
+	--hx-color-border: #d2d6dc;
+	--hx-color-primary-soft: #f3c33b38;
+	--hx-color-primary-tint: #f3c33b57;
+	--hx-color-primary-wash: #f3c33b24;
+	--hx-color-primary-line: #6e612f73;
+	--hx-color-direct: #f2e0a8;
+	--hx-color-primary-light: #ba9936;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-success-soft: #34d3992e;
+	--hx-color-success-line: #22806566;
+	--hx-color-added: #a9c8b7;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
+	--hx-color-error-soft: #f2545b1f;
+	--hx-color-error-line: #ad434b66;
+	--hx-color-removed: #dab3ae;
+	--hx-color-info-soft: #73b7ff29;
+	--hx-color-info-line: #4875a466;
+	--hx-color-indirect: #b7c4cd;
+	--hx-color-scrim: #f2efe3db;
+	--hx-color-scrim-strong: #f2efe3db;
+	--hx-color-shadow: #0d1a2629;
+	--hx-color-surface-raised: #e4e8ed;
+	--hx-color-hover: #0d1a260d;
+	--hx-color-selected: #0d1a2614;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-accent: #6e612f;
+	--hx-shadow-popover: 0 8px 24px #0d1a2629;
+	--hx-shadow-overlay: 0 16px 40px #0d1a2629;
+	--hx-shadow-dialog: 0 24px 80px #0d1a2629;
+	--hx-shadow-sheet: 0 -24px 64px #0d1a2629;
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #2c4259;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #34d399;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-info: #73b7ff;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-primary-soft: #f3c33b1f;
+	--hx-color-primary-tint: #f3c33b38;
+	--hx-color-primary-wash: #f3c33b0f;
+	--hx-color-primary-line: #f3c33b73;
+	--hx-color-direct: #5e552d;
+	--hx-color-primary-light: #f3d06b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-success-soft: #34d39924;
+	--hx-color-success-line: #34d39966;
+	--hx-color-added: #1b5b4e;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
+	--hx-color-error-soft: #f2545b24;
+	--hx-color-error-line: #f2545b66;
+	--hx-color-removed: #5d2e39;
+	--hx-color-info-soft: #73b7ff24;
+	--hx-color-info-line: #73b7ff66;
+	--hx-color-indirect: #315172;
+	--hx-color-scrim: #0d1a26cc;
+	--hx-color-scrim-strong: #0d1a26eb;
+	--hx-color-shadow: #0d1a26e6;
+	--hx-color-surface-raised: #14273a;
+	--hx-color-hover: #f2f5fa0d;
+	--hx-color-selected: #f2f5fa14;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-accent: #f3c33b;
+	--hx-shadow-popover: 0 8px 24px #0d1a26e6;
+	--hx-shadow-overlay: 0 16px 40px #0d1a26e6;
+	--hx-shadow-dialog: 0 24px 80px #0d1a26e6;
+	--hx-shadow-sheet: 0 -24px 64px #0d1a26e6;
+	color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--hx-color-background);color:var(--hx-color-text);font-family:system-ui,-apple-system,"Helvetica Neue",sans-serif;font-size:15px;line-height:1.45}
+.shell{display:flex;height:100%}
+.rail{width:200px;flex:none;border-right:1px solid var(--hx-color-border);padding:24px 16px;display:grid;align-content:start;gap:4px;background:var(--hx-color-surface)}
+.rail .brand{font-weight:700;margin-bottom:16px}
+.rail a{display:block;padding:8px 10px;border-radius:8px;color:var(--hx-color-text-supporting);text-decoration:none}
+.rail a[aria-current]{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.main{flex:1;min-width:0;padding:32px 40px;overflow:hidden}
+.col{width:min(100%,592px);margin:0 auto;display:grid;gap:24px;overflow-wrap:anywhere}
+.heading{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+h1,h2,p{margin:0}
+h1{font-size:24px;font-weight:700}
+h2{font-size:17px;font-weight:650}
+.pill{display:inline-flex;align-items:center;min-height:24px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em;background:var(--hx-color-warning-soft);color:var(--hx-color-warning);border:1px solid var(--hx-color-warning-line)}
+.muted{color:var(--hx-color-text-muted)}
+.sources{display:flex;flex-wrap:wrap;gap:8px}
+.chip-btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);font:inherit;font-weight:550;display:inline-flex;align-items:center}
+.chip-btn[aria-pressed="true"]{background:var(--hx-color-selected);border-color:var(--hx-color-accent);font-weight:700}
+.chip-btn[disabled]{color:var(--hx-color-text-muted)}
+.notice{padding:12px 14px;border-radius:10px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);color:var(--hx-color-text-supporting)}
+.notice.alert{border-color:var(--hx-color-error-line);background:var(--hx-color-error-soft);color:var(--hx-color-text)}
+.notice.status{border-color:var(--hx-color-info-line);background:var(--hx-color-info-soft)}
+.results{display:grid;gap:12px}
+.posts{list-style:none;margin:0;padding:0}
+.post{padding:16px 0;border-top:1px solid var(--hx-color-border);display:grid;gap:6px}
+.author{color:var(--hx-color-accent);font-weight:650;text-decoration:none}
+.post p{color:var(--hx-color-text)}
+.meta{font-size:12px;color:var(--hx-color-text-muted)}
+.phone-frame{width:390px;height:844px;overflow:hidden;background:var(--hx-color-background);display:flex;flex-direction:column}
+.phone-frame .top{padding:20px 16px 12px;border-bottom:1px solid var(--hx-color-border);display:grid;gap:12px}
+.phone-frame .body{padding:16px;flex:1;overflow:hidden}
+.phone-frame .tabs{display:flex;justify-content:space-around;border-top:1px solid var(--hx-color-border);padding:8px 0 14px;color:var(--hx-color-text-muted);font-size:12px;background:var(--hx-color-surface)}
+.phone-frame .tabs span[aria-current]{color:var(--hx-color-text);font-weight:700}
+.state-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:100%}
+.state{display:grid;gap:12px;align-content:start;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;padding:20px}
+.state .label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hx-color-text-muted)}
+</style></head><body class="" style="position:relative;width:1440px;height:900px;overflow:hidden"><div class="shell"><nav class="rail" aria-label="Pages"><div class="brand">Harness Hub</div><span>Home</span><span>Tasks</span><span>Reminders</span><span>Agents</span><span aria-current="page">X feed</span><span>More</span></nav><main class="main"><div class="col"><div class="heading"><h1>X feed</h1><span class="pill">MOCK</span></div><div class="sources" role="group" aria-label="Read an X feed"><span class="chip-btn" role="button" aria-pressed="true">Following</span><span class="chip-btn" role="button" aria-pressed="false">For You</span><span class="chip-btn" role="button" aria-pressed="false">Mentions</span><span class="chip-btn" role="button" aria-pressed="false">Bookmarks</span><span class="chip-btn" role="button" aria-pressed="false">List posts</span></div><section class="results" aria-label="Following"><h2>Following</h2><ul class="posts"><li class="post"><span class="author">Ada Sample (@ada_sample)</span><p>Shipped the draft of the release notes. Two open questions left for review tomorrow.</p><span class="meta">2h ago · opens on X</span></li><li class="post"><span class="author">Ben Example (@ben_example)</span><p>Reading list for the weekend: three papers on scheduling and one on retries.</p><span class="meta">4h ago · opens on X</span></li><li class="post"><span class="author">Cara Demo (@cara_demo)</span><p>Anyone have a good checklist for moving a database between regions?</p><span class="meta">6h ago · opens on X</span></li><li class="post"><span class="author">Dev Placeholder (@dev_placeholder)</span><p>Benchmarks are in. The cache hit rate went up after the change.</p><span class="meta">9h ago · opens on X</span></li></ul></section></div></main></div></body></html>
