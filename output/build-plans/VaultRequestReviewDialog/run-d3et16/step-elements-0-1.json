@@ -1,0 +1,103 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Request details section\",\"description\":\"Top request card: the 'Request' heading (e41); six repeated label/value items grouped together (e42–e61): Broker Atlas-Mac, Service github.com, Action Sign in, Account daniel@github (note: \\\"Comes from the vault item 'GitHub'.\\\"), Tracker item TRK-2041, and Session s-7f3a; then the request summary 'Push the design branch for Harness UI Work' (e62) and the note 'Verification code only · No password is sent' (e63).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Time left indicator\",\"description\":\"Row labeled 'Time left' with the countdown value '42s' (e64–e66) at the end of the request card.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Session key fingerprint section\",\"description\":\"Heading 'Session key fingerprint' (e68) followed by the fingerprint value 'SHA256:4f:9a:1c:7e:22:b0' (e69).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Command details disclosure\",\"description\":\"Button labeled 'Command details' with an icon (e70–e71), with the command details list beneath it (e73–e84): the repeated command lines 'git', 'push', 'origin' and 'design/j8xn9q-missing-screens' (e74–e77), then the Directory '/home/harness/projects/harness' and Linux UID '1001' items (e78–e84).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Verification code section\",\"description\":\"Heading 'Required verification code' (e86) followed by one text input with the accessible label 'One-time code' (e87).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Approve with Touch ID button\",\"description\":\"Wide button labeled 'Approve with Touch ID' with an icon (e89–e90), in the action row (e88) before the Deny button.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Deny button\",\"description\":\"Button labeled 'Deny' (e92), in the same action row (e88) after the Approve with Touch ID button.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Details list\",\"description\":\"List of the request's label and value pairs: Broker, Service, Action, Account, Tracker item and Session.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label and value pair\",\"description\":\"Label text with its value text. Shown for each request detail, for the Time left label with its 42s value, and for the Directory and Linux UID values in the command details. The Account pair also shows an extra caption line.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Action button\",\"description\":\"Button with a text label, covering primary, secondary and plain variants. Shown as the primary 'Approve with Touch ID' action with an icon, the 'Deny' action with text only, and the plain 'Command details' disclosure with an icon that expands the command details.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Text input\",\"description\":\"Text field labeled 'One-time code' in the verification code section. It shows no entered text in the design.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne34|-|div|dialog|Review request||680x936\ne35|e34|div||||680x72\ne36|e35|h1|||Review request|152x24\ne37|e35|button||Close||40x40\ne38|e37|svg||||16x16\ne40|e34|div||||680x344\ne41|e40|h2|||Request|632x16\ne42|e40|div||||632x144\ne43|e42|div||||304x32\ne44|e43|div|||Broker|304x16\ne45|e43|div|||Atlas-Mac|304x16\ne46|e42|div||||304x32\ne47|e46|div|||Service|304x16\ne48|e46|div|||github.com|304x16\ne49|e42|div||||304x48\ne50|e49|div|||Action|304x16\ne51|e49|div|||Sign in|304x16\ne52|e42|div||||304x48\ne53|e52|div|||Account|304x16\ne54|e52|div|||daniel@github|304x16\ne55|e52|div|||Comes from the vault item 'GitHub'.|304x16\ne56|e42|div||||304x32\ne57|e56|div|||Tracker item|304x16\ne58|e56|div|||TRK-2041|304x16\ne59|e42|div||||304x32\ne60|e59|div|||Session|304x16\ne61|e59|div|||s-7f3a|304x16\ne62|e40|div|||Push the design branch for Harness UI Work|632x40\ne63|e40|div|||Verification code only · No password is sent|632x16\ne64|e40|div||||632x32\ne65|e64|span|||Time left|48x16\ne66|e64|span|||42s|48x24\ne67|e34|div||||680x320\ne68|e67|h2|||Session key fingerprint|632x16\ne69|e67|span|||SHA256:4f:9a:1c:7e:22:b0|632x40\ne70|e67|button|||Command details|632x40\nt36|e70|text|||Command details|632x40\ne71|e70|svg||||16x16\ne73|e67|div||||632x160\ne74|e73|div|||git|608x16\ne75|e73|div|||push|608x16\ne76|e73|div|||origin|608x16\ne77|e73|div|||design/j8xn9q-missing-screens|608x16\ne78|e73|div||||608x48\ne79|e78|div||||232x32\ne80|e79|div|||Directory|232x16\ne81|e79|div|||/home/harness/projects/harness|232x16\ne82|e78|div||||56x32\ne83|e82|div|||Linux UID|56x16\ne84|e82|div|||1001|56x16\ne85|e34|div||||680x112\ne86|e85|h2|||Required verification code|632x16\ne87|e85|input||One-time code||632x48\ne88|e34|div||||680x88\ne89|e88|button|||Approve with Touch ID|544x48\nt55|e89|text|||Approve with Touch ID|544x48\ne90|e89|svg||||16x16\ne92|e88|button|||Deny|80x48",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.009591,
+    "minutes": 1.5528107501333346,
+    "queuedMinutes": 0.3272260485333313,
+    "usage": {
+      "input_tokens": 3885,
+      "output_tokens": 18405,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Request details section",
+        "ids": [
+          "e41",
+          "e42",
+          "e62",
+          "e63"
+        ]
+      },
+      {
+        "name": "Time left indicator",
+        "ids": [
+          "e64"
+        ]
+      },
+      {
+        "name": "Session key fingerprint section",
+        "ids": [
+          "e68",
+          "e69"
+        ]
+      },
+      {
+        "name": "Command details disclosure",
+        "ids": [
+          "e70",
+          "e73"
+        ]
+      },
+      {
+        "name": "Verification code section",
+        "ids": [
+          "e85"
+        ]
+      },
+      {
+        "name": "Approve with Touch ID button",
+        "ids": [
+          "e89"
+        ]
+      },
+      {
+        "name": "Deny button",
+        "ids": [
+          "e92"
+        ]
+      },
+      {
+        "name": "Details list",
+        "ids": [
+          "e42"
+        ]
+      },
+      {
+        "name": "Label and value pair",
+        "ids": [
+          "e43"
+        ]
+      },
+      {
+        "name": "Action button",
+        "ids": [
+          "e92"
+        ]
+      },
+      {
+        "name": "Text input",
+        "ids": [
+          "e87"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

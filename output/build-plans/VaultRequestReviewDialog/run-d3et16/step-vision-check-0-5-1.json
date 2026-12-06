@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Verification code section\",\"description\":\"Heading 'Required verification code' (e86) followed by one text input with the accessible label 'One-time code' (e87).\",\"contains\":[\"h2: Required verification code\",\"input\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":4},{\"name\":\"Approve with Touch ID button\",\"description\":\"Wide button labeled 'Approve with Touch ID' with an icon (e89–e90), in the action row (e88) before the Deny button.\",\"contains\":[\"button: Approve with Touch ID\",\"svg\"],\"holdsWhole\":[\"button\"],\"section\":true},{\"name\":\"Deny button\",\"description\":\"Button labeled 'Deny' (e92), in the same action row (e88) after the Approve with Touch ID button.\",\"contains\":[\"button: Deny\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":3},{\"name\":\"Details list\",\"description\":\"List of the request's label and value pairs: Broker, Service, Action, Account, Tracker item and Session.\",\"contains\":[\"div: Broker\",\"div: Atlas-Mac\",\"div: Service\",\"div: github.com\",\"div: Action\",\"div: Sign in\",\"div: Account\",\"div: daniel@github\",\"div: Comes from the vault item 'GitHub'.\",\"div: Tracker item\",\"div: TRK-2041\",\"div: Session\",\"div: s-7f3a\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Label and value pair\",\"description\":\"Label text with its value text. Shown for each request detail, for the Time left label with its 42s value, and for the Directory and Linux UID values in the command details. The Account pair also shows an extra caption line.\",\"contains\":[\"div: Broker\",\"div: Atlas-Mac\"],\"holdsWhole\":[\"div\"],\"enlarged\":2}]",
+    "images": [
+      "792b84e6c05c318a155f07210542a9398c5a2fafa5508e4f4144637973837e49",
+      "435fd069e127388ed2e63d2803cd4b91c0ba4390165cea8b464ce6de1412cebd",
+      "5be959496a7ae393fdc20e96bbd13db4b3f1729635210e78f9cff72985baed29",
+      "80130b865e64f220016c629b33edafee5fd0eb46065371402c63705d6b79ce6f",
+      "b93f378c4959939454ab6f153e7460512866567637148707f086d77a0bdad781"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0049086,
+    "minutes": 1.7948491766166679,
+    "queuedMinutes": 1.1355016974666698,
+    "usage": {
+      "input_tokens": 3161,
+      "output_tokens": 9185,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Verification code section",
+        "problem": "none",
+        "reason": "The heading and the empty one-time code input are both whole within the section's edges. The four similar sections beside it are not named in its description, so nothing is clipped."
+      },
+      {
+        "name": "Approve with Touch ID button",
+        "problem": "none",
+        "reason": "The whole wide button shows all four rounded corners, the check icon and the 'Approve with Touch ID' label. The Deny button is only a position reference and is not in the crop."
+      },
+      {
+        "name": "Deny button",
+        "problem": "none",
+        "reason": "The whole outlined Deny button shows all four rounded edges at its 3x enlargement. No neighbouring button or other content is in the crop."
+      },
+      {
+        "name": "Details list",
+        "problem": "none",
+        "reason": "All six label and value pairs, Broker through Session, are visible in full, including the Account caption. Nothing outside the list appears in the crop."
+      },
+      {
+        "name": "Label and value pair",
+        "problem": "none",
+        "reason": "The Broker label with its Atlas-Mac value is complete. As an intact representative instance it suffices, and no caption or neighbouring pair appears."
+      }
+    ]
+  },
+  "validation": "passed"
+}

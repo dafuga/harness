@@ -1,0 +1,45 @@
+{
+  "components": [
+    {
+      "name": "Details list",
+      "description": "List of the request's label and value pairs: Broker, Service, Action, Account, Tracker item and Session.",
+      "usedBy": [
+        "Request details section"
+      ],
+      "decision": "reuse",
+      "library": "DetailsList"
+    },
+    {
+      "name": "Label and value pair",
+      "description": "Label text with its value text. Shown for each request detail, for the Time left label with its 42s value, and for the Directory and Linux UID values in the command details. The Account pair also shows an extra caption line.",
+      "usedBy": [
+        "Details list",
+        "Time left indicator",
+        "Command details disclosure"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "Action button",
+      "description": "Button with a text label, covering primary, secondary and plain variants. Shown as the primary 'Approve with Touch ID' action with an icon, the 'Deny' action with text only, and the plain 'Command details' disclosure with an icon that expands the command details.",
+      "usedBy": [
+        "Approve with Touch ID button",
+        "Deny button",
+        "Command details disclosure"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text input",
+      "description": "Text field labeled 'One-time code' in the verification code section. It shows no entered text in the design.",
+      "usedBy": [
+        "Verification code section"
+      ],
+      "decision": "reuse",
+      "library": "TextInput"
+    }
+  ],
+  "notes": []
+}

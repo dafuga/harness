@@ -1,0 +1,1346 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "VaultRequestReviewDialog",
+    "designRevision": "22d3280a664900ee78d936529cc3b0df091925bd",
+    "approvalItem": "kxde3ng6rs",
+    "imageFolder": "output/build-plans/VaultRequestReviewDialog/run-d3et16",
+    "pictures": [
+      {
+        "name": "VaultRequestReviewDialog",
+        "file": "artboard-0.png",
+        "sha256": "cb713ede49c8a3a66c4ef94c17b4ebec40061cc57a7c714ec8e19aa66c683023",
+        "width": 1440,
+        "height": 1240,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "089f8f594c149f471358cc7933ae6f7b88d70cc4e6282abde0fc0a6165f4e4e7",
+        "width": 1440,
+        "height": 1240,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "c6bbad96ca87154b8cd5875d7850ef5d06a90123ba4cbb2064bdb4f326bfbf79",
+        "width": 680,
+        "height": 938,
+        "x": 500,
+        "y": 96
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "8b7838b9dbdb5e327dc43284ff60ef9bcb2f01ba021057f1f59d69fb2054725e",
+        "width": 678,
+        "height": 77,
+        "x": 501,
+        "y": 97
+      },
+      {
+        "name": "Request details section",
+        "file": "main-0.png",
+        "sha256": "8fb946aa1674bb9c1620c9b9e4e4b3965980fea32554d3049fcc56647c3fbbc3",
+        "width": 638,
+        "height": 265,
+        "x": 521,
+        "y": 186
+      },
+      {
+        "name": "Time left indicator",
+        "file": "main-1.png",
+        "sha256": "dff121e8b7de4fee53623d8854e8dc4da50395a99ce91f5e3dce9fd19e40ce15",
+        "width": 638,
+        "height": 42,
+        "x": 521,
+        "y": 455
+      },
+      {
+        "name": "Session key fingerprint section",
+        "file": "main-2.png",
+        "sha256": "8b4ab9d4b06c50bf50d4d80ff59c36c415f009779a1a2415303e9d35f3ec69a3",
+        "width": 638,
+        "height": 73,
+        "x": 521,
+        "y": 530
+      },
+      {
+        "name": "Command details disclosure",
+        "file": "main-3.png",
+        "sha256": "8818ad0267a22fbeb97f789889f8046b50a15a69cbd156bb31f71a8f8fbe730c",
+        "width": 638,
+        "height": 212,
+        "x": 521,
+        "y": 607
+      },
+      {
+        "name": "Verification code section",
+        "file": "main-4.png",
+        "sha256": "9ede06a56e4da61f35e5fa8dea513f1b0d089bfdd6ddc2a60ae52b6f79448d49",
+        "width": 678,
+        "height": 121,
+        "x": 501,
+        "y": 832
+      },
+      {
+        "name": "Approve with Touch ID button",
+        "file": "main-5.png",
+        "sha256": "209600d388d46fc1fceb44ef44fba30824d3e16304916ec3608ff1f728bd0d6f",
+        "width": 549,
+        "height": 52,
+        "x": 521,
+        "y": 965
+      },
+      {
+        "name": "Deny button",
+        "file": "main-6.png",
+        "sha256": "1b09cbf1207baae3ad3f0dec37e2be9cedda5688558f7f2315db7e1f24d3b17b",
+        "width": 86,
+        "height": 52,
+        "x": 1073,
+        "y": 965
+      },
+      {
+        "name": "Details list",
+        "file": "shared-0.png",
+        "sha256": "992448afcd3e0f114ecfcf2b5441e5d51fb9a6e8a39d1dec62c0655a1ec19852",
+        "width": 638,
+        "height": 151,
+        "x": 521,
+        "y": 214
+      },
+      {
+        "name": "Label and value pair",
+        "file": "shared-1.png",
+        "sha256": "9028dc017bdf4e701fc64f5e51e24346357f31daa28799c4e59fdbe7a34ce63f",
+        "width": 311,
+        "height": 42,
+        "x": 521,
+        "y": 214
+      },
+      {
+        "name": "Action button",
+        "file": "shared-2.png",
+        "sha256": "1b09cbf1207baae3ad3f0dec37e2be9cedda5688558f7f2315db7e1f24d3b17b",
+        "width": 86,
+        "height": 52,
+        "x": 1073,
+        "y": 965
+      },
+      {
+        "name": "Text input",
+        "file": "shared-3.png",
+        "sha256": "1e9ac60b6fd41ea29e9b0ef8073f235ae0160adbcb59c846098b489f4f39cceb",
+        "width": 638,
+        "height": 52,
+        "x": 521,
+        "y": 880
+      },
+      {
+        "name": "VaultRequestReviewDialog button",
+        "file": "shared-4.png",
+        "sha256": "b5aab0c37858e02e9583451d7652d64ae13e27b86d02ceabeaf06d0fabb00102",
+        "width": 44,
+        "height": 44,
+        "x": 1115,
+        "y": 111
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.014102799999999999,
+          "minutes": 4.8216798272,
+          "queuedMinutes": 2.9594569046666668,
+          "usage": {
+            "input_tokens": 7038,
+            "output_tokens": 26798,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.012573299999999999,
+          "minutes": 7.604421439866665,
+          "queuedMinutes": 5.93042325385,
+          "usage": {
+            "input_tokens": 4558,
+            "output_tokens": 24235,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.03123,
+          "minutes": 6.530289005849999,
+          "queuedMinutes": 2.273804547750001,
+          "usage": {
+            "input_tokens": 4795,
+            "output_tokens": 61501,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.009591,
+          "minutes": 1.5528107501333346,
+          "queuedMinutes": 0.3272260485333313,
+          "usage": {
+            "input_tokens": 3885,
+            "output_tokens": 18405,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0028696999999999998,
+          "minutes": 1.1264326342333342,
+          "queuedMinutes": 0.7278764034499996,
+          "usage": {
+            "input_tokens": 2442,
+            "output_tokens": 5251,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0049086,
+          "minutes": 1.7948491766166679,
+          "queuedMinutes": 1.1355016974666698,
+          "usage": {
+            "input_tokens": 3161,
+            "output_tokens": 9185,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0187409,
+          "minutes": 4.119963554266666,
+          "queuedMinutes": 1.5540685031833321,
+          "usage": {
+            "input_tokens": 4264,
+            "output_tokens": 36629,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 27.55044638816667,
+      "costUsd": 0.09401630000000001,
+      "artboard": "designs/vault-request-review-dialog/Desktop.html",
+      "artboardBlob": "0202afafd68a742b25c89f964188d258ccb9b42c"
+    },
+    "main": [
+      {
+        "name": "VaultRequestReviewDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Request details section",
+        "description": "Top request card: the 'Request' heading (e41); six repeated label/value items grouped together (e42–e61): Broker Atlas-Mac, Service github.com, Action Sign in, Account daniel@github (note: \"Comes from the vault item 'GitHub'.\"), Tracker item TRK-2041, and Session s-7f3a; then the request summary 'Push the design branch for Harness UI Work' (e62) and the note 'Verification code only · No password is sent' (e63).",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Time left indicator",
+        "description": "Row labeled 'Time left' with the countdown value '42s' (e64–e66) at the end of the request card.",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Session key fingerprint section",
+        "description": "Heading 'Session key fingerprint' (e68) followed by the fingerprint value 'SHA256:4f:9a:1c:7e:22:b0' (e69).",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Command details disclosure",
+        "description": "Button labeled 'Command details' with an icon (e70–e71), with the command details list beneath it (e73–e84): the repeated command lines 'git', 'push', 'origin' and 'design/j8xn9q-missing-screens' (e74–e77), then the Directory '/home/harness/projects/harness' and Linux UID '1001' items (e78–e84).",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Verification code section",
+        "description": "Heading 'Required verification code' (e86) followed by one text input with the accessible label 'One-time code' (e87).",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Approve with Touch ID button",
+        "description": "Wide button labeled 'Approve with Touch ID' with an icon (e89–e90), in the action row (e88) before the Deny button.",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "image": "main-5.png"
+      },
+      {
+        "name": "Deny button",
+        "description": "Button labeled 'Deny' (e92), in the same action row (e88) after the Approve with Touch ID button.",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "image": "main-6.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Details list",
+        "description": "List of the request's label and value pairs: Broker, Service, Action, Account, Tracker item and Session.",
+        "usedBy": [
+          "Request details section"
+        ],
+        "decision": "reuse",
+        "designMatch": "DetailsList",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Label and value pair",
+        "description": "Label text with its value text. Shown for each request detail, for the Time left label with its 42s value, and for the Directory and Linux UID values in the command details. The Account pair also shows an extra caption line.",
+        "usedBy": [
+          "Details list",
+          "Time left indicator",
+          "Command details disclosure"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabelValuePair",
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Action button",
+        "description": "Button with a text label, covering primary, secondary and plain variants. Shown as the primary 'Approve with Touch ID' action with an icon, the 'Deny' action with text only, and the plain 'Command details' disclosure with an icon that expands the command details.",
+        "usedBy": [
+          "Approve with Touch ID button",
+          "Deny button",
+          "Command details disclosure"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-2.png",
+        "sizeVariants": [
+          {
+            "size": "630x39",
+            "width": 630,
+            "height": 39,
+            "elementId": "e70",
+            "usedBy": [
+              "Command details disclosure"
+            ]
+          },
+          {
+            "size": "541x44",
+            "width": 541,
+            "height": 44,
+            "elementId": "e89",
+            "usedBy": [
+              "Approve with Touch ID button"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "bg:rgb(242, 245, 250);fg:rgb(13, 26, 38);border:rgb(212, 218, 227)",
+            "label": "Command details",
+            "elementId": "e70",
+            "usedBy": [
+              "Command details disclosure"
+            ]
+          },
+          {
+            "style": "bg:rgb(243, 195, 59);fg:rgb(13, 26, 38);border:rgb(226, 194, 98)",
+            "label": "Approve with Touch ID",
+            "elementId": "e89",
+            "usedBy": [
+              "Approve with Touch ID button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Text input",
+        "description": "Text field labeled 'One-time code' in the verification code section. It shows no entered text in the design.",
+        "usedBy": [
+          "Verification code section"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextInput",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "VaultRequestReviewDialog button",
+        "description": "The button inside VaultRequestReviewDialog, reading \"Close\".",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-4.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Vault request store / API",
+        "description": "Fetches the pending vault sign-in request for the signed-in account, keeps its last complete snapshot of details, key fingerprint, command and expiry, and reloads it when the request changes.",
+        "usedBy": [
+          "Request details section",
+          "Session key fingerprint section",
+          "Command details disclosure",
+          "Time left indicator",
+          "Approve with Touch ID button",
+          "Deny button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Browser request helper",
+        "description": "Sends the signed-in browser's calls to the hub API with the existing same-origin session cookie, for loading the request and submitting its approval or denial.",
+        "usedBy": [
+          "Vault request store / API",
+          "Approval action"
+        ],
+        "repoPath": "packages/hub/src/utils/browserApi.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Live pending request source",
+        "description": "Delivers updates to vault sign-in requests for the signed-in account on Web, so the store reflects changes while the review dialog is open.",
+        "usedBy": [
+          "Vault request store / API"
+        ],
+        "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Approval action",
+        "description": "Submits approval of the pending request with the entered verification code once biometric confirmation succeeds, submits denial, and reports pending, approved, denied and failed outcomes to the dialog.",
+        "usedBy": [
+          "Approve with Touch ID button",
+          "Deny button",
+          "Verification code section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Request expiry countdown controller",
+        "description": "Counts the seconds left from the request's expiry, marks the request expired when time runs out, and disables approval from that point on.",
+        "usedBy": [
+          "Time left indicator",
+          "Approve with Touch ID button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Review dialog state controller",
+        "description": "Holds the review dialog's open state, whether command details are expanded, and the in-progress verification code entry, and resets them when a different request loads.",
+        "usedBy": [
+          "Command details disclosure",
+          "Verification code section",
+          "Dialog open and close handling"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Verification code check helper",
+        "description": "Pure helper that normalizes the one-time code as it is typed and reports whether the code is complete enough to enable approval.",
+        "usedBy": [
+          "Verification code section",
+          "Approve with Touch ID button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Request display formatter",
+        "description": "Pure helper that formats the session key fingerprint for display, joins the command parts into the displayed command text, and formats remaining seconds as countdown text.",
+        "usedBy": [
+          "Session key fingerprint section",
+          "Command details disclosure",
+          "Time left indicator"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e1",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 1240
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1240
+        },
+        "artboard": "designs/vault-request-review-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 240,
+          "y": 0,
+          "width": 1200,
+          "height": 1240
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e34",
+        "rect": {
+          "x": 500,
+          "y": 96,
+          "width": 680,
+          "height": 938
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1240
+        },
+        "artboard": "designs/vault-request-review-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 500,
+          "y": 170,
+          "width": 680,
+          "height": 864
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "VaultRequestReviewDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e35",
+        "rect": {
+          "x": 501,
+          "y": 97,
+          "width": 678,
+          "height": 73
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1240
+        },
+        "artboard": "designs/vault-request-review-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "VaultRequestReviewDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full-page capture shows the whole primary page the description names: sidebar, Vault header and review dialog are complete, with nothing cut off at any edge.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cb713ede49c8a3a66c4ef94c17b4ebec40061cc57a7c714ec8e19aa66c683023",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e1"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e1.",
+        "sha256": "089f8f594c149f471358cc7933ae6f7b88d70cc4e6282abde0fc0a6165f4e4e7"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e34"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e34.",
+        "sha256": "c6bbad96ca87154b8cd5875d7850ef5d06a90123ba4cbb2064bdb4f326bfbf79"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e35"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e35.",
+        "sha256": "8b7838b9dbdb5e327dc43284ff60ef9bcb2f01ba021057f1f59d69fb2054725e"
+      },
+      {
+        "name": "Request details section",
+        "image": "main-0.png",
+        "elementIds": [
+          "e41",
+          "e42",
+          "e62",
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the Request heading, all six label/value items (Broker, Service, Action, Account with its vault note, Tracker item, Session), the request summary and the verification note. No other section is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8fb946aa1674bb9c1620c9b9e4e4b3965980fea32554d3049fcc56647c3fbbc3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Time left indicator",
+        "image": "main-1.png",
+        "elementIds": [
+          "e64"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole Time left row with its label and the complete 42s pill. Nothing else appears in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dff121e8b7de4fee53623d8854e8dc4da50395a99ce91f5e3dce9fd19e40ce15",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Session key fingerprint section",
+        "image": "main-2.png",
+        "elementIds": [
+          "e68",
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Session key fingerprint' heading and the full SHA256 value box, both complete, with nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8b4ab9d4b06c50bf50d4d80ff59c36c415f009779a1a2415303e9d35f3ec69a3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Command details disclosure",
+        "image": "main-3.png",
+        "elementIds": [
+          "e70",
+          "e73"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the Command details button with its chevron icon and the whole list: git, push, origin, the branch line, and the Directory and Linux UID values. Nothing is cut off or from outside the disclosure.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8818ad0267a22fbeb97f789889f8046b50a15a69cbd156bb31f71a8f8fbe730c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Verification code section",
+        "image": "main-4.png",
+        "elementIds": [
+          "e85"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The heading and the empty one-time code input are both whole within the section's edges. The four similar sections beside it are not named in its description, so nothing is clipped.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9ede06a56e4da61f35e5fa8dea513f1b0d089bfdd6ddc2a60ae52b6f79448d49",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Approve with Touch ID button",
+        "image": "main-5.png",
+        "elementIds": [
+          "e89"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole wide button shows all four rounded corners, the check icon and the 'Approve with Touch ID' label. The Deny button is only a position reference and is not in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "209600d388d46fc1fceb44ef44fba30824d3e16304916ec3608ff1f728bd0d6f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Deny button",
+        "image": "main-6.png",
+        "elementIds": [
+          "e92"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole outlined Deny button shows all four rounded edges at its 3x enlargement. No neighbouring button or other content is in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1b09cbf1207baae3ad3f0dec37e2be9cedda5688558f7f2315db7e1f24d3b17b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Details list",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e42"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "All six label and value pairs, Broker through Session, are visible in full, including the Account caption. Nothing outside the list appears in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "992448afcd3e0f114ecfcf2b5441e5d51fb9a6e8a39d1dec62c0655a1ec19852",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label and value pair",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e43"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Broker label with its Atlas-Mac value is complete. As an intact representative instance it suffices, and no caption or neighbouring pair appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9028dc017bdf4e701fc64f5e51e24346357f31daa28799c4e59fdbe7a34ce63f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Action button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e92"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one whole Deny button: a rounded red-outlined rectangle with its full 'Deny' label. The border is complete on all sides, and one intact representative instance suffices for this non-section part. No neighbouring content appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1b09cbf1207baae3ad3f0dec37e2be9cedda5688558f7f2315db7e1f24d3b17b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text input",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e87"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one whole empty text field: a complete rounded bordered box with a light fill and no entered text. The 'One-time code' label is not in this crop and is not a design element it was cut around, so nothing of the input is missing and nothing extra appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1e9ac60b6fd41ea29e9b0ef8073f235ae0160adbcb59c846098b489f4f39cceb",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "VaultRequestReviewDialog button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e37"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split VaultRequestReviewDialog; whole and not blank.",
+        "model": "code",
+        "sha256": "b5aab0c37858e02e9583451d7652d64ae13e27b86d02ceabeaf06d0fabb00102",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 16,
+    "layout": 3,
+    "main": 8,
+    "shared": 5,
+    "behaviors": 8,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/VaultRequestReviewDialog.json",
+    "artboards": [
+      {
+        "name": "Vault request review: desktop",
+        "path": "designs/vault-request-review-dialog/Desktop.html",
+        "blob": "0202afafd68a742b25c89f964188d258ccb9b42c"
+      },
+      {
+        "name": "Review request: phone",
+        "path": "designs/vault-request-review-dialog/Phone.html",
+        "blob": "bf9ecfdbed73f3563d6d6c9646a504391aca6f85"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Vault request store / API",
+          "description": "Fetches the pending vault sign-in request for the signed-in account, keeps its last complete snapshot of details, key fingerprint, command and expiry, and reloads it when the request changes.",
+          "usedBy": [
+            "Request details section",
+            "Session key fingerprint section",
+            "Command details disclosure",
+            "Time left indicator",
+            "Approve with Touch ID button",
+            "Deny button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Browser request helper",
+          "description": "Sends the signed-in browser's calls to the hub API with the existing same-origin session cookie, for loading the request and submitting its approval or denial.",
+          "usedBy": [
+            "Vault request store / API",
+            "Approval action"
+          ],
+          "repoPath": "packages/hub/src/utils/browserApi.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Live pending request source",
+          "description": "Delivers updates to vault sign-in requests for the signed-in account on Web, so the store reflects changes while the review dialog is open.",
+          "usedBy": [
+            "Vault request store / API"
+          ],
+          "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Approval action",
+          "description": "Submits approval of the pending request with the entered verification code once biometric confirmation succeeds, submits denial, and reports pending, approved, denied and failed outcomes to the dialog.",
+          "usedBy": [
+            "Approve with Touch ID button",
+            "Deny button",
+            "Verification code section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Request expiry countdown controller",
+          "description": "Counts the seconds left from the request's expiry, marks the request expired when time runs out, and disables approval from that point on.",
+          "usedBy": [
+            "Time left indicator",
+            "Approve with Touch ID button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Review dialog state controller",
+          "description": "Holds the review dialog's open state, whether command details are expanded, and the in-progress verification code entry, and resets them when a different request loads.",
+          "usedBy": [
+            "Command details disclosure",
+            "Verification code section",
+            "Dialog open and close handling"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Verification code check helper",
+          "description": "Pure helper that normalizes the one-time code as it is typed and reports whether the code is complete enough to enable approval.",
+          "usedBy": [
+            "Verification code section",
+            "Approve with Touch ID button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Request display formatter",
+          "description": "Pure helper that formats the session key fingerprint for display, joins the command parts into the displayed command text, and formats remaining seconds as countdown text.",
+          "usedBy": [
+            "Session key fingerprint section",
+            "Command details disclosure",
+            "Time left indicator"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Request details section",
+          "description": "Top request card: the 'Request' heading (e41); six repeated label/value items grouped together (e42–e61): Broker Atlas-Mac, Service github.com, Action Sign in, Account daniel@github (note: \"Comes from the vault item 'GitHub'.\"), Tracker item TRK-2041, and Session s-7f3a; then the request summary 'Push the design branch for Harness UI Work' (e62) and the note 'Verification code only · No password is sent' (e63)."
+        },
+        {
+          "name": "Time left indicator",
+          "description": "Row labeled 'Time left' with the countdown value '42s' (e64–e66) at the end of the request card."
+        },
+        {
+          "name": "Session key fingerprint section",
+          "description": "Heading 'Session key fingerprint' (e68) followed by the fingerprint value 'SHA256:4f:9a:1c:7e:22:b0' (e69)."
+        },
+        {
+          "name": "Command details disclosure",
+          "description": "Button labeled 'Command details' with an icon (e70–e71), with the command details list beneath it (e73–e84): the repeated command lines 'git', 'push', 'origin' and 'design/j8xn9q-missing-screens' (e74–e77), then the Directory '/home/harness/projects/harness' and Linux UID '1001' items (e78–e84)."
+        },
+        {
+          "name": "Verification code section",
+          "description": "Heading 'Required verification code' (e86) followed by one text input with the accessible label 'One-time code' (e87)."
+        },
+        {
+          "name": "Approve with Touch ID button",
+          "description": "Wide button labeled 'Approve with Touch ID' with an icon (e89–e90), in the action row (e88) before the Deny button."
+        },
+        {
+          "name": "Deny button",
+          "description": "Button labeled 'Deny' (e92), in the same action row (e88) after the Approve with Touch ID button."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Details list",
+          "description": "List of the request's label and value pairs: Broker, Service, Action, Account, Tracker item and Session.",
+          "usedBy": [
+            "Request details section"
+          ],
+          "decision": "reuse",
+          "library": "DetailsList"
+        },
+        {
+          "name": "Label and value pair",
+          "description": "Label text with its value text. Shown for each request detail, for the Time left label with its 42s value, and for the Directory and Linux UID values in the command details. The Account pair also shows an extra caption line.",
+          "usedBy": [
+            "Details list",
+            "Time left indicator",
+            "Command details disclosure"
+          ],
+          "decision": "reuse",
+          "library": "LabelValuePair"
+        },
+        {
+          "name": "Action button",
+          "description": "Button with a text label, covering primary, secondary and plain variants. Shown as the primary 'Approve with Touch ID' action with an icon, the 'Deny' action with text only, and the plain 'Command details' disclosure with an icon that expands the command details.",
+          "usedBy": [
+            "Approve with Touch ID button",
+            "Deny button",
+            "Command details disclosure"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "sizeVariants": [
+            {
+              "size": "630x39",
+              "width": 630,
+              "height": 39,
+              "elementId": "e70",
+              "usedBy": [
+                "Command details disclosure"
+              ]
+            },
+            {
+              "size": "541x44",
+              "width": 541,
+              "height": 44,
+              "elementId": "e89",
+              "usedBy": [
+                "Approve with Touch ID button"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "bg:rgb(242, 245, 250);fg:rgb(13, 26, 38);border:rgb(212, 218, 227)",
+              "label": "Command details",
+              "elementId": "e70",
+              "usedBy": [
+                "Command details disclosure"
+              ]
+            },
+            {
+              "style": "bg:rgb(243, 195, 59);fg:rgb(13, 26, 38);border:rgb(226, 194, 98)",
+              "label": "Approve with Touch ID",
+              "elementId": "e89",
+              "usedBy": [
+                "Approve with Touch ID button"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Text input",
+          "description": "Text field labeled 'One-time code' in the verification code section. It shows no entered text in the design.",
+          "usedBy": [
+            "Verification code section"
+          ],
+          "decision": "reuse",
+          "library": "TextInput"
+        },
+        {
+          "name": "VaultRequestReviewDialog button",
+          "description": "The button inside VaultRequestReviewDialog, reading \"Close\".",
+          "usedBy": [
+            "VaultRequestReviewDialog"
+          ],
+          "decision": "reuse",
+          "library": "IconOnlyCloseButton"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "VaultRequestReviewDialog",
+      "file": "artboard-0.png",
+      "sha256": "cb713ede49c8a3a66c4ef94c17b4ebec40061cc57a7c714ec8e19aa66c683023",
+      "width": 1440,
+      "height": 1240,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "089f8f594c149f471358cc7933ae6f7b88d70cc4e6282abde0fc0a6165f4e4e7",
+      "width": 1440,
+      "height": 1240,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "c6bbad96ca87154b8cd5875d7850ef5d06a90123ba4cbb2064bdb4f326bfbf79",
+      "width": 680,
+      "height": 938,
+      "x": 500,
+      "y": 96
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "8b7838b9dbdb5e327dc43284ff60ef9bcb2f01ba021057f1f59d69fb2054725e",
+      "width": 678,
+      "height": 77,
+      "x": 501,
+      "y": 97
+    },
+    {
+      "name": "Request details section",
+      "file": "main-0.png",
+      "sha256": "8fb946aa1674bb9c1620c9b9e4e4b3965980fea32554d3049fcc56647c3fbbc3",
+      "width": 638,
+      "height": 265,
+      "x": 521,
+      "y": 186
+    },
+    {
+      "name": "Time left indicator",
+      "file": "main-1.png",
+      "sha256": "dff121e8b7de4fee53623d8854e8dc4da50395a99ce91f5e3dce9fd19e40ce15",
+      "width": 638,
+      "height": 42,
+      "x": 521,
+      "y": 455
+    },
+    {
+      "name": "Session key fingerprint section",
+      "file": "main-2.png",
+      "sha256": "8b4ab9d4b06c50bf50d4d80ff59c36c415f009779a1a2415303e9d35f3ec69a3",
+      "width": 638,
+      "height": 73,
+      "x": 521,
+      "y": 530
+    },
+    {
+      "name": "Command details disclosure",
+      "file": "main-3.png",
+      "sha256": "8818ad0267a22fbeb97f789889f8046b50a15a69cbd156bb31f71a8f8fbe730c",
+      "width": 638,
+      "height": 212,
+      "x": 521,
+      "y": 607
+    },
+    {
+      "name": "Verification code section",
+      "file": "main-4.png",
+      "sha256": "9ede06a56e4da61f35e5fa8dea513f1b0d089bfdd6ddc2a60ae52b6f79448d49",
+      "width": 678,
+      "height": 121,
+      "x": 501,
+      "y": 832
+    },
+    {
+      "name": "Approve with Touch ID button",
+      "file": "main-5.png",
+      "sha256": "209600d388d46fc1fceb44ef44fba30824d3e16304916ec3608ff1f728bd0d6f",
+      "width": 549,
+      "height": 52,
+      "x": 521,
+      "y": 965
+    },
+    {
+      "name": "Deny button",
+      "file": "main-6.png",
+      "sha256": "1b09cbf1207baae3ad3f0dec37e2be9cedda5688558f7f2315db7e1f24d3b17b",
+      "width": 86,
+      "height": 52,
+      "x": 1073,
+      "y": 965
+    },
+    {
+      "name": "Details list",
+      "file": "shared-0.png",
+      "sha256": "992448afcd3e0f114ecfcf2b5441e5d51fb9a6e8a39d1dec62c0655a1ec19852",
+      "width": 638,
+      "height": 151,
+      "x": 521,
+      "y": 214
+    },
+    {
+      "name": "Label and value pair",
+      "file": "shared-1.png",
+      "sha256": "9028dc017bdf4e701fc64f5e51e24346357f31daa28799c4e59fdbe7a34ce63f",
+      "width": 311,
+      "height": 42,
+      "x": 521,
+      "y": 214
+    },
+    {
+      "name": "Action button",
+      "file": "shared-2.png",
+      "sha256": "1b09cbf1207baae3ad3f0dec37e2be9cedda5688558f7f2315db7e1f24d3b17b",
+      "width": 86,
+      "height": 52,
+      "x": 1073,
+      "y": 965
+    },
+    {
+      "name": "Text input",
+      "file": "shared-3.png",
+      "sha256": "1e9ac60b6fd41ea29e9b0ef8073f235ae0160adbcb59c846098b489f4f39cceb",
+      "width": 638,
+      "height": 52,
+      "x": 521,
+      "y": 880
+    },
+    {
+      "name": "VaultRequestReviewDialog button",
+      "file": "shared-4.png",
+      "sha256": "b5aab0c37858e02e9583451d7652d64ae13e27b86d02ceabeaf06d0fabb00102",
+      "width": 44,
+      "height": 44,
+      "x": 1115,
+      "y": 111
+    }
+  ]
+}
