@@ -4047,7 +4047,16 @@
         "task": "build-cpgf7gm5rq-private-browser-viewer-remote-page-viewer",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-cpgf7gm5rq-private-browser-viewer-remote-page-viewer for hub.component.planning-collaboration-private-browser-viewer-remote-page-viewer at 0700387cad7c07e3f1c0152dd2d92e4f85dd745a",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.04179643958333569
+          }
+        ],
         "module": "hub.component.planning-collaboration-private-browser-viewer-remote-page-viewer",
         "registered": "0700387cad7c07e3f1c0152dd2d92e4f85dd745a",
         "scaffold": "atomic"
