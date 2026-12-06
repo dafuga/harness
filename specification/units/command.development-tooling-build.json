@@ -377,6 +377,8 @@
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
+			"src/commands/development-tooling/build-command/reviewFeedback.ts",
+			"src/commands/development-tooling/build-command/reviewFeedback.types.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.ts",
@@ -937,6 +939,7 @@
 			"designPage",
 			"drawPageDesign",
 			"PageDrawOptions",
+			"DesignRework",
 			"DrawAdapters",
 			"PageRun",
 			"DrawnPage",
@@ -1705,6 +1708,17 @@
 			"Pass",
 			"Label",
 			"Row",
+			"extractReviewWords",
+			"parseReviewFeedback",
+			"findReviewFeedback",
+			"latestPlanReviewItem",
+			"withReviewFeedback",
+			"readReviewedArtboards",
+			"ReviewKind",
+			"ReviewQuery",
+			"ReviewFeedback",
+			"ReviewedBoard",
+			"ReviewItemSnapshot",
 			"allNames",
 			"named",
 			"selectElements",
@@ -6402,6 +6416,11 @@
 				"required": false
 			},
 			{
+				"name": "generateDesignPlan.feedback",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "designResult.name",
 				"type": "string",
 				"required": true,
@@ -10739,6 +10758,71 @@
 				"type": "Label[]",
 				"required": true,
 				"description": "Component names and visual descriptions in matching row order."
+			},
+			{
+				"name": "extractReviewWords.answer",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseReviewFeedback.raw",
+				"type": "ReviewItemSnapshot",
+				"required": true
+			},
+			{
+				"name": "parseReviewFeedback.kind",
+				"type": "ReviewKind",
+				"required": true
+			},
+			{
+				"name": "findReviewFeedback.call",
+				"type": "DesignTrackerCall",
+				"required": true
+			},
+			{
+				"name": "findReviewFeedback.query",
+				"type": "ReviewQuery",
+				"required": true
+			},
+			{
+				"name": "latestPlanReviewItem.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "latestPlanReviewItem.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withReviewFeedback.prompt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withReviewFeedback.feedback",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "readReviewedArtboards.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readReviewedArtboards.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readReviewedArtboards.canvas",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readReviewedArtboards.commit",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "allNames.items",
@@ -21330,6 +21414,11 @@
 						"name": "generateDesignPlan.replies",
 						"type": "string",
 						"required": false
+					},
+					{
+						"name": "generateDesignPlan.feedback",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -30984,6 +31073,149 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "extractReviewWords",
+				"inputs": [
+					{
+						"name": "extractReviewWords.answer",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractReviewWords",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseReviewFeedback",
+				"inputs": [
+					{
+						"name": "parseReviewFeedback.raw",
+						"type": "ReviewItemSnapshot",
+						"required": true
+					},
+					{
+						"name": "parseReviewFeedback.kind",
+						"type": "ReviewKind",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseReviewFeedback",
+						"type": "ReviewFeedback | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "findReviewFeedback",
+				"inputs": [
+					{
+						"name": "findReviewFeedback.call",
+						"type": "DesignTrackerCall",
+						"required": true
+					},
+					{
+						"name": "findReviewFeedback.query",
+						"type": "ReviewQuery",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findReviewFeedback",
+						"type": "Promise<ReviewFeedback | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "latestPlanReviewItem",
+				"inputs": [
+					{
+						"name": "latestPlanReviewItem.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "latestPlanReviewItem.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "latestPlanReviewItem",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withReviewFeedback",
+				"inputs": [
+					{
+						"name": "withReviewFeedback.prompt",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withReviewFeedback.feedback",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "withReviewFeedback",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "readReviewedArtboards",
+				"inputs": [
+					{
+						"name": "readReviewedArtboards.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readReviewedArtboards.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readReviewedArtboards.canvas",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readReviewedArtboards.commit",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "readReviewedArtboards",
+						"type": "Promise<ReviewedBoard[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "allNames",

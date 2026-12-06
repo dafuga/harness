@@ -5,6 +5,12 @@ export interface MockDesignItem {
 	id: string;
 	title: string;
 	project: string;
+	question?: string;
+	needs_daniel?: boolean;
+	resolved?: boolean;
+	answer?: string;
+	answered_by?: string;
+	attachments?: { kind: string; url: string }[];
 	planning?: { artifacts: Record<string, unknown> };
 }
 

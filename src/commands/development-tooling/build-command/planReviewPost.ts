@@ -37,7 +37,9 @@ export async function postPlanReview(root: string, plan: PostedPlan, options: Pl
 	const readColours = options.readColourRoles ?? planNewColourRoles;
 	const colourRoles = await readColours(root, plan, options.target);
 	const doc = await writeReviewDocument(root, plan, options, colourRoles);
-	const item = await resolveTitledItem(`Review plan: ${plan.name}`, call, { later: true });
+	const item = options.item
+		? { id: options.item }
+		: await resolveTitledItem(`Review plan: ${plan.name}`, call, { later: true });
 	const marks = await planMarksDigest(root, plan.folder);
 	const question = planReviewQuestion(commit, marks);
 	await call(['flag', item.id, question, ...choices, '--force', '--doc', doc]);
