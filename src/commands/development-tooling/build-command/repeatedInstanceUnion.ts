@@ -114,3 +114,74 @@ export function dropRepeatedInstanceUnions(
 	pruneUsedBy(stages, dropped, pageName);
 	return files;
 }
+
+function unwrapSingleChild(kids: Map<string, RenderedItem[]>, el: RenderedItem): RenderedItem {
+	let cur = el;
+	while (!cur.painted) {
+		const next = kids.get(cur.id) ?? [];
+		if (next.length !== 1) break;
+		cur = next[0];
+	}
+	return cur;
+}
+
+function findRedundantWrapper(
+	stages: PlanSections,
+	singles: Map<string, SharedSingle>,
+	kids: Map<string, RenderedItem[]>,
+	tree: (el: RenderedItem) => string
+): { name: string; parent: string } | undefined {
+	const sharedNames = new Set(stages.shared.components.map((c) => c.name));
+	for (const part of stages.shared.components) {
+		if (part.usedBy.length !== 1 || !sharedNames.has(part.usedBy[0])) continue;
+		const own = singles.get(part.name);
+		if (!own || own.el.painted) continue;
+		const children = kids.get(own.el.id) ?? [];
+		if (!children.length) continue;
+		const childShapes = children.map((child) => tree(unwrapSingleChild(kids, child)));
+		const covered = stages.shared.components.some((inner) => {
+			if (inner.name === part.name || !inner.usedBy.includes(part.name)) return false;
+			const target = singles.get(inner.name);
+			return Boolean(target && childShapes.every((shape) => shape === target.shape));
+		});
+		if (covered) return { name: part.name, parent: part.usedBy[0] };
+	}
+	return undefined;
+}
+
+/**
+ * Pure: drops unpainted single-use shared wrappers nested inside another shared component when
+ * every child is already covered by an inner shared part (e.g. Card > List > Row > LabelValuePair),
+ * forwarding `usedBy` to the outer shared parent and returning dropped picture file names.
+ */
+export function dropSingleUseNestedWrappers(
+	elements: Elements,
+	stages: PlanSections,
+	review: Review
+): string[] {
+	const byId = new Map(elements.map((e) => [e.id, e]));
+	const kids = new Map<string, RenderedItem[]>();
+	for (const el of elements) kids.set(el.parent, [...(kids.get(el.parent) ?? []), el]);
+	const tree = treeReader(elements);
+	const visual = new Map(review.visual.map((v) => [v.name, v.elementIds ?? []]));
+	const dropped = new Set<string>();
+	for (;;) {
+		const singles = new Map(
+			singleSharedParts(byId, tree, stages, visual).map((s) => [s.name, s])
+		);
+		const hit = findRedundantWrapper(stages, singles, kids, tree);
+		if (!hit) break;
+		dropped.add(hit.name);
+		stages.shared.components = stages.shared.components.filter((c) => c.name !== hit.name);
+		for (const part of stages.shared.components) {
+			if (!part.usedBy.includes(hit.name)) continue;
+			const next = part.usedBy.map((u) => (u === hit.name ? hit.parent : u));
+			part.usedBy = [...new Set(next.filter((u) => u !== part.name))];
+		}
+	}
+	if (!dropped.size) return [];
+	const files = review.pictures.filter((p) => dropped.has(p.name)).map((p) => p.file);
+	review.pictures = review.pictures.filter((p) => !dropped.has(p.name));
+	review.visual = review.visual.filter((v) => !dropped.has(v.name));
+	return files;
+}

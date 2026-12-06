@@ -1802,6 +1802,7 @@
 			"drawnAlike",
 			"clearInstance",
 			"dropRepeatedInstanceUnions",
+			"dropSingleUseNestedWrappers",
 			"SharedSingle",
 			"HeldPart",
 			"reviewDesignCrops",
@@ -11494,6 +11495,21 @@
 			{
 				"name": "dropRepeatedInstanceUnions.pageName",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "dropSingleUseNestedWrappers.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "dropSingleUseNestedWrappers.stages",
+				"type": "PlanSections",
+				"required": true
+			},
+			{
+				"name": "dropSingleUseNestedWrappers.review",
+				"type": "Review",
 				"required": true
 			},
 			{
@@ -33220,6 +33236,34 @@
 				"outputs": [
 					{
 						"name": "dropRepeatedInstanceUnions",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dropSingleUseNestedWrappers",
+				"inputs": [
+					{
+						"name": "dropSingleUseNestedWrappers.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "dropSingleUseNestedWrappers.stages",
+						"type": "PlanSections",
+						"required": true
+					},
+					{
+						"name": "dropSingleUseNestedWrappers.review",
+						"type": "Review",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dropSingleUseNestedWrappers",
 						"type": "string[]"
 					}
 				],
