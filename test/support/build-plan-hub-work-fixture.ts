@@ -144,6 +144,7 @@ function hubWorkReplies() {
 		main: { sections: hubWorkSections },
 		shared: { components: hubWorkShared },
 		'elements-0': { items: hubWorkElementItems },
+		'parts-sheet-review': { passed: true, findings: [] },
 		...visionStepsFor(all)
 	};
 }
@@ -155,9 +156,10 @@ export async function runHubWorkFixturePlan(root: string, git: (...args: string[
 	const folder = join(root, 'fixture-replies-hub-work');
 	await mkdir(folder, { recursive: true });
 	for (const [stage, output] of Object.entries(hubWorkReplies())) {
+		const costUsd = stage === 'parts-sheet-review' ? 0.012 : 0;
 		const step = {
 			inputs: { prompt: 'recorded' },
-			measurement: { model: 'claude-haiku-5-5', costUsd: 0 },
+			measurement: { model: 'claude-haiku-5-5', costUsd },
 			output
 		};
 		await writeFile(join(folder, 'step-' + stage + '-1.json'), JSON.stringify(step));

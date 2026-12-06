@@ -101,7 +101,13 @@ export async function runPartsSheetReview(
 export async function partsSheetReviewFault(run: string): Promise<string | undefined> {
 	const text = await readFile(join(run, 'parts-sheet-review.json'), 'utf8').catch(() => undefined);
 	if (!text) return undefined;
-	const parsed = sheetReviewSchema.safeParse(JSON.parse(text));
+	let raw: unknown;
+	try {
+		raw = JSON.parse(text);
+	} catch {
+		return 'Invalid parts-sheet-review.json receipt.';
+	}
+	const parsed = sheetReviewSchema.safeParse(raw);
 	if (!parsed.success) return 'Invalid parts-sheet-review.json receipt.';
 	if (parsed.data.passed && !parsed.data.findings.length) return undefined;
 	const first = parsed.data.findings[0];
