@@ -6,7 +6,7 @@
   "name": "HubRemindersPage",
   "goal": "Build HubRemindersPage from approved plan HrIDzp (after #1169/#1182/#1185)",
   "budgetUsd": 5,
-  "costUsd": 1.0491826999999998,
+  "costUsd": 1.4237626399999996,
   "inventoryMinutes": 0.055057074983333336,
   "status": "queued-task",
   "taskBuild": {
@@ -887,8 +887,19 @@
             "result": "fail",
             "cause": "infra",
             "minutes": 25.616033537183338
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 1 rounds.",
+            "costUsd": 0.37457993999999994,
+            "turns": 1,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 15.82679349718333
           }
-        ]
+        ],
+        "checkpoint": "d0cd0cab4a1784b20788ede5ec147b3840c8841f"
       },
       {
         "name": "Work reminders section",
