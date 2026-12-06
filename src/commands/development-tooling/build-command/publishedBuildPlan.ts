@@ -60,13 +60,15 @@ const rect = z.object({ x: z.number(), y: z.number(), width: z.number(), height:
 const tree = z.array(z.object({ id: z.string(), parent: z.string(), rect }));
 const design = z.object({
 	decision: z.string(),
+	revision: z.string().optional(),
 	artboards: z.array(z.object({ path: z.string() }))
 });
 
-/** The newest committed plan run for an approved page design, or undefined when none exists. */
+/** The newest committed plan run for the current approved page design, or undefined when none exists. */
 export async function publishedBuildPlan(
 	root: string,
-	name: string
+	name: string,
+	options: { includeStale?: boolean } = {}
 ): Promise<PublishedPlan | undefined> {
 	const approved = await readJson(join(root, 'designs/pages', name + '.json'), design);
 	if (approved?.decision !== 'approved') return undefined;
@@ -82,19 +84,39 @@ export async function publishedBuildPlan(
 			return { folder, time: Number(time ?? 0) };
 		})
 	);
+	const artboards = approved.artboards.map((board) => board.path);
 	for (const { folder, time } of dated.sort((a, b) => b.time - a.time)) {
 		const parsed = time ? await readJson(join(root, folder, 'run.json'), run) : undefined;
-		if (parsed?.result.name !== name) continue;
-		const artboards = approved.artboards.map((board) => board.path);
-		// A change plan's decisions go onto its parts here, so every reader of the plan sees them.
-		const read = { ...parsed.result, folder, artboards };
-		if (!read.layout?.length) return rowsOnParts(read);
-		// A layout part's slot is the plan's own, or derived here from the tree the plan measured.
-		const elements = (await readJson(join(root, folder, 'elements.json'), tree)) ?? [];
-		const viewport = await readDesignViewport(root, { name, folder });
-		return rowsOnParts(withLayoutParts(read, { elements, viewport }));
+		if (!matchesDesign(parsed?.result, name, approved.revision, options.includeStale)) continue;
+		return toPublishedPlan(root, parsed!.result, folder, artboards);
 	}
 	return undefined;
+}
+
+function matchesDesign(
+	result: z.infer<typeof run>['result'] | undefined,
+	name: string,
+	revision?: string,
+	includeStale?: boolean
+) {
+	if (result?.name !== name) return false;
+	if (includeStale || !revision) return true;
+	return result.designRevision === revision;
+}
+
+async function toPublishedPlan(
+	root: string,
+	result: z.infer<typeof run>['result'],
+	folder: string,
+	artboards: string[]
+): Promise<PublishedPlan> {
+	// A change plan's decisions go onto its parts here, so every reader of the plan sees them.
+	const read = { ...result, folder, artboards };
+	if (!read.layout?.length) return rowsOnParts(read);
+	// A layout part's slot is the plan's own, or derived here from the tree the plan measured.
+	const elements = (await readJson(join(root, folder, 'elements.json'), tree)) ?? [];
+	const viewport = await readDesignViewport(root, { name: result.name, folder });
+	return rowsOnParts(withLayoutParts(read, { elements, viewport }));
 }
 
 async function readJson<T>(path: string, schema: z.ZodType<T>) {

@@ -48,10 +48,15 @@ async function resolveBuildPlan(root: string, receipt: LiveReceipt, parts: strin
 		return undefined;
 	}
 	const plan = await publishedBuildPlan(root, receipt.name);
-	if (!plan && parts !== undefined)
-		throw new ExpectedCliError('--parts requires a published plan. Run harness plan page first.');
+	if (!plan) {
+		const stale = await publishedBuildPlan(root, receipt.name, { includeStale: true });
+		if (stale) await checkPlanApproval(root, stale);
+		if (parts !== undefined)
+			throw new ExpectedCliError('--parts requires a published plan. Run harness plan page first.');
+		return undefined;
+	}
 	// Nothing is built from a plan Daniel has not approved as it stands now.
-	if (plan) await checkPlanApproval(root, plan);
+	await checkPlanApproval(root, plan);
 	return plan;
 }
 
