@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { planTarget, designTarget } from './build-command/designPlanModes';
-import { designPage } from './build-command/designPageCommand';
+import { designPage, registerDesignPages } from './build-command/designPageCommand';
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
 import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
@@ -59,6 +59,10 @@ function pageDrawOptions(command: Command) {
 			'First drawing model (haiku, antigravity-claude-sonnet-5-5, or sonnet).'
 		)
 		.option('--redraw', 'Draw an approved page again, from its approved artboards.')
+		.option(
+			'--shell-only',
+			'Re-render the shared layout shell around existing page content without redrawing it.'
+		)
 		.option(
 			'--reference <png>',
 			'Picture to draw from; repeat for more.',
@@ -170,6 +174,7 @@ export class BuildCommand {
 				)
 			);
 		}
+		if (mode === 'design') registerDesignPages(command);
 	}
 
 	private async start(kind: BuildKind, name: string, options: BuildOptions) {

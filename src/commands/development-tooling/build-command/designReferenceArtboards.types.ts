@@ -19,4 +19,5 @@ export interface ReferenceAsk {
 	size: ArtboardSize;
 	fills?: string[];
 	brief?: string;
+	written?: string;
 }

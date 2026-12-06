@@ -53,7 +53,7 @@ async function planOnPage(
 	await saveRenderedArtboard(run, design.artboards[0], primary);
 	const session = { input, run, attempts: stages.steps };
 	const review = await reviewPlanParts(
-		{ page, session, board: primary.picture, elements: primary.elements },
+		{ page, session, board: primary.picture, elements: primary.elements, layouts: primary.layouts },
 		stages
 	);
 	const drawn = {
@@ -196,7 +196,8 @@ export function designResult(
 			usedBy: p.usedBy,
 			decision: p.decision,
 			designMatch: p.library || null,
-			image: picture.get(p.name)!
+			image: picture.get(p.name)!,
+			...(p.sizeVariants?.length ? { sizeVariants: p.sizeVariants } : {})
 		})),
 		data: data.data.map((d) => ({ ...d, status: 'Implied by design' }))
 	};

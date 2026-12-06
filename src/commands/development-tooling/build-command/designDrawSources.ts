@@ -11,6 +11,7 @@ import { designProductRules } from './designProductRules';
 import { withArtboardPage } from './designReferenceRender';
 import { readPageDesign } from './pageDesignManifest';
 import { readReviewedArtboards } from './reviewFeedback';
+import { loadSharedShell, usesHubShell } from './designSharedShell';
 import type { ReferenceLayout } from './designReferenceArtboards.types';
 import type { DrawSources, SourceAsk } from './designDrawSources.types';
 
@@ -120,10 +121,12 @@ export async function drawSources(
 		'Follow the Harness product and layout rules:\n- ' +
 			(await designProductRules(root)).join('\n- ')
 	].join('\n\n');
+	const sharedShell = usesHubShell(ask.name) ? await loadSharedShell(root) : undefined;
 	return {
 		brief,
 		pictures: await readReferences(root, paths),
 		...(reworkHtml ? { reworkHtml } : {}),
-		...(feedback ? { hasRework: true } : {})
+		...(feedback ? { hasRework: true } : {}),
+		...(sharedShell ? { sharedShell } : {})
 	};
 }

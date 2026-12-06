@@ -5,6 +5,7 @@ import { loadChromium } from '../../../services/planning-collaboration/design-ca
 import { drawSources } from './designDrawSources';
 import { boardName, drawLayout, saveArtboards } from './designFromReferences';
 import { referenceLayouts } from './designReferenceArtboards';
+import { extractPageContent } from './designSharedShell';
 import { DesignBudgetExceededError, startsWithHaiku } from './designReferenceDrawing';
 import { selfCheck } from './designSelfCheck';
 import type { Drawn, DrawTools } from './designFromReferences.types';
@@ -15,28 +16,51 @@ import type { DesignProblem } from './designSelfCheck.types';
 export const maxFixRounds = 2;
 
 /** The correction of one layout: what the check found, and the drawing it found it in. */
-function correction(drawn: Drawn, layout: keyof Drawn, problems: DesignProblem[]) {
+function correction(
+	drawn: Drawn,
+	layout: keyof Drawn,
+	problems: DesignProblem[],
+	hasShell?: boolean
+) {
 	const found = problems.map((p) => '- ' + (p.theme ? p.theme + ' theme: ' : '') + p.problem);
+	const prev = hasShell ? extractPageContent(drawn[layout]!.html) : drawn[layout]!.html;
 	return [
 		'A self-check of your last artboard found these problems; correct each and keep the rest:',
 		found.join('\n'),
-		'Your last artboard:\n' + drawn[layout]!.html
+		'Your last ' +
+			(hasShell ? 'page content (to sit inside .hub-shell-content)' : 'artboard') +
+			':\n' +
+			prev
 	].join('\n\n');
 }
 
 /** With no non-rework reference pictures, later layouts take their content and tokens from desktop. */
-export function layoutBrief({ sources, drawn }: RoundsState, layout: keyof Drawn) {
+export function layoutBrief(state: RoundsState, layout: keyof Drawn): string {
+	const { sources, drawn } = state;
 	if ((sources.pictures.length && !sources.hasRework) || layout === 'desktop' || !drawn.desktop)
 		return sources.brief;
 	const same =
 		layout === 'tablet'
 			? 'Keep the content, colour tokens, type, full-height sidebar and top-bar status chips of this desktop artboard (never move chips to the bottom or draw designer/explanatory notes):'
 			: 'Keep the content, colour tokens and type of this desktop artboard; show desktop top-bar status chips as compact icon badges in the top header bar, never hide list items without a visible "Show N more" control, and never draw designer/explanatory notes:';
-	return [sources.brief, same, drawn.desktop.html].join('\n\n');
+	const desktopHtml = sources.sharedShell
+		? extractPageContent(drawn.desktop.html)
+		: drawn.desktop.html;
+	return [sources.brief, same, desktopHtml].join('\n\n');
 }
 
 const escalatedModel = (fix: string | undefined, model: string | undefined) =>
 	fix && startsWithHaiku(model) ? 'antigravity-claude-sonnet-5-5' : undefined;
+
+const existingContent = (
+	reworkHtml: RoundsState['sources']['reworkHtml'],
+	layout: keyof Drawn,
+	sharedShell: RoundsState['sources']['sharedShell'],
+	own: DesignProblem[] | undefined
+) => {
+	const raw = own ? undefined : reworkHtml?.[layout];
+	return raw && sharedShell ? extractPageContent(raw) : raw;
+};
 
 /** Draw every layout, or only those the last check found a problem in. */
 async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
@@ -44,12 +68,12 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 	for (const layout of referenceLayouts) {
 		const own = problems?.filter((p) => p.artboard === boardName(layout));
 		if (own && !own.length) continue;
-		const fix = own && correction(state.drawn, layout, own);
+		const fix = own && correction(state.drawn, layout, own, Boolean(state.sources.sharedShell));
 		const model = escalatedModel(fix, tools.session.model);
 		const { root, target, compare } = ask;
 		const brief = layoutBrief(state, layout);
-		const { pictures, reworkHtml, hasRework } = state.sources;
-		const existingHtml = own ? undefined : reworkHtml?.[layout];
+		const { pictures, reworkHtml, hasRework, sharedShell } = state.sources;
+		const existingHtml = existingContent(reworkHtml, layout, sharedShell, own);
 		state.drawn[layout] = await drawLayout(
 			{
 				root,
@@ -60,7 +84,8 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 				compare: compare && !hasRework,
 				fix,
 				existingHtml,
-				model
+				model,
+				sharedShell
 			},
 			tools
 		);

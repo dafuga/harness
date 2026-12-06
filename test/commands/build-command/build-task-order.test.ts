@@ -91,6 +91,14 @@ describe('reuse-existing planned parts in run-HrIDzp', () => {
 			build.parts.filter((p) => marked.includes(p.name)).map((p) => [p.name, p.reused])
 		).toEqual(marked.map((name) => [name, false]));
 	});
+
+	test('direct uses exclude components already composed transitively through another child', () => {
+		const { plan } = remindersPlanFiles();
+		const remindersTarget = 'packages/hub/src/routes/(projects-sessions)/reminders/+page.svelte';
+		const build = newTaskBuild('krqtcj', plan, remindersTarget, absent);
+		const personal = build.parts.find((p) => p.name === 'Personal reminders section')!;
+		expect(personal.uses).toEqual(['SectionHeading', 'ReminderList']);
+	});
 });
 
 describe('bottom-up build order of a change plan', () => {

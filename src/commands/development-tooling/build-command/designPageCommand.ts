@@ -5,7 +5,9 @@ import { designCanvasPublisher } from './designCanvasPublish';
 import { mockDesignModel, mockDesignPublisher, mockDesignTracker } from './designDrawMock';
 import { savedPageDesign } from './designDrawSources';
 import { drawPageDesign } from './designPageDraw';
+import { discoverDesignPages, formatDesignPages } from './designPageInventory';
 import { findReviewFeedback } from './reviewFeedback';
+import type { Command } from 'commander';
 import type { BuildOptions } from './buildStages.types';
 import type { PageDesignReceipt } from './designPageDraw.types';
 
@@ -52,7 +54,10 @@ async function drawMock(name: string, options: BuildOptions) {
  * the page is drawn unattended. A run that did not pass prints its receipt and fails.
  */
 export async function designPage(name: string, options: BuildOptions) {
-	const kept = options.redraw || options.feedback ? undefined : await approved(name, options);
+	const kept =
+		options.redraw || options.feedback || options.shellOnly
+			? undefined
+			: await approved(name, options);
 	if (kept) return kept;
 	const receipt = await (options.mock ? drawMock : drawLive)(name, options);
 	const whole = [options.json, options.verbose, receipt.status === 'blocked'].some(Boolean);
@@ -72,4 +77,20 @@ function formatPageDesign(receipt: PageDesignReceipt) {
 		'',
 		`Review asked on ${review!.item}: ${review!.question}`
 	].join('\n');
+}
+
+/** Register `harness design pages` to list unapproved pages with one-per-flow deduplication. */
+export function registerDesignPages(command: Command) {
+	command
+		.command('pages')
+		.description(
+			'Discover pages from canvases, keeping one per user flow and flagging duplicates or pairing names.'
+		)
+		.option('--all', 'Include already-approved pages from designs/pages/.')
+		.option('--json', 'Print the discovered pages and flagged exclusions as JSON.')
+		.action(async (options: { all?: boolean; json?: boolean }, cmd: Command) => {
+			const root = cmd.optsWithGlobals<{ root?: string }>().root ?? process.cwd();
+			const inventory = await discoverDesignPages(root, { includeApproved: options.all });
+			console.log(options.json ? JSON.stringify(inventory, null, 2) : formatDesignPages(inventory));
+		});
 }

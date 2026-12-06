@@ -10,10 +10,12 @@ import {
 } from '../../../../packages/reports/src/utils/planning-collaboration/canvasManifest';
 import { drawRounds } from './designDrawRounds';
 import { runFolders } from './designFromReferences';
+import { checkPageBeforeDraw } from './designPageInventory';
 import { rungsFrom } from './designReferenceDrawing';
 import { openFailureItem, postBudgetStop, postDesignReview } from './designReviewPost';
 import { drawnCanvasName } from './drawnDesignApproval';
 import { findReviewFeedback } from './reviewFeedback';
+import { findPinnedDesignReview, reRenderSharedShell } from './designShellReRender';
 import type { DrawSession } from './designReferenceDrawing.types';
 import type {
 	DesignRework,
@@ -50,6 +52,11 @@ async function resolveRework(
 	options: PageDrawOptions,
 	call: DrawAdapters['call']
 ): Promise<DesignRework | undefined> {
+	if (options.shellOnly) {
+		const pinned = await findPinnedDesignReview(call, name, options.from);
+		if (pinned) return { ...pinned, feedback: '' };
+		return options.from ? { item: options.from, feedback: '' } : undefined;
+	}
 	const review = await findReviewFeedback(call, { kind: 'design', name, itemId: options.from });
 	if (options.feedback !== undefined) {
 		return {
@@ -64,6 +71,7 @@ async function resolveRework(
 
 /** Draw and self-check in a run folder, whose own `designs/` holds the canvas until published. */
 async function drawn(run: PageRun): Promise<DrawnPage> {
+	if (run.options.shellOnly) return reRenderSharedShell(run);
 	const { root, name, options, adapters, session, canvas, rework } = run;
 	const rounds = await drawRounds({
 		root,
@@ -134,6 +142,31 @@ function receipt(run: PageRun, made: DrawnPage): PageDesignReceipt {
 const save = (session: DrawSession, kept: PageDesignReceipt) =>
 	writeFile(join(session.run, 'run.json'), JSON.stringify(kept, null, 2) + '\n');
 
+function preflightBlockedReceipt(
+	name: string,
+	flagged: { canvas: string; reasons: string[] },
+	budget: number,
+	mock?: string
+): PageDesignReceipt {
+	return {
+		mode: 'design',
+		...(mock ? { mock } : {}),
+		status: 'blocked',
+		page: name,
+		canvas: flagged.canvas,
+		run: '',
+		budgetUsd: budget,
+		costUsd: 0,
+		attempts: [],
+		references: [],
+		artboards: [],
+		pictures: [],
+		checks: [],
+		fixRounds: 0,
+		reason: flagged.reasons.join(' ')
+	};
+}
+
 /**
  * Draw a page's desktop, tablet and phone artboards unattended: draw, self-check, correct at most
  * twice, then ask for review of the pushed canvas, or open one small item when it never passed.
@@ -146,6 +179,8 @@ export async function drawPageDesign(
 ): Promise<PageDesignReceipt> {
 	const budget = designBudget(options.budgetUsd);
 	if (options.model) rungsFrom(options.model, 'desktop');
+	const flagged = await checkPageBeforeDraw(root, name, { goal: options.goal });
+	if (flagged) return preflightBlockedReceipt(name, flagged, budget, adapters.mock);
 	const rework = await resolveRework(name, options, adapters.call);
 	const canvas = canvasFor(root, name, rework?.canvas);
 	await adapters.publisher.preflight();

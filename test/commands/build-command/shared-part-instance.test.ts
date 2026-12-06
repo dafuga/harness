@@ -1,8 +1,14 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { elementBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
 import { paddedCropBoxes } from '../../../src/commands/development-tooling/build-command/paddedCropBoxes';
+import { planReviewTable } from '../../../src/commands/development-tooling/build-command/planReviewTable';
 import { oneInstance } from '../../../src/commands/development-tooling/build-command/sharedPartCrop';
 import type { Elements } from '../../../src/commands/development-tooling/build-command/designCropCandidates.types';
+import { withTempRepo } from '../../support/temporary';
+import { mockSizeVariantPlan } from '../../support/build-plan-variant-fixture';
+import { marks, planResult } from './planApprovalFixture';
 import { framedList, listBoard, spacedCards } from './sharedRowFixture';
 
 /** The picture box of one picked element, with its free space, as the plan cuts it. */
@@ -69,5 +75,95 @@ describe('the free space around one instance of a repeated part', () => {
 			width: width + 8,
 			height: height + 8
 		});
+	});
+});
+
+type PlannedShared = {
+	name: string;
+	usedBy: string[];
+	image: string;
+	decision: string;
+	sizeVariants?: {
+		size: string;
+		width: number;
+		height: number;
+		elementId: string;
+		usedBy: string[];
+	}[];
+};
+
+async function expectTwoSizeButtonPlan(
+	root: string,
+	run: { stdout: string; stderr: string },
+	expectedShared: string[]
+) {
+	expect(run.stderr).toContain('MOCK');
+	const result = JSON.parse(run.stdout);
+	expect(result.generation.costUsd).toBe(0);
+	const shared: PlannedShared[] = result.shared;
+	expect(shared.map((p) => p.name)).toEqual(expectedShared);
+	expect(shared[1].usedBy).toEqual(['Hero form', 'Row actions']);
+	expect(shared[1].sizeVariants).toEqual([
+		{ size: '80x28', width: 80, height: 28, elementId: 'e7', usedBy: ['Row actions'] }
+	]);
+	const file = (name: string) => join(root, result.imageFolder, name);
+	const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
+	expect(check).toMatchObject({ passed: true, shared: 2, pictures: 5 });
+	return file;
+}
+
+describe('one control drawn at several sizes becomes one shared part with a size variant', () => {
+	test(
+		'merges two shared proposals for one control at two sizes into one part named once',
+		() =>
+			withTempRepo(async ({ root, git }) => {
+				const run = await mockSizeVariantPlan(root, git, 'two-shared-buttons');
+				const file = await expectTwoSizeButtonPlan(root, run, ['Text input', 'Primary button']);
+				const planMd = await readFile(file('plan.md'), 'utf8');
+				expect(planMd).toContain('Primary button');
+				expect(planMd).toContain('80x28');
+				expect(planMd).not.toContain('Compact button');
+			}),
+		90000
+	);
+
+	test(
+		'records the size variant when one shared proposal already names the control once',
+		() =>
+			withTempRepo(async ({ root, git }) => {
+				const run = await mockSizeVariantPlan(root, git, 'one-shared-button');
+				await expectTwoSizeButtonPlan(root, run, ['Text input', 'Action button']);
+			}),
+		90000
+	);
+
+	test(
+		'reuses one split control across sections when sizes differ instead of creating two shared parts',
+		() =>
+			withTempRepo(async ({ root, git }) => {
+				const run = await mockSizeVariantPlan(root, git, 'split-sections');
+				await expectTwoSizeButtonPlan(root, run, ['Hero form input', 'Hero form button']);
+			}),
+		90000
+	);
+
+	test('shows size variants in the plan review table while keeping the part named once', () => {
+		const base = planResult('HubListsPage');
+		const table = planReviewTable(
+			{
+				...base,
+				shared: [
+					{
+						...base.shared[0],
+						sizeVariants: [
+							{ size: '80x28', width: 80, height: 28, elementId: 'e7', usedBy: ['Header'] }
+						]
+					}
+				]
+			},
+			marks('HubListsPage')
+		);
+		expect(table.markdown).toContain('Reuse Pill (existing) (size variant: 80x28)');
+		expect(table.markdown.match(/\| Pill \|/g)?.length).toBe(1);
 	});
 });

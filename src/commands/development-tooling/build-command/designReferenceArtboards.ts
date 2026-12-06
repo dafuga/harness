@@ -37,7 +37,7 @@ const arranged: Record<ReferenceLayout, string> = {
 	tablet:
 		'at most two columns, touch targets of at least 44px; keep any sidebar at 100% height and put status chips in the top header bar like desktop.',
 	phone:
-		'one column, a bottom tab bar, touch targets of at least 44px; use compact icon badges with counts in the top header bar for status items and never hide list items without a "Show N more" control.'
+		'one main column for page sections (and a 2-column grid of compact square tiles for any list), a bottom tab bar, touch targets of at least 44px; use compact icon badges with counts in the top header bar for status items and never hide list items without a "Show N more" control.'
 };
 const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const maxPictures = 8,
@@ -139,7 +139,7 @@ export async function referencePrompt(
 			'Measured on the picture of this layout, its largest flat colours by share of its area: ' +
 				fills.join('; ') +
 				'. Give each surface exactly the colour it has there; where a project token has another value, the picture wins.',
-		...(await artboardRules(root, layout, box))
+		...(await artboardRules(root, layout, box, ask.written))
 	]
 		.filter(Boolean)
 		.join('\n\n');

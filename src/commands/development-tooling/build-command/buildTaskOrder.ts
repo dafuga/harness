@@ -58,7 +58,7 @@ export function newTaskBuild(
 	};
 	const place = { item, plan, target, exists };
 	const ordered = leavesFirst(all, children)
-		.map((part) => buildPart(place, part, kinds.get(part)!, children(part)))
+		.map((part) => buildPart(place, part, kinds.get(part)!, directChildren(part, children)))
 		.sort((a, b) => rank[a.kind] - rank[b.kind]);
 	const parts = changedParts(plan, ordered, { exists, blob, testsOf });
 	const selected = selectedParts(parts, selection);
@@ -146,4 +146,14 @@ function leavesFirst(parts: PlanPart[], children: (part: PlanPart) => PlanPart[]
 	};
 	parts.forEach(visit);
 	return order;
+}
+
+/**
+ * Direct children excluding parts already composed transitively through another child: e.g. a
+ * section composing ReminderList must not also be required to directly import ReminderRow.
+ */
+function directChildren(part: PlanPart, children: (part: PlanPart) => PlanPart[]) {
+	const direct = children(part);
+	const nested = new Set(direct.flatMap((child) => leavesFirst([child], children).slice(0, -1)));
+	return direct.filter((child) => !nested.has(child));
 }
