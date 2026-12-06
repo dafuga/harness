@@ -1,0 +1,86 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubMembersPage\",\"Sidebar\",\"Members title and invite\",\"Members list\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nAlready listed shared components (reuse exact name to add usedBy, or skip): [\"Labeled icon button\",\"Page title heading\"]\nRegion 2/2 (section):\nid|parent|tag|role|accessible label|visible text|rough size\ne40|-|main||||1208x640\ne46|e40|section||||1112x280\ne47|e46|div||||1112x56\ne48|e47|h2|||People|56x24\ne49|e47|span|||All projects|96x16\nt44|e49|text|||All projects|72x16\ne50|e49|svg||||16x16\ne52|e46|div||||1112x72\ne53|e52|span||||40x40\ne54|e53|svg||||24x24\ne57|e52|div||||888x40\ne58|e57|div||||888x16\ne59|e58|span|||Daniel Fugere|104x16\ne60|e57|div|||Signed in with Google|888x16\ne61|e52|span|||Owner|112x24\ne62|e46|div||||1112x72\ne63|e62|span||||40x40\ne64|e63|svg||||24x24\ne67|e62|div||||888x40\ne68|e67|div||||888x16\ne69|e68|span|||Maya Chen|80x16\ne70|e67|div|||Joined 12 Nov|888x16\ne71|e62|span|||Maintainer|112x24\ne72|e46|div||||1112x72\ne73|e72|span||||40x40\ne74|e73|svg||||24x24\ne77|e72|div||||888x40\ne78|e77|div||||888x24\ne79|e78|span|||Luis Ortega|88x16\ne80|e78|span|||Pending|64x24\ne81|e77|div|||Invited 2 days ago|888x16\ne82|e72|span|||Viewer|112x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0173885,
+    "minutes": 4.4949120409833325,
+    "queuedMinutes": 2.0368216937499994,
+    "usage": {
+      "input_tokens": 2840,
+      "output_tokens": 34209,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Section heading",
+        "description": "Text heading that labels the People group above the member rows.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "reuse",
+        "library": "SectionHeading"
+      },
+      {
+        "name": "Select field button",
+        "description": "Compact project scope dropdown that shows the current filter value, All projects, with a trailing chevron.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "adapt",
+        "library": "SelectFieldButton"
+      },
+      {
+        "name": "Icon tile",
+        "description": "Square tile holding a person glyph as the avatar placeholder for each member row.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "reuse",
+        "library": "IconTile"
+      },
+      {
+        "name": "Member row",
+        "description": "Repeated list row with an icon tile, member name, a secondary detail line, and a trailing role or status chip.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "adapt",
+        "library": "CanvasListRow"
+      },
+      {
+        "name": "Role chip",
+        "description": "Pill label showing a member's role: Owner, Maintainer, or Viewer.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "reuse",
+        "library": "StatusChip"
+      },
+      {
+        "name": "Status badge",
+        "description": "Pill beside a member name showing the Pending state.",
+        "usedBy": [
+          "Members list"
+        ],
+        "decision": "reuse",
+        "library": "StatusBadge"
+      }
+    ]
+  },
+  "validation": "passed"
+}

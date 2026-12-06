@@ -1,0 +1,157 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubMembersPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full-page image shows the whole page: sidebar with every nav item through Settings, the 'Members of Harness' heading, the 'Invite someone' button, and the 'People' card with its three member rows. Nothing is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c0115a0c4987331ed7d5e405a9b7828d1df9fa4e4bf0f0e5e061456827cf9a76",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e1"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e1.",
+      "sha256": "b0cfe11925117134eb25167f3da8107fb0c95c6d6ca4ba680a2759e9ae83b7a7"
+    },
+    {
+      "name": "Members title and invite",
+      "image": "main-0.png",
+      "elementIds": [
+        "e41"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete h1 'Members of Harness' and the full 'Invite someone' button with its plus icon, within a few pixels of margin. No other content, such as the People card or sidebar, is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "83ee6465639ef10a907f61e4d040b5cf2beece7ecb4289bb54907529394da60f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Members list",
+      "image": "main-1.png",
+      "elementIds": [
+        "e46"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole card is visible: the People heading, the All projects filter, and all three member entries (Owner, Maintainer, Pending Viewer), with the card's top and bottom edges inside the crop. Nothing beyond the section.",
+      "model": "claude-haiku-5-5",
+      "sha256": "484fd2a62a8a8adbf31abee3f2cfad50aedd3de37efa949fdba76a81e44f3261",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Labeled icon button",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e43"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole yellow button is visible with its rounded corners inside the crop, including the leading plus icon and the Invite someone label. Nothing else is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5daf3626b5e073a7ee6a31cc0f05d28520ecf27d5cbd6dcb07262c77c0403883",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Select field button",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e49"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The All projects value and its trailing chevron, both parts of the dropdown, are fully visible with no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "36ca70c64d8bf9ea9642abd6cf246a5819550b036e15058e798af706d295bba8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon tile",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e53"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole round avatar tile with the person glyph is visible with space on every side. It is drawn round rather than square, but nothing is cut off or extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a622ccf1bbc0e92d57160b796c255517ad28de6cb930a9e0ca896e332b64870d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Member row",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole row shows the icon tile, Daniel Fugere, the Signed in with Google detail, and the Owner chip, with nothing clipped or beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "39c16f4c754d368c4bb26b41d9a3b0b94379fd90662c240b7384135068d40ea4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Role chip",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e61"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Complete gray pill with both rounded ends and the full 'Owner' label; nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a6c1983e1a7bf11bbc214e9a12123392fca22226f8a4512a7d63d0095bb8fea6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e80"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Complete beige pill with both rounded ends and the full 'Pending' label; no other content in the crop.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f1b21ca0ff0aac620ab872ee501a3f1f8867c97290d7733f45146876ee63504d",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 10,
+  "layout": 1,
+  "main": 3,
+  "shared": 6,
+  "behaviors": 7,
+  "chargedAttempts": 17
+}

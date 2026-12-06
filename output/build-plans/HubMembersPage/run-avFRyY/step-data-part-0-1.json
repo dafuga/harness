@@ -1,0 +1,53 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubMembersPage outline: header (2 h1 items); section (4 div items)\nRegion 1/2 (header):\nid|parent|tag|role|accessible label|visible text|rough size\ne40|-|main||||1208x640\ne41|e40|header||||1112x40\ne42|e41|h1|||Members of Harness|264x32\ne43|e41|button|||Invite someone|160x40\nt38|e43|text|||Invite someone|160x40\ne44|e43|svg||||16x16\nAlternate layouts summary: Members: phone: h1:Members of Harness, h2:People, button:All projects",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0049402,
+    "minutes": 1.1830959173666666,
+    "queuedMinutes": 0.4390844979166667,
+    "usage": {
+      "input_tokens": 1757,
+      "output_tokens": 9529,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "current hub data source",
+        "description": "Supplies the active hub's name and identifier so the members page heading can show which hub's members are listed.",
+        "usedBy": [
+          "HubMembersPage header title"
+        ]
+      },
+      {
+        "name": "member invite action",
+        "description": "Starts the invite flow for the current hub when the invite control in the members page header is activated.",
+        "usedBy": [
+          "HubMembersPage header invite control"
+        ]
+      },
+      {
+        "name": "member project filter",
+        "description": "Holds the project selection that narrows the members list, defaulting to all projects.",
+        "usedBy": [
+          "HubMembersPage project control (phone layout)"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
