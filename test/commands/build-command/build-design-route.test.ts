@@ -9,9 +9,8 @@ const haikuRoute = (item: string) => ({
 	designRoute: { item, model: 'claude-haiku-5-5', effort: 'max', cli: 'claude' }
 });
 
-async function runDesignRoute(
+async function setupTrackerBin(
 	root: string,
-	git: (...args: string[]) => string,
 	item: Record<string, unknown>,
 	designItems: Record<string, unknown>[]
 ) {
@@ -50,10 +49,22 @@ else if (action === 'note') {
 `,
 		{ mode: 0o755 }
 	);
+	return {
+		bin,
+		env: { PATH: bin + delimiter + process.env.PATH, HARNESS_ANALYTICS_DISABLED: '1' }
+	};
+}
+
+async function runDesignRoute(
+	root: string,
+	git: (...args: string[]) => string,
+	item: Record<string, unknown>,
+	designItems: Record<string, unknown>[]
+) {
+	const { bin, env } = await setupTrackerBin(root, item, designItems);
 	await writeFile(join(root, 'README.md'), 'project');
 	git('add', 'README.md');
 	git('commit', '-qm', 'fixture');
-	const env = { PATH: bin + delimiter + process.env.PATH, HARNESS_ANALYTICS_DISABLED: '1' };
 	const out = await runHarness(
 		['build', 'page', 'PhoneConnectionDialog', '--design', '--from', String(item.id)],
 		root,
@@ -97,7 +108,11 @@ test(
 				status: 'open',
 				auto: null
 			};
-			const item = { id: 'otherbuild', title: 'Build page: PhoneConnectionDialog', project: 'harness' };
+			const item = {
+				id: 'otherbuild',
+				title: 'Build page: PhoneConnectionDialog',
+				project: 'harness'
+			};
 			const { receipt, calls } = await runDesignRoute(root, git, item, [openUnlaunched]);
 			expect(receipt).toMatchObject(haikuRoute('bz5vx2zjq7'));
 			expect(calls.some((c) => c[0] === 'add')).toBe(false);
@@ -137,7 +152,11 @@ test(
 					auto: 'running'
 				}
 			];
-			const item = { id: 'buildfresh', title: 'Build page: PhoneConnectionDialog', project: 'harness' };
+			const item = {
+				id: 'buildfresh',
+				title: 'Build page: PhoneConnectionDialog',
+				project: 'harness'
+			};
 			const { receipt, calls } = await runDesignRoute(root, git, item, unrelated);
 			expect(receipt).toMatchObject(haikuRoute('newdesign1'));
 			const addCall = calls.find((c) => c[0] === 'add');
@@ -146,6 +165,55 @@ test(
 			expect(addCall).not.toContain('--later');
 			expect(calls).toContainEqual(['launch', 'newdesign1', '--model', 'claude-haiku-5-5:max']);
 			expect(calls.some((c) => c[0] === 'unlaunch' || c[0] === 'pick')).toBe(false);
+		}),
+	60_000
+);
+
+test(
+	'never opens a drawing item when an approved saved design already exists (VaultSettingsPage)',
+	() =>
+		withTempRepo(async ({ root, git }) => {
+			const item = {
+				id: '28pxe25ffv',
+				title: 'Review plan: VaultSettingsPage',
+				project: 'harness'
+			};
+			const { bin, env } = await setupTrackerBin(root, item, []);
+			await mkdir(join(root, 'designs/pages'), { recursive: true });
+			await writeFile(
+				join(root, 'designs/pages/VaultSettingsPage.json'),
+				JSON.stringify({
+					version: 1,
+					page: 'VaultSettingsPage',
+					decision: 'approved',
+					approvalItem: 'tbwr73ezn0',
+					revision: '466f2480236432e8300740c16f70219861cf6d8c',
+					artboards: [
+						{
+							name: 'Vault settings: desktop',
+							path: 'designs/vault-settings-page-redraw/Desktop.html',
+							blob: '08b7dd2128a725bf50f124ba71d5937dac5df9e1'
+						}
+					],
+					library: []
+				})
+			);
+			git('add', 'designs/pages/VaultSettingsPage.json');
+			git('commit', '-qm', 'approved design');
+			const out = await runHarness(
+				['build', 'page', 'VaultSettingsPage', '--from', '28pxe25ffv'],
+				root,
+				false,
+				env
+			);
+			const state = JSON.parse(await readFile(join(bin, 'tracker.json'), 'utf8'));
+			const calls = state.calls as string[][];
+			expect(out.exitCode).not.toBe(0);
+			expect(out.stderr).toContain('designs/pages/VaultSettingsPage.json');
+			expect(out.stderr).toContain('harness plan page VaultSettingsPage');
+			expect(calls.some((c) => c[0] === 'add')).toBe(false);
+			expect(calls.some((c) => c[0] === 'launch')).toBe(false);
+			expect(calls.some((c) => c[0] === 'note')).toBe(false);
 		}),
 	60_000
 );
