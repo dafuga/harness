@@ -6,7 +6,8 @@
 export const readPostsScript = `(() => Array.from(
 	document.querySelectorAll('article[data-testid="tweet"]'),
 	(article) => {
-		const link = article.querySelector('a[href*="/status/"] time')?.closest('a');
+		const timeNode = article.querySelector('a[href*="/status/"] time');
+		const link = timeNode?.closest('a');
 		const path = link?.getAttribute('href') ?? '';
 		const found = /^\\/([A-Za-z0-9_]{1,15})\\/status\\/(\\d{1,25})/.exec(path);
 		const labels = article.querySelector('[role="group"][aria-label]')?.getAttribute('aria-label');
@@ -14,6 +15,7 @@ export const readPostsScript = `(() => Array.from(
 			id: found?.[2] ?? '',
 			author: found?.[1] ?? '',
 			name: (article.querySelector('[data-testid="User-Name"] span')?.textContent ?? '').slice(0, 80),
+			time: (timeNode?.getAttribute?.('datetime') ?? '').slice(0, 64),
 			text: (article.querySelector('[data-testid="tweetText"]')?.innerText ?? '').slice(0, 1000),
 			counts: (labels ?? '').slice(0, 300)
 		};

@@ -9,12 +9,14 @@ import {
 	siteCheckScript
 } from '../../../src/services/agents-providers/x-feed-reader-service/xPageScripts';
 
-const row = (id: string) => ({
+const row = (id: string, overrides: Partial<Record<string, string>> = {}) => ({
 	id,
 	author: 'someone',
 	name: 'Some One',
+	time: '2026-12-06T08:00:00Z',
 	text: `post ${id}`,
-	counts: '3 replies, 12 reposts, 1,204 likes, 9 bookmarks, 50000 views'
+	counts: '3 replies, 12 reposts, 1,204 likes, 9 bookmarks, 50000 views',
+	...overrides
 });
 
 /** A scripted X tab: its address and what each read of it returns. */
@@ -42,7 +44,8 @@ function browser(options: {
 					url = next;
 				});
 			if (script === siteCheckScript) return (notify(), !!options.check);
-			if (script === readPostsScript) return (notify(), options.empty ? [] : feeds[feed].map(row));
+			if (script === readPostsScript)
+				return (notify(), options.empty ? [] : feeds[feed].map((id) => row(id)));
 			if (script === selectHomeTabScript(1)) return ((feed = 'following'), notify(), 'clicked');
 			if (script === selectHomeTabScript(0)) return ((feed = 'forYou'), notify(), 'clicked');
 			expect(script).toBe(scrollScript);
@@ -144,17 +147,31 @@ test('reads Following, For you and mentions; an empty home feed is an error', as
 	);
 });
 
-test('ads and malformed rows are dropped and counts are parsed', () => {
-	const posts = parseXPosts([row('9'), { ...row(''), id: '' }, { ...row('8'), author: 'a b' }]);
+test('ads and malformed rows are dropped and time, link, and counts are parsed', () => {
+	const posts = parseXPosts([
+		row('9'),
+		row('10', { time: '', counts: '0 likes' }),
+		{ ...row(''), id: '' },
+		{ ...row('8'), author: 'a b' }
+	]);
 	expect(posts).toEqual([
 		{
 			id: '9',
 			author: 'someone',
 			name: 'Some One',
+			time: '2026-12-06T08:00:00.000Z',
 			text: 'post 9',
-			likes: 1204,
-			reposts: 12,
-			replies: 3
+			link: 'https://x.com/someone/status/9',
+			counts: { likes: 1204, reposts: 12, replies: 3 }
+		},
+		{
+			id: '10',
+			author: 'someone',
+			name: 'Some One',
+			time: 'not recorded',
+			text: 'post 10',
+			link: 'https://x.com/someone/status/10',
+			counts: { likes: 0, reposts: 'not recorded', replies: 'not recorded' }
 		}
 	]);
 	expect(parseXPosts('nonsense')).toEqual([]);

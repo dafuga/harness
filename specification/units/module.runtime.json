@@ -85,8 +85,19 @@
 			"AgentToolSafetyOptions",
 			"AgentToolScope",
 			"PreparedAgentTool",
+			"MockXFeedAdapter",
+			"createXFeedProvider",
+			"XFeedError",
 			"XFeedService",
 			"xFeedToolName",
+			"XPost",
+			"XPostCount",
+			"XPostCounts",
+			"XFeedErrorCode",
+			"XFeedMockCase",
+			"XFeedProvider",
+			"XFeedReadOptions",
+			"XFeedRequest",
 			"XFeedSnapshot",
 			"XFeedSource"
 		]
@@ -102,7 +113,17 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.agents-providers-mock-xfeed",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.agents-providers-slack",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-x-feed-adapter-create-xfeed-provider",
 			"via": "reexport",
 			"origin": "derived"
 		},
@@ -138,6 +159,11 @@
 		},
 		{
 			"unit": "function.agents-providers-platform-adapter-types",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-x-digest-types",
 			"via": "reexport",
 			"origin": "derived"
 		},
@@ -208,6 +234,11 @@
 		},
 		{
 			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-xfeed-error",
 			"via": "reexport",
 			"origin": "derived"
 		},

@@ -207,6 +207,7 @@ export const commandHelp = [
 		'container-browser [options] <action> [value]'
 	),
 	plainHelp('x-digest', 'Send a read-only X digest.', 'x-digest [options] [action]'),
+	plainHelp('x', 'Read-only X feed tools.', 'x [options]'),
 	plainHelp(
 		'response-check',
 		'Check whether an LLM answer follows a user request using JEV.',

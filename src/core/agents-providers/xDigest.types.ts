@@ -1,14 +1,22 @@
 // @harness-uid u_lvo5y6hhqv
 export type XFeedKind = 'mentions' | 'following' | 'forYou';
 
+export type XPostCount = number | 'not recorded';
+
+export interface XPostCounts {
+	likes: XPostCount;
+	reposts: XPostCount;
+	replies: XPostCount;
+}
+
 export interface XPost {
 	id: string;
 	author: string;
 	name: string;
+	time: string;
 	text: string;
-	likes: number;
-	reposts: number;
-	replies: number;
+	link: string;
+	counts: XPostCounts;
 }
 
 export type XFeeds = Record<XFeedKind, XPost[]>;

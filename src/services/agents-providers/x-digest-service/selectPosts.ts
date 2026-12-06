@@ -1,5 +1,10 @@
 // @harness-uid u_pelveyu2tz
-import type { XDigestConfig, XFeeds, XPost } from '../../../core/agents-providers/xDigest.types';
+import type {
+	XDigestConfig,
+	XFeeds,
+	XPost,
+	XPostCount
+} from '../../../core/agents-providers/xDigest.types';
 
 /**
  * Picks what is new. Mentions keep their order; the two home feeds are ranked by engagement, and a
@@ -30,5 +35,13 @@ export function selectPosts(
 }
 
 function score(post: XPost): number {
-	return post.likes + 3 * post.reposts + 2 * post.replies;
+	return (
+		numericCount(post.counts.likes) +
+		3 * numericCount(post.counts.reposts) +
+		2 * numericCount(post.counts.replies)
+	);
+}
+
+function numericCount(value: XPostCount): number {
+	return typeof value === 'number' ? value : 0;
 }
