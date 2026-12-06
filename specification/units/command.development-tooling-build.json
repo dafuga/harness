@@ -214,6 +214,9 @@
 			"src/commands/development-tooling/build-command/designRenderTheme.ts",
 			"src/commands/development-tooling/build-command/designReviewPost.ts",
 			"src/commands/development-tooling/build-command/designReviewPost.types.ts",
+			"src/commands/development-tooling/build-command/designSectionDraw.ts",
+			"src/commands/development-tooling/build-command/designSectionSplit.ts",
+			"src/commands/development-tooling/build-command/designSectionSplit.types.ts",
 			"src/commands/development-tooling/build-command/designSelfCheck.ts",
 			"src/commands/development-tooling/build-command/designSelfCheck.types.ts",
 			"src/commands/development-tooling/build-command/designSelfCheckContent.ts",
@@ -395,6 +398,11 @@
 			"src/commands/development-tooling/build-command/planReviewTable.ts",
 			"src/commands/development-tooling/build-command/planReviewTable.types.ts",
 			"src/commands/development-tooling/build-command/planReviewThumbnail.ts",
+			"src/commands/development-tooling/build-command/planSplitStagePrompts.ts",
+			"src/commands/development-tooling/build-command/planStageMerge.ts",
+			"src/commands/development-tooling/build-command/planStageSplit.ts",
+			"src/commands/development-tooling/build-command/planStageSplit.types.ts",
+			"src/commands/development-tooling/build-command/planStageSplitRunners.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
@@ -427,6 +435,8 @@
 			"BuildCommand.registerPlan",
 			"BuildCommand.registerMode",
 			"approvedBuildDesign",
+			"savedApprovedDesignPath",
+			"refuseDesignRouteWhenApproved",
 			"adoptKeptPart",
 			"AdoptRequest",
 			"AdoptEffects",
@@ -986,6 +996,8 @@
 			"DrawTools",
 			"LayoutAsk",
 			"hostTextSlack",
+			"hostTextMaxWidthSlack",
+			"hostTextHeightSlack",
 			"hostTextDrift",
 			"hostDriftWords",
 			"RenderHosts",
@@ -993,6 +1005,7 @@
 			"HostDriftRead",
 			"HubNavSelection",
 			"hubAppPageNav",
+			"isMappedHubAppPage",
 			"expectedShellSelection",
 			"requireShellSelection",
 			"artboardDrift",
@@ -1045,6 +1058,7 @@
 			"showArtboard",
 			"saveRenderedArtboard",
 			"planWorkflow",
+			"pushPlanRef",
 			"publishRun",
 			"capture",
 			"planTarget",
@@ -1145,6 +1159,22 @@
 			"DesignTrackerCall",
 			"TrackerRow",
 			"ReviewAsk",
+			"artboardOutlineSchema",
+			"sectionDrawSchema",
+			"shouldSplitDesignDraw",
+			"isDesignCallLimitMessage",
+			"drawSplitLayout",
+			"designSplitBudgets",
+			"extractDesignSections",
+			"extractEmbeddedHtml",
+			"compactDesignBrief",
+			"assembleSectionArtboard",
+			"matchFailingSectionIds",
+			"DesignSectionKind",
+			"DesignSectionSpec",
+			"ArtboardOutline",
+			"SectionDrawResult",
+			"ExtractedDesignDoc",
 			"selfCheck",
 			"SelfCheckAsk",
 			"Rendered",
@@ -1818,6 +1848,7 @@
 			"planForbiddenTermsFault",
 			"newPlanRun",
 			"planReplies",
+			"hasRecordedStage",
 			"replayReply",
 			"newColourRoles",
 			"planNewColourRoles",
@@ -1838,6 +1869,28 @@
 			"PlanColourRoles",
 			"PlanReviewTable",
 			"planReviewThumbnail",
+			"dataRegionPrompt",
+			"dataMatchPrompt",
+			"mainRegionPrompt",
+			"sharedRegionPrompt",
+			"rankRepoModulesForBatch",
+			"mergeDataNeeds",
+			"mergeMainSections",
+			"mergeSharedComponents",
+			"chunkArray",
+			"partitionVisionBatches",
+			"planSplitBudgets",
+			"partitionElementRegions",
+			"pageOutline",
+			"compactAlternates",
+			"ElementRegion",
+			"DataNeed",
+			"DataModule",
+			"MainSection",
+			"SharedComponent",
+			"runSplitDataStage",
+			"runSplitMainStage",
+			"runSplitSharedStage",
 			"previewBuild",
 			"publishedBuildPlan",
 			"treeReader",
@@ -1956,6 +2009,36 @@
 				"required": false,
 				"default": "process.cwd()",
 				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
+				"name": "savedApprovedDesignPath.kind",
+				"type": "BuildKind",
+				"required": true
+			},
+			{
+				"name": "savedApprovedDesignPath.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "savedApprovedDesignPath.root",
+				"type": "unknown",
+				"required": false
+			},
+			{
+				"name": "refuseDesignRouteWhenApproved.kind",
+				"type": "BuildKind",
+				"required": true
+			},
+			{
+				"name": "refuseDesignRouteWhenApproved.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "refuseDesignRouteWhenApproved.root",
+				"type": "unknown",
+				"required": false
 			},
 			{
 				"name": "adoptKeptPart.run",
@@ -5754,6 +5837,11 @@
 				"required": true
 			},
 			{
+				"name": "isMappedHubAppPage.target",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "expectedShellSelection.target",
 				"type": "string",
 				"required": true
@@ -6148,6 +6236,16 @@
 			{
 				"name": "saveRenderedArtboard.primary",
 				"type": "{ html: string; viewport: { width: number; height: number }; elements: RenderedItem[]; picture: { file: string }; }",
+				"required": true
+			},
+			{
+				"name": "pushPlanRef.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pushPlanRef.commit",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -6805,6 +6903,81 @@
 			{
 				"name": "postBudgetStop.ask",
 				"type": "{ name: string; item?: string; budgetUsd: number; costUsd: number; note: string }",
+				"required": true
+			},
+			{
+				"name": "shouldSplitDesignDraw.session",
+				"type": "DrawSession",
+				"required": true
+			},
+			{
+				"name": "shouldSplitDesignDraw.singlePromptLength",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "shouldSplitDesignDraw.sourceHtml",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "isDesignCallLimitMessage.message",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "drawSplitLayout.ask",
+				"type": "LayoutAsk",
+				"required": true
+			},
+			{
+				"name": "drawSplitLayout.tools",
+				"type": "DrawTools",
+				"required": true
+			},
+			{
+				"name": "drawSplitLayout.ctx",
+				"type": "SplitDrawContext",
+				"required": true
+			},
+			{
+				"name": "extractDesignSections.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractEmbeddedHtml.brief",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "compactDesignBrief.brief",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "assembleSectionArtboard.outline",
+				"type": "{ title: string; pageClass: string; sharedCss: string }",
+				"required": true
+			},
+			{
+				"name": "assembleSectionArtboard.sections",
+				"type": "SectionDrawResult[]",
+				"required": true
+			},
+			{
+				"name": "assembleSectionArtboard.options",
+				"type": "{ size: ArtboardSize; hasSharedShell: boolean }",
+				"required": true
+			},
+			{
+				"name": "matchFailingSectionIds.sections",
+				"type": "SectionDrawResult[]",
+				"required": true
+			},
+			{
+				"name": "matchFailingSectionIds.failure",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -11475,6 +11648,16 @@
 				"required": false
 			},
 			{
+				"name": "hasRecordedStage.folder",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "hasRecordedStage.stage",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "replayReply.folder",
 				"type": "string",
 				"required": true
@@ -11615,6 +11798,121 @@
 				"type": "number",
 				"required": false,
 				"default": 160
+			},
+			{
+				"name": "dataRegionPrompt.ctx",
+				"type": "{ name: string; guidance: string; outline: string; region: ElementRegion; totalRegions: number; priorNames: string[]; alternates?: string; }",
+				"required": true
+			},
+			{
+				"name": "dataMatchPrompt.batch",
+				"type": "DataNeed[]",
+				"required": true
+			},
+			{
+				"name": "dataMatchPrompt.candidates",
+				"type": "RepoModule[]",
+				"required": true
+			},
+			{
+				"name": "mainRegionPrompt.ctx",
+				"type": "{ name: string; layouts: PlannedLayout[]; guidance: string; outline: string; region: ElementRegion; totalRegions: number; priorSections: string[]; dataNames: string[]; }",
+				"required": true
+			},
+			{
+				"name": "sharedRegionPrompt.ctx",
+				"type": "{ guidance: string; region: ElementRegion; totalRegions: number; owners: string[]; knownLibrary: string[]; priorParts: string[]; }",
+				"required": true
+			},
+			{
+				"name": "rankRepoModulesForBatch.entries",
+				"type": "RepoModule[]",
+				"required": true
+			},
+			{
+				"name": "rankRepoModulesForBatch.batch",
+				"type": "DataNeed[]",
+				"required": true
+			},
+			{
+				"name": "rankRepoModulesForBatch.limit",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "mergeDataNeeds.batches",
+				"type": "DataNeed[][]",
+				"required": true
+			},
+			{
+				"name": "mergeMainSections.batches",
+				"type": "MainSection[][]",
+				"required": true
+			},
+			{
+				"name": "mergeSharedComponents.batches",
+				"type": "SharedComponent[][]",
+				"required": true
+			},
+			{
+				"name": "chunkArray.items",
+				"type": "T[]",
+				"required": true
+			},
+			{
+				"name": "chunkArray.size",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "partitionVisionBatches.rows",
+				"type": "T[]",
+				"required": true
+			},
+			{
+				"name": "partitionElementRegions.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "pageOutline.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "compactAlternates.boards",
+				"type": "BoardDesign[]",
+				"required": true
+			},
+			{
+				"name": "runSplitDataStage.session",
+				"type": "Session",
+				"required": true
+			},
+			{
+				"name": "runSplitDataStage.ctx",
+				"type": "{ name: string; guidance: string; outline: string; regions: ElementRegion[]; alternates: string; repoModules: RepoModuleCatalog; feedback?: string; }",
+				"required": true
+			},
+			{
+				"name": "runSplitMainStage.session",
+				"type": "Session",
+				"required": true
+			},
+			{
+				"name": "runSplitMainStage.ctx",
+				"type": "{ name: string; layouts: PlannedLayout[]; guidance: string; outline: string; regions: ElementRegion[]; dataNames: string[]; feedback?: string; }",
+				"required": true
+			},
+			{
+				"name": "runSplitSharedStage.session",
+				"type": "Session",
+				"required": true
+			},
+			{
+				"name": "runSplitSharedStage.ctx",
+				"type": "{ regions: ElementRegion[]; owners: string[]; layouts: PlannedLayout[]; guidance: string; known: string[]; feedback?: string; }",
+				"required": true
 			},
 			{
 				"name": "previewBuild.kind",
@@ -12409,6 +12707,67 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "savedApprovedDesignPath",
+				"inputs": [
+					{
+						"name": "savedApprovedDesignPath.kind",
+						"type": "BuildKind",
+						"required": true
+					},
+					{
+						"name": "savedApprovedDesignPath.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "savedApprovedDesignPath.root",
+						"type": "unknown",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "savedApprovedDesignPath",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "refuseDesignRouteWhenApproved",
+				"inputs": [
+					{
+						"name": "refuseDesignRouteWhenApproved.kind",
+						"type": "BuildKind",
+						"required": true
+					},
+					{
+						"name": "refuseDesignRouteWhenApproved.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "refuseDesignRouteWhenApproved.root",
+						"type": "unknown",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "refuseDesignRouteWhenApproved",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "adoptKeptPart",
@@ -20767,6 +21126,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "isMappedHubAppPage",
+				"inputs": [
+					{
+						"name": "isMappedHubAppPage.target",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isMappedHubAppPage",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "expectedShellSelection",
 				"inputs": [
 					{
@@ -21616,6 +21993,34 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pushPlanRef",
+				"inputs": [
+					{
+						"name": "pushPlanRef.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "pushPlanRef.commit",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pushPlanRef",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -23059,6 +23464,190 @@
 					{
 						"name": "postBudgetStop",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "shouldSplitDesignDraw",
+				"inputs": [
+					{
+						"name": "shouldSplitDesignDraw.session",
+						"type": "DrawSession",
+						"required": true
+					},
+					{
+						"name": "shouldSplitDesignDraw.singlePromptLength",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "shouldSplitDesignDraw.sourceHtml",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "shouldSplitDesignDraw",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "isDesignCallLimitMessage",
+				"inputs": [
+					{
+						"name": "isDesignCallLimitMessage.message",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isDesignCallLimitMessage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "drawSplitLayout",
+				"inputs": [
+					{
+						"name": "drawSplitLayout.ask",
+						"type": "LayoutAsk",
+						"required": true
+					},
+					{
+						"name": "drawSplitLayout.tools",
+						"type": "DrawTools",
+						"required": true
+					},
+					{
+						"name": "drawSplitLayout.ctx",
+						"type": "SplitDrawContext",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawSplitLayout",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractDesignSections",
+				"inputs": [
+					{
+						"name": "extractDesignSections.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractDesignSections",
+						"type": "ExtractedDesignDoc | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractEmbeddedHtml",
+				"inputs": [
+					{
+						"name": "extractEmbeddedHtml.brief",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractEmbeddedHtml",
+						"type": "{ text: string; html?: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "compactDesignBrief",
+				"inputs": [
+					{
+						"name": "compactDesignBrief.brief",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "compactDesignBrief",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "assembleSectionArtboard",
+				"inputs": [
+					{
+						"name": "assembleSectionArtboard.outline",
+						"type": "{ title: string; pageClass: string; sharedCss: string }",
+						"required": true
+					},
+					{
+						"name": "assembleSectionArtboard.sections",
+						"type": "SectionDrawResult[]",
+						"required": true
+					},
+					{
+						"name": "assembleSectionArtboard.options",
+						"type": "{ size: ArtboardSize; hasSharedShell: boolean }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assembleSectionArtboard",
+						"type": "{ title: string; html: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchFailingSectionIds",
+				"inputs": [
+					{
+						"name": "matchFailingSectionIds.sections",
+						"type": "SectionDrawResult[]",
+						"required": true
+					},
+					{
+						"name": "matchFailingSectionIds.failure",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchFailingSectionIds",
+						"type": "string[]"
 					}
 				],
 				"errors": [],
@@ -33597,6 +34186,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "hasRecordedStage",
+				"inputs": [
+					{
+						"name": "hasRecordedStage.folder",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "hasRecordedStage.stage",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasRecordedStage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "replayReply",
 				"inputs": [
 					{
@@ -33899,6 +34511,329 @@
 					{
 						"name": "planReviewThumbnail",
 						"type": "Buffer"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dataRegionPrompt",
+				"inputs": [
+					{
+						"name": "dataRegionPrompt.ctx",
+						"type": "{ name: string; guidance: string; outline: string; region: ElementRegion; totalRegions: number; priorNames: string[]; alternates?: string; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dataRegionPrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dataMatchPrompt",
+				"inputs": [
+					{
+						"name": "dataMatchPrompt.batch",
+						"type": "DataNeed[]",
+						"required": true
+					},
+					{
+						"name": "dataMatchPrompt.candidates",
+						"type": "RepoModule[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dataMatchPrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mainRegionPrompt",
+				"inputs": [
+					{
+						"name": "mainRegionPrompt.ctx",
+						"type": "{ name: string; layouts: PlannedLayout[]; guidance: string; outline: string; region: ElementRegion; totalRegions: number; priorSections: string[]; dataNames: string[]; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mainRegionPrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sharedRegionPrompt",
+				"inputs": [
+					{
+						"name": "sharedRegionPrompt.ctx",
+						"type": "{ guidance: string; region: ElementRegion; totalRegions: number; owners: string[]; knownLibrary: string[]; priorParts: string[]; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedRegionPrompt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "rankRepoModulesForBatch",
+				"inputs": [
+					{
+						"name": "rankRepoModulesForBatch.entries",
+						"type": "RepoModule[]",
+						"required": true
+					},
+					{
+						"name": "rankRepoModulesForBatch.batch",
+						"type": "DataNeed[]",
+						"required": true
+					},
+					{
+						"name": "rankRepoModulesForBatch.limit",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "rankRepoModulesForBatch",
+						"type": "RepoModule[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mergeDataNeeds",
+				"inputs": [
+					{
+						"name": "mergeDataNeeds.batches",
+						"type": "DataNeed[][]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeDataNeeds",
+						"type": "DataNeed[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mergeMainSections",
+				"inputs": [
+					{
+						"name": "mergeMainSections.batches",
+						"type": "MainSection[][]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeMainSections",
+						"type": "MainSection[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mergeSharedComponents",
+				"inputs": [
+					{
+						"name": "mergeSharedComponents.batches",
+						"type": "SharedComponent[][]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeSharedComponents",
+						"type": "SharedComponent[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "chunkArray",
+				"inputs": [
+					{
+						"name": "chunkArray.items",
+						"type": "T[]",
+						"required": true
+					},
+					{
+						"name": "chunkArray.size",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "chunkArray",
+						"type": "T[][]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "partitionVisionBatches",
+				"inputs": [
+					{
+						"name": "partitionVisionBatches.rows",
+						"type": "T[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "partitionVisionBatches",
+						"type": "{ offset: number; rows: T[] }[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "partitionElementRegions",
+				"inputs": [
+					{
+						"name": "partitionElementRegions.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "partitionElementRegions",
+						"type": "ElementRegion[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pageOutline",
+				"inputs": [
+					{
+						"name": "pageOutline.elements",
+						"type": "Elements",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageOutline",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "compactAlternates",
+				"inputs": [
+					{
+						"name": "compactAlternates.boards",
+						"type": "BoardDesign[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "compactAlternates",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runSplitDataStage",
+				"inputs": [
+					{
+						"name": "runSplitDataStage.session",
+						"type": "Session",
+						"required": true
+					},
+					{
+						"name": "runSplitDataStage.ctx",
+						"type": "{ name: string; guidance: string; outline: string; regions: ElementRegion[]; alternates: string; repoModules: RepoModuleCatalog; feedback?: string; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runSplitDataStage",
+						"type": "Promise<{ data: DataModule[] }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runSplitMainStage",
+				"inputs": [
+					{
+						"name": "runSplitMainStage.session",
+						"type": "Session",
+						"required": true
+					},
+					{
+						"name": "runSplitMainStage.ctx",
+						"type": "{ name: string; layouts: PlannedLayout[]; guidance: string; outline: string; regions: ElementRegion[]; dataNames: string[]; feedback?: string; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runSplitMainStage",
+						"type": "Promise<{ sections: MainSection[] }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runSplitSharedStage",
+				"inputs": [
+					{
+						"name": "runSplitSharedStage.session",
+						"type": "Session",
+						"required": true
+					},
+					{
+						"name": "runSplitSharedStage.ctx",
+						"type": "{ regions: ElementRegion[]; owners: string[]; layouts: PlannedLayout[]; guidance: string; known: string[]; feedback?: string; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runSplitSharedStage",
+						"type": "Promise<{ components: SharedComponent[] }>"
 					}
 				],
 				"errors": [],

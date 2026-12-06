@@ -59,6 +59,12 @@ export async function planReplies(root: string, name: string, asked?: string) {
 	);
 }
 
+/** Whether a recorded replay folder contains attempt 1 of the given stage name. */
+export async function hasRecordedStage(folder: string | undefined, stage: string) {
+	if (!folder) return false;
+	return (await readFile(join(folder, `step-${stage}-1.json`), 'utf8').catch(() => undefined)) !== undefined;
+}
+
 /**
  * The recorded reply of one plan step at its attempt, in place of a model call: the model it
  * names, the output it gave, and no cost. A missing step ends the mock run; a prompt that has

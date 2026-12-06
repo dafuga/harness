@@ -4,29 +4,17 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { uiDesignGuide } from '../../../guides/development-tooling/uiDesign';
-import type {
-	ArtboardSize,
-	CanvasBoard
-} from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
+import type { ArtboardSize, CanvasBoard } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { listDesigns } from '../../planning-collaboration/design-command/listDesigns';
 import { chipConsistencyProblems } from './designChipChecks';
-import {
-	crossSizeContentProblems,
-	noteProblems,
-	phoneListProblems,
-	sidebarProblems
-} from './designCrossSizeCheck';
+import { crossSizeContentProblems, noteProblems, phoneListProblems, sidebarProblems } from './designCrossSizeCheck';
 import { designProductRules, hubShellContract } from './designProductRules';
 import type { HubShellContract } from './designProductRules.types';
 import { climb } from './designReferenceDrawing';
+import { designSplitBudgets } from './designSectionSplit';
 import { shrunkPictures, withArtboardPage } from './designReferenceRender';
 import { findCards, findDesignerNotes, findSidebar } from './designSelfCheckDefects';
-import {
-	findCodeInputs,
-	findHeaderMeta,
-	findStatusChips,
-	findTopIconBadges
-} from './designSelfCheckHeader';
+import { findCodeInputs, findHeaderMeta, findStatusChips, findTopIconBadges } from './designSelfCheckHeader';
 import { findContentParityExtras } from './designSelfCheckContent';
 import { findShellMeta, measureRenderLuma } from './designSelfCheckShell';
 import { themeProblems } from './designRenderTheme';
@@ -172,24 +160,25 @@ async function reviewPrompt(ask: SelfCheckAsk, made: Rendered[], snapshots: Boar
 	].join('\n\n');
 }
 
-/** A model looks at every render beside `harness info ui-design`. */
-async function visionProblems(
-	ask: SelfCheckAsk,
-	made: Rendered[],
-	snapshots: BoardSnapshot[]
-): Promise<DesignProblem[]> {
+async function reviewGroup(ask: SelfCheckAsk, shots: Rendered[], snaps: BoardSnapshot[], part?: string) {
 	const { session, browser, round } = ask;
-	const pictures = made.map((shot) => ({ ...shot, x: 0, y: 0 }));
-	const prefix = 'check-' + round;
-	const images = await shrunkPictures(browser, pictures, { run: session.run, prefix });
-	const prompt = await reviewPrompt(ask, made, snapshots);
-	const step = {
-		stage: 'review' as const,
-		prompt,
-		images,
-		schema: reviewAnswer
-	};
+	const pictures = shots.map((shot) => ({ ...shot, x: 0, y: 0 }));
+	const images = await shrunkPictures(browser, pictures, { run: session.run, prefix: `check-${round}${part ? '-' + part : ''}` });
+	const prompt = await reviewPrompt(ask, shots, snaps);
+	const step = { stage: 'review' as const, ...(part ? { part } : {}), prompt, images, schema: reviewAnswer };
 	return (await climb(session, step, () => {})).findings;
+}
+
+/** A model looks at every render beside `harness info ui-design`, splitting multi-artboard reviews per artboard. */
+async function visionProblems(ask: SelfCheckAsk, made: Rendered[], snapshots: BoardSnapshot[]): Promise<DesignProblem[]> {
+	const boardNames = [...new Set(made.map((m) => m.artboard))];
+	const split = (ask.session.splitSections ?? !ask.session.call) && made.length > designSplitBudgets.maxReviewImagesPerCall && boardNames.length > 1;
+	if (!split) return reviewGroup(ask, made, snapshots);
+	const all: DesignProblem[] = [];
+	for (const board of boardNames)
+		all.push(...(await reviewGroup(ask, made.filter((m) => m.artboard === board), snapshots.filter((s) => s.artboard === board), board.toLowerCase())));
+	const seen = new Set<string>();
+	return all.filter((p) => !seen.has(`${p.artboard}\0${p.theme ?? ''}\0${p.problem}`) && Boolean(seen.add(`${p.artboard}\0${p.theme ?? ''}\0${p.problem}`)));
 }
 
 /**

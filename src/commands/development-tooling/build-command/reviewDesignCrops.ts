@@ -14,6 +14,7 @@ import type { Context, Label, Pass, Row } from './reviewDesignCrops.types';
 import type { CropRect } from './designCropCandidates.types';
 import type { CropProblem } from './designCropFacts.types';
 import { table } from './buildOutput';
+import { resolveVisionBatches } from './planStageMerge';
 /** Each attempt tries Haiku max twice with error feedback before resetting the crop pick. */
 const ladder = [0, 0];
 /** How often a part still rejected after the ladder is started again from nothing. */
@@ -99,11 +100,11 @@ async function verify(c: Context, rows: Row[], pass: Pass, offset: number) {
 		if (row.problem === 'extra') row.crowded.push(box(row.picture));
 	}
 }
-/** Checks crops five to a call, four calls at a time; every call ends before a failure is raised. */
+/** Checks crops in bounded batches (<=2 for large screens, up to 5 for small fixtures), four calls at a time. */
 async function verifyAll(c: Context, pending: Row[], pass: Pass) {
-	const starts = pending.map((_, i) => i).filter((i) => i % 5 === 0);
-	for (let n = 0; n < starts.length; n += 4) {
-		const calls = starts.slice(n, n + 4).map((i) => verify(c, pending.slice(i, i + 5), pass, i));
+	const batches = await resolveVisionBatches(pending, c.session.input.replies, pass.index);
+	for (let n = 0; n < batches.length; n += 4) {
+		const calls = batches.slice(n, n + 4).map((b) => verify(c, b.rows, pass, b.offset));
 		const failed = (await Promise.allSettled(calls)).find((r) => r.status === 'rejected');
 		if (failed) throw failed.reason;
 	}
