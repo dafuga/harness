@@ -91,8 +91,10 @@ describe('the check of a component a build reuses as it is', () => {
 		const unrelated = '// shows children\nlet { icon }: { icon?: Snippet } = $props();';
 		expect(isFrameSlotSource(unrelated)).toBe(false);
 	});
+});
 
-	test('frameOwnRows preserves rows and icons for extended layout parts even with children snippet', async () => {
+describe('frameOwnRows on extended shared parts', () => {
+	test('preserves rows and icons for extended layout parts even with children snippet', async () => {
 		const row = {
 			id: 'e1',
 			kind: 'text' as const,
@@ -130,7 +132,9 @@ describe('the check of a component a build reuses as it is', () => {
 		} as unknown as JudgedBuildRows;
 		const run = {
 			build: { judge, parts: [sidebar, card, page] } as unknown as TaskBuild,
-			ports: { source: async () => '{@render children?.()}' }
+			ports: {
+				source: async () => '{@render children?.()}'
+			} as unknown as Parameters<typeof frameOwnRows>[0]['ports']
 		};
 		const keptLayout = await frameOwnRows(run, sidebar, fixed, sidebarRows);
 		expect(keptLayout.rows).toEqual([row]);
