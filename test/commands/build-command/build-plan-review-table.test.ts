@@ -10,7 +10,7 @@ import { planReviewTable } from '../../../src/commands/development-tooling/build
 import { publishedBuildPlan } from '../../../src/commands/development-tooling/build-command/publishedBuildPlan';
 import { collectTrackerAttachments } from '../../../src/services/projects-sessions/tracker-ask-attachments/collectTrackerAttachments';
 import { withTempRepo } from '../../support/temporary';
-import { folder, marks, planResult, reviewItem, reviewedPlan, seedPlan } from './planApprovalFixture';
+import { fakeTracker, folder, marks, planResult, reviewItem, reviewedPlan, seedPlan } from './planApprovalFixture';
 
 const partRowsPayload = {
 	parts: [
@@ -30,21 +30,53 @@ const partRowsPayload = {
 };
 
 describe('the plan review table', () => {
-	test('lists shared and new parts first, with a reuse mark and a crop image for each', () => {
-		const plan = { ...planResult('HubListsPage'), folder: folder('HubListsPage') };
+	test('lists parts grouped page -> shared -> layout with group, action, and parts-sheet.png first', () => {
+		const base = planResult('HubListsPage');
+		const plan = {
+			...base,
+			shared: [
+				base.shared[0],
+				{ ...base.shared[1], decision: 'adapt' },
+				{ name: 'Badge', description: 'Badge', usedBy: ['Header'], image: 'shared-2.png' }
+			],
+			layout: [{ name: 'AppShell', description: 'Shell', usedBy: ['HubListsPage'], image: 'layout-0.png' }],
+			folder: folder('HubListsPage')
+		};
 		const table = planReviewTable(plan, marks('HubListsPage'));
 		const rows = table.markdown.split('\n').filter((line) => /^\| (?!Part|---)/.test(line));
 		expect(rows.map((row) => row.split('|')[1].trim())).toEqual([
-			'Title text',
-			'Pill',
 			'HubListsPage',
-			'Header'
+			'Header',
+			'Pill',
+			'Title text',
+			'Badge',
+			'AppShell'
 		]);
-		expect(rows[0]).toContain('New shared');
-		expect(rows[1]).toContain('Reuse Pill');
-		expect(rows[3]).toContain('This page only');
-		expect(table.images).toEqual(['shared-1.png', 'shared-0.png', 'artboard-0.png', 'main-0.png']);
-		expect(table.markdown).toContain('| Part | Image | Reuse | Used by |');
+		expect(rows[0]).toContain('page part');
+		expect(rows[0]).toContain('NEW');
+		expect(rows[1]).toContain('page part');
+		expect(rows[2]).toContain('shared');
+		expect(rows[2]).toContain('Reuse Pill');
+		expect(rows[3]).toContain('shared');
+		expect(rows[3]).toContain('adapt');
+		expect(rows[4]).toContain('shared');
+		expect(rows[4]).toContain('NEW');
+		expect(rows[5]).toContain('layout');
+		expect(rows[5]).toContain('NEW');
+		expect(table.images).toEqual([
+			'parts-sheet.png',
+			'artboard-0.png',
+			'main-0.png',
+			'shared-0.png',
+			'shared-1.png',
+			'shared-2.png',
+			'layout-0.png'
+		]);
+		expect(table.markdown).toContain('![Parts sheet for HubListsPage](parts-sheet.png)');
+		expect(table.markdown.indexOf('parts-sheet.png')).toBeLessThan(
+			table.markdown.indexOf('artboard-0.png')
+		);
+		expect(table.markdown).toContain('| Part | Group | Image | Reuse | Used by |');
 		expect(table.markdown).toContain('![Title text](shared-1.png)');
 	});
 
@@ -107,7 +139,7 @@ test('reads new colour roles from saved part-rows.json and attaches them in the 
 		expect(attachment.markdown).toContain('--custom-surface');
 	}));
 
-test('the posted review flags the pinned question with every crop inlined as an image', () =>
+test('the posted review flags the pinned question with parts-sheet.png as the first image and every crop inlined', () =>
 	withTempRepo(async ({ root, git }) => {
 		const { commit, calls, question, plan } = await reviewedPlan(root, git, 'HubListsPage');
 		const flag = calls.find((args) => args[0] === 'flag')!;
@@ -119,19 +151,42 @@ test('the posted review flags the pinned question with every crop inlined as an 
 		expect(question).toMatch(/^Review the plan \([0-9a-f]{12}\)\?$/);
 		const [attachment] = await collectTrackerAttachments({ doc: [doc] });
 		const images = attachment.images ?? {};
-		expect(Object.keys(images).sort()).toEqual(
-			['artboard-0.png', 'main-0.png', 'shared-0.png', 'shared-1.png'].sort()
+		const imageKeys = Object.keys(images);
+		expect(imageKeys[0]).toBe('parts-sheet.png');
+		expect(imageKeys.sort()).toEqual(
+			['parts-sheet.png', 'artboard-0.png', 'main-0.png', 'shared-0.png', 'shared-1.png'].sort()
 		);
-		for (const image of Object.values(images)) {
+		const sheetPng = Buffer.from(images['parts-sheet.png'].split(',')[1], 'base64');
+		expect(sheetPng.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+		expect(sheetPng.readUInt32BE(16)).toBeGreaterThan(240);
+		expect(sheetPng.readUInt32BE(20)).toBeGreaterThan(100);
+		for (const [name, image] of Object.entries(images)) {
 			expect(image).toMatch(/^data:image\/png;base64,/);
-			expect(image.length).toBeLessThan(60_000);
-			expect(Buffer.from(image.split(',')[1], 'base64').readUInt32BE(16)).toBe(240);
+			expect(image.length).toBeLessThan(200_000);
+			if (name !== 'parts-sheet.png')
+				expect(Buffer.from(image.split(',')[1], 'base64').readUInt32BE(16)).toBe(240);
 		}
 		const html = new Marked({ gfm: true }).parse(attachment.markdown ?? '', { async: false });
 		const sources = [...html.matchAll(/<img src="([^"]+)"/g)].map((match) => match[1]);
-		expect(sources.length).toBe(4);
+		expect(sources[0]).toBe('parts-sheet.png');
+		expect(sources.length).toBe(5);
 		expect(sources.every((source) => Object.hasOwn(images, source))).toBe(true);
 		expect(dirname(doc)).not.toContain(plan.folder);
+	}));
+
+test('refuses to post a plan review gate when no parts sheet can be attached', () =>
+	withTempRepo(async ({ root, git }) => {
+		await seedPlan(root, git, 'HubListsPage');
+		const plan = (await publishedBuildPlan(root, 'HubListsPage'))!;
+		const calls: string[][] = [];
+		await expect(
+			postPlanReview(
+				root,
+				{ ...plan, main: [], shared: [], layout: [] },
+				{ marks: marks('HubListsPage'), call: fakeTracker(calls) }
+			)
+		).rejects.toThrow(/parts sheet/i);
+		expect(calls.some((args) => args[0] === 'flag')).toBe(false);
 	}));
 
 test('reuses an open review item from project-less check rows and flags with --force', () =>
