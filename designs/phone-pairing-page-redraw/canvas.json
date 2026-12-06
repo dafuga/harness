@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "PhonePairingPage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Phone pairing approval: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Phone pairing approval: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Phone pairing approval: phone"
+		}
+	]
+}

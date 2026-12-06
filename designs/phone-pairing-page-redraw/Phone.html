@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-size" content="390x844">
+<title>Phone pairing approval: phone</title>
+<style>
+:root {
+  color-scheme: light;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface: #f2f5fa;
+  --hx-color-surface-card: #fafcfe;
+  --hx-color-surface-card-line: #cfd6e0;
+  --hx-color-control: #ffffff;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #3b4650;
+  --hx-color-text-muted: #56606a;
+  --hx-color-border: #d2d6dc;
+  --hx-color-border-strong: #b2b8bf;
+  --hx-color-primary-ink: #6b4a00;
+  --hx-color-primary-wash: #f3c33b24;
+  --hx-color-hover: #0d1a260d;
+  --hx-color-success: #0c6645;
+  --hx-color-success-soft: #34d3992e;
+  --hx-color-warning-ink: #6e4c12;
+  --hx-color-warning-soft: #f3ad4124;
+
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-type-size-xs: 0.75rem;
+  --hx-type-size-sm: 0.875rem;
+  --hx-type-size-md: 0.9375rem;
+  --hx-type-size-xl: 1.25rem;
+  --hx-type-size-display: clamp(2rem, 4vw, 3.5rem);
+  --hx-type-size-tab-label: 10px;
+  --hx-style-weight-medium: 500;
+  --hx-style-weight-semibold: 600;
+  --hx-style-leading-normal: 1.5;
+  --hx-style-tracking-label: 0.08em;
+  --hx-style-numeric-tabular: tabular-nums;
+
+  --hx-space-2: 2px;
+  --hx-space-4: 4px;
+  --hx-space-6: 6px;
+  --hx-space-8: 8px;
+  --hx-space-10: 10px;
+  --hx-space-12: 12px;
+  --hx-space-14: 14px;
+  --hx-space-16: 16px;
+  --hx-space-18: 18px;
+  --hx-space-20: 20px;
+  --hx-space-24: 24px;
+  --hx-space-32: 32px;
+  --hx-border-thin: 1px;
+  --hx-radius-compact: 6px;
+  --hx-radius-large: 12px;
+  --hx-radius-pill: 999px;
+  --hx-layout-personal-tabbar: 60px;
+  --hx-layer-tabbar: 10;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-background: #0d1a26;
+  --hx-color-surface: #101f2d;
+  --hx-color-surface-card: #14273a;
+  --hx-color-surface-card-line: #2c4259;
+  --hx-color-control: #14273a;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-primary-ink: #f3c33b;
+  --hx-color-primary-wash: #f3c33b0f;
+  --hx-color-hover: #f2f5fa0d;
+  --hx-color-success: #34d399;
+  --hx-color-success-soft: #34d39924;
+  --hx-color-warning-ink: #f3ad41;
+  --hx-color-warning-soft: #f3ad4124;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font: var(--hx-type-size-sm)/var(--hx-style-leading-normal) var(--hx-font-family-body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, p { margin: 0; }
+button { font: inherit; color: inherit; }
+
+.ic {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ic-sm { width: 14px; height: 14px; }
+
+/* Phone shell: fills the 844px artboard; bottom tab bar is the Harness Hub navigation */
+.shell {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  height: 100%;
+  min-height: 100%;
+  margin: 0 auto;
+  background: var(--hx-color-background);
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100%;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hx-space-14);
+  min-height: 64px;
+  padding: var(--hx-space-14) var(--hx-space-16);
+  border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+}
+.title {
+  min-width: 0;
+  font-size: var(--hx-type-size-xl);
+  font-weight: var(--hx-style-weight-semibold);
+  line-height: 1.2;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--hx-space-6);
+  min-height: 32px;
+  padding: 0 var(--hx-space-10);
+  border-radius: var(--hx-radius-pill);
+  background: var(--hx-color-warning-soft);
+  color: var(--hx-color-warning-ink);
+  font-size: var(--hx-type-size-xs);
+  font-weight: var(--hx-style-weight-semibold);
+}
+
+.content {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hx-space-18);
+  padding: var(--hx-space-16);
+  padding-bottom: calc(var(--hx-layout-personal-tabbar) + var(--hx-space-24));
+}
+
+.actions { display: flex; gap: var(--hx-space-10); }
+.btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hx-space-8);
+  min-height: 44px;
+  padding: 0 var(--hx-space-18);
+  border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+  border-radius: var(--hx-radius-compact);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  font-weight: var(--hx-style-weight-medium);
+  cursor: pointer;
+}
+
+.approval {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+  border-radius: var(--hx-radius-large);
+  background: var(--hx-color-surface-card);
+  overflow: hidden;
+}
+.match {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--hx-space-12);
+  padding: var(--hx-space-20);
+  background: var(--hx-color-primary-wash);
+}
+.match-label {
+  font-size: var(--hx-type-size-xs);
+  font-weight: var(--hx-style-weight-semibold);
+  letter-spacing: var(--hx-style-tracking-label);
+  text-transform: uppercase;
+  color: var(--hx-color-text-muted);
+}
+.match-number {
+  font-size: var(--hx-type-size-display);
+  font-weight: var(--hx-style-weight-semibold);
+  line-height: 1;
+  color: var(--hx-color-primary-ink);
+  font-variant-numeric: var(--hx-style-numeric-tabular);
+}
+.match-copy { color: var(--hx-color-text-supporting); max-width: 34ch; }
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--hx-space-4) var(--hx-space-16);
+}
+.step {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--hx-space-14);
+  min-height: 64px;
+  border-top: var(--hx-border-thin) solid var(--hx-color-border);
+}
+.step:first-child { border-top: 0; }
+.step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--hx-radius-pill);
+}
+.step-icon.is-done { background: var(--hx-color-success-soft); color: var(--hx-color-success); }
+.step-icon.is-wait { background: var(--hx-color-warning-soft); color: var(--hx-color-warning-ink); }
+.step-icon.is-next { background: var(--hx-color-hover); color: var(--hx-color-text-muted); }
+.step-name { flex: 1 1 auto; min-width: 0; font-weight: var(--hx-style-weight-medium); }
+.step-meta { font-size: var(--hx-type-size-xs); color: var(--hx-color-text-muted); text-align: right; }
+
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--hx-space-8);
+  font-size: var(--hx-type-size-xs);
+  color: var(--hx-color-text-muted);
+}
+.status .ic-sm { margin-top: var(--hx-space-2); color: var(--hx-color-text-muted); }
+.status span { min-width: 0; }
+
+/* Harness Hub phone tab bar */
+.tabbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--hx-layer-tabbar);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: var(--hx-layout-personal-tabbar);
+  background: var(--hx-color-surface);
+  border-top: var(--hx-border-thin) solid var(--hx-color-border);
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hx-space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--hx-type-size-tab-label);
+  color: var(--hx-color-text-muted);
+  cursor: pointer;
+}
+.tab.is-active { color: var(--hx-color-primary-ink); font-weight: var(--hx-style-weight-semibold); }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-4.5v-5.5h-6V21H4.5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.2l2.7 2.7L16 9.6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2 6.8 2 6.8H4s2-1.3 2-6.8"/><path d="M10 19.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4.5" y="7.5" width="15" height="12" rx="3"/><path d="M12 4.5v3"/><path d="M9.5 13h.01M14.5 13h.01" stroke-width="2.6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H8M16 4h1.5A2.5 2.5 0 0 1 20 6.5V8M20 16v1.5a2.5 2.5 0 0 1-2.5 2.5H16M8 20H6.5A2.5 2.5 0 0 1 4 17.5V16"/><path d="M9 9.5v1M15 9.5v1M9 14.5c1.6 1.4 4.4 1.4 6 0"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7.5 2.8v5.7c0 4.6-3.2 8-7.5 9-4.3-1-7.5-4.4-7.5-9V6.3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  <div class="main">
+    <header class="topbar">
+      <h1 class="title">Waiting for approval</h1>
+      <span class="badge" role="img" aria-label="1 waiting"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-clock"/></svg><span>1</span></span>
+    </header>
+
+    <main class="content">
+      <div class="actions">
+        <button class="btn" type="button">Cancel</button>
+        <button class="btn" type="button">Sign out</button>
+      </div>
+
+      <section class="approval" aria-label="Approval steps">
+        <div class="match">
+          <p class="match-label">Match number</p>
+          <p class="match-number">48</p>
+          <p class="match-copy">Tap 48 on your iPhone when it asks to approve Studio Mac. Face ID comes next.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="step-icon is-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <span class="step-name">Google sign-in</span>
+            <span class="step-meta">Done · Birch region</span>
+          </div>
+          <div class="step">
+            <span class="step-icon is-wait"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span>
+            <span class="step-name">Number match</span>
+            <span class="step-meta">Waiting on iPhone</span>
+          </div>
+          <div class="step">
+            <span class="step-icon is-next"><svg class="ic" aria-hidden="true"><use href="#i-face"/></svg></span>
+            <span class="step-name">Face ID on iPhone</span>
+            <span class="step-meta">Next</span>
+          </div>
+        </div>
+      </section>
+
+      <p class="status">
+        <svg class="ic ic-sm" aria-hidden="true"><use href="#i-shield"/></svg>
+        <span>Studio Mac checked 2 min ago · Last approval: not recorded</span>
+      </p>
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Harness Hub tabs">
+    <button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-tasks"/></svg><span>Tasks</span></button>
+    <button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span>Reminders</span></button>
+    <button class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-bot"/></svg><span>Agents</span></button>
+    <button class="tab is-active" type="button" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg><span>More</span></button>
+  </nav>
+</div>
+</body>
+</html>
