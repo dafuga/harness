@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { Marked } from 'marked';
-import { describe, expect, test } from 'vitest';
+import { expect, test } from 'vitest';
 import { planTarget } from '../../../src/commands/development-tooling/build-command/designPlanModes';
 import { planNewColourRoles } from '../../../src/commands/development-tooling/build-command/planReviewColours';
 import { postPlanReview } from '../../../src/commands/development-tooling/build-command/planReviewPost';
@@ -10,7 +10,15 @@ import { planReviewTable } from '../../../src/commands/development-tooling/build
 import { publishedBuildPlan } from '../../../src/commands/development-tooling/build-command/publishedBuildPlan';
 import { collectTrackerAttachments } from '../../../src/services/projects-sessions/tracker-ask-attachments/collectTrackerAttachments';
 import { withTempRepo } from '../../support/temporary';
-import { folder, marks, planResult, reviewItem, reviewedPlan, seedPlan } from './planApprovalFixture';
+import {
+	fakeTracker,
+	folder,
+	marks,
+	planResult,
+	reviewItem,
+	reviewedPlan,
+	seedPlan
+} from './planApprovalFixture';
 
 const partRowsPayload = {
 	parts: [
@@ -29,47 +37,66 @@ const partRowsPayload = {
 	]
 };
 
-describe('the plan review table', () => {
-	test('lists shared and new parts first, with a reuse mark and a crop image for each', () => {
-		const plan = { ...planResult('HubListsPage'), folder: folder('HubListsPage') };
-		const table = planReviewTable(plan, marks('HubListsPage'));
-		const rows = table.markdown.split('\n').filter((line) => /^\| (?!Part|---)/.test(line));
-		expect(rows.map((row) => row.split('|')[1].trim())).toEqual([
-			'Title text',
-			'Pill',
-			'HubListsPage',
-			'Header'
-		]);
-		expect(rows[0]).toContain('New shared');
-		expect(rows[1]).toContain('Reuse Pill');
-		expect(rows[3]).toContain('This page only');
-		expect(table.images).toEqual(['shared-1.png', 'shared-0.png', 'artboard-0.png', 'main-0.png']);
-		expect(table.markdown).toContain('| Part | Image | Reuse | Used by |');
-		expect(table.markdown).toContain('![Title text](shared-1.png)');
-	});
+test('plan review table groups page -> shared -> layout with parts-sheet.png first', () => {
+	const base = planResult('HubListsPage');
+	const plan = {
+		...base,
+		shared: [
+			base.shared[0],
+			{ ...base.shared[1], decision: 'adapt' },
+			{ name: 'Badge', description: 'Badge', usedBy: ['Header'], image: 'shared-2.png' }
+		],
+		layout: [
+			{ name: 'AppShell', description: 'Shell', usedBy: ['HubListsPage'], image: 'layout-0.png' }
+		],
+		folder: folder('HubListsPage')
+	};
+	const table = planReviewTable(plan, marks('HubListsPage'));
+	const rows = table.markdown.split('\n').filter((line) => /^\| (?!Part|---)/.test(line));
+	expect(
+		rows.map((r) => [r.split('|')[1].trim(), r.split('|')[2].trim(), r.split('|')[4].trim()])
+	).toEqual([
+		['HubListsPage', 'page part', 'NEW (this page only)'],
+		['Header', 'page part', 'NEW (this page only)'],
+		['Pill', 'shared', 'Reuse Pill (existing)'],
+		['Title text', 'shared', 'adapt TitleText'],
+		['Badge', 'shared', 'NEW'],
+		['AppShell', 'layout', 'NEW']
+	]);
+	expect(table.images).toEqual([
+		'parts-sheet.png',
+		'artboard-0.png',
+		'main-0.png',
+		'shared-0.png',
+		'shared-1.png',
+		'shared-2.png',
+		'layout-0.png'
+	]);
+	expect(table.markdown).toContain('![Parts sheet for HubListsPage](parts-sheet.png)');
+	expect(table.markdown.indexOf('parts-sheet.png')).toBeLessThan(
+		table.markdown.indexOf('artboard-0.png')
+	);
+	expect(table.markdown).toContain('| Part | Group | Image | Reuse | Used by |');
+	expect(table.markdown).toContain('![Title text](shared-1.png)');
+});
 
-	test('lists new colour roles or why they were not read', () => {
-		const plan = { ...planResult('HubListsPage'), folder: folder('HubListsPage') };
-		const withRoles = planReviewTable(plan, marks('HubListsPage'), {
-			roles: [
-				{
-					use: 'background',
-					colour: 'rgb(18, 52, 86)',
-					design: '--brand-ink',
-					nearest: { token: '--hx-color-primary', colour: 'rgb(20, 50, 80)' },
-					parts: ['Pill']
-				}
-			]
-		});
-		expect(withRoles.markdown).toContain('New colour roles');
-		expect(withRoles.markdown).toContain('#123456');
-		expect(withRoles.markdown).toContain('--brand-ink');
-		expect(withRoles.markdown).toContain('--hx-color-primary');
-		expect(withRoles.markdown).toContain('Pill');
-		const unread = planReviewTable(plan, marks('HubListsPage'), { error: 'artboard moved' });
-		expect(unread.markdown).toContain('New colour roles');
-		expect(unread.markdown).toContain('Not read: artboard moved');
+test('plan review table lists new colour roles or why they were not read', () => {
+	const plan = { ...planResult('HubListsPage'), folder: folder('HubListsPage') };
+	const withRoles = planReviewTable(plan, marks('HubListsPage'), {
+		roles: [
+			{
+				use: 'background',
+				colour: 'rgb(18, 52, 86)',
+				design: '--brand-ink',
+				nearest: { token: '--hx-color-primary', colour: 'rgb(20, 50, 80)' },
+				parts: ['Pill']
+			}
+		]
 	});
+	for (const token of ['New colour roles', '#123456', '--brand-ink', '--hx-color-primary', 'Pill'])
+		expect(withRoles.markdown).toContain(token);
+	const unread = planReviewTable(plan, marks('HubListsPage'), { error: 'artboard moved' });
+	expect(unread.markdown).toContain('Not read: artboard moved');
 });
 
 test('reads new colour roles from saved part-rows.json and attaches them in the posted review', () =>
@@ -90,24 +117,16 @@ test('reads new colour roles from saved part-rows.json and attaches them in the 
 			]
 		});
 		const calls: string[][] = [];
-		await postPlanReview(root, plan, {
-			marks: marks('HubListsPage'),
-			call: async (args) => {
-				calls.push(args);
-				if (args[0] === 'check') return JSON.stringify({ open: [], ignored: [] });
-				if (args[0] === 'add')
-					return JSON.stringify({ id: reviewItem, title: args[1], project: 'harness' });
-				return '{}';
-			}
-		});
+		await postPlanReview(root, plan, { marks: marks('HubListsPage'), call: fakeTracker(calls) });
 		const flag = calls.find((args) => args[0] === 'flag')!;
-		const [attachment] = await collectTrackerAttachments({ doc: [flag[flag.indexOf('--doc') + 1]] });
-		expect(attachment.markdown).toContain('New colour roles');
-		expect(attachment.markdown).toContain('#abcdef');
-		expect(attachment.markdown).toContain('--custom-surface');
+		const [attachment] = await collectTrackerAttachments({
+			doc: [flag[flag.indexOf('--doc') + 1]]
+		});
+		for (const token of ['New colour roles', '#abcdef', '--custom-surface'])
+			expect(attachment.markdown).toContain(token);
 	}));
 
-test('the posted review flags the pinned question with every crop inlined as an image', () =>
+test('the posted review flags the pinned question with parts-sheet.png as the first image and every crop inlined', () =>
 	withTempRepo(async ({ root, git }) => {
 		const { commit, calls, question, plan } = await reviewedPlan(root, git, 'HubListsPage');
 		const flag = calls.find((args) => args[0] === 'flag')!;
@@ -119,17 +138,25 @@ test('the posted review flags the pinned question with every crop inlined as an 
 		expect(question).toMatch(/^Review the plan \([0-9a-f]{12}\)\?$/);
 		const [attachment] = await collectTrackerAttachments({ doc: [doc] });
 		const images = attachment.images ?? {};
-		expect(Object.keys(images).sort()).toEqual(
-			['artboard-0.png', 'main-0.png', 'shared-0.png', 'shared-1.png'].sort()
+		const imageKeys = Object.keys(images);
+		expect(imageKeys[0]).toBe('parts-sheet.png');
+		expect(imageKeys.sort()).toEqual(
+			['parts-sheet.png', 'artboard-0.png', 'main-0.png', 'shared-0.png', 'shared-1.png'].sort()
 		);
-		for (const image of Object.values(images)) {
+		const sheetPng = Buffer.from(images['parts-sheet.png'].split(',')[1], 'base64');
+		expect(sheetPng.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+		expect(sheetPng.readUInt32BE(16)).toBeGreaterThan(240);
+		expect(sheetPng.readUInt32BE(20)).toBeGreaterThan(100);
+		for (const [name, image] of Object.entries(images)) {
 			expect(image).toMatch(/^data:image\/png;base64,/);
-			expect(image.length).toBeLessThan(60_000);
-			expect(Buffer.from(image.split(',')[1], 'base64').readUInt32BE(16)).toBe(240);
+			expect(image.length).toBeLessThan(200_000);
+			if (name !== 'parts-sheet.png')
+				expect(Buffer.from(image.split(',')[1], 'base64').readUInt32BE(16)).toBe(240);
 		}
 		const html = new Marked({ gfm: true }).parse(attachment.markdown ?? '', { async: false });
 		const sources = [...html.matchAll(/<img src="([^"]+)"/g)].map((match) => match[1]);
-		expect(sources.length).toBe(4);
+		expect(sources[0]).toBe('parts-sheet.png');
+		expect(sources.length).toBe(5);
 		expect(sources.every((source) => Object.hasOwn(images, source))).toBe(true);
 		expect(dirname(doc)).not.toContain(plan.folder);
 	}));
@@ -139,18 +166,13 @@ test('reuses an open review item from project-less check rows and flags with --f
 		await seedPlan(root, git, 'HubListsPage');
 		const plan = (await publishedBuildPlan(root, 'HubListsPage'))!;
 		const calls: { args: string[]; answers?: number[] }[] = [];
+		const row = { id: reviewItem, title: 'Review plan: HubListsPage' };
 		await postPlanReview(root, plan, {
 			marks: marks('HubListsPage'),
 			call: async (args, answers) => {
 				calls.push({ args, answers });
-				if (args[0] === 'check')
-					return JSON.stringify({
-						open: [{ id: reviewItem, title: 'Review plan: HubListsPage' }],
-						ignored: []
-					});
-				if (args[0] === 'show')
-					return JSON.stringify({ id: reviewItem, title: 'Review plan: HubListsPage', project: 'harness' });
-				return '{}';
+				if (args[0] === 'check') return JSON.stringify({ open: [row], ignored: [] });
+				return args[0] === 'show' ? JSON.stringify({ ...row, project: 'harness' }) : '{}';
 			}
 		});
 		expect(calls[0].answers).toEqual([0, 4, 5]);
@@ -162,18 +184,13 @@ test('refuses an ignored review item from project-less check rows', () =>
 	withTempRepo(async ({ root, git }) => {
 		await seedPlan(root, git, 'HubListsPage');
 		const plan = (await publishedBuildPlan(root, 'HubListsPage'))!;
+		const row = { id: 'ign00001', title: 'Review plan: HubListsPage' };
 		await expect(
 			postPlanReview(root, plan, {
 				marks: marks('HubListsPage'),
 				call: async (args) => {
-					if (args[0] === 'check')
-						return JSON.stringify({
-							open: [],
-							ignored: [{ id: 'ign00001', title: 'Review plan: HubListsPage' }]
-						});
-					if (args[0] === 'show')
-						return JSON.stringify({ id: 'ign00001', title: 'Review plan: HubListsPage', project: 'harness' });
-					return '{}';
+					if (args[0] === 'check') return JSON.stringify({ open: [], ignored: [row] });
+					return args[0] === 'show' ? JSON.stringify({ ...row, project: 'harness' }) : '{}';
 				}
 			})
 		).rejects.toThrow(/ignored/i);
