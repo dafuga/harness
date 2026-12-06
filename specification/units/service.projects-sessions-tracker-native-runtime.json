@@ -266,6 +266,7 @@
 			"cosFoldedLabel",
 			"TrackerCosInboxQueue",
 			"TrackerCosFolds",
+			"missingTrackedGithubItemKind",
 			"trackerCosInboxKinds",
 			"trackerCosInboxRetention",
 			"selectCosBatch",
