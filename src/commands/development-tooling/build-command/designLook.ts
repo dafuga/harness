@@ -21,7 +21,8 @@ async function fitArtboard(page: Page) {
 }
 
 const same = (one: DesignBox, other: DesignBox) =>
-	(['x', 'y', 'width', 'height'] as const).every((side) => one[side] === other[side]);
+	(['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(one[side] - other[side]) <= 1);
+const oid = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
 /** What finds a loose text run again: the element it lies in, and its words. */
 const runKey = ({ parent, text }: Partial<DesignElement>) => `${parent}\n${text}`;
@@ -69,7 +70,11 @@ function allowHostDrift(plan: DesignElement[], found: MovedElement[], host?: str
 async function approvedArtboard(root: string, name: string) {
 	const design = await readPageDesign(root, name);
 	const [board] = design.artboards;
-	return { blob: board.blob, markup: () => design.tree.read(board.path) };
+	return {
+		blob: board.blob,
+		revision: design.revision,
+		markup: () => design.tree.read(board.path)
+	};
 }
 
 /**
@@ -77,14 +82,22 @@ async function approvedArtboard(root: string, name: string) {
  * tree numbered or measured by another scheme cannot be held against this build's reading:
  * both are refused, never reported as moved elements.
  */
-function sameDesign(saved: { blob: string; scheme?: string } | undefined, approved: string) {
+function sameDesign(
+	saved: { blob: string; scheme?: string } | undefined,
+	approved: { blob: string; revision: string },
+	designRevision?: string
+) {
 	if (saved?.scheme && saved.scheme !== measureScheme)
 		throw new Error(
 			`The plan numbers and measures its elements by a scheme this build does not know (${saved.scheme}, not ${measureScheme})`
 		);
-	if (saved && saved.blob !== approved)
+	if (designRevision && oid.test(designRevision) && designRevision !== approved.revision)
 		throw new Error(
-			`The plan was made from another version of the design: its saved render is of artboard ${saved.blob.slice(0, 8)}, the approved one is ${approved.slice(0, 8)}`
+			`The plan was made from another version of the design: plan design commit ${designRevision.slice(0, 8)}, the approved one is ${approved.revision.slice(0, 8)}`
+		);
+	if (saved && saved.blob !== approved.blob)
+		throw new Error(
+			`The plan was made from another version of the design: its saved render is of artboard ${saved.blob.slice(0, 8)}, the approved one is ${approved.blob.slice(0, 8)}`
 		);
 }
 
@@ -122,12 +135,14 @@ export async function readDesignLooks(
 	root: string,
 	name: string,
 	plan: DesignElement[],
-	folder?: string
+	source?: string | { folder?: string; designRevision?: string }
 ): Promise<DesignLooks> {
 	try {
+		const { folder, designRevision } =
+			typeof source === 'string' ? { folder: source } : (source ?? {});
 		const saved = await savedPlanRender(root, folder);
 		const approved = await approvedArtboard(root, name);
-		sameDesign(saved, approved.blob);
+		sameDesign(saved, approved, designRevision);
 		const html = saved?.html ?? (await approved.markup());
 		const script = await partSightScript();
 		return await inspectPlanBoard(root, html, async (page) => {

@@ -9,6 +9,8 @@ import { publishedBuildPlan } from './publishedBuildPlan';
 import { postPlanReview } from './planReviewPost';
 import { planMarksDigest, planPublication, readPlanReview } from './planReviewRecord';
 import { planReplies } from './planReplay';
+import { findReviewFeedback, latestPlanReviewItem } from './reviewFeedback';
+import { trackerBuildCall } from './buildTracker';
 import type { PlanMarks } from './componentRegistry.types';
 import type { PostedPlan } from './planReviewPost.types';
 import type { BuildKind, BuildOptions } from './buildStages.types';
@@ -17,24 +19,53 @@ function checkPlanInput(options: BuildOptions) {
 	if (options.sharedOnly && options.mock)
 		throw new ExpectedCliError('--shared-only does not use --mock.');
 	if (options.replies && !options.mock) throw new ExpectedCliError('--replies requires --mock.');
-	if ([options.goal, options.from, options.designTier, options.video].some(Boolean))
+	if ([options.goal, options.designTier, options.video].some(Boolean))
 		throw new ExpectedCliError('Planning accepts only the target name as input.');
+}
+
+async function resolvePlanRework(root: string, name: string, options: BuildOptions) {
+	const itemId = options.from ?? (await latestPlanReviewItem(root, name));
+	const review =
+		!options.mock || options.from
+			? ((await findReviewFeedback(trackerBuildCall, { kind: 'plan', name, itemId })) ??
+				(!options.from && itemId
+					? await findReviewFeedback(trackerBuildCall, { kind: 'plan', name })
+					: undefined))
+			: undefined;
+	if (options.feedback !== undefined)
+		return { item: review?.item ?? itemId, feedback: options.feedback };
+	return review;
+}
+
+function positiveBudget(raw: string | undefined) {
+	const budget = Number(raw ?? 5);
+	if (!Number.isFinite(budget) || budget <= 0)
+		throw new ExpectedCliError('Plan budget must be positive.');
+	return budget;
 }
 
 export async function planTarget(kind: BuildKind, name: string, options: BuildOptions) {
 	checkPlanInput(options);
 	if (options.sharedOnly) return markPublishedPlan(name, options);
-	const budget = Number(options.budgetUsd ?? 5);
-	if (!Number.isFinite(budget) || budget <= 0)
-		throw new ExpectedCliError('Plan budget must be positive.');
+	const budget = positiveBudget(options.budgetUsd);
 	const detailed = [options.verbose, options.json].some(Boolean);
 	const root = process.cwd();
 	const replies = options.mock ? await planReplies(root, name, options.replies) : undefined;
-	const plan = await generateDesignPlan(name, root, { budget, kind, verbose: detailed, replies });
+	const rework = await resolvePlanRework(root, name, options);
+	const plan = await generateDesignPlan(name, root, {
+		budget,
+		kind,
+		verbose: detailed,
+		replies,
+		feedback: rework?.feedback
+	});
 	const run = { ...plan, folder: plan.imageFolder };
 	const shared = await sharedMarks(root, run, options.target);
 	// A MOCK plan is never put to Daniel: only a real plan is posted for review.
-	const review = replies ? undefined : await planReview(root, run, shared?.marks, options.target);
+	const item = rework?.item ?? options.from;
+	const review = replies
+		? undefined
+		: await planReview(root, run, shared?.marks, { target: options.target, item });
 	return planOutput(plan, shared, { detailed, mocked: replies !== undefined, review });
 }
 
@@ -56,27 +87,22 @@ const planReview = (
 	root: string,
 	plan: PostedPlan,
 	marks: PlanMarks | undefined,
-	target?: string
+	options: { target?: string; item?: string }
 ) =>
-	postPlanReview(root, plan, { marks, target }).then(
+	postPlanReview(root, plan, { marks, ...options }).then(
 		(posted) => posted.text,
 		(error: unknown) =>
 			`Plan review not posted: ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}`
 	);
 
 /** A plan whose review is missing, or older than its publication or marks, is posted again. */
-async function reviewAgain(
-	root: string,
-	plan: PostedPlan,
-	marks: PlanMarks,
-	target?: string
-) {
+async function reviewAgain(root: string, plan: PostedPlan, marks: PlanMarks, target?: string) {
 	const review = await readPlanReview(root, plan.folder);
 	const commit = await planPublication(root, plan.folder);
 	const digest = await planMarksDigest(root, plan.folder);
 	if (review && review.commit === commit && review.marks === digest)
 		return `Plan review already posted on ${review.item}: ${review.question}`;
-	return planReview(root, plan, marks, target);
+	return planReview(root, plan, marks, { target });
 }
 
 /** The plan is paid for and saved: a list that cannot be reached leaves it unmarked, with why. */

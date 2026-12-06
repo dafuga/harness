@@ -9,13 +9,23 @@ const issue = (artboard: string, problem: string, theme: string): DesignProblem 
 
 /** Check light/dark polarity on every render and ensure dark does not duplicate light. */
 export function themeProblems(made: Rendered[]): DesignProblem[] {
-	return [...polarityProblems(made), ...identicalThemeProblems(made)];
+	const darkOnlyBoards = new Set(
+		made.filter((s) => s.theme === 'light' && s.darkOnly).map((s) => s.artboard)
+	);
+	return [
+		...polarityProblems(made, darkOnlyBoards),
+		...identicalThemeProblems(made, darkOnlyBoards)
+	];
 }
 
-function polarityProblems(made: Rendered[]): DesignProblem[] {
+function polarityProblems(made: Rendered[], darkOnlyBoards: Set<string>): DesignProblem[] {
 	return made.flatMap((shot) => {
 		if (shot.bgLuma === undefined || shot.imgLuma === undefined) return [];
-		if (shot.theme === 'light' && (shot.bgLuma < 128 || shot.imgLuma < 115))
+		if (
+			shot.theme === 'light' &&
+			!darkOnlyBoards.has(shot.artboard) &&
+			(shot.bgLuma < 128 || shot.imgLuma < 115)
+		)
 			return [
 				issue(
 					shot.artboard,
@@ -35,11 +45,12 @@ function polarityProblems(made: Rendered[]): DesignProblem[] {
 	});
 }
 
-function identicalThemeProblems(made: Rendered[]): DesignProblem[] {
+function identicalThemeProblems(made: Rendered[], darkOnlyBoards: Set<string>): DesignProblem[] {
 	return made
 		.filter(
 			(light) =>
 				light.theme === 'light' &&
+				!darkOnlyBoards.has(light.artboard) &&
 				made.some((d) => d !== light && d.artboard === light.artboard && d.sha256 === light.sha256)
 		)
 		.map((light) =>

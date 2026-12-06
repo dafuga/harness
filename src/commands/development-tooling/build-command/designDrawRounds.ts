@@ -47,9 +47,20 @@ async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
 		const model = escalatedModel(fix, tools.session.model);
 		const { root, target, compare } = ask;
 		const brief = layoutBrief(state, layout);
-		const { pictures } = state.sources;
+		const { pictures, reworkHtml, hasRework } = state.sources;
+		const existingHtml = own ? undefined : reworkHtml?.[layout];
 		state.drawn[layout] = await drawLayout(
-			{ root, target, layout, pictures, brief, compare, fix, model },
+			{
+				root,
+				target,
+				layout,
+				pictures,
+				brief,
+				compare: compare && !hasRework,
+				fix,
+				existingHtml,
+				model
+			},
 			tools
 		);
 	}
@@ -68,7 +79,8 @@ async function checkedRounds(ask: RoundsAsk, tools: DrawTools, state: RoundsStat
 			canvas,
 			target,
 			round,
-			hasReferences: state.sources.pictures.length > 0
+			hasReferences:
+				(ask.sources.options.reference?.length ?? 0) > 0 || Boolean(ask.sources.options.redraw)
 		});
 		state.checks.push(check);
 		if (!check.problems.length || round === maxFixRounds) return;

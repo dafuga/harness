@@ -66,7 +66,17 @@ async function planOnPage(
 	};
 	await writeFile(join(run, 'visual-review.json'), JSON.stringify(merged.visual, null, 2) + '\n');
 	return savePlan(
-		{ name, root, run, change, layouts: primary.layouts, existingLayouts, repoModules, replies },
+		{
+			name,
+			root,
+			run,
+			change,
+			layouts: primary.layouts,
+			existingLayouts,
+			repoModules,
+			replies,
+			feedback: input.feedback
+		},
 		design,
 		stages,
 		merged
@@ -79,13 +89,14 @@ export async function generateDesignPlan(
 		budget,
 		kind = 'page',
 		verbose = false,
-		replies
-	}: { budget: number; kind?: BuildKind; verbose?: boolean; replies?: string }
+		replies,
+		feedback
+	}: { budget: number; kind?: BuildKind; verbose?: boolean; replies?: string; feedback?: string }
 ) {
 	const design = await readPageDesign(root, name, kind);
 	const run = await newPlanRun(root, name, replies);
 	const cwd = await mkdtemp(join(tmpdir(), 'harness-plan-model-'));
-	const input = { name, cwd, budget, verbose, replies };
+	const input = { name, cwd, budget, verbose, replies, feedback };
 	try {
 		return await inspectPlanBoard(root, '<html></html>', (page) =>
 			planOnPage(page, design, { root, run, kind, input })
@@ -104,6 +115,7 @@ async function savePlan(
 		existingLayouts: ExistingLayout[];
 		repoModules: RepoModuleCatalog;
 		replies?: string;
+		feedback?: string;
 	},
 	design: Design,
 	stages: Awaited<ReturnType<typeof runDesignStages>>,
@@ -130,7 +142,8 @@ async function savePlan(
 		manifest: design.manifest,
 		artboards: design.artboards,
 		library: design.library,
-		existingLayouts
+		existingLayouts,
+		...(ctx.feedback ? { reviewFeedback: ctx.feedback } : {})
 	};
 	const proposal = { data: stages.data, main: stages.main, shared: stages.shared };
 	await writeFile(

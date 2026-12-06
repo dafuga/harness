@@ -16,6 +16,8 @@ export type PlanColourReader = (
 
 export interface PlanReviewOptions {
 	call?: TrackerCall;
+	/** An existing review tracker item to reuse rather than looking up by title. */
+	item?: string;
 	/** The marks the plan was given, shown in the Reuse column. */
 	marks?: PlanMarks;
 	/** Route file for resolving the app's theme tokens when reading new colour roles. */

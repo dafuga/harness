@@ -5,19 +5,28 @@ import { designCanvasPublisher } from './designCanvasPublish';
 import { mockDesignModel, mockDesignPublisher, mockDesignTracker } from './designDrawMock';
 import { savedPageDesign } from './designDrawSources';
 import { drawPageDesign } from './designPageDraw';
+import { findReviewFeedback } from './reviewFeedback';
 import type { BuildOptions } from './buildStages.types';
 import type { PageDesignReceipt } from './designPageDraw.types';
 
 const mockLine = 'MOCK: fake drawer, vision review, tracker and publisher; no model called, USD 0.';
 
-/** The approved design a page already has; mock mode reads the saved one and asks no tracker. */
+/** The approved design a page already has; skipped when reworking an unapproved redraw or feedback. */
 async function approved(name: string, options: BuildOptions) {
-	if (!options.mock) return designTarget('page', name, options);
-	const saved = await savedPageDesign(process.cwd(), name);
-	if (!saved) return undefined;
-	const { artboards, manifest } = saved;
-	const kept = { mode: 'design', status: 'approved', generation: 'skipped', costUsd: 0 };
-	return { ...kept, mock: mockLine, artboards, manifest };
+	if (options.mock) {
+		const saved = await savedPageDesign(process.cwd(), name);
+		if (!saved) return undefined;
+		const { artboards, manifest } = saved;
+		const kept = { mode: 'design', status: 'approved', generation: 'skipped', costUsd: 0 };
+		return { ...kept, mock: mockLine, artboards, manifest };
+	}
+	const rework = await findReviewFeedback(trackerBuildCall, {
+		kind: 'design',
+		name,
+		itemId: options.from
+	});
+	if (rework) return undefined;
+	return designTarget('page', name, options);
 }
 
 async function drawLive(name: string, options: BuildOptions) {
@@ -43,7 +52,7 @@ async function drawMock(name: string, options: BuildOptions) {
  * the page is drawn unattended. A run that did not pass prints its receipt and fails.
  */
 export async function designPage(name: string, options: BuildOptions) {
-	const kept = options.redraw ? undefined : await approved(name, options);
+	const kept = options.redraw || options.feedback ? undefined : await approved(name, options);
 	if (kept) return kept;
 	const receipt = await (options.mock ? drawMock : drawLive)(name, options);
 	const whole = [options.json, options.verbose, receipt.status === 'blocked'].some(Boolean);

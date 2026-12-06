@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { applyColourFacts, drawn, iconColours, valued } from './buildColourFacts';
+import { nearestInHue } from './buildColourHue';
 import type { Drawn } from './buildColourFacts.types';
 import type { BuildRows, PartRows } from './buildPartRows.types';
 import type { Rgb } from './part-tester/partPicture.types';
@@ -90,7 +91,10 @@ function named(
 		({ name, distance }) =>
 			name.startsWith('--hx-color-') && matchesRole(name, role) && distance <= roleDistance
 	);
-	const token = pick(nearest(close), role);
+	const token = pick(
+		nearestInHue(close, board, (name) => rgb(theme[name])),
+		role
+	);
 	if (token) return { use, colour, token, replacement: theme[token], ...mixed };
 	const own = pick(valued(design, colour), role);
 	// The artboard drew an app token in its dark value (va7nyj: --hx-color-error #f2545b).

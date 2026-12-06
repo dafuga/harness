@@ -8,7 +8,7 @@ export function findDesignerNotes(page: Page): Promise<string[]> {
 		const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
 		const spec =
 			/\b(?:designer|design)\s+note\b|\bopens\s+(?:the|a|an)\s+(?:detail\s+)?(?:dialog|modal|sheet|chat|drawer|panel)\b|\bscrolls\s+when\b|\blonger\s+than\s+the\s+page\b|\bno\s+show\s+\d+\s+more\b|\btouch\s+target|\bpage\s+frame\b|\bfull\s+artboard\s+height\b/i;
-		const mech = /\b(?:opens|dialog|modal|scroll|click|tap|shown|artboard)\b/i;
+		const mech = /\b(?:opens|dialog|modal|scroll|artboard|drawer|panel)\b/i;
 		const visible = (el: Element) => {
 			const s = globalThis.getComputedStyle(el);
 			return (
@@ -19,7 +19,7 @@ export function findDesignerNotes(page: Page): Promise<string[]> {
 			const s = globalThis.getComputedStyle(el);
 			const bar = parseFloat(s.borderLeftWidth) >= 2 && s.borderLeftStyle !== 'none';
 			const cls = typeof el.className === 'string' ? el.className : '';
-			const marked = /\b(?:note|designer-note|annotation|callout)\b/i.test(cls) || bar;
+			const marked = /\b(?:note|designer-note|annotation)\b/i.test(cls) || bar;
 			return spec.test(text) || (marked && text.length >= 45 && mech.test(text));
 		};
 		const textOf = (el: Element) => clean((el as HTMLElement).innerText ?? el.textContent ?? '');
@@ -73,8 +73,17 @@ export function findSidebar(page: Page): Promise<SidebarBox | undefined> {
 }
 
 function parseCardHeader(headText: string, labelText: string, countText: string) {
-	const raw = labelText || (countText ? headText.replace(countText, '').trim() : headText);
-	const title = raw.replace(/\s+\d[\s\S]*$/, '').trim();
+	const stripCount = (s: string) =>
+		countText && s.endsWith(countText) ? s.slice(0, s.length - countText.length).trim() : s;
+	const raw = labelText ? stripCount(labelText) : stripCount(headText);
+	const isDateHeading =
+		!countText &&
+		(/\b(?:mon|tue|wed|thu|fri|sat|sun)\s+\d{1,2}(?:\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))?\b/i.test(
+			headText
+		) ||
+			/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s+\d{1,2}\b/i.test(headText));
+	if (isDateHeading) return { title: headText.trim(), declaredTotal: undefined };
+	const title = countText ? raw.trim() : raw.replace(/\s+\d[\s\S]*$/, '').trim();
 	const num = /\b(\d+)\b/.exec(countText || headText.slice(title.length));
 	return { title, declaredTotal: num ? Number(num[1]) : undefined };
 }
@@ -101,7 +110,7 @@ export async function findCards(page: Page): Promise<CardSnapshot[]> {
 			return clean(((el as HTMLElement).innerText ?? el.textContent ?? '').split('\n')[0] ?? '');
 		};
 		return cards.map((card) => {
-			const head = card.querySelector('h2,h3,.card-head,.card-h,.chead,.ch,header');
+			const head = card.querySelector('h2,h3,h4,.card-head,.card-h,.chead,.ch,.card-title,header');
 			const allRows = [...card.querySelectorAll(rowQuery)].filter(
 				(r) => !r.closest('.more,button')
 			);
@@ -112,10 +121,13 @@ export async function findCards(page: Page): Promise<CardSnapshot[]> {
 				/\b(?:show|view)\s+\d+\s+more\b/i.test(text(el))
 			);
 			const more = /\b(?:show|view)\s+(\d+)\s+more\b/i.exec(text(moreEl));
+			const countEl = [
+				...(head?.querySelectorAll('span,small,.count,[class*="count"],[class*="badge"]') ?? [])
+			].find((el) => /^\(?\d/.test(text(el)));
 			return {
 				headText: text(head),
-				labelText: text(head?.querySelector('h2,h3,b,strong')),
-				countText: text(head?.querySelector('span')),
+				labelText: text(head?.querySelector('h2,h3,h4,b,strong')),
+				countText: text(countEl),
 				rows,
 				moreCount: more ? Number(more[1]) : undefined
 			};

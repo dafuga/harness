@@ -92,7 +92,7 @@ export async function postDesignReview(call: DesignTrackerCall, ask: ReviewAsk) 
 	const { repository, commit } = ask.source;
 	const design = `${repository}/tree/${commit}/designs/${ask.canvas.name}`;
 	await call(['note', id, ask.note]);
-	await call(['flag', id, question, ...choices, '--design', design]);
+	await call(['flag', id, question, ...choices, '--force', '--design', design]);
 	return { item: id, question, design, artifact };
 }
 

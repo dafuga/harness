@@ -9,6 +9,8 @@ export interface ProposalInput {
 	verbose?: boolean;
 	/** MOCK mode: the recorded plan run whose replies are replayed instead of calling a model. */
 	replies?: string;
+	/** Review comments fed back into plan rework. */
+	feedback?: string;
 }
 
 export type Receipt = {

@@ -96,10 +96,15 @@ function actionParityProblems(baseActions: string[], board: BoardSnapshot): Desi
 
 function cardParityProblems(baseCards: CardSnapshot[], board: BoardSnapshot): DesignProblem[] {
 	const problems: DesignProblem[] = [];
-	const baseTitles = new Set(baseCards.map((c) => norm(c.title)));
-	const byTitle = new Map(board.cards.map((c) => [norm(c.title), c]));
+	const buckets = new Map<string, CardSnapshot[]>();
+	for (const c of board.cards) {
+		const key = norm(c.title);
+		const list = buckets.get(key) ?? [];
+		list.push(c);
+		buckets.set(key, list);
+	}
 	for (const base of baseCards) {
-		const got = byTitle.get(norm(base.title));
+		const got = buckets.get(norm(base.title))?.shift();
 		if (!got)
 			problems.push(
 				issue(
@@ -109,8 +114,8 @@ function cardParityProblems(baseCards: CardSnapshot[], board: BoardSnapshot): De
 			);
 		else problems.push(...rowParityProblems(base, got, board.artboard));
 	}
-	for (const got of board.cards)
-		if (!baseTitles.has(norm(got.title)))
+	for (const remaining of buckets.values())
+		for (const got of remaining)
 			problems.push(
 				issue(
 					board.artboard,

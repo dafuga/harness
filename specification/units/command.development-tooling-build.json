@@ -28,6 +28,7 @@
 			"src/commands/development-tooling/build-command/buildChildRequeue.ts",
 			"src/commands/development-tooling/build-command/buildColourFacts.ts",
 			"src/commands/development-tooling/build-command/buildColourFacts.types.ts",
+			"src/commands/development-tooling/build-command/buildColourHue.ts",
 			"src/commands/development-tooling/build-command/buildColourTokens.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.types.ts",
@@ -307,6 +308,7 @@
 			"src/commands/development-tooling/build-command/part-tester/partPicture.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPicture.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPictureBoard.ts",
+			"src/commands/development-tooling/build-command/part-tester/partPictureBorder.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPictureChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPicturePalette.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPicturePieces.ts",
@@ -377,6 +379,8 @@
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
+			"src/commands/development-tooling/build-command/reviewFeedback.ts",
+			"src/commands/development-tooling/build-command/reviewFeedback.types.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.ts",
 			"src/commands/development-tooling/build-command/selectDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.ts",
@@ -443,6 +447,7 @@
 			"applyColourFacts",
 			"Colours",
 			"Drawn",
+			"nearestInHue",
 			"hex",
 			"partColours",
 			"withColourTokens",
@@ -738,6 +743,7 @@
 			"SaveReceipt",
 			"WaveNote",
 			"taskBuildSchema",
+			"listedTaskBuild",
 			"selectedParts",
 			"activeParts",
 			"newTaskBuild",
@@ -858,7 +864,6 @@
 			"fileClaim",
 			"addExisting",
 			"withCropClaims",
-			"listedTaskBuild",
 			"runListedBuild",
 			"registryTable",
 			"marksTable",
@@ -952,6 +957,7 @@
 			"designPage",
 			"drawPageDesign",
 			"PageDrawOptions",
+			"DesignRework",
 			"DrawAdapters",
 			"PageRun",
 			"DrawnPage",
@@ -1088,6 +1094,7 @@
 			"findHeaderMeta",
 			"findStatusChips",
 			"findTopIconBadges",
+			"findCodeInputs",
 			"measureRenderLuma",
 			"findShellMeta",
 			"findContentParityExtras",
@@ -1441,6 +1448,7 @@
 			"driftSeen",
 			"DesignDrift",
 			"designDrift",
+			"ownBorder",
 			"backgroundFailures",
 			"areaFailures",
 			"frameFailures",
@@ -1720,6 +1728,17 @@
 			"Pass",
 			"Label",
 			"Row",
+			"extractReviewWords",
+			"parseReviewFeedback",
+			"findReviewFeedback",
+			"latestPlanReviewItem",
+			"withReviewFeedback",
+			"readReviewedArtboards",
+			"ReviewKind",
+			"ReviewQuery",
+			"ReviewFeedback",
+			"ReviewedBoard",
+			"ReviewItemSnapshot",
 			"allNames",
 			"named",
 			"selectElements",
@@ -2119,6 +2138,21 @@
 			{
 				"name": "applyColourFacts.colours",
 				"type": "ColourToken[]",
+				"required": true
+			},
+			{
+				"name": "nearestInHue.close",
+				"type": "{ name: string; distance: number }[]",
+				"required": true
+			},
+			{
+				"name": "nearestInHue.board",
+				"type": "Rgb",
+				"required": true
+			},
+			{
+				"name": "nearestInHue.colourOf",
+				"type": "(name: string) => Rgb",
 				"required": true
 			},
 			{
@@ -4928,7 +4962,7 @@
 			},
 			{
 				"name": "reconcileMatchingCrops.plan",
-				"type": "MarkablePlan & { folder: string; pictures?: CropPicture[] }",
+				"type": "MarkablePlan & { folder: string; pictures?: CropPicture[]; shared: CropPlanPart[]; layout?: CropPlanPart[]; }",
 				"required": true
 			},
 			{
@@ -5470,9 +5504,10 @@
 				"description": "The plan's design elements, used to prove the render is the same artboard."
 			},
 			{
-				"name": "readDesignLooks.folder",
-				"type": "string",
-				"required": false
+				"name": "readDesignLooks.source",
+				"type": "string | { folder?: string; designRevision?: string }",
+				"required": false,
+				"description": "Plan run folder or folder and pinned design revision to verify against the approved design."
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
@@ -6362,6 +6397,11 @@
 				"required": true
 			},
 			{
+				"name": "findCodeInputs.page",
+				"type": "Page",
+				"required": true
+			},
+			{
 				"name": "measureRenderLuma.page",
 				"type": "Page",
 				"required": true
@@ -6572,6 +6612,11 @@
 			},
 			{
 				"name": "generateDesignPlan.replies",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "generateDesignPlan.feedback",
 				"type": "string",
 				"required": false
 			},
@@ -8976,6 +9021,16 @@
 				"required": true
 			},
 			{
+				"name": "ownBorder.design",
+				"type": "PictureFacts",
+				"required": true
+			},
+			{
+				"name": "ownBorder.border",
+				"type": "StyleBorder",
+				"required": false
+			},
+			{
 				"name": "backgroundFailures.design",
 				"type": "PictureFacts",
 				"required": true
@@ -10861,6 +10916,13 @@
 				"description": "Page name of the approved design."
 			},
 			{
+				"name": "publishedBuildPlan.options",
+				"type": "{ includeStale?: boolean }",
+				"required": false,
+				"default": {},
+				"description": "Set includeStale to return a plan whose designRevision differs from the approved design."
+			},
+			{
 				"name": "likeSiblings.elements",
 				"type": "Elements",
 				"required": true
@@ -10906,6 +10968,71 @@
 				"type": "Label[]",
 				"required": true,
 				"description": "Component names and visual descriptions in matching row order."
+			},
+			{
+				"name": "extractReviewWords.answer",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseReviewFeedback.raw",
+				"type": "ReviewItemSnapshot",
+				"required": true
+			},
+			{
+				"name": "parseReviewFeedback.kind",
+				"type": "ReviewKind",
+				"required": true
+			},
+			{
+				"name": "findReviewFeedback.call",
+				"type": "DesignTrackerCall",
+				"required": true
+			},
+			{
+				"name": "findReviewFeedback.query",
+				"type": "ReviewQuery",
+				"required": true
+			},
+			{
+				"name": "latestPlanReviewItem.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "latestPlanReviewItem.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withReviewFeedback.prompt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withReviewFeedback.feedback",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "readReviewedArtboards.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readReviewedArtboards.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readReviewedArtboards.canvas",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readReviewedArtboards.commit",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "allNames.items",
@@ -12010,6 +12137,34 @@
 					{
 						"name": "applyColourFacts",
 						"type": "PartRows"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nearestInHue",
+				"inputs": [
+					{
+						"name": "nearestInHue.close",
+						"type": "{ name: string; distance: number }[]",
+						"required": true
+					},
+					{
+						"name": "nearestInHue.board",
+						"type": "Rgb",
+						"required": true
+					},
+					{
+						"name": "nearestInHue.colourOf",
+						"type": "(name: string) => Rgb",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nearestInHue",
+						"type": "string[]"
 					}
 				],
 				"errors": [],
@@ -18102,7 +18257,7 @@
 					},
 					{
 						"name": "reconcileMatchingCrops.plan",
-						"type": "MarkablePlan & { folder: string; pictures?: CropPicture[] }",
+						"type": "MarkablePlan & { folder: string; pictures?: CropPicture[]; shared: CropPlanPart[]; layout?: CropPlanPart[]; }",
 						"required": true
 					},
 					{
@@ -19356,9 +19511,10 @@
 						"description": "The plan's design elements, used to prove the render is the same artboard."
 					},
 					{
-						"name": "readDesignLooks.folder",
-						"type": "string",
-						"required": false
+						"name": "readDesignLooks.source",
+						"type": "string | { folder?: string; designRevision?: string }",
+						"required": false,
+						"description": "Plan run folder or folder and pinned design revision to verify against the approved design."
 					}
 				],
 				"outputs": [
@@ -21325,6 +21481,24 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "findCodeInputs",
+				"inputs": [
+					{
+						"name": "findCodeInputs.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findCodeInputs",
+						"type": "Promise<string[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "measureRenderLuma",
 				"inputs": [
 					{
@@ -21343,7 +21517,7 @@
 				"outputs": [
 					{
 						"name": "measureRenderLuma",
-						"type": "Promise<{ bgLuma: number; imgLuma: number }>",
+						"type": "Promise<{ bgLuma: number; imgLuma: number; darkOnly?: boolean }>",
 						"description": "Computed background luminance and average PNG pixel luminance on a 0-255 scale."
 					}
 				],
@@ -21369,7 +21543,7 @@
 				"outputs": [
 					{
 						"name": "findShellMeta",
-						"type": "Promise<{ brand?: string; navItems: string[]; topNavItems: string[]; tabItems: string[] }>",
+						"type": "Promise<{ brand?: string; navItems: string[]; topNavItems: string[]; tabItems: string[]; isOverlay?: boolean; }>",
 						"description": "Extracted brand label, sidebar items, header top-nav items, and bottom tab items."
 					}
 				],
@@ -21815,6 +21989,11 @@
 					},
 					{
 						"name": "generateDesignPlan.replies",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "generateDesignPlan.feedback",
 						"type": "string",
 						"required": false
 					}
@@ -27119,6 +27298,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "ownBorder",
+				"inputs": [
+					{
+						"name": "ownBorder.design",
+						"type": "PictureFacts",
+						"required": true
+					},
+					{
+						"name": "ownBorder.border",
+						"type": "StyleBorder",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownBorder",
+						"type": "PictureFacts"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "backgroundFailures",
 				"inputs": [
 					{
@@ -31341,6 +31543,13 @@
 						"type": "string",
 						"required": true,
 						"description": "Page name of the approved design."
+					},
+					{
+						"name": "publishedBuildPlan.options",
+						"type": "{ includeStale?: boolean }",
+						"required": false,
+						"default": {},
+						"description": "Set includeStale to return a plan whose designRevision differs from the approved design."
 					}
 				],
 				"outputs": [
@@ -31464,6 +31673,149 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "extractReviewWords",
+				"inputs": [
+					{
+						"name": "extractReviewWords.answer",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractReviewWords",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseReviewFeedback",
+				"inputs": [
+					{
+						"name": "parseReviewFeedback.raw",
+						"type": "ReviewItemSnapshot",
+						"required": true
+					},
+					{
+						"name": "parseReviewFeedback.kind",
+						"type": "ReviewKind",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseReviewFeedback",
+						"type": "ReviewFeedback | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "findReviewFeedback",
+				"inputs": [
+					{
+						"name": "findReviewFeedback.call",
+						"type": "DesignTrackerCall",
+						"required": true
+					},
+					{
+						"name": "findReviewFeedback.query",
+						"type": "ReviewQuery",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "findReviewFeedback",
+						"type": "Promise<ReviewFeedback | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "latestPlanReviewItem",
+				"inputs": [
+					{
+						"name": "latestPlanReviewItem.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "latestPlanReviewItem.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "latestPlanReviewItem",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withReviewFeedback",
+				"inputs": [
+					{
+						"name": "withReviewFeedback.prompt",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withReviewFeedback.feedback",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "withReviewFeedback",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "readReviewedArtboards",
+				"inputs": [
+					{
+						"name": "readReviewedArtboards.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readReviewedArtboards.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readReviewedArtboards.canvas",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readReviewedArtboards.commit",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "readReviewedArtboards",
+						"type": "Promise<ReviewedBoard[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "allNames",
