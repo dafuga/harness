@@ -3792,7 +3792,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 1.14117284,
   "inventoryMinutes": 0.039664938149999995,
   "taskBuild": {
@@ -4875,6 +4875,9 @@
           "props": "{ label, variant = 'outlined', onclick }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/jpwsyt-940/.cache/harness/part-tester/HubRemindersPage/run-HrIDzp/sheet.png"
     }
   }
 }
