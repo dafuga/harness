@@ -162,6 +162,7 @@ describe('the stats strip and card words', () => {
 
 		expect(boardComputer(loaded)).toMatchObject({
 			word: 'Busy',
+			reason: 'Memory pressure is elevated',
 			cpu: { value: '9 load / 8 cores', filled: 100 },
 			ram: { value: '12 / 16 GB used', filled: 75 },
 			pressure: 'Elevated pressure',
@@ -182,6 +183,13 @@ describe('the stats strip and card words', () => {
 			activity: '0 sessions'
 		});
 	});
+});
+
+test('boardComputer exposes overload reason only when overloaded or busy', () => {
+	const base = { name: 'harbor-mbp-2', status: 'overloaded' as const, reasons: ['CPU 95% busy'] };
+	expect(boardComputer(base).reason).toBe('CPU 95% busy');
+	expect(boardComputer({ ...base, status: 'ok' }).reason).toBeUndefined();
+	expect(boardComputer({ ...base, status: 'offline' }).reason).toBeUndefined();
 });
 
 describe('card words', () => {

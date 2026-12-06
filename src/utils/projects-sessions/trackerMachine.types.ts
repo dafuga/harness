@@ -12,6 +12,20 @@ export interface TrackerProcessGroup {
 	rss_mb: number;
 }
 
+export interface TrackerSystemProcessGroup {
+	pid: number;
+	label: string;
+	procs: number;
+	/** Percent of one core. */
+	cpu: number;
+	rss_mb: number;
+}
+
+export interface TrackerDiskUser {
+	label: string;
+	used_gb: number;
+}
+
 export interface TrackerDiskSample {
 	mount: string;
 	total_gb: number;
@@ -40,6 +54,10 @@ export interface TrackerResourceSample {
 	agents: { claude: number; codex: number; test_runners: number; browsers: number };
 	top_cpu: TrackerProcessGroup[];
 	top_rss: TrackerProcessGroup[];
+	system_cpu?: TrackerSystemProcessGroup[];
+	system_rss?: TrackerSystemProcessGroup[];
+	system_groups?: TrackerSystemProcessGroup[];
+	disk_users?: TrackerDiskUser[];
 }
 
 export type TrackerMachineState = 'ok' | 'busy' | 'overloaded' | 'offline';

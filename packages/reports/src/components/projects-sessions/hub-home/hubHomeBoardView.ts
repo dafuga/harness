@@ -161,10 +161,12 @@ export function boardComputer(machine: HomeComputer) {
 	const offline = status === 'offline';
 	const resources = offline ? {} : (machine.resources ?? {});
 	const sessions = offline ? 0 : (agentCount ?? remoteRuns);
+	const reason = status === 'overloaded' || status === 'busy' ? machine.reasons?.[0] : undefined;
 	return {
 		name,
 		status,
 		word: computerStates[status],
+		reason,
 		cpu: cpuReading(resources),
 		ram: ramReading(resources),
 		pressure: resources.memoryPressure && pressureLabel[resources.memoryPressure],

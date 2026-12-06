@@ -2,9 +2,15 @@
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerOverloadState } from '../../../repositories/projects-sessions/TrackerMachineRepository.types';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
+import {
+	trackerDiskAlertFloor,
+	trackerUrgentOverload
+} from '../../../utils/projects-sessions/trackerMachineStatus';
 import type {
 	TrackerMachineRow,
 	TrackerProcessGroup,
+	TrackerResourceSample,
+	TrackerSystemProcessGroup,
 	TrackerWorkKind
 } from '../../../utils/projects-sessions/trackerMachine.types';
 import {
@@ -17,8 +23,10 @@ import type { TrackerMachineService } from '../TrackerMachineService';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 
 const minute = 60_000;
-/** An overload must last this long before it is raised, and calm this long before it closes. */
+/** Ordinary CPU overload must last this long; calm readings must last this long to close. */
 const sustained = 10 * minute;
+/** Severe spikes, memory pressure, and low disk alert within one minute. */
+const urgentSustained = minute;
 
 export const trackerOverloadAlertKind = 'overload';
 
@@ -49,7 +57,9 @@ function whileOverloaded(
 ): TrackerOverloadState {
 	const overSince = state.over_since ?? now;
 	const next = { ...state, over_since: overSince, calm_since: null };
-	if (state.flagged_item || now - overSince < sustained) return next;
+	const recent = machines.repository.recent(row.node, now);
+	const wait = trackerUrgentOverload(row, recent) ? urgentSustained : sustained;
+	if (state.flagged_item || now - overSince < wait) return next;
 	const title = trackerOverloadTitle(row.node);
 	const existing = overloadItems(machines.store, title);
 	// An ignored overload item stays ignored.
@@ -64,7 +74,7 @@ function whileOverloaded(
 			kind: trackerOverloadAlertKind,
 			host: row.node,
 			identity: `${row.node}:${overSince}`,
-			reason: overloadReason(machines, row, Math.round((now - overSince) / minute))
+			reason: overloadReason(machines, row, Math.max(1, Math.round((now - overSince) / minute)))
 		},
 		now
 	);
@@ -123,13 +133,48 @@ function addItem(store: TrackerPersistenceService, title: string, now: number): 
 
 function overloadReason(machines: TrackerMachineService, row: TrackerMachineRow, minutes: number) {
 	const lead = `${row.node} has been overloaded for ${minutes} min: ${row.reasons.join('; ')}.`;
+	const sample = row.sample;
+	if (!sample) return lead;
 	const heavy = heaviest(row);
+	const details = attributionLines(sample, heavy);
+	if (!details.length)
+		return `${lead} No agent sessions found; the load comes from other processes.`;
 	const [first] = heavy;
-	if (!first) return `${lead} No agent sessions found; the load comes from other processes.`;
-	const listed = heavy
-		.map((group) => `${group.label} (cpu ${group.cpu}%, ${group.rss_mb} MB, ${group.procs} procs)`)
-		.join(', ');
-	return `${lead} Heaviest: ${listed}. ${suggestedMove(machines, row.node, first)}`;
+	return [lead, ...details, first && suggestedMove(machines, row.node, first)]
+		.filter(Boolean)
+		.join(' ');
+}
+
+function attributionLines(sample: TrackerResourceSample, heavy: readonly TrackerProcessGroup[]) {
+	const cpu = topUsers(sample.top_cpu, sample.system_cpu ?? [], 'cpu');
+	const memory = topUsers(sample.top_rss, sample.system_rss ?? [], 'rss_mb');
+	const groups = sample.system_groups ?? [];
+	const lines = [
+		groups.length &&
+			`Process groups: ${groups.map((g) => `${g.label} (${g.procs} procs)`).join(', ')}.`,
+		heavy.length &&
+			`Heaviest: ${heavy.map((g) => `${g.label} (cpu ${g.cpu}%, ${g.rss_mb} MB, ${g.procs} procs)`).join(', ')}.`,
+		!heavy.length &&
+			cpu.length &&
+			`Top CPU: ${cpu.map((g) => `${g.label} (${g.cpu}%, ${g.procs} procs)`).join(', ')}.`,
+		memory.length && `Top memory: ${memory.map((g) => `${g.label} (${g.rss_mb} MB)`).join(', ')}.`,
+		diskUsers(sample)
+	];
+	return lines.filter((line): line is string => Boolean(line));
+}
+
+function topUsers(
+	agents: readonly TrackerProcessGroup[],
+	system: readonly TrackerSystemProcessGroup[],
+	metric: 'cpu' | 'rss_mb'
+) {
+	return [...agents, ...system].sort((left, right) => right[metric] - left[metric]).slice(0, 3);
+}
+
+function diskUsers(sample: TrackerResourceSample): string {
+	const floor = trackerDiskAlertFloor(sample.platform);
+	if (!sample.disks.some(({ free_gb }) => free_gb < floor) || !sample.disk_users?.length) return '';
+	return `Top disk: ${sample.disk_users.map(({ label, used_gb }) => `${label} (${used_gb} GB)`).join(', ')}.`;
 }
 
 function heaviest(row: TrackerMachineRow): TrackerProcessGroup[] {

@@ -17,11 +17,13 @@
 			"trackerMacSessionMemoryReservePercent",
 			"trackerUtilizationTargets",
 			"trackerActualUtilization",
+			"trackerDiskAlertFloor",
 			"trackerMachineRole",
 			"trackerMacRole",
 			"trackerMacSessionRamSlots",
 			"trackerMacReportedRamSlots",
 			"trackerSessionOverload",
+			"trackerUrgentOverload",
 			"trackerMachineStatus"
 		]
 	},
@@ -33,6 +35,12 @@
 				"type": "TrackerResourceSample",
 				"required": true,
 				"description": "Latest host reading with CPU utilization and memory availability or pressure."
+			},
+			{
+				"name": "trackerDiskAlertFloor.platform",
+				"type": "string",
+				"required": true,
+				"description": "Node.js platform string (darwin uses 60 GB; other platforms use 20 GB)."
 			},
 			{
 				"name": "trackerMachineRole.node",
@@ -69,6 +77,18 @@
 				"type": "TrackerMachineRow",
 				"required": true,
 				"description": "Fleet record containing the computer role, current status and reasons."
+			},
+			{
+				"name": "trackerUrgentOverload.row",
+				"type": "TrackerMachineRow",
+				"required": true,
+				"description": "Current fleet row with status, reasons and latest resource sample."
+			},
+			{
+				"name": "trackerUrgentOverload.recent",
+				"type": "readonly TrackerResourceSample[]",
+				"required": true,
+				"description": "Recent samples used to confirm consecutive severe load spikes."
 			},
 			{
 				"name": "trackerMachineStatus.latest",
@@ -132,6 +152,26 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerDiskAlertFloor",
+				"inputs": [
+					{
+						"name": "trackerDiskAlertFloor.platform",
+						"type": "string",
+						"required": true,
+						"description": "Node.js platform string (darwin uses 60 GB; other platforms use 20 GB)."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerDiskAlertFloor",
+						"type": "number",
+						"description": "Minimum free gigabytes before a disk triggers an overload alert."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "trackerMachineRole",
@@ -230,6 +270,32 @@
 					{
 						"name": "trackerSessionOverload",
 						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerUrgentOverload",
+				"inputs": [
+					{
+						"name": "trackerUrgentOverload.row",
+						"type": "TrackerMachineRow",
+						"required": true,
+						"description": "Current fleet row with status, reasons and latest resource sample."
+					},
+					{
+						"name": "trackerUrgentOverload.recent",
+						"type": "readonly TrackerResourceSample[]",
+						"required": true,
+						"description": "Recent samples used to confirm consecutive severe load spikes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerUrgentOverload",
+						"type": "boolean",
+						"description": "True when the overload is a confirmed severe spike, memory pressure or low disk."
 					}
 				],
 				"errors": [],
