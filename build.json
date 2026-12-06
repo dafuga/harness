@@ -3915,7 +3915,17 @@
           "owner": "VaultSettingsPage",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The design's look could not be read for 9 of 16 parts of VaultSettingsPage (VaultSettingsPage, Vault settings title, Trusted computer count, Trusted computers list, Sidebar, Card list, Trusted computer card, Card frame, and 1 more): e6 is at 52,21 93x18 in the plan and at 52,20 94x20 in the approved artboard as it renders now, and 6 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page VaultSettingsPage) and build again.",
+            "cause": "contract",
+            "minutes": 1.0387574486666664
+          }
+        ],
         "module": "hub.component.shared-primitives-action-button",
         "registered": "4f8fb6a4553b8a1c39f44377f4fcf364368ec99f",
         "scaffold": "atomic"
