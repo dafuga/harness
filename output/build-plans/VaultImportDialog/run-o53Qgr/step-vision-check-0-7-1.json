@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Dialog title\",\"description\":\"h1 heading 'Password import request' inside the dialog header.\",\"contains\":[\"h1: Password import request\"],\"holdsWhole\":[\"h1\"],\"enlarged\":3},{\"name\":\"Close icon button\",\"description\":\"32px icon-only button with the accessible label Close in the dialog header; no visible text.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Section heading\",\"description\":\"h2 headings Import and Services that title the import details and services groups.\",\"contains\":[\"h2: Import\"],\"holdsWhole\":[\"h2\"]},{\"name\":\"Details list\",\"description\":\"Stack of detail rows: four rows under Import details and one row under Services.\",\"contains\":[\"span: Broker\",\"span: Studio Mac\",\"span: Source\",\"span: Grok Bot\",\"span: Entries\",\"span: 1\",\"span: Time left\",\"span: 42s\",\"span: Service name\",\"span: example.com\"],\"holdsWhole\":[\"div\",\"div\"]},{\"name\":\"Detail row\",\"description\":\"Repeated 40px row showing one label and its value, such as Broker and Studio Mac.\",\"contains\":[\"span: Source\",\"span: Grok Bot\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "ab5e45a75047ff46d272294eeb900b5b1a4a37835700d3f0556307c68148c8f9",
+      "671f571ef5da1bcbce79c6fdf9580a72d5e7293bfb6d93f6d74402f7f998c380",
+      "0c9a7b21ee71cf987d5ff3870480a5b094664a6ab595addf4b24eb79c4c86d94",
+      "37a524dd84c090bd9e93d7eaa41cab15c11639dbe175d35cd3d95dd7500fafbf",
+      "c2758ff21735fd09081bd1166d19a45af7c9e64369657e4703ceb18314be72ca"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-7",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0080315,
+    "minutes": 3.5037111993166694,
+    "queuedMinutes": 2.341726009033333,
+    "usage": {
+      "input_tokens": 2910,
+      "output_tokens": 15481,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Dialog title",
+        "problem": "none",
+        "reason": "The full h1 'Password import request' is visible with both ends intact and no other content."
+      },
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "The whole rounded button, its border and the X icon are shown within the allowed margin."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The single h2 'IMPORT' heading is shown whole; one representative heading suffices for this row."
+      },
+      {
+        "name": "Details list",
+        "problem": "none",
+        "reason": "Both pieces are whole: the four Import rows and the one Services row, separated only by a plain gap."
+      },
+      {
+        "name": "Detail row",
+        "problem": "none",
+        "reason": "One complete row with label Source, value Grok Bot and its bottom divider; nothing extra is shown."
+      }
+    ]
+  },
+  "validation": "passed"
+}

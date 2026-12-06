@@ -1,0 +1,99 @@
+{
+  "components": [
+    {
+      "name": "Dialog frame",
+      "description": "520px-wide modal section for the password import request that holds the dialog header and body.",
+      "usedBy": [
+        "VaultImportDialog"
+      ],
+      "decision": "reuse",
+      "library": "DialogFrame"
+    },
+    {
+      "name": "Page header",
+      "description": "Top row of the dialog with the request title and close control; adapted from the page header because no mark or extra actions appear.",
+      "usedBy": [
+        "Dialog header"
+      ],
+      "decision": "adapt",
+      "library": "PageHeader"
+    },
+    {
+      "name": "Dialog title",
+      "description": "h1 heading 'Password import request' inside the dialog header.",
+      "usedBy": [
+        "Dialog header"
+      ],
+      "decision": "reuse",
+      "library": "PageTitleHeading"
+    },
+    {
+      "name": "Close icon button",
+      "description": "32px icon-only button with the accessible label Close in the dialog header; no visible text.",
+      "usedBy": [
+        "Dialog header"
+      ],
+      "decision": "reuse",
+      "library": "IconOnlyCloseButton"
+    },
+    {
+      "name": "Section heading",
+      "description": "h2 headings Import and Services that title the import details and services groups.",
+      "usedBy": [
+        "Import details",
+        "Services"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    },
+    {
+      "name": "Details list",
+      "description": "Stack of detail rows: four rows under Import details and one row under Services.",
+      "usedBy": [
+        "Import details",
+        "Services"
+      ],
+      "decision": "reuse",
+      "library": "DetailsList"
+    },
+    {
+      "name": "Detail row",
+      "description": "Repeated 40px row showing one label and its value, such as Broker and Studio Mac.",
+      "usedBy": [
+        "Import details",
+        "Services"
+      ],
+      "decision": "reuse",
+      "library": "DetailRow"
+    },
+    {
+      "name": "Label value pair",
+      "description": "Label text and value text inside each detail row, such as Time left and 42s.",
+      "usedBy": [
+        "Import details",
+        "Services"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "Confirm import button",
+      "description": "Full-width 48px button labeled Import with Face ID that approves the import; adapted from the answer confirm button for import approval.",
+      "usedBy": [
+        "Decision actions"
+      ],
+      "decision": "adapt",
+      "library": "ConfirmAnswerButton"
+    },
+    {
+      "name": "Deny button",
+      "description": "Full-width 48px button labeled Deny, listed below the confirm import button.",
+      "usedBy": [
+        "Decision actions"
+      ],
+      "decision": "reuse",
+      "library": "DenyButton"
+    }
+  ],
+  "notes": []
+}

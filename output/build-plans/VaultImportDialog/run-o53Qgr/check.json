@@ -1,0 +1,176 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "VaultImportDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole primary page: the beige page area with its vertical divider on the left and the full right-side 'Password import request' panel, including the header with close icon, the Import and Services sections, and the Import with Face ID and Deny buttons. Nothing of the panel is cut off, and no unrelated content appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7909566a596b7d40c1b5a13ce5242219ca8c700893e3fd12d1801440600668e5",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Import details",
+      "image": "main-1.png",
+      "elementIds": [
+        "e10"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the 'IMPORT' heading and all four rows (Broker Studio Mac, Source Grok Bot, Entries 1, Time left 42s) inside a card with its rounded bottom edge intact; nothing extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d057f711dd0d698e94ca1faaad0b15e7bb5fdfd2ff3a7fda927670536d180bbf",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Services",
+      "image": "main-2.png",
+      "elementIds": [
+        "e25"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the 'SERVICES' heading and the single row Service name / example.com inside a complete card with both rounded edges; nothing extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5c745197af7aad91a147a817a09a93180e6f23b626ade1b78fed5609e5b84093",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Decision actions",
+      "image": "main-3.png",
+      "elementIds": [
+        "e31"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows both full-width buttons, 'Import with Face ID' and 'Deny', stacked with their outer edges intact and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "cf998d7f52158e1752fe0a97ab20e0662c5b41e76b8d60d25c8bb75ad682f909",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Dialog frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole 520px modal: the header with title and X close control, the Import and Services sections with all their rows, and the Import with Face ID and Deny buttons in the body flow. Nothing is cut off and no neighbouring part appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "07e1a2e01e99275d330ae010ae4dde5a3bfe8ec0324a74e0a5bf091d9467a2e8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Page header",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e4"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows only the header row: the 'Password import request' title and the X close control, with the bottom divider visible and no body content below it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ae70bf4c6150084ac5a2931dc9b6a7c7ecb912ab4098ed7ecb99add73a2fb989",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Close icon button",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e6"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole rounded button, its border and the X icon are shown within the allowed margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Details list",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e12",
+        "e27"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both pieces are whole: the four Import rows and the one Services row, separated only by a plain gap.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b10c616d27c8bb5d5180fa7131864c948c7ba5315730022b080852ceb0f65d42",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Detail row",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e16"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "One complete row with label Source, value Grok Bot and its bottom divider; nothing extra is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e73dd85e6a58769c37691a03696c1cde53099ccda5916f339ca7bc69dc047679",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label value pair",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e23",
+        "e24"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the Time left label at the left and the bold 42s value at the right, both fully inside the crop with nothing else beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "71dca90d0877573e8fe4575a8f3cf5256b36d2dc90e791bab6874ea085517e8a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Confirm import button",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e32"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full-width brown button with rounded corners on all sides, labeled Import with Face ID; uncut and with no extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "243d256705df4a4d541ef4b29bbe58f791256143dc8bff1f34389dbe57cf37c1",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 11,
+  "layout": 0,
+  "main": 4,
+  "shared": 7,
+  "behaviors": 6,
+  "chargedAttempts": 16
+}

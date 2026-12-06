@@ -1,0 +1,82 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage VaultImportDialog outline: div; div; section (2 div items)\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||224x800\ne2|-|div||||704x800\ne3|-|section||||520x800\ne4|e3|div||||520x72\ne5|e4|h1|||Password import request|216x24\ne6|e4|button||Close||32x32\ne7|e6|svg||||16x16\ne9|e3|div||||520x448\ne10|e9|div||||472x192\ne11|e10|h2|||Import|472x16\ne12|e10|div||||472x168\ne13|e12|div||||472x40\ne14|e13|span|||Broker|40x16\ne15|e13|span|||Studio Mac|80x16\ne16|e12|div||||472x40\ne17|e16|span|||Source|48x16\ne18|e16|span|||Grok Bot|64x16\ne19|e12|div||||472x40\ne20|e19|span|||Entries|48x16\ne21|e19|span|||1|8x16\ne22|e12|div||||472x40\ne23|e22|span|||Time left|56x16\ne24|e22|span|||42s|24x16\ne25|e9|div||||472x64\ne26|e25|h2|||Services|472x16\ne27|e25|div||||472x40\ne28|e27|div||||472x40\ne29|e28|span|||Service name|88x16\ne30|e28|span|||example.com|88x16\ne31|e9|div||||472x96\ne32|e31|button|||Import with Face ID|472x48\ne33|e31|button|||Deny|472x48\nAlternate layouts summary: VaultImportDialog: phone: button:Close, h1:Password import request, h2:Import, h2:Services, button:Import with Face ID, button:Deny",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0070992,
+    "minutes": 3.9702354187499997,
+    "queuedMinutes": 2.9392428889000004,
+    "usage": {
+      "input_tokens": 2037,
+      "output_tokens": 13791,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "VaultImportRequestStore",
+        "description": "Holds the state of the pending vault import request shown in this dialog, including the request identifier, requesting broker, source, entry count, expiry time, and the services being requested. Also tracks load status, whether an approve or deny decision is in flight, and any error, and exposes these values to the dialog sections and actions.",
+        "usedBy": [
+          "VaultImportDialog",
+          "import summary section",
+          "services section",
+          "VaultImportDecisionActions",
+          "VaultImportDialogController"
+        ]
+      },
+      {
+        "name": "VaultImportRequestApiClient",
+        "description": "API client for vault import requests. Loads the pending request details by its identifier and submits the approve or deny decision for that request. Returns normalized request data and decision results, and reports missing, expired, or failed requests in a form the store and actions can handle.",
+        "usedBy": [
+          "VaultImportRequestStore",
+          "VaultImportDecisionActions"
+        ]
+      },
+      {
+        "name": "VaultImportDecisionActions",
+        "description": "Actions for the two decisions on the pending request. Approve first runs the biometric confirmation and submits the approval only after the user confirms. Deny submits the denial directly. Both mark the decision as in flight in the store and record any failure so the dialog can reflect the outcome.",
+        "usedBy": [
+          "approve button",
+          "deny button"
+        ]
+      },
+      {
+        "name": "BiometricApprovalPrompt",
+        "description": "Helper that runs the device biometric confirmation required before an approval is submitted. Resolves with confirmed, cancelled, or unavailable so the approve action proceeds only when the user has confirmed.",
+        "usedBy": [
+          "VaultImportDecisionActions"
+        ]
+      },
+      {
+        "name": "ImportRequestCountdown",
+        "description": "Helper that computes the time remaining until the pending request expires from its expiry time, updates as time passes, exposes the remaining time as whole seconds for display, and signals when it reaches zero.",
+        "usedBy": [
+          "import summary section",
+          "VaultImportDialogController"
+        ]
+      },
+      {
+        "name": "VaultImportDialogController",
+        "description": "Controls the dialog lifecycle: opens the dialog for a given request, closes it when the close button is used without submitting a decision, closes it when the countdown reaches zero, and clears the request state in the store on close.",
+        "usedBy": [
+          "VaultImportDialog",
+          "close button"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,126 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"VaultImportDialog\",\"Dialog header\",\"Import details\",\"Services\",\"Decision actions\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||224x800\ne2|-|div||||704x800\ne3|-|section||||520x800\ne4|e3|div||||520x72\ne5|e4|h1|||Password import request|216x24\ne6|e4|button||Close||32x32\ne7|e6|svg||||16x16\ne9|e3|div||||520x448\ne10|e9|div||||472x192\ne11|e10|h2|||Import|472x16\ne12|e10|div||||472x168\ne13|e12|div||||472x40\ne14|e13|span|||Broker|40x16\ne15|e13|span|||Studio Mac|80x16\ne16|e12|div||||472x40\ne17|e16|span|||Source|48x16\ne18|e16|span|||Grok Bot|64x16\ne19|e12|div||||472x40\ne20|e19|span|||Entries|48x16\ne21|e19|span|||1|8x16\ne22|e12|div||||472x40\ne23|e22|span|||Time left|56x16\ne24|e22|span|||42s|24x16\ne25|e9|div||||472x64\ne26|e25|h2|||Services|472x16\ne27|e25|div||||472x40\ne28|e27|div||||472x40\ne29|e28|span|||Service name|88x16\ne30|e28|span|||example.com|88x16\ne31|e9|div||||472x96\ne32|e31|button|||Import with Face ID|472x48\ne33|e31|button|||Deny|472x48",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0240886,
+    "minutes": 3.6591684499999992,
+    "queuedMinutes": 0.3402876999999998,
+    "usage": {
+      "input_tokens": 2651,
+      "output_tokens": 47647,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Dialog frame",
+        "description": "520px-wide modal section for the password import request that holds the dialog header and body.",
+        "usedBy": [
+          "VaultImportDialog"
+        ],
+        "decision": "reuse",
+        "library": "DialogFrame"
+      },
+      {
+        "name": "Page header",
+        "description": "Top row of the dialog with the request title and close control; adapted from the page header because no mark or extra actions appear.",
+        "usedBy": [
+          "Dialog header"
+        ],
+        "decision": "adapt",
+        "library": "PageHeader"
+      },
+      {
+        "name": "Dialog title",
+        "description": "h1 heading 'Password import request' inside the dialog header.",
+        "usedBy": [
+          "Dialog header"
+        ],
+        "decision": "reuse",
+        "library": "PageTitleHeading"
+      },
+      {
+        "name": "Close icon button",
+        "description": "32px icon-only button with the accessible label Close in the dialog header; no visible text.",
+        "usedBy": [
+          "Dialog header"
+        ],
+        "decision": "reuse",
+        "library": "IconOnlyCloseButton"
+      },
+      {
+        "name": "Section heading",
+        "description": "h2 headings Import and Services that title the import details and services groups.",
+        "usedBy": [
+          "Import details",
+          "Services"
+        ],
+        "decision": "reuse",
+        "library": "SectionHeading"
+      },
+      {
+        "name": "Details list",
+        "description": "Stack of detail rows: four rows under Import details and one row under Services.",
+        "usedBy": [
+          "Import details",
+          "Services"
+        ],
+        "decision": "reuse",
+        "library": "DetailsList"
+      },
+      {
+        "name": "Detail row",
+        "description": "Repeated 40px row showing one label and its value, such as Broker and Studio Mac.",
+        "usedBy": [
+          "Import details",
+          "Services"
+        ],
+        "decision": "reuse",
+        "library": "DetailRow"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Label text and value text inside each detail row, such as Time left and 42s.",
+        "usedBy": [
+          "Import details",
+          "Services"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      },
+      {
+        "name": "Confirm import button",
+        "description": "Full-width 48px button labeled Import with Face ID that approves the import; adapted from the answer confirm button for import approval.",
+        "usedBy": [
+          "Decision actions"
+        ],
+        "decision": "adapt",
+        "library": "ConfirmAnswerButton"
+      },
+      {
+        "name": "Deny button",
+        "description": "Full-width 48px button labeled Deny, listed below the confirm import button.",
+        "usedBy": [
+          "Decision actions"
+        ],
+        "decision": "reuse",
+        "library": "DenyButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}

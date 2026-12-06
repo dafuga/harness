@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"BiometricApprovalPrompt\",\"description\":\"Helper that runs the device biometric confirmation required before an approval is submitted. Resolves with confirmed, cancelled, or unavailable so the approve action proceeds only when the user has confirmed.\",\"usedBy\":[\"VaultImportDecisionActions\"]},{\"name\":\"ImportRequestCountdown\",\"description\":\"Helper that computes the time remaining until the pending request expires from its expiry time, updates as time passes, exposes the remaining time as whole seconds for display, and signals when it reaches zero.\",\"usedBy\":[\"import summary section\",\"VaultImportDialogController\"]},{\"name\":\"VaultImportDialogController\",\"description\":\"Controls the dialog lifecycle: opens the dialog for a given request, closes it when the close button is used without submitting a decision, closes it when the countdown reaches zero, and clears the request state in the store on close.\",\"usedBy\":[\"VaultImportDialog\",\"close button\"]}]\nExisting repo modules:\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultImportDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized conte\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first his\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultImportDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/NewDeviceAccessDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultRequestReviewDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/DeployDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/FilterDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0022142,
+    "minutes": 2.1198265812500003,
+    "queuedMinutes": 1.838910709033334,
+    "usage": {
+      "input_tokens": 2687,
+      "output_tokens": 3891,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "BiometricApprovalPrompt",
+        "description": "Helper that runs the device biometric confirmation required before an approval is submitted. Resolves with confirmed, cancelled, or unavailable so the approve action proceeds only when the user has confirmed.",
+        "usedBy": [
+          "VaultImportDecisionActions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "ImportRequestCountdown",
+        "description": "Helper that computes the time remaining until the pending request expires from its expiry time, updates as time passes, exposes the remaining time as whole seconds for display, and signals when it reaches zero.",
+        "usedBy": [
+          "import summary section",
+          "VaultImportDialogController"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "VaultImportDialogController",
+        "description": "Controls the dialog lifecycle: opens the dialog for a given request, closes it when the close button is used without submitting a decision, closes it when the countdown reaches zero, and clears the request state in the store on close.",
+        "usedBy": [
+          "VaultImportDialog",
+          "close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

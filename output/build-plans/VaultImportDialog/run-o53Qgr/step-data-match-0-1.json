@@ -1,0 +1,65 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"VaultImportRequestStore\",\"description\":\"Holds the state of the pending vault import request shown in this dialog, including the request identifier, requesting broker, source, entry count, expiry time, and the services being requested. Also tracks load status, whether an approve or deny decision is in flight, and any error, and exposes these values to the dialog sections and actions.\",\"usedBy\":[\"VaultImportDialog\",\"import summary section\",\"services section\",\"VaultImportDecisionActions\",\"VaultImportDialogController\"]},{\"name\":\"VaultImportRequestApiClient\",\"description\":\"API client for vault import requests. Loads the pending request details by its identifier and submits the approve or deny decision for that request. Returns normalized request data and decision results, and reports missing, expired, or failed requests in a form the store and actions can handle.\",\"usedBy\":[\"VaultImportRequestStore\",\"VaultImportDecisionActions\"]},{\"name\":\"VaultImportDecisionActions\",\"description\":\"Actions for the two decisions on the pending request. Approve first runs the biometric confirmation and submits the approval only after the user confirms. Deny submits the denial directly. Both mark the decision as in flight in the store and record any failure so the dialog can reflect the outcome.\",\"usedBy\":[\"approve button\",\"deny button\"]}]\nExisting repo modules:\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first his\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultImportDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultRequestReviewDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultImportDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestReviewDialog.ts: Renders shared Hub navigation links, the active location, and optional count badges beside\n- packages/hub/src/components/shared-primitives/Sidebar.examples/VaultRequestsPage.ts: Renders shared Hub navigation links, the active location, and optional count badges beside\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized conte\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/VaultAddLoginDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0021751,
+    "minutes": 1.5890043118166663,
+    "queuedMinutes": 1.3241493624999998,
+    "usage": {
+      "input_tokens": 2791,
+      "output_tokens": 3792,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "VaultImportRequestStore",
+        "description": "Holds the state of the pending vault import request shown in this dialog, including the request identifier, requesting broker, source, entry count, expiry time, and the services being requested. Also tracks load status, whether an approve or deny decision is in flight, and any error, and exposes these values to the dialog sections and actions.",
+        "usedBy": [
+          "VaultImportDialog",
+          "import summary section",
+          "services section",
+          "VaultImportDecisionActions",
+          "VaultImportDialogController"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "VaultImportRequestApiClient",
+        "description": "API client for vault import requests. Loads the pending request details by its identifier and submits the approve or deny decision for that request. Returns normalized request data and decision results, and reports missing, expired, or failed requests in a form the store and actions can handle.",
+        "usedBy": [
+          "VaultImportRequestStore",
+          "VaultImportDecisionActions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "VaultImportDecisionActions",
+        "description": "Actions for the two decisions on the pending request. Approve first runs the biometric confirmation and submits the approval only after the user confirms. Deny submits the denial directly. Both mark the decision as in flight in the store and record any failure so the dialog can reflect the outcome.",
+        "usedBy": [
+          "approve button",
+          "deny button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

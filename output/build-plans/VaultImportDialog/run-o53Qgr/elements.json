@@ -1,0 +1,578 @@
+[
+  {
+    "id": "e1",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(242, 240, 231);fg:rgb(26, 35, 48);border:none",
+    "trimmed": false,
+    "size": "224x800",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 220,
+      "height": 800
+    }
+  },
+  {
+    "id": "e2",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(242, 239, 227);fg:rgb(26, 35, 48);border:none",
+    "trimmed": false,
+    "size": "704x800",
+    "rect": {
+      "x": 220,
+      "y": 0,
+      "width": 700,
+      "height": 800
+    }
+  },
+  {
+    "id": "e3",
+    "parent": "-",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(242, 245, 250);fg:rgb(26, 35, 48);border:none",
+    "trimmed": false,
+    "size": "520x800",
+    "rect": {
+      "x": 920,
+      "y": 0,
+      "width": 520,
+      "height": 800
+    }
+  },
+  {
+    "id": "e4",
+    "parent": "e3",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "520x72",
+    "rect": {
+      "x": 921,
+      "y": 0,
+      "width": 519,
+      "height": 69
+    }
+  },
+  {
+    "id": "e5",
+    "parent": "e4",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Password import request",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "216x24",
+    "rect": {
+      "x": 945,
+      "y": 23,
+      "width": 216,
+      "height": 22
+    }
+  },
+  {
+    "id": "e6",
+    "parent": "e4",
+    "tag": "button",
+    "role": "",
+    "label": "Close",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1384,
+      "y": 18,
+      "width": 32,
+      "height": 32
+    }
+  },
+  {
+    "id": "e7",
+    "parent": "e6",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1393,
+      "y": 27,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e9",
+    "parent": "e3",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "520x448",
+    "rect": {
+      "x": 921,
+      "y": 69,
+      "width": 519,
+      "height": 444
+    }
+  },
+  {
+    "id": "e10",
+    "parent": "e9",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "472x192",
+    "rect": {
+      "x": 945,
+      "y": 93,
+      "width": 471,
+      "height": 192
+    }
+  },
+  {
+    "id": "e11",
+    "parent": "e10",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Import",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 945,
+      "y": 93,
+      "width": 471,
+      "height": 15
+    }
+  },
+  {
+    "id": "e12",
+    "parent": "e10",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "472x168",
+    "rect": {
+      "x": 945,
+      "y": 116,
+      "width": 471,
+      "height": 169
+    }
+  },
+  {
+    "id": "e13",
+    "parent": "e12",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 946,
+      "y": 117,
+      "width": 469,
+      "height": 42
+    }
+  },
+  {
+    "id": "e14",
+    "parent": "e13",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Broker",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 962,
+      "y": 129,
+      "width": 43,
+      "height": 17
+    }
+  },
+  {
+    "id": "e15",
+    "parent": "e13",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Studio Mac",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "80x16",
+    "rect": {
+      "x": 1323,
+      "y": 129,
+      "width": 76,
+      "height": 17
+    }
+  },
+  {
+    "id": "e16",
+    "parent": "e12",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 946,
+      "y": 159,
+      "width": 469,
+      "height": 42
+    }
+  },
+  {
+    "id": "e17",
+    "parent": "e16",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Source",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 962,
+      "y": 171,
+      "width": 46,
+      "height": 17
+    }
+  },
+  {
+    "id": "e18",
+    "parent": "e16",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Grok Bot",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "64x16",
+    "rect": {
+      "x": 1339,
+      "y": 171,
+      "width": 60,
+      "height": 17
+    }
+  },
+  {
+    "id": "e19",
+    "parent": "e12",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 946,
+      "y": 201,
+      "width": 469,
+      "height": 42
+    }
+  },
+  {
+    "id": "e20",
+    "parent": "e19",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Entries",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 962,
+      "y": 213,
+      "width": 45,
+      "height": 17
+    }
+  },
+  {
+    "id": "e21",
+    "parent": "e19",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "1",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "8x16",
+    "rect": {
+      "x": 1392,
+      "y": 213,
+      "width": 7,
+      "height": 17
+    }
+  },
+  {
+    "id": "e22",
+    "parent": "e12",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 946,
+      "y": 243,
+      "width": 469,
+      "height": 41
+    }
+  },
+  {
+    "id": "e23",
+    "parent": "e22",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Time left",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "56x16",
+    "rect": {
+      "x": 962,
+      "y": 255,
+      "width": 57,
+      "height": 17
+    }
+  },
+  {
+    "id": "e24",
+    "parent": "e22",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "42s",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "24x16",
+    "rect": {
+      "x": 1373,
+      "y": 255,
+      "width": 26,
+      "height": 17
+    }
+  },
+  {
+    "id": "e25",
+    "parent": "e9",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 305,
+      "width": 471,
+      "height": 66
+    }
+  },
+  {
+    "id": "e26",
+    "parent": "e25",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Services",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 945,
+      "y": 305,
+      "width": 471,
+      "height": 15
+    }
+  },
+  {
+    "id": "e27",
+    "parent": "e25",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 945,
+      "y": 328,
+      "width": 471,
+      "height": 43
+    }
+  },
+  {
+    "id": "e28",
+    "parent": "e27",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 945,
+      "y": 328,
+      "width": 471,
+      "height": 43
+    }
+  },
+  {
+    "id": "e29",
+    "parent": "e28",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Service name",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "88x16",
+    "rect": {
+      "x": 962,
+      "y": 341,
+      "width": 88,
+      "height": 17
+    }
+  },
+  {
+    "id": "e30",
+    "parent": "e28",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "example.com",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "88x16",
+    "rect": {
+      "x": 1309,
+      "y": 341,
+      "width": 90,
+      "height": 17
+    }
+  },
+  {
+    "id": "e31",
+    "parent": "e9",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "472x96",
+    "rect": {
+      "x": 945,
+      "y": 391,
+      "width": 471,
+      "height": 98
+    }
+  },
+  {
+    "id": "e32",
+    "parent": "e31",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Import with Face ID",
+    "painted": true,
+    "style": "bg:rgb(117, 82, 0);fg:rgb(255, 255, 255);border:rgb(117, 82, 0)",
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 945,
+      "y": 391,
+      "width": 471,
+      "height": 44
+    }
+  },
+  {
+    "id": "e33",
+    "parent": "e31",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Deny",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(161, 24, 31);border:rgb(232, 160, 163)",
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 945,
+      "y": 445,
+      "width": 471,
+      "height": 44
+    }
+  }
+]
