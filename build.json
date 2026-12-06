@@ -3887,10 +3887,23 @@
           "commit": "1d685a3a76131f7b3caa66de61741cb06780aa4d",
           "state": "reuse"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/PhoneTabBar.svelte (the packages/hub/src/components/shared-primitives/PhoneTabBar.svelte layout) matches its design: 5 rows seen",
+            "minutes": 0.08798292714999989
+          }
+        ],
         "existing": {
           "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "LabelValuePair",
