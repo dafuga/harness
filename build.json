@@ -3852,6 +3852,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout): e1 [style] expected: padding 16px 12px 16px 12px, as the design draws this part (e1); seen: padding 18px 12px 20px 12px | Reused as it is from the shared component list, so judged on its own rows only: the style of e1 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (HubRemindersPage): 11 content rows (e2 text \"Harness Hub\", e5 text \"Home\", e8 text \"Tasks 3\", e12 text \"3\", e13 text \"Reminders 2\", e16 text \"2\", e17 text \"Agents\", e21 text \"Projects\", and 3 more), the size that follows from them (220x960 in the design) and the picture against layout-0.png.",
             "cause": "differs",
             "minutes": 0.10159620761666666
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-cn480b4p1z-sidebar for hub.component.shared-primitives-sidebar at e25046843126fd96610ecc4ad9ab2017ecc84841",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.07088537375000015
           }
         ],
         "action": "edit",
