@@ -6,6 +6,7 @@ import type {
 } from '../agents-providers/TrackerDispatcherService.types';
 import type { TrackerItemReadRepository } from '../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerPersistenceService } from './TrackerPersistenceService';
+import type { TrackerWatchService } from './TrackerWatchService';
 import type { TrackerMachineService } from './TrackerMachineService';
 import type { TrackerBoxJobAdmin } from './tracker-recurring-service/trackerBoxJobAdmin.types';
 import type { TrackerPhoneReplicaService } from './TrackerPhoneReplicaService';
@@ -45,6 +46,7 @@ export interface TrackerLocalApiOptions {
 	};
 	/** Absent unless this node is a hub that runs box jobs. */
 	jobs?: TrackerBoxJobAdmin;
+	watches?: TrackerWatchService;
 	ladderConfig?: TrackerLadderConfig;
 	validateModel?: TrackerItemMutationContext['validateModel'];
 	planLaunch?(

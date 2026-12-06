@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { nativeTrackerAskBody } from './nativeTrackerAskOptions';
 import type { NativeTrackerRequest } from './nativeTrackerCli.types';
 import { nativeTrackerAdapterOptions } from './nativeTrackerAdapterRequest';
+import { nativeTrackerWatchOptions } from './nativeTrackerWatchRequest';
 
 const text = { type: 'string' } as const;
 const flag = { type: 'boolean' } as const;
@@ -144,6 +145,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['reply', {}],
 	['autolaunch', { until: text }],
 	['adapter', nativeTrackerAdapterOptions],
+	['watch', nativeTrackerWatchOptions],
 	['backup', { to: text }],
 	['job', { cmd: text, 'wake-on': text, timeout: text }],
 	['start', {}],

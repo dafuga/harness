@@ -5,6 +5,7 @@ import { trackerHostWorkEndpoint } from './tracker-local-api-service/trackerHost
 import { readTrackerMachineEndpoint } from './tracker-local-api-service/readTrackerMachineEndpoint';
 import { readTrackerAttachmentEndpoint } from './tracker-local-api-service/readTrackerAttachmentEndpoint';
 import { trackerJobResponse } from './tracker-local-api-service/trackerLocalJobResponse';
+import { trackerWatchEndpoint } from './tracker-local-api-service/trackerWatchEndpoint';
 import { trackerMessageEndpoint } from './tracker-local-api-service/trackerLocalMessages';
 import {
 	trackerFailureResponse,
@@ -152,6 +153,16 @@ function trackerSpecialResponse(
 				? trackerResponse(result.status, result.body)
 				: trackerResponse(404, { error: `no route ${request.method} /${parts.join('/')}` })
 		);
+	return trackerExtraResponse(request, parts, dependencies);
+}
+
+function trackerExtraResponse(
+	request: Request,
+	parts: string[],
+	dependencies: TrackerLocalApiDependencies
+): Promise<Response> | undefined {
+	if (parts[0] === 'watches')
+		return trackerWatchEndpoint(request, parts, dependencies.options.watches);
 	return trackerItemSpecialResponse(request, parts, dependencies);
 }
 
