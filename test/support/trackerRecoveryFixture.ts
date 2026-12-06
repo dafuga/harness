@@ -27,6 +27,7 @@ import {
 	verifyCrashRestartResumes
 } from './trackerCrashResumeFixture';
 import { withTempRepo } from './temporary';
+import { seedManagedFixtureOrigin } from './trackerManagedGitFixture';
 
 export const tmuxExecutable = ['/opt/homebrew/bin/tmux', '/usr/local/bin/tmux'].find(existsSync);
 const occupantId = 'occupy1234';
@@ -37,8 +38,9 @@ export function proveTrackerTmuxRecovery() {
 		'service.projects-sessions-tracker-native-runtime',
 		'managed-tmux-recovery',
 		() =>
-			withTempRepo(async ({ root, git }) => {
-				git('commit', '--allow-empty', '-m', 'Tracker fixture source');
+			withTempRepo(async (repo) => {
+				const { root } = repo;
+				seedManagedFixtureOrigin(repo);
 				// Provider quota is read from the home folder; this computer's cache must not steer it.
 				vi.stubEnv('HOME', join(realpathSync(root), 'account-home'));
 				await proveRecovery(realpathSync(root)).finally(() => vi.unstubAllEnvs());

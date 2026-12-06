@@ -4,13 +4,15 @@ import { expect, test } from 'vitest';
 import { trackerManagedHostLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
 import { managedFixtureBindings } from '../../support/trackerManagedProcessFixture';
 import { withTempRepo } from '../../support/temporary';
+import { seedManagedFixtureOrigin } from '../../support/trackerManagedGitFixture';
 
 const mockAgy = `if (process.argv[2] === 'models') process.stdout.write('gemini-4-neon-low Gemini 4 Neon (Low)\\n');`;
 
 /** MB2's `claude` tmux server cannot read the Keychain, so agy there reports signed out. */
 test('a Gemini run on MB2 starts on the GUI-session tmux socket, as Claude runs do', () =>
-	withTempRepo(async ({ root, git }) => {
-		git('commit', '--allow-empty', '-m', 'Gemini socket fixture source');
+	withTempRepo(async (repo) => {
+		const { root } = repo;
+		seedManagedFixtureOrigin(repo);
 		const { config } = managedFixtureBindings(root);
 		const agy = join(root, 'agy');
 		writeFileSync(agy, `#!${process.execPath}\n${mockAgy}`, { mode: 0o700 });
