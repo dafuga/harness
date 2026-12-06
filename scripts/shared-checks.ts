@@ -136,9 +136,16 @@ function buildCheckRequest(values: ReturnType<typeof checkArguments>): CheckRequ
 		commit: checkCommit(process.cwd(), values.commit ?? 'HEAD'),
 		item,
 		base: values['ci-base'] ? checkCommit(process.cwd(), values['ci-base']) : undefined,
-		priority: checkPriority(values.priority ?? (values.release ? 'urgent' : 'normal')),
+		...requestPriority(values),
 		release: values.release ?? false,
 		exact: values.exact
+	};
+}
+
+function requestPriority(values: ReturnType<typeof checkArguments>) {
+	return {
+		priority: checkPriority(values.priority ?? (values.release ? 'urgent' : 'normal')),
+		...(values.priority !== undefined ? { explicitPriority: true } : {})
 	};
 }
 

@@ -25,6 +25,8 @@
 			"scripts/shared-checks/checkPlanning.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
 			"scripts/shared-checks/checkPrimaryShard.ts",
+			"scripts/shared-checks/checkPriority.ts",
+			"scripts/shared-checks/checkPriority.types.ts",
 			"scripts/shared-checks/checkProof.ts",
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
@@ -80,6 +82,10 @@
 			"runUnitAcrossHosts",
 			"runSplitUnitCheck",
 			"primaryShardBootstrap",
+			"checkPriorityRank",
+			"ensureQueuePrioritySchema",
+			"rebalanceCheckPriorities",
+			"PendingEntry",
 			"existingProof",
 			"refreshSharedProof",
 			"sharedCheckHome",
@@ -114,6 +120,7 @@
 			"preferredUnitWorkers",
 			"unitWorkerBudget",
 			"workCheckQueue",
+			"batchCompatible",
 			"reportCompleted",
 			"CheckPriority",
 			"CheckRequest",
@@ -455,6 +462,16 @@
 				"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
 			},
 			{
+				"name": "ensureQueuePrioritySchema.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "rebalanceCheckPriorities.db",
+				"type": "Database",
+				"required": true
+			},
+			{
 				"name": "existingProof.cache",
 				"type": "SharedCheckCache",
 				"required": true
@@ -687,6 +704,16 @@
 			{
 				"name": "workCheckQueue.deps",
 				"type": "CheckWorkerDependencies",
+				"required": true
+			},
+			{
+				"name": "batchCompatible.first",
+				"type": "CheckRequest",
+				"required": true
+			},
+			{
+				"name": "batchCompatible.request",
+				"type": "CheckRequest",
 				"required": true
 			},
 			{
@@ -1509,6 +1536,42 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "ensureQueuePrioritySchema",
+				"inputs": [
+					{
+						"name": "ensureQueuePrioritySchema.db",
+						"type": "Database",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureQueuePrioritySchema",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "rebalanceCheckPriorities",
+				"inputs": [
+					{
+						"name": "rebalanceCheckPriorities.db",
+						"type": "Database",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "rebalanceCheckPriorities",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "existingProof",
 				"inputs": [
 					{
@@ -2119,6 +2182,29 @@
 					{
 						"name": "workCheckQueue",
 						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "batchCompatible",
+				"inputs": [
+					{
+						"name": "batchCompatible.first",
+						"type": "CheckRequest",
+						"required": true
+					},
+					{
+						"name": "batchCompatible.request",
+						"type": "CheckRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "batchCompatible",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

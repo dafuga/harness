@@ -62,12 +62,12 @@ async function finishBatch(
 	}
 }
 
-function batchCompatible(first: CheckRequest, request: CheckRequest): boolean {
+export function batchCompatible(first: CheckRequest, request: CheckRequest): boolean {
 	return (
 		first.repo === request.repo &&
 		first.release === request.release &&
 		first.base === request.base &&
-		first.exact === request.exact &&
+		Boolean(first.exact) === Boolean(request.exact) &&
 		(!first.exact || first.commit === request.commit)
 	);
 }

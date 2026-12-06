@@ -4,26 +4,20 @@ import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../src/core/errors';
+import {
+	checkPriorityRank,
+	ensureQueuePrioritySchema,
+	rebalanceCheckPriorities
+} from './checkPriority';
 import type { CandidateTree, CheckPlan, CheckRequest, CheckResult } from './sharedCheck.types';
 
-const priority = { urgent: 0, normal: 1, low: 2 };
 export const sharedCheckHome = join(homedir(), '.local', 'state', 'harness', 'shared-checks');
-const schema = `CREATE TABLE IF NOT EXISTS requests (
-	id TEXT PRIMARY KEY, priority INTEGER NOT NULL, request TEXT NOT NULL,
-	result TEXT, notified INTEGER NOT NULL DEFAULT 0
-);
+const schema = `CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, priority INTEGER NOT NULL, base_priority INTEGER, request TEXT NOT NULL, result TEXT, notified INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS requests_waiting ON requests(priority) WHERE result IS NULL;
-CREATE TABLE IF NOT EXISTS cache (
-	tree TEXT NOT NULL, check_id TEXT NOT NULL, PRIMARY KEY(tree, check_id)
-);
-CREATE TABLE IF NOT EXISTS plans (
-	tree TEXT NOT NULL, base TEXT NOT NULL, version INTEGER NOT NULL, plan TEXT NOT NULL,
-	PRIMARY KEY(tree, base, version)
-);
-CREATE TRIGGER IF NOT EXISTS requests_keep_cancellation
-BEFORE UPDATE OF result ON requests
-WHEN json_extract(OLD.result, '$.status') = 'cancelled'
-BEGIN SELECT RAISE(IGNORE); END`;
+CREATE TABLE IF NOT EXISTS cache (tree TEXT NOT NULL, check_id TEXT NOT NULL, PRIMARY KEY(tree, check_id));
+CREATE TABLE IF NOT EXISTS plans (tree TEXT NOT NULL, base TEXT NOT NULL, version INTEGER NOT NULL, plan TEXT NOT NULL, PRIMARY KEY(tree, base, version));
+CREATE TRIGGER IF NOT EXISTS requests_keep_cancellation BEFORE UPDATE OF result ON requests
+WHEN json_extract(OLD.result, '$.status') = 'cancelled' BEGIN SELECT RAISE(IGNORE); END`;
 
 /** The queue is durable. A separate SQLite lock elects one worker without blocking submissions. */
 export class CheckQueue {
@@ -34,26 +28,21 @@ export class CheckQueue {
 		this.db = new Database(join(home, 'queue.sqlite'));
 		this.db.exec('PRAGMA busy_timeout=5000');
 		this.db.exec(schema);
+		ensureQueuePrioritySchema(this.db);
 	}
 
 	add(request: CheckRequest, superseded?: string): string {
-		return this.db
-			.transaction(() => {
-				if (superseded) cancelRequest(this.db, request.repo, superseded, request);
-				else if (request.exact && !request.release && request.item) {
-					const pending = pendingExactRequest(this.db, request);
-					if (pending) return pending;
-				}
-				this.db
-					.query('INSERT INTO requests (id, priority, request) VALUES (?, ?, ?)')
-					.run(request.id, priority[request.priority], JSON.stringify(request));
-				return request.id;
-			})
-			.immediate();
+		return this.db.transaction(() => insertRequest(this.db, request, superseded)).immediate();
 	}
 
 	cancel(repo: string, id: string): CheckResult {
-		return this.db.transaction(() => cancelRequest(this.db, repo, id)).immediate();
+		return this.db
+			.transaction(() => {
+				const result = cancelRequest(this.db, repo, id);
+				rebalanceCheckPriorities(this.db);
+				return result;
+			})
+			.immediate();
 	}
 
 	pending(): CheckRequest[] {
@@ -67,14 +56,7 @@ export class CheckQueue {
 	}
 
 	finish(results: ReadonlyMap<string, CheckResult>, batch: CheckRequest[]): boolean {
-		const persist = this.db.query('UPDATE requests SET result = ? WHERE id = ?');
-		return this.db
-			.transaction(() => {
-				if (this.interrupted(batch)) return false;
-				for (const [id, result] of results) persist.run(JSON.stringify(result), id);
-				return true;
-			})
-			.immediate();
+		return this.db.transaction(() => finishRequests(this.db, results, batch)).immediate();
 	}
 
 	interrupted(batch: CheckRequest[]): boolean {
@@ -137,6 +119,36 @@ export class CheckQueue {
 	}
 }
 
+function insertRequest(db: Database, request: CheckRequest, superseded?: string): string {
+	if (superseded) cancelRequest(db, request.repo, superseded, request);
+	else if (request.exact && !request.release && request.item) {
+		const pending = pendingExactRequest(db, request);
+		if (pending) return pending;
+	}
+	const rank = checkPriorityRank[request.priority];
+	db.query('INSERT INTO requests (id, priority, base_priority, request) VALUES (?, ?, ?, ?)').run(
+		request.id,
+		rank,
+		rank,
+		JSON.stringify(request)
+	);
+	rebalanceCheckPriorities(db);
+	return request.id;
+}
+
+function finishRequests(
+	db: Database,
+	results: ReadonlyMap<string, CheckResult>,
+	batch: CheckRequest[]
+): boolean {
+	const completed = db.query('SELECT 1 FROM requests WHERE id = ? AND result IS NOT NULL');
+	if (batch.some(({ id }) => completed.get(id) !== null)) return false;
+	const persist = db.query('UPDATE requests SET result = ? WHERE id = ?');
+	for (const [id, result] of results) persist.run(JSON.stringify(result), id);
+	rebalanceCheckPriorities(db);
+	return true;
+}
+
 function pendingExactRequest(db: Database, request: CheckRequest): string | undefined {
 	const rows = db
 		.query<{ id: string; item: string | null }, [string, string, string | null]>(
@@ -147,12 +159,11 @@ function pendingExactRequest(db: Database, request: CheckRequest): string | unde
 				ORDER BY rowid`
 		)
 		.all(request.repo, request.commit, request.base ?? null);
-	return rows.find(({ item }) => sameTrackerItem(item, request.item))?.id;
-}
-
-function sameTrackerItem(left: string | null, right: string | undefined): boolean {
-	if (!left || !right) return left === (right ?? null);
-	return left === right || left.slice(0, 6) === right.slice(0, 6);
+	return rows.find(({ item }) =>
+		item && request.item
+			? item === request.item || item.slice(0, 6) === request.item.slice(0, 6)
+			: item === (request.item ?? null)
+	)?.id;
 }
 
 async function withWorkerLatch(home: string, action: () => Promise<void>): Promise<boolean> {

@@ -1,0 +1,134 @@
+{
+	"schemaVersion": 1,
+	"revision": "639bc2bb5a39c910cc6c70a40b21bbea03893045",
+	"bugClass": {
+		"id": "stale-check-priority",
+		"title": "Queued checks retain static priority despite dependent work",
+		"cause": "A scheduler assigns combined or non-release checks a fixed submission priority and does not promote them when other sessions, landings, or queued work depend on their completion, allowing less urgent work to run first and delaying the dependency chain.",
+		"criteria": "Classify another site when a queue or scheduler gives combined/check jobs a static priority at submission and fails to raise that priority when waiting sessions or landings depend on those jobs. Each independent case is sufficient: either waiting sessions or waiting landings are left blocked behind lower-priority work because the dependency check is not promoted.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "priority:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "combined_checks",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "release_checks",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "submissionPriority",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "waitingLandings",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "waitingSessions",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "enqueue",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "setPriority",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "promote",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "compare",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "sort",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"checkqueue",
+			"priority",
+			"submission",
+			"combined",
+			"release",
+			"landing",
+			"session",
+			"queue",
+			"waiting"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 2
+			},
+			{
+				"contains": "src/core/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/",
+				"weight": 0
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "test/services/",
+				"weight": -2
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			}
+		]
+	}
+}
