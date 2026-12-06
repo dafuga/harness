@@ -3813,7 +3813,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.07786054566666667,
   "taskBuild": {
@@ -3872,7 +3872,10 @@
           "owner": "NewDeviceCodePage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-pairing-code-card",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic"
       },
       {
         "name": "Action button",
@@ -3933,7 +3936,10 @@
         "task": "build-fjmtsm7y9g-new-device-code-heading-and-account-line",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-new-device-code-heading-and-account-line",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic"
       },
       {
         "name": "Pairing code",
@@ -3948,7 +3954,10 @@
           "Pairing code card"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-new-device-code-pairing-code",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic"
       },
       {
         "name": "Approval status and expiry",
@@ -3961,7 +3970,10 @@
         "task": "build-fjmtsm7y9g-new-device-code-approval-status-and-expiry",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-new-device-code-approval-status-and-expiry",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic"
       },
       {
         "name": "Get a new code button",
@@ -3976,7 +3988,10 @@
           "Action button"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-new-device-code-get-anew-code-button",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic"
       },
       {
         "name": "Instructions",
@@ -3989,7 +4004,10 @@
         "task": "build-fjmtsm7y9g-new-device-code-instructions",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-new-device-code-instructions",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic"
       },
       {
         "name": "This device row",
@@ -4004,7 +4022,10 @@
           "Label and value pair"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-new-device-code-this-device-row",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic"
       },
       {
         "name": "NewDeviceCodePage",
@@ -4024,8 +4045,14 @@
           "This device row"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.page.accounts-access-devices-new",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
