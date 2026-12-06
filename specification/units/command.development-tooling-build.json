@@ -500,6 +500,7 @@
 			"innerBrief",
 			"buildInventory",
 			"fixBuildJudge",
+			"phoneJudgeParts",
 			"forgetVerdict",
 			"judgeVerdict",
 			"lostChild",
@@ -922,6 +923,7 @@
 			"MockDesignItem",
 			"MockDesignTracker",
 			"maxFixRounds",
+			"layoutBrief",
 			"drawRounds",
 			"RoundsAsk",
 			"RoundsState",
@@ -2563,6 +2565,24 @@
 				"type": "JudgeScope",
 				"required": false,
 				"default": {}
+			},
+			{
+				"name": "phoneJudgeParts.main",
+				"type": "PublishedPlan['main']",
+				"required": true,
+				"description": "Main plan parts including sections and page entries."
+			},
+			{
+				"name": "phoneJudgeParts.shared",
+				"type": "PublishedPlan['shared']",
+				"required": true,
+				"description": "Shared plan parts including layout and component entries."
+			},
+			{
+				"name": "phoneJudgeParts.pages",
+				"type": "PublishedPlan['main']",
+				"required": true,
+				"description": "Whole-page entries excluded from the shared-phone-slice list."
 			},
 			{
 				"name": "forgetVerdict.judge",
@@ -5402,6 +5422,21 @@
 				"type": "string[]",
 				"required": false,
 				"default": []
+			},
+			{
+				"name": "layoutBrief.sources",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "layoutBrief.drawn",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "layoutBrief.layout",
+				"type": "keyof Drawn",
+				"required": true
 			},
 			{
 				"name": "drawRounds.ask",
@@ -13107,6 +13142,38 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "phoneJudgeParts",
+				"inputs": [
+					{
+						"name": "phoneJudgeParts.main",
+						"type": "PublishedPlan['main']",
+						"required": true,
+						"description": "Main plan parts including sections and page entries."
+					},
+					{
+						"name": "phoneJudgeParts.shared",
+						"type": "PublishedPlan['shared']",
+						"required": true,
+						"description": "Shared plan parts including layout and component entries."
+					},
+					{
+						"name": "phoneJudgeParts.pages",
+						"type": "PublishedPlan['main']",
+						"required": true,
+						"description": "Whole-page entries excluded from the shared-phone-slice list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneJudgeParts",
+						"type": "PlanPart[]",
+						"description": "Primary-artboard sections and shared non-backdrop layout parts that share the phone artboard."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "forgetVerdict",
 				"inputs": [
 					{
@@ -19350,6 +19417,34 @@
 					{
 						"name": "mockDesignTracker",
 						"type": "MockDesignTracker"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "layoutBrief",
+				"inputs": [
+					{
+						"name": "layoutBrief.sources",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "layoutBrief.drawn",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "layoutBrief.layout",
+						"type": "keyof Drawn",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutBrief",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

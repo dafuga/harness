@@ -48,14 +48,24 @@ export const remindersPhoneDesign = {
 			seen(['2', 324, 13, 6, 12]),
 			seen(['1', 368, 13, 6, 12]),
 			seen(['11 in the next 14 days · 2 due now', 16, 86, 204, 16]),
-			seen(['New reminder', 265, 85, 94, 17])
+			seen(['New reminder', 265, 85, 94, 17]),
+			seen(['Home', 20, 816, 30, 12]),
+			seen(['3', 135, 780, 6, 12]),
+			seen(['Tasks', 110, 816, 32, 12]),
+			seen(['2', 238, 780, 6, 12]),
+			seen(['Reminders', 200, 816, 56, 12]),
+			seen(['Agents', 300, 816, 38, 12])
 		],
 		controls: [
 			seen(['1 laptop overloaded', 206, 6, 44, 44, 'button']),
 			seen(['3 need you', 250, 6, 44, 44, 'button']),
 			seen(['2 reminders due', 294, 6, 44, 44, 'button']),
 			seen(['1 login needed', 338, 6, 44, 44, 'button']),
-			seen(['New reminder', 250, 72, 124, 44, 'button'])
+			seen(['New reminder', 250, 72, 124, 44, 'button']),
+			seen(['Home', 10, 776, 80, 56, 'button']),
+			seen(['3 Tasks', 100, 776, 80, 56, 'button']),
+			seen(['2 Reminders', 190, 776, 80, 56, 'button']),
+			seen(['Agents', 280, 776, 80, 56, 'button'])
 		],
 		icons: [
 			{

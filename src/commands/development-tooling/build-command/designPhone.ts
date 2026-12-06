@@ -131,8 +131,13 @@ function readPhoneHeaderBox(page: { evaluate<T>(fn: () => T): Promise<T> }) {
 	});
 }
 
-function headerShare(part: PartRows, drawn: ContractRow[], icons: PartIcon[], box: DesignBox) {
-	const rows = drawn.filter((row) => boxInside(row.box, box));
+function headerShare(part: PartRows, sight: DesignSight, icons: PartIcon[], box: DesignBox) {
+	const inBox = (entry: DesignSeen) => boxInside(boxOf(entry.edges), box);
+	const rows = phoneRows({
+		...sight,
+		texts: sight.texts.filter(inBox),
+		controls: sight.controls.filter(inBox)
+	});
 	const kept = new Set(part.rows.filter((row) => phoneShows(rows, row)).map((row) => row.id));
 	const absent = [...new Set(part.rows.map((row) => row.id))].filter((id) => !kept.has(id));
 	const own = icons.filter((icon) => boxInside(icon.box, box));
@@ -182,7 +187,10 @@ export function withPhone<Rows extends BuildRows>(
 		// A phone layout part whose row gave no size is judged at the phone artboard's.
 		if (part.phoneOnly && !part.view) return { ...part, view: { width, height } };
 		if (headerNames.has(part.part) && phone.headerBox)
-			return { ...part, phone: { width, height, ...headerShare(part, drawn, icons, phone.headerBox) } };
+			return {
+				...part,
+				phone: { width, height, ...headerShare(part, phone.sight, icons, phone.headerBox) }
+			};
 		if (!named.has(part.part)) return part;
 		return { ...part, phone: { width, height, ...sectionShare(part, drawn, owners) } };
 	});

@@ -89,7 +89,10 @@ describe('viewport-scoped shared layout composition', () => {
 				'</main>',
 				'</main>\n\t<div class="phone-tabs"><ProofTabBar tabs={links.slice(0, 2)} /></div>'
 			)
-			.replace('</style>', '.phone-tabs { display: none; }\n</style>');
+			.replace(
+				'</style>',
+				'.phone-tabs { display: none; }\n@media (max-width: 500px) { .phone-tabs { display: flex; } }\n</style>'
+			);
 		writeFileSync(join(workspace.root, 'packages/hub/src/components', file), source);
 		const both = [
 			'--uses',

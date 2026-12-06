@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
 import type { ContractRow } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
+import { phoneJudgeParts } from '../../../src/commands/development-tooling/build-command/buildJudge';
 import { withPhone } from '../../../src/commands/development-tooling/build-command/designPhone';
 import { withLayoutParts } from '../../../src/commands/development-tooling/build-command/buildLayoutPlan';
 import { partFacts } from '../../../src/commands/development-tooling/build-command/buildPartFacts';
@@ -160,9 +161,11 @@ describe('HubRemindersPage run-HrIDzp: PageHeader phone facts and PhoneTabBar bu
 		const { plan, check, elements } = remindersPlanFiles();
 		const read = withLayoutParts(plan);
 		const base = buildPartRows({ ...read, visual: check.visual, elements });
-		const layouts = read.shared.filter((p) => p.kind === 'layout' && !p.backdrop);
-		const sections = read.main.filter((p) => p.name !== read.name);
-		const phoned = withPhone(base, [read.name], remindersPhoneDesign, [...sections, ...layouts]);
+		const page = read.main.filter((p) => p.name === read.name);
+		const parts = phoneJudgeParts(read.main, read.shared, page);
+		expect(parts.map((p) => p.name)).toContain('Page header');
+		expect(parts.map((p) => p.name)).not.toContain('Phone tab bar');
+		const phoned = withPhone(base, [read.name], remindersPhoneDesign, parts);
 		const header = phoned.parts.find((p) => p.part === 'Page header')!;
 		expect(header.phone?.rows.map((r) => `${r.kind}:${r.value}`)).toEqual(
 			expect.arrayContaining([
@@ -176,6 +179,10 @@ describe('HubRemindersPage run-HrIDzp: PageHeader phone facts and PhoneTabBar bu
 				'control:1 login needed'
 			])
 		);
+		const badgeTimes = Object.fromEntries(
+			header.phone!.rows.filter((r) => r.kind === 'text').map((r) => [r.value, r.times ?? 1])
+		);
+		expect(badgeTimes).toEqual({ Reminders: 1, '1': 2, '3': 1, '2': 1 });
 		expect(header.phone?.icons).toHaveLength(4);
 		expect(partFacts('layout', header).join('\n')).toContain('button "1 laptop overloaded"');
 	});

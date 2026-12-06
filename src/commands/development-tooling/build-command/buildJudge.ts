@@ -16,6 +16,7 @@ import { withCrops } from './buildPartCrops';
 import { withInnerContent } from './buildPartInner';
 import { readLayoutBoards, saveLayoutBoards } from './buildLayoutBoards';
 import { judgedPlan } from './buildLayoutPlan';
+import { onBoard } from './buildLayoutSlot';
 import { withDesignLooks } from './buildPartLooks';
 import { buildPartRows } from './buildPartRows';
 import { withUnshownUses } from './buildPartUses';
@@ -128,17 +129,11 @@ export async function fixBuildJudge(
 	if (mockTaskRunner([], env)) return undefined;
 	// At the phone size the page is the phone artboard, read whole; each section is its share
 	// of that artboard and is judged on it before the page.
-	const phoneParts = [
-		...main.filter((part) => !pages.includes(part)),
-		...shared.filter(
-			(part) => part.kind === 'layout' && !part.backdrop && part.artboardIndex === undefined
-		)
-	];
 	const phoned = withPhone(
 		looked,
 		pages.map((part) => part.name),
 		await readPhoneDesign(root, plan.name),
-		phoneParts
+		phoneJudgeParts(main, shared, pages)
 	);
 	// A built part is pictured in a page of the size the plan measured the design at.
 	const viewport = await readDesignViewport(root, plan);
@@ -173,6 +168,16 @@ async function commitJudgeOutputs(
 	await commitPaths(new GitAdapter(root), `chore: fix the part rows of ${plan.name}`, paths);
 	return rows;
 }
+
+/** Primary-artboard sections and shared non-backdrop layouts that share the phone artboard. */
+export const phoneJudgeParts = (
+	main: PublishedPlan['main'],
+	shared: PublishedPlan['shared'],
+	pages: PublishedPlan['main']
+) => [
+	...main.filter((part) => !pages.includes(part)),
+	...shared.filter((part) => part.kind === 'layout' && !part.backdrop && !onBoard(part))
+];
 
 /** The planned parts with the picture each is held against: a page without one, the whole artboard's. */
 async function picturedParts(root: string, plan: PublishedPlan, pages: PublishedPlan['main']) {

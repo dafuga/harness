@@ -114,6 +114,8 @@ describe('HubRemindersPage run-HrIDzp: shared heading inside non-slotted PageHea
 		const read = withLayoutParts(plan);
 		const found = unshownUses({ ...read, visual: check.visual, elements });
 		expect(found).toContainEqual({ part: 'PageTitleHeading', user: 'HubRemindersPage' });
+		expect(found.some((entry) => entry.part === 'Page header')).toBe(false);
+		expect(found.some((entry) => entry.part === 'Phone tab bar')).toBe(false);
 		expect(found.some((entry) => entry.part === 'StatusChip')).toBe(false);
 		expect(found.some((entry) => entry.part === 'SectionHeading')).toBe(false);
 	});

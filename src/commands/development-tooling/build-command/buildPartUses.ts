@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { designTree, elementRole } from './buildDesignTree';
+import { onBoard } from './buildLayoutSlot';
 import type { BuildRows, DesignElement } from './buildPartRows.types';
 import { partRegions } from './buildPartSlots';
 import type { JudgedBuildRows, PartUsesInput, UnshownUse } from './buildPartUses.types';
@@ -26,7 +27,7 @@ export function unshownUses(input: PartUsesInput): UnshownUse[] {
 	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
 	const usedBy = new Map(plan.map((part) => [part.name, part.usedBy]));
 	const region = partRegions(input);
-	const layouts = plan.filter((part) => part.kind === 'layout' && !part.slot);
+	const layouts = plan.filter((part) => part.kind === 'layout' && !part.slot && !onBoard(part));
 	const layoutRoots = new Map(layouts.map((l) => [l.name, new Set(roots.get(l.name) ?? [])]));
 	return plan.flatMap((part) => {
 		const ownIds = roots.get(part.name) ?? [];
@@ -35,10 +36,13 @@ export function unshownUses(input: PartUsesInput): UnshownUse[] {
 		const shown = (element: DesignElement) =>
 			own.includes(element) || like.has(elementRole(element));
 		const inLayout = (user: string) =>
+			part.kind !== 'layout' &&
+			!onBoard(part) &&
 			ownIds.length > 0 &&
 			!roots.get(user)?.length &&
 			layouts.some(
 				(l) =>
+					l.name !== part.name &&
 					l.usedBy.includes(user) &&
 					!part.usedBy.includes(l.name) &&
 					layoutRoots.get(l.name)!.size > 0 &&
