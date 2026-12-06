@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Relative due time formatter\",\"description\":\"Converts each item's due timestamp into a relative label against the current time (overdue by a duration, due in minutes or hours, or a day name with clock time for later days) and reports whether the item is overdue.\",\"usedBy\":[\"Due time badge\"]},{\"name\":\"Current time clock\",\"description\":\"Provides the current time to the relative due time formatter and keeps it updating while the dialog is open so due labels stay accurate.\",\"usedBy\":[\"Relative due time formatter\"]},{\"name\":\"Work item meta line formatter\",\"description\":\"Builds the three-part summary line shown under each work item title (lane or project, assigned agent, and status) from the item's fields, so every work row formats that line the same way.\",\"usedBy\":[\"Work list rows in the Work in progress dialog\"]}]\nExisting repo modules:\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewProjectDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubWorkDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0023578,
+    "minutes": 2.5918042257000002,
+    "queuedMinutes": 2.2699819541666666,
+    "usage": {
+      "input_tokens": 2498,
+      "output_tokens": 4216,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Relative due time formatter",
+        "description": "Converts each item's due timestamp into a relative label against the current time (overdue by a duration, due in minutes or hours, or a day name with clock time for later days) and reports whether the item is overdue.",
+        "usedBy": [
+          "Due time badge"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Current time clock",
+        "description": "Provides the current time to the relative due time formatter and keeps it updating while the dialog is open so due labels stay accurate.",
+        "usedBy": [
+          "Relative due time formatter"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work item meta line formatter",
+        "description": "Builds the three-part summary line shown under each work item title (lane or project, assigned agent, and status) from the item's fields, so every work row formats that line the same way.",
+        "usedBy": [
+          "Work list rows in the Work in progress dialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}
