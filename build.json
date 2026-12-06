@@ -4038,6 +4038,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabelValuePair.svelte: e13 [example] expected: text \"Site\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e14 [example] expected: text \"npmjs.com\" visible to a person; seen: not in the page (DOM text: \"Task | Rotate OpenAI key\") | e12 [style] expected: background rgb(250,252,254), border-bottom 1px solid rgb(207,214,224), as the design draws this part (e12); seen: no background, no border | shared-4.png [picture] expected: the part 541x46 px, the size the design crop draws it (each side within 2px or 4%); seen: 541x40 px | shared-4.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on the bottom, as the design crop draws it; seen: no border line | shared-4.png [picture] expected: the content (text and icons) 533x15 px at 4,16 from its top left corner, as in the design crop; seen: 124x34 px at 1,4 from its top left corner | shared-4.png [picture] expected: text and icons as heavy as in the design crop: 256.7 pixels of full contrast against the background (within 15%); seen: 488.5 pixels: 90% heavier (bolder, larger or darker) | shared-4.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 90% without one, mostly within 541x30 px at 0,16 of the part: another shape, size, weight, colour or place",
             "cause": "differs",
             "minutes": 2.5811196024833336
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-bx3hb4gw4q-label-value-pair for hub.component.shared-primitives-label-value-pair at 3a0e5228cb3fd813075ee5b974038891d7688638",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.16788030236666673
           }
         ],
         "action": "edit",
