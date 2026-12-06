@@ -1,0 +1,199 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-vqcb0o/source
+
+ ❯ test/commands/build-command/component-registry.test.ts (27 tests | 2 failed) 25ms
+   ✓ the identity of a listed component > its key is its package and file name, whatever case a plan writes 1ms
+   ✓ the identity of a listed component > a part finds its row by key or alias, never across packages 0ms
+   ✓ the identity of a listed component > canonical names keep precedence over aliases across collisions, normalization, and plurals 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/card-frame.svelte to CardFrame 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/card_frame.svelte to CardFrame 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/content-card-frame.svelte to CardFrame 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/CardShell.svelte to CardFrame 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/StatusChips.svelte to StatusChip 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/FilterPills.svelte to StatusChip 0ms
+   × normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/v12-pill.svelte to StatusChip 4ms
+     → expected undefined to be 'StatusChip' // Object.is equality
+   × normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/V1.svelte to undefined 0ms
+     → expected 'StatusChip' to be undefined // Object.is equality
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/StatusEntries.svelte to StatusEntry 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/StatusBadges.svelte to StatusBadge 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/StatusBoxes.svelte to StatusBox 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/Statuses.svelte to Status 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/TabItem.svelte to TabItems 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/Statu.svelte to undefined 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/Progres.svelte to undefined 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/.svelte to undefined 0ms
+   ✓ normalized and plural lookup matrix > resolves packages/desktop/src/components/shared-primitives/card-frame.svelte to undefined 0ms
+   ✓ the list file on the shared branch > it is read back as it was written, sorted by component 10ms
+   ✓ the list file on the shared branch > a new pass replaces the entry of the same component and keeps its aliases 1ms
+   ✓ one view of existing and planned components > every component stands once: an existing one outranks a planned ref and a bare file 0ms
+   ✓ one view of existing and planned components > the table lists component, owner, status, pin and age 0ms
+   ✓ one view of existing and planned components > a plan’s marks read as a table of parts 0ms
+   ✓ the registry settings of harness.build.json > a project that names no list has none 0ms
+   ✓ the registry settings of harness.build.json > the file names the branch and whether a pass is published; a run can override it 1ms
+ ❯ test/commands/build-command/component-registry-alias-build.test.ts (8 tests | 3 failed) 51ms
+   ✓ a part the plan marked new-shared, whose component is then listed under an alias > while its reservation stands the part stays this page’s to build: a direct entry outranks an alias 13ms
+   ✓ a part the plan marked new-shared, whose component is then listed under an alias > marked again after the reservation is given back, it is reuse-existing and reserves nothing 1ms
+   ✓ a part the plan marked new-shared, whose component is then listed under an alias > a build of the page then pays no worker turn for the part 9ms
+   ✓ a build begun before the component was listed under an alias > a build begun on the old marks takes the listed component too, with no worker turn 2ms
+   ✓ auto-aliasing matching crops in mock build mode ($0 model spend) > a second plan with matching crop auto-aliases onto the first component and builds with 0 turns 2ms
+   × crop matching edge cases for wrappers, picture files, and hydration > findCropRow prefers non-wrappers over PascalCase wrappers like CardFrame 4ms
+     → expected 'CardFrame' to be 'PlanCard' // Object.is equality
+   × crop matching edge cases for wrappers, picture files, and hydration > partCropSha ignores picture entries whose file differs from part.image 2ms
+     → expected '0000000000000000000000000000000000000…' to be 'ea6be3fcbdd742378605affe54afac2e1b286…' // Object.is equality
+   × layout crop hydration and existing local checkout skips > hydrateOwnerCrops reads layout source and reconcile skips existing local files 2ms
+     → expected undefined to be 'ffe5b18ba797c6e6eaac512c0d22e421d7c37…' // Object.is equality
+ ❯ test/commands/build-command/component-registry-git.test.ts (8 tests | 2 failed) 7809ms
+   ✓ reading the list through the git remote > a checkout sees an existing component without rebasing onto the shared branch  766ms
+   ✓ reading the list through the git remote > a shared branch without the file lists nothing; a file on it still counts as existing  747ms
+   ✓ planning a component across computers > the first plan to propose it owns it; the second sees whose it is  862ms
+   ✓ planning a component across computers > two plans that propose it at the same moment get one owner  629ms
+   ✓ planning a component across computers > a planned component changes hands only by compare-and-swap on the row that was seen  1195ms
+   ✓ planning a component across computers > a failed build is recorded with its evidence, and only by the page that owns it  1386ms
+   × preserving and retrying crop aliases across failures and ref races > failed() and takeover plan() keep crop, aliases, and note on the ref 1141ms
+     → expected { component: 'Pill', …(10) } to match object { status: 'FAIL', …(2) }
+(10 matching properties omitted from actual)
+   × preserving and retrying crop aliases across failures and ref races > alias() retries on ref races and falls back when a PLANNED ref becomes EXISTING 1079ms
+     → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/component-registry-alias-build.test.ts > crop matching edge cases for wrappers, picture files, and hydration > findCropRow prefers non-wrappers over PascalCase wrappers like CardFrame
+AssertionError: expected 'CardFrame' to be 'PlanCard' // Object.is equality
+
+Expected: "PlanCard"
+Received: "CardFrame"
+
+ ❯ test/commands/build-command/component-registry-alias-build.test.ts:150:83
+    148|    registryRow('Framework', 'HubPlansPage', { crop: 'd'.repeat(64) })
+    149|   ];
+    150|   expect(findCropRow(rows, `${layoutFiles}/SummaryCard.svelte`, crop)?…
+       |                                                                                   ^
+    151|    'PlanCard'
+    152|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/commands/build-command/component-registry-alias-build.test.ts > crop matching edge cases for wrappers, picture files, and hydration > partCropSha ignores picture entries whose file differs from part.image
+AssertionError: expected '0000000000000000000000000000000000000…' to be 'ea6be3fcbdd742378605affe54afac2e1b286…' // Object.is equality
+
+Expected: "ea6be3fcbdd742378605affe54afac2e1b2865867f8722cc7288dd548382d26a"
+Received: "0000000000000000000000000000000000000000000000000000000000000000"
+
+ ❯ test/commands/build-command/component-registry-alias-build.test.ts:167:16
+    165|     { name: 'Card frame', file: 'layout-0.png', sha256: '0'.repeat(64)…
+    166|    ]);
+    167|    expect(sha).toBe(expected);
+       |                ^
+    168|   } finally {
+    169|    rmSync(dir, { recursive: true, force: true });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/commands/build-command/component-registry-alias-build.test.ts > layout crop hydration and existing local checkout skips > hydrateOwnerCrops reads layout source and reconcile skips existing local files
+AssertionError: expected undefined to be 'ffe5b18ba797c6e6eaac512c0d22e421d7c37…' // Object.is equality
+
+- Expected: 
+"ffe5b18ba797c6e6eaac512c0d22e421d7c37c0a4f6f1a52749e8e5cbbf751e1"
+
++ Received: 
+undefined
+
+ ❯ test/commands/build-command/component-registry-alias-build.test.ts:202:26
+    200|    const existing = registryRow('FilterOptionButton', 'xy6k6y');
+    201|    hydrateOwnerCrops(dir, [existing]);
+    202|    expect(existing.crop).toBe(sha);
+       |                          ^
+    203| 
+    204|    const localTarget = `${layoutFiles}/LocalPill.svelte`;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/commands/build-command/component-registry-git.test.ts > preserving and retrying crop aliases across failures and ref races > failed() and takeover plan() keep crop, aliases, and note on the ref
+AssertionError: expected { component: 'Pill', …(10) } to match object { status: 'FAIL', …(2) }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "aliases": [
+-     "StateChip",
+-   ],
+-   "crop": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "status": "FAIL",
+  }
+
+ ❯ test/commands/build-command/component-registry-git.test.ts:110:22
+    108|    await list(repos.a, 'HubListsPage').failed({ ...pillClaim(), eviden…
+    109|    const failedRow = await pillOf(repos.b, 'HubTasksPage');
+    110|    expect(failedRow).toMatchObject({ status: 'FAIL', crop, aliases: ['…
+       |                      ^
+    111|    expect(failedRow?.note).toContain('aliased StateChip');
+    112| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/commands/build-command/component-registry-git.test.ts > preserving and retrying crop aliases across failures and ref races > alias() retries on ref races and falls back when a PLANNED ref becomes EXISTING
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/commands/build-command/component-registry-git.test.ts:127:91
+    125|    const staleSeen = (await pillOf(repos.b, 'HubTasksPage'))!;
+    126|    expect(await list(repos.a, 'OtherPage').alias!(staleSeen, 'FirstAli…
+    127|    expect(await list(repos.b, 'HubTasksPage').alias!(staleSeen, 'Secon…
+       |                                                                                           ^
+    128|     true
+    129|    );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/commands/build-command/component-registry.test.ts > normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/v12-pill.svelte to StatusChip
+AssertionError: expected undefined to be 'StatusChip' // Object.is equality
+
+- Expected: 
+"StatusChip"
+
++ Received: 
+undefined
+
+ ❯ test/commands/build-command/component-registry.test.ts:107:50
+    105| 
+    106|  test.each(cases)('resolves %s to %s', (target, expected) => {
+    107|   expect(findRow(matrixRows, target)?.component).toBe(expected);
+       |                                                  ^
+    108|  });
+    109| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/commands/build-command/component-registry.test.ts > normalized and plural lookup matrix > resolves packages/hub/src/components/shared-primitives/V1.svelte to undefined
+AssertionError: expected 'StatusChip' to be undefined // Object.is equality
+
+- Expected: 
+undefined
+
++ Received: 
+"StatusChip"
+
+ ❯ test/commands/build-command/component-registry.test.ts:107:50
+    105| 
+    106|  test.each(cases)('resolves %s to %s', (target, expected) => {
+    107|   expect(findRow(matrixRows, target)?.component).toBe(expected);
+       |                                                  ^
+    108|  });
+    109| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  7 failed | 36 passed (43)
+   Start at  00:39:40
+   Duration  12.34s (transform 687ms, setup 497ms, collect 2.18s, tests 7.88s, environment 0ms, prepare 104ms)
+
