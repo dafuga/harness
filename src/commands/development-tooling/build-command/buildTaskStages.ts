@@ -2,7 +2,7 @@
 import { requeueBlamedChildren } from './buildChildRequeue';
 import { settleExisting } from './buildExistingExtend';
 import { settleFailures } from './buildFailureAct';
-import { codePart, contracts, failure, refuse } from './buildTaskPart';
+import { codePart, contracts, failure, nextRerunId, refuse, withRerunId } from './buildTaskPart';
 import { buildBudget, pooled } from './buildTaskPool';
 import { activeParts } from './buildTaskSelect';
 import { built, passed, readyParts, taskWaves, waveNote } from './buildTaskWaves';
@@ -122,10 +122,17 @@ async function prepare(run: TaskRun, scope: BuildPart[]) {
 	try {
 		if (!build.featureAdded) {
 			const tldr = `Build ${plan.name} bottom-up from its published plan.`;
-			await ports.feature({ id: build.feature, goal: receipt.goal, tldr });
+			await withRerunId(
+				() => ports.feature({ id: build.feature, goal: receipt.goal, tldr }),
+				'Feature context is immutable',
+				() => {
+					build.feature = nextRerunId(build.feature);
+				}
+			);
 			build.featureAdded = true;
 		}
 		if (pending.length) await register(run, pending, started);
+		await ports.prepareSvelteKit?.([build.target, ...scope.map((part) => part.target)]);
 		// Rows and tester are fixed here, before any worker starts; a resumed build keeps them.
 		// A build of selected parts is gated on them and on what they use, not on the whole page.
 		build.judge ??= await ports.judge(plan, { target: build.target, parts: build.selected });

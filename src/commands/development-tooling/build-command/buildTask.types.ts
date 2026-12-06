@@ -196,6 +196,8 @@ export interface ReuseListInput {
 export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort, ListPort {
 	/** Register every target in one index pass and one commit, in the order given. */
 	registerTargets(targets: BuildTargetInput[]): Promise<RegisteredTarget[]>;
+	/** Ensure SvelteKit packages affected by `targets` have `.svelte-kit/tsconfig.json` generated. */
+	prepareSvelteKit?(targets: string[]): Promise<void>;
 	/** List and commit the registered components the page's package can import; undefined when none. */
 	reuse?(input: ReuseListInput): Promise<BuildReuse | undefined>;
 	feature(input: { id: string; goal: string; tldr: string }): Promise<void>;

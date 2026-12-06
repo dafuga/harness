@@ -16,6 +16,7 @@ import { fixBuildJudge, forgetVerdict, judgeVerdict } from './buildJudge';
 import { judgedTurns } from './buildRetry';
 import type { Worked } from './buildRetry.types';
 import { buildSheetRequest, writeBuildSheet } from './buildSheet';
+import { ensureSvelteKitSync } from './buildSvelteKitSync';
 import { atomsLookup, listReuse, seedTarget } from './buildTargetSeed';
 import { commitPaths, indexBuiltUnits, landBuiltParts } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
@@ -43,6 +44,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 	const service = new ModuleTaskService(root);
 	return {
 		registerTargets: (targets) => registerTargets(root, targets),
+		prepareSvelteKit: (targets) => ensureSvelteKitSync(root, targets),
 		reuse: (input) => listReuse(root, input),
 		land: (parts) => landAndIndex(root, parts),
 		// A MOCK rehearsal reads the design's look too and stops where a real build would.
