@@ -4299,6 +4299,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 2.0833678472500003
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 695533b4907aff281820b642cbaed6f13f93354d530b3f826423704ae571c5d7: 23 rows seen; PASS, tolerated by eye review: 3 tier-1 rows (The built list has the same rows, text, badges, colours and icons. The only differences are the action icons sitting a few px further left and slightly larger, and a slightly tighter gap and darker \"7\" in the header. A person looking at both side by side would not notice these.)",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 1.090499999312063e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-reminders-work-reminders-section",
