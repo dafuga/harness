@@ -12,8 +12,6 @@
 			"scripts/run-checks.ts",
 			"scripts/run-checks.types.ts",
 			"scripts/shared-checks.ts",
-			"scripts/shared-checks/checkBatching.ts",
-			"scripts/shared-checks/checkBatching.types.ts",
 			"scripts/shared-checks/checkCache.ts",
 			"scripts/shared-checks/checkExecution.ts",
 			"scripts/shared-checks/checkExecution.types.ts",
@@ -27,8 +25,13 @@
 			"scripts/shared-checks/checkPrimaryShard.ts",
 			"scripts/shared-checks/checkProof.ts",
 			"scripts/shared-checks/checkQueue.ts",
+			"scripts/shared-checks/checkQueueOps.ts",
+			"scripts/shared-checks/checkRemoteDispatch.ts",
+			"scripts/shared-checks/checkRouting.ts",
+			"scripts/shared-checks/checkRouting.types.ts",
 			"scripts/shared-checks/checkScheduling.ts",
-			"scripts/shared-checks/checkTrackerCli.ts",
+			"scripts/shared-checks/checkSlots.ts",
+			"scripts/shared-checks/checkSlots.types.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
@@ -40,16 +43,11 @@
 			"planCheck",
 			"CheckPart",
 			"runSharedChecks",
-			"runBatchedChecks",
-			"BatchDescriptor",
-			"CheckGroup",
 			"trustedCheckRemote",
 			"checkKey",
 			"SharedCheckCache",
 			"SharedCheckCache.constructor",
 			"SharedCheckCache.readShared",
-			"SharedCheckCache.hasCandidateReceipt",
-			"SharedCheckCache.publishCandidateReceipt",
 			"SharedCheckCache.source",
 			"SharedCheckCache.save",
 			"SharedCheckCache.publish",
@@ -88,6 +86,11 @@
 			"CheckQueue.add",
 			"CheckQueue.cancel",
 			"CheckQueue.pending",
+			"CheckQueue.activeSlots",
+			"CheckQueue.hasClaimable",
+			"CheckQueue.claimNext",
+			"CheckQueue.claimPrimarySlot",
+			"CheckQueue.releaseSlot",
 			"CheckQueue.finish",
 			"CheckQueue.interrupted",
 			"CheckQueue.result",
@@ -99,16 +102,48 @@
 			"CheckQueue.storePlan",
 			"CheckQueue.work",
 			"CheckQueue.close",
+			"openQueueDb",
+			"insertRequest",
+			"persistFinished",
+			"withWorkerLatch",
+			"pendingExactRequest",
+			"cancelRequest",
+			"dispatchRemoteCheck",
+			"remoteCheckScript",
+			"dispatchRemoteCheck",
+			"remoteCheckScript",
+			"CheckRouteInput",
+			"CheckRouter",
+			"RemoteCheckOutcome",
+			"selectCheckTargets",
+			"routeSharedCheck",
+			"readPlacement",
+			"CheckRouteInput",
+			"RemoteCheckOutcome",
+			"CheckRouter",
 			"checkNeedsHeavyLane",
+			"defaultCheckConcurrency",
+			"checkConcurrency",
+			"checkSlotWeight",
+			"localTrackerNode",
 			"allowsE2e",
 			"backgroundArguments",
 			"checkEnvironment",
 			"checkTypeConfig",
 			"trackerNote",
-			"trackerRecordReceipt",
+			"runCiPart",
+			"ClaimedSlotRun",
+			"ensureSlotSchema",
+			"activeSlotCount",
+			"hasClaimableBatch",
+			"claimBatchRun",
+			"claimExternalSlot",
+			"releaseSlotRun",
+			"withReportLock",
+			"ClaimedSlotRun",
+			"SlotLock",
 			"unitTestCommand",
 			"isRootUnitCheck",
-			"isVitestBatchCheck",
 			"unitWorkerArguments",
 			"unitShard",
 			"preferredUnitWorkers",
@@ -166,31 +201,6 @@
 				"name": "runSharedChecks.deps",
 				"type": "CheckCliDependencies",
 				"required": false
-			},
-			{
-				"name": "runBatchedChecks.checks",
-				"type": "SharedCheck[]",
-				"required": true
-			},
-			{
-				"name": "runBatchedChecks.satisfied",
-				"type": "ReadonlyMap<string, CheckObservation>",
-				"required": true
-			},
-			{
-				"name": "runBatchedChecks.snapshot",
-				"type": "CheckSnapshot",
-				"required": true
-			},
-			{
-				"name": "runBatchedChecks.cache",
-				"type": "SharedCheckCache",
-				"required": true
-			},
-			{
-				"name": "runBatchedChecks.observed",
-				"type": "CheckObservation[]",
-				"required": true
 			},
 			{
 				"name": "trustedCheckRemote.repo",
@@ -490,6 +500,12 @@
 				"required": true
 			},
 			{
+				"name": "CheckQueue.constructor.options",
+				"type": "{ concurrency?: number }",
+				"required": false,
+				"default": {}
+			},
+			{
 				"name": "CheckQueue.add.request",
 				"type": "CheckRequest",
 				"required": true
@@ -507,6 +523,21 @@
 			{
 				"name": "CheckQueue.cancel.id",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CheckQueue.claimNext.compatible",
+				"type": "(first: CheckRequest, next: CheckRequest) => boolean",
+				"required": true
+			},
+			{
+				"name": "CheckQueue.releaseSlot.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CheckQueue.releaseSlot.locks",
+				"type": "readonly Database[]",
 				"required": true
 			},
 			{
@@ -575,9 +606,150 @@
 				"required": true
 			},
 			{
+				"name": "openQueueDb.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "insertRequest.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "insertRequest.request",
+				"type": "CheckRequest",
+				"required": true
+			},
+			{
+				"name": "insertRequest.superseded",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "persistFinished.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "persistFinished.results",
+				"type": "ReadonlyMap<string, CheckResult>",
+				"required": true
+			},
+			{
+				"name": "persistFinished.batch",
+				"type": "CheckRequest[]",
+				"required": true
+			},
+			{
+				"name": "withWorkerLatch.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withWorkerLatch.action",
+				"type": "() => Promise<void>",
+				"required": true
+			},
+			{
+				"name": "pendingExactRequest.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "pendingExactRequest.request",
+				"type": "CheckRequest",
+				"required": true
+			},
+			{
+				"name": "cancelRequest.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "cancelRequest.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "cancelRequest.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "cancelRequest.replacement",
+				"type": "CheckRequest",
+				"required": false
+			},
+			{
+				"name": "dispatchRemoteCheck.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "dispatchRemoteCheck.request",
+				"type": "CheckRequest",
+				"required": true
+			},
+			{
+				"name": "remoteCheckScript.request",
+				"type": "CheckRequest",
+				"required": true
+			},
+			{
+				"name": "remoteCheckScript.hasBundle",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "selectCheckTargets.input",
+				"type": "CheckRouteInput",
+				"required": true
+			},
+			{
+				"name": "routeSharedCheck.options",
+				"type": "{ request: CheckRequest; localSlotsUsed: number; localCapacity: number; router?: CheckRouter; env?: Record<string, string | undefined>; }",
+				"required": true
+			},
+			{
+				"name": "readPlacement.kind",
+				"type": "'build' | 'browser-tests'",
+				"required": true
+			},
+			{
 				"name": "checkNeedsHeavyLane.plan",
 				"type": "CheckPlan",
 				"required": true
+			},
+			{
+				"name": "checkConcurrency.override",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "checkConcurrency.env",
+				"type": "Record<string, string | undefined>",
+				"required": false
+			},
+			{
+				"name": "checkSlotWeight.release",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "checkSlotWeight.capacity",
+				"type": "unknown",
+				"required": false
+			},
+			{
+				"name": "localTrackerNode.home",
+				"type": "unknown",
+				"required": false
+			},
+			{
+				"name": "allowsE2e.options",
+				"type": "{ node?: string; host?: string; platform?: string; ci?: boolean }",
+				"required": false,
+				"default": {}
 			},
 			{
 				"name": "backgroundArguments.args",
@@ -615,22 +787,77 @@
 				"required": true
 			},
 			{
-				"name": "trackerRecordReceipt.request",
-				"type": "CheckRequest",
+				"name": "runCiPart.args",
+				"type": "string[]",
 				"required": true
 			},
 			{
-				"name": "trackerRecordReceipt.result",
-				"type": "Pick<CheckResult, 'base' | 'tree' | 'testedCommit' | 'mode' | 'checks'>",
+				"name": "ensureSlotSchema.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "activeSlotCount.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "activeSlotCount.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasClaimableBatch.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "hasClaimableBatch.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasClaimableBatch.capacity",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "claimBatchRun.options",
+				"type": "{ db: Database; home: string; capacity: number; compatible: (first: CheckRequest, next: CheckRequest) => boolean; }",
+				"required": true
+			},
+			{
+				"name": "claimExternalSlot.options",
+				"type": "{ db: Database; home: string; capacity: number; slots: number; }",
+				"required": true
+			},
+			{
+				"name": "releaseSlotRun.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "releaseSlotRun.runId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "releaseSlotRun.locks",
+				"type": "readonly Database[]",
+				"required": true
+			},
+			{
+				"name": "withReportLock.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withReportLock.action",
+				"type": "() => Promise<void>",
 				"required": true
 			},
 			{
 				"name": "isRootUnitCheck.check",
-				"type": "SharedCheck",
-				"required": true
-			},
-			{
-				"name": "isVitestBatchCheck.check",
 				"type": "SharedCheck",
 				"required": true
 			},
@@ -696,7 +923,7 @@
 			},
 			{
 				"name": "reportCompleted.deps",
-				"type": "Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>",
+				"type": "Pick<CheckWorkerDependencies, 'note'>",
 				"required": true
 			}
 		],
@@ -878,44 +1105,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "runBatchedChecks",
-				"inputs": [
-					{
-						"name": "runBatchedChecks.checks",
-						"type": "SharedCheck[]",
-						"required": true
-					},
-					{
-						"name": "runBatchedChecks.satisfied",
-						"type": "ReadonlyMap<string, CheckObservation>",
-						"required": true
-					},
-					{
-						"name": "runBatchedChecks.snapshot",
-						"type": "CheckSnapshot",
-						"required": true
-					},
-					{
-						"name": "runBatchedChecks.cache",
-						"type": "SharedCheckCache",
-						"required": true
-					},
-					{
-						"name": "runBatchedChecks.observed",
-						"type": "CheckObservation[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "runBatchedChecks",
-						"type": "Promise<string | undefined>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "trustedCheckRemote",
 				"inputs": [
 					{
@@ -963,30 +1152,6 @@
 				"outputs": [
 					{
 						"name": "SharedCheckCache.readShared",
-						"type": "void"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "SharedCheckCache.hasCandidateReceipt",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "SharedCheckCache.hasCandidateReceipt",
-						"type": "boolean"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "SharedCheckCache.publishCandidateReceipt",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "SharedCheckCache.publishCandidateReceipt",
 						"type": "void"
 					}
 				],
@@ -1623,6 +1788,83 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "CheckQueue.activeSlots",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "CheckQueue.activeSlots",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CheckQueue.hasClaimable",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "CheckQueue.hasClaimable",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CheckQueue.claimNext",
+				"inputs": [
+					{
+						"name": "CheckQueue.claimNext.compatible",
+						"type": "(first: CheckRequest, next: CheckRequest) => boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CheckQueue.claimNext",
+						"type": "ClaimedSlotRun | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CheckQueue.claimPrimarySlot",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "CheckQueue.claimPrimarySlot",
+						"type": "{ runId: string; locks: Database[] } | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CheckQueue.releaseSlot",
+				"inputs": [
+					{
+						"name": "CheckQueue.releaseSlot.runId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "CheckQueue.releaseSlot.locks",
+						"type": "readonly Database[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CheckQueue.releaseSlot",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "CheckQueue.finish",
 				"inputs": [
 					{
@@ -1829,6 +2071,264 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "openQueueDb",
+				"inputs": [
+					{
+						"name": "openQueueDb.home",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "openQueueDb",
+						"type": "Database"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "insertRequest",
+				"inputs": [
+					{
+						"name": "insertRequest.db",
+						"type": "Database",
+						"required": true
+					},
+					{
+						"name": "insertRequest.request",
+						"type": "CheckRequest",
+						"required": true
+					},
+					{
+						"name": "insertRequest.superseded",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "insertRequest",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "persistFinished",
+				"inputs": [
+					{
+						"name": "persistFinished.db",
+						"type": "Database",
+						"required": true
+					},
+					{
+						"name": "persistFinished.results",
+						"type": "ReadonlyMap<string, CheckResult>",
+						"required": true
+					},
+					{
+						"name": "persistFinished.batch",
+						"type": "CheckRequest[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "persistFinished",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withWorkerLatch",
+				"inputs": [
+					{
+						"name": "withWorkerLatch.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withWorkerLatch.action",
+						"type": "() => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withWorkerLatch",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pendingExactRequest",
+				"inputs": [
+					{
+						"name": "pendingExactRequest.db",
+						"type": "Database",
+						"required": true
+					},
+					{
+						"name": "pendingExactRequest.request",
+						"type": "CheckRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pendingExactRequest",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cancelRequest",
+				"inputs": [
+					{
+						"name": "cancelRequest.db",
+						"type": "Database",
+						"required": true
+					},
+					{
+						"name": "cancelRequest.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "cancelRequest.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "cancelRequest.replacement",
+						"type": "CheckRequest",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "cancelRequest",
+						"type": "CheckResult"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dispatchRemoteCheck",
+				"inputs": [
+					{
+						"name": "dispatchRemoteCheck.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "dispatchRemoteCheck.request",
+						"type": "CheckRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "dispatchRemoteCheck",
+						"type": "RemoteCheckOutcome | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "remoteCheckScript",
+				"inputs": [
+					{
+						"name": "remoteCheckScript.request",
+						"type": "CheckRequest",
+						"required": true
+					},
+					{
+						"name": "remoteCheckScript.hasBundle",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "remoteCheckScript",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "selectCheckTargets",
+				"inputs": [
+					{
+						"name": "selectCheckTargets.input",
+						"type": "CheckRouteInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectCheckTargets",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "routeSharedCheck",
+				"inputs": [
+					{
+						"name": "routeSharedCheck.options",
+						"type": "{ request: CheckRequest; localSlotsUsed: number; localCapacity: number; router?: CheckRouter; env?: Record<string, string | undefined>; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "routeSharedCheck",
+						"type": "RemoteCheckOutcome | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readPlacement",
+				"inputs": [
+					{
+						"name": "readPlacement.kind",
+						"type": "'build' | 'browser-tests'",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPlacement",
+						"type": "TrackerPlacement | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "checkNeedsHeavyLane",
 				"inputs": [
 					{
@@ -1847,8 +2347,79 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "checkConcurrency",
+				"inputs": [
+					{
+						"name": "checkConcurrency.override",
+						"type": "number",
+						"required": false
+					},
+					{
+						"name": "checkConcurrency.env",
+						"type": "Record<string, string | undefined>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkConcurrency",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkSlotWeight",
+				"inputs": [
+					{
+						"name": "checkSlotWeight.release",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "checkSlotWeight.capacity",
+						"type": "unknown",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkSlotWeight",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "localTrackerNode",
+				"inputs": [
+					{
+						"name": "localTrackerNode.home",
+						"type": "unknown",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "localTrackerNode",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "allowsE2e",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "allowsE2e.options",
+						"type": "{ node?: string; host?: string; platform?: string; ci?: boolean }",
+						"required": false,
+						"default": {}
+					}
+				],
 				"outputs": [
 					{
 						"name": "allowsE2e",
@@ -1942,26 +2513,187 @@
 						"type": "Promise<void>"
 					}
 				],
-				"errors": [],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "trackerRecordReceipt",
+				"name": "runCiPart",
 				"inputs": [
 					{
-						"name": "trackerRecordReceipt.request",
-						"type": "CheckRequest",
-						"required": true
-					},
-					{
-						"name": "trackerRecordReceipt.result",
-						"type": "Pick<CheckResult, 'base' | 'tree' | 'testedCommit' | 'mode' | 'checks'>",
+						"name": "runCiPart.args",
+						"type": "string[]",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "trackerRecordReceipt",
+						"name": "runCiPart",
+						"type": "number"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ensureSlotSchema",
+				"inputs": [
+					{
+						"name": "ensureSlotSchema.db",
+						"type": "Database",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureSlotSchema",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "activeSlotCount",
+				"inputs": [
+					{
+						"name": "activeSlotCount.db",
+						"type": "Database",
+						"required": true
+					},
+					{
+						"name": "activeSlotCount.home",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "activeSlotCount",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasClaimableBatch",
+				"inputs": [
+					{
+						"name": "hasClaimableBatch.db",
+						"type": "Database",
+						"required": true
+					},
+					{
+						"name": "hasClaimableBatch.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hasClaimableBatch.capacity",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasClaimableBatch",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "claimBatchRun",
+				"inputs": [
+					{
+						"name": "claimBatchRun.options",
+						"type": "{ db: Database; home: string; capacity: number; compatible: (first: CheckRequest, next: CheckRequest) => boolean; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "claimBatchRun",
+						"type": "ClaimedSlotRun | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "claimExternalSlot",
+				"inputs": [
+					{
+						"name": "claimExternalSlot.options",
+						"type": "{ db: Database; home: string; capacity: number; slots: number; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "claimExternalSlot",
+						"type": "{ runId: string; locks: Database[] } | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "releaseSlotRun",
+				"inputs": [
+					{
+						"name": "releaseSlotRun.db",
+						"type": "Database",
+						"required": true
+					},
+					{
+						"name": "releaseSlotRun.runId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "releaseSlotRun.locks",
+						"type": "readonly Database[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "releaseSlotRun",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withReportLock",
+				"inputs": [
+					{
+						"name": "withReportLock.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withReportLock.action",
+						"type": "() => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withReportLock",
 						"type": "Promise<void>"
 					}
 				],
@@ -1985,24 +2717,6 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
-			},
-			{
-				"name": "isVitestBatchCheck",
-				"inputs": [
-					{
-						"name": "isVitestBatchCheck.check",
-						"type": "SharedCheck",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "isVitestBatchCheck",
-						"type": "boolean"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "unitWorkerArguments",
@@ -2134,7 +2848,7 @@
 					},
 					{
 						"name": "reportCompleted.deps",
-						"type": "Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>",
+						"type": "Pick<CheckWorkerDependencies, 'note'>",
 						"required": true
 					}
 				],
@@ -2184,6 +2898,12 @@
 						"name": "CheckQueue.constructor.home",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "CheckQueue.constructor.options",
+						"type": "{ concurrency?: number }",
+						"required": false,
+						"default": {}
 					}
 				],
 				"outputs": [
@@ -2220,6 +2940,11 @@
 		},
 		{
 			"unit": "function.impact-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-machine-status",
 			"via": "import",
 			"origin": "derived"
 		},

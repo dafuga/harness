@@ -10,7 +10,7 @@ import {
 import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
 import { trustedCheckRemote } from './checkCache';
 import type { CheckSnapshot } from './checkExecution.types';
-import { allowsE2e, backgroundArguments } from './checkScheduling';
+import { allowsE2e, backgroundArguments, localTrackerNode } from './checkScheduling';
 import { isRootUnitCheck, unitShard } from './checkUnitWorkers';
 import type { CandidateTree, SharedCheck } from './sharedCheck.types';
 
@@ -73,6 +73,7 @@ function canDispatch(candidate: CandidateTree, check: SharedCheck): boolean {
 		isRootUnitCheck(check) &&
 		!check.command.some((arg) => arg.startsWith('--shard=')) &&
 		Number(process.env.TRACKER_RUN_ID) > 0 &&
+		localTrackerNode() !== primary &&
 		allowsE2e() &&
 		candidate.commit === candidate.base &&
 		trustedCheckRemote(candidate.repo) &&

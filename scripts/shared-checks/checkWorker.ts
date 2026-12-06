@@ -8,6 +8,7 @@ import {
 	unpinCandidate
 } from './checkGit';
 import type { CheckQueue } from './checkQueue';
+import { withReportLock, type ClaimedSlotRun } from './checkSlots';
 import type {
 	CheckBatch,
 	CheckRequest,
@@ -15,23 +16,29 @@ import type {
 	CheckWorkerDependencies
 } from './sharedCheck.types';
 
-/** Elect a worker, drain one compatible priority batch, and deliver durable results. */
+/** Elect a worker, drain one compatible priority batch within slot limits, and deliver durable results. */
 export async function workCheckQueue(
 	queue: CheckQueue,
 	deps: CheckWorkerDependencies
 ): Promise<boolean> {
-	return await queue.work(async () => {
-		if (queue.pending().length) {
-			await Bun.sleep(750);
-			const waiting = queue.pending();
-			const first = waiting[0];
-			if (first) {
-				const batch = waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
-				await finishBatch(queue, batch, deps);
-			}
-		}
-		await reportCompleted(queue, deps);
+	let claim: ClaimedSlotRun | undefined;
+	const elected = await queue.work(async () => {
+		if (!queue.hasClaimable()) return;
+		const delay = deps.coalesceMs ?? 750;
+		if (delay > 0) await Bun.sleep(delay);
+		if (deps.signal.aborted) return;
+		claim = queue.claimNext(batchCompatible);
 	});
+	if (!elected) return false;
+	if (claim) {
+		try {
+			await finishBatch(queue, claim.batch, deps);
+		} finally {
+			queue.releaseSlot(claim.runId, claim.locks);
+		}
+	}
+	await reportCompleted(queue, deps);
+	return true;
 }
 
 async function finishBatch(
@@ -159,28 +166,30 @@ export async function reportCompleted(
 	queue: CheckQueue,
 	deps: Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>
 ): Promise<void> {
-	for (const { request, result } of queue.unreported()) {
-		try {
-			unpinCandidate(request);
-		} catch {
-			// A retained ref does not make an otherwise durable result disappear.
+	await withReportLock(queue.home, async () => {
+		for (const { request, result } of queue.unreported()) {
+			try {
+				unpinCandidate(request);
+			} catch {
+				// A retained ref does not make an otherwise durable result disappear.
+			}
+			if (
+				result.status === 'passed' &&
+				(result.mode === 'focused' || result.mode === 'release') &&
+				result.base &&
+				result.tree &&
+				result.checks.length > 0
+			) {
+				await deps.recordReceipt?.(request, result).catch(() => {});
+			}
+			try {
+				if (request.item) await deps.note(request.item, trackerResult(request, result));
+				queue.reported(request.id);
+			} catch {
+				console.error(`Tracker delivery pending for check request ${request.id}.`);
+			}
 		}
-		if (
-			result.status === 'passed' &&
-			(result.mode === 'focused' || result.mode === 'release') &&
-			result.base &&
-			result.tree &&
-			result.checks.length > 0
-		) {
-			await deps.recordReceipt?.(request, result).catch(() => {});
-		}
-		try {
-			if (request.item) await deps.note(request.item, trackerResult(request, result));
-			queue.reported(request.id);
-		} catch {
-			console.error(`Tracker delivery pending for check request ${request.id}.`);
-		}
-	}
+	});
 }
 
 function trackerResult(request: CheckRequest, result: CheckResult): string {
