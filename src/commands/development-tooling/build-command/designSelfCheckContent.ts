@@ -2,6 +2,7 @@
 import type { Page } from '@playwright/test';
 import type {
 	ListGeometrySnapshot,
+	NarrowTileSnapshot,
 	SearchBoxSnapshot,
 	StatusBlockSnapshot,
 	TileGapSnapshot
@@ -73,13 +74,7 @@ function findTileGaps(page: Page): Promise<TileGapSnapshot[]> {
 			const cs = globalThis.getComputedStyle(c);
 			const cr = c.getBoundingClientRect();
 			const okPos = cs.position !== 'absolute' && cs.position !== 'fixed';
-			return (
-				cs.display !== 'none' &&
-				cs.visibility !== 'hidden' &&
-				okPos &&
-				cr.width > 0 &&
-				cr.height > 0
-			);
+			return cs.display !== 'none' && cs.visibility !== 'hidden' && okPos && cr.width > 0 && cr.height > 0;
 		};
 		const measureTile = (el: Element, r: DOMRect): TileGapSnapshot | undefined => {
 			const st = globalThis.getComputedStyle(el);
@@ -91,28 +86,27 @@ function findTileGaps(page: Page): Promise<TileGapSnapshot[]> {
 			if (!kids.length) return undefined;
 			const innerGaps = kids.slice(0, -1).map((k, i) => kids[i + 1].top - k.bottom);
 			const worst = Math.max(r.bottom - pad - kids[kids.length - 1].bottom, ...innerGaps);
-			if (worst < 80) return undefined;
-			return {
-				tileWidth: Math.round(r.width),
-				tileHeight: Math.round(r.height),
-				emptyGap: Math.round(worst)
-			};
+			if (worst < 80 && (worst < 60 || worst / r.height < 0.35)) return undefined;
+			return { tileWidth: Math.round(r.width), tileHeight: Math.round(r.height), emptyGap: Math.round(worst) };
+		};
+		const readGridTiles = (box: Element) => {
+			const disp = globalThis.getComputedStyle(box).display;
+			if (disp !== 'grid' && disp !== 'inline-grid' && disp !== 'flex') return [];
+			const tiles = [...box.children]
+				.map((el) => ({ el, r: el.getBoundingClientRect() }))
+				.filter(({ r }) => r.width >= 80 && r.width <= 520 && r.height >= 60);
+			const cols = new Set(tiles.map(({ r }) => Math.round(r.left / 40))).size;
+			const ws = tiles.map(({ r }) => r.width);
+			if (tiles.length < 2 || cols < 2 || Math.max(...ws) > Math.min(...ws) * 1.25) return [];
+			if (tiles.some(({ el }) => globalThis.getComputedStyle(el).display.includes('grid'))) return [];
+			return tiles;
 		};
 		const containers = [...doc.body.querySelectorAll('div,ul,ol,section')].filter(
-			(el) =>
-				!el.matches(shellSkip) &&
-				!el.closest('nav,header,aside,footer,[role="dialog"],[aria-modal="true"]')
+			(el) => !el.matches(shellSkip) && !el.closest('nav,header,aside,footer')
 		);
 		const gaps: TileGapSnapshot[] = [];
 		for (const box of containers) {
-			const disp = globalThis.getComputedStyle(box).display;
-			if (disp !== 'grid' && disp !== 'inline-grid' && disp !== 'flex') continue;
-			const tiles = [...box.children]
-				.map((el) => ({ el, r: el.getBoundingClientRect() }))
-				.filter(({ r }) => r.width >= 100 && r.width <= 520 && r.height >= 80);
-			const cols = new Set(tiles.map(({ r }) => Math.round(r.left / 40))).size;
-			if (tiles.length < 2 || cols < 2) continue;
-			for (const { el, r } of tiles) {
+			for (const { el, r } of readGridTiles(box)) {
 				const hit = measureTile(el, r);
 				if (hit) gaps.push(hit);
 			}
@@ -121,18 +115,51 @@ function findTileGaps(page: Page): Promise<TileGapSnapshot[]> {
 	});
 }
 
-/** Search boxes, non-header status blocks, list layout geometry, tile gaps, and visible text. */
+function findNarrowTiles(page: Page): Promise<NarrowTileSnapshot[]> {
+	return page.evaluate(() => {
+		const doc = globalThis.document;
+		const shellSkip = 'body,main,.app,.hub-frame,.hub-shell-frame,.hub-shell-content';
+		const containers = [...doc.body.querySelectorAll('div,ul,ol,section')].filter(
+			(el) => !el.matches(shellSkip) && !el.closest('nav,header,aside,footer')
+		);
+		const narrow: NarrowTileSnapshot[] = [];
+		for (const box of containers) {
+			const disp = globalThis.getComputedStyle(box).display;
+			if (disp !== 'grid' && disp !== 'inline-grid' && disp !== 'flex') continue;
+			const tiles = [...box.children]
+				.map((el) => ({ el, r: el.getBoundingClientRect() }))
+				.filter(({ r }) => r.width >= 60 && r.width <= 520 && r.height >= 60);
+			const cols = new Set(tiles.map(({ r }) => Math.round(r.left / 40))).size;
+			const ws = tiles.map(({ r }) => r.width);
+			if (tiles.length < 2 || cols < 2 || Math.max(...ws) > Math.min(...ws) * 1.25) continue;
+			if (tiles.some(({ el }) => globalThis.getComputedStyle(el).display.includes('grid'))) continue;
+			const minTile = tiles.reduce((a, b) => (a.r.width <= b.r.width ? a : b));
+			if (minTile.r.width >= 140) continue;
+			narrow.push({
+				tileWidth: Math.round(minTile.r.width),
+				tileHeight: Math.round(minTile.r.height),
+				containerWidth: Math.round(box.getBoundingClientRect().width),
+				columns: cols
+			});
+		}
+		return narrow;
+	});
+}
+
+/** Search boxes, non-header status blocks, list layout geometry, tile gaps, narrow tiles, and visible text. */
 export async function findContentParityExtras(page: Page): Promise<{
 	searchBoxes: SearchBoxSnapshot[];
 	statusBlocks: StatusBlockSnapshot[];
 	lists: ListGeometrySnapshot[];
 	tileGaps: TileGapSnapshot[];
+	narrowTiles: NarrowTileSnapshot[];
 	bodyText: string;
 }> {
-	const [meta, lists, tileGaps] = await Promise.all([
+	const [meta, lists, tileGaps, narrowTiles] = await Promise.all([
 		findSearchAndStatus(page),
 		findListGeometry(page),
-		findTileGaps(page)
+		findTileGaps(page),
+		findNarrowTiles(page)
 	]);
-	return { ...meta, lists, tileGaps };
+	return { ...meta, lists, tileGaps, narrowTiles };
 }

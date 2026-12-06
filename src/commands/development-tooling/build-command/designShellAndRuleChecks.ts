@@ -20,6 +20,7 @@ export function productRuleProblems(
 	const singleBoard = snapshots.flatMap((board) => [
 		...(!hasReferences ? rowListGridProblems(board, desktop) : []),
 		...tileGapProblems(board),
+		...narrowPhoneTileProblems(board),
 		...(isLockedContradiction(board)
 			? [
 					issue(
@@ -106,6 +107,9 @@ function isLockedContradiction(board: BoardSnapshot): boolean {
 }
 
 const maxTileEmptyGapPx = 80;
+const minTileEmptyRatioGapPx = 60;
+const maxTileEmptyRatio = 0.35;
+const minPhoneTileWidthPx = 140;
 
 const alwaysBannedPhrases: [RegExp, string][] = [
 	[/\brun\s*time\s+not\s+measured\b/i, 'Run time not measured'],
@@ -122,21 +126,36 @@ const alwaysBannedPhrases: [RegExp, string][] = [
 
 const nonExplorerBannedPhrases: [RegExp, string][] = [
 	[/\bnot\s+measured\b/i, 'not measured'],
-	[
-		/\b(?:sync|usage|reply\s+counts?|run\s*time)\s*:?\s*not\s+recorded\b/i,
-		'internal metric not recorded'
-	]
+	[/(?<!\blast\s+backup:?\s+)\bnot\s+recorded\b/i, 'not recorded']
 ];
 
 function tileGapProblems(board: BoardSnapshot): DesignProblem[] {
 	const worst = (board.tileGaps ?? [])
-		.filter((g) => g.emptyGap >= maxTileEmptyGapPx)
+		.filter(
+			(g) =>
+				g.emptyGap >= maxTileEmptyGapPx ||
+				(g.emptyGap >= minTileEmptyRatioGapPx && g.emptyGap / g.tileHeight >= maxTileEmptyRatio)
+		)
 		.sort((a, b) => b.emptyGap - a.emptyGap)[0];
 	if (!worst) return [];
 	return [
 		issue(
 			board.artboard,
 			`${board.artboard} tile has ${worst.emptyGap}px empty vertical gap inside a ${worst.tileWidth}x${worst.tileHeight}px tile; size tiles to content with content-height rows instead of forcing tall fixed/square heights.`
+		)
+	];
+}
+
+function narrowPhoneTileProblems(board: BoardSnapshot): DesignProblem[] {
+	if (board.artboard !== 'Phone' && board.width > 480) return [];
+	const worst = (board.narrowTiles ?? [])
+		.filter((t) => t.tileWidth < minPhoneTileWidthPx)
+		.sort((a, b) => a.tileWidth - b.tileWidth)[0];
+	if (!worst) return [];
+	return [
+		issue(
+			board.artboard,
+			`${board.artboard} draws narrow ${worst.tileWidth}x${worst.tileHeight}px tiles (${worst.columns} columns in a ${worst.containerWidth}px container); size phone tile grids to full width (2 columns with minmax(0, 1fr)) so tiles are at least ${minPhoneTileWidthPx}px wide.`
 		)
 	];
 }
