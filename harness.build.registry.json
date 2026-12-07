@@ -738,13 +738,15 @@
 			"target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/TextInput.svelte",
-				"packages/hub/test/components/shared-primitives/text-input.test.ts"
+				"packages/hub/test/components/shared-primitives/text-input.test.ts",
+				"packages/hub/test/components/shared-primitives/text-input.vault-request-review-dialog.test.ts"
 			],
-			"owner": "s7weq1",
+			"owner": "VaultRequestReviewDialog",
 			"status": "EXISTING",
-			"branch": "share/s7weq1-textinput-sizing",
-			"commit": "bafa3407f8d009c6f10f61de2d72548a60726063",
-			"at": "2026-12-04T16:15:00.000Z",
+			"branch": "build/integration-4dec",
+			"commit": "970e9cb7f2a4c4aa1abdfe6c97d4b37a06661267",
+			"receipt": "fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015",
+			"at": "2026-12-07T07:26:31.998Z",
 			"aliases": [
 				"AddressTextInput",
 				"SelectField",
