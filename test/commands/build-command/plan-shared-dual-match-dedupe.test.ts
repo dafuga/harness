@@ -136,7 +136,7 @@ test('wb684m: dedupeSharedReuseEntries merges dual-match shared parts on same el
 	expect(review.visual.map((v) => v.image)).not.toContain('shared-0.png');
 });
 
-test('wb684m: dedupeSharedReuseEntries merges dual-match shared parts sharing identical bounding box while keeping structural wrappers separate', () => {
+test('wb684m / y4kq5n: dedupeSharedReuseEntries merges dual-match shared parts and collapses CardFrame into new card', () => {
 	const stages = makeStages([
 		part('DetailRow', 'DetailRow', ['Capacity status'], {
 			decision: 'reuse',
@@ -162,13 +162,13 @@ test('wb684m: dedupeSharedReuseEntries merges dual-match shared parts sharing id
 		['CardFrame', 'shared-2.png', ['e10'], 'claude-haiku-5-5', [420, 280, 600, 160]],
 		['StatCard', 'shared-3.png', ['e10'], 'claude-haiku-5-5', [420, 280, 600, 160]]
 	]);
-	expect(dedupeSharedReuseEntries(computerRowElements, stages, review)).toEqual(['shared-1.png']);
-	expect(stages.shared.components.map((c) => c.name)).toEqual([
-		'DetailRow',
-		'CardFrame',
-		'StatCard'
+	expect(dedupeSharedReuseEntries(computerRowElements, stages, review)).toEqual([
+		'shared-1.png',
+		'shared-2.png'
 	]);
+	expect(stages.shared.components.map((c) => c.name)).toEqual(['DetailRow', 'StatCard']);
 	expect(stages.shared.components[0].usedBy).toEqual(['Capacity status', 'Resource usage']);
+	expect(stages.shared.components[1].description).toMatch(/Composes CardFrame/);
 });
 
 test('wb684m: checkDesignPlan rejects dual-match shared entries cropping the same element IDs', () =>
