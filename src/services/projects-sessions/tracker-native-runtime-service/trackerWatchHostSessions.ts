@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
 import { finishReportedRuns } from './trackerFinalReports';
+import { escalateStrugglingRuns } from './trackerStruggleEscalation';
+import { hasPendingCheckerEscalation } from './trackerStruggleSignals';
 import { WatchdogIdleService } from '../WatchdogIdleService';
 import { WatchdogPaneService } from '../WatchdogPaneService';
 import { WatchdogStartupService } from '../WatchdogStartupService';
@@ -36,7 +38,8 @@ export function watchHostSessions(hosts: WatchdogSessionHost, options: WatchdogS
 	let lastContextPoll = -Infinity;
 	return async (signal: AbortSignal) => {
 		const now = options.now();
-		if (now - lastHealthPoll < recoveryPollInterval) return undefined;
+		const urgent = hasPendingCheckerEscalation(hosts.store);
+		if (!urgent && now - lastHealthPoll < recoveryPollInterval) return undefined;
 		lastHealthPoll = now;
 		const sample = now - lastContextPoll >= sessionHealthInterval;
 		if (sample) lastContextPoll = now;
@@ -73,7 +76,13 @@ async function scanHostSessions(
 	const canLaunch = options.automaticEnabled?.() !== false;
 	await inspectHostSessions(
 		hosts,
-		{ rows, snapshot, launch: canLaunch ? options.launch : undefined, settle: options.settle },
+		{
+			rows,
+			snapshot,
+			launch: canLaunch ? options.launch : undefined,
+			settle: options.settle,
+			stop: options.stop
+		},
 		signal
 	);
 	// After settling, so a run the launcher just finished is never reported as idle.
@@ -92,12 +101,14 @@ async function inspectHostSessions(
 		rows,
 		snapshot,
 		launch,
-		settle
+		settle,
+		stop
 	}: {
 		rows: readonly TrackerItem[];
 		snapshot: WatchdogScan;
 		launch?: TrackerWatchdogLaunch;
 		settle?: TrackerDispatcherService;
+		stop?: WatchdogSessionScan['stop'];
 	},
 	signal: AbortSignal
 ) {
@@ -120,23 +131,45 @@ async function inspectHostSessions(
 		},
 		signal
 	);
+	const escalated = await escalateStrugglingRuns(
+		{ store, items, driver },
+		{ rows, snapshot, launch, settle, stop },
+		signal
+	);
 	const handled = await settleSessions(
 		{ store, driver },
 		{ snapshot, canRelaunch: Boolean(launch), settle },
 		signal
 	);
+	await applyIdleChecks(
+		{ store, items, driver },
+		{ snapshot, handled, escalated, settles: Boolean(settle) },
+		signal
+	);
+}
+
+async function applyIdleChecks(
+	{ store, items, driver }: WatchdogSessionHost,
+	{
+		snapshot,
+		handled,
+		escalated,
+		settles
+	}: { snapshot: WatchdogScan; handled: Set<string>; escalated: Set<string>; settles: boolean },
+	signal: AbortSignal
+) {
 	const paneService = new WatchdogPaneService();
 	for (const decision of new WatchdogIdleService().plan(snapshot).actions) {
 		const pane = snapshot.panes.find(({ key }) => key === decision.paneKey);
 		if (
 			!pane ||
+			escalated.has(pane.key) ||
 			handled.has(pane.key) ||
 			!idleWatchdogItem(activeWatchdogItem(items, decision.id), snapshot.now)
 		)
 			continue;
 		if (paneService.idlePrompt(pane) !== decision.cli) continue;
-		const host = { store, driver, snapshot, settles: Boolean(settle) };
-		await applyIdleDecision(host, { decision, pane }, signal);
+		await applyIdleDecision({ store, driver, snapshot, settles }, { decision, pane }, signal);
 	}
 }
 

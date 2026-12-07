@@ -4,7 +4,11 @@ import { join } from 'node:path';
 import { readQuotaTranscriptUsage } from '../../../adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
 import { trackerManagedToken } from '../../../adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt';
 import type { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
-import type { QuotaUsageReading } from '../../../utils/projects-sessions/trackerQuotaUsage.types';
+import { trackerQuotaUsage } from '../../../utils/projects-sessions/trackerQuotaUsage';
+import type {
+	QuotaEscalationEvent,
+	QuotaUsageReading
+} from '../../../utils/projects-sessions/trackerQuotaUsage.types';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 
 const day = 86_400_000;
@@ -26,7 +30,10 @@ export function localTrackerQuotaUsage(
 			void Promise.resolve()
 				.then(() => readQuotaTranscriptUsage(roots, attemptOwners(runs, at), at))
 				.then((reading) => {
-					if (!signal.aborted) latest = reading;
+					const stored = runs.localQuotaEscalations() as QuotaEscalationEvent[];
+					const merged = trackerQuotaUsage([], at, stored).escalations;
+					if (!signal.aborted)
+						latest = merged?.length ? { ...reading, escalations: merged } : reading;
 				})
 				.catch(() => undefined)
 				.finally(() => (pending = false));

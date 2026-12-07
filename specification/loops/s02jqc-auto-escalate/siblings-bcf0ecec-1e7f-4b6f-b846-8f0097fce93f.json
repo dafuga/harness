@@ -1,0 +1,6150 @@
+{
+	"schemaVersion": 1,
+	"revision": "70b6d59d1cffe5be1689e93a45d95d0b1c7a9466",
+	"bugClass": {
+		"id": "watchdog-session-coverage-gap",
+		"title": "Watchdog session loop omits escalation and trust detection",
+		"cause": "The watchdog session loop does not invoke all required detection mechanisms, so escalation signals and folder-trust state can go unobserved. This can occur when either mechanism is absent from the loop or its per-session processing path.",
+		"criteria": "A site exhibits this cause if its watchdog or equivalent session-monitoring loop fails to call escalation detection or folder-trust detection during session processing. Treat either missing mechanism as sufficient; detection implemented elsewhere does not qualify unless the session loop invokes it.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "for await (const session",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "watchdog",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "escalation",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "folderTrust",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "folder_trust",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "trustedFolders",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "isTrusted",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "sessionLoop",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "forEach(async",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "detectEscalation",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "checkFolderTrust",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "isFolderTrusted",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "monitorSession",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "processSession",
+				"weight": 2
+			}
+		],
+		"contextTerms": ["watchdog", "session", "escalation", "folder", "trust", "detection"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 3
+			},
+			{
+				"contains": "src/core/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10727,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "a4831645301eb2b3bfc8",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStruggleSignals.ts",
+			"line": 6,
+			"lastLine": 6,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 6–17 import watchdog and struggle-signal helpers, including escalation-related predicates, but the excerpt does not show the session loop or its per-session calls; folder-trust detection coverage cannot be established."
+		},
+		{
+			"id": "cace6a5208cd380f8036",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 9–29 show a watchdog host module importing session-related helpers, including escalation signals, but no loop body or per-session path is included, so required escalation and folder-trust detection calls cannot be assessed."
+		},
+		{
+			"id": "c09891d10a7d2d7b0471",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerCosFreshness.ts",
+			"line": 144,
+			"lastLine": 149,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 144–149 show alert grouping and watchdog-related item movement checks, but this excerpt does not show a watchdog session loop or its per-session calls to escalation or folder-trust detection. The triggering path and whether either detector is omitted cannot be established here."
+		},
+		{
+			"id": "39e0144ac20024c8de76",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerCosMessage.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 56–56 build a watchdog alert summary for Chief of Staff. This is message formatting, and the excerpt does not show session-loop processing or calls to escalation and folder-trust detection, so omission cannot be established."
+		},
+		{
+			"id": "dd3431a159decd5db441",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerCrashResume.ts",
+			"line": 3,
+			"lastLine": 3,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 1–3 import watchdog recovery helpers in a crash-resume module. The excerpt does not show the watchdog session loop or whether its per-session path invokes escalation and folder-trust detection."
+		},
+		{
+			"id": "6a75ec45510b75070f21",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 1–10 show final-report dependencies, including watchdog pane services, but no session loop or detection calls. The candidate excerpt does not establish a missing escalation or folder-trust check."
+		},
+		{
+			"id": "831531aeca35e1970846",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFleetTelemetry.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 44–? show fleet telemetry gated by a machine sampler and a watchdog configuration flag. This is telemetry sampling; the excerpt does not show session processing or calls to escalation or folder-trust detection, so it cannot establish their omission."
+		},
+		{
+			"id": "e534a84bb3c785568b33",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerGeminiHardStop.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 68–68 append a context-checkpoint note when a Gemini session is hard-stopped. This session-specific recovery action does not show whether the watchdog loop invokes escalation or folder-trust detection."
+		},
+		{
+			"id": "8ffbfde2647ea17132d2",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffTarget.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 88–88 define a handoff eligibility predicate using item status, deletion, and resolution state. This excerpt does not show session-loop processing or establish that either required detector is absent."
+		},
+		{
+			"id": "26d11dc16ddc5c37c964",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 120–? count occupied host slots and list runs for a watchdog slot report. The excerpt shows run-state reporting, but not the watchdog session loop or its escalation and folder-trust calls."
+		},
+		{
+			"id": "815dfa73b2e80e1c1557",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStrugglePredicates.ts",
+			"line": 7,
+			"lastLine": 15,
+			"score": 28,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "folderTrust",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 1–15 define struggle predicates and import watchdog/folder-trust helpers, but show no watchdog session loop or per-session processing path. The excerpt does not establish whether escalation or folder-trust detection is invoked during session processing."
+		},
+		{
+			"id": "455415018c3135990c73",
+			"path": "src/services/projects-sessions/WatchdogPaneService.ts",
+			"line": 11,
+			"lastLine": 13,
+			"score": 27,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "folderTrust",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 1–13 show watchdog service imports, including folderTrustDialog, but no session loop or per-session processing calls. The excerpt does not establish whether either detection mechanism is omitted from the loop."
+		},
+		{
+			"id": "95cf5d98a4405a481fae",
+			"path": "src/services/projects-sessions/watchdog-pane-service/folderTrustDialog.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "folderTrust",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 5–18 show folder-trust dialog recognition and return a trust-dialog result, but no watchdog session loop or its invocation path. This establishes a detector exists, not whether the loop calls it; escalation processing is also not shown."
+		},
+		{
+			"id": "64ff44f0ef31181af949",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.types.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 16–28 define the WatchdogSessionScan interface, including session inputs and escalation-related callbacks, but show no loop implementation or calls to escalation or folder-trust detection. Invocation during session processing cannot be determined."
+		},
+		{
+			"id": "857eb0f77b78e4e13109",
+			"path": "src/services/projects-sessions/tracker-machine-service/trackerOverloadAlerts.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 91–103 concern creating and clearing tracker overload alerts; the excerpt ends at `addItem` and only comments that `later` prevents alert items from starting sessions. It does not show a watchdog session loop or whether escalation and folder-trust detection are called."
+		},
+		{
+			"id": "ad2b8fd5b6587ae6b61b",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/configuredTrackerReminderHost.ts",
+			"line": 16,
+			"lastLine": 22,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 4–22 show reminder-host configuration gated by hub role, node, held effects, and `watchdog?.chiefOfStaff`. This excerpt does not show per-session monitoring or calls to escalation or folder-trust detection."
+		},
+		{
+			"id": "9a019efc8a7e55a15010",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerHostEffects.types.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 11–23 define optional watchdog configuration, including transcript roots and chief-of-staff mode. They do not show a watchdog session loop or its detection calls."
+		},
+		{
+			"id": "51d6ce7ee6db67a55258",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
+			"line": 76,
+			"lastLine": 76,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 64–76 filter and persist resolved answer alerts. The excerpt does not show session processing or whether escalation and folder-trust detection run there."
+		},
+		{
+			"id": "9ad40fb1e7cf84ffe027",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 97–109 build area command history and an inspector; `watchdog` appears only in a note-filtering pattern. No watchdog session loop or relevant detection calls are shown."
+		},
+		{
+			"id": "0403659428b8c1b3e74a",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerBriefNotes.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 1–13 define limits for tracker brief notes and a routine-note pattern that includes `watchdog context:`. The excerpt does not show session monitoring or its detection calls."
+		},
+		{
+			"id": "b93d69395d1e15a2aed9",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 50–62 show sending `/compact` to an idle session and clearing context-compaction alerts. They do not establish whether the monitoring loop invokes escalation or folder-trust detection."
+		},
+		{
+			"id": "6a51a3c97f2e302e0087",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 50–62 check and record a watchdog acknowledgement receipt against an alert list. They do not show the session loop or calls to escalation or folder-trust detection."
+		},
+		{
+			"id": "851e2dec9b9091683594",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostCos.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The excerpt at `trackerHostCos.ts:54–66` shows alert receipt persistence and `cosReceiptReference`; it does not show the session-monitoring loop or whether escalation or folder-trust detection is invoked."
+		},
+		{
+			"id": "cb2970c44e63596b611d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostEffectsSchema.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The excerpt at `trackerHostEffectsSchema.ts:22–34` defines optional watchdog policy fields (`chiefOfStaff`, `idleWorkMinutes`, `transcriptRoots`), but does not show session processing or either required detection call."
+		},
+		{
+			"id": "b22c9787a6a607be147b",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostInventory.ts",
+			"line": 9,
+			"lastLine": 11,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The excerpt at `trackerHostInventory.ts:1–11` contains imports and constants only; it does not show the inventory session loop or whether escalation or folder-trust detection runs per session."
+		},
+		{
+			"id": "5182d42a5a27520863b8",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.ts",
+			"line": 203,
+			"lastLine": 211,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The excerpt at `trackerHostLaunch.ts:191–211` builds launch dispatch settings and passes transcript roots and recovery configuration. It does not show session-monitoring processing or calls to escalation or folder-trust detection."
+		},
+		{
+			"id": "f4b4d10756910eb844db",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The excerpt at `trackerHostWatchdog.ts:7–19` imports watchdog-related modules, including `watchHostSessions`, but does not show the loop or its per-session processing path, so omission of either detection mechanism is not established."
+		},
+		{
+			"id": "be229a44e25c61ccfd7e",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The excerpt at `trackerHostWatchdogAlerts.ts:36–48` shows startup-alert clearing and persistence, not session-loop detection; it does not establish whether escalation or folder-trust checks are omitted."
+		},
+		{
+			"id": "0ee425b007fa7558acb2",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogIdle.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The excerpt at `trackerHostWatchdogIdle.ts:25–37` processes an idle decision, rate-limits repeat handling, and records an idle alert. It does not show the complete session loop or establish that escalation or folder-trust detection is missing from it."
+		},
+		{
+			"id": "fafaa9deac990b58c6c1",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogInspect.ts",
+			"line": 7,
+			"lastLine": 13,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The excerpt at `trackerHostWatchdogInspect.ts:1–13` imports `detectRunStruggles` and other watchdog helpers, but shows no session loop or calls demonstrating whether escalation or folder-trust detection occurs."
+		},
+		{
+			"id": "462531e9bdd8df7cdea2",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStrugglePredicates.ts",
+			"line": 105,
+			"lastLine": 105,
+			"score": 25,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "folderTrust",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2b67cea455eae50ec28e",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStrugglePredicates.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "folderTrust",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6be47522d26af16cddc5",
+			"path": "src/services/projects-sessions/WatchdogPaneService.ts",
+			"line": 119,
+			"lastLine": 119,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "folderTrust",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cac9979c380b9cd29e21",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStrugglePredicates.ts",
+			"line": 157,
+			"lastLine": 158,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "960e700e2b10c2aa6b29",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStrugglePredicates.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dc44c90ac78b7e9a80d1",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStrugglePredicates.ts",
+			"line": 95,
+			"lastLine": 95,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0baa6b77155a717f795c",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStruggleLadder.ts",
+			"line": 91,
+			"lastLine": 97,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b1e0e0820107c227c62e",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStrugglePredicates.ts",
+			"line": 51,
+			"lastLine": 52,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4c56b8c8a5d9c3241171",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStrugglePredicates.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae3367b3739a789c125c",
+			"path": "src/services/projects-sessions/tracker-notification-service/notificationState.types.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "47754448a0abf0f6df7f",
+			"path": "src/services/projects-sessions/tracker-notification-service/notificationState.types.ts",
+			"line": 136,
+			"lastLine": 136,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "46dcffa036d6e674cebf",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookBatch.ts",
+			"line": 36,
+			"lastLine": 38,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "15361de80bfa963f2f49",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookEvents.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d28451b942175e330b5a",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookReminders.ts",
+			"line": 87,
+			"lastLine": 92,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a4959f16c3e8fb2b41e4",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookReminders.ts",
+			"line": 98,
+			"lastLine": 106,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f3976cdcb1bba3cfe410",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookReminders.ts",
+			"line": 121,
+			"lastLine": 121,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d0f4bf3ce8e511e0c7d",
+			"path": "src/services/agents-providers/module-task-analytics-service/modelRunRecord.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b10f6d569188c8ce5b10",
+			"path": "src/services/agents-providers/module-task-analytics-service/modelRunRecord.types.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7de9b9659165d5f697c5",
+			"path": "src/services/agents-providers/module-task-analytics-service/trackerRunRecords.ts",
+			"line": 72,
+			"lastLine": 73,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "819102246929ccbd64de",
+			"path": "src/services/projects-sessions/WatchdogPaneService.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "092f32d9cb550ab6dbd0",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/localTrackerQuotaUsage.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d8c31e8965ddc752ce1",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7335ea210d27e379fcff",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
+			"line": 93,
+			"lastLine": 93,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a6b0c883265ce28931ec",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.ts",
+			"line": 23,
+			"lastLine": 24,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "64c770d450e11f42fae0",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.ts",
+			"line": 96,
+			"lastLine": 100,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cf3cc3dc25094b3e061e",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.ts",
+			"line": 105,
+			"lastLine": 105,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "72ab9712358319710456",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostCos.ts",
+			"line": 98,
+			"lastLine": 102,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0dd44fa6273383daf654",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostEffectsSchema.ts",
+			"line": 133,
+			"lastLine": 136,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4719ca6d915c4f3ef311",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostInventory.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "23fd72c8d50307fa8762",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.ts",
+			"line": 215,
+			"lastLine": 215,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8c2d280a722e5e38e2a3",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b0ae06760a7557b658c",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
+			"line": 102,
+			"lastLine": 107,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ec9240fb712aae587132",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
+			"line": 111,
+			"lastLine": 112,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2922e688c4c6b4ce1bab",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
+			"line": 170,
+			"lastLine": 170,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3a9a2c0ef42fc921edf7",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
+			"line": 194,
+			"lastLine": 194,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "76b63a1a3b86129e265d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",
+			"line": 89,
+			"lastLine": 93,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2d9674beb81a169090ac",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogIdle.ts",
+			"line": 57,
+			"lastLine": 60,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2fd0edfa8d8ce3283800",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogInspect.ts",
+			"line": 36,
+			"lastLine": 37,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b81fd502c05e2836eda1",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogSchema.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e0b92b6d593bd334aed0",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogSchema.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "52a8d71e8540951a11c0",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "93f4ac5d35cfcab9e57a",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "69183b9eae510ef14f04",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState.ts",
+			"line": 72,
+			"lastLine": 78,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d8cd900799ad07aab61f",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState.ts",
+			"line": 102,
+			"lastLine": 102,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9892f7c3c5166da445e3",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "86c50fcc10a639f57795",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "afb012a6e29953eed99a",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds.ts",
+			"line": 132,
+			"lastLine": 132,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0c0e6352e74aa03b73aa",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryHistory.ts",
+			"line": 9,
+			"lastLine": 9,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "805cf13a9d568000268c",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2f2b791a5db27de0ee8d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealthPanes.ts",
+			"line": 3,
+			"lastLine": 3,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "513c0b42f5a8e81ff5e7",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealthPanes.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "94068feea911af8b991a",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealthRuntime.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7a5aae136b0eda2676f4",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSlotAlerts.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "da881aa0273602f6850e",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSlotAlerts.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e54f32fa73e526b8779c",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSlotInvariants.ts",
+			"line": 4,
+			"lastLine": 4,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8c57cab3e72e1f043711",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSlotInvariants.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f98f79f4411f930fc70d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStrugglePredicates.ts",
+			"line": 178,
+			"lastLine": 178,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0672c563b704620717c8",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStrugglePredicates.ts",
+			"line": 207,
+			"lastLine": 207,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a2cae6813884719fdd7b",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStruggleSignals.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eab885c2bd606e18923f",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerUrgentWorkstreamAlerts.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e54ab4e8477a28ed36c9",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1f89f88b031483751c90",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPeer.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "845c19ee568763395339",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.ts",
+			"line": 6,
+			"lastLine": 6,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4f3b34b238efb761e372",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b7c6d69e155af7055f45",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.ts",
+			"line": 45,
+			"lastLine": 53,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cce75e652f54dd174250",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "631745b9d60cff65056e",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.ts",
+			"line": 71,
+			"lastLine": 75,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "04a65dae92e64b0e021e",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f03547f844358f1d92c6",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
+			"line": 104,
+			"lastLine": 104,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5bd2250b0ff474750c63",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
+			"line": 180,
+			"lastLine": 180,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8378dcd1b3889c44859c",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeConfig.ts",
+			"line": 98,
+			"lastLine": 101,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "736d69d3fcba2b1c7b1e",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeListeners.ts",
+			"line": 143,
+			"lastLine": 146,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b292966ff4fa4fa6541",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeListeners.ts",
+			"line": 167,
+			"lastLine": 168,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "099fc3b393572a9ae721",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
+			"line": 142,
+			"lastLine": 145,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a3c893e984f8a6adf9fd",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerWatchdogResponse.ts",
+			"line": 10,
+			"lastLine": 17,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fbd6eec54303e2a9911f",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerWatchdogResponse.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d8020a26692762eb542a",
+			"path": "src/services/projects-sessions/TrackerDispatchSchedulerService.ts",
+			"line": 82,
+			"lastLine": 87,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "90d9cb019a3cac081ee6",
+			"path": "src/services/projects-sessions/TrackerNativeRuntimeService.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2f7b6a7e80eb53c17f8f",
+			"path": "src/services/projects-sessions/TrackerNativeRuntimeService.ts",
+			"line": 102,
+			"lastLine": 102,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a7ee6eb67c944c455ca8",
+			"path": "src/services/projects-sessions/TrackerSupervisorService.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e734ce1d52a4032265ae",
+			"path": "src/services/projects-sessions/TrackerSupervisorService.ts",
+			"line": 84,
+			"lastLine": 84,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "624d4c0eb69874c1631e",
+			"path": "src/services/projects-sessions/TrackerSupervisorService.types.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fa5fcbdca60310ff4f2f",
+			"path": "src/services/projects-sessions/WatchdogPaneService.ts",
+			"line": 147,
+			"lastLine": 151,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b0f5151c858ba4fe784c",
+			"path": "src/services/projects-sessions/WatchdogPaneService.ts",
+			"line": 172,
+			"lastLine": 172,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5795cc598bae8d6d68b8",
+			"path": "src/services/projects-sessions/WatchdogRecoveryService.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "889088eda9e6f9f174d8",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 28,
+			"lastLine": 36,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "33622c25bbafe2cd9fe4",
+			"path": "test/services/projects-sessions/tracker-struggle-checker.test.ts",
+			"line": 79,
+			"lastLine": 84,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d4d4316bdfc4e7beb8e6",
+			"path": "src/services/agents-providers/TrackerDispatcherService.types.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "69317a4326eecac63827",
+			"path": "src/commands/development-tooling/build-command/mockStageAdapter.ts",
+			"line": 30,
+			"lastLine": 37,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ac3b78f5548a685f733f",
+			"path": "src/repositories/projects-sessions/tracker-notification-queue-repository/legacyQueueSchema.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2a6c1b8fd035141b5021",
+			"path": "src/repositories/projects-sessions/tracker-notification-queue-repository/legacyQueueTables.ts",
+			"line": 142,
+			"lastLine": 149,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fac37c2ac4782c8416b0",
+			"path": "src/repositories/projects-sessions/tracker-notification-queue-repository/legacyQueueTables.ts",
+			"line": 151,
+			"lastLine": 151,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "326d37b99fbbebcdf240",
+			"path": "src/repositories/projects-sessions/tracker-notification-queue-repository/legacyQueueTables.types.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "11ba623aa0daeee5e80f",
+			"path": "src/repositories/projects-sessions/TrackerRunReadRepository.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e5d05d497ff0108df5af",
+			"path": "src/repositories/projects-sessions/TrackerRunReadRepository.ts",
+			"line": 138,
+			"lastLine": 138,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e46fd7ee0df9de65a315",
+			"path": "src/utils/agents-providers/trackerEscalation.types.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fbfbc90c59d35b6c3e95",
+			"path": "src/utils/projects-sessions/trackerQuotaUsage.ts",
+			"line": 38,
+			"lastLine": 45,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "043034f4b71320e904c5",
+			"path": "src/utils/projects-sessions/trackerQuotaUsage.ts",
+			"line": 49,
+			"lastLine": 56,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "60a918b773899ddf6a99",
+			"path": "src/utils/projects-sessions/trackerQuotaUsage.types.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0d2c3ca903698c5a25a0",
+			"path": "src/utils/projects-sessions/trackerQuotaUsageSchema.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7ad139bbe7f905afc4de",
+			"path": "src/utils/projects-sessions/trackerQuotaUsageSchema.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7dbf177b7e01ca16a132",
+			"path": "test/services/projects-sessions/tracker-struggle-escalation.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8168188e980f86e31ae2",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeQuotaUsage.ts",
+			"line": 27,
+			"lastLine": 28,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e73e6e0e36f22110d6eb",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeQuotaUsage.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c6f00aaf4bd71dee289f",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeQuotaUsage.types.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4ce56af9fd38ca1cb9cb",
+			"path": "src/utils/agents-providers/fixedTaskRoute.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3bfa3dab8c71543ccfa5",
+			"path": "src/utils/agents-providers/fixedTaskRoute.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b088843fe51f26d03ca",
+			"path": "src/utils/agents-providers/parseTrackerModelSpec.types.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "755a564074f352b6ed48",
+			"path": "src/utils/agents-providers/pickTrackerModel.ts",
+			"line": 130,
+			"lastLine": 133,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5b585666cdc09f3bd20b",
+			"path": "src/utils/agents-providers/retryTrackerModel.ts",
+			"line": 29,
+			"lastLine": 34,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1b3fa5cf64ffa5de1b07",
+			"path": "src/utils/agents-providers/trackerEscalation.ts",
+			"line": 91,
+			"lastLine": 91,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e875ebe808d36974e152",
+			"path": "src/utils/agents-providers/trackerEscalation.ts",
+			"line": 114,
+			"lastLine": 118,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8a20538ca6c9a9a2211e",
+			"path": "test/services/projects-sessions/tracker-struggle-checker.test.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c3cdd51bf19ef4f3fee9",
+			"path": "test/services/projects-sessions/tracker-struggle-checker.test.ts",
+			"line": 42,
+			"lastLine": 45,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "057ed65bc3897ebde606",
+			"path": "test/services/projects-sessions/tracker-struggle-checker.test.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2d166395e4a9e0c6b4cd",
+			"path": "test/services/projects-sessions/tracker-struggle-ladder.test.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7d2840fafae0c8700153",
+			"path": "test/repositories/projects-sessions/tracker-notification-queue/legacyFixture.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b490fbc6c97c5da7f85",
+			"path": "test/repositories/projects-sessions/tracker-notification-queue/legacyFixture.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "490c98a2349cd096641f",
+			"path": "test/repositories/projects-sessions/tracker-notification-queue/legacyFixture.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e7d491e7e8d8b2593fa1",
+			"path": "test/repositories/projects-sessions/tracker-notification-queue/legacyFixture.ts",
+			"line": 166,
+			"lastLine": 166,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "36ac6044dadec2d22f16",
+			"path": "test/services/projects-sessions/tracker-reminder-delivery.test.ts",
+			"line": 161,
+			"lastLine": 161,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "693fda17530a3646fa3b",
+			"path": "test/services/projects-sessions/tracker-reminder-delivery.test.ts",
+			"line": 171,
+			"lastLine": 172,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8fb33f7c816bfbd31749",
+			"path": "test/services/projects-sessions/tracker-reminder-delivery.test.ts",
+			"line": 192,
+			"lastLine": 193,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b4e9c420e582b40a53fe",
+			"path": "test/services/projects-sessions/tracker-reminder-delivery.test.ts",
+			"line": 202,
+			"lastLine": 202,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d20c6a9086d5e987c3a",
+			"path": "test/services/projects-sessions/tracker-struggle-escalation.test.ts",
+			"line": 130,
+			"lastLine": 130,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "775f30c179dc176181c0",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 112,
+			"lastLine": 112,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4dac7867bbb3b7defb38",
+			"path": "test/services/projects-sessions/tracker-webhook-delivery.test.ts",
+			"line": 76,
+			"lastLine": 76,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb1ced529b84e7606fab",
+			"path": "test/services/projects-sessions/tracker-webhook-delivery.test.ts",
+			"line": 166,
+			"lastLine": 166,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "95a36bc066a6a8df3537",
+			"path": "test/support/moduleTaskCheckFixture.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8f9ee4f382217929b28f",
+			"path": "test/tracker-notification-verification-scopes.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "54dc5102ae83feae6851",
+			"path": "test/tracker-notification-verification-scopes.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fd82719f3efcbe11365c",
+			"path": "designs/task-subtasks/Rules.html",
+			"line": 752,
+			"lastLine": 752,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "76f6cf6372e75305b243",
+			"path": "packages/hub/tests/e2e/hub-home-live-stage.spec.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f74074383f6cbf3ce72f",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/readClaudeCosReceipt.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a7fa9c06914124fe341c",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/submitClaudeTrackerDraft.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "35d2ee0ea89e2547ff93",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxClose.ts",
+			"line": 13,
+			"lastLine": 21,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "76da2cbf3bffb776c623",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxPane.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4294a8627c6b3deb9566",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/verifyTrackerTmuxSubmission.ts",
+			"line": 82,
+			"lastLine": 82,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3acfcccfe655e566267b",
+			"path": "src/adapters/projects-sessions/TrackerHostProcessAdapter.types.ts",
+			"line": 5,
+			"lastLine": 7,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "552ba0fa91943686f0e4",
+			"path": "src/adapters/projects-sessions/TrackerTmuxAdapter.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "41202951bc87ac350775",
+			"path": "src/commands/projects-sessions/tracker-command/formatNativeTrackerInspection.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a83baf49ca8f23d123c8",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerHelp.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "617d989348ff97fd3dcd",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerOptions.ts",
+			"line": 161,
+			"lastLine": 161,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ee16d2adfe3acb51f299",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerRunRequest.ts",
+			"line": 13,
+			"lastLine": 14,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "46d71862e27c620d8fe9",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerRunRequest.ts",
+			"line": 38,
+			"lastLine": 45,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "265bbe06720020c46fc7",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerRunRequest.ts",
+			"line": 49,
+			"lastLine": 51,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d8b2f8dd8c4e529ca3e",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/summarizeTrackerProjects.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ac4094566739e216c23d",
+			"path": "src/repositories/projects-sessions/TrackerItemReadRepository.types.ts",
+			"line": 177,
+			"lastLine": 177,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d7eddf84a78fe8cde569",
+			"path": "src/utils/projects-sessions/isTrackerPing.ts",
+			"line": 4,
+			"lastLine": 4,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "66e409b52a9d74eabb69",
+			"path": "src/utils/projects-sessions/isTrackerPing.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1586f95b9f6ee933c49a",
+			"path": "test/commands/development-tooling/build.test.ts",
+			"line": 84,
+			"lastLine": 84,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "77db64a8a3910cf41557",
+			"path": "test/utils/agents-providers/tracker-run-records.test.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "12ec2e7b436a6f7b1d19",
+			"path": "test/utils/agents-providers/tracker-run-records.test.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "87b1482502794f5f2199",
+			"path": "test/utils/agents-providers/tracker-run-records.test.ts",
+			"line": 71,
+			"lastLine": 71,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c61c8a2de3402f39bb01",
+			"path": "test/utils/agents-providers/tracker-run-records.test.ts",
+			"line": 117,
+			"lastLine": 117,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2efb44a2013a255fe5f7",
+			"path": "test/utils/agents-providers/tracker-run-records.test.ts",
+			"line": 128,
+			"lastLine": 128,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1ff9a361c71ab9b5ab76",
+			"path": "test/utils/agents-providers/tracker-task-type.test.ts",
+			"line": 6,
+			"lastLine": 6,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7260128b2fdcc98a98e4",
+			"path": "test/utils/agents-providers/tracker-task-type.test.ts",
+			"line": 163,
+			"lastLine": 163,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7741929eb5c8412a79bb",
+			"path": "test/utils/agents-providers/tracker-task-type.test.ts",
+			"line": 173,
+			"lastLine": 180,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a127f144ed3cb73b3c68",
+			"path": "packages/hub/tests/e2e/hub-home-board-fixture.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e69d76ce918aebfcb0ae",
+			"path": "packages/hub/tests/e2e/hub-home-board.spec.ts",
+			"line": 198,
+			"lastLine": 198,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7447652bab2cee500bfc",
+			"path": "packages/hub/tests/e2e/hub-home-live-stage.spec.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "551c8c48dc452639cc1d",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeWorkNow.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a236cf7674bff558af54",
+			"path": "src/utils/agents-providers/redirectTrackerRung.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c61cd1a9acdf125e00c1",
+			"path": "test/services/projects-sessions/tracker-struggle-checker.test.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "56de619cb0699a4c16c3",
+			"path": "test/services/projects-sessions/tracker-struggle-escalation.fixture.ts",
+			"line": 74,
+			"lastLine": 79,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5afeed5cc47071000d7c",
+			"path": "test/services/projects-sessions/tracker-struggle-escalation.fixture.ts",
+			"line": 110,
+			"lastLine": 110,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e938acd0f4e1be0af50b",
+			"path": "test/services/projects-sessions/tracker-struggle-escalation.fixture.ts",
+			"line": 217,
+			"lastLine": 217,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2ddc9f9594f53b3101af",
+			"path": "test/services/projects-sessions/tracker-struggle-escalation.test.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "290c5095b15a15aa13b6",
+			"path": "test/services/projects-sessions/watchdog-pane.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92bc5f5efea8fe355567",
+			"path": "test/services/projects-sessions/watchdog-startup.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "824036858dcea46b275f",
+			"path": "packages/hub/test/utils/hub-home-work-now.test.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5d0eb55193dd0a5c6840",
+			"path": "test/adapters/projects-sessions/tracker-tmux.test.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "df0f99bb8e0da6c45b87",
+			"path": "test/commands/projects-sessions/tracker-cli-compat.test.ts",
+			"line": 148,
+			"lastLine": 148,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5a4ea1794e7138c1ae40",
+			"path": "test/examples/reports.module.projects-sessions-hub-home-home-work-now.test.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b43bbb4fe92182c6a372",
+			"path": "test/repositories/projects-sessions/tracker-item-read-digest-projects.test.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d32ebb8dc0dda10d23f2",
+			"path": "test/repositories/projects-sessions/tracker-item-read-digest-projects.test.ts",
+			"line": 182,
+			"lastLine": 182,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "87f4a168552b223d9524",
+			"path": "test/services/projects-sessions/tracker-area-dispatch.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2ed229caea042952d1d4",
+			"path": "test/services/projects-sessions/tracker-area-dispatch.test.ts",
+			"line": 112,
+			"lastLine": 112,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "905e12832d3ddc7521c5",
+			"path": "test/services/projects-sessions/tracker-area-warnings.test.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9e73be5e7e14987b4145",
+			"path": "test/services/projects-sessions/tracker-context-compaction.test.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dbb710ef77d274998dd8",
+			"path": "test/services/projects-sessions/tracker-context-compaction.test.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "62e2aa0ed725c2b6fb9f",
+			"path": "test/services/projects-sessions/tracker-context-compaction.test.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d513190572aa64dfa0aa",
+			"path": "test/services/projects-sessions/tracker-cos-acknowledged.test.ts",
+			"line": 144,
+			"lastLine": 145,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "34c22a4ab8d3b05c81a0",
+			"path": "test/services/projects-sessions/tracker-cos-batch.test.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d6b7c66e7669b544728",
+			"path": "test/services/projects-sessions/tracker-cos-channel.test.ts",
+			"line": 82,
+			"lastLine": 82,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "97238f08097783ccc64f",
+			"path": "test/services/projects-sessions/tracker-cos-channel.test.ts",
+			"line": 113,
+			"lastLine": 117,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7852bee0315b1c98dd07",
+			"path": "test/services/projects-sessions/tracker-cos-channel.test.ts",
+			"line": 163,
+			"lastLine": 163,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7b2ead9fb677e593c11a",
+			"path": "test/services/projects-sessions/tracker-cos-channel.test.ts",
+			"line": 172,
+			"lastLine": 180,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92dc61d6635352fa76b8",
+			"path": "test/services/projects-sessions/tracker-cos-channel.test.ts",
+			"line": 188,
+			"lastLine": 188,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ef52fb3597e86e097301",
+			"path": "test/services/projects-sessions/tracker-cos-channel.test.ts",
+			"line": 204,
+			"lastLine": 204,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "42105943cf17f0c9c3c7",
+			"path": "test/services/projects-sessions/tracker-cos-delivery.test.ts",
+			"line": 104,
+			"lastLine": 112,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "123ea060f14e2a50d811",
+			"path": "test/services/projects-sessions/tracker-cos-freshness.test.ts",
+			"line": 162,
+			"lastLine": 170,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "511f247b4eacf01e2225",
+			"path": "test/services/projects-sessions/tracker-cos-freshness.test.ts",
+			"line": 195,
+			"lastLine": 195,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fe3097dab84521e4875a",
+			"path": "test/services/projects-sessions/tracker-cos-gone-session.test.ts",
+			"line": 21,
+			"lastLine": 26,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "72e2ecd4fbfdec6abb26",
+			"path": "test/services/projects-sessions/tracker-cos-gone-session.test.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2e88e5d981556521bf8a",
+			"path": "test/services/projects-sessions/tracker-crash-resume.test.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2d75388a3163f6e18f23",
+			"path": "test/services/projects-sessions/tracker-due-launch.test.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d4f262814bc67aa3c7d7",
+			"path": "test/services/projects-sessions/tracker-finished-sessions.test.ts",
+			"line": 92,
+			"lastLine": 92,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "66859d34e4accbdc8d8e",
+			"path": "test/services/projects-sessions/tracker-finished-sessions.test.ts",
+			"line": 214,
+			"lastLine": 214,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5c8181705e9e627c7d76",
+			"path": "test/services/projects-sessions/tracker-fleet-telemetry.test.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bbc5c6ab1320338fa0c8",
+			"path": "test/services/projects-sessions/tracker-fleet-telemetry.test.ts",
+			"line": 112,
+			"lastLine": 119,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b37d944b8a4192df6b4c",
+			"path": "test/services/projects-sessions/tracker-fleet-telemetry.test.ts",
+			"line": 126,
+			"lastLine": 126,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "01256ec94e63401de43f",
+			"path": "test/services/projects-sessions/tracker-fleet-telemetry.test.ts",
+			"line": 149,
+			"lastLine": 152,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9c36d62487a65a9e2b2b",
+			"path": "test/services/projects-sessions/tracker-fleet-telemetry.test.ts",
+			"line": 160,
+			"lastLine": 163,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c79318125bd19fd53667",
+			"path": "test/services/projects-sessions/tracker-gemini-quota-context.test.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1478016738edf349927b",
+			"path": "test/services/projects-sessions/tracker-host-brief.test.ts",
+			"line": 134,
+			"lastLine": 139,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bd331c0cfb8e3913e107",
+			"path": "test/services/projects-sessions/tracker-host-capacity.test.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5b92667d43328f8ab3c2",
+			"path": "test/services/projects-sessions/tracker-host-reminder.test.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4e2939307bf39a907618",
+			"path": "test/services/projects-sessions/tracker-host-reminder.test.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0349d65376f578bde8e4",
+			"path": "test/services/projects-sessions/tracker-host-reminder.test.ts",
+			"line": 155,
+			"lastLine": 155,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f7f594c2d944031d3de9",
+			"path": "test/services/projects-sessions/tracker-host-reminder.test.ts",
+			"line": 169,
+			"lastLine": 169,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "64b29d227b8fac976332",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "667015037ea23dcffd3b",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 56,
+			"lastLine": 60,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "db66f7ae631d96d69f50",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 66,
+			"lastLine": 74,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d0056e4781067ce26f05",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 75,
+			"lastLine": 76,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "814127ad2095916caf67",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 87,
+			"lastLine": 88,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fcc489fde3966b571bb8",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 105,
+			"lastLine": 113,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "18f72e876c0c863591ea",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 119,
+			"lastLine": 124,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fc467f8916645e7724d1",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 139,
+			"lastLine": 146,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "79c9ad08f1b8b08618e1",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 160,
+			"lastLine": 160,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "032f54bc71b8da33efe7",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 171,
+			"lastLine": 176,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0f88130c815b06f1abf1",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 181,
+			"lastLine": 181,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3fa46c2cc359cdb7aa17",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 208,
+			"lastLine": 211,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3ce553f3fa26e30714bd",
+			"path": "test/services/projects-sessions/tracker-notification/digestTmuxFixture.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "59324ab317120a235649",
+			"path": "test/services/projects-sessions/tracker-provider-preference-launch.test.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4e33bc6424dcb101c551",
+			"path": "test/services/projects-sessions/tracker-provider-preference-paths.test.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7b3af54fc7714b28f202",
+			"path": "test/services/projects-sessions/tracker-quota-notice.test.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f70548d7d72bf2002c25",
+			"path": "test/services/projects-sessions/tracker-quota-pause.test.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bd73044b825d4d346fcb",
+			"path": "test/services/projects-sessions/tracker-recovery-reroute.test.ts",
+			"line": 9,
+			"lastLine": 9,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0539e266264b8c5c295f",
+			"path": "test/services/projects-sessions/tracker-run-liveness.test.ts",
+			"line": 108,
+			"lastLine": 108,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f22a1d313402cdb39703",
+			"path": "test/services/projects-sessions/tracker-session-health.test.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4c30cef15b111b7e6c60",
+			"path": "test/services/projects-sessions/tracker-slot-invariants.test.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1deb6d6f271b3b246d47",
+			"path": "test/services/projects-sessions/tracker-slot-invariants.test.ts",
+			"line": 76,
+			"lastLine": 76,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "755da9dda7ae022a03c4",
+			"path": "test/services/projects-sessions/tracker-slot-invariants.test.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8cf88bec95a4ec934d28",
+			"path": "test/services/projects-sessions/tracker-struggle-ladder.test.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8d36d5b4f5e3777dda04",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 158,
+			"lastLine": 158,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "807c8de862a18a6c4e71",
+			"path": "test/services/projects-sessions/tracker-transcript-scan.test.ts",
+			"line": 99,
+			"lastLine": 102,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4fa959e7cfb8682c612a",
+			"path": "test/services/projects-sessions/tracker-transcript-scan.test.ts",
+			"line": 186,
+			"lastLine": 186,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "48074cee4acac692152c",
+			"path": "test/services/projects-sessions/tracker-transcript-scan.test.ts",
+			"line": 207,
+			"lastLine": 207,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0322c6d30d7a963fd212",
+			"path": "test/services/projects-sessions/tracker-watchdog-context.test.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d126497cecd820e8cfa",
+			"path": "test/services/projects-sessions/tracker-watchdog-context.test.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0ad2b6570d7ac15dd0b6",
+			"path": "test/services/projects-sessions/tracker-watchdog-context.test.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "03f1b01569e3ea4ee460",
+			"path": "test/services/projects-sessions/tracker-watchdog-context.test.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6238705bfae737d7fb32",
+			"path": "test/services/projects-sessions/tracker-watchdog-context.test.ts",
+			"line": 154,
+			"lastLine": 154,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f8978993c0c1f842cced",
+			"path": "test/services/projects-sessions/watchdog-fixtures.ts",
+			"line": 62,
+			"lastLine": 65,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "803e4ac6a8833541bf23",
+			"path": "test/services/projects-sessions/watchdog-idle.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e8554e2d27e7fb78cf86",
+			"path": "test/services/projects-sessions/watchdog-pane.test.ts",
+			"line": 121,
+			"lastLine": 121,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "562f3d20717b2030e812",
+			"path": "test/services/projects-sessions/watchdog-recovery.test.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "278c64ad74aa7a463410",
+			"path": "test/support/trackerObservedRunFixture.ts",
+			"line": 39,
+			"lastLine": 46,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5c29572676a18ca21860",
+			"path": "test/support/trackerObservedRunFixture.ts",
+			"line": 84,
+			"lastLine": 89,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a0c434d45f2332aa4a94",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 16,
+			"lastLine": 20,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0d890cb9b1bfd6e80012",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "923a68bc6ad4786d9bc4",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 87,
+			"lastLine": 88,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2a3703e38d905073dbef",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 180,
+			"lastLine": 180,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a164243fcfd6754e0e1e",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 189,
+			"lastLine": 193,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4edc00a41332cb7c0b57",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 64,
+			"lastLine": 67,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "730f1acfe1eb6c3275ea",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 73,
+			"lastLine": 77,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dcf3148c7127dcebc5fb",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 83,
+			"lastLine": 88,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca8e46dcd2ea88587e00",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 172,
+			"lastLine": 172,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "01dab03644fd9faf430e",
+			"path": "test/support/trackerSlotFixturePrograms.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7bde535c4262132f2c1e",
+			"path": "test/support/trackerUnattendedCallers.ts",
+			"line": 91,
+			"lastLine": 91,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b410645f6b33650244e0",
+			"path": "test/tracker-node.e2e.test.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4c07aa816f39f74bd451",
+			"path": "test/tracker-node.e2e.test.ts",
+			"line": 85,
+			"lastLine": 93,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "57c17ab3d57bd28a5fa3",
+			"path": "test/tracker-supervisor-verification-scopes.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "04b337f3e12a59358d56",
+			"path": "test/tracker-supervisor-verification-scopes.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bd6fed5df0c5bd5569b3",
+			"path": "test/utils/projects-sessions/is-tracker-ping.test.ts",
+			"line": 4,
+			"lastLine": 8,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1b966c1c7fae27df0de1",
+			"path": "test/utils/projects-sessions/plan-tracker-item-mutation.test.ts",
+			"line": 211,
+			"lastLine": 211,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eef21356e88d142fef9e",
+			"path": "test/utils/projects-sessions/tracker-structured-ask.test.ts",
+			"line": 43,
+			"lastLine": 44,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "25b9f057ec50cda8b80c",
+			"path": "packages/desktop/test/cli-process-fixture.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a2c2defb94aa47dba1b0",
+			"path": "packages/desktop/test/cli-process-fixture.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4fa4a7b033f06b6c0185",
+			"path": "packages/hub/test/utils/hub-home-board.test.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7cf13cc36d394d796457",
+			"path": "packages/hub/test/utils/hub-home-work-now.test.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e2de05c97908d7d6435b",
+			"path": "test/support/claudePaneFixture.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2e7034d4df232f249ebf",
+			"path": "test/support/trackerCliChannel.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5767729af1bc925da3c6",
+			"path": "test/support/trackerCliChannel.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d4acb20d8cf6a9258af0",
+			"path": "test/support/trackerCosBacklogFixture.ts",
+			"line": 104,
+			"lastLine": 104,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e1a02504892832bdd24c",
+			"path": "test/support/trackerCosDeliveryFixture.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae615b96c6ba0e9b287f",
+			"path": "test/support/trackerLaunchOutcomeFixture.ts",
+			"line": 28,
+			"lastLine": 32,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5401c943f899f2223e5e",
+			"path": "test/support/trackerLaunchOutcomeFixture.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "07fab2a382790339eca5",
+			"path": "test/support/trackerLaunchOutcomeFixture.ts",
+			"line": 57,
+			"lastLine": 58,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "104b7f2c3b0215a9a61c",
+			"path": "test/support/trackerLaunchOutcomeFixture.ts",
+			"line": 164,
+			"lastLine": 169,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8d4ef0df709d48b862c9",
+			"path": "test/support/trackerLaunchOutcomeFixture.ts",
+			"line": 186,
+			"lastLine": 190,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "568a9160dbf508fe197e",
+			"path": "test/support/trackerLaunchOutcomeFixture.ts",
+			"line": 212,
+			"lastLine": 212,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e4135dad3ac83d298ec8",
+			"path": "test/support/trackerManagedProcessFixture.ts",
+			"line": 152,
+			"lastLine": 152,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b722f114607212b982d2",
+			"path": "test/support/trackerObservedRunFixture.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "50a17cca390e4ae89e1f",
+			"path": "test/support/trackerQuotaPauseFixture.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dc8dba823bc39bdbbc80",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 63,
+			"lastLine": 67,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "06c5160331e0e6aa1747",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 112,
+			"lastLine": 117,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bce1e7dec5dfeda6e69d",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 123,
+			"lastLine": 126,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "265f8f6e7a6de623daea",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 134,
+			"lastLine": 137,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "452c95b864b74e165d7b",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 154,
+			"lastLine": 158,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2c77af7df14f010a2c88",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 108,
+			"lastLine": 108,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c6d2851b8b602d687e0",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 122,
+			"lastLine": 126,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6749d305cc8d8dc92829",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 138,
+			"lastLine": 139,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "57831a79df6a090335c3",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 157,
+			"lastLine": 161,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1a32a7b1cffe1096ec3e",
+			"path": "test/support/trackerSlotFixture.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "be6050390810d5c7e034",
+			"path": "test/support/trackerSlotFixture.ts",
+			"line": 179,
+			"lastLine": 179,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d5746536afc41ca5f733",
+			"path": "test/support/trackerTranscriptScanner.ts",
+			"line": 39,
+			"lastLine": 45,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ed9d65dfeb235832e175",
+			"path": "test/support/trackerTranscriptScanner.ts",
+			"line": 67,
+			"lastLine": 67,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bafd3e614c453662b1ed",
+			"path": "test/support/trackerUnattendedCallers.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1528d8f7c33b0fa94921",
+			"path": "test/support/verifyCosDryRun.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ebe23e1b24ce798862c1",
+			"path": "test/support/verifyCosDryRun.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "265ec47c6632d3401434",
+			"path": "test/tracker-node.e2e.test.ts",
+			"line": 73,
+			"lastLine": 74,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e54ac00a74128e6f3ec4",
+			"path": "test/utils/agents-providers/tracker-task-type.test.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "93e3deed5a53f85de20b",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskProviderExecutions.ts",
+			"line": 9,
+			"lastLine": 9,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 1–9 concern task execution analytics and escalation rates, not watchdog session monitoring. No session-loop trigger or missing detection mechanism is visible."
+		},
+		{
+			"id": "9055f5191d2d8465d4f1",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/localTrackerQuotaUsage.ts",
+			"line": 34,
+			"lastLine": 36,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 22–36 asynchronously read quota transcript usage and merge stored escalation events on a refresh schedule. This quota-reading path is not a watchdog session loop, and the excerpt does not show the claimed session-detection omission."
+		},
+		{
+			"id": "a4e4e7f95df90f03a24c",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStruggleLadder.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 68–80 format struggle-ladder escalation notes and begin persisting quota escalation events. This is escalation recording, not watchdog session processing, so it does not establish the candidate cause."
+		},
+		{
+			"id": "b421c80c92f7b88a4ce7",
+			"path": "src/services/projects-sessions/tracker-notification-service/deliveryRequest.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 10–22 implement webhook payload formatting for a reminder and its escalation value; this is not a watchdog/session-monitoring loop, so it does not establish omitted escalation or folder-trust detection during session processing."
+		},
+		{
+			"id": "0e67ed2c4426eb7e989b",
+			"path": "src/services/projects-sessions/tracker-notification-service/notificationState.types.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 24–36 declare webhook payload fields, including an escalation number. This type definition contains no session-processing path or watchdog detection calls."
+		},
+		{
+			"id": "500fbe160346eb674648",
+			"path": "src/services/projects-sessions/tracker-notification-service/outboxRouting.ts",
+			"line": 145,
+			"lastLine": 145,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 133–145 route and collapse notification outbox rows based on escalation values. This is notification delivery logic, not a watchdog session loop, and does not show detection being omitted from session processing."
+		},
+		{
+			"id": "ab6251e37e1608b9fda7",
+			"path": "src/services/projects-sessions/tracker-notification-service/trackerNotificationStatus.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 16–28 report webhook status and count active escalations. This status aggregation is not session monitoring and does not establish a missing detection call in a watchdog loop."
+		},
+		{
+			"id": "ea3ff8e1f06c54f79538",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookBatch.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 1–10 order webhook batch events by event type and escalation value. The excerpt shows delivery ordering, with no watchdog session-processing path."
+		},
+		{
+			"id": "977ebe05691281de086a",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookEvents.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 48–60 build a webhook payload and default its escalation field. This is payload construction, not a watchdog/session loop, and provides no evidence of a missing detection mechanism."
+		},
+		{
+			"id": "8d414cdc19b8452501f5",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookReminders.ts",
+			"line": 31,
+			"lastLine": 39,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 19–39 calculate reminder timing and select flagged notification items from the notification source. This is reminder scheduling; the excerpt does not show watchdog session processing or an absent detection call in such a loop."
+		},
+		{
+			"id": "3fcaf47e3199e9f94f55",
+			"path": "src/services/agents-providers/module-task-analytics-service/modelRunRecord.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 33–45 record run timing and escalation counts for analytics. This data-recording path is not a watchdog session loop and does not establish omitted escalation or folder-trust detection."
+		},
+		{
+			"id": "a8927adf24be21e14018",
+			"path": "src/services/agents-providers/module-task-analytics-service/modelRunRecord.types.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The excerpt is only a run-record type declaring an `escalations` field at line 35; it shows no watchdog session loop or detection path."
+		},
+		{
+			"id": "ad65bc8d19de9f8dadde",
+			"path": "src/services/agents-providers/module-task-analytics-service/taskRunRecords.ts",
+			"line": 99,
+			"lastLine": 103,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 94–103 compute escalation counts from existing run metadata for analytics. No session-monitoring loop or invocation of escalation or folder-trust detection is shown."
+		},
+		{
+			"id": "206af5367cf0b37440d8",
+			"path": "src/services/agents-providers/module-task-analytics-service/trackerRunRecords.ts",
+			"line": 63,
+			"lastLine": 68,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "escalation",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 60–68 traverse stored run history to calculate escalation totals. This is analytics/history processing, not a watchdog session loop, and shows no detection invocation."
+		},
+		{
+			"id": "565142d8edf874f31073",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/recoveryPick.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 40 describes a watchdog relaunch after a lost session in retry selection logic. It does not show a session-monitoring loop or omitted detection mechanism."
+		},
+		{
+			"id": "6bd345457094f9f5de99",
+			"path": "src/services/projects-sessions/tracker-change-feed/readTrackerChangeCursor.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 5–15 describe a change-feed cursor and queries over recent run state; the comment says watchdog bookkeeping does not wake clients. No session loop or detection path is present."
+		},
+		{
+			"id": "9611c523616a4c7e9230",
+			"path": "src/services/projects-sessions/tracker-local-api-service/trackerLocalAlert.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "watchdog",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 97–109 prune stored watchdog alerts by kind and age. This is alert retention logic, not session processing or escalation/folder-trust detection."
+		},
+		{
+			"id": "00570dea0aec816f5b92",
+			"path": "src/utils/development-tooling/siblingBugSweep.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "forEach(async",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 52 is prompt text describing a generic async fan-out pattern, not a watchdog session-processing implementation. It shows no trigger path or missing detection mechanism for this bug class."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/watchdog-session-coverage-gap.json"
+}

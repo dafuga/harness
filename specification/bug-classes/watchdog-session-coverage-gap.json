@@ -1,0 +1,117 @@
+{
+	"schemaVersion": 1,
+	"revision": "70b6d59d1cffe5be1689e93a45d95d0b1c7a9466",
+	"bugClass": {
+		"id": "watchdog-session-coverage-gap",
+		"title": "Watchdog session loop omits escalation and trust detection",
+		"cause": "The watchdog session loop does not invoke all required detection mechanisms, so escalation signals and folder-trust state can go unobserved. This can occur when either mechanism is absent from the loop or its per-session processing path.",
+		"criteria": "A site exhibits this cause if its watchdog or equivalent session-monitoring loop fails to call escalation detection or folder-trust detection during session processing. Treat either missing mechanism as sufficient; detection implemented elsewhere does not qualify unless the session loop invokes it.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "for await (const session",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "watchdog",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "escalation",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "folderTrust",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "folder_trust",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "trustedFolders",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "isTrusted",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "sessionLoop",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "forEach(async",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "detectEscalation",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "checkFolderTrust",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "isFolderTrusted",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "monitorSession",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "processSession",
+				"weight": 2
+			}
+		],
+		"contextTerms": ["watchdog", "session", "escalation", "folder", "trust", "detection"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 3
+			},
+			{
+				"contains": "src/core/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			}
+		]
+	}
+}

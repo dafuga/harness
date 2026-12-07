@@ -183,33 +183,42 @@ function textActionBody(command: string, text: string, peer: unknown) {
 
 const textVerbs = new Set(['note', 'progress', 'alert']);
 
+function escalateActionBody(text: string, values: Record<string, unknown>) {
+	const reason = text || (typeof values.reason === 'string' ? values.reason : '');
+	return { reason, ...(typeof values.verdict === 'string' && { verdict: values.verdict }) };
+}
+
+function doneActionBody(values: Record<string, unknown>) {
+	return {
+		note: values.note,
+		failed: values.failed,
+		occurrence: values.occurrence,
+		next_step: values['next-step'],
+		force: values.force,
+		...(typeof values.verdict === 'string' && { verdict: values.verdict }),
+		...(typeof values.reason === 'string' && { reason: values.reason })
+	};
+}
+
+const actionBuilders: Record<
+	string,
+	(text: string, values: Record<string, unknown>) => Record<string, unknown>
+> = {
+	reject: (reason) => ({ reason }),
+	escalate: escalateActionBody,
+	done: (_, values) => doneActionBody(values),
+	unblock: (_, values) => ({ note: values.note }),
+	flag: (text, values) => nativeTrackerFlagBody(text, values as NativeTrackerAskValues),
+	release: (text, values) => nativeTrackerFlagBody(text, values as NativeTrackerAskValues),
+	block: (text, values) => nativeTrackerBlockBody(text, values as NativeTrackerAskValues),
+	answer: (text, values) => nativeTrackerAnswerBody(text, values as NativeTrackerAskValues),
+	resolve: (text, values) => nativeTrackerAnswerBody(text, values as NativeTrackerAskValues)
+};
+
 function actionBody(command: string, words: string[], values: Record<string, unknown>) {
 	const text = words.join(' ');
 	if (textVerbs.has(command)) return textActionBody(command, text, values.peer);
-	switch (command) {
-		case 'reject':
-			return { reason: text };
-		case 'flag':
-		case 'release':
-			return nativeTrackerFlagBody(text, values as NativeTrackerAskValues);
-		case 'block':
-			return nativeTrackerBlockBody(text, values as NativeTrackerAskValues);
-		case 'answer':
-		case 'resolve':
-			return nativeTrackerAnswerBody(text, values as NativeTrackerAskValues);
-		case 'done':
-			return {
-				note: values.note,
-				failed: values.failed,
-				occurrence: values.occurrence,
-				next_step: values['next-step'],
-				force: values.force
-			};
-		case 'unblock':
-			return { note: values.note };
-		default:
-			return undefined;
-	}
+	return actionBuilders[command]?.(text, values);
 }
 
 function requiredText(words: string[], command: string): string {

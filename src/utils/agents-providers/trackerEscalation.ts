@@ -117,3 +117,39 @@ export function trackerEscalation(
 	const rung = eligible.find((candidate) => !struck(candidate, evidence)) ?? eligible.at(-1)!;
 	return { rung, why: `hard escalation after Opus struggled: ${rung.id} ${rung.effort}` };
 }
+
+const hydrogenNextSpec: Record<string, string> = {
+	low: 'gemini-4-hydrogen:medium',
+	medium: 'gemini-4-neon:low'
+};
+
+function nextGeminiSpec(model: string, effort: string, hardest: boolean): string | null {
+	if (model === 'gemini-4-hydrogen') return hydrogenNextSpec[effort] ?? 'gemini-4-neon:medium';
+	if (model !== 'gemini-4-neon') return null;
+	if (effort === 'low') return 'gemini-4-neon:medium';
+	return effort === 'medium' && hardest ? 'gemini-4-neon:high' : null;
+}
+
+/** One rung up the Gemini struggle ladder: Hydrogen medium -> Neon low -> Neon medium -> Neon high (hardest only). */
+export function geminiStruggleNext(
+	run: { model?: string | null; effort?: string | null },
+	ladder: TrackerModelRung[],
+	options?: { hardest?: boolean }
+): { rung: TrackerModelRung | null; needsDaniel: boolean; reason: string } {
+	const model = run.model ?? 'gemini-4-hydrogen';
+	const effort = (run.effort ?? 'medium').toLowerCase();
+	const nextSpec = nextGeminiSpec(model, effort, Boolean(options?.hardest));
+	if (nextSpec) {
+		return {
+			rung: parseUnpinned(nextSpec, ladder),
+			needsDaniel: false,
+			reason: `escalate to ${nextSpec}`
+		};
+	}
+	return {
+		rung: null,
+		needsDaniel: true,
+		reason:
+			'At gemini-4-neon:medium ceiling; Neon high is automatic only for items marked hardest and otherwise needs Daniel.'
+	};
+}

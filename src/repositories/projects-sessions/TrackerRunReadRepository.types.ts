@@ -14,6 +14,7 @@ export interface TrackerListedRun extends TrackerRunRow {
 	observed_at?: number | null;
 	failure_reason?: string | null;
 	tmux?: string | null;
+	watch_pane?: string | null;
 	source_repo?: string | null;
 }
 

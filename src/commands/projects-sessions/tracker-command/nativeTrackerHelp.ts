@@ -21,6 +21,7 @@ export function printNativeTrackerHelp(): number {
 			'backup now|list|verify <file>|restore <file> --to <new path> [--without-local-state], ' +
 			'web-push setup --origin https://<hub> [--rotate]|status\n' +
 			'Watchdog: watchdog alerts | ack <receipt> | dry-run [--item ID]\n' +
+			'Checker: escalate <id> "<reason>" [--verdict escalate|fail]\n' +
 			'Peer coordination: alert <id> "<message>" --peer\n' +
 			'Host commands: health [--alert|--recover], supervise, service print|install|uninstall\n' +
 			'Ask review: flag queues a draft with Chief of Staff. Waiting-on-Daniel blocks and alerts go there too.\n' +
