@@ -686,15 +686,17 @@
 			"target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
 			"files": [
 				"packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+				"packages/hub/test/components/shared-primitives/status-badge.hub-members-page.test.ts",
+				"packages/hub/test/components/shared-primitives/status-badge.private-browsers-page.test.ts",
 				"packages/hub/test/components/shared-primitives/status-badge.test.ts",
-				"packages/hub/test/components/shared-primitives/status-badge.hub-members-page.test.ts"
+				"packages/hub/test/components/shared-primitives/status-badge.hub-work-dialog.test.ts"
 			],
-			"owner": "HubMembersPage",
+			"owner": "HubWorkDialog",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "a2d68a2b50c6b007cedbefa0f6a7347e0052a09a",
-			"receipt": "6e100558ed248409a2b570ba71cf57250ce0fbfbd3b206efb05680868726e038",
-			"at": "2026-12-07T07:07:52.235Z",
+			"commit": "8572ca7899a3d979986a0d1d9a87683462ff02d9",
+			"receipt": "8d6d54e80562869ba00162a2a9c26e9cb307038086e846b8a5fb94dbbabe732b",
+			"at": "2026-12-07T15:43:37.652Z",
 			"note": "REGISTRY v1; idle variant unverified"
 		},
 		{
