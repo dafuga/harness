@@ -1,9 +1,782 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "gk9rranpv9",
   "kind": "page",
   "name": "HubMembersPage",
   "goal": "Build HubMembersPage from approved plan bdae6e891531 (run-avFRyY)",
-  "item": "gk9rranpv9",
   "budgetUsd": 5,
+  "costUsd": 0.29472698999999997,
+  "inventoryMinutes": 0.10371180243333333,
+  "status": "build-blocked",
+  "taskBuild": {
+    "plan": "output/build-plans/HubMembersPage/run-avFRyY",
+    "target": "packages/hub/src/routes/projects/[projectId]/members/+page.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "max",
+    "eyeModel": "claude-haiku-5-5:max",
+    "feature": "build-gk9rranpv9",
+    "worker": "build-gk9rranpv9",
+    "featureAdded": true,
+    "base": "2554996c79146a65965e7a247fa4d75b35a86c2c",
+    "changeOut": "/home/harness/.local/state/harness/build-a4wjkh-HubMembersPage/.cache/harness/build-change/gk9rranpv9",
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "judge": {
+      "rows": "output/build-plans/HubMembersPage/run-avFRyY/part-rows.json",
+      "hash": "6e100558ed248409a2b570ba71cf57250ce0fbfbd3b206efb05680868726e038",
+      "out": "/home/harness/.local/state/harness/build-a4wjkh-HubMembersPage/.cache/harness/part-tester/HubMembersPage/run-avFRyY"
+    },
+    "reuse": {
+      "file": "output/build-plans/HubMembersPage/run-avFRyY/reuse.md",
+      "units": [
+        {
+          "name": "Card",
+          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+          "kit": true,
+          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
+          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
+        },
+        {
+          "name": "Pill",
+          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+          "kit": true,
+          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
+          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
+        },
+        {
+          "name": "Notice",
+          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+          "kit": true,
+          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
+          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
+        },
+        {
+          "name": "EmptyState",
+          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+          "kit": true,
+          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
+          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
+        },
+        {
+          "name": "DataTable",
+          "import": "$shared/shared-primitives/DataTable.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
+          "kit": true,
+          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
+          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
+        },
+        {
+          "name": "DetailList",
+          "import": "$shared/shared-primitives/DetailList.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+          "kit": true,
+          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
+          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
+        },
+        {
+          "name": "CodeLine",
+          "import": "$shared/shared-primitives/CodeLine.svelte",
+          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
+          "kit": true,
+          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
+          "props": "{ text, mode = 'clip', action, className = '' }"
+        },
+        {
+          "name": "Select",
+          "import": "$shared/Select.svelte",
+          "source": "packages/reports/src/components/Select.svelte",
+          "kit": true,
+          "purpose": "Provides a labeled native selection control with shared report styling.",
+          "props": "{ value = $bindable(''), ...props }"
+        },
+        {
+          "name": "SegmentedChoice",
+          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
+          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
+          "kit": true,
+          "purpose": "Offers a labeled group of string-valued choices.",
+          "props": "{ value = $bindable(''), options, label }"
+        },
+        {
+          "name": "Status",
+          "import": "$shared/shared-primitives/status/Status.svelte",
+          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
+          "kit": true,
+          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
+          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
+        },
+        {
+          "name": "ComparePanes",
+          "import": "$shared/shared-primitives/ComparePanes.svelte",
+          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
+          "kit": true,
+          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
+          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
+        },
+        {
+          "name": "Modal",
+          "import": "$shared/Modal.svelte",
+          "source": "packages/reports/src/components/Modal.svelte",
+          "kit": true,
+          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrandMark",
+          "import": "$shared/BrandMark.svelte",
+          "source": "packages/reports/src/components/BrandMark.svelte",
+          "kit": true,
+          "purpose": "Draws the modular Harness H using the surrounding text color.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "AddDesignButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+          "kit": false,
+          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
+          "props": "{ label, onclick, disabled = false }"
+        },
+        {
+          "name": "AnswerTextarea",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
+          "kit": false,
+          "purpose": "Owns the AnswerTextarea Svelte component.",
+          "props": "{ placeholder, label }"
+        },
+        {
+          "name": "AreaOptionButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
+          "kit": false,
+          "purpose": "Owns the AreaOptionButton Svelte component.",
+          "props": "{ label, onclick }"
+        },
+        {
+          "name": "BrokerStatusBadge",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusBadge Svelte component.",
+          "props": "{ text }"
+        },
+        {
+          "name": "BrokerStatusList",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusList Svelte component.",
+          "props": "{ rows }"
+        },
+        {
+          "name": "BrokerStatusRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusRow Svelte component.",
+          "props": "{ name, status }"
+        },
+        {
+          "name": "CanvasListRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
+          "kit": false,
+          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
+          "props": "{ item, onSelect }"
+        },
+        {
+          "name": "CloseIconButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+          "kit": false,
+          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
+          "props": "{ label, variant = 'outlined', onclick }"
+        }
+      ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-HubMembersPage/.cache/harness/part-tester/HubMembersPage/run-avFRyY/sheet.png"
+    },
+    "parts": [
+      {
+        "name": "Sidebar",
+        "kind": "layout",
+        "existing": {
+          "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+        },
+        "component": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "image": "layout-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
+        "task": "build-gk9rranpv9-sidebar",
+        "uses": [],
+        "reused": false,
+        "way": "script-wire",
+        "step": "script-wire",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout) matches its design: 10 rows seen",
+            "minutes": 0.1574388161499999,
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "Sidebar",
+          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+          "owner": "PrivateBrowserViewerPage",
+          "branch": "build/integration-4dec",
+          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Labeled icon button",
+        "kind": "component",
+        "extended": "HubMembersPage",
+        "component": "LabeledIconButton",
+        "description": "Header action button with a leading 16x16 icon and the label Invite someone, sized 160x40.",
+        "image": "shared-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/labeled-icon-button.hub-members-page.test.ts",
+        "task": "build-gk9rranpv9-labeled-icon-button",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-labeled-icon-button",
+        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/gk9rranpv9/shared-0",
+          "rows": 3
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/labeled-icon-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/labeled-icon-button.hub-members-page.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabeledIconButton.svelte: e43 [example] expected: text \"Invite someone\" visible to a person; seen: not in the page (DOM text: \"Open viewer\") | e43 [example] expected: button \"Invite someone\" reachable by role and name; seen: no control with that name; controls here: button \"Open viewer\" | e43 [style] expected: width ~159px, as the design draws Labeled icon button; seen: 131px | e43 [look] expected: something painted rgb(243,195,59), as the design paints this element; seen: painted here: rgb(242,239,227) | e44 [look] expected: the icon (e44) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>; seen: another icon: <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4z\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/></svg> | e43 [style] expected: background rgb(243,195,59), no border, 159x40px, as the design draws this part (e43); seen: background rgb(242,239,227), border 1px solid rgb(178,184,191), 131x34px | shared-0.png [picture] expected: the part 159x40 px, the size the design crop draws it (each side within 2px or 4%); seen: 131x34 px | shared-0.png [picture] expected: background rgb(243,195,59) (orange) behind the content, as the design crop draws it; seen: no background of its own: rgb(242,239,227) (light yellow) shows from behind the part | shared-0.png [picture] expected: rgb(243,195,59) (orange) over 89% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-0.png [picture] expected: no large area of rgb(178,184,191) (grey): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-0.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(178,184,191) (grey) on all four sides | shared-0.png [picture] expected: the content (text and icons) 124x12 px at 19,14 from its top left corner, as in the design crop; seen: 101x13 px at 15,12 from its top left corner | share",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabeledIconButton.svelte: e43 [example] expected: text \"Invite someone\" visible to a person; seen: not in the page (DOM text: \"Open viewer\") | e43 [example] expected: button \"Invite someone\" reachable by role and name; seen: no control with that name; controls here: button \"Open viewer\" | e43 [style] expected: width ~159px, as the design draws Labeled icon button; seen: 131px | e43 [look] expected: something painted rgb(243,195,59), as the design paints this element; seen: painted here: rgb(242,239,227) | e44 [look] expected: the icon (e44) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>; seen: another icon: <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4z\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/></svg> | e43 [style] expected: background rgb(243,195,59), no border, 159x40px, as the design draws this part (e43); seen: background rgb(242,239,227), border 1px solid rgb(178,184,191), 131x34px | shared-0.png [picture] expected: the part 159x40 px, the size the design crop draws it (each side within 2px or 4%); seen: 131x34 px | shared-0.png [picture] expected: background rgb(243,195,59) (orange) behind the content, as the design crop draws it; seen: no background of its own: rgb(242,239,227) (light yellow) shows from behind the part | shared-0.png [picture] expected: rgb(243,195,59) (orange) over 89% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-0.png [picture] expected: no large area of rgb(178,184,191) (grey): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-0.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(178,184,191) (grey) on all four sides | shared-0.png [picture] expected: the content (text and icons) 124x12 px at 19,14 from its top left corner, as in the design crop; seen: 101x13 px at 15,12 from its top left corner | share",
+            "minutes": 2.585189407366667,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-gk9rranpv9-labeled-icon-button for hub.component.shared-primitives-labeled-icon-button at d4a98fe00a035de4168f25c2067ebd055a715ec0",
+            "minutes": 0.2601407488166665,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 33.769840531949995,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "LabeledIconButton",
+          "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
+          "owner": "vsg883",
+          "branch": "build/vsg883-r2772",
+          "commit": "101b3d165f77437464e3fa77176554a5b129cfb4",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "Select field button",
+        "kind": "component",
+        "extended": "HubMembersPage",
+        "component": "SelectFieldButton",
+        "description": "Compact project scope dropdown that shows the current filter value, All projects, with a trailing chevron.",
+        "image": "shared-3.png",
+        "decision": "adapt",
+        "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/select-field-button.hub-members-page.test.ts",
+        "task": "build-gk9rranpv9-select-field-button",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-select-field-button",
+        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/gk9rranpv9/shared-3",
+          "rows": 3
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/select-field-button.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/select-field-button.hub-members-page.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/SelectFieldButton.svelte: e49 [example] expected: text \"All projects\" visible to a person; seen: not in the page (DOM text: \"Choose a repository\") | Select field button [example] expected: text \"Choose a repository\" rendered without horizontal truncation within 84px; seen: text truncated/overflows at 134px (50px past 84px) | e49 [style] expected: width ~97px, as the design draws Select field button; seen: 147px (overflows design box by 50px) | e50 [look] expected: the icon (e50) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>; seen: another icon: <svg viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg> | e49 [style] expected: no border, as the design draws this part (e49); seen: border 1px solid rgb(207,214,224) | shared-3.png [picture] expected: the part 97x18 px, the size the design crop draws it (each side within 2px or 4%); seen: 97x42 px | shared-3.png [picture] expected: rgb(28,90,153) (blue) over 10% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-3.png [picture] expected: rgb(132,165,200) (blue) over 6% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-3.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-3.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-3.png [picture] expected: the content (text and icons) 91x13 px at 1,4 from its top left corner, as in the design crop; seen: 68x11 px at 14,15 from its top left corner | shared-3.png [picture] expected: text and icons as heavy as in the design crop: 199.9 pixels of full contrast against t",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/SelectFieldButton.svelte: e49 [example] expected: text \"All projects\" visible to a person; seen: not in the page (DOM text: \"Choose a repository\") | Select field button [example] expected: text \"Choose a repository\" rendered without horizontal truncation within 84px; seen: text truncated/overflows at 134px (50px past 84px) | e49 [style] expected: width ~97px, as the design draws Select field button; seen: 147px (overflows design box by 50px) | e50 [look] expected: the icon (e50) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>; seen: another icon: <svg viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg> | e49 [style] expected: no border, as the design draws this part (e49); seen: border 1px solid rgb(207,214,224) | shared-3.png [picture] expected: the part 97x18 px, the size the design crop draws it (each side within 2px or 4%); seen: 97x42 px | shared-3.png [picture] expected: rgb(28,90,153) (blue) over 10% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-3.png [picture] expected: rgb(132,165,200) (blue) over 6% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-3.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-3.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-3.png [picture] expected: the content (text and icons) 91x13 px at 1,4 from its top left corner, as in the design crop; seen: 68x11 px at 14,15 from its top left corner | shared-3.png [picture] expected: text and icons as heavy as in the design crop: 199.9 pixels of full contrast against t",
+            "minutes": 2.660864119366667,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-gk9rranpv9-select-field-button for hub.component.shared-primitives-select-field-button at d4a98fe00a035de4168f25c2067ebd055a715ec0",
+            "minutes": 0.09607900111666726,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 36.66193396090001,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "SelectFieldButton",
+          "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+          "owner": "HubNewProjectDialog",
+          "branch": "build/integration-4dec",
+          "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "Icon tile",
+        "kind": "component",
+        "extended": "HubMembersPage",
+        "component": "IconTile",
+        "description": "Square tile holding a person glyph as the avatar placeholder for each member row.",
+        "image": "shared-4.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
+        "test": "packages/hub/test/components/shared-primitives/icon-tile.hub-members-page.test.ts",
+        "task": "build-gk9rranpv9-icon-tile",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-icon-tile",
+        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/gk9rranpv9/shared-4",
+          "rows": 5
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/icon-tile.test.ts",
+            "packages/hub/test/components/shared-primitives/icon-tile.vault-settings-page.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/icon-tile.hub-members-page.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconTile.svelte: e54 [look] expected: the icon (e54) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"9\" r=\"4\"/><path d=\"M4.5 21a7.5 7.5 0 0 1 15 0\"/></svg>; seen: another icon: <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 14l5-4 4 3 3-2 6 5\"/></svg> | e53 [style] expected: background rgb(228,232,237), no border, radius pill, 40x40px, as the design draws this part (e53); seen: background rgb(242,239,227), border 1px solid rgb(207,214,224), radius 8px, 32x32px | shared-4.png [picture] expected: the part 40x40 px, the size the design crop draws it (each side within 2px or 4%); seen: 32x32 px | shared-4.png [picture] expected: no background of its own: the design crop shows rgb(228,232,237) (light grey) behind the part, the colour around it; seen: background rgb(242,239,227) (light yellow) | shared-4.png [picture] expected: rgb(228,232,237) (light grey) over 95% of the part, as in the design crop; seen: that colour over 5% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-4.png [picture] expected: no large area of rgb(242,239,227) (light yellow): the design crop has it over 0% of the part; seen: over 73% of the built part | shared-4.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 11% of the built part | shared-4.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-4.png [picture] expected: the content (text and icons) 14x15 px at 13,13 from its top left corner, as in the design crop; seen: 14x12 px at 9,10 from its top left corner",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconTile.svelte: e54 [look] expected: the icon (e54) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"9\" r=\"4\"/><path d=\"M4.5 21a7.5 7.5 0 0 1 15 0\"/></svg>; seen: another icon: <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 14l5-4 4 3 3-2 6 5\"/></svg> | e53 [style] expected: background rgb(228,232,237), no border, radius pill, 40x40px, as the design draws this part (e53); seen: background rgb(242,239,227), border 1px solid rgb(207,214,224), radius 8px, 32x32px | shared-4.png [picture] expected: the part 40x40 px, the size the design crop draws it (each side within 2px or 4%); seen: 32x32 px | shared-4.png [picture] expected: no background of its own: the design crop shows rgb(228,232,237) (light grey) behind the part, the colour around it; seen: background rgb(242,239,227) (light yellow) | shared-4.png [picture] expected: rgb(228,232,237) (light grey) over 95% of the part, as in the design crop; seen: that colour over 5% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-4.png [picture] expected: no large area of rgb(242,239,227) (light yellow): the design crop has it over 0% of the part; seen: over 73% of the built part | shared-4.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 11% of the built part | shared-4.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-4.png [picture] expected: the content (text and icons) 14x15 px at 13,13 from its top left corner, as in the design crop; seen: 14x12 px at 9,10 from its top left corner",
+            "minutes": 2.5667341487333335,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-gk9rranpv9-icon-tile for hub.component.shared-primitives-icon-tile at d4a98fe00a035de4168f25c2067ebd055a715ec0",
+            "minutes": 0.11533602923333335,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 38.41998595183333,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 21.772695216566675,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 33.84410729835001,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "IconTile",
+          "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
+          "owner": "VaultSettingsPage",
+          "branch": "build/integration-4dec",
+          "commit": "bfa2b1535f5cc9adfe4bbf74c1bd3e26be4f70f7",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "Member row",
+        "kind": "component",
+        "component": "MemberListRow",
+        "description": "Repeated list row with an icon tile, member name, a secondary detail line, and a trailing role or status chip.",
+        "image": "shared-5.png",
+        "decision": "adapt",
+        "target": "packages/hub/src/components/shared-primitives/MemberListRow.svelte",
+        "test": "packages/hub/test/components/shared-primitives/member-list-row.test.ts",
+        "task": "build-gk9rranpv9-member-list-row",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-member-list-row",
+        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
+        "scaffold": "atomic",
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-gk9rranpv9-member-list-row for hub.component.shared-primitives-member-list-row at ad117a7fc37e80f308a9fa41f8e17b69135a485d",
+            "minutes": 0.11840418571666621,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 30.06158875806667,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 25.424423838183337,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 28.364826711850007,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra"
+          }
+        ],
+        "registry": {
+          "mark": "new-shared",
+          "component": "MemberListRow",
+          "target": "packages/hub/src/components/shared-primitives/MemberListRow.svelte",
+          "owner": "HubMembersPage",
+          "state": "build"
+        }
+      },
+      {
+        "name": "Role chip",
+        "kind": "component",
+        "extended": "HubMembersPage",
+        "component": "StatusChip",
+        "description": "Pill label showing a member's role: Owner, Maintainer, or Viewer.",
+        "image": "shared-6.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+        "test": "packages/hub/test/components/shared-primitives/status-chip.hub-members-page.test.ts",
+        "task": "build-gk9rranpv9-status-chip",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-status-chip",
+        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
+        "checkpoint": "c96ed2bdf1a313bb5da6465b603b03febaca7ca7",
+        "landed": "9d9a1d3902899c85bd6fcece4214f052203d9297",
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/status-chip.hub-reminders-page.test.ts",
+            "packages/hub/test/components/shared-primitives/status-chip.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/status-chip.hub-members-page.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-chip.hub-reminders-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-chip.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-chip.hub-members-page.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusChip.svelte: e61 [example] expected: text \"Owner\" visible to a person; seen: not in the page (DOM text: \"spec\") | e61 [style] expected: width ~112px, as the design draws Role chip; seen: 47px | e61 [style] expected: background rgb(228,232,237), padding 5px 12px 5px 12px, 112x26px, text colour rgb(59,70,80), as the design draws this part (e61); seen: background rgb(232,243,255), padding 0px 9px 0px 9px, 46x22px, text colour rgb(27,90,153) | shared-6.png [picture] expected: the part 112x26 px, the size the design crop draws it (each side within 2px or 4%); seen: 47x22 px | shared-6.png [picture] expected: no background of its own: the design crop shows rgb(228,232,237) (light grey) behind the part, the colour around it; seen: background rgb(221,234,250) (light blue) | shared-6.png [picture] expected: rgb(228,232,237) (light grey) over 93% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(221,234,250) (light blue) | shared-6.png [picture] expected: no large area of rgb(221,234,250) (light blue): the design crop has it over 0% of the part; seen: over 86% of the built part | shared-6.png [picture] expected: the content (text and icons) 41x10 px at 36,8 from its top left corner, as in the design crop; seen: 28x10 px at 9,8 from its top left corner | shared-6.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 69% without one, mostly within 41x9 px at 36,9 of the part: another shape, size, weight, colour or place",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusChip.svelte: e61 [example] expected: text \"Owner\" visible to a person; seen: not in the page (DOM text: \"spec\") | e61 [style] expected: width ~112px, as the design draws Role chip; seen: 47px | e61 [style] expected: background rgb(228,232,237), padding 5px 12px 5px 12px, 112x26px, text colour rgb(59,70,80), as the design draws this part (e61); seen: background rgb(232,243,255), padding 0px 9px 0px 9px, 46x22px, text colour rgb(27,90,153) | shared-6.png [picture] expected: the part 112x26 px, the size the design crop draws it (each side within 2px or 4%); seen: 47x22 px | shared-6.png [picture] expected: no background of its own: the design crop shows rgb(228,232,237) (light grey) behind the part, the colour around it; seen: background rgb(221,234,250) (light blue) | shared-6.png [picture] expected: rgb(228,232,237) (light grey) over 93% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(221,234,250) (light blue) | shared-6.png [picture] expected: no large area of rgb(221,234,250) (light blue): the design crop has it over 0% of the part; seen: over 86% of the built part | shared-6.png [picture] expected: the content (text and icons) 41x10 px at 36,8 from its top left corner, as in the design crop; seen: 28x10 px at 9,8 from its top left corner | shared-6.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 69% without one, mostly within 41x9 px at 36,9 of the part: another shape, size, weight, colour or place",
+            "minutes": 2.5772042925,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-gk9rranpv9-status-chip for hub.component.shared-primitives-status-chip at d4a98fe00a035de4168f25c2067ebd055a715ec0",
+            "minutes": 0.08323654848333292,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed c96ed2bdf1a313bb5da6465b603b03febaca7ca7",
+            "minutes": 25.6528735359,
+            "costUsd": 0.29472698999999997,
+            "turns": 1
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 6e100558ed248409a2b570ba71cf57250ce0fbfbd3b206efb05680868726e038: 1 rows seen",
+            "minutes": 1.3711666688323021e-7,
+            "costUsd": 0
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "StatusChip",
+          "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+          "owner": "HubRemindersPage",
+          "branch": "build/integration-4dec",
+          "commit": "546191e95704025de8f7cc7c34c51953940fa41a",
+          "state": "reuse",
+          "published": true
+        }
+      },
+      {
+        "name": "Status badge",
+        "kind": "component",
+        "extended": "HubMembersPage",
+        "component": "StatusBadge",
+        "description": "Pill beside a member name showing the Pending state.",
+        "image": "shared-7.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+        "test": "packages/hub/test/components/shared-primitives/status-badge.hub-members-page.test.ts",
+        "task": "build-gk9rranpv9-status-badge",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-status-badge",
+        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/gk9rranpv9/shared-7",
+          "rows": 4
+        },
+        "action": "edit",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/status-badge.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/status-badge.hub-members-page.test.ts"
+          ]
+        },
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e80 [example] expected: text \"Pending\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | Status badge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 43px; seen: text truncated/overflows at 103px (60px past 43px) | e80 [style] expected: width ~65px, as the design draws Status badge; seen: 136px (overflows design box by 71px) | e80 [style] expected: background rgb(253,243,228), 64x19px, as the design draws this part (e80); seen: background rgb(236,223,180), 135x24px | shared-7.png [picture] expected: the part 65x20 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-7.png [picture] expected: background rgb(242,236,227) (light orange) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-7.png [picture] expected: rgb(242,236,227) (light orange) over 69% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-7.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-7.png [picture] expected: the content (text and icons) 47x13 px at 9,5 from its top left corner, as in the design crop; seen: 115x12 px at 10,8 from its top left corner | shared-7.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 50% without one, mostly within 19x10 px at 29,5 of the part: another shape, size, weight, colour or place",
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e80 [example] expected: text \"Pending\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | Status badge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 43px; seen: text truncated/overflows at 103px (60px past 43px) | e80 [style] expected: width ~65px, as the design draws Status badge; seen: 136px (overflows design box by 71px) | e80 [style] expected: background rgb(253,243,228), 64x19px, as the design draws this part (e80); seen: background rgb(236,223,180), 135x24px | shared-7.png [picture] expected: the part 65x20 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-7.png [picture] expected: background rgb(242,236,227) (light orange) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-7.png [picture] expected: rgb(242,236,227) (light orange) over 69% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-7.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-7.png [picture] expected: the content (text and icons) 47x13 px at 9,5 from its top left corner, as in the design crop; seen: 115x12 px at 10,8 from its top left corner | shared-7.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 50% without one, mostly within 19x10 px at 29,5 of the part: another shape, size, weight, colour or place",
+            "minutes": 2.5484179552333313,
+            "costUsd": 0,
+            "cause": "differs",
+            "way": "script-wire",
+            "step": "script-wire"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-gk9rranpv9-status-badge for hub.component.shared-primitives-status-badge at d4a98fe00a035de4168f25c2067ebd055a715ec0",
+            "minutes": 0.10151519108333547,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker idle: no result",
+            "minutes": 0.0941065817333331,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 26.707895362616686,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code"
+          }
+        ],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "StatusBadge",
+          "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+          "owner": "xsfsb8",
+          "branch": "share/xsfsb8-status-badge-metadata",
+          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
+          "state": "differs"
+        }
+      },
+      {
+        "name": "Members title and invite",
+        "kind": "section",
+        "component": "HubMembersMembersTitleAndInvite",
+        "description": "Top bar of the members page: the h1 title 'Members of Harness' (264x32) and the 'Invite someone' button (160x40) with its text and 16x16 icon, spanning about 1112x40 inside the main content area.",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubMembersMembersTitleAndInvite.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-members-members-title-and-invite.test.ts",
+        "task": "build-gk9rranpv9-hub-members-members-title-and-invite",
+        "uses": [
+          "Labeled icon button"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-members-members-title-and-invite",
+        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Members list",
+        "kind": "section",
+        "component": "HubMembersMembersList",
+        "description": "The people list under a People heading, with an All projects filter dropdown in the heading row. It holds a stack of member entries, each showing an avatar, the member name, a sign-in, join, or invite status line, and a role label. The sample entries show an Owner who signed in with Google, a Maintainer who joined 12 Nov, and a Viewer whose invite is Pending (invited 2 days ago).",
+        "image": "main-1.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubMembersMembersList.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-members-members-list.test.ts",
+        "task": "build-gk9rranpv9-hub-members-members-list",
+        "uses": [
+          "Select field button",
+          "Icon tile",
+          "Member row",
+          "Role chip",
+          "Status badge"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-members-members-list",
+        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "HubMembersPage",
+        "kind": "page",
+        "component": "HubMembersPage",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/routes/projects/[projectId]/members/+page.svelte",
+        "test": "packages/hub/test/routes/hub-members-page.test.ts",
+        "task": "build-gk9rranpv9-hub-members-page",
+        "uses": [
+          "Sidebar",
+          "Members title and invite",
+          "Members list"
+        ],
+        "reused": false,
+        "module": "hub.page.projects-project-id-members",
+        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3810,810 +4583,5 @@
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
       }
     ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "build-blocked",
-  "costUsd": 0.29472698999999997,
-  "inventoryMinutes": 0.10371180243333333,
-  "taskBuild": {
-    "plan": "output/build-plans/HubMembersPage/run-avFRyY",
-    "target": "packages/hub/src/routes/projects/[projectId]/members/+page.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "max",
-    "eyeModel": "claude-haiku-5-5:max",
-    "base": "2554996c79146a65965e7a247fa4d75b35a86c2c",
-    "changeOut": "/home/harness/.local/state/harness/build-a4wjkh-HubMembersPage/.cache/harness/build-change/gk9rranpv9",
-    "feature": "build-gk9rranpv9",
-    "worker": "build-gk9rranpv9",
-    "parts": [
-      {
-        "name": "Sidebar",
-        "kind": "layout",
-        "component": "Sidebar",
-        "description": "Shared sidebar navigation shell with a page-content slot.",
-        "image": "layout-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-        "test": "packages/hub/test/components/shared-primitives/sidebar.test.ts",
-        "task": "build-gk9rranpv9-sidebar",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "Sidebar",
-          "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
-          "owner": "PrivateBrowserViewerPage",
-          "branch": "build/integration-4dec",
-          "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de",
-          "state": "reuse"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "pass",
-            "detail": "existing packages/hub/src/components/shared-primitives/Sidebar.svelte (the packages/hub/src/components/shared-primitives/Sidebar.svelte layout) matches its design: 10 rows seen",
-            "minutes": 0.1574388161499999
-          }
-        ],
-        "existing": {
-          "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
-        },
-        "way": "script-wire",
-        "step": "script-wire"
-      },
-      {
-        "name": "Labeled icon button",
-        "kind": "component",
-        "component": "LabeledIconButton",
-        "description": "Header action button with a leading 16x16 icon and the label Invite someone, sized 160x40.",
-        "image": "shared-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/labeled-icon-button.hub-members-page.test.ts",
-        "task": "build-gk9rranpv9-labeled-icon-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "LabeledIconButton",
-          "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
-          "owner": "vsg883",
-          "branch": "build/vsg883-r2772",
-          "commit": "101b3d165f77437464e3fa77176554a5b129cfb4",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabeledIconButton.svelte: e43 [example] expected: text \"Invite someone\" visible to a person; seen: not in the page (DOM text: \"Open viewer\") | e43 [example] expected: button \"Invite someone\" reachable by role and name; seen: no control with that name; controls here: button \"Open viewer\" | e43 [style] expected: width ~159px, as the design draws Labeled icon button; seen: 131px | e43 [look] expected: something painted rgb(243,195,59), as the design paints this element; seen: painted here: rgb(242,239,227) | e44 [look] expected: the icon (e44) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>; seen: another icon: <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4z\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/></svg> | e43 [style] expected: background rgb(243,195,59), no border, 159x40px, as the design draws this part (e43); seen: background rgb(242,239,227), border 1px solid rgb(178,184,191), 131x34px | shared-0.png [picture] expected: the part 159x40 px, the size the design crop draws it (each side within 2px or 4%); seen: 131x34 px | shared-0.png [picture] expected: background rgb(243,195,59) (orange) behind the content, as the design crop draws it; seen: no background of its own: rgb(242,239,227) (light yellow) shows from behind the part | shared-0.png [picture] expected: rgb(243,195,59) (orange) over 89% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-0.png [picture] expected: no large area of rgb(178,184,191) (grey): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-0.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(178,184,191) (grey) on all four sides | shared-0.png [picture] expected: the content (text and icons) 124x12 px at 19,14 from its top left corner, as in the design crop; seen: 101x13 px at 15,12 from its top left corner | share",
-            "cause": "differs",
-            "minutes": 2.585189407366667
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-gk9rranpv9-labeled-icon-button for hub.component.shared-primitives-labeled-icon-button at d4a98fe00a035de4168f25c2067ebd055a715ec0",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.2601407488166665
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 33.769840531949995
-          }
-        ],
-        "action": "edit",
-        "extended": "HubMembersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/LabeledIconButton.svelte: e43 [example] expected: text \"Invite someone\" visible to a person; seen: not in the page (DOM text: \"Open viewer\") | e43 [example] expected: button \"Invite someone\" reachable by role and name; seen: no control with that name; controls here: button \"Open viewer\" | e43 [style] expected: width ~159px, as the design draws Labeled icon button; seen: 131px | e43 [look] expected: something painted rgb(243,195,59), as the design paints this element; seen: painted here: rgb(242,239,227) | e44 [look] expected: the icon (e44) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>; seen: another icon: <svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4z\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/></svg> | e43 [style] expected: background rgb(243,195,59), no border, 159x40px, as the design draws this part (e43); seen: background rgb(242,239,227), border 1px solid rgb(178,184,191), 131x34px | shared-0.png [picture] expected: the part 159x40 px, the size the design crop draws it (each side within 2px or 4%); seen: 131x34 px | shared-0.png [picture] expected: background rgb(243,195,59) (orange) behind the content, as the design crop draws it; seen: no background of its own: rgb(242,239,227) (light yellow) shows from behind the part | shared-0.png [picture] expected: rgb(243,195,59) (orange) over 89% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-0.png [picture] expected: no large area of rgb(178,184,191) (grey): the design crop has it over 0% of the part; seen: over 8% of the built part | shared-0.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(178,184,191) (grey) on all four sides | shared-0.png [picture] expected: the content (text and icons) 124x12 px at 19,14 from its top left corner, as in the design crop; seen: 101x13 px at 15,12 from its top left corner | share",
-        "module": "hub.component.shared-primitives-labeled-icon-button",
-        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/labeled-icon-button.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/labeled-icon-button.hub-members-page.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 3
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/gk9rranpv9/shared-0",
-          "rows": 3
-        }
-      },
-      {
-        "name": "Select field button",
-        "kind": "component",
-        "component": "SelectFieldButton",
-        "description": "Compact project scope dropdown that shows the current filter value, All projects, with a trailing chevron.",
-        "image": "shared-3.png",
-        "decision": "adapt",
-        "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/select-field-button.hub-members-page.test.ts",
-        "task": "build-gk9rranpv9-select-field-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "SelectFieldButton",
-          "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
-          "owner": "HubNewProjectDialog",
-          "branch": "build/integration-4dec",
-          "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/SelectFieldButton.svelte: e49 [example] expected: text \"All projects\" visible to a person; seen: not in the page (DOM text: \"Choose a repository\") | Select field button [example] expected: text \"Choose a repository\" rendered without horizontal truncation within 84px; seen: text truncated/overflows at 134px (50px past 84px) | e49 [style] expected: width ~97px, as the design draws Select field button; seen: 147px (overflows design box by 50px) | e50 [look] expected: the icon (e50) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>; seen: another icon: <svg viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg> | e49 [style] expected: no border, as the design draws this part (e49); seen: border 1px solid rgb(207,214,224) | shared-3.png [picture] expected: the part 97x18 px, the size the design crop draws it (each side within 2px or 4%); seen: 97x42 px | shared-3.png [picture] expected: rgb(28,90,153) (blue) over 10% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-3.png [picture] expected: rgb(132,165,200) (blue) over 6% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-3.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-3.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-3.png [picture] expected: the content (text and icons) 91x13 px at 1,4 from its top left corner, as in the design crop; seen: 68x11 px at 14,15 from its top left corner | shared-3.png [picture] expected: text and icons as heavy as in the design crop: 199.9 pixels of full contrast against t",
-            "cause": "differs",
-            "minutes": 2.660864119366667
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-gk9rranpv9-select-field-button for hub.component.shared-primitives-select-field-button at d4a98fe00a035de4168f25c2067ebd055a715ec0",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.09607900111666726
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 36.66193396090001
-          }
-        ],
-        "action": "edit",
-        "extended": "HubMembersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/SelectFieldButton.svelte: e49 [example] expected: text \"All projects\" visible to a person; seen: not in the page (DOM text: \"Choose a repository\") | Select field button [example] expected: text \"Choose a repository\" rendered without horizontal truncation within 84px; seen: text truncated/overflows at 134px (50px past 84px) | e49 [style] expected: width ~97px, as the design draws Select field button; seen: 147px (overflows design box by 50px) | e50 [look] expected: the icon (e50) drawn as the design has it: <svg viewBox=\"0 0 16 16\"><path d=\"M6 3.5 10.5 8 6 12.5\"/></svg>; seen: another icon: <svg viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg> | e49 [style] expected: no border, as the design draws this part (e49); seen: border 1px solid rgb(207,214,224) | shared-3.png [picture] expected: the part 97x18 px, the size the design crop draws it (each side within 2px or 4%); seen: 97x42 px | shared-3.png [picture] expected: rgb(28,90,153) (blue) over 10% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-3.png [picture] expected: rgb(132,165,200) (blue) over 6% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(250,252,254) (white) | shared-3.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 7% of the built part | shared-3.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-3.png [picture] expected: the content (text and icons) 91x13 px at 1,4 from its top left corner, as in the design crop; seen: 68x11 px at 14,15 from its top left corner | shared-3.png [picture] expected: text and icons as heavy as in the design crop: 199.9 pixels of full contrast against t",
-        "module": "hub.component.shared-primitives-select-field-button",
-        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/select-field-button.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/select-field-button.hub-members-page.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 3
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/gk9rranpv9/shared-3",
-          "rows": 3
-        }
-      },
-      {
-        "name": "Icon tile",
-        "kind": "component",
-        "component": "IconTile",
-        "description": "Square tile holding a person glyph as the avatar placeholder for each member row.",
-        "image": "shared-4.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
-        "test": "packages/hub/test/components/shared-primitives/icon-tile.hub-members-page.test.ts",
-        "task": "build-gk9rranpv9-icon-tile",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "IconTile",
-          "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
-          "owner": "VaultSettingsPage",
-          "branch": "build/integration-4dec",
-          "commit": "bfa2b1535f5cc9adfe4bbf74c1bd3e26be4f70f7",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconTile.svelte: e54 [look] expected: the icon (e54) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"9\" r=\"4\"/><path d=\"M4.5 21a7.5 7.5 0 0 1 15 0\"/></svg>; seen: another icon: <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 14l5-4 4 3 3-2 6 5\"/></svg> | e53 [style] expected: background rgb(228,232,237), no border, radius pill, 40x40px, as the design draws this part (e53); seen: background rgb(242,239,227), border 1px solid rgb(207,214,224), radius 8px, 32x32px | shared-4.png [picture] expected: the part 40x40 px, the size the design crop draws it (each side within 2px or 4%); seen: 32x32 px | shared-4.png [picture] expected: no background of its own: the design crop shows rgb(228,232,237) (light grey) behind the part, the colour around it; seen: background rgb(242,239,227) (light yellow) | shared-4.png [picture] expected: rgb(228,232,237) (light grey) over 95% of the part, as in the design crop; seen: that colour over 5% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-4.png [picture] expected: no large area of rgb(242,239,227) (light yellow): the design crop has it over 0% of the part; seen: over 73% of the built part | shared-4.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 11% of the built part | shared-4.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-4.png [picture] expected: the content (text and icons) 14x15 px at 13,13 from its top left corner, as in the design crop; seen: 14x12 px at 9,10 from its top left corner",
-            "cause": "differs",
-            "minutes": 2.5667341487333335
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-gk9rranpv9-icon-tile for hub.component.shared-primitives-icon-tile at d4a98fe00a035de4168f25c2067ebd055a715ec0",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.11533602923333335
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Task CLI timed out.",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "infra",
-            "minutes": 38.41998595183333
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Task CLI timed out.",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "infra",
-            "minutes": 21.772695216566675
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 33.84410729835001
-          }
-        ],
-        "action": "edit",
-        "extended": "HubMembersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/IconTile.svelte: e54 [look] expected: the icon (e54) drawn as the design has it: <svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"9\" r=\"4\"/><path d=\"M4.5 21a7.5 7.5 0 0 1 15 0\"/></svg>; seen: another icon: <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 14l5-4 4 3 3-2 6 5\"/></svg> | e53 [style] expected: background rgb(228,232,237), no border, radius pill, 40x40px, as the design draws this part (e53); seen: background rgb(242,239,227), border 1px solid rgb(207,214,224), radius 8px, 32x32px | shared-4.png [picture] expected: the part 40x40 px, the size the design crop draws it (each side within 2px or 4%); seen: 32x32 px | shared-4.png [picture] expected: no background of its own: the design crop shows rgb(228,232,237) (light grey) behind the part, the colour around it; seen: background rgb(242,239,227) (light yellow) | shared-4.png [picture] expected: rgb(228,232,237) (light grey) over 95% of the part, as in the design crop; seen: that colour over 5% of the built part; the built part is mostly rgb(242,239,227) (light yellow) | shared-4.png [picture] expected: no large area of rgb(242,239,227) (light yellow): the design crop has it over 0% of the part; seen: over 73% of the built part | shared-4.png [picture] expected: no large area of rgb(207,214,224) (light grey tinted blue): the design crop has it over 0% of the part; seen: over 11% of the built part | shared-4.png [picture] expected: no border line, as the design crop draws it; seen: a border rgb(207,214,224) (light grey tinted blue) on all four sides | shared-4.png [picture] expected: the content (text and icons) 14x15 px at 13,13 from its top left corner, as in the design crop; seen: 14x12 px at 9,10 from its top left corner",
-        "module": "hub.component.shared-primitives-icon-tile",
-        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/icon-tile.test.ts",
-            "packages/hub/test/components/shared-primitives/icon-tile.vault-settings-page.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/icon-tile.hub-members-page.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 5
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/gk9rranpv9/shared-4",
-          "rows": 5
-        }
-      },
-      {
-        "name": "Member row",
-        "kind": "component",
-        "component": "MemberListRow",
-        "description": "Repeated list row with an icon tile, member name, a secondary detail line, and a trailing role or status chip.",
-        "image": "shared-5.png",
-        "decision": "adapt",
-        "target": "packages/hub/src/components/shared-primitives/MemberListRow.svelte",
-        "test": "packages/hub/test/components/shared-primitives/member-list-row.test.ts",
-        "task": "build-gk9rranpv9-member-list-row",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "MemberListRow",
-          "target": "packages/hub/src/components/shared-primitives/MemberListRow.svelte",
-          "owner": "HubMembersPage",
-          "state": "build"
-        },
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-gk9rranpv9-member-list-row for hub.component.shared-primitives-member-list-row at ad117a7fc37e80f308a9fa41f8e17b69135a485d",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.11840418571666621
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Task CLI timed out.",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "infra",
-            "minutes": 30.06158875806667
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Task CLI timed out.",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "infra",
-            "minutes": 25.424423838183337
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Task CLI timed out.",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "infra",
-            "minutes": 28.364826711850007
-          }
-        ],
-        "module": "hub.component.shared-primitives-member-list-row",
-        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Role chip",
-        "kind": "component",
-        "component": "StatusChip",
-        "description": "Pill label showing a member's role: Owner, Maintainer, or Viewer.",
-        "image": "shared-6.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-chip.hub-members-page.test.ts",
-        "task": "build-gk9rranpv9-status-chip",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "StatusChip",
-          "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
-          "owner": "HubRemindersPage",
-          "branch": "build/integration-4dec",
-          "commit": "546191e95704025de8f7cc7c34c51953940fa41a",
-          "state": "reuse",
-          "published": true
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusChip.svelte: e61 [example] expected: text \"Owner\" visible to a person; seen: not in the page (DOM text: \"spec\") | e61 [style] expected: width ~112px, as the design draws Role chip; seen: 47px | e61 [style] expected: background rgb(228,232,237), padding 5px 12px 5px 12px, 112x26px, text colour rgb(59,70,80), as the design draws this part (e61); seen: background rgb(232,243,255), padding 0px 9px 0px 9px, 46x22px, text colour rgb(27,90,153) | shared-6.png [picture] expected: the part 112x26 px, the size the design crop draws it (each side within 2px or 4%); seen: 47x22 px | shared-6.png [picture] expected: no background of its own: the design crop shows rgb(228,232,237) (light grey) behind the part, the colour around it; seen: background rgb(221,234,250) (light blue) | shared-6.png [picture] expected: rgb(228,232,237) (light grey) over 93% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(221,234,250) (light blue) | shared-6.png [picture] expected: no large area of rgb(221,234,250) (light blue): the design crop has it over 0% of the part; seen: over 86% of the built part | shared-6.png [picture] expected: the content (text and icons) 41x10 px at 36,8 from its top left corner, as in the design crop; seen: 28x10 px at 9,8 from its top left corner | shared-6.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 69% without one, mostly within 41x9 px at 36,9 of the part: another shape, size, weight, colour or place",
-            "cause": "differs",
-            "minutes": 2.5772042925
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-gk9rranpv9-status-chip for hub.component.shared-primitives-status-chip at d4a98fe00a035de4168f25c2067ebd055a715ec0",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.08323654848333292
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker committed c96ed2bdf1a313bb5da6465b603b03febaca7ca7",
-            "costUsd": 0.29472698999999997,
-            "turns": 1,
-            "result": "pass",
-            "minutes": 25.6528735359
-          },
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "detail": "judge 6e100558ed248409a2b570ba71cf57250ce0fbfbd3b206efb05680868726e038: 1 rows seen",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 1.3711666688323021e-7
-          }
-        ],
-        "action": "edit",
-        "extended": "HubMembersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusChip.svelte: e61 [example] expected: text \"Owner\" visible to a person; seen: not in the page (DOM text: \"spec\") | e61 [style] expected: width ~112px, as the design draws Role chip; seen: 47px | e61 [style] expected: background rgb(228,232,237), padding 5px 12px 5px 12px, 112x26px, text colour rgb(59,70,80), as the design draws this part (e61); seen: background rgb(232,243,255), padding 0px 9px 0px 9px, 46x22px, text colour rgb(27,90,153) | shared-6.png [picture] expected: the part 112x26 px, the size the design crop draws it (each side within 2px or 4%); seen: 47x22 px | shared-6.png [picture] expected: no background of its own: the design crop shows rgb(228,232,237) (light grey) behind the part, the colour around it; seen: background rgb(221,234,250) (light blue) | shared-6.png [picture] expected: rgb(228,232,237) (light grey) over 93% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(221,234,250) (light blue) | shared-6.png [picture] expected: no large area of rgb(221,234,250) (light blue): the design crop has it over 0% of the part; seen: over 86% of the built part | shared-6.png [picture] expected: the content (text and icons) 41x10 px at 36,8 from its top left corner, as in the design crop; seen: 28x10 px at 9,8 from its top left corner | shared-6.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 69% without one, mostly within 41x9 px at 36,9 of the part: another shape, size, weight, colour or place",
-        "module": "hub.component.shared-primitives-status-chip",
-        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/status-chip.hub-reminders-page.test.ts",
-            "packages/hub/test/components/shared-primitives/status-chip.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/status-chip.hub-members-page.test.ts"
-          ],
-          "results": [
-            {
-              "file": "packages/hub/test/components/shared-primitives/status-chip.hub-reminders-page.test.ts",
-              "group": "existing",
-              "result": "pass"
-            },
-            {
-              "file": "packages/hub/test/components/shared-primitives/status-chip.test.ts",
-              "group": "existing",
-              "result": "pass"
-            },
-            {
-              "file": "packages/hub/test/components/shared-primitives/status-chip.hub-members-page.test.ts",
-              "group": "added",
-              "result": "pass"
-            }
-          ]
-        },
-        "checkpoint": "c96ed2bdf1a313bb5da6465b603b03febaca7ca7",
-        "landed": "9d9a1d3902899c85bd6fcece4214f052203d9297"
-      },
-      {
-        "name": "Status badge",
-        "kind": "component",
-        "component": "StatusBadge",
-        "description": "Pill beside a member name showing the Pending state.",
-        "image": "shared-7.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-badge.hub-members-page.test.ts",
-        "task": "build-gk9rranpv9-status-badge",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "StatusBadge",
-          "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-          "owner": "xsfsb8",
-          "branch": "share/xsfsb8-status-badge-metadata",
-          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
-          "state": "differs"
-        },
-        "stages": [
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "costUsd": 0,
-            "way": "script-wire",
-            "step": "script-wire",
-            "result": "fail",
-            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e80 [example] expected: text \"Pending\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | Status badge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 43px; seen: text truncated/overflows at 103px (60px past 43px) | e80 [style] expected: width ~65px, as the design draws Status badge; seen: 136px (overflows design box by 71px) | e80 [style] expected: background rgb(253,243,228), 64x19px, as the design draws this part (e80); seen: background rgb(236,223,180), 135x24px | shared-7.png [picture] expected: the part 65x20 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-7.png [picture] expected: background rgb(242,236,227) (light orange) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-7.png [picture] expected: rgb(242,236,227) (light orange) over 69% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-7.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-7.png [picture] expected: the content (text and icons) 47x13 px at 9,5 from its top left corner, as in the design crop; seen: 115x12 px at 10,8 from its top left corner | shared-7.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 50% without one, mostly within 19x10 px at 29,5 of the part: another shape, size, weight, colour or place",
-            "cause": "differs",
-            "minutes": 2.5484179552333313
-          },
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-gk9rranpv9-status-badge for hub.component.shared-primitives-status-badge at d4a98fe00a035de4168f25c2067ebd055a715ec0",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.10151519108333547
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker idle: no result",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 0.0941065817333331
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: stopped at the 17 min part limit",
-            "costUsd": 0,
-            "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 26.707895362616686
-          }
-        ],
-        "action": "edit",
-        "extended": "HubMembersPage",
-        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusBadge.svelte: e80 [example] expected: text \"Pending\" visible to a person; seen: not in the page (DOM text: \"waiting for review\") | Status badge [example] expected: text \"waiting for review\" rendered without horizontal truncation within 43px; seen: text truncated/overflows at 103px (60px past 43px) | e80 [style] expected: width ~65px, as the design draws Status badge; seen: 136px (overflows design box by 71px) | e80 [style] expected: background rgb(253,243,228), 64x19px, as the design draws this part (e80); seen: background rgb(236,223,180), 135x24px | shared-7.png [picture] expected: the part 65x20 px, the size the design crop draws it (each side within 2px or 4%); seen: 136x24 px | shared-7.png [picture] expected: background rgb(242,236,227) (light orange) behind the content, as the design crop draws it; seen: background rgb(236,223,180) (light yellow) | shared-7.png [picture] expected: rgb(242,236,227) (light orange) over 69% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(236,223,180) (light yellow) | shared-7.png [picture] expected: no large area of rgb(236,223,180) (light yellow): the design crop has it over 0% of the part; seen: over 79% of the built part | shared-7.png [picture] expected: the content (text and icons) 47x13 px at 9,5 from its top left corner, as in the design crop; seen: 115x12 px at 10,8 from its top left corner | shared-7.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 50% without one, mostly within 19x10 px at 29,5 of the part: another shape, size, weight, colour or place",
-        "module": "hub.component.shared-primitives-status-badge",
-        "registered": "d4a98fe00a035de4168f25c2067ebd055a715ec0",
-        "tests": {
-          "existing": [
-            "packages/hub/test/components/shared-primitives/status-badge.test.ts"
-          ],
-          "users": [],
-          "added": [
-            "packages/hub/test/components/shared-primitives/status-badge.hub-members-page.test.ts"
-          ]
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 4
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/gk9rranpv9/shared-7",
-          "rows": 4
-        }
-      },
-      {
-        "name": "Members title and invite",
-        "kind": "section",
-        "component": "HubMembersMembersTitleAndInvite",
-        "description": "Top bar of the members page: the h1 title 'Members of Harness' (264x32) and the 'Invite someone' button (160x40) with its text and 16x16 icon, spanning about 1112x40 inside the main content area.",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubMembersMembersTitleAndInvite.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-members-members-title-and-invite.test.ts",
-        "task": "build-gk9rranpv9-hub-members-members-title-and-invite",
-        "uses": [
-          "Labeled icon button"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-members-members-title-and-invite",
-        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Members list",
-        "kind": "section",
-        "component": "HubMembersMembersList",
-        "description": "The people list under a People heading, with an All projects filter dropdown in the heading row. It holds a stack of member entries, each showing an avatar, the member name, a sign-in, join, or invite status line, and a role label. The sample entries show an Owner who signed in with Google, a Maintainer who joined 12 Nov, and a Viewer whose invite is Pending (invited 2 days ago).",
-        "image": "main-1.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubMembersMembersList.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-members-members-list.test.ts",
-        "task": "build-gk9rranpv9-hub-members-members-list",
-        "uses": [
-          "Select field button",
-          "Icon tile",
-          "Member row",
-          "Role chip",
-          "Status badge"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-members-members-list",
-        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "HubMembersPage",
-        "kind": "page",
-        "component": "HubMembersPage",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/routes/projects/[projectId]/members/+page.svelte",
-        "test": "packages/hub/test/routes/hub-members-page.test.ts",
-        "task": "build-gk9rranpv9-hub-members-page",
-        "uses": [
-          "Sidebar",
-          "Members title and invite",
-          "Members list"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.page.projects-project-id-members",
-        "registered": "ad117a7fc37e80f308a9fa41f8e17b69135a485d"
-      }
-    ],
-    "concurrency": 12,
-    "reserveUsd": 0.25,
-    "featureAdded": true,
-    "judge": {
-      "rows": "output/build-plans/HubMembersPage/run-avFRyY/part-rows.json",
-      "hash": "6e100558ed248409a2b570ba71cf57250ce0fbfbd3b206efb05680868726e038",
-      "out": "/home/harness/.local/state/harness/build-a4wjkh-HubMembersPage/.cache/harness/part-tester/HubMembersPage/run-avFRyY"
-    },
-    "reuse": {
-      "file": "output/build-plans/HubMembersPage/run-avFRyY/reuse.md",
-      "units": [
-        {
-          "name": "Card",
-          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
-          "kit": true,
-          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
-          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
-        },
-        {
-          "name": "Pill",
-          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
-          "kit": true,
-          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
-          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
-        },
-        {
-          "name": "Notice",
-          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
-          "kit": true,
-          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
-          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
-        },
-        {
-          "name": "EmptyState",
-          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
-          "kit": true,
-          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
-          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
-        },
-        {
-          "name": "DataTable",
-          "import": "$shared/shared-primitives/DataTable.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
-          "kit": true,
-          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
-          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
-        },
-        {
-          "name": "DetailList",
-          "import": "$shared/shared-primitives/DetailList.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
-          "kit": true,
-          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
-          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
-        },
-        {
-          "name": "CodeLine",
-          "import": "$shared/shared-primitives/CodeLine.svelte",
-          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
-          "kit": true,
-          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
-          "props": "{ text, mode = 'clip', action, className = '' }"
-        },
-        {
-          "name": "Select",
-          "import": "$shared/Select.svelte",
-          "source": "packages/reports/src/components/Select.svelte",
-          "kit": true,
-          "purpose": "Provides a labeled native selection control with shared report styling.",
-          "props": "{ value = $bindable(''), ...props }"
-        },
-        {
-          "name": "SegmentedChoice",
-          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
-          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
-          "kit": true,
-          "purpose": "Offers a labeled group of string-valued choices.",
-          "props": "{ value = $bindable(''), options, label }"
-        },
-        {
-          "name": "Status",
-          "import": "$shared/shared-primitives/status/Status.svelte",
-          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
-          "kit": true,
-          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
-          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
-        },
-        {
-          "name": "ComparePanes",
-          "import": "$shared/shared-primitives/ComparePanes.svelte",
-          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
-          "kit": true,
-          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
-          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
-        },
-        {
-          "name": "Modal",
-          "import": "$shared/Modal.svelte",
-          "source": "packages/reports/src/components/Modal.svelte",
-          "kit": true,
-          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "BrandMark",
-          "import": "$shared/BrandMark.svelte",
-          "source": "packages/reports/src/components/BrandMark.svelte",
-          "kit": true,
-          "purpose": "Draws the modular Harness H using the surrounding text color.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "AddDesignButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
-          "kit": false,
-          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
-          "props": "{ label, onclick, disabled = false }"
-        },
-        {
-          "name": "AnswerTextarea",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
-          "kit": false,
-          "purpose": "Owns the AnswerTextarea Svelte component.",
-          "props": "{ placeholder, label }"
-        },
-        {
-          "name": "AreaOptionButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
-          "kit": false,
-          "purpose": "Owns the AreaOptionButton Svelte component.",
-          "props": "{ label, onclick }"
-        },
-        {
-          "name": "BrokerStatusBadge",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusBadge Svelte component.",
-          "props": "{ text }"
-        },
-        {
-          "name": "BrokerStatusList",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusList Svelte component.",
-          "props": "{ rows }"
-        },
-        {
-          "name": "BrokerStatusRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusRow Svelte component.",
-          "props": "{ name, status }"
-        },
-        {
-          "name": "CanvasListRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
-          "kit": false,
-          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
-          "props": "{ item, onSelect }"
-        },
-        {
-          "name": "CloseIconButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
-          "kit": false,
-          "purpose": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
-          "props": "{ label, variant = 'outlined', onclick }"
-        }
-      ]
-    },
-    "sheet": {
-      "path": "/home/harness/.local/state/harness/build-a4wjkh-HubMembersPage/.cache/harness/part-tester/HubMembersPage/run-avFRyY/sheet.png"
-    }
   }
 }
