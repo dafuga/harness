@@ -735,14 +735,14 @@
 			"files": [
 				"packages/hub/src/components/shared-primitives/TextButton.svelte",
 				"packages/hub/test/components/shared-primitives/text-button.test.ts",
-				"packages/hub/test/components/shared-primitives/text-button.vault-request-review-dialog.test.ts"
+				"packages/hub/test/components/shared-primitives/text-button.private-browser-viewer-page.test.ts"
 			],
-			"owner": "VaultRequestReviewDialog",
+			"owner": "PrivateBrowserViewerPage",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "e45f6f9f24b02e1378356bc87186478e94bd6b36",
-			"receipt": "fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015",
-			"at": "2026-12-07T07:26:24.230Z",
+			"commit": "b478bc907dbce374cb8cfb3dcd8c7f6c4b3ffd2d",
+			"receipt": "34223190896254a8620509a6ffef9337641fb4b02e873afb1c9c37c9ef40c22d",
+			"at": "2026-12-07T09:45:54.803Z",
 			"aliases": [
 				"ContinueButton",
 				"PrimaryActionButton"
