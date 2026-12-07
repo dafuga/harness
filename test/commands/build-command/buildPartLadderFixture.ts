@@ -3,7 +3,9 @@ import type {
 	LadderStepCall,
 	ReadyModule
 } from '../../../src/commands/development-tooling/build-command/buildPartLadder.types';
-import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
+import type { WorkerOutcome } from '../../../src/commands/development-tooling/build-command/buildTask.types';
+import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
+import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
 
 export const badge: ReadyModule = {
 	id: 'hub.component.shared-primitives-pill',
@@ -53,3 +55,47 @@ export function setup(overrides: Partial<LadderPorts> = {}) {
 	};
 	return { receipt, part, calls, tested, audited, ports };
 }
+
+export const judge = {
+	rows: 'output/build-plans/HubListsPage/run-test/part-rows.json',
+	hash: 'ab12'.repeat(16)
+};
+/** The tester's verdict on code a worker wrote, as build 1ye21rp7gq kept it for SegmentedControl. */
+export const rowsFailed =
+	'shared-3.png expected the part 193x26 px, the size the design crop draws it; seen 195x29 px (+2 more)';
+export const checkFailed = {
+	status: 'failed',
+	error: 'Declared task check failed after 2 rounds.'
+};
+export const sonnet = { model: 'claude-sonnet-5-5', intelligence: 'high' };
+
+/**
+ * A judged build of the Pill alone: `outcome` is its worker, run by run; the tester's verdict names
+ * failing rows until a run passes. Gives who the build asked to write each round. The fake worker
+ * reports the model it was asked for, as a real one does.
+ */
+export async function pillRounds(
+	outcome: (run: number) => Partial<WorkerOutcome>,
+	receipt = pillReceipt()
+) {
+	const fake = fakePorts((_module, run) => outcome(run));
+	const { source, work } = fake.ports;
+	const coders: unknown[] = [];
+	const fixed = { parts: [{ part: 'Pill', rows: [] }], page: [] };
+	fake.ports.judge = async () => ({ ...judge, out: '/builds/part-tester/HubListsPage/run-test' });
+	fake.ports.source = async (path) => (path === judge.rows ? JSON.stringify(fixed) : source(path));
+	let passed = false;
+	fake.ports.verdict = async () => (passed ? '2 rows seen' : rowsFailed);
+	fake.ports.work = async (...asked: Parameters<typeof work>) => {
+		const { coder } = Object(asked[3]) as { coder?: typeof sonnet };
+		coders.push(coder ?? 'default');
+		const worked = await work(...asked);
+		passed = worked.checkPassed;
+		return coder ? { ...worked, model: coder.model } : worked;
+	};
+	const result = await runTaskBuild(receipt, buildPlanFixture(), fake.ports, async () => undefined);
+	const pill = result.taskBuild!.parts[0];
+	const wrote = pill.stages.filter((row) => row.stage === 'code').map((row) => row.actor);
+	return { fake, coders, result, pill, wrote };
+}
+export const pillReceipt = () => receiptFixture(buildPlanFixture(), { parts: 'Pill' });

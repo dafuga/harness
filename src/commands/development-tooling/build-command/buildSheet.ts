@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { sheetHtml, sheetVerdict, sheetWidth } from './buildSheetHtml';
 import { pageBands } from './buildSheetPage';
+import { roundCoders } from './buildRoundCoder';
 import { partStem } from './buildTaskInput';
 import { activeParts } from './buildTaskSelect';
 import { inspectPlanBoard } from './designPlanArtboard';
@@ -78,11 +79,13 @@ async function band(source: SheetSource, part: SheetPartName): Promise<SheetBand
 /** Every part's crop, verdict and built picture, read from the plan run and tester folders. */
 export async function readSheetBands(source: SheetSource): Promise<SheetBand[]> {
 	const groups = await Promise.all(
-		source.parts.map(async (part) =>
-			part.kind === 'page'
-				? ((await pageBands(source, part, sheetPicture)) ?? [await band(source, part)])
-				: [await band(source, part)]
-		)
+		source.parts.map(async (part) => {
+			const bands =
+				part.kind === 'page'
+					? ((await pageBands(source, part, sheetPicture)) ?? [await band(source, part)])
+					: [await band(source, part)];
+			return part.coders ? bands.map((one) => ({ ...one, coders: part.coders })) : bands;
+		})
 	);
 	return groups.flat();
 }
@@ -114,9 +117,11 @@ const testedFolder = (root: string, build: TaskBuild, plan: PublishedPlan) =>
 /** The sheet of one build: the parts it was asked to build, written beside the tester's verdicts. */
 export function buildSheetRequest(root: string, build: TaskBuild, plan: PublishedPlan) {
 	const tested = testedFolder(root, build, plan);
-	const parts = activeParts(build).map((part) => ({
-		...{ name: part.name, kind: part.kind, image: part.image, stem: partStem(part) }
-	}));
+	const parts = activeParts(build).map((part) => {
+		const coders = roundCoders(part.stages);
+		const named = { name: part.name, kind: part.kind, image: part.image, stem: partStem(part) };
+		return coders ? { ...named, coders } : named;
+	});
 	const request: SheetRequest = {
 		...{ title: plan.name, root, plan: join(root, plan.folder), tested, parts },
 		out: join(tested, 'sheet.png'),

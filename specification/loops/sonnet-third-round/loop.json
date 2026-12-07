@@ -1,0 +1,67 @@
+{
+	"name": "sonnet-third-round",
+	"goal": "Round 3 of a part is written by claude-sonnet-5-5 after the default coder failed it twice on real tester rows (#1371)",
+	"createdAt": "2026-12-07T19:29:31.001Z",
+	"updatedAt": "2026-12-07T20:33:14.788Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-07T20:30:54.538Z",
+			"evidence": "Issue #1371: every round of a part ran on the build's coder (claude-haiku-5-5 max). Wanted: after two rounds that failed on real tester rows, the next round is written by claude-sonnet-5-5 high; rounds that only waited, were never judged, or met a tester, host or contract fault do not count; a coder named with --model is kept; receipt, wave note and sheet name each round's model; the cost goes through the same budget and reserve."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-07T20:31:27.965Z",
+			"evidence": "No test said who writes a round: build-task-ladder asserts three Haiku write steps, command-haiku-max-routing pins one coder, and the task fakes were never given a coder. Added round cases to build-part-ladder-steps (judged Pill helper in buildPartLadderFixture: flow, budget, receipt-shaped rounds from build 1ye21rp7gq), a sheet case to build-sheet and a worker-run case to module-task-worker."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-07T20:32:02.902Z",
+			"evidence": "Red 9697ac53b6: bun x vitest run test/commands/build-command/build-part-ladder-steps.test.ts test/commands/build-command/build-sheet.test.ts test/services/agents-providers/module-task-worker.test.ts fails 6 of 34 tests, e.g. expected 'default' to deeply equal { model: 'claude-sonnet-5-5', intelligence: 'high' }."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-07T20:32:37.689Z",
+			"evidence": "Fix 253e6f29a6: buildRoundCoder picks the round's coder from the receipt rows (fallbackCoder in commandModelRoute), the work port hands it to ModuleTaskWorkerService as the coder of that run of the same task, coderOptions records a named coder, and the wave note, sheet and failure evidence name each round's model. Tests unchanged since red."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-07T20:33:14.788Z",
+			"evidence": "Green 253e6f29a6: the same command passes 34 of 34 tests; recorded with loop record --phase green."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

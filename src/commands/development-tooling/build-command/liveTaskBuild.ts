@@ -105,6 +105,8 @@ export function coderOptions(options: BuildOptions) {
 	return {
 		codeModel: commandModel,
 		intelligence: commandEffort,
+		// A coder the caller named is kept for every round: the fallback coder never takes one.
+		...(options.model === undefined ? {} : { coderNamed: true }),
 		eyeModel: eyeOption(options.eyeModel),
 		...(concurrency ? { concurrency } : {}),
 		...(reserveUsd ? { reserveUsd } : {}),

@@ -15,6 +15,8 @@ export interface SheetPartName {
 	stem: string;
 	/** The crop's file in the plan run folder; a part the plan shows no crop of has none. */
 	image?: string | null;
+	/** The model that wrote each round of the part, in order; a part no coder wrote has none. */
+	coders?: string;
 }
 
 /** What the sheet reads of one tester verdict file, whatever else the file holds. */
@@ -55,6 +57,8 @@ export interface SheetBand {
 	built?: SheetPicture;
 	/** The sections of the built picture the section-level look flagged; outlined on the sheet. */
 	flags?: SheetFlag[];
+	/** The model that wrote each round of the part, in order. */
+	coders?: string;
 }
 
 /** Where a sheet is read from: the plan run folder, the tester's output folder and the parts. */

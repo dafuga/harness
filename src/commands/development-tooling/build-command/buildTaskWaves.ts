@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { turnsLeft } from './buildRetry';
+import { roundCoders } from './buildRoundCoder';
 import type { BuildPart, TaskBuildStage } from './buildTask.types';
 import type { WaveNote } from './buildTaskRun.types';
 import { unreadSeen } from './part-tester/partUnread';
@@ -111,10 +112,12 @@ export function waveNote({ item, label, limit, minutes, parts }: WaveNote) {
 	const lines = parts.map(({ part, rows }) => {
 		const last = rows.at(-1);
 		const coder = rows.filter((row) => row.stage === 'code').at(-1) ?? last;
+		// Each round's model, when more than one wrote: "a x2, b".
+		const wrote = roundCoders(rows) ?? coder?.actor ?? 'none';
 		const result = partResult(part, last);
 		// A look the tester could not read stands beside the part: its failure is the plan's defect.
 		const unread = unreadTail.exec(last?.detail ?? '')?.[0];
-		return `${part.component} | ${coder?.actor ?? 'none'} | ${result} | ${sum(rows, 'minutes').toFixed(2)} min | USD ${sum(rows, 'costUsd').toFixed(3)}${unread ? ` | ${unread}` : ''}`;
+		return `${part.component} | ${wrote} | ${result} | ${sum(rows, 'minutes').toFixed(2)} min | USD ${sum(rows, 'costUsd').toFixed(3)}${unread ? ` | ${unread}` : ''}`;
 	});
 	const head = `[build:${item}] ${label} | ${count} part${count === 1 ? '' : 's'}, up to ${limit} at once | ${minutes.toFixed(2)} min | USD ${cost.toFixed(3)} | ${done} passed, ${count - done} failed`;
 	return [head, ...lines].join('\n');

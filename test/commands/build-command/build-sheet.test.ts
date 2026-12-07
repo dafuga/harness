@@ -5,6 +5,7 @@ import {
 	sheetScale,
 	sheetVerdict
 } from '../../../src/commands/development-tooling/build-command/buildSheetHtml';
+import { buildSheetRequest } from '../../../src/commands/development-tooling/build-command/buildSheet';
 import { runTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import type { SheetBand } from '../../../src/commands/development-tooling/build-command/buildSheet.types';
 import type { LiveReceipt } from '../../../src/commands/development-tooling/build-command/liveReceipt.types';
@@ -159,6 +160,34 @@ describe('the section-level look on the sheet', () => {
 		const whole = { shell: { name: 'slot' }, screenshots: ['a.example-1x1.png'], sections };
 		expect(sheetVerdict(whole).flags).toBeUndefined();
 		expect(sheetHtml('Page', [band('Chip', 'component', { built })])).not.toContain('class="flag"');
+	});
+});
+
+describe('who wrote a part, on the sheet', () => {
+	test('a band names the model of each round; a part no coder wrote names none', () => {
+		const build = receiptFixture().taskBuild!;
+		const wrote = (actor: string, turns = 2) => ({
+			...{ stage: 'code' as const, actor, result: 'fail' as const, detail: '', minutes: 1 },
+			...{ costUsd: turns ? 0.5 : 0, turns }
+		});
+		const haiku = wrote('claude-haiku-5-5');
+		// A round that lost the network wrote nothing: it is no round of the part.
+		build.parts[0].stages = [
+			haiku,
+			haiku,
+			wrote('claude-sonnet-5-5', 0),
+			wrote('claude-sonnet-5-5')
+		];
+		const coders = 'claude-haiku-5-5 x2, claude-sonnet-5-5';
+		const parts = buildSheetRequest('/repo', build, buildPlanFixture()).parts;
+		expect(parts.map((part) => (part as { coders?: string }).coders)).toEqual([
+			coders,
+			...Array(4).fill(undefined)
+		]);
+		const named = band('Pill', 'component', { verdict: 'pass', ...{ coders } });
+		const html = sheetHtml('HubListsPage', [named, band('Header', 'section')]);
+		expect(html.split('written by')).toHaveLength(2);
+		expect(html).toContain(`<span class="sizes">written by ${coders}</span>`);
 	});
 });
 
