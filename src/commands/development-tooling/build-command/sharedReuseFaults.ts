@@ -96,12 +96,7 @@ function sameLeavesFault(
 		const key = sharedLeafKey(elements, ids);
 		if (!key) continue;
 		const group = seen.get(key) ?? [];
-		const prev = group.find(
-			(g) =>
-				!wrapsSharedPart(g.part, part) &&
-				!wrapsSharedPart(part, g.part) &&
-				!isSingleItemContainerIds(elements, g.ids, ids)
-		);
+		const prev = group.find((g) => !isSingleItemContainerIds(elements, g.ids, ids));
 		if (prev) {
 			return `Duplicate shared components ("${prev.part.name ?? prev.part.image}" and "${part.name ?? part.image}") cover the same leaf elements (${key}): merge them into one shared entry.`;
 		}
@@ -117,7 +112,7 @@ function sameIdsFault(plan: CheckInput, vis: Map<string, string[]>): string | un
 		const key = sharedIdsKey(vis.get(part.image) ?? []);
 		if (!key) continue;
 		const prev = seen.get(key);
-		if (prev && !wrapsSharedPart(prev, part) && !wrapsSharedPart(part, prev)) {
+		if (prev) {
 			return `Duplicate shared components ("${prev.name ?? prev.image}" and "${part.name ?? part.image}") crop the same elements (${key}): merge them into one shared entry.`;
 		}
 		seen.set(key, part);
@@ -138,9 +133,7 @@ function siblingRowSplitFault(
 		const el = reader.elementOf(ids);
 		if (!key || !el) continue;
 		const group = seen.get(key) ?? [];
-		const prev = group.find(
-			(g) => !wrapsSharedPart(g.part, part) && !wrapsSharedPart(part, g.part) && sameSize(g.el, el)
-		);
+		const prev = group.find((g) => sameSize(g.el, el));
 		if (prev) {
 			return `Duplicate shared components ("${prev.part.name ?? prev.part.image}" and "${part.name ?? part.image}") split sibling rows under the same parent (${el.parent}): merge them into one shared entry.`;
 		}
@@ -163,6 +156,37 @@ function sameLibraryFault(plan: CheckInput): string | undefined {
 		seen.set(key, part.name ?? part.image);
 	}
 	return undefined;
+}
+
+/** Pure: collapses shared wrapper frames (e.g. CardFrame) that crop the same element as a new shared card they wrap. */
+export function collapseSharedFramesIntoCards<
+	T extends { part: { name: string; description: string; decision: string; library: string; usedBy: string[] }; ids: string[]; box?: string }
+>(elements: Elements, ranked: T[], dropped: Set<string>) {
+	const sameCrop = (a: T, b: T) => {
+		const [idA, leafA] = [sharedIdsKey(a.ids), sharedLeafKey(elements, a.ids)];
+		return (
+			Boolean(idA && idA === sharedIdsKey(b.ids)) ||
+			Boolean(leafA && leafA === sharedLeafKey(elements, b.ids)) ||
+			Boolean(a.box && a.box === b.box)
+		);
+	};
+	for (const frame of ranked) {
+		if (dropped.has(frame.part.name)) continue;
+		const cards = ranked.filter(
+			(c) =>
+				c !== frame && !dropped.has(c.part.name) && c.part.decision === 'new' &&
+				wrapsSharedPart(frame.part, c.part) && sameCrop(frame, c)
+		);
+		const ref = frame.part.library.trim() || frame.part.name;
+		for (const card of cards) {
+			if (ref && !card.part.description.toLowerCase().includes(ref.toLowerCase())) {
+				const d = card.part.description.trim();
+				card.part.description = `${d}${d.endsWith('.') ? ' ' : '. '}Composes ${ref}.`;
+			}
+			frame.part.usedBy = frame.part.usedBy.filter((u) => u !== card.part.name);
+		}
+		if (cards.length && !frame.part.usedBy.length) dropped.add(frame.part.name);
+	}
 }
 
 /** Pure: self-check fault when two shared entries reuse the same library component, crop the same elements, or split sibling rows. */

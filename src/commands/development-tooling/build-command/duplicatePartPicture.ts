@@ -59,16 +59,16 @@ function sharedContainerFault(
 	};
 }
 
-function sharedPairFault(
-	a: PicturedPart,
-	b: PicturedPart,
-	elements?: Elements
-): DuplicateFault | undefined {
-	if (wraps(a, b) || wraps(b, a)) return undefined;
+const wrapFault = (frame: PicturedPart, card: PicturedPart): DuplicateFault => ({
+	part: frame.name, duplicateOf: card.name,
+	reason: `${frame.name} has the same picture as ${card.name}: plan ${card.name} as one part composing ${frame.name} without a separate crop for ${frame.name}.`
+});
+function sharedPairFault(a: PicturedPart, b: PicturedPart, elements?: Elements): DuplicateFault | undefined {
+	if (wraps(a, b)) return wrapFault(a, b);
+	if (wraps(b, a)) return wrapFault(b, a);
 	if (a.usedBy?.includes(b.name)) return sharedContainerFault(b, a, elements);
 	if (b.usedBy?.includes(a.name)) return sharedContainerFault(a, b, elements);
-	const why = ': each part must picture its own element.';
-	return { part: b.name, duplicateOf: a.name, reason: b.name + ' has the same picture as ' + a.name + why };
+	return { part: b.name, duplicateOf: a.name, reason: b.name + ' has the same picture as ' + a.name + ': each part must picture its own element.' };
 }
 
 /**

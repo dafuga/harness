@@ -4,13 +4,13 @@ import { heldElements } from './oversizedParts';
 import { sameSize } from './repeatedInstance';
 import type { SharedPart } from './settleSharedParts.types';
 import {
+	collapseSharedFramesIntoCards,
 	duplicateSharedReuseFault,
 	isSingleItemContainerIds,
 	sharedIdsKey,
 	sharedLeafKey,
 	sharedLibraryKey,
-	siblingRowReader,
-	wrapsSharedPart
+	siblingRowReader
 } from './sharedReuseFaults';
 import type { PlanSections, Review } from './splitPlanParts.types';
 import { dropReviewPictures } from './syncPlanPictures';
@@ -178,8 +178,7 @@ export function dedupeSharedReuseEntries(
 ): string[] {
 	const ctx = { allParts: stages.shared.components, dropped: new Set<string>() };
 	const ranked = rankParts(elements, stages, review);
-	const notWrapped = (a: RankedPart, b: RankedPart) =>
-		!wrapsSharedPart(a.part, b.part) && !wrapsSharedPart(b.part, a.part);
+	collapseSharedFramesIntoCards(elements, ranked, ctx.dropped);
 	const siblingReader = siblingRowReader(elements);
 	mergeByKey(
 		ranked,
@@ -188,8 +187,8 @@ export function dedupeSharedReuseEntries(
 		ctx
 	);
 	const notContainerPair = (a: RankedPart, b: RankedPart) =>
-		notWrapped(a, b) && !isSingleItemContainerIds(elements, a.ids, b.ids);
-	mergeByKey(ranked, (r) => sharedIdsKey(r.ids), notWrapped, ctx);
+		!isSingleItemContainerIds(elements, a.ids, b.ids);
+	mergeByKey(ranked, (r) => sharedIdsKey(r.ids), () => true, ctx);
 	mergeByKey(ranked, (r) => sharedLeafKey(elements, r.ids), notContainerPair, ctx);
 	mergeByKey(ranked, (r) => r.box, notContainerPair, ctx);
 	mergeByKey(
@@ -197,7 +196,7 @@ export function dedupeSharedReuseEntries(
 		(r) => siblingReader.groupKey(r.ids),
 		(a, b) => {
 			const [elA, elB] = [siblingReader.elementOf(a.ids), siblingReader.elementOf(b.ids)];
-			return Boolean(elA && elB && notWrapped(a, b) && sameSize(elA, elB));
+			return Boolean(elA && elB && sameSize(elA, elB));
 		},
 		ctx
 	);
