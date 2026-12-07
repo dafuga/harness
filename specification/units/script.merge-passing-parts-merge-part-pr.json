@@ -1,0 +1,96 @@
+{
+	"schemaVersion": 1,
+	"id": "script.merge-passing-parts-merge-part-pr",
+	"uid": "u_lj37qwbibc",
+	"kind": "script",
+	"title": "mergePartPr",
+	"responsibility": "Owns the mergePartPr build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/merge-passing-parts/mergePartPr.ts"],
+		"symbols": ["mergePartPr"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "mergePartPr.options",
+				"type": "MergePartsOptions",
+				"required": true
+			},
+			{
+				"name": "mergePartPr.deps",
+				"type": "MergePartsDeps",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "mergePartPr",
+				"type": "Promise<MergePartsOutcome>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "mergePartPr",
+				"inputs": [
+					{
+						"name": "mergePartPr.options",
+						"type": "MergePartsOptions",
+						"required": true
+					},
+					{
+						"name": "mergePartPr.deps",
+						"type": "MergePartsDeps",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergePartPr",
+						"type": "Promise<MergePartsOutcome>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.merge-passing-parts-check-merge-strategy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.merge-passing-parts-check-receipt-gate",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.merge-passing-parts-merge-parts-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/merge-passing-parts/mergePartPr.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/merge-passing-parts/mergePartPr.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

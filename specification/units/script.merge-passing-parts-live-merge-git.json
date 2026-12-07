@@ -1,0 +1,307 @@
+{
+	"schemaVersion": 1,
+	"id": "script.merge-passing-parts-live-merge-git",
+	"uid": "u_jraclidi7a",
+	"kind": "script",
+	"title": "liveMergeGit",
+	"responsibility": "Owns the liveMergeGit build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/merge-passing-parts/liveMergeGit.ts"],
+		"symbols": [
+			"execCmd",
+			"withDetachedWorktree",
+			"hasRegressionLoopNotesLive",
+			"rebaseOntoTargetLive",
+			"runRulesCheckLive"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "execCmd.bin",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "execCmd.args",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "execCmd.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withDetachedWorktree.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withDetachedWorktree.ref",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withDetachedWorktree.fn",
+				"type": "(worktree: string) => Promise<T> | T",
+				"required": true
+			},
+			{
+				"name": "hasRegressionLoopNotesLive.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hasRegressionLoopNotesLive.pr",
+				"type": "PullRequestInfo",
+				"required": true
+			},
+			{
+				"name": "hasRegressionLoopNotesLive.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "rebaseOntoTargetLive.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "rebaseOntoTargetLive.pr",
+				"type": "PullRequestInfo",
+				"required": true
+			},
+			{
+				"name": "rebaseOntoTargetLive.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "rebaseOntoTargetLive.dryRun",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "runRulesCheckLive.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runRulesCheckLive.input",
+				"type": "RulesCheckInput",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "execCmd",
+				"type": "unknown"
+			},
+			{
+				"name": "withDetachedWorktree",
+				"type": "Promise<T>"
+			},
+			{
+				"name": "hasRegressionLoopNotesLive",
+				"type": "Promise<boolean>"
+			},
+			{
+				"name": "rebaseOntoTargetLive",
+				"type": "Promise<RebaseResult>"
+			},
+			{
+				"name": "runRulesCheckLive",
+				"type": "Promise<GateCheckResult>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "execCmd",
+				"inputs": [
+					{
+						"name": "execCmd.bin",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "execCmd.args",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "execCmd.cwd",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "execCmd",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withDetachedWorktree",
+				"inputs": [
+					{
+						"name": "withDetachedWorktree.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withDetachedWorktree.ref",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withDetachedWorktree.fn",
+						"type": "(worktree: string) => Promise<T> | T",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withDetachedWorktree",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasRegressionLoopNotesLive",
+				"inputs": [
+					{
+						"name": "hasRegressionLoopNotesLive.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hasRegressionLoopNotesLive.pr",
+						"type": "PullRequestInfo",
+						"required": true
+					},
+					{
+						"name": "hasRegressionLoopNotesLive.target",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasRegressionLoopNotesLive",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "rebaseOntoTargetLive",
+				"inputs": [
+					{
+						"name": "rebaseOntoTargetLive.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "rebaseOntoTargetLive.pr",
+						"type": "PullRequestInfo",
+						"required": true
+					},
+					{
+						"name": "rebaseOntoTargetLive.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "rebaseOntoTargetLive.dryRun",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "rebaseOntoTargetLive",
+						"type": "Promise<RebaseResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runRulesCheckLive",
+				"inputs": [
+					{
+						"name": "runRulesCheckLive.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runRulesCheckLive.input",
+						"type": "RulesCheckInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runRulesCheckLive",
+						"type": "Promise<GateCheckResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.merge-passing-parts-merge-parts-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/merge-passing-parts/liveMergeGit.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/merge-passing-parts/liveMergeGit.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
