@@ -415,7 +415,17 @@
         "module": "hub.component.shared-primitives-work-item-list-row",
         "registered": "2bf48fa9fcdbe8c6f8aa8d986fe3e56fe12c47d2",
         "scaffold": "atomic",
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "Task module must be active and registered at the committed source revision.",
+            "cause": "contract",
+            "minutes": 0.03420277058334711
+          }
+        ],
         "registry": {
           "mark": "new-shared",
           "component": "WorkItemListRow",
