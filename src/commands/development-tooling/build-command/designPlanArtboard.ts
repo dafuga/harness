@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import { statfsSync } from 'node:fs';
 import { readdir, writeFile } from 'node:fs/promises';
-import { hostname } from 'node:os';
+import { hostname, tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { captureLaunch } from './part-tester/captureText';
@@ -16,12 +17,56 @@ import { loadChromium } from '../../../services/planning-collaboration/design-ca
  * epoll_ctl". Collect at once, before any child can start; running children are not touched.
  */
 const settleRuntime = () => (globalThis as { Bun?: { gc(force: boolean): void } }).Bun?.gc(true);
+const browserCrash =
+	/target crashed|target page, context or browser has been closed|browser has been closed|enospc|no space left on device/i;
+const minTmpBytes = 64 * 1024 * 1024;
+const minTmpInodes = 1024;
+const minTmpInodeRatio = 0.01;
 
-export async function inspectPlanBoard<T>(
+function isBrowserCrash(error: unknown): boolean {
+	if (
+		typeof error === 'object' &&
+		error !== null &&
+		(error as { code?: unknown }).code === 'ENOSPC'
+	)
+		return true;
+	const text = error instanceof Error ? error.message : String(error);
+	return browserCrash.test(text);
+}
+
+function tmpSpaceProblem(dir = tmpdir()): string | undefined {
+	try {
+		const { bavail, bsize, files, ffree } = statfsSync(dir);
+		const totalInodes = Number(files);
+		const freeInodes = Number(ffree);
+		if (
+			totalInodes > 0 &&
+			(freeInodes < minTmpInodes || freeInodes / totalInodes < minTmpInodeRatio)
+		)
+			return `${dir} is out of inodes (${freeInodes} free of ${totalInodes})`;
+		const freeBytes = Number(bavail) * Number(bsize);
+		if (freeBytes < minTmpBytes) {
+			const freeMb = Math.max(0, Math.floor(freeBytes / (1024 * 1024)));
+			return `${dir} is full (${freeMb} MiB free)`;
+		}
+	} catch {
+		return undefined;
+	}
+	return undefined;
+}
+
+function describeBrowserCrash(error: unknown): Error {
+	const dir = tmpdir();
+	const first = (error instanceof Error ? error.message : String(error)).split('\n')[0].trim();
+	const hint = tmpSpaceProblem(dir) ?? `check host memory, load, or ${dir}`;
+	return new Error(`Chromium crashed after retry (${hint}): ${first}`, { cause: error });
+}
+
+async function openPlanBoard<T>(
 	root: string,
 	html: string,
 	run: (page: Page) => Promise<T>
-) {
+): Promise<T> {
 	const browser = await (await loadChromium(root)).launch(captureLaunch());
 	try {
 		const context = await browser.newContext({
@@ -34,8 +79,25 @@ export async function inspectPlanBoard<T>(
 		await page.setContent(html, { waitUntil: 'load' });
 		return await run(page);
 	} finally {
-		await browser.close();
+		await browser.close().catch(() => undefined);
 		settleRuntime();
+	}
+}
+
+export async function inspectPlanBoard<T>(
+	root: string,
+	html: string,
+	run: (page: Page) => Promise<T>
+): Promise<T> {
+	try {
+		return await openPlanBoard(root, html, run);
+	} catch (firstError) {
+		if (!isBrowserCrash(firstError)) throw firstError;
+		try {
+			return await openPlanBoard(root, html, run);
+		} catch (retryError) {
+			throw isBrowserCrash(retryError) ? describeBrowserCrash(retryError) : retryError;
+		}
 	}
 }
 /** Shows one artboard at the size it declares (or desktop 1440x900), waits for fonts, and returns the viewport. */
