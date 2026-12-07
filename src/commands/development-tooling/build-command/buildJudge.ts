@@ -11,7 +11,7 @@ import { handOverFix } from './judge-host/handOverFix';
 import { judgeAway, judgeCapture } from './judge-host/judgePlace';
 import type { JudgeScope } from './buildLookGate.types';
 import { partFactFiles } from './buildPartFacts';
-import { lastVerdictFile, lastVerdictText } from './buildLastVerdict';
+import { lastVerdictFile, lastVerdictText, roundBefore } from './buildLastVerdict';
 import { saveLayoutBoards } from './buildLayoutBoards';
 import { judgedPlan } from './buildLayoutPlan';
 import { onBoard } from './buildLayoutSlot';
@@ -153,17 +153,23 @@ const reportFile = (judge: BuildJudge, part: BuildPart) =>
 	join(judge.out, `${partStem(part)}.json`);
 
 /**
- * Drop the report an earlier build of the same plan run left for a part. Its pictures stay. A
- * failed verdict is first kept as the reading of the part's next round; a round that left no
- * report keeps the one before it, and a passed report clears it.
+ * Before a part's round: drop the report left where the round's own will lie. Its pictures stay.
+ * After an earlier round of this build a failed verdict is first kept as the reading of this
+ * round; a round that left no report keeps the one before it, and a passed report clears it.
+ * Before a build's first round of the part the report and the kept verdict are another build's,
+ * judged by its tester: both are dropped, so the round starts without them.
  */
 export async function forgetVerdict(judge: BuildJudge, part: BuildPart) {
-	const file = reportFile(judge, part);
+	const [file, kept] = [reportFile(judge, part), lastVerdictFile(judge, part)];
+	if (!roundBefore(part)) {
+		await Promise.all([file, kept].map((path) => rm(path, { force: true })));
+		return;
+	}
 	const text = await readFile(file, 'utf8').catch(() => undefined);
 	if (text === undefined) return;
 	const last = lastVerdictText(parsedReport(text));
-	if (last) await writeFile(lastVerdictFile(judge, part), last);
-	else await rm(lastVerdictFile(judge, part), { force: true });
+	if (last) await writeFile(kept, last);
+	else await rm(kept, { force: true });
 	await rm(file, { force: true });
 }
 
