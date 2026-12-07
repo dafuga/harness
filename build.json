@@ -6,7 +6,7 @@
   "name": "VaultImportDialog",
   "goal": "Build VaultImportDialog from approved plan 183a12ef94c5 (run-LlPj6J)",
   "budgetUsd": 5,
-  "costUsd": 0.44189605000000004,
+  "costUsd": 0.5531774100000001,
   "inventoryMinutes": 0.06505160689999999,
   "status": "queued-task",
   "taskBuild": {
@@ -538,6 +538,19 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.08794308994999932
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 39.69477340776667,
+            "costUsd": 0.11128136000000001,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -546,7 +559,10 @@
           "target": "packages/hub/src/components/shared-primitives/DetailCard.svelte",
           "owner": "VaultImportDialog",
           "state": "build"
-        }
+        },
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Action button",
