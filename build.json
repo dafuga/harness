@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 1.4237626399999996,
   "inventoryMinutes": 0.055057074983333336,
-  "status": "build-blocked",
+  "status": "queued-task",
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
     "target": "packages/hub/src/routes/(projects-sessions)/reminders/+page.svelte",
@@ -274,12 +274,25 @@
           {
             "stage": "code",
             "actor": "claude-haiku-5-5",
+            "result": "fail",
             "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 19.3141986577,
             "costUsd": 0,
             "turns": 1,
+            "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
             "result": "fail",
+            "detail": "worker idle: no result",
+            "minutes": 0.3801075241,
+            "costUsd": 0,
+            "turns": 0,
             "cause": "code",
-            "minutes": 19.3141986577
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -291,14 +304,9 @@
           "commit": "9d8c5c0573dc63727e2f0bf3a10c74a0c9280cfb",
           "state": "reuse"
         },
-        "sorted": {
-          "rule": "Spent 3",
-          "kind": "tester",
-          "action": "escalate",
-          "why": "no tester stage judged the worker; the free rejudge did not clear it",
-          "freeUsed": true,
-          "rows": 4
-        }
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Page header",
@@ -393,6 +401,8 @@
         "reused": false,
         "module": "hub.component.shared-primitives-page-title-heading",
         "registered": "72c9cd9f92c1e4f8bc3daf7afa3179db526e0860",
+        "checkpoint": "3967871a860c5f0784a259b5756cc634bda4338d",
+        "landed": "0e03503c9fc29ecd2a9abff8176663387289065a",
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/shared-0",
           "rows": 4
@@ -463,19 +473,19 @@
           {
             "stage": "code",
             "actor": "claude-haiku-5-5",
-            "detail": "worker committed 3967871a860c5f0784a259b5756cc634bda4338d",
-            "costUsd": 0.33869209999999994,
-            "turns": 1,
             "result": "pass",
-            "minutes": 16.671480756483327
+            "detail": "worker committed 3967871a860c5f0784a259b5756cc634bda4338d",
+            "minutes": 16.671480756483327,
+            "costUsd": 0.33869209999999994,
+            "turns": 1
           },
           {
             "stage": "tester",
             "actor": "harness part tester",
-            "detail": "judge 2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43: 1 rows seen",
-            "costUsd": 0,
             "result": "pass",
-            "minutes": 1.2361666498084863e-7
+            "detail": "judge 2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43: 1 rows seen",
+            "minutes": 1.2361666498084863e-7,
+            "costUsd": 0
           }
         ],
         "registry": {
@@ -487,9 +497,7 @@
           "commit": "85d9fe9ae0541143b3dca80e2a7424689cdd76cc",
           "state": "reuse",
           "published": true
-        },
-        "checkpoint": "3967871a860c5f0784a259b5756cc634bda4338d",
-        "landed": "0e03503c9fc29ecd2a9abff8176663387289065a"
+        }
       },
       {
         "name": "StatusChip",
@@ -837,12 +845,12 @@
           {
             "stage": "code",
             "actor": "claude-haiku-5-5",
+            "result": "fail",
             "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 18.643903849016674,
             "costUsd": 0,
             "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 18.643903849016674
+            "cause": "code"
           }
         ],
         "registry": {
@@ -853,14 +861,6 @@
           "branch": "build/integration-4dec",
           "commit": "b3a11073687c6f0154b9b384fcbeb91cff36d1c1",
           "state": "differs"
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "reuse",
-          "action": "variant-request",
-          "why": "the differing shared component could not be extended additively",
-          "freeUsed": true,
-          "rows": 4
         }
       },
       {
@@ -880,6 +880,7 @@
         "module": "hub.component.planning-collaboration-hub-reminders-reminders-toolbar",
         "registered": "230d3fd413a2538ea4b8b27de1b0f5d115713e3a",
         "scaffold": "atomic",
+        "checkpoint": "d0cd0cab4a1784b20788ede5ec147b3840c8841f",
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/c33x8nxtpy/main-0",
           "doctor": "7c1tmyxe6d",
@@ -907,41 +908,33 @@
           {
             "stage": "code",
             "actor": "claude-haiku-5-5",
+            "result": "fail",
             "detail": "worker failed: Task CLI timed out.",
+            "minutes": 25.616033537183338,
             "costUsd": 0,
             "turns": 0,
-            "result": "fail",
-            "cause": "infra",
-            "minutes": 25.616033537183338
+            "cause": "infra"
           },
           {
             "stage": "code",
             "actor": "claude-haiku-5-5",
+            "result": "fail",
             "detail": "worker failed: Declared task check failed after 1 rounds.",
+            "minutes": 15.82679349718333,
             "costUsd": 0.37457993999999994,
             "turns": 1,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 15.82679349718333
+            "cause": "code"
           },
           {
             "stage": "tester",
             "actor": "harness part tester",
             "result": "fail",
             "detail": "judge 2e33d80f5fdbf9d66878803582a0069c968ab96624be3227ebdfef9354335b43: packages/hub/src/components/shared-primitives/StatusChip.svelte expected StatusChip.svelte is imported and rendered: the plan builds this part from it; seen no import of it: drawn again inline or left out",
+            "minutes": 1.1218334548175335e-7,
             "costUsd": 0,
-            "cause": "contract",
-            "minutes": 1.1218334548175335e-7
+            "cause": "contract"
           }
-        ],
-        "checkpoint": "d0cd0cab4a1784b20788ede5ec147b3840c8841f",
-        "sorted": {
-          "rule": "Spent 5",
-          "kind": "contract",
-          "action": "escalate",
-          "why": "the rows were judged outside the shared component that owns them",
-          "rows": 5
-        }
+        ]
       },
       {
         "name": "Work reminders section",
