@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<title>Game settings: desktop</title>
+<style>
+:root {
+  color-scheme: light;
+  --hx-color-background: #f2efe3;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #3b4650;
+  --hx-color-text-muted: #56606a;
+  --hx-color-border: #d2d6dc;
+  --hx-color-border-strong: #b2b8bf;
+  --hx-color-primary: #755200;
+  --hx-color-primary-contrast: #ffffff;
+  --hx-color-primary-soft: #f3c33b38;
+  --hx-color-primary-ink: #6b4a00;
+  --hx-color-warning: #8f4300;
+  --hx-color-warning-soft: #f3ad4124;
+  --hx-color-warning-ink: #6e4c12;
+  --hx-color-chip-grey: #e3e6eb;
+  --hx-color-chip-grey-text: #33414f;
+  --hx-color-chip-rec: #ecdfb4;
+  --hx-color-chip-rec-text: #5e4500;
+  --hx-color-surface-card: #fafcfe;
+  --hx-color-surface-card-line: #cfd6e0;
+  --hx-color-control: #ffffff;
+  --hx-color-selected: #0d1a2614;
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-type-size-2xs: 0.6875rem;
+  --hx-type-size-compact: 0.8125rem;
+  --hx-type-size-sm: 0.875rem;
+  --hx-type-size-md: 0.9375rem;
+  --hx-type-size-lg: 1.125rem;
+  --hx-type-size-xl: 1.25rem;
+  --hx-type-size-2xl: 1.5rem;
+  --hx-style-weight-medium: 500;
+  --hx-style-weight-semibold: 600;
+  --hx-style-leading-tight: 1.2;
+  --hx-style-leading-normal: 1.5;
+  --hx-style-tracking-tight: -0.02em;
+  --hx-space-4: 4px;
+  --hx-space-6: 6px;
+  --hx-space-8: 8px;
+  --hx-space-10: 10px;
+  --hx-space-12: 12px;
+  --hx-space-14: 14px;
+  --hx-space-16: 16px;
+  --hx-space-18: 18px;
+  --hx-space-20: 20px;
+  --hx-space-22: 22px;
+  --hx-space-24: 24px;
+  --hx-space-32: 32px;
+  --hx-border-thin: 1px;
+  --hx-border-thick: 2px;
+  --hx-radius-compact: 6px;
+  --hx-radius-small: 8px;
+  --hx-radius: 10px;
+  --hx-radius-pill: 999px;
+  --hx-shadow-selected: inset var(--hx-border-thick) 0 0 var(--hx-color-primary);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-background: #0d1a26;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-contrast: var(--hx-color-background);
+  --hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+  --hx-color-primary-ink: var(--hx-color-primary);
+  --hx-color-warning: #f3ad41;
+  --hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
+  --hx-color-warning-ink: var(--hx-color-warning);
+  --hx-color-chip-grey: var(--hx-color-border);
+  --hx-color-chip-grey-text: var(--hx-color-text-supporting);
+  --hx-color-chip-rec: var(--hx-color-primary-soft);
+  --hx-color-chip-rec-text: var(--hx-color-primary);
+  --hx-color-surface-card: #14273a;
+  --hx-color-surface-card-line: var(--hx-color-border-strong);
+  --hx-color-control: #14273a;
+  --hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+}
+
+* { box-sizing: border-box; }
+html { height: 100%; margin: 0; background: var(--hx-color-background); }
+body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body);
+  font-size: var(--hx-type-size-sm);
+  line-height: var(--hx-style-leading-normal);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, p { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+
+/* Shell and Harness Hub sidebar */
+.shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  background: var(--hx-color-background);
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  padding: var(--hx-space-20) var(--hx-space-14);
+  border-right: var(--hx-border-thin) solid var(--hx-color-border);
+  background: var(--hx-color-background);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--hx-space-10);
+  padding: var(--hx-space-6) var(--hx-space-8) var(--hx-space-22);
+  font-size: var(--hx-type-size-lg);
+  font-weight: var(--hx-style-weight-semibold);
+  color: var(--hx-color-text);
+}
+.brandmark { width: 30px; height: 30px; flex: none; }
+.bm-bg { fill: var(--hx-color-primary); }
+.bm-mk { fill: none; stroke: var(--hx-color-primary-contrast); stroke-width: 3; stroke-linecap: round; }
+.hub-nav ul { display: flex; flex-direction: column; gap: var(--hx-space-4); }
+.hub-nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--hx-space-12);
+  min-height: 44px;
+  padding: 0 var(--hx-space-12);
+  border-radius: var(--hx-radius-small);
+  color: var(--hx-color-text-supporting);
+  font-size: var(--hx-type-size-sm);
+  font-weight: var(--hx-style-weight-medium);
+}
+.hub-nav a[aria-current="page"] {
+  background: var(--hx-color-primary-soft);
+  color: var(--hx-color-primary-ink);
+  font-weight: var(--hx-style-weight-semibold);
+}
+
+/* Inline SVG icons */
+.ic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.ic .dot { fill: currentColor; stroke: none; }
+.ic--dot { width: 8px; height: 8px; }
+
+/* Main column: top header bar, primary actions, main piece, quiet status */
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--hx-space-12);
+  min-height: 72px;
+  padding: var(--hx-space-24) var(--hx-space-32) var(--hx-space-12);
+  background: var(--hx-color-background);
+}
+.topbar h1 {
+  font-size: var(--hx-type-size-2xl);
+  font-weight: var(--hx-style-weight-semibold);
+  line-height: var(--hx-style-leading-tight);
+  letter-spacing: var(--hx-style-tracking-tight);
+  white-space: nowrap;
+}
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--hx-space-6);
+  min-height: 28px;
+  padding: 0 var(--hx-space-10);
+  border-radius: var(--hx-radius-pill);
+  font-size: var(--hx-type-size-compact);
+  font-weight: var(--hx-style-weight-medium);
+  white-space: nowrap;
+}
+.chip--attn { background: var(--hx-color-warning-soft); color: var(--hx-color-warning-ink); }
+.chip--grey { background: var(--hx-color-chip-grey); color: var(--hx-color-chip-grey-text); }
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 var(--hx-space-6);
+  border-radius: var(--hx-radius-pill);
+  background: var(--hx-color-chip-rec);
+  color: var(--hx-color-chip-rec-text);
+  font-size: var(--hx-type-size-2xs);
+  font-weight: var(--hx-style-weight-semibold);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--hx-space-10);
+  padding: var(--hx-space-8) var(--hx-space-32) 0;
+}
+.btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--hx-space-18);
+  border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+  border-radius: var(--hx-radius-compact);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  font-size: var(--hx-type-size-md);
+  font-weight: var(--hx-style-weight-semibold);
+  cursor: pointer;
+}
+.btn--primary {
+  background: var(--hx-color-primary);
+  border-color: var(--hx-color-primary);
+  color: var(--hx-color-primary-contrast);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--hx-space-20) var(--hx-space-32) var(--hx-space-24);
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  gap: var(--hx-space-24);
+  align-items: stretch;
+}
+.card {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--hx-color-surface-card);
+  border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+  border-radius: var(--hx-radius);
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hx-space-12);
+  min-height: 56px;
+  padding: var(--hx-space-14) var(--hx-space-18);
+}
+.card-head h2 {
+  font-size: var(--hx-type-size-lg);
+  font-weight: var(--hx-style-weight-semibold);
+}
+.muted {
+  font-size: var(--hx-type-size-compact);
+  color: var(--hx-color-text-muted);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hx-space-12);
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: var(--hx-space-10) var(--hx-space-18);
+  border: 0;
+  border-top: var(--hx-border-thin) solid var(--hx-color-border);
+  border-radius: 0;
+  background: none;
+  color: var(--hx-color-text);
+  font-size: var(--hx-type-size-md);
+  text-align: left;
+  cursor: pointer;
+}
+.row[aria-current="true"] {
+  background: var(--hx-color-selected);
+  box-shadow: var(--hx-shadow-selected);
+}
+.row .name {
+  min-width: 0;
+  font-weight: var(--hx-style-weight-medium);
+}
+.row .val {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--hx-space-8);
+}
+
+.detail { padding: var(--hx-space-22) var(--hx-space-24); }
+.detail h2 {
+  font-size: var(--hx-type-size-xl);
+  font-weight: var(--hx-style-weight-semibold);
+  line-height: var(--hx-style-leading-tight);
+}
+.explain {
+  margin-top: var(--hx-space-8);
+  font-size: var(--hx-type-size-md);
+  color: var(--hx-color-text-supporting);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hx-space-6);
+  margin-top: var(--hx-space-20);
+}
+.field-label {
+  font-size: var(--hx-type-size-compact);
+  color: var(--hx-color-text-muted);
+}
+.select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hx-space-12);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--hx-space-14);
+  border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+  border-radius: var(--hx-radius-compact);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  font-size: var(--hx-type-size-md);
+  text-align: left;
+  cursor: pointer;
+}
+.select .ic { color: var(--hx-color-text-supporting); }
+.note {
+  margin-top: var(--hx-space-12);
+  font-size: var(--hx-type-size-compact);
+  color: var(--hx-color-text-muted);
+}
+.note + .note { margin-top: var(--hx-space-6); }
+.status {
+  margin-top: var(--hx-space-16);
+  font-size: var(--hx-type-size-compact);
+  color: var(--hx-color-text-muted);
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brandmark" viewBox="0 0 32 32" aria-hidden="true"><rect class="bm-bg" width="32" height="32" rx="9"/><path class="bm-mk" d="M10.5 9v14M21.5 9v14M10.5 16h11"/></svg>
+      <span>Harness Hub</span>
+    </div>
+    <nav class="hub-nav" aria-label="Harness Hub">
+      <ul>
+        <li><a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a></li>
+        <li><a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="m8 12.2 2.8 2.8L16 9.6"/></svg><span>Tasks</span></a></li>
+        <li><a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.8h-14z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>Reminders</span></a></li>
+        <li><a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11.5" rx="3.5"/><path d="M12 8V4.8"/><circle class="dot" cx="12" cy="3.8" r="1.3"/><path d="M9.5 13.3h.01M14.5 13.3h.01"/></svg><span>Agents</span></a></li>
+        <li><a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg><span>Projects</span></a></li>
+        <li><a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Scheduled</span></a></li>
+        <li><a href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><circle class="dot" cx="5" cy="6.5" r="1.3"/><circle class="dot" cx="5" cy="12" r="1.3"/><circle class="dot" cx="5" cy="17.5" r="1.3"/></svg><span>Plans</span></a></li>
+        <li><a href="#" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>Game settings</h1>
+      <span class="chip chip--attn"><svg class="ic ic--dot" viewBox="0 0 8 8" aria-hidden="true"><circle class="dot" cx="4" cy="4" r="3.5"/></svg>1 unsaved change</span>
+    </header>
+
+    <div class="actions">
+      <button class="btn btn--primary" type="button">Save changes</button>
+      <button class="btn" type="button">Discard changes</button>
+    </div>
+
+    <div class="body">
+      <div class="pair">
+        <section class="card" aria-labelledby="list-title">
+          <div class="card-head">
+            <h2 id="list-title">Atlas</h2>
+            <span class="muted">8 settings</span>
+          </div>
+          <ul>
+            <li><button class="row" type="button"><span class="name">Difficulty</span><span class="val"><span class="chip chip--grey">Standard</span><span class="badge">Recommended</span></span></button></li>
+            <li><button class="row" type="button" aria-current="true"><span class="name">Turn timer</span><span class="val"><span class="chip chip--grey">30 seconds</span></span></button></li>
+            <li><button class="row" type="button"><span class="name">Board theme</span><span class="val"><span class="chip chip--grey">Birch</span></span></button></li>
+            <li><button class="row" type="button"><span class="name">Sound effects</span><span class="val"><span class="chip chip--grey">On</span></span></button></li>
+            <li><button class="row" type="button"><span class="name">Hints</span><span class="val"><span class="chip chip--grey">Off</span></span></button></li>
+            <li><button class="row" type="button"><span class="name">Move confirmation</span><span class="val"><span class="chip chip--grey">Off</span></span></button></li>
+            <li><button class="row" type="button"><span class="name">Turn alerts</span><span class="val"><span class="chip chip--grey">On</span></span></button></li>
+            <li><button class="row" type="button"><span class="name">Spectators</span><span class="val"><span class="chip chip--grey">Friends</span></span></button></li>
+          </ul>
+        </section>
+
+        <section class="card detail" aria-labelledby="detail-title">
+          <h2 id="detail-title">Turn timer</h2>
+          <p class="explain">Sets how long each player has to make a move. When the clock runs out, the turn passes to the other player.</p>
+          <div class="field">
+            <span class="field-label" id="timer-label">Time per move</span>
+            <button class="select" type="button" aria-haspopup="listbox" aria-labelledby="timer-label timer-value"><span id="timer-value">30 seconds</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+          </div>
+          <p class="note">Applies to new games. Games in progress keep their current timer.</p>
+          <p class="note">Last changed: not recorded</p>
+        </section>
+      </div>
+
+      <p class="status">Synced to Studio Mac 12 min ago</p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

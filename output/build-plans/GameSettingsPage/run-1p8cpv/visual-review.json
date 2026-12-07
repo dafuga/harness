@@ -1,0 +1,223 @@
+[
+  {
+    "name": "GameSettingsPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full page is visible: sidebar with logo and all eight nav items, the Game settings heading with the unsaved-change chip and both buttons, the Atlas settings list, the Turn timer panel, and the sync footer. No edge is cut off and nothing outside the page is shown.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c6bdef77239dd14006d572468f3fb273e1dfb7c20358c7253c595ef330da6c61",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "d286ba4398035b3b470021ee22e9983bfbafc6f424f583b5c57e62a4a6434ec0"
+  },
+  {
+    "name": "Phone tab bar",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+    "sha256": "af99d9604383d6ff17d719b92ceb474274b9f9b07dc903b1679da1337670cde5"
+  },
+  {
+    "name": "Game settings header",
+    "image": "main-0.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'Game settings' h1 and the '• 1 unsaved change' status chip with its dot icon, both whole on the beige bar. No buttons or other content appear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "53af6902a1ac7f7221ab4bd3270c04d9dc8879d2af0b6209c121a786effd0be8",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Save and discard bar",
+    "image": "main-1.png",
+    "elementIds": [
+      "e67"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the filled 'Save changes' and outlined 'Discard changes' buttons whole, with borders and rounded corners intact and the bar padding visible. No header or other content appears, and the description does not name the similar bar beside it, so it is not clipped.",
+    "model": "claude-haiku-5-5",
+    "sha256": "89fb71a898aa56cc9d2e159fa12c81a122fbaf59b8357e2a65d874706ede5fb7",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Settings category section",
+    "image": "main-2.png",
+    "elementIds": [
+      "e72"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole Atlas card is shown with its border on all sides. It includes the 'Atlas' heading, the '8 settings' count, and the Difficulty and Turn timer rows with their values, plus the other rows of the same list. Only the thin margin surrounds the card, and nothing lies beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "eab42766ccc63a883ccff3a4e583c0773cf34f79bec156e5eb0417784cfdc344",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Turn timer section",
+    "image": "main-3.png",
+    "elementIds": [
+      "e118"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole Turn timer card is shown with its border intact. It includes the h2, the explanatory paragraph, the Time per move label, the 30 seconds combobox with its chevron, the applies-to-new-games note and the last-changed note. The empty space below the notes is the card body, not a clip.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e79dcc4a56e3835ef2eede140d593b8d790f929b008eca842298541f08b86574",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sync status",
+    "image": "main-4.png",
+    "elementIds": [
+      "e129"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole plain-text line 'Synced to Studio Mac 12 min ago' with its descenders intact and only free space around it. No save bar, buttons, or other content is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f0a97c381c54625dfac16b7c8c12239a4ff85aa2cb29305a13ceb924baa0c341",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e64"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole pill is visible with rounded ends intact, showing the leading dot and the text '1 unsaved change'. The dot is the badge's own indicator, and no other element is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7f5ab526e4ceb4d39aa1e84c41709e60aff181f779d7847bfdcd40efcfa1d2dd",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Text button",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e68"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole 'Save changes' button is visible, with its rounded corners and white label intact. No Discard button or save bar is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c3235c4a5d82cd74dc61900cdcd4e74fc6c55fc794dd8c8a74c823e601c85f6b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e74",
+      "e75"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Both the 'Atlas' heading and the '8 settings' count beside it are fully visible, with no clipping at the edges. No other content is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "0453c48a5998bccebd8c06229ce010686b024125a28dc6b7f182a6aeb61d45b2",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Settings row",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e78"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete full-width row with the name Difficulty, the Standard value and the Recommended tag, with the row's top, bottom and side edges inside the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4d2b97b3e0216b581906f22ce3c8bdab06728783dcb5f55c39a879f7dd73abab",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Label value pair",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e90",
+      "e91"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'Board theme' label and its current value 'Birch' whole within the settings row, with no neighbouring heading or other row.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7c27049a530004e9d39f3961932bcedfc0bea351cea6b2c5e0dcd2019aee02dd",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Labeled form row",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e121"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'Time per move' label above the complete select box with '30 seconds' and its chevron, all whole and within the row.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e115545c75834b7793c3d462ad752a251625ca83fbedab9a13ac4b11b468fefe",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Select field button",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e123"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The complete bordered select button shows '30 seconds' and the trailing chevron with its border whole, and no label is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a1ca20928cc7868ae7f8c813bdc34fbd9cb5b4bab9e0bbbcd879efe4d7aad2d6",
+    "priorFailures": [],
+    "retries": []
+  }
+]

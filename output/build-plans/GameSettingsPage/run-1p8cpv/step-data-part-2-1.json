@@ -1,0 +1,31 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage GameSettingsPage outline: header (2 h1 items); div (2 button items); div (2 div items)\nAlready proposed modules (omit duplicates): [\"Game settings store\",\"Game settings API client\",\"Game settings catalog\",\"Settings change tracker\",\"Settings sync status source\",\"Settings display formatter\",\"Setting activation handler\"]\nRegion 3/3 (li):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne61|e1|main||||1208x904\ne70|e61|div||||1208x776\ne71|e70|div||||1144x568\ne72|e71|section||||520x568\ne76|e72|ul||||520x512\ne113|e76|li||||520x64\ne114|e113|button||||520x64\ne115|e114|span|||Spectators|80x24\ne116|e114|span||||64x32\ne117|e116|span|||Friends|64x32\ne118|e71|section||||600x568\ne119|e118|h2|||Turn timer|552x24\ne120|e118|p|||Sets how long each player has to make a move. When the clock runs out, the turn passes to the other player.|552x48\ne121|e118|div||||552x72\ne122|e121|span|||Time per move|552x24\ne123|e121|button|combobox|||552x48\ne124|e123|span|||30 seconds|552x48\ne125|e123|svg||||16x16\ne127|e118|p|||Applies to new games. Games in progress keep their current timer.|552x24\ne128|e118|p|||Last changed: not recorded|552x24\ne129|e70|p|||Synced to Studio Mac 12 min ago|1144x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-2",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.008963899999999999,
+    "minutes": 10.125896795383335,
+    "queuedMinutes": 8.7855859253,
+    "usage": {
+      "input_tokens": 2154,
+      "output_tokens": 17497,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": []
+  },
+  "validation": "passed"
+}

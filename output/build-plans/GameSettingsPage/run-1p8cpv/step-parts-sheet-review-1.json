@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "prompt": "You are auditing a build plan parts sheet PNG before it goes to human review. Inspect EVERY tile on the sheet together with the part metadata below.\nCheck all three defect classes and report ANY hit in findings (set passed: false if findings is non-empty):\n(a) duplicate-crop: ONLY when two parts (page part vs shared, or same group) represent the SAME whole element/container (or nearly identical crop), a page part is a smaller slice of a larger shared list/container (for example a page Work list showing 5 rows of a shared ItemList showing 11 rows), or the same single row/card appears in two visual states such as selected/hover/disabled/needs-you (for example Capacity status == Card frame, Project card == CardFrame, Login card == Detail card, or SessionCard selected row vs Agent roster button normal row). DO NOT flag legitimate parent-section composition where a larger page part contains a smaller shared child component or repeated child row/card/badge/icon (for example a 6-row Agent roster page section containing a 1-row SessionCard, a Logo and title header section containing a PageHeaderMark logo icon, or a section containing a shared Button or StatusBadge).\n(b) part-type: any part whose type, name, or design library match does not match the UI element shown (for example a segmented toggle planned as TextButton or split into StatusFilterChip + a new tab part, or a neutral pill variant planned as a new DayChip instead of StatusBadge).\n(c) design-rule: any design-patterns violation visible in the copy or layout (rule 5: past-due items must read \"Due now\", never \"overdue Nh\" such as \"overdue 20m\"; rule 7: NEW collection/entry lists must use compact multi-column tiles rather than full-width stacked rows unless matching an approved row pattern).\nParts: [{\"name\":\"Game settings header\",\"group\":\"page part\",\"action\":\"NEW\",\"match\":null},{\"name\":\"Save and discard bar\",\"group\":\"page part\",\"action\":\"NEW\",\"match\":null},{\"name\":\"Settings category section\",\"group\":\"page part\",\"action\":\"NEW\",\"match\":null},{\"name\":\"Turn timer section\",\"group\":\"page part\",\"action\":\"NEW\",\"match\":null},{\"name\":\"Sync status\",\"group\":\"page part\",\"action\":\"NEW\",\"match\":null},{\"name\":\"Status badge\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"StatusBadge\"},{\"name\":\"Text button\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"TextButton\"},{\"name\":\"Section heading\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"SectionHeading\"},{\"name\":\"Settings row\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"DetailRow\"},{\"name\":\"Label value pair\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"LabelValuePair\"},{\"name\":\"Labeled form row\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"LabeledFormRow\"},{\"name\":\"Select field button\",\"group\":\"shared\",\"action\":\"reuse\",\"match\":\"SelectFieldButton\"},{\"name\":\"Sidebar\",\"group\":\"layout\",\"action\":\"reuse\",\"match\":null},{\"name\":\"Phone tab bar\",\"group\":\"layout\",\"action\":\"reuse\",\"match\":null}]",
+    "images": [
+      "043e7242d7b3f09c3a1cdd085c86f0d470c6eca5101931b2b51e39c981d48a5f"
+    ]
+  },
+  "measurement": {
+    "stage": "parts-sheet-review",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0274058,
+    "minutes": 14.476532545066688,
+    "queuedMinutes": 10.598136479449986,
+    "usage": {
+      "input_tokens": 3178,
+      "output_tokens": 54176,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "passed": true,
+    "findings": []
+  },
+  "validation": "passed"
+}

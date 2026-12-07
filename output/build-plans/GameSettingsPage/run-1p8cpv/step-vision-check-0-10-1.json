@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Card frame\",\"description\":\"Bounded container that holds a settings category's heading and its list of setting rows.\",\"contains\":[\"h2: Atlas\",\"span: 8 settings\",\"span: Difficulty\",\"span: Standard\",\"span: Recommended\",\"span: Turn timer\",\"span: 30 seconds\",\"span: Board theme\",\"span: Birch\",\"span: Sound effects\",\"span: On\",\"span: Hints\",\"span: Off\",\"span: Move confirmation\"],\"holdsWhole\":[\"section\"]},{\"name\":\"Settings row\",\"description\":\"Full-width tappable row showing a setting's name and current value, with an optional tag; repeated for each setting in a category.\",\"contains\":[\"span: Difficulty\",\"span: Standard\",\"span: Recommended\"],\"holdsWhole\":[\"button\"]}]",
+    "images": [
+      "57b54c196eb803f2db196d1f117ed31f0575d73bc383e1e3f8ebd59334950146",
+      "07707a9f6e44bb6f0a8b01167073bbb326f781e6d6e6591b9d8e7448a1919c6c"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0046638,
+    "minutes": 10.65388080684999,
+    "queuedMinutes": 10.008845318633318,
+    "usage": {
+      "input_tokens": 2748,
+      "output_tokens": 8778,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows the whole Atlas card: the heading with its '8 settings' count and all eight setting rows from Difficulty to Spectators, with the rounded border intact and nothing cut off."
+      },
+      {
+        "name": "Settings row",
+        "problem": "none",
+        "reason": "The crop shows one complete full-width row with the name Difficulty, the Standard value and the Recommended tag, with the row's top, bottom and side edges inside the crop."
+      }
+    ]
+  },
+  "validation": "passed"
+}

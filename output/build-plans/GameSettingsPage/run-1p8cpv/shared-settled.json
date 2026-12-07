@@ -1,0 +1,97 @@
+{
+  "components": [
+    {
+      "name": "Page title heading",
+      "description": "Page title that reads Game settings at the top of the page.",
+      "usedBy": [
+        "Game settings header"
+      ],
+      "decision": "reuse",
+      "library": "PageTitleHeading"
+    },
+    {
+      "name": "Status badge",
+      "description": "Small status label with a short message, used for the unsaved change notice in the header and for the Recommended tag beside a setting's value.",
+      "usedBy": [
+        "Game settings header",
+        "Settings row"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "Text button",
+      "description": "Text-labelled action button used for Save changes and Discard changes in the save bar.",
+      "usedBy": [
+        "Save and discard bar"
+      ],
+      "decision": "reuse",
+      "library": "TextButton"
+    },
+    {
+      "name": "Section heading",
+      "description": "Category title with a settings count shown beside it.",
+      "usedBy": [
+        "Settings category section",
+        "Turn timer section"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    },
+    {
+      "name": "Card frame",
+      "description": "Bounded container that holds a settings category's heading and its list of setting rows.",
+      "usedBy": [
+        "Settings category section"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "Settings row",
+      "description": "Full-width tappable row showing a setting's name and current value, with an optional tag; repeated for each setting in a category.",
+      "usedBy": [
+        "Settings category section"
+      ],
+      "decision": "reuse",
+      "library": "DetailRow"
+    },
+    {
+      "name": "Label value pair",
+      "description": "Setting name shown as a label with its current value, inside each settings row.",
+      "usedBy": [
+        "Settings row"
+      ],
+      "decision": "reuse",
+      "library": "LabelValuePair"
+    },
+    {
+      "name": "Status chip",
+      "description": "Compact 32px-high pill at the right edge of each settings row showing the current value: a theme name (Birch) or On/Off for boolean settings (Sound effects, Hints, Move confirmation, Turn alerts).",
+      "usedBy": [
+        "Settings row"
+      ],
+      "decision": "reuse",
+      "library": "StatusChip"
+    },
+    {
+      "name": "Labeled form row",
+      "description": "Field with the label 'Time per move' above its select control.",
+      "usedBy": [
+        "Turn timer section"
+      ],
+      "decision": "reuse",
+      "library": "LabeledFormRow"
+    },
+    {
+      "name": "Select field button",
+      "description": "Combobox button showing the current value '30 seconds' with a small trailing icon.",
+      "usedBy": [
+        "Labeled form row"
+      ],
+      "decision": "reuse",
+      "library": "SelectFieldButton"
+    }
+  ],
+  "notes": []
+}

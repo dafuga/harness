@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Settings category section\",\"description\":\"Category section (section e72, about 520x568) for the 'Atlas' settings category. Its heading row (e73) holds the h2 'Atlas' (e74) and the '8 settings' count (e75). Below it, the settings list (ul e76) contains two repeated setting rows, grouped within this one section: li e77 for 'Difficulty' with value text 'Standard' (e81) and 'Recommended' (e82), and li e83 for 'Turn timer' with value '30 seconds' (e87).\",\"contains\":[\"h2: Atlas\",\"span: 8 settings\",\"span: Difficulty\",\"span: Standard\",\"span: Recommended\",\"span: Turn timer\",\"span: 30 seconds\",\"span: Board theme\",\"span: Birch\",\"span: Sound effects\",\"span: On\",\"span: Hints\",\"span: Off\",\"span: Move confirmation\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Turn timer section\",\"description\":\"New section in the right column of the two-column layout (about 600 by 568). It contains a Turn timer heading, a paragraph explaining that the time per move sets how long each player has to make a move and that the turn passes to the other player when the clock runs out, a Time per move row whose combobox shows 30 seconds, a note that the setting applies to new games while games in progress keep their current timer, and a last-changed note reading Last changed: not recorded.\",\"contains\":[\"h2: Turn timer\",\"p: Sets how long each player has to make a move. Wh\",\"span: Time per move\",\"span: 30 seconds\",\"svg\",\"p: Applies to new games. Games in progress keep the\",\"p: Last changed: not recorded\"],\"holdsWhole\":[\"section\"],\"section\":true}]",
+    "images": [
+      "57b54c196eb803f2db196d1f117ed31f0575d73bc383e1e3f8ebd59334950146",
+      "2a2ae78da432e4fd4dfab914ac41e1df7a73e0c21dbea652f05f344a1b7cc6f4"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-3",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0039651,
+    "minutes": 10.369695269366664,
+    "queuedMinutes": 9.858814929150014,
+    "usage": {
+      "input_tokens": 3461,
+      "output_tokens": 7238,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Settings category section",
+        "problem": "none",
+        "reason": "The whole Atlas card is shown with its border on all sides. It includes the 'Atlas' heading, the '8 settings' count, and the Difficulty and Turn timer rows with their values, plus the other rows of the same list. Only the thin margin surrounds the card, and nothing lies beside it."
+      },
+      {
+        "name": "Turn timer section",
+        "problem": "none",
+        "reason": "The whole Turn timer card is shown with its border intact. It includes the h2, the explanatory paragraph, the Time per move label, the 30 seconds combobox with its chevron, the applies-to-new-games note and the last-changed note. The empty space below the notes is the card body, not a clip."
+      }
+    ]
+  },
+  "validation": "passed"
+}

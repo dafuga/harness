@@ -1,0 +1,78 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage GameSettingsPage outline: header (2 h1 items); div (2 button items); div (2 div items)\nRegion 1/3 (header):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne61|e1|main||||1208x904\ne62|e61|header||||1208x72\ne63|e62|h1|||Game settings|160x32\ne64|e62|span|||1 unsaved change|144x32\nt43|e64|text|||1 unsaved change|144x32\ne65|e64|svg||||8x8\ne67|e61|div||||1208x56\ne68|e67|button|||Save changes|144x48\ne69|e67|button|||Discard changes|160x48\ne70|e61|div||||1208x776\ne71|e70|div||||1144x568\ne72|e71|section||||520x568\ne73|e72|div||||520x56\ne74|e73|h2|||Atlas|48x32\ne75|e73|span|||8 settings|64x24\ne76|e72|ul||||520x512\ne77|e76|li||||520x64\ne78|e77|button||||520x64\ne79|e78|span|||Difficulty|64x24\ne80|e78|span||||176x32\ne81|e80|span|||Standard|80x32\ne82|e80|span|||Recommended|96x24\ne83|e76|li||||520x64\ne84|e83|button||||520x64\ne85|e84|span|||Turn timer|72x24\ne86|e84|span||||96x32\ne87|e86|span|||30 seconds|96x32\nAlternate layouts summary: GameSettingsPage: tablet: nav:Harness Hub, h1:Game settings, button:Save changes, button:Discard changes, h2:Atlas, h2:Turn timer, p:Sets how long each player has to mak, p:Applies to new games. Games in progr, p:Last changed: not recorded, p:Synced to Studio Mac 12 min ago | GameSettingsPage: phone: h2:Turn timer, button:Close, p:Sets how long each player has to mak, p:Applies to new games. Games in progr, p:Last changed: not recorded",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.012145399999999999,
+    "minutes": 8.544320220233333,
+    "queuedMinutes": 6.777152084149999,
+    "usage": {
+      "input_tokens": 2314,
+      "output_tokens": 23828,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Game settings store",
+        "description": "Holds the saved game settings and the editable draft copy, loads them for the page, reports how many draft values differ from saved values, runs the save and discard actions, and tracks which setting is open on compact layouts.",
+        "usedBy": [
+          "GameSettingsPage top bar",
+          "GameSettingsPage settings list"
+        ]
+      },
+      {
+        "name": "Game settings API client",
+        "description": "Requests the saved game settings for the page and sends the draft values when changes are saved.",
+        "usedBy": [
+          "Game settings store"
+        ]
+      },
+      {
+        "name": "Game settings catalog",
+        "description": "Defines the game setting groups and each setting's key, allowed values, unit, default value, and help text.",
+        "usedBy": [
+          "Game settings store",
+          "GameSettingsPage settings list"
+        ]
+      },
+      {
+        "name": "Settings change tracker",
+        "description": "Compares draft settings with saved settings and reports which setting keys changed and the total count of unsaved changes.",
+        "usedBy": [
+          "Game settings store"
+        ]
+      },
+      {
+        "name": "Settings sync status source",
+        "description": "Provides the name of the device the settings are synced to, the time of the last sync, and the time the settings were last changed, with an empty value when no change has been recorded.",
+        "usedBy": [
+          "GameSettingsPage sync status"
+        ]
+      },
+      {
+        "name": "Settings display formatter",
+        "description": "Formats setting values for display, including option names, durations with units, unsaved change counts, relative times such as minutes ago, and a fallback for missing timestamps.",
+        "usedBy": [
+          "GameSettingsPage top bar",
+          "GameSettingsPage settings list",
+          "GameSettingsPage sync status"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

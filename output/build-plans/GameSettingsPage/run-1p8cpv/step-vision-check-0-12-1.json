@@ -1,0 +1,57 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Label value pair\",\"description\":\"Setting name shown as a label with its current value, inside each settings row.\",\"contains\":[\"span: Board theme\",\"span: Birch\"],\"holdsWhole\":[\"span\",\"span\"]},{\"name\":\"Status chip\",\"description\":\"Compact 32px-high pill at the right edge of each settings row showing the current value: a theme name (Birch) or On/Off for boolean settings (Sound effects, Hints, Move confirmation, Turn alerts).\",\"contains\":[\"span: Birch\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Labeled form row\",\"description\":\"Field with the label 'Time per move' above its select control.\",\"contains\":[\"span: Time per move\",\"span: 30 seconds\",\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Select field button\",\"description\":\"Combobox button showing the current value '30 seconds' with a small trailing icon.\",\"contains\":[\"span: 30 seconds\",\"svg\"],\"holdsWhole\":[\"button\"]}]",
+    "images": [
+      "a9030ee31e659889157b8493ea590586ddf2ac9369506aa190b406b45f2e55ba",
+      "aa37882368a06f1d4a024cfb1e2cda5ea81904cd9e1a89d37694ceb64f9a0eec",
+      "914609eaf937bca50e52dced10a5029e8031b241e10083320f58ea6b06654050",
+      "590825548e12e3e4d12b2f2de4a3cf2864977e1fdc65489bc1d580377eee2e7c"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-12",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0042669000000000006,
+    "minutes": 11.54468230663333,
+    "queuedMinutes": 10.938503589633324,
+    "usage": {
+      "input_tokens": 2684,
+      "output_tokens": 7997,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Label value pair",
+        "problem": "none",
+        "reason": "Shows the 'Board theme' label and its current value 'Birch' whole within the settings row, with no neighbouring heading or other row."
+      },
+      {
+        "name": "Status chip",
+        "problem": "none",
+        "reason": "The enlarged pill is complete with both rounded ends and the 'Birch' text fully inside, with no clipping or extra content."
+      },
+      {
+        "name": "Labeled form row",
+        "problem": "none",
+        "reason": "Shows the 'Time per move' label above the complete select box with '30 seconds' and its chevron, all whole and within the row."
+      },
+      {
+        "name": "Select field button",
+        "problem": "none",
+        "reason": "The complete bordered select button shows '30 seconds' and the trailing chevron with its border whole, and no label is included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"GameSettingsPage\",\"Sidebar\",\"Phone tab bar\",\"Game settings header\",\"Save and discard bar\",\"Settings category section\",\"Turn timer section\",\"Sync status\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageHeaderVaultBackup\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nAlready listed shared components (reuse exact name to add usedBy, or skip): [\"Page title heading\",\"Status badge\",\"Text button\",\"Section heading\",\"Card frame\",\"Settings row\",\"Label value pair\"]\nRegion 2/3 (li):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne61|e1|main||||1208x904\ne70|e61|div||||1208x776\ne71|e70|div||||1144x568\ne72|e71|section||||520x568\ne76|e72|ul||||520x512\ne88|e76|li||||520x64\ne89|e88|button||||520x64\ne90|e89|span|||Board theme|96x24\ne91|e89|span||||56x32\ne92|e91|span|||Birch|56x32\ne93|e76|li||||520x64\ne94|e93|button||||520x64\ne95|e94|span|||Sound effects|104x24\ne96|e94|span||||40x32\ne97|e96|span|||On|40x32\ne98|e76|li||||520x64\ne99|e98|button||||520x64\ne100|e99|span|||Hints|40x24\ne101|e99|span||||40x32\ne102|e101|span|||Off|40x32\ne103|e76|li||||520x64\ne104|e103|button||||520x64\ne105|e104|span|||Move confirmation|136x24\ne106|e104|span||||40x32\ne107|e106|span|||Off|40x32\ne108|e76|li||||520x64\ne109|e108|button||||520x64\ne110|e109|span|||Turn alerts|80x24\ne111|e109|span||||40x32\ne112|e111|span|||On|40x32",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0169747,
+    "minutes": 6.816598696833322,
+    "queuedMinutes": 4.392127953883338,
+    "usage": {
+      "input_tokens": 2897,
+      "output_tokens": 33370,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Settings row",
+        "description": "Full-width tappable row, 64px tall, with the setting label on the left and its current value chip on the right. Repeated once per setting in the settings category list.",
+        "usedBy": [
+          "Settings category section"
+        ],
+        "decision": "reuse",
+        "library": ""
+      },
+      {
+        "name": "Label value pair",
+        "description": "Setting label text (for example Board theme or Hints) beside its value chip, inside each settings row.",
+        "usedBy": [
+          "Settings row"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      },
+      {
+        "name": "Status chip",
+        "description": "Compact 32px-high pill at the right edge of each settings row showing the current value: a theme name (Birch) or On/Off for boolean settings (Sound effects, Hints, Move confirmation, Turn alerts).",
+        "usedBy": [
+          "Settings row"
+        ],
+        "decision": "reuse",
+        "library": "StatusChip"
+      }
+    ]
+  },
+  "validation": "passed"
+}

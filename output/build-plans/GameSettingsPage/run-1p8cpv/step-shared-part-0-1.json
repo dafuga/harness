@@ -1,0 +1,96 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"GameSettingsPage\",\"Sidebar\",\"Phone tab bar\",\"Game settings header\",\"Save and discard bar\",\"Settings category section\",\"Turn timer section\",\"Sync status\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageHeaderVaultBackup\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/3 (header):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne61|e1|main||||1208x904\ne62|e61|header||||1208x72\ne63|e62|h1|||Game settings|160x32\ne64|e62|span|||1 unsaved change|144x32\nt43|e64|text|||1 unsaved change|144x32\ne65|e64|svg||||8x8\ne67|e61|div||||1208x56\ne68|e67|button|||Save changes|144x48\ne69|e67|button|||Discard changes|160x48\ne70|e61|div||||1208x776\ne71|e70|div||||1144x568\ne72|e71|section||||520x568\ne73|e72|div||||520x56\ne74|e73|h2|||Atlas|48x32\ne75|e73|span|||8 settings|64x24\ne76|e72|ul||||520x512\ne77|e76|li||||520x64\ne78|e77|button||||520x64\ne79|e78|span|||Difficulty|64x24\ne80|e78|span||||176x32\ne81|e80|span|||Standard|80x32\ne82|e80|span|||Recommended|96x24\ne83|e76|li||||520x64\ne84|e83|button||||520x64\ne85|e84|span|||Turn timer|72x24\ne86|e84|span||||96x32\ne87|e86|span|||30 seconds|96x32",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.023708899999999998,
+    "minutes": 8.513968765316664,
+    "queuedMinutes": 5.214451716416663,
+    "usage": {
+      "input_tokens": 2824,
+      "output_tokens": 46853,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Page title heading",
+        "description": "Page title that reads Game settings at the top of the page.",
+        "usedBy": [
+          "Game settings header"
+        ],
+        "decision": "reuse",
+        "library": "PageTitleHeading"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small status label with a short message, used for the unsaved change notice in the header and for the Recommended tag beside a setting's value.",
+        "usedBy": [
+          "Game settings header",
+          "Settings row"
+        ],
+        "decision": "reuse",
+        "library": "StatusBadge"
+      },
+      {
+        "name": "Text button",
+        "description": "Text-labelled action button used for Save changes and Discard changes in the save bar.",
+        "usedBy": [
+          "Save and discard bar"
+        ],
+        "decision": "reuse",
+        "library": "TextButton"
+      },
+      {
+        "name": "Section heading",
+        "description": "Category title with a settings count shown beside it.",
+        "usedBy": [
+          "Settings category section"
+        ],
+        "decision": "reuse",
+        "library": "SectionHeading"
+      },
+      {
+        "name": "Card frame",
+        "description": "Bounded container that holds a settings category's heading and its list of setting rows.",
+        "usedBy": [
+          "Settings category section"
+        ],
+        "decision": "reuse",
+        "library": "CardFrame"
+      },
+      {
+        "name": "Settings row",
+        "description": "Full-width tappable row showing a setting's name and current value, with an optional tag; repeated for each setting in a category.",
+        "usedBy": [
+          "Settings category section"
+        ],
+        "decision": "adapt",
+        "library": "DetailRow"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Setting name shown as a label with its current value, inside each settings row.",
+        "usedBy": [
+          "Settings row"
+        ],
+        "decision": "reuse",
+        "library": "LabelValuePair"
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Sync status\",\"description\":\"New page-specific status line below the two-column layout, at the bottom of the page body (about 1144 px wide). It is plain text that reads Synced to Studio Mac 12 min ago and sits outside the save and discard bar, which holds only buttons.\",\"contains\":[\"p: Synced to Studio Mac 12 min ago\"],\"holdsWhole\":[\"p\"],\"section\":true},{\"name\":\"Page title heading\",\"description\":\"Page title that reads Game settings at the top of the page.\",\"contains\":[\"h1: Game settings\"],\"holdsWhole\":[\"h1\"],\"enlarged\":4},{\"name\":\"Status badge\",\"description\":\"Small status label with a short message, used for the unsaved change notice in the header and for the Recommended tag beside a setting's value.\",\"contains\":[\"span: 1 unsaved change\",\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Text button\",\"description\":\"Text-labelled action button used for Save changes and Discard changes in the save bar.\",\"contains\":[\"button: Save changes\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Section heading\",\"description\":\"Category title with a settings count shown beside it.\",\"contains\":[\"h2: Atlas\",\"span: 8 settings\"],\"holdsWhole\":[\"h2\",\"span\"]}]",
+    "images": [
+      "57ff4728dc7c9c36321869e5e51860889b964694a1c62b44cd5df8665f6cb347",
+      "8c0be8973fb15b7feb5f33a2b7cdea6e17ac04554fb2a068900b7d0fc1eb3182",
+      "1bb3633b06518ce8a00f19c3b407c4c754fe2a4ae266b92914d23bed3a6ab6cc",
+      "699e1f03d7a2677964f47f136c02c309e41a75bf66d72a5dee1aed334cce377d",
+      "18520a1e4f565361c6ecc214d5800682eaf4b06497218a18f91cf2bca21d44f8"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0051591,
+    "minutes": 11.098327011649994,
+    "queuedMinutes": 10.385041964783333,
+    "usage": {
+      "input_tokens": 3056,
+      "output_tokens": 9707,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Sync status",
+        "problem": "none",
+        "reason": "The crop shows the whole plain-text line 'Synced to Studio Mac 12 min ago' with its descenders intact and only free space around it. No save bar, buttons, or other content is included."
+      },
+      {
+        "name": "Page title heading",
+        "problem": "none",
+        "reason": "The full 'Game settings' heading is visible, including the descender of the g, with only free margin around it. No neighbouring content is included."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "The whole pill is visible with rounded ends intact, showing the leading dot and the text '1 unsaved change'. The dot is the badge's own indicator, and no other element is included."
+      },
+      {
+        "name": "Text button",
+        "problem": "none",
+        "reason": "The whole 'Save changes' button is visible, with its rounded corners and white label intact. No Discard button or save bar is included."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Both the 'Atlas' heading and the '8 settings' count beside it are fully visible, with no clipping at the edges. No other content is included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

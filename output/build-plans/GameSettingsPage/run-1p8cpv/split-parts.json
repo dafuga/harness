@@ -1,0 +1,11 @@
+[
+  {
+    "parent": "Settings category section",
+    "reason": "holds a repeated group together with its frame",
+    "children": [
+      "Settings category section row"
+    ],
+    "reused": [],
+    "unsplit": []
+  }
+]
