@@ -4254,7 +4254,14 @@
         ],
         "module": "hub.component.shared-primitives-action-button",
         "registered": "f97d7e376c1ffca2a7b411539c12cab44d34645e",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
+        }
       },
       {
         "name": "Header",
