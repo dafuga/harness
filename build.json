@@ -3869,7 +3869,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.30497553000000005,
   "inventoryMinutes": 0.03523285671666666,
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
@@ -4085,6 +4085,18 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.07113914771666702
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed ace9e50002bf738deb43f4f7108deeb67a5b2693",
+            "minutes": 12.756055671583333,
+            "costUsd": 0.30497553000000005,
+            "turns": 1,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "action": "edit",
@@ -4100,7 +4112,11 @@
           "added": [
             "packages/hub/test/components/shared-primitives/icon-button.hub-work-dialog.test.ts"
           ]
-        }
+        },
+        "checkpoint": "ace9e50002bf738deb43f4f7108deeb67a5b2693",
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Work list toolbar",
