@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
+import { duplicateSharedReuseFault } from './dedupeSharedReuse';
 import { mainSharedOverlapFault } from './mainSharedHygiene';
 import { chatBubbleAsCardFault } from './messageBubbleRole';
 import { duplicateStateVariantFault } from './rowStateVariants';
@@ -147,6 +148,7 @@ export function sharedPlanFault(
 		() => duplicateStatusBadgeFault(plan, elements, vis),
 		() => duplicateStateVariantFault(plan, elements, vis),
 		() => singleUseLibraryWrapperFault(plan, elements, vis),
+		() => duplicateSharedReuseFault(plan, vis),
 		() => mainSharedOverlapFault(plan, elements, vis),
 		() => missingLibraryMatchFault(plan, elements, vis)
 	];
