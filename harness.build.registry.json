@@ -353,14 +353,14 @@
 				"packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
 				"packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
 				"packages/hub/test/components/shared-primitives/label-value-pair.vault-settings-page.test.ts",
-				"packages/hub/test/components/shared-primitives/label-value-pair.new-device-code-page.test.ts"
+				"packages/hub/test/components/shared-primitives/label-value-pair.vault-import-dialog.test.ts"
 			],
-			"owner": "NewDeviceCodePage",
+			"owner": "VaultImportDialog",
 			"status": "EXISTING",
 			"branch": "build/integration-4dec",
-			"commit": "ca7890cde503c697f6f33665e42be702ad719c66",
-			"receipt": "cb69e9e4384564517a8ef51c414b65c03117b38ba12bd48360d13f57685fe7b8",
-			"at": "2026-12-07T08:14:22.808Z",
+			"commit": "36d6066c051bf56c64066d20bc4650ccc4e138ff",
+			"receipt": "a08e27304301949db234f86c639d88f92dab7994d564c0b5e32b095695adf337",
+			"at": "2026-12-07T09:53:37.209Z",
 			"aliases": [
 				"LabelAndValuePair",
 				"DeviceLabelAndValuePair"
