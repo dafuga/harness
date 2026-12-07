@@ -752,12 +752,16 @@
           "component": "MemberListRow",
           "target": "packages/hub/src/components/shared-primitives/MemberListRow.svelte",
           "owner": "HubMembersPage",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "8aab8ededecb76347a1fa77c47d1e7b0d00ace37",
+          "published": true
         },
         "checkpoint": "c5cb5406976318d2e1582729cb634d8006b742fa",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "4d45b0300324bbfb2b4dcb16af0cc4ba29974284"
       },
       {
         "name": "Role chip",
@@ -1017,14 +1021,16 @@
           "component": "StatusBadge",
           "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
           "owner": "xsfsb8",
-          "branch": "share/xsfsb8-status-badge-metadata",
-          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
-          "state": "differs"
+          "branch": "build/integration-4dec",
+          "commit": "a2d68a2b50c6b007cedbefa0f6a7347e0052a09a",
+          "state": "reuse",
+          "published": true
         },
         "checkpoint": "f3ea28647ab11a83edacb20fbcaf2153b6855c9c",
         "way": "write",
         "step": "haiku-write-3",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "4d45b0300324bbfb2b4dcb16af0cc4ba29974284"
       },
       {
         "name": "Members title and invite",
