@@ -3869,7 +3869,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.14382593,
   "inventoryMinutes": 0.04333118175,
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
@@ -4085,6 +4085,18 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.07767416091666673
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed 05882673747840230a3fe1a092a07c0893abb051",
+            "minutes": 9.873591745966666,
+            "costUsd": 0.14382593,
+            "turns": 1,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "action": "edit",
@@ -4100,7 +4112,11 @@
           "added": [
             "packages/hub/test/components/shared-primitives/status-filter-chip.hub-work-dialog.test.ts"
           ]
-        }
+        },
+        "checkpoint": "05882673747840230a3fe1a092a07c0893abb051",
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "SegmentedControl",
