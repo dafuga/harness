@@ -20,7 +20,7 @@ export const designSplitBudgets = {
 	maxSectionCallPromptChars: 11_000,
 	maxSectionsPerArtboard: 6,
 	maxReviewImagesPerCall: 2,
-	maxCompactBriefChars: 3_000,
+	maxCompactBriefChars: 6_200,
 	maxSharedCssHintChars: 1_200,
 	maxSectionSourceChars: 4_200
 } as const;

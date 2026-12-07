@@ -110,6 +110,7 @@ export function renderSharedShell(
 ): SharedShellLayout {
 	const { sidebar: activeNav, phoneTab: activeTab } = requireShellSelection(target);
 	const headerLockSel = [
+		".hub-shell-content > :not(.card):not(article):not([role='dialog']):not([aria-modal='true'])",
 		'.hub-shell-content > header',
 		".hub-shell-content > :not(.card):not(article):not([role='dialog']):not([aria-modal='true']) > header",
 		'.hub-shell-content > .topbar',

@@ -78,7 +78,7 @@ function definedTokenNames(css: string): string[] {
 function sharedShellTokenPrompt(shell: NonNullable<LayoutAsk['sharedShell']>): string {
 	const allowed = definedTokenNames(`${shell.lightTokensCss}\n${shell.darkTokensCss}`);
 	if (!allowed.length) return sharedShellWritten;
-	return `${sharedShellWritten}\nAllowed CSS custom properties injected by the shell (use ONLY these --* token names; never invent undefined --hx-* variables): ${allowed.join(', ')}.`;
+	return `${sharedShellWritten}\nAllowed CSS custom properties injected by the shell (use ONLY these --* token names; never invent undefined --hx-* variables; for filled primary buttons pair background: var(--hx-color-primary) with color: var(--hx-color-primary-contrast), never var(--hx-color-primary-fill) with var(--hx-color-primary-contrast)): ${allowed.join(', ')}.`;
 }
 
 const shellComposer =

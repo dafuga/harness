@@ -59,3 +59,32 @@ export function sanitizeDrawnHtml(html: string): string {
 		.replace(/<form\b([^>]*)>/gi, (_m, attrs: string) => `<div${cleanFormAttrs(attrs)}>`)
 		.replace(/<\/form\s*>/gi, '</div>');
 }
+
+/** Whether a design target explicitly names a standalone modal, dialog, sheet, or drawer. */
+export function isOverlayDesignTarget(target: string): boolean {
+	return /(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(
+		target.replace(/^the page\s+/i, '').trim()
+	);
+}
+
+/** Strips inline modal/dialog sections from resting non-overlay page outlines. */
+export function filterOutlineSections<T extends { id: string; title: string; kind: string }>(
+	target: string,
+	sections: T[]
+): T[] {
+	if (isOverlayDesignTarget(target)) return sections;
+	const kept = sections.filter((s) => s.kind !== 'dialog');
+	return kept.length >= 1 ? kept : sections;
+}
+
+const structuralFixRe =
+	/\binline\b[^.\n]*\bform\b|\bone main piece\b|\b(?:second|three) main\b|\bstacked\b[^.\n]*\bsheet|\bempty shell\b|\bchanges structure by size\b/i;
+
+export const needsFreshSplitOutline = (fixText?: string): boolean =>
+	Boolean(fixText && structuralFixRe.test(fixText));
+
+export function healSharedCssForFix(sharedCss: string, fix?: string): string {
+	if (!fix || !/\bempty\s+(?:vertical\s+)?gap\b|\baspect-ratio\b|\btall\s+fixed\b/i.test(fix))
+		return sharedCss;
+	return sharedCss.replace(/\baspect-ratio\s*:\s*1(?:\s*\/\s*1)?\s*;?/gi, '');
+}

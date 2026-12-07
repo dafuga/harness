@@ -3,7 +3,13 @@ import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { climb } from './designReferenceDrawing';
-import { runDesignWave, sanitizeDrawnHtml } from './designConcurrency';
+import {
+	filterOutlineSections,
+	healSharedCssForFix,
+	needsFreshSplitOutline,
+	runDesignWave,
+	sanitizeDrawnHtml
+} from './designConcurrency';
 import { checkArtboard } from './designReferenceArtboards';
 import { renderedCheck } from './designReferenceRender';
 import { adaptSharedCssForSize } from './designSectionCss';
@@ -63,39 +69,54 @@ export function isDesignCallLimitMessage(message: string) {
 	return /ran past the call limit|gave no answer within/i.test(message);
 }
 
-async function resolveOutline(
+function extractedOutlineResult(
 	ask: LayoutAsk,
-	tools: DrawTools,
-	ctx: Pick<SplitDrawContext, 'size' | 'allowedTokens' | 'images'>
-): Promise<{ outline: ArtboardOutline; existingResults?: SectionDrawResult[] }> {
+	size: ArtboardSize,
+	fixText?: string
+): { outline: ArtboardOutline; existingResults?: SectionDrawResult[] } | undefined {
+	if (needsFreshSplitOutline(fixText)) return undefined;
 	const sourceHtml = ask.fix
 		? extractEmbeddedHtml(ask.fix).html
 		: (ask.existingHtml ?? extractEmbeddedHtml(ask.brief).html);
 	const extracted = sourceHtml
 		? extractDesignSections(sourceHtml, { sharedCssOnly: !ask.fix })
 		: undefined;
-	if (extracted && extracted.sections.length >= 2) {
-		const outline: ArtboardOutline = {
-			title: `${ask.target.replace(/^the page\s+/i, '')}: ${ask.layout}`,
-			...extracted,
-			sharedCss: ask.fix
-				? extracted.sharedCss
-				: adaptSharedCssForSize(extracted.sharedCss, ctx.size, extracted.pageClass)
-		};
-		const existingResults = ask.fix
-			? extracted.sections.map((s) => ({ id: s.id, css: '', html: s.sourceHtml ?? '' }))
-			: undefined;
-		return { outline, existingResults };
-	}
+	if (!extracted || extracted.sections.length < 2) return undefined;
+	const sections = filterOutlineSections(ask.target, extracted.sections);
+	const sharedCss = ask.fix
+		? healSharedCssForFix(extracted.sharedCss, fixText)
+		: adaptSharedCssForSize(extracted.sharedCss, size, extracted.pageClass);
+	const outline: ArtboardOutline = {
+		title: `${ask.target.replace(/^the page\s+/i, '')}: ${ask.layout}`,
+		...extracted,
+		sections,
+		sharedCss
+	};
+	const existingResults = ask.fix
+		? sections.map((s) => ({ id: s.id, css: '', html: s.sourceHtml ?? '' }))
+		: undefined;
+	return { outline, existingResults };
+}
+
+async function resolveOutline(
+	ask: LayoutAsk,
+	tools: DrawTools,
+	ctx: Pick<SplitDrawContext, 'size' | 'allowedTokens' | 'images'>
+): Promise<{ outline: ArtboardOutline; existingResults?: SectionDrawResult[] }> {
+	const fixText = ask.fix ? extractEmbeddedHtml(ask.fix).text : undefined;
+	const reused = extractedOutlineResult(ask, ctx.size, fixText);
+	if (reused) return reused;
+	const outlineAsk = fixText ? { ...ask, brief: `${ask.brief}\n\n${fixText}` } : ask;
 	const step = {
 		stage: ask.layout,
 		part: 'outline',
 		...(ask.model ? { model: ask.model } : {}),
-		prompt: outlinePrompt(ask, ctx.size, ctx.allowedTokens),
+		prompt: outlinePrompt(outlineAsk, ctx.size, ctx.allowedTokens),
 		images: ctx.images,
 		schema: artboardOutlineSchema
 	};
-	return { outline: await climb(tools.session, step, () => {}) };
+	const planned = await climb(tools.session, step, () => {});
+	return { outline: { ...planned, sections: filterOutlineSections(ask.target, planned.sections) } };
 }
 
 async function drawOneSection(
