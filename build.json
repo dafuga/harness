@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 0,
   "inventoryMinutes": 0.07786054566666667,
-  "status": "build-blocked",
+  "status": "registering-target",
   "taskBuild": {
     "plan": "output/build-plans/NewDeviceCodePage/run-s9Ibfh",
     "target": "packages/hub/src/routes/(accounts-access)/devices/new/+page.svelte",
@@ -39,7 +39,17 @@
         "task": "build-fjmtsm7y9g-card-frame",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The design's look could not be read for any part of NewDeviceCodePage: newPage: Target page, context or browser has been closed. No part can be judged against the design, so no part work was started. Re-plan the page (harness plan page NewDeviceCodePage) and build again.",
+            "cause": "contract",
+            "minutes": 0.02902211239999997
+          }
+        ],
         "registry": {
           "mark": "reuse-existing",
           "component": "CardFrame",
