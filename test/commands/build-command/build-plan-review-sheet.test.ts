@@ -173,13 +173,14 @@ test('runPartsSheetReview prompt allows parent page sections composing smaller s
 			inputs: { prompt: string };
 		};
 		const { prompt } = recorded.inputs;
-		expect(prompt).not.toMatch(/overlapping\/contained crops/i);
+		expect(prompt).not.toMatch(/overlapping\/contained crops|rule 7:\s*NEW collection/i);
 		expect(prompt).toMatch(/DO NOT flag.*parent-section composition/i);
 		expect(prompt).toMatch(/larger page part.*smaller shared child/i);
 		expect(prompt).toMatch(/same whole element\/container/i);
 		expect(prompt).toMatch(/Work list/i);
 		expect(prompt).toMatch(/Capacity status == Card frame/i);
 		expect(prompt).toMatch(/SessionCard selected row/i);
+		expect(prompt).toMatch(/Due now.*DO NOT flag.*rule-7.*already-approved design.*match:\s*null/i);
 	}));
 
 test('duplicatePictureFaults allows parent page sections composing smaller shared child components', () => {
