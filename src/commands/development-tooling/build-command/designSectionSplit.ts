@@ -9,6 +9,7 @@ import {
 	packSectionBlocks,
 	sanitizeOverlaySectionCss,
 	sanitizeOverlaySectionHtml,
+	sanitizeOverlaySharedCss,
 	unwrapNestedContainers
 } from './designOverlaySplit';
 import {
@@ -145,15 +146,26 @@ export function compactDesignBrief(brief: string): string {
 export function assembleSectionArtboard(
 	outline: { title: string; pageClass: string; sharedCss: string },
 	sections: SectionDrawResult[],
-	options: { size: ArtboardSize; hasSharedShell: boolean; isOverlay?: boolean }
+	options: {
+		size: ArtboardSize;
+		hasSharedShell: boolean;
+		isOverlay?: boolean;
+		themeTokensCss?: string;
+	}
 ): { title: string; html: string } {
 	const isOverlay = isOverlayArtboardTitle(outline.title, options.isOverlay);
 	const sectionCss = sections.map((s) => ({
 		id: s.id,
 		css: isOverlay ? sanitizeOverlaySectionCss(s.css, sections.length) : s.css
 	}));
-	const extraBaseCss = isOverlay ? buildOverlayBaseCss(options.size, options.hasSharedShell) : '';
-	const style = buildSectionStyleTag(outline.sharedCss, sectionCss, options.size, {
+	const extraBaseCss = isOverlay
+		? buildOverlayBaseCss(options.size, options.hasSharedShell, options.themeTokensCss)
+		: '';
+	const sharedCss =
+		isOverlay && !options.hasSharedShell
+			? sanitizeOverlaySharedCss(outline.sharedCss)
+			: outline.sharedCss;
+	const style = buildSectionStyleTag(sharedCss, sectionCss, options.size, {
 		pageClass: outline.pageClass,
 		extraBaseCss
 	});

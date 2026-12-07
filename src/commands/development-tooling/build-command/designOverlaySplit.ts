@@ -30,10 +30,22 @@ export function sanitizeOverlaySectionCss(css: string, sectionCount: number): st
 		.replace(/\binset\s*:\s*0(?:px)?\b/gi, 'inset: auto');
 }
 
+/** Strips `--hx-color-*` redefinitions from `:root` blocks in standalone overlay `sharedCss` so canonical contrast tokens win. */
+export function sanitizeOverlaySharedCss(css: string): string {
+	return css.replace(/:root(?:\[[^\]]*\])?\s*\{[^}]*\}/gi, (block) =>
+		block.replace(/--hx-color-[\w-]+\s*:[^;{}]+;?/gi, '')
+	);
+}
+
 /** Base responsive scrim and single-card/bottom-sheet framing CSS for standalone overlay artboards. */
-export function buildOverlayBaseCss(size: ArtboardSize, hasSharedShell: boolean): string {
+export function buildOverlayBaseCss(
+	size: ArtboardSize,
+	hasSharedShell: boolean,
+	themeTokensCss?: string
+): string {
 	const isPhone = size.width <= 480;
-	const tokens = hasSharedShell ? '' : overlayFallbackTokensCss;
+	const resolvedTokens = themeTokensCss?.trim() ? themeTokensCss : overlayFallbackTokensCss;
+	const tokens = hasSharedShell ? '' : resolvedTokens;
 	const justify = isPhone ? 'flex-end' : 'center';
 	const pad = isPhone ? '24px 0 0' : '24px';
 	const radius = isPhone ? '20px 20px 0 0' : '16px';
@@ -46,7 +58,13 @@ export function buildOverlayBaseCss(size: ArtboardSize, hasSharedShell: boolean)
 }
 
 export function firstWrapperClass(body: string): string {
-	const m = /^<(?:div|main|section)\b[^>]*\bclass=["']([^"']+)["']/i.exec(body.trim());
+	const trimmed = body.trim();
+	const inner =
+		/^<div\b[^>]*\bclass=["']hx-overlay-scrim["'][^>]*>\s*<(?:div|main|section)\b[^>]*\bclass=["']([^"']+)["']/i.exec(
+			trimmed
+		);
+	if (inner) return inner[1].trim().split(/\s+/)[0];
+	const m = /^<(?:div|main|section)\b[^>]*\bclass=["']([^"']+)["']/i.exec(trimmed);
 	return m ? m[1].trim().split(/\s+/)[0] : 'hx-page';
 }
 
@@ -79,14 +97,26 @@ function tokenNamesFromCss(css: string): string[] {
 	return [...names].sort();
 }
 
+/** Resolves allowed `--hx-*` token names and standalone overlay `:root` token CSS. */
+export async function resolveOverlayDesignTokens(
+	ask: LayoutAsk
+): Promise<{ allowedTokens: string[]; themeTokensCss?: string }> {
+	if (ask.sharedShell) {
+		return {
+			allowedTokens: tokenNamesFromCss(
+				`${ask.sharedShell.lightTokensCss}\n${ask.sharedShell.darkTokensCss}`
+			)
+		};
+	}
+	if (!isOverlayDesignTarget(ask.target)) return { allowedTokens: [] };
+	const tokens = await loadThemeTokens(ask.root);
+	const themeTokensCss = `${tokens.light}\n${tokens.dark}`;
+	return { allowedTokens: tokenNamesFromCss(themeTokensCss), themeTokensCss };
+}
+
 /** Resolves allowed `--hx-*` token names from either the shared Hub shell or repo token files for standalone overlays. */
 export async function resolveAllowedDesignTokens(ask: LayoutAsk): Promise<string[]> {
-	if (ask.sharedShell) {
-		return tokenNamesFromCss(`${ask.sharedShell.lightTokensCss}\n${ask.sharedShell.darkTokensCss}`);
-	}
-	if (!isOverlayDesignTarget(ask.target)) return [];
-	const tokens = await loadThemeTokens(ask.root);
-	return tokenNamesFromCss(`${tokens.light}\n${tokens.dark}`);
+	return (await resolveOverlayDesignTokens(ask)).allowedTokens;
 }
 
 export function inferSectionKind(id: string, html: string): DesignSectionSpec['kind'] {

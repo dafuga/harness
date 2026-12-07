@@ -175,6 +175,7 @@ export async function drawSplitLayout(ask: LayoutAsk, tools: DrawTools, ctx: Spl
 		const opts = {
 			size: ctx.size,
 			hasSharedShell: Boolean(ask.sharedShell),
+			themeTokensCss: ctx.themeTokensCss,
 			isOverlay: Boolean(
 				ask.target && /(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(ask.target)
 			)

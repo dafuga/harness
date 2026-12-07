@@ -43,6 +43,7 @@ export interface ExtractedDesignDoc {
 export interface SplitDrawContext {
 	size: ArtboardSize;
 	allowedTokens: string[];
+	themeTokensCss?: string;
 	images: Buffer[];
 	compose: <T extends { title: string; html: string }>(made: T) => T;
 	compare?: Parameters<typeof renderedCheck>[2]['compare'];
