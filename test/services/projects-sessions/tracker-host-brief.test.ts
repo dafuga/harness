@@ -185,3 +185,21 @@ test('a brief for a long-running item stays small and never sends a session to t
 	expect(short).toContain('only note');
 	expect(short).not.toContain('earlier notes');
 });
+
+test('shared check queue fix briefs say to clean the live queue before waiting on a check', () => {
+	const queueItem = {
+		...item,
+		title: 'harness#1052: shared check queue 2nd worker + lease renewal'
+	};
+	const brief = formatTrackerHostBrief(queueItem, 'Finish by running tracker done.');
+	expect(brief).toContain('## Shared check queue work: clean the live queue first');
+	expect(brief).toContain('does not stop the process holding the queue');
+	expect(brief).toContain('Never wait on your own check while the queue has finished nothing');
+	expect(formatTrackerHostBrief(item, 'Finish by running tracker done.')).not.toContain(
+		'clean the live queue first'
+	);
+	const retro = { ...item, title: 'Retro: MB2 shared-check queue jammed ~2h' };
+	expect(formatTrackerHostBrief(retro, 'Done.')).toContain('clean the live queue first');
+	const other = { ...item, title: 'Hub: show the land queue position' };
+	expect(formatTrackerHostBrief(other, 'Done.')).not.toContain('clean the live queue first');
+});

@@ -9,6 +9,7 @@ import type { CheckSnapshot } from './checkExecution.types';
 import { assignBrowserTestPorts } from './checkPorts';
 import { runUnitAcrossHosts } from './checkPrimaryDispatch';
 import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
+import { trackCheckStep } from './checkStall';
 import {
 	isPlaywrightBatchCheck,
 	isRootUnitCheck,
@@ -39,8 +40,10 @@ export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 			async (context) => {
 				started = true;
 				await snapshot.beforeStart();
-				return await runUnitAcrossHosts(snapshot, check, (shard) =>
-					invokeCheck(snapshot, context, shard, workers)
+				return await trackCheckStep(() =>
+					runUnitAcrossHosts(snapshot, check, (shard) =>
+						invokeCheck(snapshot, context, shard, workers)
+					)
 				);
 			},
 			{ signal, env, waitTimeoutMs }

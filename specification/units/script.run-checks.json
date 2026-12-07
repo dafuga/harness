@@ -20,17 +20,21 @@
 			"scripts/shared-checks/checkGit.ts",
 			"scripts/shared-checks/checkGitHub.ts",
 			"scripts/shared-checks/checkGitHub.types.ts",
+			"scripts/shared-checks/checkHousekeeping.ts",
 			"scripts/shared-checks/checkInvocation.ts",
 			"scripts/shared-checks/checkLease.ts",
+			"scripts/shared-checks/checkOrphans.ts",
 			"scripts/shared-checks/checkPlanning.ts",
 			"scripts/shared-checks/checkPorts.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
 			"scripts/shared-checks/checkPrimaryShard.ts",
 			"scripts/shared-checks/checkPriority.ts",
 			"scripts/shared-checks/checkPriority.types.ts",
+			"scripts/shared-checks/checkProgressAlert.ts",
 			"scripts/shared-checks/checkProof.ts",
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
+			"scripts/shared-checks/checkStall.ts",
 			"scripts/shared-checks/checkTrackerCli.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
@@ -74,9 +78,13 @@
 			"GitHubRun",
 			"GitHubReceipt",
 			"GitHubCheckProof",
+			"checkHousekeeping",
 			"runCheck",
 			"invokeCheck",
 			"withSharedCheckLease",
+			"listCheckProcesses",
+			"parseCheckProcesses",
+			"orphanedCheckClients",
 			"installCheckDependencies",
 			"installCheckChromium",
 			"checkPlan",
@@ -90,6 +98,8 @@
 			"ensureQueuePrioritySchema",
 			"rebalanceCheckPriorities",
 			"PendingEntry",
+			"queueStallAlertMs",
+			"alertStalledQueue",
 			"existingProof",
 			"refreshSharedProof",
 			"sharedCheckHome",
@@ -114,7 +124,13 @@
 			"backgroundArguments",
 			"checkEnvironment",
 			"checkTypeConfig",
+			"workerStallLimitMs",
+			"workerStallDetail",
+			"trackCheckStep",
+			"watchWorkerStall",
+			"stalledResults",
 			"trackerNote",
+			"trackerAlert",
 			"trackerRecordReceipt",
 			"unitTestCommand",
 			"isRootUnitCheck",
@@ -137,7 +153,10 @@
 			"CheckBatch",
 			"CheckLeaseTarget",
 			"CheckCliDependencies",
-			"CandidateRun"
+			"CandidateRun",
+			"CheckProcess",
+			"QueueStallWatch",
+			"CheckHousekeepingDependencies"
 		]
 	},
 	"contract": {
@@ -376,6 +395,11 @@
 				"required": true
 			},
 			{
+				"name": "checkHousekeeping.deps",
+				"type": "CheckHousekeepingDependencies",
+				"required": true
+			},
+			{
 				"name": "runCheck.snapshot",
 				"type": "CheckSnapshot",
 				"required": true
@@ -423,6 +447,21 @@
 			{
 				"name": "withSharedCheckLease.check",
 				"type": "(signal: AbortSignal) => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "parseCheckProcesses.table",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "orphanedCheckClients.table",
+				"type": "CheckProcess[]",
+				"required": true
+			},
+			{
+				"name": "orphanedCheckClients.uid",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -490,6 +529,11 @@
 			{
 				"name": "rebalanceCheckPriorities.db",
 				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "alertStalledQueue.watch",
+				"type": "QueueStallWatch",
 				"required": true
 			},
 			{
@@ -643,12 +687,42 @@
 				"required": true
 			},
 			{
+				"name": "trackCheckStep.step",
+				"type": "() => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "watchWorkerStall.limitMs",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "watchWorkerStall.intervalMs",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "stalledResults.batch",
+				"type": "CheckRequest[]",
+				"required": true
+			},
+			{
 				"name": "trackerNote.item",
 				"type": "string",
 				"required": true
 			},
 			{
 				"name": "trackerNote.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerAlert.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerAlert.text",
 				"type": "string",
 				"required": true
 			},
@@ -1373,6 +1447,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "checkHousekeeping",
+				"inputs": [
+					{
+						"name": "checkHousekeeping.deps",
+						"type": "CheckHousekeepingDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkHousekeeping",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "runCheck",
 				"inputs": [
 					{
@@ -1461,6 +1553,59 @@
 					{
 						"name": "withSharedCheckLease",
 						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "listCheckProcesses",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "listCheckProcesses",
+						"type": "CheckProcess[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseCheckProcesses",
+				"inputs": [
+					{
+						"name": "parseCheckProcesses.table",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseCheckProcesses",
+						"type": "CheckProcess[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "orphanedCheckClients",
+				"inputs": [
+					{
+						"name": "orphanedCheckClients.table",
+						"type": "CheckProcess[]",
+						"required": true
+					},
+					{
+						"name": "orphanedCheckClients.uid",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "orphanedCheckClients",
+						"type": "number[]"
 					}
 				],
 				"errors": [],
@@ -1631,6 +1776,24 @@
 					{
 						"name": "rebalanceCheckPriorities",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "alertStalledQueue",
+				"inputs": [
+					{
+						"name": "alertStalledQueue.watch",
+						"type": "QueueStallWatch",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "alertStalledQueue",
+						"type": "Promise<boolean>"
 					}
 				],
 				"errors": [],
@@ -2051,6 +2214,65 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackCheckStep",
+				"inputs": [
+					{
+						"name": "trackCheckStep.step",
+						"type": "() => Promise<T>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackCheckStep",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "watchWorkerStall",
+				"inputs": [
+					{
+						"name": "watchWorkerStall.limitMs",
+						"type": "number",
+						"required": false
+					},
+					{
+						"name": "watchWorkerStall.intervalMs",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchWorkerStall",
+						"type": "{ signal: AbortSignal; stop: ()"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stalledResults",
+				"inputs": [
+					{
+						"name": "stalledResults.batch",
+						"type": "CheckRequest[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stalledResults",
+						"type": "Map<string, CheckResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerNote",
 				"inputs": [
 					{
@@ -2067,6 +2289,29 @@
 				"outputs": [
 					{
 						"name": "trackerNote",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAlert",
+				"inputs": [
+					{
+						"name": "trackerAlert.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerAlert.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAlert",
 						"type": "Promise<void>"
 					}
 				],

@@ -127,6 +127,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerQueueAdmission.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerQueueFixRule.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryFlag.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryHistory.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerSecretSafetyRule.ts",
@@ -451,6 +452,8 @@
 			"automaticHostHold",
 			"transferHeldTrackerLaunch",
 			"transferDeclinedRetry",
+			"trackerQueueFixRule",
+			"needsQueueFixRule",
 			"flagRecovery",
 			"saveRecovery",
 			"maxRecoveryAttempts",
@@ -2837,6 +2840,11 @@
 			{
 				"name": "transferDeclinedRetry.observed",
 				"type": "Extract<TrackerDispatchResult, { status: 'recorded' }>",
+				"required": true
+			},
+			{
+				"name": "needsQueueFixRule.item",
+				"type": "Pick<TrackerItem, 'title' | 'notes'>",
 				"required": true
 			},
 			{
@@ -8356,6 +8364,24 @@
 				"outputs": [
 					{
 						"name": "transferDeclinedRetry",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "needsQueueFixRule",
+				"inputs": [
+					{
+						"name": "needsQueueFixRule.item",
+						"type": "Pick<TrackerItem, 'title' | 'notes'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "needsQueueFixRule",
 						"type": "boolean"
 					}
 				],

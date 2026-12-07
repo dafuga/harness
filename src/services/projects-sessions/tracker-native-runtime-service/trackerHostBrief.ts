@@ -17,6 +17,7 @@ import { trackerBriefNotes } from './trackerBriefNotes';
 import { trackerBriefSections } from './trackerBriefSections';
 import { trackerDoneProofRule } from './trackerDoneProofRule';
 import { trackerSecretSafetyRule } from './trackerSecretSafetyRule';
+import { needsQueueFixRule, trackerQueueFixRule } from './trackerQueueFixRule';
 import { trackerCpuBudgetRule } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerContextCheckpointPrefix } from './trackerWatchdogContext';
 import { trackerContextLimits } from './trackerHandoffTarget';
@@ -85,8 +86,7 @@ export function formatTrackerHostBrief(
 		`Tracker item ${id} (full ID ${item.id}).`,
 		'',
 		cpuBudget && trackerCpuBudgetRule(cpuBudget),
-		item.agent === 'harness' &&
-			`Submit commits with \`bun run check --item ${id}\` for affected checks. Use the same host queue with \`--release\` for the combined release and never start the full check directly.`,
+		trackerCheckRules(item, id),
 		risks.length > 0 &&
 			`Handle with care: ${risks.join(', ')}. Keep credentials out of output and obtain Daniel’s approval before anything irreversible.`,
 		launch,
@@ -106,6 +106,15 @@ export function formatTrackerHostBrief(
 		.filter((line) => line !== null && line !== undefined && line !== false)
 		.join('\n');
 }
+function trackerCheckRules(item: TrackerItem, id: string): string | false {
+	const rules = [
+		item.agent === 'harness' &&
+			`Submit commits with \`bun run check --item ${id}\` for affected checks. Use the same host queue with \`--release\` for the combined release and never start the full check directly.`,
+		needsQueueFixRule(item) && `\n${trackerQueueFixRule}\n`
+	].filter(Boolean);
+	return rules.length > 0 && rules.join('\n');
+}
+
 function trackerOpenQuestion(item: TrackerItem) {
 	if (!isTrackerAwaitingAnswer(item)) return undefined;
 	return 'An unanswered Tracker question remains open. Continue independent work and preserve any approval gates.';

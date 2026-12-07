@@ -10,6 +10,10 @@ export async function trackerNote(item: string, text: string): Promise<void> {
 	await runTrackerCli(['note', item, text]);
 }
 
+export async function trackerAlert(item: string, text: string): Promise<void> {
+	await runTrackerCli(['alert', item, text]);
+}
+
 export async function trackerRecordReceipt(
 	request: CheckRequest,
 	result: Pick<CheckResult, 'base' | 'tree' | 'testedCommit' | 'mode' | 'checks'>
