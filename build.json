@@ -67,7 +67,7 @@
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/2mv547r4np/layout-2",
           "doctor": "te1d09jftk",
-          "rows": 1
+          "rows": 2
         },
         "stages": [
           {
@@ -97,6 +97,13 @@
           "branch": "build/integration-4dec",
           "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
           "state": "reuse"
+        },
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn",
+          "rows": 2
         }
       },
       {
