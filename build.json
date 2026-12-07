@@ -4004,8 +4004,9 @@
           "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
           "owner": "HubMembersPage",
           "branch": "build/integration-4dec",
-          "commit": "a2d68a2b50c6b007cedbefa0f6a7347e0052a09a",
-          "state": "reuse"
+          "commit": "8572ca7899a3d979986a0d1d9a87683462ff02d9",
+          "state": "reuse",
+          "published": true
         },
         "stages": [
           {
@@ -4092,7 +4093,8 @@
         "checkpoint": "8f7c543158ff3c3ed6f8d396da61faff88d41441",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "77ae4626a333e7198531502adeae53c19a9922bd"
       },
       {
         "name": "StatusFilterChip",
@@ -4112,8 +4114,9 @@
           "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
           "owner": "build/integration-4dec",
           "branch": "build/integration-4dec",
-          "commit": "7bdf55be6ae324b94c44260417e0a692d2e7fa38",
-          "state": "reuse"
+          "commit": "96fda3f86c7f6f2a988b941d0f4f5759587f41c9",
+          "state": "reuse",
+          "published": true
         },
         "stages": [
           {
@@ -4188,7 +4191,8 @@
         "checkpoint": "05882673747840230a3fe1a092a07c0893abb051",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "77ae4626a333e7198531502adeae53c19a9922bd"
       },
       {
         "name": "SegmentedControl",
@@ -4309,7 +4313,10 @@
           "component": "WorkItemListRow",
           "target": "packages/hub/src/components/shared-primitives/WorkItemListRow.svelte",
           "owner": "HubWorkDialog",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "12b55239be3d7f53a5887b8ba8392776ba983c54",
+          "published": true
         },
         "stages": [
           {
@@ -4350,7 +4357,8 @@
         "checkpoint": "d9616172f7fc8d36517b113d553527c7ff5b6297",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "77ae4626a333e7198531502adeae53c19a9922bd"
       },
       {
         "name": "HubWorkDialog button",
