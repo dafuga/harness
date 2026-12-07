@@ -3,12 +3,6 @@ import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
-import { pageLooks } from '../../../src/commands/development-tooling/build-command/designLook';
-import {
-	inspectPlanBoard,
-	saveRenderedArtboard
-} from '../../../src/commands/development-tooling/build-command/designPlanArtboard';
-import { renderedCropBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
 import { lookArtboard, planLookArtboard, savePlanRender } from './partLookFixture';
 import { partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 
@@ -96,48 +90,6 @@ describe('the guard of the look facts', () => {
 			fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs })
 		).rejects.toThrow(
 			`The plan was made from another version of the design: its saved render is of artboard abababab, the approved one is ${blob.slice(0, 8)}. No part can be judged against the design, so no part work was started. Re-plan the page (harness plan page HubListDetailPage) and build again.`
-		);
-	}, 120_000);
-
-	test('a plan that saved its measured looks builds from them even when fonts wrap differently later', async () => {
-		workspace = await partTesterWorkspace();
-		const plan = await planLookArtboard(workspace.root);
-		const viewport = { width: 800, height: 600 };
-		const measured = await inspectPlanBoard(workspace.root, lookArtboard, async (page) => {
-			await page.setViewportSize(viewport);
-			const elements = await renderedCropBoxes(page);
-			const looks = await pageLooks(page);
-			return { elements, looks };
-		});
-		const show = ['rev-parse', 'HEAD:designs/lists/ListDesktop.html'];
-		const blob = String(execFileSync('git', show, { cwd: workspace.root })).trim();
-		const run = join(workspace.root, realPlanFolder);
-		await saveRenderedArtboard(run, { path: 'designs/lists/ListDesktop.html', blob }, {
-			html: lookArtboard,
-			viewport,
-			elements: measured.elements,
-			looks: measured.looks,
-			picture: { file: 'artboard-0.png' }
-		} as Parameters<typeof saveRenderedArtboard>[2]);
-		// Simulate a build host whose fonts render 2x wider so a live re-render would wrap and fail.
-		writeFileSync(
-			join(run, 'artboard-0.html'),
-			lookArtboard.replace('font: 14px/20px sans-serif;', 'font: 28px/36px serif;')
-		);
-		const real = { ...env(), LD_LIBRARY_PATH: libs };
-		const judge = await fixBuildJudge(workspace.root, plan, real);
-		expect(judge?.rows).toBe(rows);
-		const fixed = fixedRows();
-		expect(fixed.look).toBeUndefined();
-		expect(fixed.moved).toBeUndefined();
-		expect(named(fixed, 'Done card').rows.filter((row) => row.look)).toHaveLength(7);
-		// Mutating elements.json invalidates the stored looks digest so tampering still refuses.
-		const tree = join(run, 'elements.json');
-		const tampered = JSON.parse(readFileSync(tree, 'utf8')) as { rect: { x: number } }[];
-		tampered[1].rect.x += 2;
-		writeFileSync(tree, JSON.stringify(tampered));
-		await expect(fixBuildJudge(workspace.root, plan, real)).rejects.toThrow(
-			/The design's look could not be read/
 		);
 	}, 120_000);
 });

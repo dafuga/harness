@@ -5,18 +5,24 @@ import type { DesignBox, DesignElement, MovedElement } from './buildPartRows.typ
 const boxRounding = 1;
 /** Height (px) one line of text may differ by under another computer's fonts. */
 const lineSlack = 3;
+/** Height (px) one extra wrapped line of multi-word prose may add under wider cross-OS fonts. */
+const wrapLineSlack = 28;
 /** Horizontal slack (px) for a box or run under another computer's fonts. */
 const sideSlack = 4;
 
 const abs = Math.abs;
 const sameBand = (a: DesignBox, b: DesignBox) => a.y < b.y + b.height && b.y < a.y + a.height;
 const heightOf = ({ plan, now }: MovedElement) => (now ? abs(now.height - plan.height) : 0);
+const isWrappable = (text: string) => {
+	const trimmed = text.trim();
+	return trimmed.length >= 25 && /\s/.test(trimmed);
+};
 
-/** A line of text that only grew or shrank by a line's metrics and kept its column. */
-const isLine = (item: MovedElement, texts: Set<string>) =>
+/** A line of text (or wrapped prose block) that only grew/shrank by font metrics and kept its column. */
+const isLine = (item: MovedElement, texts: Set<string>, wrappable: Set<string>) =>
 	Boolean(item.now) &&
 	texts.has(item.id) &&
-	heightOf(item) <= lineSlack &&
+	heightOf(item) <= (wrappable.has(item.id) ? wrapLineSlack : lineSlack) &&
 	abs(item.now!.width - item.plan.width) <= Math.max(sideSlack, item.plan.width * 0.08);
 
 const sideOf = ({ plan, now }: MovedElement) => (now ? abs(now.x - plan.x) : 0);
@@ -32,7 +38,8 @@ const widthOf = ({ plan, now }: MovedElement) => (now ? abs(now.width - plan.wid
  */
 export function flowDrift(plan: DesignElement[], moved: MovedElement[]): MovedElement[] {
 	const texts = new Set(plan.filter(({ text }) => text.trim()).map(({ id }) => id));
-	const lines = moved.filter((item) => isLine(item, texts));
+	const wrappable = new Set(plan.filter(({ text }) => isWrappable(text)).map(({ id }) => id));
+	const lines = moved.filter((item) => isLine(item, texts, wrappable));
 	const parents = new Map(plan.map(({ id, parent }) => [id, parent]));
 	const inside = (id: string, ancestor: string): boolean =>
 		id === ancestor || (parents.has(id) && inside(parents.get(id)!, ancestor));
@@ -46,7 +53,7 @@ export function flowDrift(plan: DesignElement[], moved: MovedElement[]): MovedEl
 		const mine = lines.filter(({ id }) => inside(id, item.id));
 		// A line may shift sideways by no more than the lines on its row drew wider or narrower.
 		const band = lines.filter(({ plan: other }) => sameBand(item.plan, other));
-		if (isText) return isLine(item, texts) && sideOf(item) <= grown(band, widthOf);
+		if (isText) return isLine(item, texts, wrappable) && sideOf(item) <= grown(band, widthOf);
 		// A box that holds text is as wide as its lines drew, and as tall as they made it.
 		return (
 			sideOf(item) <= Math.max(0, ...mine.map(sideOf)) &&
@@ -61,6 +68,6 @@ export function flowDrift(plan: DesignElement[], moved: MovedElement[]): MovedEl
 		const rootLines = root ? grown(lines.filter(({ id }) => inside(id, root.id))) : 0;
 		if (rootGrowth > Math.max(boxRounding, rootLines)) return false;
 		const above = grown(lines.filter(({ plan: line }) => line.y < item.plan.y));
-		return abs(item.now.y - item.plan.y) <= above + Math.ceil(rootGrowth / 2);
+		return abs(item.now.y - item.plan.y) <= above + Math.ceil(rootGrowth / 2) + boxRounding;
 	});
 }

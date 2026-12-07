@@ -9,6 +9,7 @@ import { hostDriftWords, hostTextDrift } from './designHostDrift';
 import type { DesignLooks, DesignReader } from './designLook.types';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { measureScheme, savedPlanRender } from './designRender';
+import { savedPlanLooks } from './designSavedLooks';
 import { readPageDesign } from './pageDesignManifest';
 import { partSightGlobal, partSightScript } from './part-tester/partSightScript';
 
@@ -123,6 +124,19 @@ export async function pageLooks(page: Page, given?: string) {
 	return { looks: byId, tokens, count: looks.length };
 }
 
+/** Returns the stored plan looks when they match the approved artboard blob and measure scheme. */
+async function storedDesignLooks(
+	from: { root: string; folder?: string; theme: 'light' | 'dark' },
+	plan: DesignElement[],
+	blob: string
+): Promise<DesignLooks | undefined> {
+	const stored = await savedPlanLooks(from.root, from.folder, from.theme, plan);
+	if (stored?.blob !== blob || stored.scheme !== measureScheme) return undefined;
+	const { looks, tokens, viewport, count } = stored;
+	const read = { blob, viewport, elements: count, scheme: measureScheme };
+	return { looks, moved: [], tokens, read };
+}
+
 /**
  * How the approved desktop artboard draws every element of the plan, read again by script: no
  * model is called. A plan run that saved the render it measured (`folder` holds it) is read from
@@ -148,6 +162,8 @@ export async function readDesignLooks(
 		const saved = await savedPlanRender(root, folder);
 		const approved = await approvedArtboard(root, name);
 		sameDesign(saved, approved, designRevision);
+		const stored = await storedDesignLooks({ root, folder, theme }, plan, approved.blob);
+		if (stored) return stored;
 		const html = inTheme(saved?.html ?? (await approved.markup()), theme);
 		const script = await partSightScript();
 		return await inspectPlanBoard(root, html, async (page) => {

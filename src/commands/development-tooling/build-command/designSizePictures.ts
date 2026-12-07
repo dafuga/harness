@@ -7,8 +7,10 @@ import { elementBoxes } from './designCropCandidates';
 import type { CropRect } from './designCropCandidates.types';
 import { narrowView, phoneRows } from './designPhone';
 import { phoneOwners } from './designPhoneShares';
+import { pageLooks } from './designLook';
 import { showArtboard } from './designPlanArtboard';
 import { replaceCrop, savePicture } from './designPlanPictures';
+import { savePlanLooks } from './designSavedLooks';
 import type {
 	DarkBoards,
 	PutImage,
@@ -32,6 +34,7 @@ function captureOf({ design, review, stages, ...asked }: SizeAsked): SizeCapture
 	return {
 		...{ page: asked.page, run: asked.run, name: asked.name, boards: asked.boards },
 		paths: design.artboards.map((artboard) => artboard.path),
+		primaryBlob: design.artboards[0]?.blob,
 		...{ crops: review.pictures, visual: review.visual },
 		sections: stages.main.sections.map((section) => section.name),
 		layouts: asked.boards[0].layouts
@@ -50,7 +53,7 @@ function sizeBoards({ boards, paths }: Pick<SizeCapture, 'boards' | 'paths'>): S
 }
 
 /** Every artboard that draws a dark theme, pictured in it beside its light picture. */
-async function darkBoards({ page, run, boards }: SizeCapture): Promise<DarkBoards> {
+async function darkBoards({ page, run, boards, primaryBlob }: SizeCapture): Promise<DarkBoards> {
 	const dark: DarkBoards = new Map();
 	for (const [index, board] of boards.entries()) {
 		if (!drawsDark(board.html)) continue;
@@ -58,6 +61,15 @@ async function darkBoards({ page, run, boards }: SizeCapture): Promise<DarkBoard
 		const bytes = await page.screenshot({ animations: 'disabled' });
 		const { file, name } = board.picture;
 		dark.set(index, await savePicture(run, darkFile(file), name, bytes));
+		if (index === 0 && primaryBlob) {
+			const meta = {
+				blob: primaryBlob,
+				viewport: board.viewport,
+				theme: 'dark' as const,
+				elements: board.elements
+			};
+			await savePlanLooks(run, meta, await pageLooks(page));
+		}
 	}
 	return dark;
 }
