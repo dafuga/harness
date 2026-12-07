@@ -1,0 +1,795 @@
+<!doctype html><meta name="artboard-size" content="834x1194"><style>
+.game-mechanics-page{display:flex;flex-direction:column;gap:16px;box-sizing:border-box}
+/* harness-shared-css:start */
+.game-mechanics-page{display:flex;flex-direction:column;gap:16px;box-sizing:border-box}
+
+:root { color-scheme: light; --hx-bg: #f6f6f3; --hx-surface: #ffffff; --hx-text: #1d1d1b; --hx-text-muted: #66665f; --hx-border: #deded7; --hx-chip-bg: #ecece6; --hx-accent: #2f5bd3; --hx-accent-text: #ffffff; --hx-focus: #2f5bd3; --hx-radius: 12px; --hx-space: 32px; --hx-target: 44px; } :root[data-theme="dark"] { color-scheme: dark; --hx-bg: #111214; --hx-surface: #1a1b1e; --hx-text: #ededea; --hx-text-muted: #a2a29b; --hx-border: #34353a; --hx-chip-bg: #27282c; --hx-accent: #9db8ff; --hx-accent-text: #101726; --hx-focus: #9db8ff; } .game-mechanics-page { box-sizing: border-box; width: 100%; max-width: 80rem; margin: 0 auto; padding: var(--hx-space); background: var(--hx-bg); color: var(--hx-text); }
+
+:root {
+  color-scheme: light;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-text-muted: #66665f;
+  --hx-color-border: #deded7;
+  --hx-color-accent: #2f5bd3;
+  --hx-color-accent-text: #ffffff;
+  --hx-color-focus: #2f5bd3;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-surface-card: #1a1b1e;
+  --hx-color-text: #ededea;
+  --hx-color-text-muted: #a2a29b;
+  --hx-color-border: #34353a;
+  --hx-color-accent: #9db8ff;
+  --hx-color-accent-text: #101726;
+  --hx-color-focus: #9db8ff;
+}
+
+.gm-header {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--hx-color-text);
+}
+
+.gm-header__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--hx-color-text);
+  overflow-wrap: break-word;
+}
+
+.gm-header__actions {
+  flex: 1 1 360px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gm-search {
+  flex: 1 1 240px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--hx-target);
+  padding: 0 14px;
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text);
+  border: 1px solid var(--hx-color-border);
+  border-radius: var(--hx-radius);
+}
+
+.gm-search:focus-within {
+  outline: 2px solid var(--hx-color-focus);
+  outline-offset: 2px;
+}
+
+.gm-search__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--hx-color-text-muted);
+}
+
+.gm-search__input {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--hx-color-text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.25;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.gm-search__input::placeholder {
+  color: var(--hx-color-text-muted);
+  opacity: 1;
+}
+
+.gm-btn-primary {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: var(--hx-target);
+  margin: 0;
+  padding: 0 18px;
+  border: 1px solid var(--hx-color-accent);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-accent);
+  color: var(--hx-color-accent-text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gm-btn-primary:hover {
+  filter: brightness(0.95);
+}
+
+.gm-btn-primary:focus-visible {
+  outline: 2px solid var(--hx-color-focus);
+  outline-offset: 2px;
+}
+
+.gm-btn-primary__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+:root {
+  color-scheme: light;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-text-muted: #66665f;
+  --hx-color-border: #deded7;
+  --hx-color-chip-bg: #ecece6;
+  --hx-color-accent: #2f5bd3;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-surface-card: #1a1b1e;
+  --hx-color-text: #ededea;
+  --hx-color-text-muted: #a2a29b;
+  --hx-color-border: #34353a;
+  --hx-color-chip-bg: #27282c;
+  --hx-color-accent: #9db8ff;
+}
+
+.mechanic-tiles,
+.mechanic-tiles *,
+.mechanic-tiles *::before,
+.mechanic-tiles *::after {
+  box-sizing: border-box;
+}
+
+.mechanic-tiles {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--hx-color-text);
+}
+
+.mechanic-tiles__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mechanic-tiles__item {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.mechanic-tile {
+  appearance: none;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--hx-color-border);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mechanic-tile:hover {
+  border-color: var(--hx-color-accent);
+}
+
+.mechanic-tile:focus-visible {
+  outline: 2px solid var(--hx-focus);
+  outline-offset: 2px;
+}
+
+.mechanic-tile__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mechanic-tile__name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.mechanic-tile__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--hx-color-chip-bg);
+  color: var(--hx-color-accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.mechanic-tile__desc {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--hx-color-text-muted);
+  overflow-wrap: break-word;
+}
+
+.mechanic-tiles__empty {
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--hx-color-text-muted);
+}
+
+.mechanic-tiles__empty[hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .mechanic-tiles__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+:root {
+  color-scheme: light;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-text-muted: #66665f;
+  --hx-color-border: #deded7;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-surface-card: #1a1b1e;
+  --hx-color-text: #ededea;
+  --hx-color-text-muted: #a2a29b;
+  --hx-color-border: #34353a;
+}
+
+#sync-status {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--hx-color-text-muted);
+}
+
+#sync-status p {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--hx-color-text-muted);
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) and (max-width: 900px) {
+  #sync-status p {
+    font-size: 0.9375rem;
+  }
+}
+/* harness-shared-css:end */
+:root {
+  color-scheme: light;
+  --hx-color-page: #f6f6f3;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-text-muted: #66665f;
+  --hx-color-border: #deded7;
+  --hx-color-accent: #2f5bd3;
+  --hx-color-accent-text: #ffffff;
+  --hx-color-focus: #2f5bd3;
+  min-height: 100%;
+  background: var(--hx-color-page);
+  color: var(--hx-color-text);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-page: #111214;
+  --hx-color-surface-card: #1a1b1e;
+  --hx-color-text: #ededea;
+  --hx-color-text-muted: #a2a29b;
+  --hx-color-border: #34353a;
+  --hx-color-accent: #9db8ff;
+  --hx-color-accent-text: #101726;
+  --hx-color-focus: #9db8ff;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--hx-color-page);
+}
+
+.game-mechanics-page {
+  min-height: 100vh;
+  background: var(--hx-color-page);
+  color: var(--hx-color-text);
+}
+
+.gm-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.gm-header__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--hx-color-text);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.gm-header__actions {
+  flex: 1 1 360px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gm-search {
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--hx-target, 44px);
+  padding: 0 14px;
+  border: 1px solid var(--hx-color-border);
+  border-radius: var(--hx-radius, 12px);
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text-muted);
+}
+
+.gm-search:focus-within {
+  outline: 2px solid var(--hx-color-focus);
+  outline-offset: 2px;
+}
+
+.gm-search__icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+.gm-search__input {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--hx-color-text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.3;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+}
+
+.gm-search__input::placeholder {
+  color: var(--hx-color-text-muted);
+  opacity: 1;
+}
+
+.gm-btn-primary {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: var(--hx-target, 44px);
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--hx-radius, 12px);
+  background: var(--hx-color-accent);
+  color: var(--hx-color-accent-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gm-btn-primary:focus-visible {
+  outline: 2px solid var(--hx-color-focus);
+  outline-offset: 2px;
+}
+
+.gm-btn-primary__icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+:root {
+  color-scheme: light;
+  --hx-color-page-bg: #f6f6f3;
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-text-muted: #66665f;
+  --hx-color-border: #deded7;
+  --hx-color-chip-bg: #ecece6;
+  --hx-color-accent: #2f5bd3;
+  --hx-color-accent-text: #ffffff;
+  --hx-color-focus: #2f5bd3;
+  min-height: 100vh;
+  background: var(--hx-color-page-bg);
+  color: var(--hx-color-text);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-page-bg: #111214;
+  --hx-color-surface-card: #1a1b1e;
+  --hx-color-text: #ededea;
+  --hx-color-text-muted: #a2a29b;
+  --hx-color-border: #34353a;
+  --hx-color-chip-bg: #27282c;
+  --hx-color-accent: #9db8ff;
+  --hx-color-accent-text: #101726;
+  --hx-color-focus: #9db8ff;
+}
+
+.mechanic-tiles {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--hx-color-text);
+}
+
+.mechanic-tiles__grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mechanic-tiles__item {
+  flex: 0 0 calc((100% - 16px) / 2);
+  max-width: calc((100% - 16px) / 2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.mechanic-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--hx-color-border);
+  border-radius: 12px;
+  background: var(--hx-color-surface-card);
+  color: var(--hx-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.mechanic-tile:hover {
+  border-color: var(--hx-color-accent);
+}
+
+.mechanic-tile:focus-visible {
+  outline: 2px solid var(--hx-color-focus);
+  outline-offset: 2px;
+}
+
+.mechanic-tile__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mechanic-tile__name {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--hx-color-text);
+  overflow-wrap: break-word;
+}
+
+.mechanic-tile__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--hx-color-chip-bg);
+  color: var(--hx-color-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.mechanic-tile__desc {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--hx-color-text-muted);
+  overflow-wrap: break-word;
+}
+
+.mechanic-tiles__empty {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--hx-color-text-muted);
+}
+
+.mechanic-tiles__empty[hidden] {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .mechanic-tiles__item {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}
+:root {
+  color-scheme: light;
+  background: var(--hx-bg, #f6f6f3);
+  --hx-color-surface-card: #ffffff;
+  --hx-color-text: #1d1d1b;
+  --hx-color-text-muted: #66665f;
+  --hx-color-border: #deded7;
+  --hx-color-accent: #2f5bd3;
+  --hx-color-accent-text: #ffffff;
+  --hx-color-focus: #2f5bd3;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  background: var(--hx-bg, #111214);
+  --hx-color-surface-card: #1a1b1e;
+  --hx-color-text: #ededea;
+  --hx-color-text-muted: #a2a29b;
+  --hx-color-border: #34353a;
+  --hx-color-accent: #9db8ff;
+  --hx-color-accent-text: #101726;
+  --hx-color-focus: #9db8ff;
+}
+
+html {
+  min-height: 100%;
+  background: var(--hx-bg, #f6f6f3);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--hx-bg, #f6f6f3);
+}
+
+.game-mechanics-page {
+  min-height: 100vh;
+  background: var(--hx-bg, #f6f6f3);
+}
+
+#sync-status {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 834px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+#sync-status p {
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--hx-color-text-muted);
+  overflow-wrap: anywhere;
+}
+</style>
+<div class="game-mechanics-page">
+<!-- harness-section:start:header -->
+<!-- @harness-view overview -->
+<header id="header" class="gm-header" data-kind="header">
+  <h1 class="gm-header__title">Game mechanics</h1>
+  <div class="gm-header__actions">
+    <div class="gm-search" role="search" aria-label="Search mechanics" data-narrows="mechanics-grid">
+      <svg class="gm-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input class="gm-search__input" type="search" placeholder="Search mechanics" aria-label="Search mechanics" autocomplete="off" spellcheck="false">
+    </div>
+    <button type="button" class="gm-btn-primary" aria-haspopup="dialog" data-modal-trigger="shared-modal">
+      <svg class="gm-btn-primary__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M12 5v14"></path>
+        <path d="M5 12h14"></path>
+      </svg>
+      <span>New mechanic</span>
+    </button>
+  </div>
+</header>
+<!-- harness-section:end:header -->
+<!-- harness-section:start:mechanic-tiles -->
+<section id="mechanic-tiles" class="mechanic-tiles" aria-label="Game mechanics">
+  <ul class="mechanic-tiles__grid" role="list">
+    <li class="mechanic-tiles__item">
+      <button type="button" class="mechanic-tile" aria-haspopup="dialog" data-open-modal="shared-modal" data-mechanic="turn-order">
+        <span class="mechanic-tile__head">
+          <span class="mechanic-tile__name">Turn order</span>
+          <span class="mechanic-tile__badge">Recommended</span>
+        </span>
+        <span class="mechanic-tile__desc">Sets who acts first and how play passes between seats.</span>
+      </button>
+    </li>
+    <li class="mechanic-tiles__item">
+      <button type="button" class="mechanic-tile" aria-haspopup="dialog" data-open-modal="shared-modal" data-mechanic="resource-pool">
+        <span class="mechanic-tile__head">
+          <span class="mechanic-tile__name">Resource pool</span>
+        </span>
+        <span class="mechanic-tile__desc">A shared supply that players draw from and refill during play.</span>
+      </button>
+    </li>
+    <li class="mechanic-tiles__item">
+      <button type="button" class="mechanic-tile" aria-haspopup="dialog" data-open-modal="shared-modal" data-mechanic="fog-of-war">
+        <span class="mechanic-tile__head">
+          <span class="mechanic-tile__name">Fog of war</span>
+        </span>
+        <span class="mechanic-tile__desc">Players see only the areas their units can reach this round.</span>
+      </button>
+    </li>
+    <li class="mechanic-tiles__item">
+      <button type="button" class="mechanic-tile" aria-haspopup="dialog" data-open-modal="shared-modal" data-mechanic="trading">
+        <span class="mechanic-tile__head">
+          <span class="mechanic-tile__name">Trading</span>
+        </span>
+        <span class="mechanic-tile__desc">Players swap resources by agreement at set points in the turn.</span>
+      </button>
+    </li>
+    <li class="mechanic-tiles__item">
+      <button type="button" class="mechanic-tile" aria-haspopup="dialog" data-open-modal="shared-modal" data-mechanic="combat-rolls">
+        <span class="mechanic-tile__head">
+          <span class="mechanic-tile__name">Combat rolls</span>
+        </span>
+        <span class="mechanic-tile__desc">Dice decide each clash, adjusted by unit strength and terrain.</span>
+      </button>
+    </li>
+    <li class="mechanic-tiles__item">
+      <button type="button" class="mechanic-tile" aria-haspopup="dialog" data-open-modal="shared-modal" data-mechanic="victory-points">
+        <span class="mechanic-tile__head">
+          <span class="mechanic-tile__name">Victory points</span>
+          <span class="mechanic-tile__badge">Recommended</span>
+        </span>
+        <span class="mechanic-tile__desc">Points earned from objectives decide the winner at game end.</span>
+      </button>
+    </li>
+    <li class="mechanic-tiles__item">
+      <button type="button" class="mechanic-tile" aria-haspopup="dialog" data-open-modal="shared-modal" data-mechanic="event-cards">
+        <span class="mechanic-tile__head">
+          <span class="mechanic-tile__name">Event cards</span>
+        </span>
+        <span class="mechanic-tile__desc">A shuffled deck that adds surprise effects to each round.</span>
+      </button>
+    </li>
+    <li class="mechanic-tiles__item">
+      <button type="button" class="mechanic-tile" aria-haspopup="dialog" data-open-modal="shared-modal" data-mechanic="hand-limit">
+        <span class="mechanic-tile__head">
+          <span class="mechanic-tile__name">Hand limit</span>
+        </span>
+        <span class="mechanic-tile__desc">Caps how many cards a player may keep at the end of a turn.</span>
+      </button>
+    </li>
+  </ul>
+  <p class="mechanic-tiles__empty" hidden>No matches.</p>
+</section>
+<!-- harness-section:end:mechanic-tiles -->
+<!-- harness-section:start:sync-status -->
+<section id="sync-status" data-kind="status">
+  <p>Last synced 2 minutes ago on Studio Mac.</p>
+</section>
+<!-- harness-section:end:sync-status -->
+</div>
