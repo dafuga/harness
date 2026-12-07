@@ -1909,9 +1909,11 @@
 			"ProofShot",
 			"placeReach",
 			"reachAround",
+			"ownCut",
 			"likestPlace",
 			"cutPicture",
 			"PicturePlace",
+			"OwnCut",
 			"ReachClip",
 			"driftSeen",
 			"DesignDrift",
@@ -1928,11 +1930,13 @@
 			"standaloneBackgroundFailure",
 			"picturePalette",
 			"cropPieces",
+			"cropRoots",
 			"proofPieces",
 			"placesNote",
 			"placesNotes",
 			"keepPieces",
 			"sizeFailures",
+			"plannedSize",
 			"contentFailures",
 			"partReportLines",
 			"sectionsLine",
@@ -11875,6 +11879,21 @@
 				"required": false
 			},
 			{
+				"name": "ownCut.box",
+				"type": "DesignBox",
+				"required": true
+			},
+			{
+				"name": "ownCut.room",
+				"type": "number[]",
+				"required": true
+			},
+			{
+				"name": "ownCut.viewport",
+				"type": "{ width: number; height: number }",
+				"required": true
+			},
+			{
 				"name": "likestPlace.wide",
 				"type": "Picture",
 				"required": true
@@ -12065,6 +12084,16 @@
 				"required": true
 			},
 			{
+				"name": "cropRoots.crop",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "cropRoots.box",
+				"type": "DesignBox",
+				"required": true
+			},
+			{
 				"name": "proofPieces.crop",
 				"type": "string",
 				"required": true
@@ -12129,6 +12158,21 @@
 			{
 				"name": "sizeFailures.built",
 				"type": "PictureFacts",
+				"required": true
+			},
+			{
+				"name": "plannedSize.design",
+				"type": "PictureFacts",
+				"required": true
+			},
+			{
+				"name": "plannedSize.width",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "plannedSize.height",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -36463,6 +36507,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "ownCut",
+				"inputs": [
+					{
+						"name": "ownCut.box",
+						"type": "DesignBox",
+						"required": true
+					},
+					{
+						"name": "ownCut.room",
+						"type": "number[]",
+						"required": true
+					},
+					{
+						"name": "ownCut.viewport",
+						"type": "{ width: number; height: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownCut",
+						"type": "OwnCut"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "likestPlace",
 				"inputs": [
 					{
@@ -36848,6 +36920,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "cropRoots",
+				"inputs": [
+					{
+						"name": "cropRoots.crop",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "cropRoots.box",
+						"type": "DesignBox",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropRoots",
+						"type": "Promise<string[] | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "proofPieces",
 				"inputs": [
 					{
@@ -36978,6 +37073,34 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "plannedSize",
+				"inputs": [
+					{
+						"name": "plannedSize.design",
+						"type": "PictureFacts",
+						"required": true
+					},
+					{
+						"name": "plannedSize.width",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "plannedSize.height",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "plannedSize",
+						"type": "PictureFacts"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "contentFailures",

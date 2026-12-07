@@ -3,6 +3,7 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { drawLayout } from '../../../src/commands/development-tooling/build-command/designFromReferences';
 import { resolveAllowedDesignTokens } from '../../../src/commands/development-tooling/build-command/designOverlaySplit';
 import type { DrawSession } from '../../../src/commands/development-tooling/build-command/designReferenceDrawing.types';
+import { withArtboardPage } from '../../../src/commands/development-tooling/build-command/designReferenceRender';
 import { sectionPrompt } from '../../../src/commands/development-tooling/build-command/designSectionPrompts';
 import {
 	assembleSectionArtboard,
@@ -160,5 +161,53 @@ test('sectionPrompt preserves full Source HTML under 11,000-char cap and caps ov
 	expect(prompt.length).toBeLessThanOrEqual(11_000);
 	expect(prompt).toContain(tail);
 	expect(prompt).toMatch(/at most 2 columns|repeat\(2,\s*minmax\(0,\s*1fr\)\)/i);
+	expect(prompt).toMatch(/literal pixels|--hx-space-6\s*=\s*6px/i);
 	expect(prompt.toLowerCase()).not.toContain('outline');
+});
+
+test('overlay assembly keeps 20px dialog section gap, enables resting buttons, and lifts dark control borders (#1390)', async () => {
+	const assembled = assembleSectionArtboard(
+		{
+			title: 'HubAddSessionDialog: desktop',
+			pageClass: 'hub-add-session-dialog',
+			sharedCss:
+				':root{--hx-space-6:6px}.hub-add-session-dialog{display:flex;flex-direction:column;gap:var(--hx-space-6)}'
+		},
+		[
+			{ id: 'hdr', css: '', html: '<header><h1>Add session</h1></header>' },
+			{
+				id: 'body',
+				css: '.inp{border:1px solid var(--hx-color-border);background:var(--hx-color-surface-card);color:var(--hx-color-text)}',
+				html: '<div><input class="inp" type="text"></div>'
+			},
+			{
+				id: 'ftr',
+				css: '.pri{background:var(--hx-color-primary);color:var(--hx-color-primary-contrast)}.pri:disabled{opacity:.5}',
+				html: '<footer><button type="button" class="pri" disabled aria-disabled="true">Add session</button></footer>'
+			}
+		],
+		{ size: { width: 1440, height: 900 }, hasSharedShell: false }
+	);
+	await withArtboardPage(
+		browser,
+		{ html: assembled.html, size: { width: 1440, height: 900 }, theme: 'dark' },
+		async (page) => {
+			const snap = await page.evaluate(() => {
+				const doc = globalThis.document;
+				const dlg = doc.querySelector('[role="dialog"]')!;
+				const btn = doc.querySelector('button.pri') as HTMLButtonElement;
+				const inp = doc.querySelector('input.inp')!;
+				return {
+					rowGap: globalThis.getComputedStyle(dlg).rowGap,
+					disabled: btn.disabled,
+					ariaDisabled: btn.getAttribute('aria-disabled'),
+					borderColor: globalThis.getComputedStyle(inp).borderTopColor
+				};
+			});
+			expect(snap.rowGap).toBe('20px');
+			expect(snap.disabled).toBe(false);
+			expect(snap.ariaDisabled).toBeNull();
+			expect(snap.borderColor).not.toBe('rgb(31, 49, 68)');
+		}
+	);
 });
