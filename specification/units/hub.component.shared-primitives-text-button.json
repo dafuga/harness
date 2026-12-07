@@ -12,11 +12,16 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/TextButton.svelte"],
-		"symbols": ["TextButton", "example", "examples", "TextButton.denyContent"]
+		"symbols": ["TextButton", "example", "examples"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "TextButton.label",
+				"type": "string",
+				"required": true
+			},
 			{
 				"name": "TextButton.type",
 				"type": "'button' | 'submit' | 'reset'",
@@ -36,14 +41,14 @@
 				"default": false
 			},
 			{
-				"name": "TextButton.onclick",
-				"type": "(event: MouseEvent) => void",
+				"name": "TextButton.appearance",
+				"type": "'default' | 'neutral' | 'soft-primary' | 'primary' | 'solid-primary'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "default"
 			},
 			{
-				"name": "TextButton.children",
-				"type": "Snippet",
+				"name": "TextButton.onclick",
+				"type": "(event: MouseEvent) => void",
 				"required": false,
 				"default": "undefined (omitted)"
 			}
@@ -65,21 +70,7 @@
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": [],
-		"snippets": [
-			{
-				"name": "TextButton.denyContent",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "TextButton.denyContent",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			}
-		]
+		"initialization": []
 	},
 	"dependencies": [
 		{

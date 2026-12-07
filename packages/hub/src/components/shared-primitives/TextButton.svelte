@@ -2,38 +2,31 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script module lang="ts">
 	export const example = { label: 'Get a new code' };
-
 	export const examples = {
-		VaultRequestReviewDialog: {
-			appearance: 'danger' as const,
-			get children() {
-				return denyContent;
-			}
+		PrivateBrowserViewerPage: {
+			label: 'Take over',
+			appearance: 'solid-primary' as const,
+			onclick: () => undefined
 		}
 	};
 </script>
 
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-
 	let {
 		label,
 		type = 'button',
 		disabled = false,
 		busy = false,
 		appearance = 'default',
-		onclick,
-		children
+		onclick
 	}: {
+		label: string;
 		type?: 'button' | 'submit' | 'reset';
 		disabled?: boolean;
 		busy?: boolean;
+		appearance?: 'default' | 'neutral' | 'soft-primary' | 'primary' | 'solid-primary';
 		onclick?: (event: MouseEvent) => void;
-		children?: Snippet;
-	} & (
-		| { label: string; appearance?: 'default' | 'neutral' | 'soft-primary' | 'primary' }
-		| { label?: never; appearance: 'danger' }
-	) = $props();
+	} = $props();
 
 	const variantClass = $derived(
 		appearance === 'default' ? 'text-button' : `text-button text-button-${appearance}`
@@ -46,11 +39,8 @@
 	disabled={disabled || busy}
 	aria-busy={busy ? 'true' : undefined}
 	{onclick}
-	data-harness-component="text-button"
-	>{#if !children}{label}{/if}{@render children?.()}</hx-button
+	data-harness-component="text-button">{label}</hx-button
 >
-
-{#snippet denyContent()}Deny{/snippet}
 
 <style>
 	.text-button {
@@ -98,26 +88,26 @@
 		color: var(--hx-color-primary-ink);
 	}
 
-	.text-button-danger {
-		width: var(--hx-text-button-width, 77px);
+	.text-button:is(.text-button-neutral, .text-button-soft-primary, .text-button-primary):disabled {
+		cursor: not-allowed;
+		opacity: 0.4;
+	}
+
+	/* solid-primary: base-primary fill with contrast text, 96x34 with no border (the Take over action). */
+	.text-button.text-button-solid-primary {
+		width: 96px;
 		min-width: 0;
-		height: var(--hx-text-button-height, 44px);
-		padding: 0 var(--hx-space-20);
-		border-color: var(--hx-color-error-line);
-		background: var(--hx-color-surface);
-		color: var(--hx-color-error-ink);
-		font-size: var(--hx-text-button-font-size, 14px);
-		font-weight: 700;
+		height: 34px;
+		padding: 0 var(--hx-space-16);
+		border: 0;
+		border-radius: var(--hx-radius-small);
+		background: var(--hx-color-primary);
+		color: var(--hx-color-primary-contrast);
 		line-height: normal;
 		letter-spacing: normal;
 	}
 
-	.text-button:is(
-			.text-button-neutral,
-			.text-button-soft-primary,
-			.text-button-primary,
-			.text-button-danger
-		):disabled {
+	.text-button.text-button-solid-primary:disabled {
 		cursor: not-allowed;
 		opacity: 0.4;
 	}
