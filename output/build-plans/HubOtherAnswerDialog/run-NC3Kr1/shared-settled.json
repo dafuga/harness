@@ -1,0 +1,43 @@
+{
+  "components": [
+    {
+      "name": "AnswerTextarea",
+      "description": "Multi-line answer input holding the typed reply, with a 280-character limit counter shown beneath it.",
+      "usedBy": [
+        "Answer"
+      ],
+      "decision": "reuse",
+      "library": "AnswerTextarea"
+    },
+    {
+      "name": "LabeledFormRow",
+      "description": "Form row with the 'Your answer' label above the answer field.",
+      "usedBy": [
+        "Answer"
+      ],
+      "decision": "reuse",
+      "library": "LabeledFormRow"
+    },
+    {
+      "name": "ActionButton",
+      "description": "Action button labeled 'Send answer' that submits the typed answer.",
+      "usedBy": [
+        "HubOtherAnswerDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "TextButton",
+      "description": "Text button labeled 'Cancel' placed beside the send action in the dialog footer.",
+      "usedBy": [
+        "HubOtherAnswerDialog"
+      ],
+      "decision": "reuse",
+      "library": "TextButton"
+    }
+  ],
+  "notes": [
+    "SendAnswerButton: normalized label-named button to ActionButton"
+  ]
+}

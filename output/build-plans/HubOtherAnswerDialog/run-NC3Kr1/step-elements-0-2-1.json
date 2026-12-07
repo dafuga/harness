@@ -1,0 +1,38 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section or the part is a list/collection container: list the elements of that one instance only, never every place the part is drawn. For a shared list or collection part (such as a list, grid, stack, rows or menu container), select the container holding all its repeated children (or all the repeated children together so their bounding box covers the repeated set), never a single child item. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"TextButton\",\"description\":\"Text button labeled 'Cancel' placed beside the send action in the dialog footer.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne88|-|div|dialog|||560x416\ne94|e88|div||||512x72\ne95|e94|span|||Question from Atlas|480x24\ne96|e94|span|||Which environment should Cedar deploy to?|480x24\ne97|e88|div||||512x160\ne98|e97|label|||Your answer|512x24\ne99|e97|textarea|||Staging, but only after the smoke tests pass.|512x104\ne100|e97|div||||512x24\ne101|e100|span|||45 / 280|56x24\ne102|e88|div||||512x48\ne103|e102|button|||Cancel|88x48\ne104|e102|button|||Send answer|128x48",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0-2",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0004165,
+    "minutes": 0.06942535971666657,
+    "queuedMinutes": 0.00006800138333346695,
+    "usage": {
+      "input_tokens": 2170,
+      "output_tokens": 399,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "TextButton",
+        "ids": [
+          "e103"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

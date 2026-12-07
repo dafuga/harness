@@ -1,0 +1,2845 @@
+{
+  "blob": "e171af8bbf71bf31b68f115efbeafbeb611a1a22",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "elementIdScheme": "body-document-order",
+  "host": "Mac.home",
+  "theme": "dark",
+  "elementsHash": "3f7a74770111c601888a5503505a66b8fdad94518566d5b10ad97d15bf7c8e5e",
+  "tokens": {
+    "--hx-color-background": "rgb(13,26,38)",
+    "--hx-color-surface-card": "rgb(20,39,58)",
+    "--hx-color-surface-card-line": "rgb(44,66,89)",
+    "--hx-color-control": "rgb(20,39,58)",
+    "--hx-color-option": "rgb(16,31,45)",
+    "--hx-color-option-line": "rgb(44,66,89)",
+    "--hx-color-text": "rgb(242,245,250)",
+    "--hx-color-text-dialog": "rgb(242,245,250)",
+    "--hx-color-text-supporting": "rgb(203,213,225)",
+    "--hx-color-text-muted": "rgb(143,161,184)",
+    "--hx-color-border": "rgb(31,49,68)",
+    "--hx-color-border-strong": "rgb(44,66,89)",
+    "--hx-color-primary": "rgb(243,195,59)",
+    "--hx-color-on-accent": "rgb(13,26,38)",
+    "--hx-color-primary-line": "rgb(250,228,167)",
+    "--hx-color-primary-tint": "rgb(251,235,188)",
+    "--hx-color-chip-rec": "rgb(253,247,227)",
+    "--hx-color-chip-rec-text": "rgb(243,195,59)",
+    "--hx-color-warning-soft": "rgb(253,243,228)",
+    "--hx-color-warning-ink": "rgb(243,173,65)",
+    "--hx-color-selected": "rgb(254,254,255)",
+    "--hx-color-hover": "rgb(254,254,255)",
+    "--hx-color-scrim": "rgb(61,72,81)",
+    "--hx-color-shadow": "rgb(37,48,59)"
+  },
+  "looks": [
+    [
+      "e1",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 1440,
+          "height": 900
+        },
+        "style": {
+          "width": 1440,
+          "height": 900,
+          "background": "rgb(13,26,38)"
+        }
+      }
+    ],
+    [
+      "e2",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 240,
+          "height": 900
+        },
+        "style": {
+          "width": 240,
+          "height": 900,
+          "background": "rgb(13,26,38)",
+          "border": {
+            "right": {
+              "width": 1,
+              "line": "solid",
+              "colour": "rgb(31,49,68)"
+            }
+          },
+          "padding": [
+            20,
+            16,
+            20,
+            16
+          ]
+        }
+      }
+    ],
+    [
+      "e3",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e4",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            28,
+            0,
+            34,
+            0,
+            41,
+            0,
+            47,
+            0,
+            53,
+            0,
+            59,
+            0,
+            66,
+            0,
+            72,
+            0,
+            78,
+            1,
+            84,
+            3,
+            89,
+            6,
+            94,
+            11,
+            97,
+            16,
+            99,
+            22,
+            100,
+            28,
+            100,
+            34,
+            100,
+            41,
+            100,
+            47,
+            100,
+            53,
+            100,
+            59,
+            100,
+            66,
+            100,
+            72,
+            99,
+            78,
+            97,
+            84,
+            94,
+            89,
+            89,
+            94,
+            84,
+            97,
+            78,
+            99,
+            72,
+            100,
+            66,
+            100,
+            59,
+            100,
+            53,
+            100,
+            47,
+            100,
+            41,
+            100,
+            34,
+            100,
+            28,
+            100,
+            22,
+            99,
+            16,
+            97,
+            11,
+            94,
+            6,
+            89,
+            3,
+            84,
+            1,
+            78,
+            0,
+            72,
+            0,
+            66,
+            0,
+            59,
+            0,
+            53,
+            0,
+            47,
+            0,
+            41,
+            0,
+            34,
+            0,
+            28,
+            1,
+            22,
+            3,
+            16,
+            6,
+            11,
+            11,
+            6,
+            16,
+            3,
+            22,
+            1,
+            28,
+            0,
+            31,
+            27,
+            31,
+            33,
+            31,
+            39,
+            31,
+            45,
+            31,
+            52,
+            31,
+            58,
+            31,
+            64,
+            31,
+            70,
+            69,
+            30,
+            69,
+            36,
+            69,
+            42,
+            69,
+            48,
+            69,
+            55,
+            69,
+            61,
+            69,
+            67,
+            69,
+            73,
+            38,
+            50,
+            44,
+            50,
+            50,
+            50,
+            56,
+            50,
+            63,
+            50,
+            69,
+            50
+          ],
+          "mark": "<svg viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"9\"/><path d=\"M10 8.5v15M22 8.5v15M10 16h12\"/></svg>",
+          "colour": "rgb(243,195,59)",
+          "others": [
+            "rgb(13,26,38)"
+          ],
+          "size": {
+            "width": 28,
+            "height": 28
+          }
+        }
+      }
+    ],
+    [
+      "e5",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e6",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e7",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 16,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(242,245,250)",
+          "fontSize": 16,
+          "fontWeight": 700,
+          "letterSpacing": -0.32,
+          "lineHeight": 24
+        }
+      }
+    ],
+    [
+      "e8",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 207,
+          "height": 44
+        }
+      }
+    ],
+    [
+      "e9",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 207,
+          "height": 44
+        }
+      }
+    ],
+    [
+      "e10",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e11",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e12",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            0,
+            40,
+            7,
+            34,
+            14,
+            29,
+            22,
+            23,
+            29,
+            17,
+            36,
+            11,
+            43,
+            5,
+            51,
+            0,
+            58,
+            6,
+            65,
+            12,
+            72,
+            18,
+            80,
+            24,
+            87,
+            30,
+            94,
+            36,
+            100,
+            42,
+            100,
+            52,
+            100,
+            61,
+            100,
+            70,
+            100,
+            80,
+            100,
+            89,
+            98,
+            98,
+            89,
+            100,
+            80,
+            100,
+            71,
+            100,
+            66,
+            95,
+            66,
+            86,
+            66,
+            77,
+            66,
+            67,
+            58,
+            65,
+            49,
+            65,
+            40,
+            65,
+            34,
+            69,
+            34,
+            79,
+            34,
+            88,
+            34,
+            97,
+            27,
+            100,
+            18,
+            100,
+            9,
+            100,
+            1,
+            96,
+            0,
+            87,
+            0,
+            78,
+            0,
+            68,
+            0,
+            59,
+            0,
+            50,
+            0,
+            40
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z\"/></svg>",
+          "colour": "rgb(143,161,184)",
+          "size": {
+            "width": 20,
+            "height": 20
+          }
+        }
+      }
+    ],
+    [
+      "e13",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e14",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(203,213,225)",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "lineHeight": 22.5
+        }
+      }
+    ],
+    [
+      "e15",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e16",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e17",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            25,
+            0,
+            34,
+            0,
+            44,
+            0,
+            53,
+            0,
+            62,
+            0,
+            71,
+            0,
+            80,
+            1,
+            89,
+            4,
+            96,
+            12,
+            100,
+            21,
+            100,
+            30,
+            100,
+            39,
+            100,
+            48,
+            100,
+            58,
+            100,
+            67,
+            100,
+            76,
+            98,
+            85,
+            92,
+            93,
+            84,
+            98,
+            75,
+            100,
+            66,
+            100,
+            56,
+            100,
+            47,
+            100,
+            38,
+            100,
+            29,
+            100,
+            20,
+            99,
+            11,
+            96,
+            4,
+            88,
+            0,
+            79,
+            0,
+            70,
+            0,
+            61,
+            0,
+            52,
+            0,
+            42,
+            0,
+            33,
+            0,
+            24,
+            2,
+            15,
+            8,
+            7,
+            16,
+            2,
+            25,
+            0,
+            28,
+            51,
+            34,
+            58,
+            41,
+            64,
+            47,
+            62,
+            53,
+            56,
+            59,
+            49,
+            66,
+            43,
+            72,
+            36
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4\"/><path d=\"m8.5 12.2 2.4 2.4 4.6-4.8\"/></svg>",
+          "colour": "rgb(143,161,184)",
+          "size": {
+            "width": 20,
+            "height": 20
+          }
+        }
+      }
+    ],
+    [
+      "e18",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e19",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e20",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(203,213,225)",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "lineHeight": 22.5
+        }
+      }
+    ],
+    [
+      "e21",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e22",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e23",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            17,
+            65,
+            17,
+            56,
+            17,
+            47,
+            17,
+            38,
+            17,
+            29,
+            19,
+            20,
+            23,
+            13,
+            30,
+            6,
+            37,
+            2,
+            46,
+            0,
+            55,
+            0,
+            63,
+            3,
+            71,
+            8,
+            76,
+            15,
+            80,
+            23,
+            81,
+            32,
+            81,
+            41,
+            81,
+            50,
+            81,
+            59,
+            83,
+            67,
+            89,
+            74,
+            83,
+            75,
+            74,
+            75,
+            65,
+            75,
+            56,
+            75,
+            48,
+            75,
+            39,
+            75,
+            30,
+            75,
+            21,
+            75,
+            12,
+            75,
+            11,
+            72,
+            17,
+            65,
+            37,
+            88,
+            41,
+            97,
+            49,
+            100,
+            57,
+            97,
+            61,
+            88
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.8h-14z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/></svg>",
+          "colour": "rgb(143,161,184)",
+          "size": {
+            "width": 20,
+            "height": 20
+          }
+        }
+      }
+    ],
+    [
+      "e24",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e25",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e26",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(203,213,225)",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "lineHeight": 22.5
+        }
+      }
+    ],
+    [
+      "e27",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 207,
+          "height": 44
+        }
+      }
+    ],
+    [
+      "e28",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": true,
+        "shape": {
+          "width": 207,
+          "height": 44
+        },
+        "style": {
+          "width": 207,
+          "height": 44,
+          "background": "rgb(254,254,255)",
+          "radius": 6,
+          "padding": [
+            0,
+            12,
+            0,
+            12
+          ]
+        }
+      }
+    ],
+    [
+      "e29",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            26,
+            21,
+            36,
+            21,
+            46,
+            21,
+            57,
+            21,
+            67,
+            21,
+            77,
+            21,
+            87,
+            24,
+            94,
+            32,
+            98,
+            42,
+            98,
+            52,
+            98,
+            62,
+            98,
+            72,
+            98,
+            82,
+            93,
+            91,
+            84,
+            98,
+            74,
+            100,
+            64,
+            100,
+            54,
+            100,
+            43,
+            100,
+            33,
+            100,
+            23,
+            100,
+            13,
+            97,
+            6,
+            89,
+            2,
+            79,
+            2,
+            69,
+            2,
+            59,
+            2,
+            49,
+            2,
+            39,
+            7,
+            29,
+            16,
+            23,
+            26,
+            21,
+            50,
+            0,
+            50,
+            11,
+            35,
+            55,
+            67,
+            55
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"5\" y=\"7.5\" width=\"14\" height=\"11.5\" rx=\"3.5\"/><path d=\"M12 4.5v3M9.5 12.5h1M13.5 12.5h1\"/></svg>",
+          "colour": "rgb(243,195,59)",
+          "size": {
+            "width": 20,
+            "height": 20
+          }
+        }
+      }
+    ],
+    [
+      "e30",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e31",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e32",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(242,245,250)",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "lineHeight": 22.5
+        }
+      }
+    ],
+    [
+      "e33",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e34",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e35",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            0,
+            16,
+            4,
+            8,
+            14,
+            6,
+            23,
+            6,
+            33,
+            6,
+            41,
+            10,
+            47,
+            17,
+            55,
+            20,
+            65,
+            20,
+            74,
+            20,
+            83,
+            20,
+            93,
+            20,
+            100,
+            27,
+            100,
+            36,
+            100,
+            45,
+            100,
+            55,
+            100,
+            64,
+            100,
+            74,
+            100,
+            83,
+            96,
+            92,
+            87,
+            94,
+            78,
+            94,
+            68,
+            94,
+            59,
+            94,
+            49,
+            94,
+            40,
+            94,
+            30,
+            94,
+            21,
+            94,
+            11,
+            94,
+            3,
+            91,
+            0,
+            82,
+            0,
+            73,
+            0,
+            63,
+            0,
+            54,
+            0,
+            44,
+            0,
+            35,
+            0,
+            25,
+            0,
+            16
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 7.5A1.5 1.5 0 0 1 5.5 6H10l2 2.2h6.5A1.5 1.5 0 0 1 20 9.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z\"/></svg>",
+          "colour": "rgb(143,161,184)",
+          "size": {
+            "width": 20,
+            "height": 20
+          }
+        }
+      }
+    ],
+    [
+      "e36",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e37",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(203,213,225)",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "lineHeight": 22.5
+        }
+      }
+    ],
+    [
+      "e38",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e39",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e40",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            22,
+            9,
+            31,
+            9,
+            41,
+            9,
+            50,
+            9,
+            60,
+            9,
+            69,
+            9,
+            79,
+            9,
+            88,
+            12,
+            95,
+            18,
+            100,
+            27,
+            100,
+            36,
+            100,
+            45,
+            100,
+            55,
+            100,
+            64,
+            100,
+            74,
+            99,
+            83,
+            95,
+            92,
+            87,
+            98,
+            78,
+            100,
+            69,
+            100,
+            59,
+            100,
+            50,
+            100,
+            40,
+            100,
+            31,
+            100,
+            21,
+            100,
+            12,
+            98,
+            5,
+            91,
+            0,
+            83,
+            0,
+            73,
+            0,
+            64,
+            0,
+            54,
+            0,
+            45,
+            0,
+            36,
+            1,
+            26,
+            5,
+            18,
+            13,
+            11,
+            22,
+            9,
+            0,
+            41,
+            9,
+            41,
+            19,
+            41,
+            28,
+            41,
+            37,
+            41,
+            47,
+            41,
+            56,
+            41,
+            66,
+            41,
+            75,
+            41,
+            84,
+            41,
+            94,
+            41,
+            28,
+            0,
+            28,
+            9,
+            28,
+            19,
+            72,
+            3,
+            72,
+            13,
+            72,
+            22
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5.5\" width=\"16\" height=\"14.5\" rx=\"3.5\"/><path d=\"M4 10.5h16M8.5 3.5v4M15.5 3.5v4\"/></svg>",
+          "colour": "rgb(143,161,184)",
+          "size": {
+            "width": 20,
+            "height": 20
+          }
+        }
+      }
+    ],
+    [
+      "e41",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e42",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e43",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(203,213,225)",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "lineHeight": 22.5
+        }
+      }
+    ],
+    [
+      "e44",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e45",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e46",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            24,
+            12,
+            32,
+            12,
+            41,
+            12,
+            50,
+            12,
+            58,
+            12,
+            67,
+            12,
+            76,
+            12,
+            84,
+            14,
+            90,
+            21,
+            91,
+            29,
+            91,
+            38,
+            91,
+            47,
+            91,
+            56,
+            91,
+            64,
+            91,
+            73,
+            91,
+            82,
+            90,
+            90,
+            85,
+            97,
+            76,
+            100,
+            68,
+            100,
+            59,
+            100,
+            50,
+            100,
+            42,
+            100,
+            33,
+            100,
+            24,
+            100,
+            16,
+            98,
+            10,
+            91,
+            9,
+            82,
+            9,
+            74,
+            9,
+            65,
+            9,
+            56,
+            9,
+            48,
+            9,
+            39,
+            9,
+            30,
+            10,
+            22,
+            15,
+            14,
+            24,
+            12,
+            39,
+            0,
+            49,
+            0,
+            58,
+            0,
+            67,
+            3,
+            68,
+            13,
+            65,
+            22,
+            56,
+            24,
+            47,
+            24,
+            38,
+            23,
+            32,
+            15,
+            32,
+            6,
+            39,
+            0,
+            32,
+            56,
+            41,
+            56,
+            49,
+            56,
+            58,
+            56,
+            66,
+            56,
+            39,
+            76,
+            47,
+            76,
+            56,
+            76
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><rect x=\"5\" y=\"5\" width=\"14\" height=\"15\" rx=\"2.5\"/><rect x=\"9\" y=\"3\" width=\"6\" height=\"4\" rx=\"1.2\"/><path d=\"M9 12.5h6M9 16h4\"/></svg>",
+          "colour": "rgb(143,161,184)",
+          "size": {
+            "width": 20,
+            "height": 20
+          }
+        }
+      }
+    ],
+    [
+      "e47",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e48",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e49",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e50",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(203,213,225)",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "lineHeight": 22.5
+        }
+      }
+    ],
+    [
+      "e51",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e52",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e53",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e54",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            64,
+            50,
+            61,
+            59,
+            54,
+            66,
+            46,
+            68,
+            37,
+            66,
+            30,
+            59,
+            28,
+            50,
+            30,
+            41,
+            37,
+            35,
+            46,
+            32,
+            54,
+            35,
+            61,
+            41,
+            64,
+            50,
+            46,
+            0,
+            46,
+            9,
+            46,
+            91,
+            46,
+            100,
+            4,
+            50,
+            87,
+            50,
+            96,
+            50,
+            17,
+            21,
+            74,
+            78,
+            80,
+            85,
+            17,
+            79,
+            74,
+            22,
+            81,
+            15
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M6.1 17.9l1.6-1.6M16.3 7.7l1.6-1.6\"/></svg>",
+          "colour": "rgb(143,161,184)",
+          "size": {
+            "width": 20,
+            "height": 20
+          }
+        }
+      }
+    ],
+    [
+      "e55",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e56",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e57",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(203,213,225)",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "lineHeight": 22.5
+        }
+      }
+    ],
+    [
+      "e58",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 1200,
+          "height": 80
+        }
+      }
+    ],
+    [
+      "e59",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 1200,
+          "height": 80
+        },
+        "style": {
+          "width": 1200,
+          "height": 80,
+          "background": "rgb(13,26,38)",
+          "padding": [
+            20,
+            40,
+            20,
+            40
+          ]
+        }
+      }
+    ],
+    [
+      "e60",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 24,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(242,245,250)",
+          "fontSize": 24,
+          "fontWeight": 600,
+          "letterSpacing": -0.48,
+          "lineHeight": 28.8
+        }
+      }
+    ],
+    [
+      "e61",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 13,
+        "lines": 1,
+        "paint": [
+          "--hx-color-warning-soft"
+        ],
+        "style": {
+          "width": 135,
+          "height": 28,
+          "background": "rgb(253,243,228)",
+          "radius": "pill",
+          "padding": [
+            0,
+            10,
+            0,
+            10
+          ],
+          "colour": "rgb(243,173,65)",
+          "fontSize": 13,
+          "fontWeight": 600,
+          "letterSpacing": 0,
+          "lineHeight": 19.5
+        }
+      }
+    ],
+    [
+      "e62",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            100,
+            50,
+            99,
+            59,
+            97,
+            68,
+            93,
+            76,
+            88,
+            83,
+            81,
+            89,
+            74,
+            94,
+            65,
+            98,
+            56,
+            100,
+            48,
+            100,
+            39,
+            99,
+            30,
+            96,
+            22,
+            92,
+            15,
+            86,
+            9,
+            79,
+            5,
+            72,
+            2,
+            63,
+            0,
+            54,
+            0,
+            46,
+            2,
+            37,
+            5,
+            28,
+            9,
+            21,
+            15,
+            14,
+            22,
+            8,
+            30,
+            4,
+            39,
+            1,
+            48,
+            0,
+            56,
+            0,
+            65,
+            2,
+            74,
+            6,
+            81,
+            11,
+            88,
+            17,
+            93,
+            24,
+            97,
+            32,
+            99,
+            41,
+            100,
+            50,
+            50,
+            24,
+            50,
+            34,
+            50,
+            43,
+            52,
+            51,
+            60,
+            57,
+            68,
+            62
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.6V12l3 2\"/></svg>",
+          "colour": "rgb(243,173,65)",
+          "size": {
+            "width": 14,
+            "height": 14
+          }
+        }
+      }
+    ],
+    [
+      "e63",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e64",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e65",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 133,
+          "height": 44
+        }
+      }
+    ],
+    [
+      "e66",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 133,
+          "height": 44
+        }
+      }
+    ],
+    [
+      "e67",
+      {
+        "struck": false,
+        "border": "solid",
+        "surface": true,
+        "size": 14,
+        "lines": 1,
+        "shape": {
+          "width": 133,
+          "height": 44
+        },
+        "paint": [
+          "--hx-color-surface-card",
+          "--hx-color-control"
+        ],
+        "style": {
+          "width": 133,
+          "height": 44,
+          "background": "rgb(20,39,58)",
+          "border": {
+            "width": 1,
+            "line": "solid",
+            "colour": "rgb(44,66,89)"
+          },
+          "radius": 10,
+          "padding": [
+            0,
+            18,
+            0,
+            18
+          ],
+          "colour": "rgb(242,245,250)",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "letterSpacing": 0
+        }
+      }
+    ],
+    [
+      "e68",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            17,
+            4,
+            27,
+            4,
+            37,
+            4,
+            47,
+            4,
+            57,
+            4,
+            67,
+            4,
+            77,
+            4,
+            88,
+            4,
+            96,
+            10,
+            100,
+            19,
+            100,
+            29,
+            100,
+            39,
+            100,
+            49,
+            100,
+            59,
+            96,
+            68,
+            87,
+            73,
+            77,
+            74,
+            67,
+            74,
+            57,
+            74,
+            47,
+            74,
+            37,
+            76,
+            30,
+            83,
+            23,
+            91,
+            17,
+            96,
+            17,
+            86,
+            17,
+            76,
+            9,
+            72,
+            2,
+            65,
+            0,
+            55,
+            0,
+            45,
+            0,
+            35,
+            0,
+            25,
+            1,
+            15,
+            7,
+            7,
+            17,
+            4
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M7 4.5h10A2.5 2.5 0 0 1 19.5 7v5.5A2.5 2.5 0 0 1 17 15h-6.5L7 18.5V15a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 7 4.5z\"/></svg>",
+          "colour": "rgb(242,245,250)",
+          "size": {
+            "width": 18,
+            "height": 18
+          }
+        }
+      }
+    ],
+    [
+      "e69",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e70",
+      {
+        "struck": false,
+        "border": "solid",
+        "surface": true,
+        "shape": {
+          "width": 1120,
+          "height": 181
+        },
+        "paint": [
+          "--hx-color-surface-card",
+          "--hx-color-control"
+        ],
+        "style": {
+          "width": 1120,
+          "height": 181,
+          "background": "rgb(20,39,58)",
+          "border": {
+            "width": 1,
+            "line": "solid",
+            "colour": "rgb(44,66,89)"
+          },
+          "radius": 12,
+          "padding": [
+            28,
+            28,
+            28,
+            28
+          ]
+        }
+      }
+    ],
+    [
+      "e71",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 13,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(143,161,184)",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "lineHeight": 19.5
+        }
+      }
+    ],
+    [
+      "e72",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 14,
+        "shape": {
+          "width": 257,
+          "height": 56
+        },
+        "style": {
+          "colour": "rgb(242,245,250)",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "lineHeight": 21
+        }
+      }
+    ],
+    [
+      "e73",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 257,
+          "height": 56
+        }
+      }
+    ],
+    [
+      "e74",
+      {
+        "struck": false,
+        "border": "solid",
+        "surface": true,
+        "shape": {
+          "width": 257,
+          "height": 56
+        },
+        "paint": [
+          "--hx-color-option"
+        ],
+        "style": {
+          "width": 257,
+          "height": 56,
+          "background": "rgb(16,31,45)",
+          "border": {
+            "width": 1,
+            "line": "solid",
+            "colour": "rgb(250,228,167)"
+          },
+          "radius": 10,
+          "padding": [
+            0,
+            16,
+            0,
+            16
+          ]
+        }
+      }
+    ],
+    [
+      "e75",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(242,245,250)",
+          "fontSize": 15,
+          "fontWeight": 600,
+          "letterSpacing": 0
+        }
+      }
+    ],
+    [
+      "e76",
+      {
+        "struck": false,
+        "border": "none",
+        "surface": false,
+        "size": 11,
+        "lines": 1,
+        "paint": [
+          "--hx-color-chip-rec"
+        ],
+        "style": {
+          "width": 97,
+          "height": 22,
+          "background": "rgb(253,247,227)",
+          "radius": "pill",
+          "padding": [
+            0,
+            8,
+            0,
+            8
+          ],
+          "colour": "rgb(243,195,59)",
+          "fontSize": 11,
+          "fontWeight": 600,
+          "letterSpacing": 0
+        }
+      }
+    ],
+    [
+      "e77",
+      {
+        "struck": false,
+        "border": "solid",
+        "surface": true,
+        "shape": {
+          "width": 257,
+          "height": 56
+        },
+        "paint": [
+          "--hx-color-option"
+        ],
+        "style": {
+          "width": 257,
+          "height": 56,
+          "background": "rgb(16,31,45)",
+          "border": {
+            "width": 1,
+            "line": "solid",
+            "colour": "rgb(44,66,89)"
+          },
+          "radius": 10,
+          "padding": [
+            0,
+            16,
+            0,
+            16
+          ]
+        }
+      }
+    ],
+    [
+      "e78",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(242,245,250)",
+          "fontSize": 15,
+          "fontWeight": 600,
+          "letterSpacing": 0
+        }
+      }
+    ],
+    [
+      "e79",
+      {
+        "struck": false,
+        "border": "solid",
+        "surface": true,
+        "shape": {
+          "width": 257,
+          "height": 56
+        },
+        "paint": [
+          "--hx-color-option"
+        ],
+        "style": {
+          "width": 257,
+          "height": 56,
+          "background": "rgb(16,31,45)",
+          "border": {
+            "width": 1,
+            "line": "solid",
+            "colour": "rgb(44,66,89)"
+          },
+          "radius": 10,
+          "padding": [
+            0,
+            16,
+            0,
+            16
+          ]
+        }
+      }
+    ],
+    [
+      "e80",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(242,245,250)",
+          "fontSize": 15,
+          "fontWeight": 600,
+          "letterSpacing": 0
+        }
+      }
+    ],
+    [
+      "e81",
+      {
+        "struck": false,
+        "border": "dashed",
+        "surface": true,
+        "shape": {
+          "width": 257,
+          "height": 56
+        },
+        "paint": [
+          "--hx-color-option"
+        ],
+        "style": {
+          "width": 257,
+          "height": 56,
+          "background": "rgb(16,31,45)",
+          "border": {
+            "width": 1,
+            "line": "dashed",
+            "colour": "rgb(44,66,89)"
+          },
+          "radius": 10,
+          "padding": [
+            0,
+            16,
+            0,
+            16
+          ]
+        }
+      }
+    ],
+    [
+      "e82",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            0,
+            100,
+            10,
+            98,
+            21,
+            95,
+            31,
+            93,
+            39,
+            86,
+            47,
+            78,
+            54,
+            70,
+            62,
+            63,
+            70,
+            55,
+            77,
+            48,
+            85,
+            40,
+            92,
+            32,
+            100,
+            25,
+            98,
+            17,
+            90,
+            10,
+            83,
+            2,
+            75,
+            0,
+            68,
+            8,
+            60,
+            15,
+            52,
+            23,
+            45,
+            30,
+            37,
+            38,
+            30,
+            46,
+            22,
+            53,
+            14,
+            61,
+            7,
+            69,
+            5,
+            79,
+            2,
+            90,
+            0,
+            100,
+            66,
+            9,
+            74,
+            18,
+            82,
+            26,
+            91,
+            34
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M4.5 19.5 9 18.5 19 8.5 15.5 5 5.5 15z\"/><path d=\"m13.8 6.7 3.5 3.5\"/></svg>",
+          "colour": "rgb(203,213,225)",
+          "size": {
+            "width": 18,
+            "height": 18
+          }
+        }
+      }
+    ],
+    [
+      "e83",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e84",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e85",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(203,213,225)",
+          "fontSize": 15,
+          "fontWeight": 600,
+          "letterSpacing": 0
+        }
+      }
+    ],
+    [
+      "e86",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 13,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(143,161,184)",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "lineHeight": 19.5
+        }
+      }
+    ],
+    [
+      "e87",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 1440,
+          "height": 900
+        },
+        "style": {
+          "width": 1440,
+          "height": 900,
+          "background": "rgb(61,72,81)",
+          "padding": [
+            96,
+            24,
+            24,
+            24
+          ]
+        }
+      }
+    ],
+    [
+      "e88",
+      {
+        "struck": false,
+        "border": "solid",
+        "surface": true,
+        "shape": {
+          "width": 560,
+          "height": 415
+        },
+        "paint": [
+          "--hx-color-surface-card",
+          "--hx-color-control"
+        ],
+        "style": {
+          "width": 560,
+          "height": 415,
+          "background": "rgb(20,39,58)",
+          "border": {
+            "width": 1,
+            "line": "solid",
+            "colour": "rgb(44,66,89)"
+          },
+          "radius": 14,
+          "padding": [
+            24,
+            24,
+            24,
+            24
+          ]
+        }
+      }
+    ],
+    [
+      "e89",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e90",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 20,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(242,245,250)",
+          "fontSize": 20,
+          "fontWeight": 600,
+          "letterSpacing": 0,
+          "lineHeight": 24
+        }
+      }
+    ],
+    [
+      "e91",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e92",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "icon": {
+          "points": [
+            2,
+            0,
+            12,
+            10,
+            21,
+            19,
+            31,
+            29,
+            40,
+            38,
+            50,
+            48,
+            60,
+            57,
+            69,
+            67,
+            79,
+            76,
+            88,
+            86,
+            98,
+            95,
+            98,
+            5,
+            88,
+            14,
+            79,
+            24,
+            69,
+            33,
+            60,
+            43,
+            50,
+            52,
+            40,
+            62,
+            31,
+            71,
+            21,
+            81,
+            12,
+            90,
+            2,
+            100
+          ],
+          "mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/></svg>",
+          "colour": "rgb(143,161,184)",
+          "size": {
+            "width": 20,
+            "height": 20
+          }
+        }
+      }
+    ],
+    [
+      "e93",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e94",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "style": {
+          "width": 510,
+          "height": 69,
+          "background": "rgb(254,254,255)",
+          "radius": 10,
+          "padding": [
+            12,
+            14,
+            12,
+            14
+          ]
+        }
+      }
+    ],
+    [
+      "e95",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 13,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(143,161,184)",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "lineHeight": 19.5
+        }
+      }
+    ],
+    [
+      "e96",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 15,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(203,213,225)",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "letterSpacing": 0,
+          "lineHeight": 21
+        }
+      }
+    ],
+    [
+      "e97",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 510,
+          "height": 104
+        }
+      }
+    ],
+    [
+      "e98",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 14,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(242,245,250)",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "letterSpacing": 0,
+          "lineHeight": 21
+        }
+      }
+    ],
+    [
+      "e99",
+      {
+        "struck": false,
+        "border": "solid",
+        "surface": true,
+        "size": 15,
+        "lines": 0,
+        "shape": {
+          "width": 510,
+          "height": 104
+        },
+        "paint": [
+          "--hx-color-surface-card",
+          "--hx-color-control"
+        ],
+        "style": {
+          "width": 510,
+          "height": 104,
+          "background": "rgb(20,39,58)",
+          "border": {
+            "width": 1,
+            "line": "solid",
+            "colour": "rgb(243,195,59)"
+          },
+          "radius": 10,
+          "padding": [
+            12,
+            14,
+            12,
+            14
+          ],
+          "ring": {
+            "width": 3,
+            "colour": "rgb(251,235,188)",
+            "solid": "rgb(243,195,59)",
+            "share": 34
+          },
+          "colour": "rgb(242,245,250)",
+          "fontSize": 15,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "lineHeight": 22.5
+        },
+        "field": {
+          "name": ""
+        }
+      }
+    ],
+    [
+      "e100",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false
+      }
+    ],
+    [
+      "e101",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "size": 13,
+        "lines": 1,
+        "style": {
+          "colour": "rgb(143,161,184)",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "letterSpacing": 0,
+          "lineHeight": 19.5
+        }
+      }
+    ],
+    [
+      "e102",
+      {
+        "struck": false,
+        "border": "none",
+        "fill": "none",
+        "surface": false,
+        "shape": {
+          "width": 84,
+          "height": 44
+        }
+      }
+    ],
+    [
+      "e103",
+      {
+        "struck": false,
+        "border": "solid",
+        "surface": true,
+        "size": 14,
+        "lines": 1,
+        "shape": {
+          "width": 84,
+          "height": 44
+        },
+        "paint": [
+          "--hx-color-surface-card",
+          "--hx-color-control"
+        ],
+        "style": {
+          "width": 84,
+          "height": 44,
+          "background": "rgb(20,39,58)",
+          "border": {
+            "width": 1,
+            "line": "solid",
+            "colour": "rgb(44,66,89)"
+          },
+          "radius": 10,
+          "padding": [
+            0,
+            18,
+            0,
+            18
+          ],
+          "colour": "rgb(242,245,250)",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "letterSpacing": 0
+        }
+      }
+    ],
+    [
+      "e104",
+      {
+        "struck": false,
+        "border": "solid",
+        "fill": {
+          "hue": 44
+        },
+        "surface": true,
+        "size": 14,
+        "lines": 1,
+        "shape": {
+          "width": 125,
+          "height": 44
+        },
+        "paint": [
+          "--hx-color-primary",
+          "--hx-color-chip-rec-text"
+        ],
+        "style": {
+          "width": 125,
+          "height": 44,
+          "background": "rgb(243,195,59)",
+          "border": {
+            "width": 1,
+            "line": "solid",
+            "colour": "rgb(243,195,59)"
+          },
+          "radius": 10,
+          "padding": [
+            0,
+            18,
+            0,
+            18
+          ],
+          "colour": "rgb(13,26,38)",
+          "fontSize": 14,
+          "fontWeight": 600,
+          "letterSpacing": 0
+        }
+      }
+    ]
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"Atlas question source\",\"description\":\"Supplies the open Atlas question that this dialog is answering, including the prompt text and an identifier that the answer submission can target. Read-only; holds no answer state.\",\"usedBy\":[\"HubOtherAnswerDialog\"]},{\"name\":\"Other answer draft store\",\"description\":\"Holds the in-progress answer text for the open question, exposes the live character count and characters remaining against the 280-character limit, and resets when the dialog is cancelled, closed, or the answer is sent.\",\"usedBy\":[\"HubOtherAnswerDialog\"]},{\"name\":\"Answer length rules\",\"description\":\"Pure helper that defines the 280-character maximum, counts answer characters, and reports whether an answer can be sent (non-empty after trimming and within the limit). Shared by the draft store and the submission client so both apply the same rule.\",\"usedBy\":[\"Other answer draft store\",\"Atlas answer submission client\"]}]\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot \n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog sn\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Projec\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's \n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/utils/accounts-access/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0028757,
+    "minutes": 0.35358809166666666,
+    "queuedMinutes": 0.004258703466666703,
+    "usage": {
+      "input_tokens": 2547,
+      "output_tokens": 5242,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Atlas question source",
+        "description": "Supplies the open Atlas question that this dialog is answering, including the prompt text and an identifier that the answer submission can target. Read-only; holds no answer state.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Other answer draft store",
+        "description": "Holds the in-progress answer text for the open question, exposes the live character count and characters remaining against the 280-character limit, and resets when the dialog is cancelled, closed, or the answer is sent.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Answer length rules",
+        "description": "Pure helper that defines the 280-character maximum, counts answer characters, and reports whether an answer can be sent (non-empty after trimming and within the limit). Shared by the draft store and the submission client so both apply the same rule.",
+        "usedBy": [
+          "Other answer draft store",
+          "Atlas answer submission client"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}
