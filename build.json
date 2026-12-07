@@ -4097,6 +4097,17 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 8d6d54e80562869ba00162a2a9c26e9cb307038086e846b8a5fb94dbbabe732b: 1 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (Both pictures show the same \"Show done\" pill button with the same text, light grey fill, and thin rounded border, and any difference is only slight crop or rendering variation that a person viewing them side by side at normal size would not notice.)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "action": "edit",
@@ -4111,6 +4122,18 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/status-filter-chip.hub-work-dialog.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-filter-chip.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-filter-chip.hub-work-dialog.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
         },
         "checkpoint": "05882673747840230a3fe1a092a07c0893abb051",
