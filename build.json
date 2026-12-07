@@ -83,10 +83,10 @@
             "stage": "contracts",
             "actor": "harness build prepare",
             "result": "fail",
-            "costUsd": 0,
             "detail": "The design's look could not be read for any part of HubWorkDialog: evaluate: Target crashed. No part can be judged against the design, so no part work was started. Re-plan the page (harness plan page HubWorkDialog) and build again.",
-            "cause": "contract",
-            "minutes": 0.024529003766666665
+            "minutes": 0.024529003766666665,
+            "costUsd": 0,
+            "cause": "contract"
           }
         ],
         "registry": {
@@ -97,13 +97,6 @@
           "branch": "build/integration-4dec",
           "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
           "state": "reuse"
-        },
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "plan",
-          "action": "escalate",
-          "why": "the plan stopped it before any coder turn",
-          "rows": 2
         }
       },
       {
@@ -178,7 +171,7 @@
           "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
           "owner": "build/integration-4dec",
           "branch": "build/integration-4dec",
-          "commit": "0b4887d5c69340f5dde95cd182d9c04df2f2c8cb",
+          "commit": "3043c7b8b7ac330e716f7ccb6e6cf0774db46429",
           "state": "reuse"
         }
       },
