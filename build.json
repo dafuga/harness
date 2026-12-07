@@ -4063,8 +4063,9 @@
           "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
           "owner": "PrivateBrowserViewerPage",
           "branch": "build/integration-4dec",
-          "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0",
-          "state": "reuse"
+          "commit": "064d715c7c3e8638d0e089c33a098ee41b2229b9",
+          "state": "reuse",
+          "published": true
         },
         "stages": [
           {
@@ -4139,7 +4140,8 @@
         "checkpoint": "ace9e50002bf738deb43f4f7108deeb67a5b2693",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "5ccd135abd95b1b1dc78c17a558404a0b19cdf62"
       },
       {
         "name": "Work list toolbar",
