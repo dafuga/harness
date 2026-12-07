@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { designCanvasPublisher } from '../../../src/commands/development-tooling/build-command/designCanvasPublish';
@@ -6,6 +7,11 @@ import {
 	mockDesignTracker
 } from '../../../src/commands/development-tooling/build-command/designDrawMock';
 import { drawPageDesign } from '../../../src/commands/development-tooling/build-command/designPageDraw';
+import type { PageDrawOptions } from '../../../src/commands/development-tooling/build-command/designPageDraw.types';
+import { sectionPrompt } from '../../../src/commands/development-tooling/build-command/designSectionPrompts';
+import { visionProblems } from '../../../src/commands/development-tooling/build-command/designSelfCheckReview';
+import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
+import { seedEntitySplitCanvas } from '../../support/design-split-fixture';
 import { withTempDir, withTempRepo } from '../../support/temporary';
 import type { TemporaryRepo } from '../../support/temporary.types';
 import { approvedBy, commands, pushableRepo } from './designPageDrawFixture';
@@ -84,4 +90,120 @@ test(
 			expect(draw.asked).toEqual([]);
 		}),
 	30_000
+);
+
+test(
+	'--no-publish draws locally without pushed HEAD or tracker artifacts and writes design-sheet.png',
+	() =>
+		withTempRepo(async (repository) => {
+			repository.git('commit', '-qm', 'local only', '--allow-empty');
+			repository.git('remote', 'add', 'origin', 'https://github.com/dafuga/harness.git');
+			const tracker = mockDesignTracker();
+			const receipt = await drawPageDesign(
+				repository.root,
+				'Pilot',
+				{ publish: false } as PageDrawOptions,
+				{
+					call: tracker.call,
+					publisher: designCanvasPublisher(repository.root),
+					model: mockDesignModel('success'),
+					compareReferences: false
+				}
+			);
+			expect(receipt.status).toBe('review');
+			expect(receipt.review).toBeUndefined();
+			expect(commands(tracker.calls, 'artifact')).toEqual([]);
+			expect(commands(tracker.calls, 'flag')).toEqual([]);
+			expect(existsSync(join(repository.root, receipt.run, 'design-sheet.png'))).toBe(true);
+		}),
+	90_000
+);
+
+function parallelVisionShots(root: string) {
+	const bytes = Buffer.from(
+		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
+		'base64'
+	);
+	return ['Desktop', 'Tablet', 'Phone'].flatMap((artboard) =>
+		(['light', 'dark'] as const).map((theme) => ({
+			artboard,
+			theme,
+			path: join(root, `${artboard}.${theme}.png`),
+			bytes,
+			sha256: '0',
+			width: 390,
+			height: 844
+		}))
+	);
+}
+
+test('sectionPrompt keeps forbidden-tag rules even when inputs exceed 11k characters', () => {
+	const bigPrompt = sectionPrompt(
+		{
+			root: process.cwd(),
+			target: 'the page VaultEntriesPage',
+			layout: 'desktop',
+			pictures: [],
+			brief: 'Vault',
+			compare: false
+		},
+		{ title: 'Vault', pageClass: 'vp', sharedCss: '.vp{padding:24px}'.repeat(90), sections: [] },
+		{
+			id: 's1',
+			title: 'Entries',
+			kind: 'list',
+			spec: 'Grid',
+			sourceHtml: '<div>r</div>'.repeat(400)
+		},
+		{
+			size: { width: 1440, height: 900 },
+			allowedTokens: Array.from({ length: 260 }, (_, i) => `--hx-token-long-name-${i}`)
+		}
+	);
+	expect(bigPrompt).toMatch(/Return ONLY \{"css","html"\}.*Forbidden tags:.*<form>/s);
+});
+
+test(
+	'visionProblems parallelizes per-artboard review calls when parallelCalls is enabled',
+	() =>
+		withTempDir('design-parallel-review-', async (root) => {
+			const browser = await (await loadChromium(process.cwd())).launch();
+			try {
+				const service = await seedEntitySplitCanvas(root, 'entity-par');
+				let inFlight = 0,
+					maxInFlight = 0;
+				const call = async () => {
+					maxInFlight = Math.max(maxInFlight, ++inFlight);
+					await new Promise((r) => setTimeout(r, 40));
+					inFlight--;
+					return { costUsd: 0.01, data: { findings: [] } };
+				};
+				const session = {
+					cwd: root,
+					run: root,
+					budget: 2,
+					attempts: [],
+					splitSections: true,
+					parallelCalls: true,
+					call
+				} as never;
+				await visionProblems(
+					{
+						session,
+						browser,
+						service,
+						canvas: 'entity-par',
+						target: 'the page EntityPage',
+						round: 0
+					},
+					parallelVisionShots(root),
+					[],
+					(p) => p
+				);
+				expect(maxInFlight).toBeGreaterThanOrEqual(2);
+			} finally {
+				await browser.close();
+			}
+		}),
+	90_000
 );
