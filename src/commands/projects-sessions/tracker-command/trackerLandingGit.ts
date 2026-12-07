@@ -14,6 +14,7 @@ import {
 	verifyCheckReceipt
 } from './trackerLandingRemoteCheck';
 
+import { requireSharedChecks } from './trackerLandingMessages';
 const exec = promisify(execFile);
 const oid = z.string().regex(/^[a-f0-9]{40}$/);
 const pull = z.object({
@@ -151,7 +152,7 @@ async function runLandingCheck(
 	const { id, head, base } = target;
 	const timeout = options?.checkTimeoutMs ?? 3_600_000;
 	const maxAttempts = options?.maxCheckAttempts ?? 6;
-	await runner.command('git', ['cat-file', '-e', head + ':scripts/shared-checks.ts']);
+	await requireSharedChecks(runner.tryCommand, head);
 	assertSharedCheckScript(await runner.command('git', ['show', head + ':package.json']));
 	const expectedTree = await runner.command('git', ['rev-parse', head + '^{tree}']);
 	const local = await runCheckWithResume(
