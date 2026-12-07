@@ -4,8 +4,8 @@
 	"uid": "u_t4ddlzsb4c",
 	"kind": "component",
 	"title": "SendAnswerButton",
-	"responsibility": "Owns the SendAnswerButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the action button used to send an answer.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,22 +16,25 @@
 		"symbols": ["SendAnswerButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "SendAnswerButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible text label displayed on the send-answer button."
 			}
 		],
 		"outputs": [
 			{
 				"name": "SendAnswerButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered button markup for submitting an answer."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Preview fixture props showing the default Send answer button."
 			}
 		],
 		"errors": [],

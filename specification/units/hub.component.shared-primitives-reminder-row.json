@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-reminder-row",
 	"kind": "component",
 	"title": "ReminderRow",
-	"responsibility": "Owns the ReminderRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a single reminder with its title, due badge, metadata, and done/snooze actions.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -24,52 +24,61 @@
 		"symbols": ["ReminderRow", "example", "examples"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ReminderRow.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Title text of the reminder."
 			},
 			{
 				"name": "ReminderRow.due",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Due status label shown on the reminder row."
 			},
 			{
 				"name": "ReminderRow.meta",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Secondary metadata such as project and recurrence."
 			},
 			{
 				"name": "ReminderRow.doneLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Label for the mark-done action button."
 			},
 			{
 				"name": "ReminderRow.snoozeLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Label for the snooze action button."
 			},
 			{
 				"name": "ReminderRow.size",
 				"type": "'default' | 'compact'",
 				"required": false,
-				"default": "default"
+				"default": "default",
+				"description": "Row density variant ('default' or 'compact'); defaults to 'default'."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ReminderRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered reminder row markup with status chip and action buttons."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default preview fixture props showing a sample reminder row."
 			},
 			{
 				"name": "examples",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Named page-specific preview fixtures such as the compact HubRemindersPage row."
 			}
 		],
 		"errors": [],

@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-labeled-form-row",
 	"kind": "component",
 	"title": "LabeledFormRow",
-	"responsibility": "Owns the LabeledFormRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Wraps a labeled form control in the shared form row layout.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,23 +15,26 @@
 		"symbols": ["LabeledFormRow", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "LabeledFormRow.children",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional Svelte snippet rendered inside the form row."
 			}
 		],
 		"outputs": [
 			{
 				"name": "LabeledFormRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered form row container markup."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default preview fixture props for the labeled form row."
 			}
 		],
 		"errors": [],

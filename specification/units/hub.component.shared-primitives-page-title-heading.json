@@ -31,7 +31,8 @@
 				"name": "PageTitleHeading.variant",
 				"type": "'top-bar'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional layout variant; set to 'top-bar' when rendered inside a page top bar."
 			}
 		],
 		"outputs": [

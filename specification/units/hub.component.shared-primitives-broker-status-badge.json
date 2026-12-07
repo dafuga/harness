@@ -4,8 +4,8 @@
 	"uid": "u_wcfk2e57om",
 	"kind": "component",
 	"title": "BrokerStatusBadge",
-	"responsibility": "Owns the BrokerStatusBadge Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a compact status badge for a broker connection state.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -20,22 +20,25 @@
 		"symbols": ["BrokerStatusBadge", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "BrokerStatusBadge.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Status text shown inside the badge."
 			}
 		],
 		"outputs": [
 			{
 				"name": "BrokerStatusBadge",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered inline badge markup showing the broker status text."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Preview fixture props showing an online broker status badge."
 			}
 		],
 		"errors": [],

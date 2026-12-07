@@ -4,8 +4,8 @@
 	"uid": "u_ptsuidm22g",
 	"kind": "component",
 	"title": "HubNewProjectDialogConnectedAccountNote",
-	"responsibility": "Owns the HubNewProjectDialogConnectedAccountNote Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the connected GitHub account notice inside the Hub new project dialog.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -21,22 +21,25 @@
 		"symbols": ["HubNewProjectDialogConnectedAccountNote", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubNewProjectDialogConnectedAccountNote.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Explanatory notice text naming the connected account and permission check."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubNewProjectDialogConnectedAccountNote",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered note markup showing the connected account message."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Preview fixture props showing a sample connected account notice."
 			}
 		],
 		"errors": [],

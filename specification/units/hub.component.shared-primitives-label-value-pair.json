@@ -37,7 +37,8 @@
 				"name": "LabelValuePair.variant",
 				"type": "'identity' | 'list-row'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional presentation variant ('identity' or 'list-row'); uses default stacked style when omitted."
 			}
 		],
 		"outputs": [

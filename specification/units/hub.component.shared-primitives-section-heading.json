@@ -39,13 +39,15 @@
 				"name": "SectionHeading.variant",
 				"type": "'bar'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional layout variant; set to 'bar' for a header-bar section title."
 			},
 			{
 				"name": "SectionHeading.count",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional count string displayed beside the section heading."
 			}
 		],
 		"outputs": [

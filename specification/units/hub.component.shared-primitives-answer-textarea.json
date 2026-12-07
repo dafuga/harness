@@ -4,8 +4,8 @@
 	"uid": "u_jzuixfbb4x",
 	"kind": "component",
 	"title": "AnswerTextarea",
-	"responsibility": "Owns the AnswerTextarea Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a labeled multi-line textarea for composing a free-text answer.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,27 +16,31 @@
 		"symbols": ["AnswerTextarea", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "AnswerTextarea.placeholder",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Placeholder hint shown when the textarea is empty."
 			},
 			{
 				"name": "AnswerTextarea.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible or accessible label for the answer field."
 			}
 		],
 		"outputs": [
 			{
 				"name": "AnswerTextarea",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered labeled textarea markup."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Preview fixture props showing the default answer textarea."
 			}
 		],
 		"errors": [],

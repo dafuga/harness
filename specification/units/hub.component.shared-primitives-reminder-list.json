@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-reminder-list",
 	"kind": "component",
 	"title": "ReminderList",
-	"responsibility": "Owns the ReminderList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a list of reminder rows with an optional overflow label.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -21,27 +21,31 @@
 		"symbols": ["ReminderList", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ReminderList.rows",
 				"type": "{\n\t\t\ttitle: string;\n\t\t\tdue: string;\n\t\t\tmeta: string;\n\t\t\ttone: 'warning' | 'info' | 'grey';\n\t\t\tdoneLabel: string;\n\t\t\tsnoozeLabel: string;\n\t\t}[]",
-				"required": true
+				"required": true,
+				"description": "Reminder entries with title, due text, metadata, tone, and action button labels."
 			},
 			{
 				"name": "ReminderList.moreLabel",
 				"type": "string | null",
-				"required": true
+				"required": true,
+				"description": "Optional footer label indicating additional reminders, or null when none remain."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ReminderList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered reminder list markup containing ReminderRow items."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Preview fixture props with sample reminder rows."
 			}
 		],
 		"errors": [],

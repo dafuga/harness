@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-form-field-list",
 	"kind": "component",
 	"title": "FormFieldList",
-	"responsibility": "Owns the FormFieldList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Arranges reminder form field slots (title, area selector, and date/time fields) in a vertical stack.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,35 +15,40 @@
 		"symbols": ["FormFieldList", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "FormFieldList.reminderTitleField",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional snippet rendering the reminder title field."
 			},
 			{
 				"name": "FormFieldList.areaSelector",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional snippet rendering the area selection control."
 			},
 			{
 				"name": "FormFieldList.dateAndTimeFields",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional snippet rendering the date and time inputs."
 			}
 		],
 		"outputs": [
 			{
 				"name": "FormFieldList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered vertical form field container markup."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default preview fixture props for the form field list."
 			}
 		],
 		"errors": [],

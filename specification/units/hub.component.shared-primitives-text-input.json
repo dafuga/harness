@@ -43,13 +43,15 @@
 				"name": "TextInput.label",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional visible or accessible label associated with the text input."
 			},
 			{
 				"name": "TextInput.variant",
 				"type": "'vault-approval'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional styling variant; set to 'vault-approval' for the Vault approval layout."
 			}
 		],
 		"outputs": [

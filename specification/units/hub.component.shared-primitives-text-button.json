@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-text-button",
 	"kind": "component",
 	"title": "TextButton",
-	"responsibility": "Owns the TextButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a shared text button with configurable type, visual appearance, disabled, and busy states.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,56 +15,65 @@
 		"symbols": ["TextButton", "example", "examples"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TextButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible text label displayed inside the button."
 			},
 			{
 				"name": "TextButton.type",
 				"type": "'button' | 'submit' | 'reset'",
 				"required": false,
-				"default": "button"
+				"default": "button",
+				"description": "HTML button type attribute ('button', 'submit', or 'reset'); defaults to 'button'."
 			},
 			{
 				"name": "TextButton.disabled",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Whether the button is disabled and non-interactive."
 			},
 			{
 				"name": "TextButton.busy",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Whether the button is in an active busy/loading state."
 			},
 			{
 				"name": "TextButton.appearance",
 				"type": "'default' | 'neutral' | 'soft-primary' | 'primary' | 'solid-primary'",
 				"required": false,
-				"default": "default"
+				"default": "default",
+				"description": "Visual emphasis style ('default', 'neutral', 'soft-primary', 'primary', or 'solid-primary'); defaults to 'default'."
 			},
 			{
 				"name": "TextButton.onclick",
 				"type": "(event: MouseEvent) => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional click handler invoked when the button is activated."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TextButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered text button markup."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default preview fixture props for the text button."
 			},
 			{
 				"name": "examples",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Named page-specific preview fixtures such as the solid-primary Take over button."
 			}
 		],
 		"errors": [],

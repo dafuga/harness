@@ -4,8 +4,8 @@
 	"uid": "u_3yi5b6tej3",
 	"kind": "component",
 	"title": "BrokerStatusList",
-	"responsibility": "Owns the BrokerStatusList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a vertical list of broker status rows.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,22 +20,25 @@
 		"symbols": ["BrokerStatusList", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "BrokerStatusList.rows",
 				"type": "{ name: string; status: string }[]",
-				"required": true
+				"required": true,
+				"description": "Array of broker name and status entries to render as rows."
 			}
 		],
 		"outputs": [
 			{
 				"name": "BrokerStatusList",
-				"type": "markup"
+				"type": "markup",
+				"description": "Rendered list markup containing one BrokerStatusRow per entry."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Preview fixture props with sample online broker rows."
 			}
 		],
 		"errors": [],
