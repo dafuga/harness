@@ -2,7 +2,7 @@
 	"name": "repair-round-keeps-code",
 	"goal": "A part's repair round starts from the files its failed round left, not from the scaffold (#1362)",
 	"createdAt": "2026-12-07T19:24:27.618Z",
-	"updatedAt": "2026-12-07T19:24:27.618Z",
+	"updatedAt": "2026-12-07T19:49:27.833Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T19:31:15.396Z",
+			"evidence": "https://github.com/dafuga/harness/issues/1362: in build 1ye21rp7gq (HubWorkDialog, SegmentedControl) all three rounds' task worktrees started at the task source da33f555c8, the 9-line scaffold. Two drops: ModuleTaskService.retry requeued the task without a repair base (round 2 kept checkpoint 7c02be1beb, round 3 ignored it), and a turn stopped at the 17 min part limit threw past snapshotTaskWork, so rounds 1 and 3 kept no checkpoint at all. Expected: a round after a failed one opens the part's own files as that round left them and is told to repair them."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T19:31:53.060Z",
+			"evidence": "Missed because the round flow in build-task-retry.test.ts and build-task-stages.test.ts runs on fakePorts, whose retry and work only log calls: no test ran two rounds of one task on a real queue and looked at what the second worker's folder holds, and no brief assertion spoke of a later round. module-task-worker.test.ts covers the repair base only after an incomplete review, never after retry or an interrupted turn. Added to build-task-retry.test.ts: rounds of one task through the build's real retry port and ModuleTaskWorkerService with a fake TaskRunner (failed check, interrupted turn, write outside the module, a later build's -r2 task), and a brief assertion."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T19:32:29.495Z",
+			"evidence": "Red at 19b4e547b4: bun x vitest run test/commands/build-command/build-task-retry.test.ts fails 3 of 8: expected 'scaffold scaffold scaffold' to be 'scaffold round1 round2'; expected 'scaffold scaffold scaffold scaffold' to be 'scaffold round1 round1 scaffold'; the Pill brief does not contain 'a round after a failed one finds ... as that round left them'. Recorded with loop record --phase red."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T19:48:51.493Z",
+			"evidence": "Fix commit 4d2e4b4e6b, tests unchanged since red: ModuleTaskService.retry takes keepWork and sets the task's repairCommit to the checkpoint its last attempt kept (the build's retry port passes it; harness task retry is unchanged); ModuleTaskWorkerService keeps the allowed files of an attempt that ended in an error as a checkpoint (none when it wrote nothing or wrote outside its module); buildTaskBrief tells a later round to repair its two files."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T19:49:27.833Z",
+			"evidence": "Green at 4d2e4b4e6b: loop record --phase green passed with the red command unchanged (bun x vitest run test/commands/build-command/build-task-retry.test.ts, 8 of 8). Focused run of 37 files on the module task services and the build task flow: 254 of 254 pass."
 		},
 		{
 			"id": "siblings",
