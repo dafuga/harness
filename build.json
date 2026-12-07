@@ -3840,7 +3840,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 1.61529982,
   "inventoryMinutes": 0.12038150943333335,
   "taskBuild": {
@@ -4728,6 +4728,9 @@
           "props": "{ label, variant = 'outlined', onclick }"
         }
       ]
+    },
+    "sheet": {
+      "reason": "newPage: Target page, context or browser has been closed"
     }
   }
 }
