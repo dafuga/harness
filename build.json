@@ -4050,7 +4050,16 @@
         ],
         "module": "hub.component.planning-collaboration-hub-computer-detail-dialog-computer-health",
         "registered": "aa37f6ae55b0d7d9142cbc6106d3110e084ddba5",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn"
+        },
+        "handoff": {
+          "reason": "Tracker check failed (exit 3)."
+        }
       },
       {
         "name": "Resource usage",
