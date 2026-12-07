@@ -7,7 +7,6 @@ import {
 	mockDesignTracker
 } from '../../../src/commands/development-tooling/build-command/designDrawMock';
 import { drawPageDesign } from '../../../src/commands/development-tooling/build-command/designPageDraw';
-import type { PageDrawOptions } from '../../../src/commands/development-tooling/build-command/designPageDraw.types';
 import { sectionPrompt } from '../../../src/commands/development-tooling/build-command/designSectionPrompts';
 import { visionProblems } from '../../../src/commands/development-tooling/build-command/designSelfCheckReview';
 import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
@@ -102,7 +101,7 @@ test(
 			const receipt = await drawPageDesign(
 				repository.root,
 				'Pilot',
-				{ publish: false } as PageDrawOptions,
+				{ publish: false },
 				{
 					call: tracker.call,
 					publisher: designCanvasPublisher(repository.root),

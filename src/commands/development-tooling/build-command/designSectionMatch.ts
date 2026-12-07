@@ -32,6 +32,18 @@ export function sectionForbiddenTagFeedback(html: string): string | undefined {
 	return `Forbidden tag(s) in this section: ${list}. Fix: ${hints}.`;
 }
 
+/** Decides whether an existing section result can be kept during a targeted fix round. */
+export function keptSectionFeedback(
+	kept: SectionDrawResult | undefined,
+	redrawIds: Set<string>,
+	fallback?: string
+) {
+	if (!kept) return { reuse: false, feedback: fallback };
+	const tagFeedback = sectionForbiddenTagFeedback(kept.html);
+	if (tagFeedback) return { reuse: false, feedback: tagFeedback };
+	return { reuse: !redrawIds.has(kept.id), feedback: fallback };
+}
+
 const entityMap: Record<string, string> = {
 	'&nbsp;': ' ',
 	'&amp;': '&',

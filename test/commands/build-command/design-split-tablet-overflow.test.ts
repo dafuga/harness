@@ -141,7 +141,7 @@ test('assembleSectionArtboard clamps oversized sharedCss widths for narrow sizes
 });
 
 function answerVaultOutlineOrSection(req: RecordedDesignCall) {
-	if (/outline/i.test(req.prompt) && /sections/i.test(req.prompt)) {
+	if (/^Plan /i.test(req.prompt) && /sections/i.test(req.prompt)) {
 		return {
 			title: 'VaultEntriesPage: desktop',
 			pageClass: 've-page',

@@ -3,18 +3,15 @@ import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { climb } from './designReferenceDrawing';
-import {
-	filterOutlineSections,
-	healSharedCssForFix,
-	needsFreshSplitOutline,
-	runDesignWave,
-	sanitizeDrawnHtml
-} from './designConcurrency';
+import { filterOutlineSections, runDesignWave, sanitizeDrawnHtml } from './designConcurrency';
 import { checkArtboard } from './designReferenceArtboards';
 import { renderedCheck } from './designReferenceRender';
-import { adaptSharedCssForSize } from './designSectionCss';
-import { outlinePrompt, sectionPrompt } from './designSectionPrompts';
-import { scopedSectionFeedback, syncedDesktopFeedback } from './designSectionMatch';
+import { extractedOutlineResult, outlinePrompt, sectionPrompt } from './designSectionPrompts';
+import {
+	keptSectionFeedback,
+	scopedSectionFeedback,
+	syncedDesktopFeedback
+} from './designSectionMatch';
 import {
 	assembleSectionArtboard,
 	designSplitBudgets,
@@ -70,35 +67,6 @@ export function isDesignCallLimitMessage(message: string) {
 	return /ran past the call limit|gave no answer within/i.test(message);
 }
 
-function extractedOutlineResult(
-	ask: LayoutAsk,
-	size: ArtboardSize,
-	fixText?: string
-): { outline: ArtboardOutline; existingResults?: SectionDrawResult[] } | undefined {
-	if (needsFreshSplitOutline(fixText)) return undefined;
-	const sourceHtml = ask.fix
-		? extractEmbeddedHtml(ask.fix).html
-		: (ask.existingHtml ?? extractEmbeddedHtml(ask.brief).html);
-	const extracted = sourceHtml
-		? extractDesignSections(sourceHtml, { sharedCssOnly: !ask.fix })
-		: undefined;
-	if (!extracted || extracted.sections.length < 2) return undefined;
-	const sections = filterOutlineSections(ask.target, extracted.sections);
-	const sharedCss = ask.fix
-		? healSharedCssForFix(extracted.sharedCss, fixText)
-		: adaptSharedCssForSize(extracted.sharedCss, size, extracted.pageClass);
-	const outline: ArtboardOutline = {
-		title: `${ask.target.replace(/^the page\s+/i, '')}: ${ask.layout}`,
-		...extracted,
-		sections,
-		sharedCss
-	};
-	const existingResults = ask.fix
-		? sections.map((s) => ({ id: s.id, css: '', html: s.sourceHtml ?? '' }))
-		: undefined;
-	return { outline, existingResults };
-}
-
 async function resolveOutline(
 	ask: LayoutAsk,
 	tools: DrawTools,
@@ -149,17 +117,6 @@ async function drawOneSection(
 		section = { ...section, sourceHtml: drawn.html };
 		feedback = tagFeedback;
 	}
-}
-
-function keptSectionFeedback(
-	kept: SectionDrawResult | undefined,
-	redrawIds: Set<string>,
-	fallback?: string
-) {
-	if (!kept) return { reuse: false, feedback: fallback };
-	const tagFeedback = sectionForbiddenTagFeedback(kept.html);
-	if (tagFeedback) return { reuse: false, feedback: tagFeedback };
-	return { reuse: !redrawIds.has(kept.id), feedback: fallback };
 }
 
 async function drawInitialSections(

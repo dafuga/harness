@@ -1,13 +1,57 @@
 // @harness-uid u_kw7hf3onif
 import { hubIcons } from '../../../../packages/reports/src/utils/shared-primitives/hubIcons';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
-import { isOverlayDesignTarget } from './designConcurrency';
-import { compactDesignBrief, designSplitBudgets } from './designSectionSplit';
-import type { ArtboardOutline, DesignSectionSpec } from './designSectionSplit.types';
+import {
+	filterOutlineSections,
+	healSharedCssForFix,
+	isOverlayDesignTarget,
+	needsFreshSplitOutline
+} from './designConcurrency';
+import { adaptSharedCssForSize } from './designSectionCss';
+import {
+	compactDesignBrief,
+	designSplitBudgets,
+	extractDesignSections,
+	extractEmbeddedHtml
+} from './designSectionSplit';
+import type {
+	ArtboardOutline,
+	DesignSectionSpec,
+	SectionDrawResult
+} from './designSectionSplit.types';
 import type { LayoutAsk } from './designFromReferences.types';
 
 const clampDesignPrompt = (parts: string[]) =>
 	parts.filter(Boolean).join('\n\n').slice(0, designSplitBudgets.maxSectionCallPromptChars);
+
+export function extractedOutlineResult(
+	ask: LayoutAsk,
+	size: ArtboardSize,
+	fixText?: string
+): { outline: ArtboardOutline; existingResults?: SectionDrawResult[] } | undefined {
+	if (needsFreshSplitOutline(fixText)) return undefined;
+	const sourceHtml = ask.fix
+		? extractEmbeddedHtml(ask.fix).html
+		: (ask.existingHtml ?? extractEmbeddedHtml(ask.brief).html);
+	const extracted = sourceHtml
+		? extractDesignSections(sourceHtml, { sharedCssOnly: !ask.fix })
+		: undefined;
+	if (!extracted || extracted.sections.length < 2) return undefined;
+	const sections = filterOutlineSections(ask.target, extracted.sections);
+	const sharedCss = ask.fix
+		? healSharedCssForFix(extracted.sharedCss, fixText)
+		: adaptSharedCssForSize(extracted.sharedCss, size, extracted.pageClass);
+	const outline: ArtboardOutline = {
+		title: `${ask.target.replace(/^the page\s+/i, '')}: ${ask.layout}`,
+		...extracted,
+		sections,
+		sharedCss
+	};
+	const existingResults = ask.fix
+		? sections.map((s) => ({ id: s.id, css: '', html: s.sourceHtml ?? '' }))
+		: undefined;
+	return { outline, existingResults };
+}
 
 function tokenAndIconHint(ask: LayoutAsk, allowedTokens: string[]) {
 	const icons = ask.sharedShell
@@ -57,7 +101,7 @@ export function sectionPrompt(
 			? `Phone rules: max width 390px, no horizontal overflow, >=44px touch targets, compact icon badges in header, ${listRule}.`
 			: `Keep width <= ${ctx.size.width}px with normal flow/flex, >=6px gap between chips and text, no overlapping text or fixed heights, and ${ctx.size.width >= 1200 ? '3-4 column compact tiles (12px padding, 10px gap, 6-8 items max so all tiles and the footer fit visibly within 900px height)' : '2-3 column content-height compact tiles'} for new lists.`;
 	const productRule =
-		'Product rules: size tiles to content height (NEVER use aspect-ratio: 1/1 or tall fixed heights); use ONLY neutral role handles/emails (ops@atlas.example, team@birch.example, studio-admin — NEVER human first.last handles like dana.ruiz); for <div role="search"> put border/background ONLY on the outer wrapper and give inner <input> border: 0; background: transparent; outline: none; style quiet status footers as plain unboxed muted <p> text (no pill/chip background or green dot); never invent Secure notes, Password Generator, or Payment cards; never write internal/debug jargon like "Run time not measured"; never duplicate status lines, item counts, "Show N more", or buttons from sibling sections; use var(--hx-color-surface-card) + var(--hx-color-text) + var(--hx-color-border) for secondary buttons; keep reasoning brief.';
+		'Product rules: size tiles to content height (NEVER use aspect-ratio: 1/1 or tall fixed heights); use ONLY neutral role handles/emails (ops@atlas.example, team@birch.example, studio-admin — NEVER human first.last handles like dana.ruiz); for <div role="search"> put border/background ONLY on the outer wrapper and give inner <input> border: 0; background: transparent; style quiet status footers as plain unboxed muted <p> text (no pill/chip background or green dot); never invent Secure notes, Password Generator, or Payment cards; never write internal/debug jargon like "Run time not measured"; never duplicate status lines, item counts, "Show N more", or buttons from sibling sections; use var(--hx-color-surface-card) + var(--hx-color-text) + var(--hx-color-border) for secondary buttons; keep reasoning brief.';
 	return clampDesignPrompt([
 		`Draw ONLY section "${section.title}" (id: ${section.id}, kind: ${section.kind}) for ${ask.layout} ${box} of ${ask.target} inside .${outline.pageClass}.`,
 		`Section spec: ${section.spec}`,
