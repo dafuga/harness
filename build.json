@@ -367,7 +367,7 @@
           "owner": "PrivateBrowserViewerPage",
           "branch": "build/integration-4dec",
           "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0",
-          "state": "reuse"
+          "state": "differs"
         },
         "way": "write",
         "step": "haiku-write-3",
