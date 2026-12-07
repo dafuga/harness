@@ -3861,7 +3861,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "registering-target",
+  "status": "build-blocked",
   "costUsd": 0,
   "inventoryMinutes": 0.027286309033333334,
   "taskBuild": {
@@ -4251,6 +4251,9 @@
     ],
     "concurrency": 12,
     "reserveUsd": 0.25,
-    "featureAdded": true
+    "featureAdded": true,
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/build-wrctcv/HubAgentsDialog/.cache/harness/part-tester/HubAgentsDialog/run-O88zGU/sheet.png"
+    }
   }
 }
