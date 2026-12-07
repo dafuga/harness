@@ -3916,7 +3916,8 @@
           "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
           "owner": "HubRemindersPage",
           "branch": "build/integration-4dec",
-          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab"
+          "commit": "837473152b1658d080c9a5f63f686c08c00c46ab",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3943,7 +3944,8 @@
           "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
           "owner": "bgpgkd",
           "branch": "build/integration-4dec",
-          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+          "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
+          "state": "reuse"
         },
         "stages": [],
         "existing": {
@@ -3966,11 +3968,13 @@
           "mark": "reuse-existing",
           "component": "StatusBadge",
           "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
-          "owner": "PrivateBrowsersPage",
+          "owner": "HubMembersPage",
           "branch": "build/integration-4dec",
-          "commit": "5ef51a26afd8a1a397107b5e7d20c7dabfadaccb"
+          "commit": "a2d68a2b50c6b007cedbefa0f6a7347e0052a09a",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Agent row card",
@@ -3990,7 +3994,8 @@
           "mark": "new-shared",
           "component": "AgentRowCard",
           "target": "packages/hub/src/components/shared-primitives/AgentRowCard.svelte",
-          "owner": "HubAgentsDialog"
+          "owner": "HubAgentsDialog",
+          "state": "build"
         },
         "stages": []
       },
@@ -4010,7 +4015,8 @@
           "mark": "new-shared",
           "component": "MessageBubble",
           "target": "packages/hub/src/components/shared-primitives/MessageBubble.svelte",
-          "owner": "HubAgentsDialog"
+          "owner": "HubAgentsDialog",
+          "state": "build"
         },
         "stages": []
       },
@@ -4032,9 +4038,11 @@
           "target": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
           "owner": "HubConfirmAnswerDialog",
           "branch": "build/integration-4dec",
-          "commit": "5cbf6b24304446c6c982e8e68aec16b574ebfc7f"
+          "commit": "5cbf6b24304446c6c982e8e68aec16b574ebfc7f",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Select field button",
@@ -4054,9 +4062,11 @@
           "target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
           "owner": "HubNewProjectDialog",
           "branch": "build/integration-4dec",
-          "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c"
+          "commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Text input",
@@ -4074,11 +4084,13 @@
           "mark": "reuse-existing",
           "component": "TextInput",
           "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
-          "owner": "s7weq1",
-          "branch": "share/s7weq1-textinput-sizing",
-          "commit": "bafa3407f8d009c6f10f61de2d72548a60726063"
+          "owner": "VaultRequestReviewDialog",
+          "branch": "build/integration-4dec",
+          "commit": "970e9cb7f2a4c4aa1abdfe6c97d4b37a06661267",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Icon button",
@@ -4098,9 +4110,11 @@
           "target": "packages/hub/src/components/shared-primitives/IconButton.svelte",
           "owner": "PrivateBrowserViewerPage",
           "branch": "build/integration-4dec",
-          "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0"
+          "commit": "43263d80dea25dfb6cc671d6dde33c50b03581a0",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "HubAgentsDialog button",
@@ -4120,9 +4134,11 @@
           "target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
           "owner": "HubScheduledPage",
           "branch": "build/integration-4dec",
-          "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107"
+          "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Agent roster",
