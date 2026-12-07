@@ -4037,7 +4037,17 @@
           "CardFrame"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "In the dark theme: The design of HubComputerDetailDialog draws 3 colours no token of the app's light theme has: text #f2a0a5 (the design draws it with --pinkt; the nearest theme token is --hx-color-error-line = #fabbbd), background #2a2a24 (the design draws it with --ask; the nearest theme token is --hx-color-personal-accent-text = #14120e), border #6b5a22 (the design draws it with --askline; the nearest theme token is --hx-color-direct = #5e552d). A worker may not write a literal colour, so no part can match them and no part work was started. Give theme tokens these values, or draw the design in theme values, then build again. A colour the approved design draws gets a named token, never the nearest one: send each hex with its part and use to the colours list owner (harness info build-rules, Colours).",
+            "cause": "contract",
+            "minutes": 1.0578508388833334
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-computer-detail-dialog-computer-health",
         "registered": "aa37f6ae55b0d7d9142cbc6106d3110e084ddba5",
         "scaffold": "atomic"
