@@ -626,7 +626,19 @@
             "cause": "contract",
             "minutes": 0.029904152283336347
           }
-        ]
+        ],
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn",
+          "rows": 1
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/fjmtsm7y9g/main-5",
+          "doctor": "9cam6pdn8x",
+          "rows": 1
+        }
       },
       {
         "name": "NewDeviceCodePage",
