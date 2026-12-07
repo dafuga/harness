@@ -11,6 +11,9 @@ const hostTrouble =
 const testerTrouble =
 	/left no tester report|does not match how this computer renders|(black|unstyled) picture|stylesheet (is )?(missing|not loaded)|\.svelte-kit[^\n]{0,40}(missing|not found)|missing [^\n]{0,40}\.svelte-kit|decoder? error|could not decode|look (was )?not judged/i;
 
+/** Pure: these words of a verdict name a fault of the host or the tester, never of the code. */
+export const judgeFault = (words: string) => hostTrouble.test(words) || testerTrouble.test(words);
+
 /** Checks that a picture alone can argue about: Spent 4. */
 const visualChecks = new Set(['style', 'surface', 'picture', 'look']);
 

@@ -5,13 +5,14 @@ import { blamesChild } from './buildChildRequeue';
 import { lostChild } from './buildLaunchRetry';
 import { runPartLadder } from './buildPartLadder';
 import type { LadderPorts, LadderState, LadderStepOutcome } from './buildPartLadder.types';
-import { stepTurns } from './buildRetry';
+import { roundWork } from './buildRoundCoder';
 import type { BuildCause, BuildPart } from './buildTask.types';
 import type { TaskRun } from './buildTaskRun.types';
 
 /**
  * Code and tester for one part: its worker climbs the part's retry ladder, one Haiku max run per
  * step, until the shared tester passes or the ladder is spent. Each step reserves its spend first.
+ * After two rounds that failed on real rows the next is written by the fallback coder.
  */
 export async function codePart(run: TaskRun, part: BuildPart) {
 	if (run.stopped) return false;
@@ -120,10 +121,11 @@ async function judgeStep(run: TaskRun, part: BuildPart, state: LadderState) {
 }
 
 /** Start the worker for one step. A verdict an earlier build of the plan run left is dropped first. */
-async function work({ build, ports }: TaskRun, part: BuildPart): Promise<LadderStepOutcome> {
+async function work(run: TaskRun, part: BuildPart): Promise<LadderStepOutcome> {
+	const { build, ports } = run;
 	if (attempted(part)) await ports.retry(part.task);
 	if (build.judge) await ports.forget(build.judge, part);
-	return ports.work(build.worker, part.module!, [part.test], stepTurns);
+	return roundWork(run, part);
 }
 
 /** A worker that cannot start for want of a login ends the whole build, as the part's own trouble. */

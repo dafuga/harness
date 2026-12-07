@@ -2,12 +2,22 @@
 /**
  * Fixed model route for `harness design`, `harness plan`, and `harness build`.
  * Every model call in the three commands uses Claude Haiku at max effort, with no lower effort
- * and no automatic escalation to another model.
+ * and no automatic escalation to another model, but for the build's one fallback coder below.
  */
 export const commandCli = 'claude' as const;
 export const commandModel = 'claude-haiku-5-5' as const;
 export const commandEffort = 'max' as const;
 export const commandModelSpec = `${commandModel}:${commandEffort}` as const;
+
+/**
+ * Who writes the next round of a part once the default coder has failed it on real tester rows
+ * in `afterRounds` rounds (#1371). The one place that names this model and its effort.
+ */
+export const fallbackCoder = {
+	model: 'claude-sonnet-5-5',
+	intelligence: 'high',
+	afterRounds: 2
+} as const;
 
 const allowedSpecs = new Set(['haiku', 'haiku:max', commandModel, commandModelSpec]);
 

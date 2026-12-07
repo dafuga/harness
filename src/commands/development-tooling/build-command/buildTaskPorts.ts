@@ -14,6 +14,7 @@ import type { HandoffInput } from './buildFailureHandoff.types';
 import { judgeExistingFile } from './buildExistingJudge';
 import { fixBuildJudge, forgetVerdict, judgePageSizes, judgeVerdict } from './buildJudge';
 import { judgedTurns } from './buildRetry';
+import { askedTurns } from './buildRoundCoder';
 import type { Worked } from './buildRetry.types';
 import { buildSheetRequest, writeBuildSheet } from './buildSheet';
 import { ensureSvelteKitSync } from './buildSvelteKitSync';
@@ -117,13 +118,12 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		retry: async (task) => void (await service.retry(task, { keepWork: true })),
 		handoff: async (input) => handOff(root, service, input),
 		kept: adoptEffects(root),
-		work: async (worker, module, files, checkRounds) => {
+		work: async (worker, module, files, turns) => {
 			const limit = partLimit(partLimitMinutes * 60_000, (message) =>
 				console.error(`[build:${tracker}] ${module}: ${message}`)
 			);
 			const options = {
-				allowTaskChecks: true,
-				checkRounds,
+				...{ allowTaskChecks: true, ...askedTurns(turns) },
 				onAdmitted: limit.start,
 				onWaiting: limit.waiting,
 				waitTimeoutMs: planAdmissionWaitMs

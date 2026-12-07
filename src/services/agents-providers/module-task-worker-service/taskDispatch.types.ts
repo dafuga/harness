@@ -3,6 +3,7 @@ import type { ProviderPreferenceReader } from '../../../adapters/agents-provider
 import type { QuotaFallback } from './QuotaFallback';
 import type { taskWorkspace } from './taskWorkspace';
 import type {
+	ModuleTaskInput,
 	TaskExecution,
 	TaskRunInput
 } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
@@ -21,6 +22,11 @@ export interface ModuleTaskWorkerOptions {
 	onWaiting?: (reason: string) => void;
 	/** How long the task may wait in the resource queue before admission fails. */
 	waitTimeoutMs?: number;
+	/**
+	 * Who runs this worker's tasks in place of each task's own model, named by the caller. The
+	 * attempt records it; the queued task keeps the model it was added with.
+	 */
+	coder?: Pick<ModuleTaskInput, 'model' | 'intelligence'>;
 }
 
 /** Whatever a provider runner threw; only a structured quota rejection is acted on. */

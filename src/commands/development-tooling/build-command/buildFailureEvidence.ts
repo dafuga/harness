@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import type { HandoffRequest } from './buildFailureHandoff.types';
 import { turnsSpent } from './buildRetry';
+import { roundCoders } from './buildRoundCoder';
 import { readSheetBands } from './buildSheet';
 import type { SheetPicture } from './buildSheet.types';
 import { partStem } from './buildTaskInput';
@@ -45,6 +46,8 @@ function record({ item, build, plan, part, sort }: HandoffRequest) {
 	return {
 		...{ item, plan: plan.name, folder: plan.folder, name, component, kind, target, test },
 		...{ model: build.codeModel, turns: turnsSpent(part), judge: build.judge?.hash },
+		// Who wrote each round, when the fallback coder took one: `model` is the build's coder.
+		...{ coders: roundCoders(stages) },
 		...{ registered, checkpoint, sort, stages }
 	};
 }

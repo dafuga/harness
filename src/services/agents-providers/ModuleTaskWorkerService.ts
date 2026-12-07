@@ -65,7 +65,9 @@ export class ModuleTaskWorkerService {
 	}
 	private async execute(task: ModuleTask, commit: string, { signal, quota }: TaskDispatch) {
 		const service = new ModuleTaskService(this.root);
-		const { selection, prompt } = service.prepare(task, commit, quota.claudeOnly);
+		// The coder the worker's caller named writes this run; the queued task keeps its own model.
+		const coded = { ...task, ...this.options.coder };
+		const { selection, prompt } = service.prepare(coded, commit, quota.claudeOnly);
 		const result = await taskWorkspace(this.root, task, selection);
 		const { sourceCommit, worktree } = result;
 		try {

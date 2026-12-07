@@ -141,7 +141,8 @@ function failures(lines: string[]) {
 
 function bandHtml(band: SheetBand) {
 	const scale = sheetScale(band);
-	const head = `<h2>${escape(band.name)}</h2><span class="kind">${escape(band.kind)}</span>${chips(band)}<span class="sizes">${sizes(band, scale)}</span>`;
+	const wrote = band.coders ? `<span class="sizes">written by ${escape(band.coders)}</span>` : '';
+	const head = `<h2>${escape(band.name)}</h2><span class="kind">${escape(band.kind)}</span>${chips(band)}<span class="sizes">${sizes(band, scale)}</span>${wrote}`;
 	const marks = flagOutlines(band.flags ?? [], scale);
 	const pair = figure('design', band.design, scale) + figure('built', band.built, scale, marks);
 	const flagged = failures([flagWords(band.flags ?? [])].filter(Boolean));

@@ -13,6 +13,7 @@ import type { EyeChoice } from './part-tester/partEyeReview.types';
 import type { HandedPart, HandoffPort } from './buildFailureHandoff.types';
 import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
 import type { WorkerOutcome } from './buildRetry.types';
+import type { NamedCoder, Turns } from './buildRoundCoder.types';
 import type { BuildCause, BuildPartKind } from './buildPartKind.types';
 import type { JudgedPartRows } from './buildPartUses.types';
 import type { BuildReuse, ReuseCandidate } from './buildReuse.types';
@@ -123,7 +124,7 @@ export interface TaskInputOptions {
 }
 
 /** Progress of one page built bottom-up through the Harness task queue, kept in the live receipt. */
-export interface TaskBuild extends SheetedBuild, Dropped, EyeChoice {
+export interface TaskBuild extends SheetedBuild, Dropped, EyeChoice, NamedCoder {
 	plan: string;
 	target: string;
 	codeModel: string;
@@ -146,7 +147,8 @@ export type BuildCoder = Pick<
 	TaskBuild,
 	'codeModel' | 'intelligence' | 'concurrency' | 'reserveUsd' | 'base' | 'changeOut' | 'eyeModel'
 > &
-	ChangeLookup & {
+	ChangeLookup &
+	NamedCoder & {
 		/** Comma-separated plan names passed to `--parts`. */
 		parts?: string;
 	};
@@ -194,8 +196,8 @@ export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort, List
 	add(input: Record<string, unknown>): Promise<void>;
 	/** The source of a part's file on the build branch, once its wave has landed. */
 	source(path: string): Promise<string | undefined>;
-	/** Run the part's task; `turns` caps its judged coder turns, repairs included. */
-	work(worker: string, module: string, files: string[], turns?: number): Promise<WorkerOutcome>;
+	/** Run the part's task; `turns` caps its judged coder turns and may name the round's coder. */
+	work(worker: string, module: string, files: string[], turns?: Turns): Promise<WorkerOutcome>;
 	/** Queue a failed part's task again: its next round starts from the files that round kept. */
 	retry(task: string): Promise<void>;
 	/** Fix and commit every part's rows; undefined when the plan holds no design tree. */
