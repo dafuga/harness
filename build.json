@@ -576,13 +576,12 @@
       {
         "name": "Details list",
         "kind": "component",
-        "existing": {},
         "component": "DetailsList",
         "description": "List of the request's label and value pairs: Broker, Service, Action, Account, Tracker item and Session.",
         "image": "shared-0.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/DetailsList.svelte",
-        "test": "packages/hub/test/components/shared-primitives/details-list.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/details-list.vault-request-review-dialog.test.ts",
         "task": "build-0zk96dmeef-details-list",
         "uses": [
           "Label and value pair"
@@ -610,8 +609,20 @@
           "commit": "d8fe4aa561adbe78c79a099850ba4c06bee15b23",
           "state": "reuse"
         },
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "VaultRequestReviewDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/DetailsList.svelte: the shared tester left no verdict",
+        "module": "hub.component.shared-primitives-details-list",
+        "registered": "7b4e3d249f6374140721e16525e12ff54aeef1d3",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/details-list.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/details-list.vault-request-review-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "Action button",
