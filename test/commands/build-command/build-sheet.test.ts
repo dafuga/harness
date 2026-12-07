@@ -126,6 +126,42 @@ describe('the design | built sheet of a build', () => {
 	});
 });
 
+describe('the section-level look on the sheet', () => {
+	test('a section that looks different is outlined on the built picture and named', () => {
+		const sections = {
+			at: { x: 4, y: 4 },
+			scores: [
+				{
+					name: 'Show done',
+					box: { x: 10, y: 2, width: 60, height: 20 },
+					score: 0.188,
+					flagged: true
+				},
+				{
+					name: 'surround',
+					box: { x: 0, y: 0, width: 91, height: 30 },
+					score: 0.01,
+					flagged: false
+				}
+			]
+		};
+		const { flags } = sheetVerdict({ verdict: 'fail', picture: { built: 'chip.png' }, sections });
+		// The section is measured from the part's own box; the outline lies in the built picture.
+		expect(flags).toEqual([
+			{ name: 'Show done', score: 0.188, x: 14, y: 6, width: 60, height: 20 }
+		]);
+		const built = picture(1848, 80);
+		const html = sheetHtml('HubWorkDialog', [band('Chip', 'component', { built, flags })]);
+		expect(html).toContain('<li>Sections that look different: Show done 19%</li>');
+		// The picture is shown at half its size to fit the column, and the outline with it.
+		expect(html).toContain('<i class="flag" style="left:7px;top:3px;width:30px;height:10px"></i>');
+		// A layout shown whole, and a verdict from before the section look, have no outline.
+		const whole = { shell: { name: 'slot' }, screenshots: ['a.example-1x1.png'], sections };
+		expect(sheetVerdict(whole).flags).toBeUndefined();
+		expect(sheetHtml('Page', [band('Chip', 'component', { built })])).not.toContain('class="flag"');
+	});
+});
+
 describe('a task build ends with its sheet', () => {
 	async function built(fake: ReturnType<typeof fakePorts>) {
 		const saved: unknown[] = [];
