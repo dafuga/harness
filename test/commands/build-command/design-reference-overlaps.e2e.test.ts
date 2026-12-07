@@ -156,7 +156,7 @@ test('assembleSectionArtboard unescapes double-escaped model css and html while 
 			[
 				{
 					id: 'note',
-					css: ".note::before { content: '\\2022'; } .note::after { content: \"\\n\"; }",
+					css: '.note::before { content: \'\\2022\'; } .note::after { content: "\\n"; }',
 					html: '<p class="note">Use \\n for newline</p><img src="data:image/svg+xml,%3Csvg%3E%3C/svg%3E" alt="" />'
 				}
 			],
@@ -166,20 +166,22 @@ test('assembleSectionArtboard unescapes double-escaped model css and html while 
 		expect(normalLiteral.html).toContain("content: '\\2022'");
 		expect(normalLiteral.html).toContain('content: "\\n"');
 		expect(normalLiteral.html).toContain('data:image/svg+xml,%3Csvg%3E%3C/svg%3E');
+	} finally {
+		await browser.close();
+	}
+}, 90_000);
 
+test('assembleSectionArtboard prevents literal \\n with normal quotes from leaking into rendered DOM or spilling', async () => {
+	const browser = await (await loadChromium(process.cwd())).launch();
+	try {
 		const partiallyEscaped = assembleSectionArtboard(
 			{
 				title: 'GameMechanicsPage: desktop',
 				pageClass: 'gm-page',
-				sharedCss: '.gm-box {\\n  width: 120px;\\n  height: 24px;\\n  border: 1px solid #000;\\n  background: #fff;\\n}'
+				sharedCss:
+					'.gm-box {\\n  width: 120px;\\n  height: 24px;\\n  border: 1px solid #000;\\n  background: #fff;\\n}'
 			},
-			[
-				{
-					id: 'controls',
-					css: '',
-					html: '<div class="gm-box">\\n  <span>Jump</span>\\n</div>\\n'
-				}
-			],
+			[{ id: 'controls', css: '', html: '<div class="gm-box">\\n  <span>Jump</span>\\n</div>\\n' }],
 			{ size: { width: 400, height: 200 }, hasSharedShell: false }
 		);
 		await withArtboardPage(

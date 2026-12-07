@@ -77,7 +77,8 @@ export function chipNeighbours(page: Page): Promise<ChipNeighbours[]> {
 			const edged = parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none';
 			return !clear.has(s.backgroundColor) || edged;
 		};
-		const words = (node: Node) => (node.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+		const ws = /(?:\\[nrt]|[\s\u200b-\u200d\ufeff])+/g;
+		const words = (node: Node) => (node.textContent ?? '').replace(ws, ' ').trim().slice(0, 40);
 		const flat = ({ left, right, top, bottom }: DOMRect) => ({ left, right, top, bottom });
 		// Letters line by line, cut where their element ends (an ellipsis); a block's width is not ink.
 		const ink = (node: Node) => {

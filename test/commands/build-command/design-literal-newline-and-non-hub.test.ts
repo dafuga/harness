@@ -3,7 +3,10 @@ import { join } from 'node:path';
 import type { Browser } from '@playwright/test';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { drawSources } from '../../../src/commands/development-tooling/build-command/designDrawSources';
-import { referenceArtboard, referencePrompt } from '../../../src/commands/development-tooling/build-command/designReferenceArtboards';
+import {
+	referenceArtboard,
+	referencePrompt
+} from '../../../src/commands/development-tooling/build-command/designReferenceArtboards';
 import { unescapeDoubleEscaped } from '../../../src/commands/development-tooling/build-command/designSectionCss';
 import { sectionDrawSchema } from '../../../src/commands/development-tooling/build-command/designSectionDraw';
 import { assembleSectionArtboard } from '../../../src/commands/development-tooling/build-command/designSectionSplit';
@@ -66,73 +69,90 @@ function standaloneGameBoard(w: number, h: number) {
 	return `<!doctype html><html><head><meta charset="utf-8"><meta name="artboard-size" content="${w}x${h}"><style>${css}</style></head><body><main><h1>Game Mechanics</h1><div class="grid"><div class="tile"><h2>Jump arc</h2><p>Variable apex timing</p></div><div class="tile"><h2>Dash</h2><p>Short cooldown burst</p></div></div></main></body></html>`;
 }
 
-test('selfCheck review prompt and draw prompts omit Hub sidebar and phone bottom tab bar rules for non-Hub pages like GameMechanicsPage', () =>
-	withTempDir('sc-non-hub-game-', async (root) => {
-		const run = join(root, 'run');
-		mkdirSync(run, { recursive: true });
-		const service = new DesignCanvasService(root);
-		service.create('gm-canvas', 'GameMechanicsPage');
-		service.add('gm-canvas', 'Desktop', {
-			title: 'Desktop',
-			html: standaloneGameBoard(1440, 900),
-			size: { width: 1440, height: 900 }
+function seedGameMechanicsCanvas(root: string) {
+	const service = new DesignCanvasService(root);
+	service.create('gm-canvas', 'GameMechanicsPage');
+	const boards = [
+		{ name: 'Desktop', width: 1440, height: 900 },
+		{ name: 'Tablet', width: 834, height: 1194 },
+		{ name: 'Phone', width: 390, height: 844 }
+	];
+	for (const { name, width, height } of boards) {
+		service.add('gm-canvas', name, {
+			title: name,
+			html: standaloneGameBoard(width, height),
+			size: { width, height }
 		});
-		service.add('gm-canvas', 'Tablet', {
-			title: 'Tablet',
-			html: standaloneGameBoard(834, 1194),
-			size: { width: 834, height: 1194 }
-		});
-		service.add('gm-canvas', 'Phone', {
-			title: 'Phone',
-			html: standaloneGameBoard(390, 844),
-			size: { width: 390, height: 844 }
-		});
+	}
+	return service;
+}
 
-		const reviewPrompts: string[] = [];
-		const check = await selfCheck({
-			browser,
-			service,
-			root: process.cwd(),
-			canvas: 'gm-canvas',
-			target: 'the page GameMechanicsPage',
-			round: 0,
-			hasReferences: false,
-			session: {
-				cwd: root,
-				run,
-				budget: 1,
-				attempts: [],
-				call: async (_cwd, { prompt }) => {
-					reviewPrompts.push(prompt);
-					return { costUsd: 0, data: { findings: [] } };
-				}
-			}
-		});
-		expect(check.problems).toEqual([]);
-		expect(reviewPrompts.length).toBeGreaterThan(0);
-		for (const prompt of reviewPrompts) {
-			expect(prompt).not.toMatch(/app-shell drift from the shared Harness Hub shell/i);
-			expect(prompt).not.toMatch(/Use the ONE shared Harness Hub layout/i);
-			expect(prompt).toMatch(/do not require the Harness Hub sidebar/i);
-		}
-
-		const phoneDrawPrompt = await referencePrompt(process.cwd(), 'the page GameMechanicsPage', [], {
-			layout: 'phone',
-			size: { width: 390, height: 844 },
-			brief: 'Game mechanics controls'
-		});
-		expect(phoneDrawPrompt).not.toMatch(/a bottom tab bar/i);
-
-		const sources = await drawSources(
-			{
+test(
+	'selfCheck review prompt omits Hub sidebar and phone bottom tab bar rules for non-Hub pages like GameMechanicsPage',
+	() =>
+		withTempDir('sc-non-hub-game-', async (root) => {
+			const run = join(root, 'run');
+			mkdirSync(run, { recursive: true });
+			const service = seedGameMechanicsCanvas(root);
+			const reviewPrompts: string[] = [];
+			const check = await selfCheck({
+				browser,
+				service,
 				root: process.cwd(),
-				name: 'GameMechanicsPage',
-				options: { goal: 'Game mechanics editor' },
-				call: async () => '{}'
-			},
-			browser,
-			run
-		);
-		expect(sources.sharedShell).toBeUndefined();
-		expect(sources.brief).not.toMatch(/Use the ONE shared Harness Hub layout/i);
-	}), 60_000);
+				canvas: 'gm-canvas',
+				target: 'the page GameMechanicsPage',
+				round: 0,
+				hasReferences: false,
+				session: {
+					cwd: root,
+					run,
+					budget: 1,
+					attempts: [],
+					call: async (_cwd, { prompt }) => {
+						reviewPrompts.push(prompt);
+						return { costUsd: 0, data: { findings: [] } };
+					}
+				}
+			});
+			expect(check.problems).toEqual([]);
+			expect(reviewPrompts.length).toBeGreaterThan(0);
+			for (const prompt of reviewPrompts) {
+				expect(prompt).not.toMatch(/app-shell drift from the shared Harness Hub shell/i);
+				expect(prompt).not.toMatch(/Use the ONE shared Harness Hub layout/i);
+				expect(prompt).toMatch(/do not require the Harness Hub sidebar/i);
+			}
+		}),
+	60_000
+);
+
+test(
+	'draw prompts and drawSources omit Hub shell and phone bottom tab bar rules for GameMechanicsPage',
+	() =>
+		withTempDir('sc-non-hub-draw-', async (root) => {
+			const phoneDrawPrompt = await referencePrompt(
+				process.cwd(),
+				'the page GameMechanicsPage',
+				[],
+				{
+					layout: 'phone',
+					size: { width: 390, height: 844 },
+					brief: 'Game mechanics controls'
+				}
+			);
+			expect(phoneDrawPrompt).not.toMatch(/a bottom tab bar/i);
+
+			const sources = await drawSources(
+				{
+					root: process.cwd(),
+					name: 'GameMechanicsPage',
+					options: { goal: 'Game mechanics editor' },
+					call: async () => '{}'
+				},
+				browser,
+				root
+			);
+			expect(sources.sharedShell).toBeUndefined();
+			expect(sources.brief).not.toMatch(/Use the ONE shared Harness Hub layout/i);
+		}),
+	60_000
+);

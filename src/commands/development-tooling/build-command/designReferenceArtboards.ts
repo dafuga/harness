@@ -14,6 +14,7 @@ import { DesignCanvasError } from '../../../../packages/reports/src/models/plann
 import { appStyleTokensConfig } from '../../../../packages/reports/src/configs/shared-primitives/appStyleTokensConfig';
 import { undefinedFailure } from './designArtboardTokens';
 import { unescapeDoubleEscaped } from './designSectionSplit';
+import { usesHubShell } from './designSharedShell';
 import type {
 	ReferenceAsk,
 	ReferenceLayout,
@@ -101,14 +102,22 @@ export function layoutSize(pictures: ReferencePicture[], layout: ReferenceLayout
 	return size ?? presetSizes[layout];
 }
 
+/** How a layout is arranged when no picture shows it; omit phone bottom tab bar for non-Hub pages. */
+function layoutArrangement(layout: ReferenceLayout, target: string): string {
+	if (layout === 'phone' && !usesHubShell(target)) {
+		return arranged.phone.replace(', a bottom tab bar', '');
+	}
+	return arranged[layout];
+}
+
 /** What the pictures are to the layout being drawn, or that there are none. */
-function pictureBrief(pictures: ReferencePicture[], layout: ReferenceLayout) {
+function pictureBrief(pictures: ReferencePicture[], layout: ReferenceLayout, target: string) {
 	if (!pictures.length)
 		return [
 			'There are no reference pictures: design the ' +
 				layout +
 				' layout from the request and the project design tokens: ' +
-				arranged[layout]
+				layoutArrangement(layout, target)
 		];
 	const order = pictureOrder(pictures);
 	return [
@@ -118,7 +127,7 @@ function pictureBrief(pictures: ReferencePicture[], layout: ReferenceLayout) {
 			: 'None shows the ' +
 				layout +
 				' layout, so derive it from them with the same content, colours and type: ' +
-				arranged[layout]
+				layoutArrangement(layout, target)
 	];
 }
 
@@ -134,7 +143,7 @@ export async function referencePrompt(
 	return [
 		'Draw the ' + layout + ' layout of ' + target + ' as one design artboard of ' + box + '.',
 		brief,
-		...pictureBrief(pictures, layout),
+		...pictureBrief(pictures, layout, target),
 		'Nothing may be wider than ' + size.width + 'px or need horizontal scrolling.',
 		fills?.length &&
 			'Measured on the picture of this layout, its largest flat colours by share of its area: ' +

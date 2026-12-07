@@ -69,21 +69,61 @@ export function splitStyleAndMarkup(html: string): { css: string; body: string }
 	return { css: styles.join('\n'), body };
 }
 
+const decodeEscapedWs = (seq: string) =>
+	seq.replace(/\\n/g, '\n').replace(/\\r/g, '\r').replace(/\\t/g, '\t');
+
+function unescapeCssWhitespace(css: string): string {
+	return css.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\[nrt]/g, (token) =>
+		token.startsWith('\\') ? decodeEscapedWs(token) : token
+	);
+}
+
+function unescapeMarkupWhitespace(html: string): string {
+	return html
+		.replace(/^(?:[ \t]*\\[nrt])+[ \t]*/g, decodeEscapedWs)
+		.replace(/[ \t]*(?:\\[nrt][ \t]*)+$/g, decodeEscapedWs)
+		.replace(/>([ \t]*(?:\\[nrt][ \t]*)+)/g, (_, ws: string) => '>' + decodeEscapedWs(ws))
+		.replace(/((?:[ \t]*\\[nrt])+[ \t]*)</g, (_, ws: string) => decodeEscapedWs(ws) + '<');
+}
+
+function unescapePartialHtmlAndCss(raw: string): string {
+	if (!/\\[nrt]/.test(raw)) return raw;
+	if (!/<\/?[a-zA-Z][\w-]*\b/.test(raw)) {
+		return /[{};]/.test(raw) ? unescapeCssWhitespace(raw) : raw;
+	}
+	return raw
+		.split(/(<style\b[^>]*>[\s\S]*?<\/style>)/gi)
+		.map((part, i) =>
+			i % 2 === 1
+				? part.replace(
+						/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/i,
+						(_, open: string, css: string, close: string) =>
+							`${open}${unescapeCssWhitespace(css)}${close}`
+					)
+				: unescapeMarkupWhitespace(part)
+		)
+		.join('');
+}
+
 /** Unescapes model-emitted double-escaped JSON string literals (literal \\n / \\") in CSS/HTML. */
 export function unescapeDoubleEscaped(raw: string): string {
 	const trimmed = raw.trim();
-	if (!trimmed || /[\r\n]/.test(trimmed) || trimmed.replace(/\\./g, '').includes('"')) return raw;
-	const looksEscaped =
-		/<[a-zA-Z][\w-]*\b[^>]*=\\"/.test(trimmed) ||
-		/>\\n\s*</.test(trimmed) ||
-		/[{};]\\n/.test(trimmed);
-	if (!looksEscaped) return raw;
-	try {
-		const parsed: unknown = JSON.parse(`"${trimmed}"`);
-		return typeof parsed === 'string' ? parsed : raw;
-	} catch {
-		return raw;
+	if (!trimmed) return raw;
+	if (!/[\r\n]/.test(trimmed) && !trimmed.replace(/\\./g, '').includes('"')) {
+		const looksEscaped =
+			/<[a-zA-Z][\w-]*\b[^>]*=\\"/.test(trimmed) ||
+			/>\\n\s*</.test(trimmed) ||
+			/[{};]\\n/.test(trimmed);
+		if (looksEscaped) {
+			try {
+				const parsed: unknown = JSON.parse(`"${trimmed}"`);
+				if (typeof parsed === 'string') return unescapePartialHtmlAndCss(parsed);
+			} catch {
+				// Fall through to partial unescaping below.
+			}
+		}
 	}
+	return unescapePartialHtmlAndCss(raw);
 }
 
 function cleanStyleBlock(css: string): string {
