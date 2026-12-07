@@ -121,3 +121,34 @@ test('a logged cause is one bounded line with credentials removed', () => {
 		'Error: outer; caused by TypeError: socket'
 	);
 });
+
+test('one run the host is slow to observe is skipped without timing out the tick', async () => {
+	let slow = false;
+	const observed: string[] = [];
+	const { scheduler, start, log } = queue(() => null, {
+		observe: async (run, _key, runSignal) => {
+			observed.push(run.item_id);
+			if (!slow || run.item_id !== bad) return undefined;
+			return new Promise((_, reject) =>
+				runSignal.addEventListener('abort', () => reject(runSignal.reason))
+			);
+		}
+	});
+	await scheduler.tick(signal);
+	slow = true;
+	observed.length = 0;
+	vi.useFakeTimers();
+	const tick = scheduler.tick(signal).then(
+		() => 'completed',
+		(error: Error) => error.message
+	);
+	await vi.advanceTimersByTimeAsync(20_000);
+	expect(await Promise.race([tick, Promise.resolve('still running')])).toBe('completed');
+	expect(observed).toEqual([bad]);
+	expect(start.mock.calls.map(([reservation]) => reservation.run.item_id)).toEqual([bad, good]);
+	expect(scheduler.runnerStatus()).toMatchObject({
+		last_error: null,
+		waiting: { [bad]: expect.stringContaining('host observation took longer than') }
+	});
+	expect(log).not.toHaveBeenCalledWith(expect.stringContaining('dispatch tick timed out'));
+});

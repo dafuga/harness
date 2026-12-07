@@ -39,9 +39,40 @@ export async function reconcileManagedRuns(
 			continue;
 		}
 		const attempt = { id: run.item_id, token: run.auto_token, waits, signal };
-		await failures.isolate(attempt, () => reconcileRun(context, run, signal));
+		await failures.isolate(attempt, () => reconcileWithinBudget(context, run, signal));
 	}
 	return queued;
+}
+
+/** Per-run share of the 120 s tick: one slow host reading waits for the next tick, not the rest. */
+const runObservationBudget = 15_000;
+
+async function reconcileWithinBudget(
+	context: TrackerDispatchReconciliation,
+	run: TrackerRunReceipt,
+	signal: AbortSignal
+) {
+	const deadline = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const expired = new Promise<false>((resolve) => {
+		timer = setTimeout(() => {
+			resolve(false);
+			deadline.abort(new Error('host observation budget expired'));
+		}, runObservationBudget);
+	});
+	try {
+		const runSignal = AbortSignal.any([signal, deadline.signal]);
+		const done = await Promise.race([reconcileRun(context, run, runSignal), expired]);
+		signal.throwIfAborted();
+		if (!done)
+			context.waits.set(run.item_id, {
+				token: run.auto_token,
+				reason: `host observation took longer than ${runObservationBudget / 1000} s; retrying next tick`
+			});
+		return done;
+	} finally {
+		clearTimeout(timer);
+	}
 }
 
 async function reconcileRun(
