@@ -721,7 +721,14 @@
         "checkpoint": "15484b785e471cab07cef21cf3d02436324baae4",
         "way": "write",
         "step": "haiku-write-3",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "sorted": {
+          "rule": "Spent 3",
+          "kind": "tester",
+          "action": "rejudge",
+          "why": "no tester stage judged the worker",
+          "freeUsed": true
+        }
       },
       {
         "name": "Work list toolbar",
