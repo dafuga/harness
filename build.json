@@ -420,6 +420,15 @@
             "way": "write",
             "step": "haiku-write-3",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 6ef690709f90ffd80ac2b77a7e94c5767d5a4adac7d2eb9d8e8aadaa84d09f6d: shared-2.png expected no border line, as the design crop draws it; seen a border rgb(207,214,224) (light grey tinted blue) on all four sides (+2 more); change check: the shared tester did not pass the new rows",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 1.657666638493538e-7
           }
         ],
         "registry": {
@@ -444,7 +453,18 @@
           "added": [
             "packages/hub/test/components/shared-primitives/status-filter-chip.hub-work-dialog.test.ts"
           ],
-          "results": []
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-filter-chip.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/status-filter-chip.hub-work-dialog.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
+          ]
         },
         "way": "write",
         "step": "haiku-write-3",
