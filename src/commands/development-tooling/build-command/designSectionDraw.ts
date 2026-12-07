@@ -6,6 +6,7 @@ import { climb } from './designReferenceDrawing';
 import { filterOutlineSections, runDesignWave, sanitizeDrawnHtml } from './designConcurrency';
 import { checkArtboard } from './designReferenceArtboards';
 import { renderedCheck } from './designReferenceRender';
+import { extractUndefinedVarNames, healUndefinedVarsInCss } from './designSectionCss';
 import { extractedOutlineResult, outlinePrompt, sectionPrompt } from './designSectionPrompts';
 import {
 	keptSectionFeedback,
@@ -149,13 +150,31 @@ async function drawInitialSections(
 	});
 }
 
+function resolveRepairIds(
+	state: { outline: ArtboardOutline; results: SectionDrawResult[]; failure: string },
+	unsetVars: string[],
+	sharedChanged: boolean
+): Set<string> {
+	if (!unsetVars.length) return new Set(matchFailingSectionIds(state.results, state.failure));
+	const unsetIds = state.results
+		.filter((r) => unsetVars.some((name) => r.css.includes(name) || r.html.includes(name)))
+		.map((r) => r.id);
+	if (sharedChanged || unsetIds.length) return new Set(unsetIds);
+	return new Set(matchFailingSectionIds(state.results, state.failure));
+}
+
 async function repairFailingSections(
 	ask: LayoutAsk,
 	tools: DrawTools,
 	state: { outline: ArtboardOutline; results: SectionDrawResult[]; failure: string },
 	ctx: SplitDrawContext
 ) {
-	const failingIds = new Set(matchFailingSectionIds(state.results, state.failure));
+	const unsetVars = extractUndefinedVarNames(state.failure);
+	const healedShared = healUndefinedVarsInCss(state.outline.sharedCss, unsetVars);
+	const sharedChanged = healedShared !== state.outline.sharedCss;
+	state.outline.sharedCss = healedShared;
+	const failingIds = resolveRepairIds(state, unsetVars, sharedChanged);
+	if (!failingIds.size) return;
 	const indices = state.outline.sections
 		.map((sec, index) => ({ sec, index }))
 		.filter(({ sec }) => failingIds.has(sec.id));

@@ -38,6 +38,28 @@ export function stripMarkedSectionCss(css: string): string {
 	return css.replace(markedSectionCssRe, '').trim();
 }
 
+/** Extracts undefined custom property names (`--foo`) reported by `checkArtboard`'s `undefinedFailure`. */
+export function extractUndefinedVarNames(failure: string): string[] {
+	const match = /never defines\s+([\s\S]*?)\s+but reads/i.exec(failure);
+	if (!match) return [];
+	return [...match[1].matchAll(/--[\w-]+/g)].map((m) => m[0]);
+}
+
+/** Unwraps `var(--unset, fallback)` to `fallback` and drops fallback-less declarations reading `unsetVars`. */
+export function healUndefinedVarsInCss(css: string, unsetVars: string[]): string {
+	if (!unsetVars.length || !css.trim()) return css;
+	let next = css;
+	for (const name of unsetVars) {
+		const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		next = next.replace(new RegExp(`var\\(\\s*${esc}\\s*,\\s*([^()]+?)\\s*\\)`, 'g'), '$1');
+		next = next.replace(
+			new RegExp(`(?:^|(?<=[;{]))\\s*[\\w-]+\\s*:[^;{}]*var\\(\\s*${esc}\\b[^;{}]*;?`, 'g'),
+			''
+		);
+	}
+	return next;
+}
+
 function wrapSectionCss(entry: string | { id: string; css: string }): string {
 	if (typeof entry === 'string') return cleanStyleBlock(entry);
 	const clean = cleanStyleBlock(entry.css)
