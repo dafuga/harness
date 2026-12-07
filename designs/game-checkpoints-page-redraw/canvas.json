@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "GameCheckpointsPage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "GameCheckpointsPage: resting desktop outline 1440x900"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "GameCheckpointsPage: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "GameCheckpointsPage: phone"
+		}
+	]
+}
