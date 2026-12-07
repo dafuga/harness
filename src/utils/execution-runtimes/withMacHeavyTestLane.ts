@@ -86,7 +86,7 @@ export async function withMacHeavyTestLane<T>(
 /** The load reader for the default host: the fixed override when it is valid, else loadavg. */
 export function laneHostLoad(env: LaneEnvironment): () => number[] {
 	const fixed = env[loadOverride]?.split(',').map((value) => Number(value.trim()));
-	if (!fixed || fixed.length !== 3 || !fixed.every((value) => Number.isFinite(value) && value >= 0))
+	if (fixed?.length !== 3 || !fixed.every((value) => Number.isFinite(value) && value >= 0))
 		return loadavg;
 	return () => [...fixed];
 }
