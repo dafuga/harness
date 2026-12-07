@@ -1,0 +1,66 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"privateBrowserSessionStore\",\"description\":\"Single state holder for the private browser session shown on this page. Holds the device name, the agent task label, which party controls the session (agent or user), the current page address, whether back and forward are available, and whether live updates are current or stale. Derives the hidden-session status text from these values.\",\"usedBy\":[\"PrivateBrowserViewerPage\",\"Action row\",\"Remote page\",\"privateBrowserSessionEvents\",\"remoteBrowserCommands\",\"sessionControlController\"]},{\"name\":\"privateBrowserSessionEvents\",\"description\":\"Data source that loads the initial session snapshot and subscribes to live updates for the current session, writing control owner, task label, page address, navigation availability, and status changes into the session store. Reconnects after a drop and marks the store stale while disconnected.\",\"usedBy\":[\"PrivateBrowserViewerPage\"]},{\"name\":\"privateBrowserSessionApi\",\"description\":\"API client for private browser session operations: loading the session snapshot, sending back, forward, reload, and typed-text commands, requesting control takeover, and ending the session. Returns results and errors to its callers and holds no UI state.\",\"usedBy\":[\"privateBrowserSessionEvents\",\"remoteBrowserCommands\",\"sessionControlController\"]}]\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot \n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubBrowserViewerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/PrivateTakeoverDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/Sidebar.examples/PrivateBrowserViewerPage.ts: Renders shared Hub navigation links, the active location, and optional count badges beside\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and\n- packages/hub/src/utils/accounts-access/browserAuth.ts: Expose the browser-facing authentication endpoints through the supplied API client.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubBrowserViewerDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/PrivateTakeoverDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubAgentsPage.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0031909,
+    "minutes": 4.091392602733333,
+    "queuedMinutes": 3.7156449262166675,
+    "usage": {
+      "input_tokens": 2744,
+      "output_tokens": 5833,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "privateBrowserSessionStore",
+        "description": "Single state holder for the private browser session shown on this page. Holds the device name, the agent task label, which party controls the session (agent or user), the current page address, whether back and forward are available, and whether live updates are current or stale. Derives the hidden-session status text from these values.",
+        "usedBy": [
+          "PrivateBrowserViewerPage",
+          "Action row",
+          "Remote page",
+          "privateBrowserSessionEvents",
+          "remoteBrowserCommands",
+          "sessionControlController"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "privateBrowserSessionEvents",
+        "description": "Data source that loads the initial session snapshot and subscribes to live updates for the current session, writing control owner, task label, page address, navigation availability, and status changes into the session store. Reconnects after a drop and marks the store stale while disconnected.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "privateBrowserSessionApi",
+        "description": "API client for private browser session operations: loading the session snapshot, sending back, forward, reload, and typed-text commands, requesting control takeover, and ending the session. Returns results and errors to its callers and holds no UI state.",
+        "usedBy": [
+          "privateBrowserSessionEvents",
+          "remoteBrowserCommands",
+          "sessionControlController"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

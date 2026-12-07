@@ -1,0 +1,50 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"PrivateBrowserViewerPage\",\"Sidebar\",\"Browser toolbar\",\"Remote page viewport\",\"Session status line\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MemberListRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageHeaderVaultBackup\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x800\ne51|e1|main||||1224x800\ne52|e51|div||||1176x56\ne53|e52|div||||112x32\ne54|e53|button||Back||32x32\ne55|e54|svg||||16x16\ne57|e53|button||Forward||32x32\ne58|e57|svg||||16x16\ne60|e53|button||Reload||32x32\ne61|e60|svg||||16x16\ne64|e52|div||Address||768x32\ne65|e64|svg||||16x16\ne68|e64|a|||https://auth.openai.com/log-in|768x32\ne69|e52|button||Type||32x32\ne70|e69|svg||||16x16\ne73|e52|button|||Take over|96x32\ne74|e52|button|||End session|104x32\ne75|e51|div||||1176x664\ne76|e75|div||Opaque embedded content||1176x664\ne81|e51|p|||Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key|1176x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0091194,
+    "minutes": 3.3631672217666675,
+    "queuedMinutes": 2.0946690199166653,
+    "usage": {
+      "input_tokens": 2694,
+      "output_tokens": 17700,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Icon button",
+        "description": "Icon-only 32x32 buttons in the browser toolbar for Back, Forward, Reload, and Type.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "decision": "reuse",
+        "library": "IconButton"
+      },
+      {
+        "name": "Text button",
+        "description": "Text-only buttons in the browser toolbar for Take over (96x32) and End session (104x32).",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "decision": "reuse",
+        "library": "TextButton"
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"remoteBrowserCommands\",\"description\":\"Controller for the navigation and input commands sent to the remote browser from the action row: back, forward, reload, and typed text. Each command goes through the session API and reports failures back to the action row.\",\"usedBy\":[\"Action row\"]},{\"name\":\"sessionControlController\",\"description\":\"Actions for the take over and end session controls. Take over asks the session API to hand control from the agent to the user and updates the control owner in the store. End session asks the session API to end the session and updates the session status in the store. Reports failures back to the action row.\",\"usedBy\":[\"Action row\"]},{\"name\":\"remotePageUrlHelper\",\"description\":\"Helper that turns the session's current page address into display text and a safe link target. Only http and https addresses are used as link targets; any other value is shown as plain text.\",\"usedBy\":[\"Action row\"]}]\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persis\n- packages/hub/src/utils/accounts-access/browserAuth.ts: Expose the browser-facing authentication endpoints through the supplied API client.\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in brows\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubBrowserViewerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/HubOtherAnswerDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/PageHeader.examples/PrivateTakeoverDialog.ts: Renders a heading within its layout slot, with optional supporting text and caller-supplie\n- packages/hub/src/components/shared-primitives/Sidebar.examples/HubBrowserViewerDialog.ts: Renders shared Hub navigation links, the active location, and optional count badges beside\n- packages/hub/src/components/shared-primitives/Sidebar.examples/PrivateBrowsersPage.ts: Renders shared Hub navigation links, the active location, and optional count badges beside\n- packages/hub/src/components/shared-primitives/Sidebar.examples/PrivateBrowserViewerPage.ts: Renders shared Hub navigation links, the active location, and optional count badges beside\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubBrowserViewerDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/PrivateTakeoverDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0017094,
+    "minutes": 1.6330207029666675,
+    "queuedMinutes": 1.4241963248833316,
+    "usage": {
+      "input_tokens": 2599,
+      "output_tokens": 2899,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "remoteBrowserCommands",
+        "description": "Controller for the navigation and input commands sent to the remote browser from the action row: back, forward, reload, and typed text. Each command goes through the session API and reports failures back to the action row.",
+        "usedBy": [
+          "Action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "sessionControlController",
+        "description": "Actions for the take over and end session controls. Take over asks the session API to hand control from the agent to the user and updates the control owner in the store. End session asks the session API to end the session and updates the session status in the store. Reports failures back to the action row.",
+        "usedBy": [
+          "Action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "remotePageUrlHelper",
+        "description": "Helper that turns the session's current page address into display text and a safe link target. Only http and https addresses are used as link targets; any other value is shown as plain text.",
+        "usedBy": [
+          "Action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

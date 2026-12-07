@@ -1,0 +1,1014 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "PrivateBrowserViewerPage",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "bvqw7t4tcs",
+    "imageFolder": "output/build-plans/PrivateBrowserViewerPage/run-LpsDoE",
+    "pictures": [
+      {
+        "name": "PrivateBrowserViewerPage",
+        "file": "artboard-0.png",
+        "sha256": "c96f6d6d3fc21f1198ab2bd31a4cbe0c05b2fbcc33285872ff92e71656f31db3",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "c05901c7775012e49e038987888b285df12befc66c4ad2468b8140b8e6546df5",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Browser toolbar",
+        "file": "main-0.png",
+        "sha256": "d96cc51e873a867f02d99499264114d9f1653a30b881f53658e7131bb7a47163",
+        "width": 1180,
+        "height": 64,
+        "x": 240,
+        "y": 16
+      },
+      {
+        "name": "Remote page viewport",
+        "file": "main-1.png",
+        "sha256": "774f7daa18c996daee8fd840095c10502d8558646925bfe0614aa8ca719499fe",
+        "width": 1180,
+        "height": 673,
+        "x": 240,
+        "y": 84
+      },
+      {
+        "name": "Session status line",
+        "file": "main-2.png",
+        "sha256": "636f5544ed053311e00302881cf7f0d93d4c11b017d5fead754cae810212ed2c",
+        "width": 1180,
+        "height": 23,
+        "x": 240,
+        "y": 761
+      },
+      {
+        "name": "Icon button",
+        "file": "shared-0.png",
+        "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+        "width": 42,
+        "height": 42,
+        "x": 253,
+        "y": 27
+      },
+      {
+        "name": "Text button",
+        "file": "shared-1.png",
+        "sha256": "73b808eee929ca3c4f964394e45888b9c6c245edb3454bb10e8ccc313116e315",
+        "width": 105,
+        "height": 42,
+        "x": 1188,
+        "y": 27
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0087712,
+          "minutes": 5.858983640149999,
+          "queuedMinutes": 4.6054163245833335,
+          "usage": {
+            "input_tokens": 2112,
+            "output_tokens": 17120,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0031909,
+          "minutes": 4.091392602733333,
+          "queuedMinutes": 3.7156449262166675,
+          "usage": {
+            "input_tokens": 2744,
+            "output_tokens": 5833,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0017094,
+          "minutes": 1.6330207029666675,
+          "queuedMinutes": 1.4241963248833316,
+          "usage": {
+            "input_tokens": 2599,
+            "output_tokens": 2899,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.001287,
+          "minutes": 0.8653900704333345,
+          "queuedMinutes": 0.7008159148666658,
+          "usage": {
+            "input_tokens": 2380,
+            "output_tokens": 2098,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.005207,
+          "minutes": 1.8197559135833348,
+          "queuedMinutes": 1.091686834216667,
+          "usage": {
+            "input_tokens": 2175,
+            "output_tokens": 9979,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0091194,
+          "minutes": 3.3631672217666675,
+          "queuedMinutes": 2.0946690199166653,
+          "usage": {
+            "input_tokens": 2694,
+            "output_tokens": 17700,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.00319,
+          "minutes": 1.3041079347499995,
+          "queuedMinutes": 0.8877548191666681,
+          "usage": {
+            "input_tokens": 2580,
+            "output_tokens": 5864,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0015513,
+          "minutes": 0.9431756305499972,
+          "queuedMinutes": 0.7450414291499997,
+          "usage": {
+            "input_tokens": 2983,
+            "output_tokens": 2506,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0019293,
+          "minutes": 1.195631084749999,
+          "queuedMinutes": 0.9519958321833324,
+          "usage": {
+            "input_tokens": 3158,
+            "output_tokens": 3227,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.002937,
+          "minutes": 1.6320858746499987,
+          "queuedMinutes": 1.2162946824833323,
+          "usage": {
+            "input_tokens": 2590,
+            "output_tokens": 5356,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "parts-sheet-review",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0064439,
+          "minutes": 1.3088425033333362,
+          "queuedMinutes": 0.391996526883333,
+          "usage": {
+            "input_tokens": 2714,
+            "output_tokens": 12345,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 24.015553179666668,
+      "costUsd": 0.045336400000000006,
+      "artboard": "designs/private-browser-viewer-page/Desktop.html",
+      "artboardBlob": "6b97f71a902e0ba34f3c6811afd43c6d969449ce"
+    },
+    "main": [
+      {
+        "name": "PrivateBrowserViewerPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Browser toolbar",
+        "description": "Top row of the viewer holding the back, forward, and reload controls, the current address shown as a link, a type action, and the take over and end session buttons.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Remote page viewport",
+        "description": "Large content area beneath the toolbar that fills the remaining page height and displays the remote browser page.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Session status line",
+        "description": "Single line of text beneath the viewport stating that the session is hidden on the device, the agent is driving, and the active task name.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Icon button",
+        "description": "Icon-only 32x32 buttons in the browser toolbar for Back, Forward, Reload, and Type.",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconButton",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Text button",
+        "description": "Text-only buttons in the browser toolbar for Take over (96x32) and End session (104x32).",
+        "usedBy": [
+          "Browser toolbar"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-1.png",
+        "sizeVariants": [
+          {
+            "size": "107x34",
+            "width": 107,
+            "height": 34,
+            "elementId": "e74",
+            "usedBy": [
+              "Browser toolbar"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "plain",
+            "label": "End session",
+            "elementId": "e74",
+            "usedBy": [
+              "Browser toolbar"
+            ]
+          }
+        ]
+      }
+    ],
+    "data": [
+      {
+        "name": "privateBrowserSessionStore",
+        "description": "Single state holder for the private browser session shown on this page. Holds the device name, the agent task label, which party controls the session (agent or user), the current page address, whether back and forward are available, and whether live updates are current or stale. Derives the hidden-session status text from these values.",
+        "usedBy": [
+          "PrivateBrowserViewerPage",
+          "Action row",
+          "Remote page",
+          "privateBrowserSessionEvents",
+          "remoteBrowserCommands",
+          "sessionControlController"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "privateBrowserSessionEvents",
+        "description": "Data source that loads the initial session snapshot and subscribes to live updates for the current session, writing control owner, task label, page address, navigation availability, and status changes into the session store. Reconnects after a drop and marks the store stale while disconnected.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "privateBrowserSessionApi",
+        "description": "API client for private browser session operations: loading the session snapshot, sending back, forward, reload, and typed-text commands, requesting control takeover, and ending the session. Returns results and errors to its callers and holds no UI state.",
+        "usedBy": [
+          "privateBrowserSessionEvents",
+          "remoteBrowserCommands",
+          "sessionControlController"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "remoteBrowserCommands",
+        "description": "Controller for the navigation and input commands sent to the remote browser from the action row: back, forward, reload, and typed text. Each command goes through the session API and reports failures back to the action row.",
+        "usedBy": [
+          "Action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "sessionControlController",
+        "description": "Actions for the take over and end session controls. Take over asks the session API to hand control from the agent to the user and updates the control owner in the store. End session asks the session API to end the session and updates the session status in the store. Reports failures back to the action row.",
+        "usedBy": [
+          "Action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "remotePageUrlHelper",
+        "description": "Helper that turns the session's current page address into display text and a safe link target. Only http and https addresses are used as link targets; any other value is shown as plain text.",
+        "usedBy": [
+          "Action row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "remotePageEmbedSource",
+        "description": "Data source for the opaque embedded remote page. Provides the embed source for the current session, tracks whether the embedded content is loading, loaded, or failed, and issues a fresh load when a reload is requested from the action row.",
+        "usedBy": [
+          "Remote page",
+          "remoteBrowserCommands"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 800
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 800
+        },
+        "artboard": "designs/private-browser-viewer-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 800
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ],
+    "sizes": {
+      "views": [
+        {
+          "size": "desktop",
+          "theme": "light",
+          "artboard": "designs/private-browser-viewer-page/Desktop.html",
+          "viewport": "1440x800",
+          "image": "artboard-0.png"
+        },
+        {
+          "size": "desktop",
+          "theme": "dark",
+          "artboard": "designs/private-browser-viewer-page/Desktop.html",
+          "viewport": "1440x800",
+          "image": "artboard-0.dark.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "light",
+          "why": "the approved design has no tablet artboard"
+        },
+        {
+          "size": "tablet",
+          "theme": "dark",
+          "why": "the approved design has no tablet artboard"
+        },
+        {
+          "size": "phone",
+          "theme": "light",
+          "artboard": "designs/private-browser-viewer-page/Phone.html",
+          "viewport": "390x740",
+          "image": "artboard-1.png"
+        },
+        {
+          "size": "phone",
+          "theme": "dark",
+          "artboard": "designs/private-browser-viewer-page/Phone.html",
+          "viewport": "390x740",
+          "image": "artboard-1.dark.png"
+        }
+      ],
+      "parts": [
+        {
+          "part": "PrivateBrowserViewerPage",
+          "images": {
+            "desktop": {
+              "light": "artboard-0.png",
+              "dark": "artboard-0.dark.png"
+            },
+            "phone": {
+              "light": "artboard-1.png",
+              "dark": "artboard-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Browser toolbar",
+          "images": {
+            "desktop": {
+              "light": "main-0.png",
+              "dark": "main-0.dark.png"
+            },
+            "phone": {
+              "light": "main-0.phone.png",
+              "dark": "main-0.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Remote page viewport",
+          "images": {
+            "desktop": {
+              "light": "main-1.png",
+              "dark": "main-1.dark.png"
+            },
+            "phone": {
+              "light": "main-1.phone.png",
+              "dark": "main-1.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Session status line",
+          "images": {
+            "desktop": {
+              "light": "main-2.png",
+              "dark": "main-2.dark.png"
+            },
+            "phone": {
+              "light": "main-2.phone.png",
+              "dark": "main-2.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Icon button",
+          "images": {
+            "desktop": {
+              "light": "shared-0.png",
+              "dark": "shared-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Text button",
+          "images": {
+            "desktop": {
+              "light": "shared-1.png",
+              "dark": "shared-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Sidebar",
+          "images": {
+            "desktop": {
+              "light": "layout-0.png",
+              "dark": "layout-0.dark.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "PrivateBrowserViewerPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full page is visible: sidebar with the Harness Hub brand and nav through Settings, browser toolbar with URL, Take over and End session, the login form panel, and the footer caption. Nothing is cut off at the edges, and no other part sits beside the page.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c96f6d6d3fc21f1198ab2bd31a4cbe0c05b2fbcc33285872ff92e71656f31db3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "c05901c7775012e49e038987888b285df12befc66c4ad2468b8140b8e6546df5"
+      },
+      {
+        "name": "Browser toolbar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the back, forward and reload buttons, the address bar with the lock icon and the https://auth.openai.com/log-in link, the keyboard type action, and both Take over and End session buttons, all inside the toolbar frame with its border intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d96cc51e873a867f02d99499264114d9f1653a30b881f53658e7131bb7a47163",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Remote page viewport",
+        "image": "main-1.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full bordered content area with its rounded corners intact, displaying the remote login page with the Email address field, the Personal account value and the Continue button. No toolbar content appears beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "774f7daa18c996daee8fd840095c10502d8558646925bfe0614aa8ca719499fe",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Session status line",
+        "image": "main-2.png",
+        "elementIds": [
+          "e81"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full single line is visible: Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key. Nothing is clipped at the edges and no other content sits beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "636f5544ed053311e00302881cf7f0d93d4c11b017d5fead754cae810212ed2c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon button",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole 32x32 toolbar button is shown, with its rounded border on all four sides and a Back arrow icon. Only a small margin surrounds it, and no other elements appear.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e73"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole Take over button is shown, with rounded edges on all four corners and its full label. Only a small margin surrounds it, and no other elements appear.",
+        "model": "claude-haiku-5-5",
+        "sha256": "73b808eee929ca3c4f964394e45888b9c6c245edb3454bb10e8ccc313116e315",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 7,
+    "layout": 1,
+    "main": 4,
+    "shared": 2,
+    "behaviors": 7,
+    "chargedAttempts": 11
+  },
+  "inputs": {
+    "manifest": "designs/pages/PrivateBrowserViewerPage.json",
+    "artboards": [
+      {
+        "name": "Private browser viewer: desktop",
+        "path": "designs/private-browser-viewer-page/Desktop.html",
+        "blob": "6b97f71a902e0ba34f3c6811afd43c6d969449ce"
+      },
+      {
+        "name": "Tasks: phone private browser viewer",
+        "path": "designs/private-browser-viewer-page/Phone.html",
+        "blob": "134e2a6d6379c515165ce55d0f4717db56a7ff3b"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "privateBrowserSessionStore",
+          "description": "Single state holder for the private browser session shown on this page. Holds the device name, the agent task label, which party controls the session (agent or user), the current page address, whether back and forward are available, and whether live updates are current or stale. Derives the hidden-session status text from these values.",
+          "usedBy": [
+            "PrivateBrowserViewerPage",
+            "Action row",
+            "Remote page",
+            "privateBrowserSessionEvents",
+            "remoteBrowserCommands",
+            "sessionControlController"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "privateBrowserSessionEvents",
+          "description": "Data source that loads the initial session snapshot and subscribes to live updates for the current session, writing control owner, task label, page address, navigation availability, and status changes into the session store. Reconnects after a drop and marks the store stale while disconnected.",
+          "usedBy": [
+            "PrivateBrowserViewerPage"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "privateBrowserSessionApi",
+          "description": "API client for private browser session operations: loading the session snapshot, sending back, forward, reload, and typed-text commands, requesting control takeover, and ending the session. Returns results and errors to its callers and holds no UI state.",
+          "usedBy": [
+            "privateBrowserSessionEvents",
+            "remoteBrowserCommands",
+            "sessionControlController"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "remoteBrowserCommands",
+          "description": "Controller for the navigation and input commands sent to the remote browser from the action row: back, forward, reload, and typed text. Each command goes through the session API and reports failures back to the action row.",
+          "usedBy": [
+            "Action row"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "sessionControlController",
+          "description": "Actions for the take over and end session controls. Take over asks the session API to hand control from the agent to the user and updates the control owner in the store. End session asks the session API to end the session and updates the session status in the store. Reports failures back to the action row.",
+          "usedBy": [
+            "Action row"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "remotePageUrlHelper",
+          "description": "Helper that turns the session's current page address into display text and a safe link target. Only http and https addresses are used as link targets; any other value is shown as plain text.",
+          "usedBy": [
+            "Action row"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "remotePageEmbedSource",
+          "description": "Data source for the opaque embedded remote page. Provides the embed source for the current session, tracks whether the embedded content is loading, loaded, or failed, and issues a fresh load when a reload is requested from the action row.",
+          "usedBy": [
+            "Remote page",
+            "remoteBrowserCommands"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Browser toolbar",
+          "description": "Top row of the viewer holding the back, forward, and reload controls, the current address shown as a link, a type action, and the take over and end session buttons."
+        },
+        {
+          "name": "Remote page viewport",
+          "description": "Large content area beneath the toolbar that fills the remaining page height and displays the remote browser page."
+        },
+        {
+          "name": "Session status line",
+          "description": "Single line of text beneath the viewport stating that the session is hidden on the device, the agent is driving, and the active task name."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Icon button",
+          "description": "Icon-only 32x32 buttons in the browser toolbar for Back, Forward, Reload, and Type.",
+          "usedBy": [
+            "Browser toolbar"
+          ],
+          "decision": "reuse",
+          "library": "IconButton"
+        },
+        {
+          "name": "Text button",
+          "description": "Text-only buttons in the browser toolbar for Take over (96x32) and End session (104x32).",
+          "usedBy": [
+            "Browser toolbar"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "sizeVariants": [
+            {
+              "size": "107x34",
+              "width": 107,
+              "height": 34,
+              "elementId": "e74",
+              "usedBy": [
+                "Browser toolbar"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "plain",
+              "label": "End session",
+              "elementId": "e74",
+              "usedBy": [
+                "Browser toolbar"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "PrivateBrowserViewerPage",
+      "file": "artboard-0.png",
+      "sha256": "c96f6d6d3fc21f1198ab2bd31a4cbe0c05b2fbcc33285872ff92e71656f31db3",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "c05901c7775012e49e038987888b285df12befc66c4ad2468b8140b8e6546df5",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Browser toolbar",
+      "file": "main-0.png",
+      "sha256": "d96cc51e873a867f02d99499264114d9f1653a30b881f53658e7131bb7a47163",
+      "width": 1180,
+      "height": 64,
+      "x": 240,
+      "y": 16
+    },
+    {
+      "name": "Remote page viewport",
+      "file": "main-1.png",
+      "sha256": "774f7daa18c996daee8fd840095c10502d8558646925bfe0614aa8ca719499fe",
+      "width": 1180,
+      "height": 673,
+      "x": 240,
+      "y": 84
+    },
+    {
+      "name": "Session status line",
+      "file": "main-2.png",
+      "sha256": "636f5544ed053311e00302881cf7f0d93d4c11b017d5fead754cae810212ed2c",
+      "width": 1180,
+      "height": 23,
+      "x": 240,
+      "y": 761
+    },
+    {
+      "name": "Icon button",
+      "file": "shared-0.png",
+      "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+      "width": 42,
+      "height": 42,
+      "x": 253,
+      "y": 27
+    },
+    {
+      "name": "Text button",
+      "file": "shared-1.png",
+      "sha256": "73b808eee929ca3c4f964394e45888b9c6c245edb3454bb10e8ccc313116e315",
+      "width": 105,
+      "height": 42,
+      "x": 1188,
+      "y": 27
+    }
+  ]
+}

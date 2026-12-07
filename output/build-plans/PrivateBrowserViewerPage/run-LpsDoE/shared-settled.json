@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "name": "Icon button",
+      "description": "Icon-only 32x32 buttons in the browser toolbar for Back, Forward, Reload, and Type.",
+      "usedBy": [
+        "Browser toolbar"
+      ],
+      "decision": "reuse",
+      "library": "IconButton"
+    },
+    {
+      "name": "Text button",
+      "description": "Text-only buttons in the browser toolbar for Take over (96x32) and End session (104x32).",
+      "usedBy": [
+        "Browser toolbar"
+      ],
+      "decision": "reuse",
+      "library": "TextButton"
+    }
+  ],
+  "notes": []
+}

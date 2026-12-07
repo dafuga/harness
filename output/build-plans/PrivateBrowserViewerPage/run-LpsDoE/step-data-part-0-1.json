@@ -1,0 +1,89 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage PrivateBrowserViewerPage outline: div (5 div items); div; p \"Hidden on daniel-primary-mbp · agent dri\"\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x800\ne51|e1|main||||1224x800\ne52|e51|div||||1176x56\ne53|e52|div||||112x32\ne54|e53|button||Back||32x32\ne55|e54|svg||||16x16\ne57|e53|button||Forward||32x32\ne58|e57|svg||||16x16\ne60|e53|button||Reload||32x32\ne61|e60|svg||||16x16\ne64|e52|div||Address||768x32\ne65|e64|svg||||16x16\ne68|e64|a|||https://auth.openai.com/log-in|768x32\ne69|e52|button||Type||32x32\ne70|e69|svg||||16x16\ne73|e52|button|||Take over|96x32\ne74|e52|button|||End session|104x32\ne75|e51|div||||1176x664\ne76|e75|div||Opaque embedded content||1176x664\ne81|e51|p|||Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key|1176x16\nAlternate layouts summary: Tasks: phone private browser viewer: section:Action row, button:Back, button:Forward, button:Reload, button:Type, a:https://auth.openai.com/log-in, button:Take over, button:End session, section:Remote page, p:Hidden on daniel-primary-mbp · agent",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0087712,
+    "minutes": 5.858983640149999,
+    "queuedMinutes": 4.6054163245833335,
+    "usage": {
+      "input_tokens": 2112,
+      "output_tokens": 17120,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "privateBrowserSessionStore",
+        "description": "Single state holder for the private browser session shown on this page. Holds the device name, the agent task label, which party controls the session (agent or user), the current page address, whether back and forward are available, and whether live updates are current or stale. Derives the hidden-session status text from these values.",
+        "usedBy": [
+          "PrivateBrowserViewerPage",
+          "Action row",
+          "Remote page",
+          "privateBrowserSessionEvents",
+          "remoteBrowserCommands",
+          "sessionControlController"
+        ]
+      },
+      {
+        "name": "privateBrowserSessionEvents",
+        "description": "Data source that loads the initial session snapshot and subscribes to live updates for the current session, writing control owner, task label, page address, navigation availability, and status changes into the session store. Reconnects after a drop and marks the store stale while disconnected.",
+        "usedBy": [
+          "PrivateBrowserViewerPage"
+        ]
+      },
+      {
+        "name": "privateBrowserSessionApi",
+        "description": "API client for private browser session operations: loading the session snapshot, sending back, forward, reload, and typed-text commands, requesting control takeover, and ending the session. Returns results and errors to its callers and holds no UI state.",
+        "usedBy": [
+          "privateBrowserSessionEvents",
+          "remoteBrowserCommands",
+          "sessionControlController"
+        ]
+      },
+      {
+        "name": "remoteBrowserCommands",
+        "description": "Controller for the navigation and input commands sent to the remote browser from the action row: back, forward, reload, and typed text. Each command goes through the session API and reports failures back to the action row.",
+        "usedBy": [
+          "Action row"
+        ]
+      },
+      {
+        "name": "sessionControlController",
+        "description": "Actions for the take over and end session controls. Take over asks the session API to hand control from the agent to the user and updates the control owner in the store. End session asks the session API to end the session and updates the session status in the store. Reports failures back to the action row.",
+        "usedBy": [
+          "Action row"
+        ]
+      },
+      {
+        "name": "remotePageUrlHelper",
+        "description": "Helper that turns the session's current page address into display text and a safe link target. Only http and https addresses are used as link targets; any other value is shown as plain text.",
+        "usedBy": [
+          "Action row"
+        ]
+      },
+      {
+        "name": "remotePageEmbedSource",
+        "description": "Data source for the opaque embedded remote page. Provides the embed source for the current session, tracks whether the embedded content is loading, loaded, or failed, and issues a fresh load when a reload is requested from the action row.",
+        "usedBy": [
+          "Remote page",
+          "remoteBrowserCommands"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

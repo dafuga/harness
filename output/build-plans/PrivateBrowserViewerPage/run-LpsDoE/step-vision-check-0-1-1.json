@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Browser toolbar\",\"description\":\"Top row of the viewer holding the back, forward, and reload controls, the current address shown as a link, a type action, and the take over and end session buttons.\",\"contains\":[\"svg\",\"a: https://auth.openai.com/log-in\",\"button: Take over\",\"button: End session\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Remote page viewport\",\"description\":\"Large content area beneath the toolbar that fills the remaining page height and displays the remote browser page.\",\"contains\":[\"div: Email address\",\"div: Personal account\",\"button: Continue\"],\"holdsWhole\":[\"div\"],\"section\":true}]",
+    "images": [
+      "3269e3cc132dbe2247f5e8ae9906e2a554b85a687f90297a63568072d6ec745e",
+      "bfb2af6ff3569f04e025346aa6638d842d51a861e7f8a1d8d15bdcba14196db0"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0019293,
+    "minutes": 1.195631084749999,
+    "queuedMinutes": 0.9519958321833324,
+    "usage": {
+      "input_tokens": 3158,
+      "output_tokens": 3227,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Browser toolbar",
+        "problem": "none",
+        "reason": "Shows the back, forward and reload buttons, the address bar with the lock icon and the https://auth.openai.com/log-in link, the keyboard type action, and both Take over and End session buttons, all inside the toolbar frame with its border intact."
+      },
+      {
+        "name": "Remote page viewport",
+        "problem": "none",
+        "reason": "Shows the full bordered content area with its rounded corners intact, displaying the remote login page with the Email address field, the Personal account value and the Continue button. No toolbar content appears beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

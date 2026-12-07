@@ -1,0 +1,103 @@
+[
+  {
+    "name": "PrivateBrowserViewerPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full page is visible: sidebar with the Harness Hub brand and nav through Settings, browser toolbar with URL, Take over and End session, the login form panel, and the footer caption. Nothing is cut off at the edges, and no other part sits beside the page.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c96f6d6d3fc21f1198ab2bd31a4cbe0c05b2fbcc33285872ff92e71656f31db3",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "c05901c7775012e49e038987888b285df12befc66c4ad2468b8140b8e6546df5"
+  },
+  {
+    "name": "Browser toolbar",
+    "image": "main-0.png",
+    "elementIds": [
+      "e52"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the back, forward and reload buttons, the address bar with the lock icon and the https://auth.openai.com/log-in link, the keyboard type action, and both Take over and End session buttons, all inside the toolbar frame with its border intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d96cc51e873a867f02d99499264114d9f1653a30b881f53658e7131bb7a47163",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Remote page viewport",
+    "image": "main-1.png",
+    "elementIds": [
+      "e75"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full bordered content area with its rounded corners intact, displaying the remote login page with the Email address field, the Personal account value and the Continue button. No toolbar content appears beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "774f7daa18c996daee8fd840095c10502d8558646925bfe0614aa8ca719499fe",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Session status line",
+    "image": "main-2.png",
+    "elementIds": [
+      "e81"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full single line is visible: Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key. Nothing is clipped at the edges and no other content sits beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "636f5544ed053311e00302881cf7f0d93d4c11b017d5fead754cae810212ed2c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Icon button",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e54"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole 32x32 toolbar button is shown, with its rounded border on all four sides and a Back arrow icon. Only a small margin surrounds it, and no other elements appear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Text button",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e73"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole Take over button is shown, with rounded edges on all four corners and its full label. Only a small margin surrounds it, and no other elements appear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "73b808eee929ca3c4f964394e45888b9c6c245edb3454bb10e8ccc313116e315",
+    "priorFailures": [],
+    "retries": []
+  }
+]
