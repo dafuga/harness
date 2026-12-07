@@ -1,11 +1,13 @@
 // @harness-uid u_kw7hf3onif
 import type { Elements } from './designCropCandidates.types';
 import { heldElements } from './oversizedParts';
-import { likeSiblings, sameSize } from './repeatedInstance';
+import { sameSize } from './repeatedInstance';
 import type { SharedPart } from './settleSharedParts.types';
 import {
 	duplicateSharedReuseFault,
+	isSingleItemContainerIds,
 	sharedIdsKey,
+	sharedLeafKey,
 	sharedLibraryKey,
 	siblingRowReader,
 	wrapsSharedPart
@@ -120,14 +122,6 @@ function elementsOverlap(a: RankedPart, b: RankedPart): boolean {
 	);
 }
 
-function isSingleItemContainerPair(elements: Elements, a: RankedPart, b: RankedPart): boolean {
-	if (a.ids.length !== 1 || b.ids.length !== 1 || a.ids[0] === b.ids[0]) return false;
-	return (
-		(a.held.has(b.ids[0]) && likeSiblings(elements, b.ids[0]).length === 0) ||
-		(b.held.has(a.ids[0]) && likeSiblings(elements, a.ids[0]).length === 0)
-	);
-}
-
 function rankParts(elements: Elements, stages: PlanSections, review: Review): RankedPart[] {
 	const visByName = new Map(review.visual.map((v) => [v.name, v]));
 	const picByName = new Map(review.pictures.map((p) => [p.name, p]));
@@ -193,13 +187,11 @@ export function dedupeSharedReuseEntries(
 		(a, b) => (a.part.decision === 'reuse' && b.part.decision === 'reuse') || elementsOverlap(a, b),
 		ctx
 	);
+	const notContainerPair = (a: RankedPart, b: RankedPart) =>
+		notWrapped(a, b) && !isSingleItemContainerIds(elements, a.ids, b.ids);
 	mergeByKey(ranked, (r) => sharedIdsKey(r.ids), notWrapped, ctx);
-	mergeByKey(
-		ranked,
-		(r) => r.box,
-		(a, b) => notWrapped(a, b) && !isSingleItemContainerPair(elements, a, b),
-		ctx
-	);
+	mergeByKey(ranked, (r) => sharedLeafKey(elements, r.ids), notContainerPair, ctx);
+	mergeByKey(ranked, (r) => r.box, notContainerPair, ctx);
 	mergeByKey(
 		ranked,
 		(r) => siblingReader.groupKey(r.ids),
