@@ -1214,7 +1214,17 @@
         "module": "hub.component.planning-collaboration-vault-request-review-dialog-verification-code-section",
         "registered": "5d64c7411fb8cbd20ce5f97b71c8f823582649d2",
         "scaffold": "atomic",
-        "stages": []
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The fixed rows in output/build-plans/VaultRequestReviewDialog/run-d3et16/part-rows.json name no part \"Verification code section\".",
+            "cause": "contract",
+            "minutes": 0.000004594700007388989
+          }
+        ]
       },
       {
         "name": "Approve with Touch ID button",
