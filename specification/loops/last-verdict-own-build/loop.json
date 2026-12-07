@@ -1,0 +1,65 @@
+{
+	"name": "last-verdict-own-build",
+	"goal": "A part's round reads a kept verdict only when this build wrote it in an earlier round of the part (#1370)",
+	"createdAt": "2026-12-07T19:55:33.144Z",
+	"updatedAt": "2026-12-07T20:09:56.464Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-07T20:02:53.574Z",
+			"evidence": "https://github.com/dafuga/harness/issues/1370: in test build 4 of HubWorkDialog (item 1ye21rp7gq, plan run run-hlgx82) round 1 of SegmentedControl read shared-3.last.md, kept from the last failed verdict of test build 3 in the same checkout. The tester folder .cache/harness/part-tester/<Page>/<plan run>/ is named by the plan run, and forgetVerdict (buildJudge.ts) turns whatever report lies there into <stem>.last.md before every round, a build's first round included. Expected: a round reads a kept verdict only when this build wrote it in an earlier round of the same part; a first round, and any other build, starts without it."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-07T20:03:34.229Z",
+			"evidence": "Missed because build-last-verdict.test.ts (added with #1352) called forgetVerdict on one folder with a part that carried no build: nothing in it stood for a second build. The build flow tests (build-task-judge, build-task-retry, build-stale-verdict) run on fakePorts, whose forget does nothing or deletes from a Map, so no test ran two builds of one plan run over one real tester folder and looked at what a round's worker finds. Added to build-last-verdict.test.ts with the existing fakePorts and receiptFixture: runTaskBuild with the real forgetVerdict and judgeVerdict over a temp tester folder, a fake tester that leaves a failed report naming build and round, for two builds of one plan run and for a build stopped and continued; plus a forgetVerdict case for a part with no round on its receipt."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-07T20:04:44.855Z",
+			"evidence": "Red at 187f1c5ab2: bun x vitest run test/commands/build-command/build-last-verdict.test.ts fails 2 of 4: expected [ 'third 3', 'fourth 1', 'fourth 2' ] to deeply equal [ 'none', 'fourth 1', 'fourth 2' ] (the second build's first round found the first build's kept verdict); expected [ false, true ] to deeply equal [ false, false ] (forgetVerdict kept another build's verdict before a first round). The continued-build case and the #1352 case pass. Recorded with loop record --phase red."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-07T20:08:34.187Z",
+			"evidence": "Fix commit 49a6edec98, tests unchanged since red 187f1c5ab2: forgetVerdict (buildJudge.ts) asks the part's own receipt whether a round of this build ran before (roundBefore in buildLastVerdict.ts: a code row with a ladder step in part.stages). Without one it removes both the report and <stem>.last.md, so a build's first round of a part finds neither; with one it keeps a failed report as the last verdict as before. The receipt travels with build continue, so a continued build keeps its own. No port, signature, brief or fixture changed."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-07T20:09:56.464Z",
+			"evidence": "Green at 49a6edec98: loop record --phase green passed with the red command unchanged (bun x vitest run test/commands/build-command/build-last-verdict.test.ts, 4 of 4)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
