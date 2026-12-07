@@ -208,6 +208,15 @@
             "minutes": 1.6192158577833335,
             "costUsd": 0,
             "cause": "contract"
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "Task module must be active and registered at the committed source revision.",
+            "cause": "contract",
+            "minutes": 0.03040422935
           }
         ],
         "registry": {
