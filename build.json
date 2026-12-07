@@ -6,7 +6,7 @@
   "name": "NewDeviceCodePage",
   "goal": "Build NewDeviceCodePage from approved plan fd956c04362c (run-s9Ibfh)",
   "budgetUsd": 5,
-  "costUsd": 0.32847608,
+  "costUsd": 0.67081457,
   "inventoryMinutes": 0.07786054566666667,
   "status": "queued-task",
   "taskBuild": {
@@ -104,6 +104,18 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed a82ff61e9680ba90a96fb123387ee16f91d3df23",
+            "minutes": 22.80113248075,
+            "costUsd": 0.34233849,
+            "turns": 1,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -130,6 +142,7 @@
             "packages/hub/test/components/shared-primitives/card-frame.new-device-code-page.test.ts"
           ]
         },
+        "checkpoint": "a82ff61e9680ba90a96fb123387ee16f91d3df23",
         "way": "write",
         "step": "haiku-write-1",
         "computer": "dcnuc3"
