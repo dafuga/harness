@@ -4097,6 +4097,17 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 23bc811dd6ab9e98014a61ad6da9031771763bba21f7484d39913b2f7f8bb38e: 1 rows seen; PASS, tolerated by eye review: 3 tier-1 rows (Both pictures show the same rounded-square button with a thin light-grey border and a centred dark × icon at matching size, placement, and colour; any difference is only slight stroke rendering of the small icon, which a person viewing at normal size would not notice.)",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "action": "edit",
@@ -4111,6 +4122,18 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/icon-button.hub-work-dialog.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/icon-button.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/icon-button.hub-work-dialog.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
         },
         "checkpoint": "ace9e50002bf738deb43f4f7108deeb67a5b2693",
