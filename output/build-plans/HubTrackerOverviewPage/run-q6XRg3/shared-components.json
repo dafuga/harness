@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "page": "HubTrackerOverviewPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubTrackerOverviewPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Projects title bar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Project list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de"
+    },
+    {
+      "part": "New project button",
+      "component": "NewProjectButton",
+      "target": "packages/hub/src/components/shared-primitives/NewProjectButton.svelte",
+      "owner": "HubTrackerOverviewPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "PrivateBrowsersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c"
+    },
+    {
+      "part": "Status badge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "PrivateBrowsersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "5ef51a26afd8a1a397107b5e7d20c7dabfadaccb"
+    },
+    {
+      "part": "Project initial tile",
+      "component": "ProjectInitialTile",
+      "target": "packages/hub/src/components/shared-primitives/ProjectInitialTile.svelte",
+      "owner": "HubTrackerOverviewPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Item list",
+      "component": "ItemList",
+      "target": "packages/hub/src/components/shared-primitives/ItemList.svelte",
+      "owner": "HubDesignsPage",
+      "mark": "reuse-planned"
+    },
+    {
+      "part": "SegmentedControl",
+      "component": "SegmentedControl",
+      "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+      "owner": "HubWorkDialog",
+      "mark": "reuse-planned"
+    }
+  ]
+}
