@@ -6,7 +6,7 @@
   "name": "VaultImportDialog",
   "goal": "Build VaultImportDialog from approved plan 183a12ef94c5 (run-LlPj6J)",
   "budgetUsd": 5,
-  "costUsd": 0,
+  "costUsd": 0.44189605000000004,
   "inventoryMinutes": 0.06505160689999999,
   "status": "queued-task",
   "taskBuild": {
@@ -412,6 +412,18 @@
             "costUsd": 0,
             "turns": 0,
             "cause": "infra"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed a41cf6c9d6245e47a5b1c27fa862c88314ac4d2c",
+            "minutes": 21.935366950816665,
+            "costUsd": 0.44189605000000004,
+            "turns": 1,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -422,7 +434,11 @@
           "branch": "build/integration-4dec",
           "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
           "state": "reuse"
-        }
+        },
+        "checkpoint": "a41cf6c9d6245e47a5b1c27fa862c88314ac4d2c",
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Detail card",
