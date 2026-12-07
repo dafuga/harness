@@ -116,6 +116,17 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge cb69e9e4384564517a8ef51c414b65c03117b38ba12bd48360d13f57685fe7b8: 0 rows seen",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -140,6 +151,23 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/card-frame.new-device-code-page.test.ts"
+          ],
+          "results": [
+            {
+              "file": "packages/hub/test/components/shared-primitives/card-frame.private-browsers-page.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/card-frame.test.ts",
+              "group": "existing",
+              "result": "pass"
+            },
+            {
+              "file": "packages/hub/test/components/shared-primitives/card-frame.new-device-code-page.test.ts",
+              "group": "added",
+              "result": "pass"
+            }
           ]
         },
         "checkpoint": "a82ff61e9680ba90a96fb123387ee16f91d3df23",
