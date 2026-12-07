@@ -4446,11 +4446,16 @@
           ]
         },
         "sorted": {
-          "rule": "Spent 3",
-          "kind": "tester",
-          "action": "rejudge",
-          "why": "no tester stage judged the worker",
-          "freeUsed": true
+          "rule": "Spent 8",
+          "kind": "reuse",
+          "action": "variant-request",
+          "why": "the differing shared component could not be extended additively",
+          "freeUsed": true,
+          "rows": 4
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/1xen70ntt2/shared-5",
+          "rows": 4
         }
       },
       {
