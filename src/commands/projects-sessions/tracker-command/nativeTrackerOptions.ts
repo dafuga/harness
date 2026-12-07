@@ -25,6 +25,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 			([key]) =>
 				!Object.hasOwn(nativeTrackerCommonOptions, key) &&
 				![
+					'context-limit',
 					'callback-url',
 					'callback-cmd',
 					'option',
@@ -43,6 +44,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 	);
 	return {
 		...fields,
+		context_limit: input['context-limit'],
 		callback_url: input['callback-url'],
 		callback_cmd: input['callback-cmd'],
 		needs_daniel: input['needs-daniel'],
@@ -86,7 +88,14 @@ export const nativeTrackerCommandOptions = new Map<
 	['goal', itemOptions],
 	[
 		'update',
-		{ ...itemOptions, note: text, 'remind-at': text, workstream: text, 'workstream-evidence': text }
+		{
+			...itemOptions,
+			note: text,
+			'remind-at': text,
+			workstream: text,
+			'workstream-evidence': text,
+			'context-limit': text
+		}
 	],
 	['note', {}],
 	['alert', { peer: flag }],

@@ -36,6 +36,7 @@ export interface NativeTrackerItem {
 	id: string;
 	kind: string;
 	task_type?: string;
+	context_limit?: number | null;
 	task_type_inferred?: boolean;
 	priority?: 'urgent' | 'normal' | 'low';
 	title: string;

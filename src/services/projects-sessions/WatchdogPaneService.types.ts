@@ -59,6 +59,7 @@ export interface WatchdogItem {
 	needsDaniel?: boolean;
 	resolved?: boolean;
 	question?: string | null;
+	contextLimit?: number | null;
 	/** Notes in increasing hybrid-clock order. */
 	notes?: readonly WatchdogNote[];
 }

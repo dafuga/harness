@@ -150,7 +150,7 @@ test('uses the item context limit instead of the 150k default', async () => {
 	await session.scan(5);
 	expect(session.nudge).not.toHaveBeenCalled();
 	expect(session.alert()).toBeUndefined();
-	await session.scan(10, { contextTokens: 200_000 });
+	await session.scan(10, { contextTokens: 201_000 });
 	expect(session.nudge).toHaveBeenCalledOnce();
 	const defaults = watch();
 	await defaults.scan(5, { contextTokens: 149_000 });

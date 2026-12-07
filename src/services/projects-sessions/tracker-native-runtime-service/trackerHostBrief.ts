@@ -19,27 +19,27 @@ import { trackerDoneProofRule } from './trackerDoneProofRule';
 import { trackerSecretSafetyRule } from './trackerSecretSafetyRule';
 import { trackerCpuBudgetRule } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerContextCheckpointPrefix } from './trackerWatchdogContext';
-import { trackerContextLimit } from './trackerHandoffTarget';
+import { trackerContextLimits } from './trackerHandoffTarget';
 import { buildFlexityIssueHandling } from '../tracker-adapter-poll-service/githubIntakeRecord';
 
-const handoffK = `${trackerContextLimit / 1000}k`;
-
-const launchRules = [
-	'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
-	'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
-	'If a file, credential or tool your task needs is missing or fails silently, run `tracker alert <id> "environment: …"` then `tracker block`.',
-	'',
-	'## Tests',
-	'Add or update relevant tests and run them before tracker done. Run only the tests relevant to your change: focused unit and E2E tests for changed modules and their dependents, plus typecheck and lint the changed files. Reuse GitHub CI results when available; run the full suite once per combined release.',
-	'Portable CPU-heavy suites: `tracker host-work ssh auto -- <command>`. Host-bound heavy suites: `harness resources run --heavy-test -- <command>`.',
-	'',
-	'## Broken in-house commands',
-	'If a Harness or tracker command your work needs (factory commands included) has a bug, fix the command yourself (fix commands, not outputs) unless another live item already owns that exact fix: check with `tracker check "<topic>"`. Test the fix, land it as above, record it on your item, then rerun the command. Do not block on the bug or hand-edit what the command should produce.',
-	'',
-	'## Keep context small',
-	`Hand off with a checkpoint note when most of what's loaded no longer matters for the next step, or at ${handoffK} active context tokens as a backstop. Re-reading a large stale context each turn is the main token cost; don't paste full logs or transcripts. Start from this brief and \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
-	'Coordinators: read `.codex/skills/harness-coordinator/SKILL.md` (not the full UI `SKILL.md`) and keep state in concise tracker notes rather than chat.'
-].join('\n');
+function trackerLaunchRules(soft: number, hard: number) {
+	return [
+		'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
+		'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
+		'If a file, credential or tool your task needs is missing or fails silently, run `tracker alert <id> "environment: …"` then `tracker block`.',
+		'',
+		'## Tests',
+		'Add or update relevant tests and run them before tracker done. Run only the tests relevant to your change: focused unit and E2E tests for changed modules and their dependents, plus typecheck and lint the changed files. Reuse GitHub CI results when available; run the full suite once per combined release.',
+		'Portable CPU-heavy suites: `tracker host-work ssh auto -- <command>`. Host-bound heavy suites: `harness resources run --heavy-test -- <command>`.',
+		'',
+		'## Broken in-house commands',
+		'If a Harness or tracker command your work needs (factory commands included) has a bug, fix the command yourself (fix commands, not outputs) unless another live item already owns that exact fix: check with `tracker check "<topic>"`. Test the fix, land it as above, record it on your item, then rerun the command. Do not block on the bug or hand-edit what the command should produce.',
+		'',
+		'## Keep context small',
+		`Target <=${soft.toLocaleString('en-US')} active context tokens (${hard.toLocaleString('en-US')} hard stop for non-interactive Gemini). Start from this brief; use \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
+		'Coordinators: read `.codex/skills/harness-coordinator/SKILL.md` (not the full UI `SKILL.md`) and keep state in concise tracker notes rather than chat.'
+	].join('\n');
+}
 
 const remoteWorkRule = [
 	'## Work on another computer',
@@ -66,6 +66,7 @@ export function formatTrackerHostBrief(
 	const id = item.id.slice(0, 6);
 	const risks = floorReasons(item);
 	const sections = trackerBriefSections(item, node);
+	const { soft, hard } = trackerContextLimits(item.context_limit);
 	return [
 		trackerSecretSafetyRule,
 		'',
@@ -73,7 +74,7 @@ export function formatTrackerHostBrief(
 		'',
 		section(sections.automationChrome, trackerAutomationBrowserRule),
 		section(sections.remoteWork, remoteWorkRule),
-		launchRules,
+		trackerLaunchRules(soft, hard),
 		[item.project, item.agent].some((name) => /^buildflexity(?:-app)?$/i.test(name ?? '')) &&
 			`\n${buildFlexityIssueHandling}\n`,
 		'',
@@ -96,7 +97,7 @@ export function formatTrackerHostBrief(
 		trackerAnswerBrief(item),
 		`Start by running \`tracker start ${id}\`.`,
 		'Keep working through verification. Pause when the task is done, a true blocker prevents further work, or you file a context checkpoint.',
-		`To hand off (at ${trackerContextLimit.toLocaleString('en-US')} active context tokens at the latest), run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
+		`At ${soft.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
 		'',
 		completion,
 		'',
