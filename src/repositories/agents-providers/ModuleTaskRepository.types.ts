@@ -35,6 +35,8 @@ export interface TaskRunInput extends TaskSelection {
 	waitTimeoutMs?: number;
 	/** Called once the host resource governor admits the task to run. */
 	onAdmitted?: () => void;
+	/** Called when the host resource governor holds the task in the queue with a reason. */
+	onWaiting?: (reason: string) => void;
 	platform?: TaskPlatform;
 	/** Present only when a worker will run a declared check and may resume this conversation. */
 	session?: { resume?: string };

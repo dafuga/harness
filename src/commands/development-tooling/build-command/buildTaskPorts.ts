@@ -31,9 +31,14 @@ import type { BuildTargetInput, BuiltPartInput, TaskBuildPorts } from './buildTa
  */
 const partLimitMinutes = 17;
 
-const queuedResourceNotice = 'waiting for resources (memory pressure)';
+const queuedResourceNotice = 'waiting for resources';
 const resourceWaitRx =
-	/resource queue|resource reservation|resource request|waiting for resource|memory pressure/i;
+	/resource queue|resource reservation|resource request|waiting for resource|memory pressure|cpu reserve|memory reserve|resource telemetry/i;
+
+function formatResourceNotice(reason?: string): string {
+	const detail = reason?.trim();
+	return detail ? `${queuedResourceNotice} (${detail})` : queuedResourceNotice;
+}
 
 /** Aborts as a timeout once resource admission starts it, so queue waits never burn the part limit. */
 export function partLimit(
@@ -45,12 +50,29 @@ export function partLimit(
 	const reason = `stopped at the ${partLimitMinutes} min part limit`;
 	const stop = () => limit.abort(new DOMException(reason, 'TimeoutError'));
 	let admitted = false;
+	let noticed = false;
+	let waitReason: string | undefined;
+	let lastNotice: string | undefined;
 	let timer: ReturnType<typeof setTimeout> | undefined;
+	const emitNotice = () => {
+		if (admitted || !onQueuedNotice) return;
+		const message = formatResourceNotice(waitReason);
+		if (message === lastNotice) return;
+		lastNotice = message;
+		onQueuedNotice(message);
+	};
 	const noticeTimer = onQueuedNotice
 		? setTimeout(() => {
-				if (!admitted) onQueuedNotice(queuedResourceNotice);
+				noticed = true;
+				emitNotice();
 			}, queuedNoticeMs)
 		: undefined;
+	const waiting = (nextReason: string) => {
+		const trimmed = nextReason.trim();
+		if (!trimmed) return;
+		waitReason = trimmed;
+		if (noticed) emitNotice();
+	};
 	const start = () => {
 		admitted = true;
 		clearTimeout(noticeTimer);
@@ -60,7 +82,8 @@ export function partLimit(
 		clearTimeout(noticeTimer);
 		clearTimeout(timer);
 	};
-	return { signal: limit.signal, reason, admitted: () => admitted, start, clear };
+	const notice = () => formatResourceNotice(waitReason);
+	return { signal: limit.signal, reason, admitted: () => admitted, notice, waiting, start, clear };
 }
 
 /** Live effects: committed target units, the task queue and one foreground worker turn per call. */
@@ -96,6 +119,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 				allowTaskChecks: true,
 				checkRounds,
 				onAdmitted: limit.start,
+				onWaiting: limit.waiting,
 				waitTimeoutMs: planAdmissionWaitMs
 			};
 			const workers = new ModuleTaskWorkerService(root, mockTaskRunner(files), tracker, options);
@@ -111,7 +135,10 @@ function workerOutcomeError(
 	limit: ReturnType<typeof partLimit>,
 	error?: string
 ) {
-	if (blockedOnResources) return error ? `${queuedResourceNotice}: ${error}` : queuedResourceNotice;
+	if (blockedOnResources) {
+		const prefix = limit.notice();
+		return error ? `${prefix}: ${error}` : prefix;
+	}
 	return limit.signal.aborted && error ? limit.reason : error;
 }
 
