@@ -6,7 +6,7 @@
   "name": "HubRemindersPage",
   "goal": "Build HubRemindersPage from approved plan HrIDzp (after #1169/#1182/#1185)",
   "budgetUsd": 5,
-  "costUsd": 2.69519544,
+  "costUsd": 3.1542729,
   "inventoryMinutes": 0.055057074983333336,
   "status": "queued-task",
   "taskBuild": {
@@ -822,7 +822,8 @@
           "users": [],
           "added": [
             "packages/hub/test/components/shared-primitives/reminder-list.hub-reminders-page.test.ts"
-          ]
+          ],
+          "results": []
         },
         "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/ReminderList.svelte: shared-4.png [picture] expected: a border rgb(210,214,220) (light grey) on the top, as the design crop draws it; seen: a border rgb(210,214,220) (light grey) on the top and bottom",
         "stages": [
@@ -890,6 +891,19 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 23.92910489181665,
+            "costUsd": 0.45907745999999994,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-3",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -902,7 +916,7 @@
           "state": "differs"
         },
         "way": "write",
-        "step": "haiku-write-2",
+        "step": "haiku-write-3",
         "computer": "dcnuc3"
       },
       {
