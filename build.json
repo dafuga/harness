@@ -48,6 +48,15 @@
             "detail": "The design's look could not be read for any part of NewDeviceCodePage: newPage: Target page, context or browser has been closed. No part can be judged against the design, so no part work was started. Re-plan the page (harness plan page NewDeviceCodePage) and build again.",
             "cause": "contract",
             "minutes": 0.02902211239999997
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The design's look could not be read for any part of NewDeviceCodePage: newPage: Target page, context or browser has been closed. No part can be judged against the design, so no part work was started. Re-plan the page (harness plan page NewDeviceCodePage) and build again.",
+            "cause": "contract",
+            "minutes": 0.01628561015000002
           }
         ],
         "registry": {
