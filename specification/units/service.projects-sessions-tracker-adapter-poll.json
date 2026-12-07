@@ -19,7 +19,8 @@
 			"src/services/projects-sessions/tracker-adapter-poll-service/readTrackerIntake.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterPollError.ts",
 			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.ts",
-			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.types.ts"
+			"src/services/projects-sessions/tracker-adapter-poll-service/trackerAdapterSourceInput.types.ts",
+			"src/services/projects-sessions/tracker-adapter-poll-service/trackerCloudIntakeComment.ts"
 		],
 		"symbols": [
 			"TrackerAdapterIntakePolicy",
@@ -83,7 +84,9 @@
 			"TrackerAdapterPollError.constructor",
 			"assertTrackerPollActive",
 			"trackerAdapterSourceInput",
-			"TrackerAdapterSourceFields"
+			"TrackerAdapterSourceFields",
+			"cloudReportAuthor",
+			"cloudCommentEvent"
 		]
 	},
 	"contract": {
@@ -429,6 +432,26 @@
 				"name": "trackerAdapterSourceInput.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "cloudReportAuthor.source",
+				"type": "TrackerAdapterSource",
+				"required": true
+			},
+			{
+				"name": "cloudReportAuthor.comment",
+				"type": "TrackerGithubComment",
+				"required": true
+			},
+			{
+				"name": "cloudReportAuthor.isHuman",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "cloudCommentEvent.input",
+				"type": "{ id: number; key: string; login: string; time: number; url: string; report: TrackerCloudReport; redact: TrackerAdapterPollDependencies['redactText']; }",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -543,6 +566,14 @@
 			{
 				"name": "trackerAdapterSourceInput",
 				"type": "TrackerAdapterSource & { enabled_at: number }"
+			},
+			{
+				"name": "cloudReportAuthor",
+				"type": "string | undefined"
+			},
+			{
+				"name": "cloudCommentEvent",
+				"type": "TrackerAdapterCommentEvent"
 			}
 		],
 		"errors": [
@@ -1245,6 +1276,52 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "cloudReportAuthor",
+				"inputs": [
+					{
+						"name": "cloudReportAuthor.source",
+						"type": "TrackerAdapterSource",
+						"required": true
+					},
+					{
+						"name": "cloudReportAuthor.comment",
+						"type": "TrackerGithubComment",
+						"required": true
+					},
+					{
+						"name": "cloudReportAuthor.isHuman",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cloudReportAuthor",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cloudCommentEvent",
+				"inputs": [
+					{
+						"name": "cloudCommentEvent.input",
+						"type": "{ id: number; key: string; login: string; time: number; url: string; report: TrackerCloudReport; redact: TrackerAdapterPollDependencies['redactText']; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cloudCommentEvent",
+						"type": "TrackerAdapterCommentEvent"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -1319,6 +1396,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-adapter-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime",
 			"via": "import",
 			"origin": "derived"
 		},

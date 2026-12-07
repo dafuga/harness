@@ -50,6 +50,9 @@ export interface TrackerRunReceipt extends TrackerReceiptUsage {
 	session_id?: string | null;
 	session_name?: string | null;
 	tmux?: string | null;
+	launch_target?: string | null;
+	cloud_session_id?: string | null;
+	cloud_url?: string | null;
 	/** The configured checkout the run was launched from; selects its verify command. */
 	source_repo?: string | null;
 	/** Host process identity for an adopted legacy receipt. */
@@ -66,6 +69,8 @@ export interface TrackerSessionEvidence {
 	tmux?: string;
 	sourceRepo?: string;
 	sessionName?: string;
+	cloudSessionId?: string;
+	cloudUrl?: string;
 }
 
 export interface TrackerFinalReportEvent {
@@ -86,6 +91,11 @@ export type TrackerDispatchEvent =
 			usage?: TrackerReceiptUsage;
 			diagnostic?: string;
 			contextHandoff?: boolean;
+			cloudSessionId?: string;
+			cloudUrl?: string;
+			cloudOutcome?: 'done' | 'blocked' | 'failed';
+			cloudSummary?: string;
+			cloudReason?: string;
 	  }
 	| {
 			type: 'startup-failed';

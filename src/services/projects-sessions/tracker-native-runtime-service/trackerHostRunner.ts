@@ -16,7 +16,8 @@ import type { TrackerItem } from '../../../repositories/projects-sessions/Tracke
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import {
 	attemptKey,
-	canonicalNode
+	canonicalNode,
+	trackerCloudNode
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type {
 	TrackerDispatchEvent,
@@ -34,6 +35,7 @@ import type {
 import { trackerHandSession } from '../../../utils/projects-sessions/trackerSessionNames';
 import type { TrackerTmuxWindow } from '../../../utils/projects-sessions/trackerSessionNames.types';
 import { trackerHostReport, trackerRouteSessionName, withLaunchOrigin } from './trackerHostReport';
+import { formatTrackerCloudBrief } from './trackerCloudBrief';
 import { formatTrackerHostBrief, trackerLaunchContext } from './trackerHostBrief';
 import { recordedHostEvent } from './trackerHostRunEvents';
 import { startTrackerHost } from './trackerHostLaunchPort';
@@ -89,7 +91,7 @@ export function trackerHostRunner(
 			),
 			observe: (run: TrackerRunReceipt, key: string, signal: AbortSignal) =>
 				report(
-					recordedHostEvent(run, { key, ...inventory, items, store, legacySession }),
+					recordedHostEvent(run, { key, ...inventory, items, store, legacySession, now: now() }),
 					run,
 					signal
 				),
@@ -180,6 +182,8 @@ async function launchApprovedItem(
 			type: 'startup-failed',
 			reason: 'Tracker launch no longer has an approved execution directory'
 		};
+	const target = reservation.run.launch_target ?? undefined;
+	const launch = trackerLaunchContext(store, item, reservation.run, route);
 	const cpuBudget = trackerCpuBudget(node, item.project ?? item.agent);
 	return startTrackerHost(
 		driver,
@@ -190,11 +194,15 @@ async function launchApprovedItem(
 			cpuBudget,
 			resume: trackerHostResume(store, item, reservation.run),
 			sessionName: trackerRouteSessionName(item, route),
-			brief: formatTrackerHostBrief(item, instructions, {
-				launch: trackerLaunchContext(store, item, reservation.run, route),
-				recovery: reservation.run.launch_source === 'recovery',
-				cpuBudget
-			})
+			...(target && { target }),
+			brief:
+				target === trackerCloudNode
+					? formatTrackerCloudBrief(item, { launch })
+					: formatTrackerHostBrief(item, instructions, {
+							launch,
+							recovery: reservation.run.launch_source === 'recovery',
+							cpuBudget
+						})
 		},
 		signal
 	);

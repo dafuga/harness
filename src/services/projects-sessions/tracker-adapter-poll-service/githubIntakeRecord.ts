@@ -1,8 +1,10 @@
 // @harness-uid u_wlip653voz
+import { parseTrackerCloudReport } from '../../../utils/projects-sessions/trackerCloudReport';
 import {
 	planGithubIssueIntake,
 	scopeGithubIssueIntake
 } from '../../../helpers/planning-collaboration/planGithubIssueIntake';
+import { cloudCommentEvent, cloudReportAuthor } from './trackerCloudIntakeComment';
 import type { GithubIssueIntakeOptions } from '../../../helpers/planning-collaboration/planGithubIssueIntake.types';
 import type {
 	TrackerAdapterCandidate,
@@ -74,13 +76,25 @@ export function githubCommentEvent(
 	comment: TrackerGithubComment,
 	redactText: TrackerAdapterPollDependencies['redactText']
 ): TrackerAdapterCommentEvent | null {
-	const login = humanCommentAuthor(comment);
+	const report = parseTrackerCloudReport(comment.body ?? '');
+	const human = humanCommentAuthor(comment);
+	const login = report ? cloudReportAuthor(source, comment, Boolean(human)) : human;
 	const prefix = `https://api.github.com/repos/${source.target}/issues/`;
 	if (!login || !comment.issue_url?.toLowerCase().startsWith(prefix.toLowerCase())) return null;
 	const key = comment.issue_url.slice(prefix.length);
 	const time = Date.parse(comment.created_at);
 	if (!/^\d+$/.test(key) || !Number.isFinite(time)) return null;
 	const url = `https://github.com/${source.target}/issues/${key}#issuecomment-${comment.id}`;
+	if (report)
+		return cloudCommentEvent({
+			id: comment.id,
+			key,
+			login,
+			time,
+			url,
+			report,
+			redact: (value) => safeLine(value, redactText)
+		});
 	return {
 		key,
 		id: `comment:${comment.id}`,

@@ -56,6 +56,7 @@ export const trackerItemFields = [
 	'explicit_model',
 	'task_type',
 	'sensitive',
+	'cloud_eligible',
 	'launch_target',
 	'launch_source',
 	'launch_pick',

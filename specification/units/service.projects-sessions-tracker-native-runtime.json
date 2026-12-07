@@ -59,6 +59,8 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAutolaunchAdmin.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerBriefNotes.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCloudAdmission.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCloudBrief.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
@@ -156,6 +158,8 @@
 			"src/services/projects-sessions/tracker-notification-service/isHiddenByReview.ts",
 			"src/utils/projects-sessions/isTrackerAwaitingAnswer.ts",
 			"src/utils/projects-sessions/isTrackerAwaitingAnswer.types.ts",
+			"src/utils/projects-sessions/trackerCloudEligibility.ts",
+			"src/utils/projects-sessions/trackerCloudReport.ts",
 			"src/utils/projects-sessions/trackerCosSendWindow.ts"
 		],
 		"symbols": [
@@ -186,6 +190,7 @@
 			"observeTrackerDuePolicy",
 			"TrackerHostEffectsMode",
 			"TrackerHostEffects",
+			"TrackerCloudLaunchConfig",
 			"TrackerHostLaunchConfig",
 			"TrackerManagedLaunchConfig",
 			"TrackerHostRepository",
@@ -235,6 +240,16 @@
 			"trackerBriefNotes",
 			"trackerChiefReviewAlerts",
 			"publishApprovedReviews",
+			"slotRunsWhere",
+			"slotRuns",
+			"isCloudTarget",
+			"occupiedCloudSlots",
+			"cloudHostConfigured",
+			"trackerCloudCapacity",
+			"cloudAdmissionHold",
+			"chooseCloudHost",
+			"adapterProjectCapacity",
+			"formatTrackerCloudBrief",
 			"readCodexLogRateLimits",
 			"readCodexRateLimitCache",
 			"readCodexRateLimits",
@@ -342,6 +357,7 @@
 			"trackerRouteBackend",
 			"trackerHostStartupEvent",
 			"claudeStartupFailure",
+			"hostSessionUsage",
 			"hostSession",
 			"hostInventory",
 			"hostStart",
@@ -511,6 +527,14 @@
 			"isHiddenByReview",
 			"isTrackerAwaitingAnswer",
 			"TrackerAwaitingItem",
+			"TrackerCloudCandidate",
+			"trackerCloudHold",
+			"isHaikuModel",
+			"TrackerCloudReportStatus",
+			"ParsedTrackerCloudReport",
+			"TrackerCloudReport",
+			"parseTrackerCloudReport",
+			"formatTrackerCloudSummary",
 			"cosSendWindowStart",
 			"trackerCosSendWindow"
 		]
@@ -985,6 +1009,103 @@
 				"name": "publishApprovedReviews.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "isCloudTarget.target",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "isCloudTarget.policy",
+				"type": "Pick<TrackerDispatchPolicy, 'resolveHost'>",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "occupiedCloudSlots.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "occupiedCloudSlots.haikuOnly",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "cloudHostConfigured.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "trackerCloudCapacity.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerCloudCapacity.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "trackerCloudCapacity.now",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "cloudAdmissionHold.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "cloudAdmissionHold.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "cloudAdmissionHold.input",
+				"type": "{ item: TrackerDispatchItem; intent: TrackerLaunchIntent; rung: TrackerLaunchRung | null; route: TrackerHostTarget; now: number; }",
+				"required": true
+			},
+			{
+				"name": "chooseCloudHost.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "chooseCloudHost.route",
+				"type": "TrackerHostTarget | undefined",
+				"required": true
+			},
+			{
+				"name": "chooseCloudHost.item",
+				"type": "TrackerDispatchItem",
+				"required": true
+			},
+			{
+				"name": "chooseCloudHost.source",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "adapterProjectCapacity.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "adapterProjectCapacity.repositories",
+				"type": "ReadonlyMap<string, TrackerHostRepository>",
+				"required": true
+			},
+			{
+				"name": "formatTrackerCloudBrief.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "formatTrackerCloudBrief.launch",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "observeCodexRateLimits.store",
@@ -1749,6 +1870,11 @@
 				"required": false
 			},
 			{
+				"name": "trackerHostLaunchPort.now",
+				"type": "() => number",
+				"required": false
+			},
+			{
 				"name": "withTrackerRunUsage.event",
 				"type": "TrackerDispatchEvent | undefined",
 				"required": true
@@ -1795,7 +1921,7 @@
 			},
 			{
 				"name": "startTrackerHost.input",
-				"type": "{ node: string; route: TrackerHostTarget; reservation: TrackerReservedStart; brief: string; cpuBudget?: number; sessionName?: string; resume?: TrackerHostStartRequest['resume']; }",
+				"type": "{ node: string; route: TrackerHostTarget; reservation: TrackerReservedStart; brief: string; cpuBudget?: number; sessionName?: string; resume?: TrackerHostStartRequest['resume']; target?: string; }",
 				"required": true
 			},
 			{
@@ -1892,6 +2018,11 @@
 				"name": "recordedHostEvent.legacySession",
 				"type": "(run: TrackerRunReceipt) => TrackerHostSession | undefined",
 				"required": true
+			},
+			{
+				"name": "recordedHostEvent.now",
+				"type": "number",
+				"required": false
 			},
 			{
 				"name": "trackerHostRunner.store",
@@ -3336,6 +3467,43 @@
 				"required": true
 			},
 			{
+				"name": "trackerCloudHold.item",
+				"type": "TrackerCloudCandidate",
+				"required": true
+			},
+			{
+				"name": "trackerCloudHold.options",
+				"type": "{ requireFlag?: boolean; hasSingleRepo?: boolean }",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "isHaikuModel.model",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "parseTrackerCloudReport.text",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "formatTrackerCloudSummary.report",
+				"type": "ParsedTrackerCloudReport | undefined",
+				"required": true
+			},
+			{
+				"name": "formatTrackerCloudSummary.rawText",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "formatTrackerCloudSummary.limit",
+				"type": "number",
+				"required": false,
+				"default": 1200
+			},
+			{
 				"name": "cosSendWindowStart.now",
 				"type": "number",
 				"required": true
@@ -4589,6 +4757,207 @@
 					{
 						"name": "publishApprovedReviews",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCloudTarget",
+				"inputs": [
+					{
+						"name": "isCloudTarget.target",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "isCloudTarget.policy",
+						"type": "Pick<TrackerDispatchPolicy, 'resolveHost'>",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCloudTarget",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "occupiedCloudSlots",
+				"inputs": [
+					{
+						"name": "occupiedCloudSlots.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "occupiedCloudSlots.haikuOnly",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "occupiedCloudSlots",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cloudHostConfigured",
+				"inputs": [
+					{
+						"name": "cloudHostConfigured.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cloudHostConfigured",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerCloudCapacity",
+				"inputs": [
+					{
+						"name": "trackerCloudCapacity.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerCloudCapacity.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					},
+					{
+						"name": "trackerCloudCapacity.now",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerCloudCapacity",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cloudAdmissionHold",
+				"inputs": [
+					{
+						"name": "cloudAdmissionHold.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "cloudAdmissionHold.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					},
+					{
+						"name": "cloudAdmissionHold.input",
+						"type": "{ item: TrackerDispatchItem; intent: TrackerLaunchIntent; rung: TrackerLaunchRung | null; route: TrackerHostTarget; now: number; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cloudAdmissionHold",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "chooseCloudHost",
+				"inputs": [
+					{
+						"name": "chooseCloudHost.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					},
+					{
+						"name": "chooseCloudHost.route",
+						"type": "TrackerHostTarget | undefined",
+						"required": true
+					},
+					{
+						"name": "chooseCloudHost.item",
+						"type": "TrackerDispatchItem",
+						"required": true
+					},
+					{
+						"name": "chooseCloudHost.source",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "chooseCloudHost",
+						"type": "{ node: string | null; why: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "adapterProjectCapacity",
+				"inputs": [
+					{
+						"name": "adapterProjectCapacity.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					},
+					{
+						"name": "adapterProjectCapacity.repositories",
+						"type": "ReadonlyMap<string, TrackerHostRepository>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "adapterProjectCapacity",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatTrackerCloudBrief",
+				"inputs": [
+					{
+						"name": "formatTrackerCloudBrief.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "formatTrackerCloudBrief.launch",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatTrackerCloudBrief",
+						"type": "string"
 					}
 				],
 				"errors": [],
@@ -6133,6 +6502,11 @@
 						"name": "trackerHostLaunchPort.transcriptRoots",
 						"type": "readonly string[]",
 						"required": false
+					},
+					{
+						"name": "trackerHostLaunchPort.now",
+						"type": "() => number",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -6225,7 +6599,7 @@
 					},
 					{
 						"name": "startTrackerHost.input",
-						"type": "{ node: string; route: TrackerHostTarget; reservation: TrackerReservedStart; brief: string; cpuBudget?: number; sessionName?: string; resume?: TrackerHostStartRequest['resume']; }",
+						"type": "{ node: string; route: TrackerHostTarget; reservation: TrackerReservedStart; brief: string; cpuBudget?: number; sessionName?: string; resume?: TrackerHostStartRequest['resume']; target?: string; }",
 						"required": true
 					},
 					{
@@ -6400,6 +6774,11 @@
 						"name": "recordedHostEvent.legacySession",
 						"type": "(run: TrackerRunReceipt) => TrackerHostSession | undefined",
 						"required": true
+					},
+					{
+						"name": "recordedHostEvent.now",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -9218,6 +9597,95 @@
 					{
 						"name": "isTrackerAwaitingAnswer",
 						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerCloudHold",
+				"inputs": [
+					{
+						"name": "trackerCloudHold.item",
+						"type": "TrackerCloudCandidate",
+						"required": true
+					},
+					{
+						"name": "trackerCloudHold.options",
+						"type": "{ requireFlag?: boolean; hasSingleRepo?: boolean }",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerCloudHold",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isHaikuModel",
+				"inputs": [
+					{
+						"name": "isHaikuModel.model",
+						"type": "string | null | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isHaikuModel",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseTrackerCloudReport",
+				"inputs": [
+					{
+						"name": "parseTrackerCloudReport.text",
+						"type": "string | null | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseTrackerCloudReport",
+						"type": "ParsedTrackerCloudReport | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatTrackerCloudSummary",
+				"inputs": [
+					{
+						"name": "formatTrackerCloudSummary.report",
+						"type": "ParsedTrackerCloudReport | undefined",
+						"required": true
+					},
+					{
+						"name": "formatTrackerCloudSummary.rawText",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "formatTrackerCloudSummary.limit",
+						"type": "number",
+						"required": false,
+						"default": 1200
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatTrackerCloudSummary",
+						"type": "string | undefined"
 					}
 				],
 				"errors": [],

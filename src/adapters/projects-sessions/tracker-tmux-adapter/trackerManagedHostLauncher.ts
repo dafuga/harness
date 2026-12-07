@@ -10,11 +10,18 @@ import type {
 	TrackerHostStartRequest
 } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import {
-	checkTrackerManagedReceipt,
-	confirmManagedClaudeStartup,
-	trackerManagedEvidence,
-	trackerManagedToken
-} from './trackerManagedLaunchReceipt';
+	attemptKey,
+	trackerCloudNode
+} from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
+import { confirmCloudStartupAbsent, stopCloudSession } from './trackerCloudAttach';
+import { readCloudReceipt, startCloudSession } from './trackerCloudLauncher';
+import {
+	inspectManagedSession,
+	inspectManagedSessions,
+	managedProviderRejection,
+	readUsageForRun
+} from './trackerManagedHostInspect';
+import { trackerManagedToken } from './trackerManagedLaunchReceipt';
 import type {
 	TrackerManagedCommand,
 	TrackerManagedLauncherOptions,
@@ -24,19 +31,11 @@ import { prepareManagedLaunch, reserveLaunchDirectory } from './trackerManagedPr
 import { trackerManagedUsage } from './trackerManagedUsage';
 import { trackerStartupCause } from './trackerStartupCause';
 import { trackerManagedVerification } from './trackerManagedVerification';
-import {
-	confirmManagedStartupAbsent,
-	probeManagedTmuxSession,
-	launchTmux,
-	trackerSocket
-} from './trackerManagedWorkerProcess';
+import { confirmManagedStartupAbsent, launchTmux } from './trackerManagedWorkerProcess';
 import { stopManagedRun } from './trackerTmuxClose';
-import { trackerGeminiModelAvailable } from './trackerManagedGeminiCommand';
 import {
 	privateTrackerDirectory,
-	trackerClaudeAuthProblem,
 	trackerManagedProviderCommand,
-	trackerManagedProviderEnvironment,
 	validateManagedProfiles
 } from './trackerManagedProviderCommands';
 
@@ -44,44 +43,78 @@ export function trackerManagedHostLauncher(
 	config: TrackerManagedLaunchConfig,
 	options: TrackerManagedLauncherOptions
 ): TrackerHostLaunchPort {
-	const { client, platform = process.platform, transcriptRoots = [] } = options;
+	const {
+		client,
+		platform = process.platform,
+		transcriptRoots = [],
+		now = Date.now,
+		cloud
+	} = options;
 	const tmux = controlledTrackerExecutable(config.tmux);
 	const directory = privateTrackerDirectory(config.stateDirectory);
 	const executables = () => sessionExecutables(config);
-	// A launcher with unusable executables refuses to build; each launch resolves them again.
 	const { profiles } = executables();
+	const usage = trackerManagedUsage(
+		directory,
+		platform === 'darwin' ? profiles.native?.profile : undefined,
+		transcriptRoots
+	);
 	return {
-		readUsage: trackerManagedUsage(
-			directory,
-			platform === 'darwin' ? profiles.native?.profile : undefined,
-			transcriptRoots
-		),
+		readUsage: (run, signal) => readUsageForRun(directory, usage, run, signal),
 		inspect: ({ node, keys }, signal) =>
-			inspectManagedSessions({ directory, tmux, node, keys }, signal),
+			inspectManagedSessions({ directory, tmux, executables, node, keys, now }, signal),
 		verify: trackerManagedVerification(directory),
-		stop: (run, signal) => stopManagedRun({ directory, tmux }, run, signal),
+		stop: (run, signal) =>
+			run.launch_target === trackerCloudNode
+				? stopCloudSession(directory, run.node, attemptKey(run))
+				: stopManagedRun({ directory, tmux }, run, signal),
 		confirmNeverStarted: (run, signal) =>
-			confirmManagedStartupAbsent({ directory, tmux }, run, signal),
+			run.launch_target === trackerCloudNode
+				? Promise.resolve(confirmCloudStartupAbsent(directory, run, readCloudReceipt))
+				: confirmManagedStartupAbsent({ directory, tmux }, run, signal),
 		start: (input, signal) =>
-			startManagedSession({ directory, tmux, executables, platform, client }, input, signal)
+			startSessionEntry(
+				{ directory, tmux, executables, platform, client, now, cloud },
+				input,
+				signal
+			)
 	};
 }
 
 /** What the links point at now: activations and provider updates repoint them under the daemon. */
 function sessionExecutables(config: TrackerManagedLaunchConfig) {
 	const trackerBin = realpathSync(config.trackerBinDirectory);
-	// Validate the installed binary, but give workers the path the installer updates.
 	const trackerExecutable = join(trackerBin, 'harness');
 	controlledTrackerExecutable(trackerExecutable);
-	return {
-		trackerBin,
-		trackerExecutable,
-		profiles: validateManagedProfiles(config)
-	};
+	return { trackerBin, trackerExecutable, profiles: validateManagedProfiles(config) };
+}
+
+async function startSessionEntry(
+	bindings: TrackerManagedStartBindings,
+	input: TrackerHostStartRequest,
+	signal: AbortSignal
+): Promise<TrackerHostStartReply> {
+	if (!validStartInput(input)) return { status: 'rejected' };
+	if (input.target === trackerCloudNode) {
+		const { trackerBin, profiles } = bindings.executables();
+		if (!profiles.native?.claude) return { status: 'rejected' };
+		return startCloudSession(
+			{
+				directory: bindings.directory,
+				trackerBin,
+				claude: profiles.native.claude,
+				cloud: bindings.cloud,
+				now: bindings.now
+			},
+			input,
+			signal
+		);
+	}
+	return startManagedSession(bindings, input, signal);
 }
 
 async function startManagedSession(
-	{ directory, tmux, executables, platform, client }: TrackerManagedStartBindings,
+	{ directory, tmux, executables, platform, client, now }: TrackerManagedStartBindings,
 	input: TrackerHostStartRequest,
 	signal: AbortSignal
 ): Promise<TrackerHostStartReply> {
@@ -89,38 +122,68 @@ async function startManagedSession(
 	const runDirectory = join(directory, token);
 	const script = join(runDirectory, 'launch.sh');
 	const briefPath = join(runDirectory, 'brief.md');
-	// Resolved before the attempt is reserved, so a broken link leaves nothing behind.
 	const { trackerBin, trackerExecutable, profiles } = executables();
 	const command = await trackerManagedProviderCommand(profiles, input, briefPath, platform);
-	if (!command || !validStartInput(input)) return { status: 'rejected' };
-	const rejected = existsSync(runDirectory)
-		? undefined
-		: await managedProviderRejection(input, { trackerBin, command }, signal);
+	if (!command) return { status: 'rejected' };
+	const rejected = !existsSync(runDirectory)
+		? await managedProviderRejection(input, { trackerBin, command }, signal)
+		: undefined;
 	if (rejected) return rejected;
-	let refusal: string | undefined;
-	if (reserveLaunchDirectory(runDirectory)) {
-		const plan = await prepareManagedLaunch(
-			{ directory: runDirectory, script, briefPath, command },
-			input,
-			client,
-			signal
-		);
-		if ('failure' in plan) return { status: 'rejected', detail: trackerStartupCause(plan.failure) };
-		const target = { tmux, trackerBin, trackerExecutable, worktree: plan.worktree };
-		refusal = await launchTmux(
-			{ ...target, windowName: input.sessionName },
-			plan.receipt,
-			{ ...plan, script, cpuBudget: input.cpuBudget },
-			signal
-		);
-	}
+	const refusal = reserveLaunchDirectory(runDirectory)
+		? await prepareAndLaunchTmux(
+				{ tmux, trackerBin, trackerExecutable, runDirectory, script, briefPath, command },
+				input,
+				client,
+				signal
+			)
+		: undefined;
+	if (typeof refusal === 'object') return refusal;
 	const session = await inspectManagedSession(
-		{ directory, tmux, node: input.node, key: input.key },
+		{ directory, tmux, executables, node: input.node, key: input.key, now },
 		signal
 	);
-	// tmux can fail after the worker ran, so its refusal only counts without a session.
 	if (!session && refusal) throw new Error(refusal);
 	return managedStartReply(session);
+}
+
+async function prepareAndLaunchTmux(
+	ctx: {
+		tmux: string;
+		trackerBin: string;
+		trackerExecutable: string;
+		runDirectory: string;
+		script: string;
+		briefPath: string;
+		command: TrackerManagedCommand;
+	},
+	input: TrackerHostStartRequest,
+	client: TrackerManagedStartBindings['client'],
+	signal: AbortSignal
+): Promise<string | TrackerHostStartReply | undefined> {
+	const plan = await prepareManagedLaunch(
+		{
+			directory: ctx.runDirectory,
+			script: ctx.script,
+			briefPath: ctx.briefPath,
+			command: ctx.command
+		},
+		input,
+		client,
+		signal
+	);
+	if ('failure' in plan) return { status: 'rejected', detail: trackerStartupCause(plan.failure) };
+	return launchTmux(
+		{
+			tmux: ctx.tmux,
+			trackerBin: ctx.trackerBin,
+			trackerExecutable: ctx.trackerExecutable,
+			worktree: plan.worktree,
+			windowName: input.sessionName
+		},
+		plan.receipt,
+		{ ...plan, script: ctx.script, cpuBudget: input.cpuBudget },
+		signal
+	);
 }
 
 function managedStartReply(session: TrackerHostSession | undefined): TrackerHostStartReply {
@@ -133,68 +196,8 @@ function managedStartReply(session: TrackerHostSession | undefined): TrackerHost
 	return session ? { status: 'started', session } : { status: 'pending' };
 }
 
-async function managedProviderRejection(
-	{ backend, selection }: TrackerHostStartRequest,
-	{ trackerBin, command }: { trackerBin: string; command: TrackerManagedCommand },
-	signal: AbortSignal
-): Promise<TrackerHostStartReply | undefined> {
-	if (backend !== 'native') return undefined;
-	if (selection.provider === 'claude') {
-		const reason = await trackerClaudeAuthProblem(trackerBin, command, signal);
-		return reason ? { status: 'rejected', reason } : undefined;
-	}
-	if (selection.provider !== 'gemini') return undefined;
-	const environment = trackerManagedProviderEnvironment(trackerBin, command);
-	if (await trackerGeminiModelAvailable(command, environment, signal)) return undefined;
-	return {
-		status: 'rejected',
-		detail: 'Antigravity sign-in or the requested model is unavailable on this host'
-	};
-}
-
 function validStartInput(input: TrackerHostStartRequest): boolean {
 	return (
 		/^[a-z0-9]{6,10}$/.test(input.itemId) && Number.isSafeInteger(input.runId) && input.runId > 0
 	);
-}
-
-async function inspectManagedSessions(
-	{
-		directory,
-		tmux,
-		node,
-		keys
-	}: { directory: string; tmux: string; node: string; keys: readonly string[] },
-	signal: AbortSignal
-) {
-	const sessions = [];
-	for (const key of keys) {
-		const session = await inspectManagedSession({ directory, tmux, node, key }, signal);
-		if (session) sessions.push(session);
-	}
-	return sessions;
-}
-
-async function inspectManagedSession(
-	{ directory, tmux, node, key }: { directory: string; tmux: string; node: string; key: string },
-	signal: AbortSignal
-) {
-	const path = join(directory, trackerManagedToken(node, key));
-	const record = checkTrackerManagedReceipt(path, node, key);
-	if (!record) return undefined;
-	const socket = trackerSocket(node, record.socket);
-	const presence = await probeManagedTmuxSession(
-		{ tmux, socket },
-		record.tmux,
-		record.token,
-		signal
-	);
-	const session = trackerManagedEvidence(path, record, presence);
-	return session && record.checkClaudeStartup
-		? confirmManagedClaudeStartup(
-				{ path, receipt: record, tmux, socket, live: presence === 'live' },
-				session,
-				signal
-			)
-		: session;
 }

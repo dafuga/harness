@@ -15,8 +15,14 @@
 			"src/adapters/projects-sessions/tracker-tmux-adapter/readClaudeCosReceipt.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/submitClaudeTrackerDraft.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/submitClaudeTrackerDraft.types.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerCloudAttach.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerCloudEvents.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerCloudLauncher.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerCloudRunnerSource.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerCloudTeleport.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedCodexUsage.types.ts",
+			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostInspect.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.types.ts",
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt.ts",
@@ -48,8 +54,29 @@
 			"CosReceipt",
 			"submitClaudeTrackerDraft",
 			"ClaudeComposer",
+			"pollCloudSessionAttach",
+			"stopCloudSession",
+			"confirmCloudStartupAbsent",
+			"readCloudExitCode",
+			"isCloudRunnerAlive",
+			"ParsedCloudEvents",
+			"parseCloudEvents",
+			"readCloudEvents",
+			"buildCloudSession",
+			"startCloudSession",
+			"readCloudReceipt",
+			"inspectCloudSession",
+			"readCloudUsage",
+			"cloudRunnerSource",
+			"TeleportInit",
+			"readTeleportedResult",
+			"parseJsonObject",
 			"trackerManagedCodexUsage",
 			"CodexCounters",
+			"managedProviderRejection",
+			"inspectManagedSessions",
+			"inspectManagedSession",
+			"readUsageForRun",
 			"trackerManagedHostLauncher",
 			"TrackerManagedPresence",
 			"TrackerManagedReceipt",
@@ -59,6 +86,7 @@
 			"TrackerManagedTarget",
 			"TrackerManagedExec",
 			"TrackerManagedLauncherOptions",
+			"TrackerCloudReceipt",
 			"TrackerManagedStartBindings",
 			"trackerManagedToken",
 			"checkTrackerManagedReceipt",
@@ -205,6 +233,211 @@
 				"required": true
 			},
 			{
+				"name": "pollCloudSessionAttach.attemptDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pollCloudSessionAttach.receipt",
+				"type": "TrackerCloudReceipt",
+				"required": true
+			},
+			{
+				"name": "pollCloudSessionAttach.env",
+				"type": "Record<string, string>",
+				"required": true
+			},
+			{
+				"name": "pollCloudSessionAttach.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "stopCloudSession.directory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "stopCloudSession.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "stopCloudSession.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "confirmCloudStartupAbsent.directory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "confirmCloudStartupAbsent.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "confirmCloudStartupAbsent.readReceipt",
+				"type": "(dir: string) => TrackerCloudReceipt | undefined",
+				"required": true
+			},
+			{
+				"name": "readCloudExitCode.attemptDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isCloudRunnerAlive.attemptDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseCloudEvents.lines",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readCloudEvents.attemptDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildCloudSession.attemptDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildCloudSession.receipt",
+				"type": "TrackerCloudReceipt",
+				"required": true
+			},
+			{
+				"name": "buildCloudSession.live",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "buildCloudSession.exitCode",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "buildCloudSession.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "startCloudSession.directory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "startCloudSession.trackerBin",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "startCloudSession.claude",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "startCloudSession.cloud",
+				"type": "TrackerCloudLaunchConfig",
+				"required": false
+			},
+			{
+				"name": "startCloudSession.now",
+				"type": "() => number",
+				"required": true
+			},
+			{
+				"name": "startCloudSession.input",
+				"type": "TrackerHostStartRequest",
+				"required": true
+			},
+			{
+				"name": "startCloudSession.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "readCloudReceipt.attemptDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inspectCloudSession.directory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inspectCloudSession.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inspectCloudSession.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inspectCloudSession.trackerBin",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inspectCloudSession.now",
+				"type": "() => number",
+				"required": true
+			},
+			{
+				"name": "inspectCloudSession.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "readCloudUsage.directory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readCloudUsage.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readCloudUsage.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readTeleportedResult.init",
+				"type": "TeleportInit | undefined",
+				"required": true
+			},
+			{
+				"name": "readTeleportedResult.cloudSessionId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readTeleportedResult.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readTeleportedResult.fallbackCwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "parseJsonObject.line",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "trackerManagedCodexUsage.directory",
 				"type": "string",
 				"required": true
@@ -217,6 +450,61 @@
 			{
 				"name": "trackerManagedCodexUsage.transcriptRoots",
 				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "managedProviderRejection.request",
+				"type": "TrackerHostStartRequest",
+				"required": true
+			},
+			{
+				"name": "managedProviderRejection.commandSpec",
+				"type": "{ trackerBin: string; command: TrackerManagedCommand }",
+				"required": true
+			},
+			{
+				"name": "managedProviderRejection.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "inspectManagedSessions.ctx",
+				"type": "{ directory: string; tmux: string; executables: TrackerManagedStartBindings['executables']; node: string; keys: readonly string[]; now: () => number; }",
+				"required": true
+			},
+			{
+				"name": "inspectManagedSessions.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "inspectManagedSession.ctx",
+				"type": "{ directory: string; tmux: string; executables: TrackerManagedStartBindings['executables']; node: string; key: string; now: () => number; }",
+				"required": true
+			},
+			{
+				"name": "inspectManagedSession.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "readUsageForRun.directory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readUsageForRun.managedUsage",
+				"type": "TrackerHostLaunchPort['readUsage']",
+				"required": true
+			},
+			{
+				"name": "readUsageForRun.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "readUsageForRun.signal",
+				"type": "AbortSignal",
 				"required": true
 			},
 			{
@@ -997,6 +1285,393 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "pollCloudSessionAttach",
+				"inputs": [
+					{
+						"name": "pollCloudSessionAttach.attemptDir",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "pollCloudSessionAttach.receipt",
+						"type": "TrackerCloudReceipt",
+						"required": true
+					},
+					{
+						"name": "pollCloudSessionAttach.env",
+						"type": "Record<string, string>",
+						"required": true
+					},
+					{
+						"name": "pollCloudSessionAttach.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pollCloudSessionAttach",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stopCloudSession",
+				"inputs": [
+					{
+						"name": "stopCloudSession.directory",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "stopCloudSession.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "stopCloudSession.key",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stopCloudSession",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "confirmCloudStartupAbsent",
+				"inputs": [
+					{
+						"name": "confirmCloudStartupAbsent.directory",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "confirmCloudStartupAbsent.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "confirmCloudStartupAbsent.readReceipt",
+						"type": "(dir: string) => TrackerCloudReceipt | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "confirmCloudStartupAbsent",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readCloudExitCode",
+				"inputs": [
+					{
+						"name": "readCloudExitCode.attemptDir",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCloudExitCode",
+						"type": "number | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCloudRunnerAlive",
+				"inputs": [
+					{
+						"name": "isCloudRunnerAlive.attemptDir",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCloudRunnerAlive",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseCloudEvents",
+				"inputs": [
+					{
+						"name": "parseCloudEvents.lines",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseCloudEvents",
+						"type": "ParsedCloudEvents"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readCloudEvents",
+				"inputs": [
+					{
+						"name": "readCloudEvents.attemptDir",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCloudEvents",
+						"type": "ParsedCloudEvents"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildCloudSession",
+				"inputs": [
+					{
+						"name": "buildCloudSession.attemptDir",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "buildCloudSession.receipt",
+						"type": "TrackerCloudReceipt",
+						"required": true
+					},
+					{
+						"name": "buildCloudSession.live",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "buildCloudSession.exitCode",
+						"type": "number",
+						"required": false
+					},
+					{
+						"name": "buildCloudSession.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildCloudSession",
+						"type": "TrackerHostSession"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "startCloudSession",
+				"inputs": [
+					{
+						"name": "startCloudSession.directory",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "startCloudSession.trackerBin",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "startCloudSession.claude",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "startCloudSession.cloud",
+						"type": "TrackerCloudLaunchConfig",
+						"required": false
+					},
+					{
+						"name": "startCloudSession.now",
+						"type": "() => number",
+						"required": true
+					},
+					{
+						"name": "startCloudSession.input",
+						"type": "TrackerHostStartRequest",
+						"required": true
+					},
+					{
+						"name": "startCloudSession.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "startCloudSession",
+						"type": "Promise<TrackerHostStartReply>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readCloudReceipt",
+				"inputs": [
+					{
+						"name": "readCloudReceipt.attemptDir",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCloudReceipt",
+						"type": "TrackerCloudReceipt | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inspectCloudSession",
+				"inputs": [
+					{
+						"name": "inspectCloudSession.directory",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "inspectCloudSession.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "inspectCloudSession.key",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "inspectCloudSession.trackerBin",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "inspectCloudSession.now",
+						"type": "() => number",
+						"required": true
+					},
+					{
+						"name": "inspectCloudSession.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "inspectCloudSession",
+						"type": "Promise<TrackerHostSession | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readCloudUsage",
+				"inputs": [
+					{
+						"name": "readCloudUsage.directory",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readCloudUsage.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readCloudUsage.key",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCloudUsage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTeleportedResult",
+				"inputs": [
+					{
+						"name": "readTeleportedResult.init",
+						"type": "TeleportInit | undefined",
+						"required": true
+					},
+					{
+						"name": "readTeleportedResult.cloudSessionId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readTeleportedResult.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readTeleportedResult.fallbackCwd",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTeleportedResult",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseJsonObject",
+				"inputs": [
+					{
+						"name": "parseJsonObject.line",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseJsonObject",
+						"type": "Record<string, unknown> | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerManagedCodexUsage",
 				"inputs": [
 					{
@@ -1019,6 +1694,113 @@
 					{
 						"name": "trackerManagedCodexUsage",
 						"type": "TrackerHostLaunchPort['readUsage']"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "managedProviderRejection",
+				"inputs": [
+					{
+						"name": "managedProviderRejection.request",
+						"type": "TrackerHostStartRequest",
+						"required": true
+					},
+					{
+						"name": "managedProviderRejection.commandSpec",
+						"type": "{ trackerBin: string; command: TrackerManagedCommand }",
+						"required": true
+					},
+					{
+						"name": "managedProviderRejection.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "managedProviderRejection",
+						"type": "Promise<TrackerHostStartReply | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inspectManagedSessions",
+				"inputs": [
+					{
+						"name": "inspectManagedSessions.ctx",
+						"type": "{ directory: string; tmux: string; executables: TrackerManagedStartBindings['executables']; node: string; keys: readonly string[]; now: () => number; }",
+						"required": true
+					},
+					{
+						"name": "inspectManagedSessions.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "inspectManagedSessions",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inspectManagedSession",
+				"inputs": [
+					{
+						"name": "inspectManagedSession.ctx",
+						"type": "{ directory: string; tmux: string; executables: TrackerManagedStartBindings['executables']; node: string; key: string; now: () => number; }",
+						"required": true
+					},
+					{
+						"name": "inspectManagedSession.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "inspectManagedSession",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readUsageForRun",
+				"inputs": [
+					{
+						"name": "readUsageForRun.directory",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readUsageForRun.managedUsage",
+						"type": "TrackerHostLaunchPort['readUsage']",
+						"required": true
+					},
+					{
+						"name": "readUsageForRun.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "readUsageForRun.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readUsageForRun",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
