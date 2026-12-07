@@ -514,7 +514,7 @@
         "handoff": {
           "evidence": "/home/harness/.local/state/harness/build-failures/2mv547r4np/shared-3",
           "doctor": "c52x4gmycn",
-          "rows": 1
+          "rows": 2
         },
         "stages": [
           {
@@ -542,6 +542,13 @@
           "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
           "owner": "HubWorkDialog",
           "state": "build"
+        },
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn",
+          "rows": 2
         }
       },
       {
