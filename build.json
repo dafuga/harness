@@ -308,7 +308,19 @@
         "task": "build-2mv547r4np-status-filter-chip",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusFilterChip.svelte: e202 [example] expected: text \"Show done\" visible to a person; seen: not in the page (DOM text: \"All | 5\") | e202 [style] expected: width ~91px, as the design draws StatusFilterChip; seen: 60px | e202 [style] expected: background rgb(250,252,254), border 1px solid rgb(207,214,224), padding 6px 12px 6px 12px, 91x29px, as the design draws this part (e202); seen: background rgb(13,26,38), border 1px solid rgb(13,26,38), padding 0px 12px 0px 12px, 59x30px | shared-2.png [picture] expected: the part 91x30 px, the size the design crop draws it (each side within 2px or 4%); seen: 60x30 px | shared-2.png [picture] expected: no background of its own: the design crop shows rgb(250,252,254) (white) behind the part, the colour around it; seen: background rgb(13,26,38) (dark blue) | shared-2.png [picture] expected: rgb(207,214,224) (light grey tinted blue) over 7% of the part, as in the design crop; seen: that colour over 1% of the built part; the built part is mostly rgb(13,26,38) (dark blue) | shared-2.png [picture] expected: no large area of rgb(13,26,38) (dark blue): the design crop has it over 0% of the part; seen: over 77% of the built part | shared-2.png [picture] expected: the content (text and icons) 89x23 px at 1,1 from its top left corner, as in the design crop; seen: 33x9 px at 13,11 from its top left corner | shared-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 39% without one, mostly within 91x23 px at 0,1 of the part: another shape, size, weight, colour or place",
+            "cause": "differs",
+            "minutes": 2.5620835911833373
+          }
+        ],
         "registry": {
           "mark": "reuse-existing",
           "component": "StatusFilterChip",
@@ -317,7 +329,9 @@
           "branch": "build/integration-4dec",
           "commit": "3043c7b8b7ac330e716f7ccb6e6cf0774db46429",
           "state": "reuse"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "SegmentedControl",
