@@ -2,7 +2,7 @@
 	"name": "eye-review-admission",
 	"goal": "Eye review limit starts at admission; model-only calls reserve what they use (#1326)",
 	"createdAt": "2026-12-07T13:15:15.384Z",
-	"updatedAt": "2026-12-07T13:15:15.384Z",
+	"updatedAt": "2026-12-07T15:34:32.691Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T15:31:01.882Z",
+			"evidence": "https://github.com/dafuga/harness/issues/1326"
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T15:31:38.605Z",
+			"evidence": "Coverage gap and the strengthened cases: red commit a8eae8c9e7 and https://github.com/dafuga/harness/issues/1326"
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T15:32:25.395Z",
+			"evidence": "Red recorded with loop record --phase red at a8eae8c9e7 (git note on that commit)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T15:33:28.576Z",
+			"evidence": "Fix commit 27e874beb5, tests unchanged since red; merged in PR #1329 as 31c6188fe9."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T15:34:32.691Z",
+			"evidence": "Green recorded with loop record --phase green at 27e874beb5 (git note on that commit)."
 		},
 		{
 			"id": "siblings",
