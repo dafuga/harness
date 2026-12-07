@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 2.69009303,
   "inventoryMinutes": 0.10371180243333333,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/HubMembersPage/run-avFRyY",
     "target": "packages/hub/src/routes/projects/[projectId]/members/+page.svelte",
