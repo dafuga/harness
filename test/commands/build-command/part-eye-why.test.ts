@@ -138,6 +138,14 @@ describe('the note says why the reviewer gave no answer', () => {
 		expect(asked).toBe(false);
 	});
 
+	test('a reviewer stopped at its time limit: how far it had got is kept in the note', async () => {
+		// #1363: without it nothing tells a long thought from a call that never got going.
+		const got = 'it was still thinking, about 31400 tokens in';
+		const said = `Claude ran past the call limit (150 s): ${got}.`;
+		const { why } = await failedReview(said, false, 150_000);
+		expect(why).toBe(note(`the reviewer gave no answer within 150 s of starting: ${got}`));
+	});
+
 	test('a reviewer this computer was too busy to start', async () => {
 		const { why, asked } = await failedReview('Resource queue wait timed out after 100000 ms.');
 		expect(why).toBe(note('this computer was too busy to start the reviewer within 100 s'));
