@@ -1,0 +1,31 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-cx1U1e/source
+
+stderr | test/commands/build-command/plan-cardframe-sheet-review.test.ts > hrgtn4 wb684m: partsSheetReview passes usedBy and exempts multi-use CardFrame wrapper
+MOCK replay step-parts-sheet-review-1 (recorded haiku, USD 0.0000 not spent); no model called.
+MOCK replay step-parts-sheet-review-1: its prompt changed since recording.
+
+stderr | test/commands/build-command/plan-cardframe-sheet-review.test.ts > y4kq5n run-mxnIoF: partsSheetReview rejects byte-identical and near-identical CardFrame/ProjectCard crops even if vision passed
+MOCK replay step-parts-sheet-review-1 (recorded haiku, USD 0.0000 not spent); no model called.
+MOCK replay step-parts-sheet-review-1: its prompt changed since recording.
+
+stderr | test/commands/build-command/plan-cardframe-sheet-review.test.ts > y4kq5n run-mxnIoF: partsSheetReview rejects byte-identical and near-identical CardFrame/ProjectCard crops even if vision passed
+MOCK replay step-parts-sheet-review-1 (recorded haiku, USD 0.0000 not spent); no model called.
+MOCK replay step-parts-sheet-review-1: its prompt changed since recording.
+
+stderr | test/commands/build-command/plan-cardframe-sheet-review.test.ts > d2vqex #1327: partsSheetReview allows filled ActionButton matched to TextButton but rejects segmented toggle
+MOCK replay step-parts-sheet-review-1 (recorded haiku, USD 0.0000 not spent); no model called.
+MOCK replay step-parts-sheet-review-1: its prompt changed since recording.
+
+stderr | test/commands/build-command/plan-cardframe-sheet-review.test.ts > d2vqex #1327: partsSheetReview allows filled ActionButton matched to TextButton but rejects segmented toggle
+MOCK replay step-parts-sheet-review-1 (recorded haiku, USD 0.0000 not spent); no model called.
+MOCK replay step-parts-sheet-review-1: its prompt changed since recording.
+
+ ✓ test/commands/build-command/plan-cardframe-sheet-review.test.ts (5 tests) 764ms
+   ✓ y4kq5n run-mxnIoF: partsSheetReview rejects byte-identical and near-identical CardFrame/ProjectCard crops even if vision passed  309ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  13:45:10
+   Duration  5.68s (transform 590ms, setup 160ms, collect 737ms, tests 764ms, environment 0ms, prepare 36ms)
+
