@@ -1,0 +1,87 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Uppercase group label with a count above each status group in the agent roster, such as NEEDS YOU 1 and WORKING 3.",
+      "usedBy": [
+        "Agent roster"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    },
+    {
+      "name": "Agent row card",
+      "description": "Roster row for one agent showing its name, a status badge, an activity line, and a machine, model, and elapsed-time meta line. Repeated for every agent in each status group.",
+      "usedBy": [
+        "Agent roster"
+      ],
+      "decision": "adapt",
+      "library": "SessionCard"
+    },
+    {
+      "name": "Status badge",
+      "description": "Small pill label on the name line of an agent row that shows the agent's state, such as Needs you or Working.",
+      "usedBy": [
+        "Agent row card",
+        "Conversation header"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    },
+    {
+      "name": "Message bubble",
+      "description": "Message surface holding body text and a timestamp; repeated for each message in the thread, with varying widths.",
+      "usedBy": [
+        "Conversation messages"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Confirm answer button",
+      "description": "Primary inline action that confirms the agent's offered answer, placed beside the decline option.",
+      "usedBy": [
+        "Conversation messages"
+      ],
+      "decision": "reuse",
+      "library": "ConfirmAnswerButton"
+    },
+    {
+      "name": "Deny button",
+      "description": "Secondary inline action that declines or defers the offered answer, adapted for the softer 'not yet' outcome.",
+      "usedBy": [
+        "Conversation messages"
+      ],
+      "decision": "adapt",
+      "library": "DenyButton"
+    },
+    {
+      "name": "Select field button",
+      "description": "Compact recipient selector at the start of the composer that shows which agent the message goes to.",
+      "usedBy": [
+        "Conversation messages"
+      ],
+      "decision": "adapt",
+      "library": "SelectFieldButton"
+    },
+    {
+      "name": "Text input",
+      "description": "Single-line composer field with placeholder text addressed to the selected agent.",
+      "usedBy": [
+        "Conversation messages"
+      ],
+      "decision": "reuse",
+      "library": "TextInput"
+    },
+    {
+      "name": "Icon button",
+      "description": "Icon-only send control at the end of the composer with an accessible 'Send' label.",
+      "usedBy": [
+        "Conversation messages"
+      ],
+      "decision": "reuse",
+      "library": "IconButton"
+    }
+  ],
+  "notes": []
+}

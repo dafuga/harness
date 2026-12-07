@@ -1,0 +1,11 @@
+[
+  {
+    "parent": "Agent roster",
+    "reason": "holds a repeated group together with its frame",
+    "children": [
+      "Agent roster row"
+    ],
+    "reused": [],
+    "unsplit": []
+  }
+]

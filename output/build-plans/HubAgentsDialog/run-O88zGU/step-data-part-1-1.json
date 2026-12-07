@@ -1,0 +1,31 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubAgentsDialog outline: div (4 div items); section (4 header items)\nAlready proposed modules (omit duplicates): [\"Hub agent roster client\",\"Agent roster store\",\"Agent status grouping\",\"Agent card summary formatter\",\"Agent selection action\"]\nRegion 2/3 (div):\nid|parent|tag|role|accessible label|visible text|rough size\ne191|-|section|dialog|||1120x832\ne199|e191|div||||1120x768\ne200|e199|div||||360x768\ne229|e200|div||||336x120\ne230|e229|h3|||IDLE 1|336x32\ne231|e229|button||||336x88\ne232|e231|span||||312x24\ne233|e232|span|||Research|64x16\ne234|e232|span|||Idle|40x24\ne235|e231|span|||Last: compared voice model latency|312x16\ne236|e231|span|||primary Mac · Sonnet 5.5 · 2h|312x16\ne237|e200|div||||336x120\ne238|e237|h3|||OFFLINE 1|336x32\ne239|e237|button||||336x88\ne240|e239|span||||312x24\ne241|e240|span|||Release bot|80x16\ne242|e240|span|||Offline|56x24\ne243|e239|span|||Last seen yesterday 18:40|312x16\ne244|e239|span|||M82 · Haiku 5.5 · 1d|312x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0028283,
+    "minutes": 8.403996321516667,
+    "queuedMinutes": 7.9939922284666665,
+    "usage": {
+      "input_tokens": 2073,
+      "output_tokens": 5242,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": []
+  },
+  "validation": "passed"
+}
