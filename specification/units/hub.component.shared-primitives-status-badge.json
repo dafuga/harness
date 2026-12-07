@@ -19,22 +19,16 @@
 			"packages/hub/src/components/shared-primitives/StatusBadge.svelte",
 			"packages/hub/src/components/shared-primitives/StatusBadge.types.ts"
 		],
-		"symbols": [
-			"StatusBadge",
-			"example",
-			"examples",
-			"StatusBadgeTone",
-			"StatusBadgeVariant",
-			"StatusBadgeProps"
-		]
+		"symbols": ["StatusBadge", "example", "examples", "StatusBadgeTone", "StatusBadgeProps"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
-				"name": "StatusBadge.props",
-				"type": "StatusBadgeProps",
-				"required": true
+				"name": "StatusBadge.variant",
+				"type": "'default' | 'compact' | 'due' | 'outlined'",
+				"required": false,
+				"default": "default"
 			}
 		],
 		"outputs": [
