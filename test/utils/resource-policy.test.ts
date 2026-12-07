@@ -82,6 +82,27 @@ test('existing reservations account for work which has not reached its peak yet'
 		).granted
 	).toEqual([]);
 });
+test('a running model call is charged what it uses, and keeps its budget for nested work', () => {
+	// dcnuc3, 7 Dec: six model calls used 1.4 of 8 cores while four more waited behind 6 reserved cores.
+	const host = snapshot({
+		...{ logicalCores: 8, usableCores: 8, cpuUsedPercent: 18, cpuAvailableCores: 6.5 },
+		...{ memoryTotalBytes: 64 * 1024 * mib, memoryAvailableBytes: 53 * 1024 * mib }
+	});
+	const call = (changes: Parameters<typeof job>[0]) =>
+		job({ label: 'Module task CLI', memoryMiB: 2048, ...changes });
+	const running = Array.from({ length: 6 }, () => call({ state: 'running' }));
+	const queued = [2, 3, 4, 5].map((sequence) => call({ sequence }));
+	expect(resourcePolicy([...running, ...queued], host, config).granted).toEqual(
+		queued.map((one) => one.id)
+	);
+	const nested = job({ parentId: running[0].id, sequence: 9 });
+	expect(resourcePolicy([...running, nested], host, config).granted).toEqual([nested.id]);
+	// Their use still counts: twenty of them leave no whole core for other work, eighteen do.
+	const many = Array.from({ length: 20 }, () => call({ state: 'running' }));
+	const other = job({ sequence: 9 });
+	expect(resourcePolicy([...many, other], host, config).granted).toEqual([]);
+	expect(resourcePolicy([...many.slice(2), other], host, config).granted).toEqual([other.id]);
+});
 test.each([
 	{ status: 'unavailable' as const },
 	{ sampledAt: Date.now() - 30000 },

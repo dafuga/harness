@@ -1,6 +1,8 @@
 // @harness-uid u_u27bpvcqbt
 import {
 	mib,
+	modelCallLabel,
+	modelCallUse,
 	resourcePriorities,
 	scopedVerificationLabel,
 	type ResourceConfig,
@@ -49,7 +51,15 @@ export function impossibleRequest(
 		request.memoryMiB * mib > sample.memoryTotalBytes - memoryReserve(sample, config)
 	);
 }
-/** Reservations deliberately remain additional to observed load: a newly admitted task may not be busy yet. */
+/** What a job is charged against the host: a model call what it uses, any other its reservation. */
+const charged = (job: ResourceJob): ResourceJob =>
+	job.label === modelCallLabel ? { ...job, ...modelCallUse } : job;
+
+/**
+ * Reservations deliberately remain additional to observed load: a newly admitted task may not be
+ * busy yet. A model call waits on the network, so it is charged its use; nested work still draws
+ * on its full reservation.
+ */
 export function resourcePolicy(
 	jobs: ResourceJob[],
 	sample: ResourceSnapshot,
@@ -64,9 +74,9 @@ export function resourcePolicy(
 	const admitted = scopedOnly ? scopedJobs(jobs) : jobs;
 	if (admitted.length === 0) return { granted: [], reason: pressure };
 	const ids = new Set(admitted.map((job) => job.id));
-	const roots = admitted.filter(
-		(job) => !job.parentId || (job.state === 'running' && !ids.has(job.parentId))
-	);
+	const roots = admitted
+		.filter((job) => !job.parentId || (job.state === 'running' && !ids.has(job.parentId)))
+		.map(charged);
 	const available = {
 		cpu: sample.cpuAvailableCores - (sample.usableCores * config.cpuReservePercent) / 100,
 		memory: sample.memoryAvailableBytes - memoryReserve(sample, config)

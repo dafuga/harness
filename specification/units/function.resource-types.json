@@ -21,7 +21,9 @@
 			"resourceRequestSchema",
 			"resourceJobSchema",
 			"mib",
-			"scopedVerificationLabel"
+			"scopedVerificationLabel",
+			"modelCallLabel",
+			"modelCallUse"
 		]
 	},
 	"contract": {

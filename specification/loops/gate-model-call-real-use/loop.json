@@ -1,0 +1,67 @@
+{
+	"name": "gate-model-call-real-use",
+	"goal": "The resource gate charges a running model call what it uses, so idle model workers do not hold queued work on an idle host (#1335)",
+	"createdAt": "2026-12-07T15:57:13.639Z",
+	"updatedAt": "2026-12-07T16:03:47.982Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-07T15:58:53.203Z",
+			"evidence": "https://github.com/dafuga/harness/issues/1335: a running model call (label Module task CLI) reserves 1 core and 2048 MiB but uses about 0.02 to 0.08 of a core and 200 MiB; the gate must charge its use, keep its full reservation as the budget of nested work, and keep charging other jobs in full."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-07T15:59:30.991Z",
+			"evidence": "Missed because test/utils/resource-policy.test.ts only had jobs whose reservation equals their use ('existing reservations account for work which has not reached its peak yet'): no case of many long-running jobs that wait on the network while the host is idle. Added the dcnuc3 case of 7 Dec (6 running, 4 queued, 6.5 of 8 cores free)."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:00:08.305Z",
+			"evidence": "Red at 2a35a6665f: bun x vitest run test/utils/resource-policy.test.ts fails with expected [] to deeply equal [ …(4) ]; recorded with loop record --phase red."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:03:07.770Z",
+			"evidence": "Fix commit f8dad56afb: resourcePolicy.ts charges root jobs labelled Module task CLI modelCallUse (0.25 core, 512 MiB) in the host pool; grantChildren still uses the full reservation as the parent budget; label and use live in core resourceTypes.ts and taskProcess.ts uses the constant. Test unchanged since red."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:03:47.982Z",
+			"evidence": "Green at f8dad56afb: loop record --phase green passed with the red command unchanged (test/utils/resource-policy.test.ts, 25 tests)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
