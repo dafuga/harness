@@ -116,6 +116,19 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 18.189099712483337,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra",
+            "way": "write",
+            "step": "haiku-write-2",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -167,7 +180,7 @@
           ]
         },
         "way": "write",
-        "step": "haiku-write-1",
+        "step": "haiku-write-2",
         "computer": "dcnuc3"
       },
       {
