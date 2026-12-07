@@ -583,6 +583,19 @@
             "costUsd": 0,
             "turns": 1,
             "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 21.513055460316664,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -591,7 +604,10 @@
           "target": "packages/hub/src/components/shared-primitives/ActionButton.svelte",
           "owner": "VaultAddLoginDialog",
           "state": "build"
-        }
+        },
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Header",
