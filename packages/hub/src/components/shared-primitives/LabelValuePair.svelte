@@ -4,12 +4,14 @@
 <script module lang="ts">
 	export const example = { label: 'Task', value: 'Rotate OpenAI key' };
 	export const examples = {
-		VaultSettingsPage: { label: 'Studio Mac', value: 'Active now', variant: 'identity' }
+		VaultSettingsPage: { label: 'Studio Mac', value: 'Active now', variant: 'identity' },
+		VaultRequestReviewDialog: { label: 'Broker', value: 'Atlas-Mac', variant: 'detail' }
 	};
 </script>
 
 <script lang="ts">
-	let { label, value, variant }: { label: string; value: string; variant?: 'identity' } = $props();
+	let { label, value, variant }: { label: string; value: string; variant?: 'identity' | 'detail' } =
+		$props();
 </script>
 
 <hx-div data-harness-component="label-value-pair" class="lvp" data-variant={variant}>
@@ -74,5 +76,18 @@
 		color: var(--hx-color-text-muted);
 		font-size: var(--hx-type-size-compact);
 		font-weight: var(--hx-style-weight-regular);
+	}
+
+	/* Detail variant: the label and value keep their sizes, weights and colours; their line boxes are
+	   normal, so the 12px label, 2px gap and 14px value fill a 34px box. */
+	.lvp[data-variant='detail'] {
+		height: 34px;
+	}
+
+	.lvp[data-variant='detail'] .lvp-label,
+	.lvp[data-variant='detail'] .lvp-value {
+		height: auto;
+		letter-spacing: normal;
+		line-height: normal;
 	}
 </style>
