@@ -16,7 +16,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/IconButton.svelte"],
-		"symbols": ["IconButton", "example"]
+		"symbols": ["IconButton", "example", "examples"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -25,6 +25,12 @@
 				"name": "IconButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "IconButton.variant",
+				"type": "'default' | 'close'",
+				"required": false,
+				"default": "default"
 			}
 		],
 		"outputs": [
@@ -34,6 +40,10 @@
 			},
 			{
 				"name": "example",
+				"type": "unknown"
+			},
+			{
+				"name": "examples",
 				"type": "unknown"
 			}
 		],
