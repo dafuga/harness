@@ -47,6 +47,7 @@
 	--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
 	--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
 	--hx-color-error-ink: var(--hx-color-error);
+	--hx-color-error-text: #f6c9d0;
 	--hx-color-removed: color-mix(in srgb, var(--hx-color-error) 35%, var(--hx-color-background));
 	--hx-color-on-error: var(--hx-color-background);
 	--hx-color-chip-need: var(--hx-color-error-soft);

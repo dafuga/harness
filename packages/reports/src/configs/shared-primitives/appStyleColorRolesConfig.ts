@@ -72,7 +72,7 @@ export const appStyleColorRolesConfig = [
 	},
 	{
 		name: 'Error',
-		use: 'failed checks, errors and broken states that stopped the work. The error-fill treatment highlights danger badges and carries on-error text; chip-need with its -text marks work that needs the person.',
+		use: 'failed checks, errors and broken states that stopped the work. The error-fill treatment highlights danger badges and carries on-error text; chip-need with its -text (and -text for soft need-chip ink in dark) marks work that needs the person.',
 		where: 'Failed badges and verdicts, error messages and notices, failed deployment steps.',
 		base: '--hx-color-error',
 		tokens: [
@@ -80,6 +80,7 @@ export const appStyleColorRolesConfig = [
 			'--hx-color-error-soft',
 			'--hx-color-error-line',
 			'--hx-color-error-ink',
+			'--hx-color-error-text',
 			'--hx-color-removed',
 			'--hx-color-on-error',
 			'--hx-color-chip-need',
