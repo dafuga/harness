@@ -6,7 +6,7 @@
   "name": "VaultAddLoginDialog",
   "goal": "Build VaultAddLoginDialog from approved plan 163dbea82bb3 (run-ISWh5R)",
   "budgetUsd": 5,
-  "costUsd": 0.4599745000000001,
+  "costUsd": 0.7534686400000001,
   "inventoryMinutes": 0.08015265695,
   "status": "queued-task",
   "taskBuild": {
@@ -640,6 +640,19 @@
             "costUsd": 0,
             "turns": 0,
             "cause": "infra",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 22.47748753,
+            "costUsd": 0.29349414,
+            "turns": 1,
+            "cause": "code",
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
