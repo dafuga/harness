@@ -563,13 +563,15 @@
           "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
           "owner": "VaultSettingsPage",
           "branch": "build/integration-4dec",
-          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
-          "state": "differs"
+          "commit": "a8bd62fd221f5eaea9bd804a05994d4e148e25b8",
+          "state": "reuse",
+          "published": true
         },
         "checkpoint": "1314bc13a7d3eb75f142ab891269cd2b15993b10",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "7b4e3d249f6374140721e16525e12ff54aeef1d3"
       },
       {
         "name": "Details list",
@@ -698,14 +700,16 @@
           "component": "TextButton",
           "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
           "owner": "s7weq1",
-          "branch": "share/s7weq1-textbutton-variants",
-          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
-          "state": "differs"
+          "branch": "build/integration-4dec",
+          "commit": "e45f6f9f24b02e1378356bc87186478e94bd6b36",
+          "state": "reuse",
+          "published": true
         },
         "checkpoint": "2928c4e2b9cb4c869255f0bb395f9470cb01508a",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "7b4e3d249f6374140721e16525e12ff54aeef1d3"
       },
       {
         "name": "Text input",
@@ -821,14 +825,16 @@
           "component": "TextInput",
           "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
           "owner": "s7weq1",
-          "branch": "share/s7weq1-textinput-sizing",
-          "commit": "bafa3407f8d009c6f10f61de2d72548a60726063",
-          "state": "differs"
+          "branch": "build/integration-4dec",
+          "commit": "970e9cb7f2a4c4aa1abdfe6c97d4b37a06661267",
+          "state": "reuse",
+          "published": true
         },
         "checkpoint": "2529aa94bb98a3f5dc0d224ffe0fad64286150d3",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "7b4e3d249f6374140721e16525e12ff54aeef1d3"
       },
       {
         "name": "VaultRequestReviewDialog button",
@@ -1116,7 +1122,8 @@
         "checkpoint": "0b695dd55d0bf78a18d01036bad218a44b28d7cb",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "7b4e3d249f6374140721e16525e12ff54aeef1d3"
       },
       {
         "name": "Command details disclosure",
