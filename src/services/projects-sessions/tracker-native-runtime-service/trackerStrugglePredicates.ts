@@ -60,13 +60,26 @@ function maxMatchingTime(notes: readonly ParsedNote[], match: (n: ParsedNote) =>
 	return latest;
 }
 
+function isSameModelRetryEvent(e: { fromModel?: string; toModel?: string; outcome?: string }) {
+	return e.outcome === 'relaunched' && Boolean(e.fromModel) && e.fromModel === e.toModel;
+}
+
 function maxQuotaEscalationTime(store: TrackerPersistenceService, itemId: string): number {
 	const raw = store.getMeta('tracker_quota_escalations');
 	if (!raw) return 0;
 	try {
-		const events = JSON.parse(raw) as { itemId?: string; at?: number }[];
+		const events = JSON.parse(raw) as {
+			itemId?: string;
+			at?: number;
+			fromModel?: string;
+			toModel?: string;
+			outcome?: string;
+		}[];
 		return events.reduce(
-			(max, e) => (e.itemId === itemId && typeof e.at === 'number' && e.at > max ? e.at : max),
+			(max, e) =>
+				e.itemId === itemId && typeof e.at === 'number' && e.at > max && !isSameModelRetryEvent(e)
+					? e.at
+					: max,
 			0
 		);
 	} catch {
@@ -74,7 +87,7 @@ function maxQuotaEscalationTime(store: TrackerPersistenceService, itemId: string
 	}
 }
 
-function parseJsonTime(raw: string | null): number {
+export function parseJsonTime(raw: string | null): number {
 	if (!raw) return 0;
 	try {
 		const parsed = JSON.parse(raw) as { at?: number } | number;

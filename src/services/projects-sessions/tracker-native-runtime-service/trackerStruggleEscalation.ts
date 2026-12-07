@@ -11,6 +11,7 @@ import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
 import {
 	appendQuotaEscalation,
 	formatStruggleHandoffNote,
+	hasPriorSameModelCheckRetry,
 	nextStruggleStep,
 	type StruggleEscalationStep
 } from './trackerStruggleLadder';
@@ -57,7 +58,9 @@ async function applyStruggleEscalation(
 ): Promise<void> {
 	const { entry, snapshot, launch, settle, stop, handled } = context;
 	const { run, item, pane } = entry;
-	const step = nextStruggleStep(run);
+	const sameModelRetry =
+		entry.kind === 'failed-shared-check-no-followup' && !hasPriorSameModelCheckRetry(store, item);
+	const step = nextStruggleStep(run, { item, sameModelRetry });
 	const note = formatStruggleHandoffNote(entry, step);
 	const receipt = findReceipt(store, item.id, run.id);
 	await closeActivePane({ driver, receipt, entry, stop }, signal);
@@ -191,14 +194,18 @@ function recordItemJournalAndMeta(context: {
 			}
 		: { 'note+': note, model: step.toSpec, explicit_model: step.toSpec };
 	store.appendLocal({ itemId: item.id, fields });
-	appendQuotaEscalation(store, {
-		at: now,
-		itemId: item.id,
-		runId: run.id,
-		fromModel: step.fromSpec,
-		toModel: step.toSpec,
-		signal: kind,
-		reason,
-		outcome: step.needsDaniel ? 'needs_daniel' : 'relaunched'
-	});
+	appendQuotaEscalation(
+		store,
+		{
+			at: now,
+			itemId: item.id,
+			runId: run.id,
+			fromModel: step.fromSpec,
+			toModel: step.toSpec,
+			signal: kind,
+			reason,
+			outcome: step.needsDaniel ? 'needs_daniel' : 'relaunched'
+		},
+		{ sameModelRetry: Boolean(step.sameModelRetry) }
+	);
 }

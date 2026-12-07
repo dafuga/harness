@@ -153,7 +153,7 @@ test('replays amc0km (15h idle without wait timer) -> escalates, while active wa
 		}
 	}));
 
-test('replays n10yxv (14h idle after failed shared check) and enforces 30-min no-followup rule', () =>
+test('replays n10yxv (14h idle after failed shared check): retries same model first, then escalates if retry also fails', () =>
 	withTempDir('struggle-n10yxv-', async (root) => {
 		let ids!: ReturnType<typeof seedN10yxv>;
 		const ctx = await tickEscalation(root, (c, setPanes, setNow) => {
@@ -172,6 +172,36 @@ test('replays n10yxv (14h idle after failed shared check) and enforces 30-min no
 		try {
 			expect(ctx.stoppedRuns).toContain(271);
 			expect(ctx.stoppedRuns).not.toContain(273);
+			const retried = ctx.items.getStored(ids.n10Id);
+			expect(retried.model).toBe('gemini-4-hydrogen:high');
+			expect(retried.notes_log.map((n) => n.text).join('\n')).toContain(
+				'fix your own lint/type/test failures'
+			);
+
+			ctx.advance(40 * minute);
+			const tRetry = seedLiveRun(ctx.db, {
+				id: 280,
+				itemId: ids.n10Id,
+				attempt: 2,
+				effort: 'high',
+				startedAt: baseNow + 5 * minute
+			});
+			ctx.runtime.store.appendLocal({
+				itemId: ids.n10Id,
+				fields: {
+					auto: tRetry,
+					'note+': 'Shared check failed on dcnuc3 for 9999aaaa (request req-retry). Mode focused.'
+				}
+			});
+			ctx.advance(35 * minute);
+			ctx.setPanes([
+				makeMockPane(ids.n10Id, 280, {
+					activity: baseNow + 10 * minute,
+					createdAt: baseNow + 5 * minute
+				})
+			]);
+			await ctx.runtime.watchdog!.tick(new AbortController().signal);
+			expect(ctx.stoppedRuns).toContain(280);
 			expect(ctx.items.getStored(ids.n10Id).model).toBe('gemini-4-neon:medium');
 		} finally {
 			ctx.db.close();

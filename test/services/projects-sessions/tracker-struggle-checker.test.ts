@@ -32,7 +32,7 @@ async function assertCheckerEscalate(ctx: WatchdogRuntimeCtx, chkId: string) {
 	expect(res.status).toBe(200);
 	await ctx.runtime.watchdog!.tick(signal);
 	expect(ctx.stoppedRuns).toContain(40);
-	expect(ctx.items.getStored(chkId).model).toBe('gemini-4-hydrogen:high');
+	expect(ctx.items.getStored(chkId).model).toBe('gemini-4-neon:low');
 
 	await ctx.runtime.telemetry?.(signal);
 	const quotaRes = trackerQuotaUsageResponse(ctx.runtime.fleetSamples?.() ?? []);
@@ -44,7 +44,7 @@ async function assertCheckerEscalate(ctx: WatchdogRuntimeCtx, chkId: string) {
 	};
 	expect(reports[0]?.usage.escalations?.[0]).toMatchObject({
 		itemId: chkId,
-		toModel: 'gemini-4-hydrogen:high',
+		toModel: 'gemini-4-neon:low',
 		reason: expect.stringContaining('worker floundering on tests')
 	});
 	const home = homeQuotaUsage(reports as never, baseNow);
