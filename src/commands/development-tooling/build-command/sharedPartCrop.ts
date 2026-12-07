@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { rectUnion } from './designCropCandidates';
 import { cropInside } from './designCropFacts';
+import { isListContainerCrop, isListPartName, repeatedChildSet } from './listPartCrop';
 import { controlKind } from './oversizedParts';
 import { clearInstance, sameTree } from './repeatedInstance';
 import type { Elements } from './designCropCandidates.types';
@@ -51,12 +52,22 @@ function sameControlPick(elements: Elements, ids: string[]) {
 		first && controlKind(first) && ids.slice(1).every((id) => sameTree(elements, ids[0], id))
 	);
 }
+function expandListPick(elements: Elements, pick: PartPick): string[] | undefined {
+	if (!isListPartName(pick.name)) return undefined;
+	if (pick.ids.length !== 1) return isListContainerCrop(elements, pick.name, pick.ids) ? pick.ids : undefined;
+	const repeated = repeatedChildSet(elements, pick.ids[0]);
+	if (!repeated) return undefined;
+	return repeated.container ? [repeated.container.id] : repeated.siblings.map((e) => e.id);
+}
+
 /**
  * The elements a shared part is cut from. Separate pieces that leave most of their picture blank
  * are several instances of the part, not the pieces of one: the first picked element is kept alone.
  * One element that the design repeats is cut from the instance clearest of the frame around them.
  */
 export function oneInstance(elements: Elements, pick: PartPick): string[] {
+	const expanded = expandListPick(elements, pick);
+	if (expanded) return expanded;
 	const fill = pick.separate ? spreadFill(elements, pick) : undefined;
 	const ids = fill !== undefined && fill < leastFilled ? pick.ids.slice(0, 1) : pick.ids;
 	const single =
@@ -79,11 +90,19 @@ export function sharedCropFault(part: PartCrop, board: Size, elements: Elements)
 	const percent = (share: number) => Math.round(share * 100) + '%';
 	const [share, fill] = [area(part) / area(board), spreadFill(elements, part)];
 	const text = 'Shared part ' + part.name;
+	if (isListPartName(part.name) && part.ids.length === 1 && repeatedChildSet(elements, part.ids[0])) {
+		return text + ' crops one repeated child instead of its list container: pick the container with all its repeated children.';
+	}
 	if (fill !== undefined && fill < leastFilled) {
 		const pieces = part.ids.length + ' elements lying apart that cover ' + percent(fill);
 		return text + ' is cut from ' + pieces + ' of its picture: show one instance of it.';
 	}
-	if (share <= mostOfBoard || isDialogSurface(elements, part.ids)) return undefined;
+	if (
+		share <= mostOfBoard ||
+		isDialogSurface(elements, part.ids) ||
+		isListContainerCrop(elements, part.name, part.ids)
+	)
+		return undefined;
 	return text + ' covers ' + percent(share) + ' of the artboard: show one instance of it.';
 }
 /** Why a pick for a shared part is refused before any picture is cut, judged on the box it would be cut from. */

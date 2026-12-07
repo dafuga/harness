@@ -2,6 +2,7 @@
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 import type { DuplicateFault, PicturedPart } from './duplicatePartPicture.types';
+import { isListPartName, isStrictAncestor, listSingleChildMatch } from './listPartCrop';
 import { likeSiblings } from './repeatedInstance';
 
 /** Structural wrapper primitives that legitimately share the exact outer box of a concrete part they wrap. */
@@ -16,7 +17,9 @@ function kindOf(file: string): 'main' | 'shared' | undefined {
 }
 const boxKey = (p: PicturedPart) => [p.x, p.y, p.width, p.height].join(',');
 const wraps = (wrapper: PicturedPart, concrete: PicturedPart) =>
-	isWrapperName(wrapper.name) && Boolean(wrapper.usedBy?.includes(concrete.name));
+	isWrapperName(wrapper.name) &&
+	!isListPartName(concrete.name) &&
+	Boolean(wrapper.usedBy?.includes(concrete.name));
 const wrapsMultiple = (wrapper: PicturedPart, concrete: PicturedPart) =>
 	wraps(wrapper, concrete) && (wrapper.usedBy?.length ?? 0) > 1;
 
@@ -27,15 +30,6 @@ function boxInside(inner: PicturedPart, outer: PicturedPart): boolean {
 		inner.x + inner.width <= outer.x + outer.width &&
 		inner.y + inner.height <= outer.y + outer.height
 	);
-}
-
-function isStrictAncestor(elements: Elements, ancestorId: string, childId: string): boolean {
-	if (ancestorId === childId) return false;
-	const parent = new Map(elements.map((e) => [e.id, e.parent]));
-	for (let up = parent.get(childId); up && up !== '-'; up = parent.get(up)) {
-		if (up === ancestorId) return true;
-	}
-	return false;
 }
 
 /** True when a container and its sole child item unavoidably share one outer crop because no sibling items exist. */
@@ -148,6 +142,38 @@ function addSameKindFaults(
 	}
 }
 
+function listChildFaultFor(
+	p: PicturedPart,
+	pool: PicturedPart[],
+	elements: Elements
+): DuplicateFault | undefined {
+	if (kindOf(p.file) !== 'shared' || !isListPartName(p.name)) return undefined;
+	if (p.ids?.length !== 1 || !likeSiblings(elements, p.ids[0]).length) return undefined;
+	const others = pool.filter((o) => o !== p).map((o) => ({ name: o.name, ids: o.ids ?? [] }));
+	const match = listSingleChildMatch(elements, p.ids[0], others);
+	if (!match) return undefined;
+	return {
+		part: p.name,
+		duplicateOf: match,
+		reason: `${p.name} crops one repeated child instead of the list container, duplicating ${match}: pick the container with all its repeated children.`
+	};
+}
+
+function addListChildFaults(
+	parts: PicturedPart[],
+	elements: Elements | undefined,
+	crossKind: boolean,
+	faults: Map<string, DuplicateFault>
+) {
+	if (!elements) return;
+	const pool = crossKind ? parts : parts.filter((p) => kindOf(p.file) === 'shared');
+	for (const p of parts) {
+		if (faults.has(p.name)) continue;
+		const fault = listChildFaultFor(p, pool, elements);
+		if (fault) faults.set(fault.part, fault);
+	}
+}
+
 /**
  * Finds duplicate or overlapping part crops across same-kind pairs and cross-kind main/shared pairs,
  * excluding a structural frame wrapper strictly enclosing a smaller main section or a single-item
@@ -160,6 +186,7 @@ export function duplicatePictureFaults(
 ): DuplicateFault[] {
 	const faults = new Map<string, DuplicateFault>();
 	addSameKindFaults(parts, elements, faults);
+	addListChildFaults(parts, elements, options?.crossKind !== false, faults);
 	if (options?.crossKind === false) return [...faults.values()];
 	const mains = parts.filter((p) => kindOf(p.file) === 'main');
 	const shareds = parts.filter((p) => kindOf(p.file) === 'shared');
