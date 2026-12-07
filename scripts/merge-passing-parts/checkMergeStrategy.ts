@@ -8,6 +8,7 @@ const focusedCheckReceiptSchema = z.object({
 	status: z.literal('passed'),
 	mode: z.literal('focused'),
 	commit: oid,
+	testedCommit: oid.optional(),
 	base: oid,
 	tree: oid,
 	checks: z.array(z.object({ id: z.string().min(1) })).min(1)
@@ -41,11 +42,10 @@ export function verifyFocusedReceipt(
 		};
 	}
 	const receipt = parsed.data;
-	if (
-		receipt.commit !== expected.head ||
-		receipt.base !== expected.base ||
-		receipt.tree !== expected.tree
-	) {
+	const commitMatches =
+		receipt.commit === expected.head &&
+		(!receipt.testedCommit || receipt.testedCommit === expected.head);
+	if (!commitMatches || receipt.base !== expected.base || receipt.tree !== expected.tree) {
 		return { ok: false, reason: 'Focused check receipt does not match rebased commit/base/tree.' };
 	}
 	return { ok: true };

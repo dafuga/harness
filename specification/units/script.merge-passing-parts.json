@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "script.merge-passing-parts",
+	"kind": "script",
+	"title": "merge-passing-parts",
+	"responsibility": "Owns the merge-passing-parts build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/merge-passing-parts.ts"],
+		"symbols": ["runMergePassingParts"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runMergePassingParts.argv",
+				"type": "string[]",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "runMergePassingParts",
+				"type": "Promise<number>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runMergePassingParts",
+				"inputs": [
+					{
+						"name": "runMergePassingParts.argv",
+						"type": "string[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "runMergePassingParts",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.merge-passing-parts-live-merge-deps",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.merge-passing-parts-merge-part-pr",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/merge-passing-parts.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/merge-passing-parts.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

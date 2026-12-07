@@ -24,6 +24,7 @@ const partSchema = z.object({
 const receiptSchema = z.object({
 	schemaVersion: z.literal(1),
 	mode: z.literal('live'),
+	item: z.string().optional(),
 	status: z.enum(['built', 'parts-built']),
 	taskBuild: z.object({
 		judge: z.object({ hash: z.string().min(1) }),
@@ -34,13 +35,21 @@ const receiptSchema = z.object({
 
 export function checkReceiptGate(
 	raw: object | null | undefined,
-	expectedHost: string
+	expectedHost: string,
+	expectedItem?: string
 ): ReceiptGateVerdict {
 	const parsed = receiptSchema.safeParse(raw);
 	if (!parsed.success) {
 		return {
 			ok: false,
 			reason: `Invalid live receipt: ${parsed.error.issues[0]?.message}`,
+			partTests: []
+		};
+	}
+	if (expectedItem && parsed.data.item && parsed.data.item !== expectedItem) {
+		return {
+			ok: false,
+			reason: `Receipt item "${parsed.data.item}" does not match "${expectedItem}".`,
 			partTests: []
 		};
 	}
@@ -69,9 +78,23 @@ function checkPart(part: ReceiptPartRow, expectedHost: string): string | undefin
 	if (!part.landed && !part.checkpoint) {
 		return `Part ${part.name} has neither landed nor checkpoint commit.`;
 	}
-	const host = latestTester.computer ?? part.computer;
-	if (!host || host !== expectedHost) {
-		return `Part ${part.name} was judged on "${host ?? 'unknown'}", expected "${expectedHost}".`;
+	return checkHost(part.name, latestTester.computer, part.computer, expectedHost);
+}
+
+function checkHost(
+	name: string,
+	stageHost: string | undefined,
+	partHost: string | undefined,
+	expectedHost: string
+): string | undefined {
+	if (!stageHost && !partHost) {
+		return `Part ${name} has no judging host recorded; expected "${expectedHost}".`;
+	}
+	if (stageHost && stageHost !== expectedHost) {
+		return `Part ${name} tester stage judged on "${stageHost}", expected "${expectedHost}".`;
+	}
+	if (partHost && partHost !== expectedHost) {
+		return `Part ${name} part computer is "${partHost}", expected "${expectedHost}".`;
 	}
 	return undefined;
 }

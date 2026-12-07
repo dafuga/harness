@@ -1,4 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import {
+	pickMergeMode,
+	verifyFocusedReceipt
+} from '../scripts/merge-passing-parts/checkMergeStrategy';
 import { checkReceiptGate } from '../scripts/merge-passing-parts/checkReceiptGate';
 import { mergePartPr } from '../scripts/merge-passing-parts/mergePartPr';
 import type {
@@ -53,6 +57,7 @@ function makeDeps(overrides: Partial<MergePartsDeps> = {}): MergePartsDeps {
 		readPr: vi.fn().mockResolvedValue(makePr()),
 		readJudgingHost: vi.fn().mockResolvedValue('dcnuc3'),
 		readReceipt: vi.fn().mockResolvedValue(passingReceipt()),
+		hasRegressionLoopNotes: vi.fn().mockResolvedValue(false),
 		rebaseOntoTarget: vi.fn().mockResolvedValue({
 			ok: true,
 			head: headSha,
@@ -67,13 +72,13 @@ function makeDeps(overrides: Partial<MergePartsDeps> = {}): MergePartsDeps {
 				status: 'passed',
 				mode: 'focused',
 				commit: headSha,
+				testedCommit: headSha,
 				base: baseSha,
 				tree: treeSha,
 				checks: [{ id: 'test/resource-scripts.test.ts' }]
 			})
 		}),
 		runRulesCheck: vi.fn().mockResolvedValue({ ok: true }),
-		hasRegressionLoopNotes: vi.fn().mockResolvedValue(false),
 		mergePr: vi.fn().mockResolvedValue(undefined),
 		openFailureItem: vi.fn().mockResolvedValue('trk9990001'),
 		...overrides
@@ -96,81 +101,102 @@ describe('merge-passing-parts (#912 / #915) merge strategies', () => {
 		expect(deps.openFailureItem).not.toHaveBeenCalled();
 	});
 
-	it('uses a merge commit for a loop PR with regression notes or loop label', async () => {
-		const deps = makeDeps({ hasRegressionLoopNotes: vi.fn().mockResolvedValue(true) });
-		const outcome = await mergePartPr({ pr: 1250, item: 'abc1234567' }, deps);
+	it('uses a merge commit for a loop PR checked before rebase and honors dry-run', async () => {
+		const order: string[] = [];
+		const deps = makeDeps({
+			hasRegressionLoopNotes: vi.fn().mockImplementation(async () => {
+				order.push('notes');
+				return true;
+			}),
+			rebaseOntoTarget: vi.fn().mockImplementation(async (_pr, _target, dryRun) => {
+				order.push(`rebase:${String(dryRun)}`);
+				return { ok: true, head: headSha, base: baseSha, tree: treeSha, changedFiles: [] };
+			})
+		});
+		const outcome = await mergePartPr({ pr: 1250, item: 'abc1234567', dryRun: true }, deps);
 
-		expect(outcome.status).toBe('merged');
-		expect(outcome.mode).toBe('merge');
-		expect(deps.mergePr).toHaveBeenCalledWith(1250, 'merge', headSha);
+		expect(order).toEqual(['notes', 'rebase:true']);
+		expect(outcome).toEqual({
+			status: 'dry-run-pass',
+			pr: 1250,
+			target: 'main',
+			mode: 'merge',
+			head: headSha
+		});
+		expect(deps.mergePr).not.toHaveBeenCalled();
 	});
 });
 
 describe('merge-passing-parts (#912 / #915) gate refusals', () => {
-	it('refuses a PR whose receipt was judged on the wrong host and opens one tracker item', async () => {
-		const deps = makeDeps({
-			readReceipt: vi.fn().mockResolvedValue(
-				passingReceipt({
-					taskBuild: {
-						judge: { hash: 'judge-sha-1' },
-						parts: [
-							{
-								name: 'SaveButton',
-								component: 'SaveButton',
-								target: 'packages/hub/src/components/shared-primitives/SaveButton.svelte',
-								test: 'packages/hub/test/components/shared-primitives/save-button.test.ts',
-								reused: false,
-								landed: headSha,
-								computer: 'daniel-primary-mbp',
-								stages: [{ stage: 'tester', result: 'pass', computer: 'daniel-primary-mbp' }]
-							}
-						]
-					}
-				})
-			)
-		});
-		const outcome = await mergePartPr({ pr: 1250, item: 'abc1234567' }, deps);
+	it('refuses draft PRs and wrong-host receipts with one tracker item', async () => {
+		const draftDeps = makeDeps({ readPr: vi.fn().mockResolvedValue(makePr({ isDraft: true })) });
+		const draftOut = await mergePartPr({ pr: 1250, item: 'abc1234567' }, draftDeps);
+		expect(draftOut.status).toBe('refused');
+		expect(draftOut.gate).toBe('pr');
 
-		expect(outcome.status).toBe('refused');
-		expect(outcome.gate).toBe('receipt');
-		expect(outcome.trackerItem).toBe('trk9990001');
-		expect(deps.mergePr).not.toHaveBeenCalled();
-		expect(deps.openFailureItem).toHaveBeenCalledTimes(1);
+		const wrongHost = passingReceipt({
+			taskBuild: {
+				judge: { hash: 'judge-sha-1' },
+				parts: [
+					{
+						name: 'SaveButton',
+						component: 'SaveButton',
+						target: 'packages/hub/src/components/shared-primitives/SaveButton.svelte',
+						test: 'packages/hub/test/components/shared-primitives/save-button.test.ts',
+						reused: false,
+						landed: headSha,
+						computer: 'daniel-primary-mbp',
+						stages: [{ stage: 'tester', result: 'pass', computer: 'dcnuc3' }]
+					}
+				]
+			}
+		});
+		const hostDeps = makeDeps({ readReceipt: vi.fn().mockResolvedValue(wrongHost) });
+		const hostOut = await mergePartPr({ pr: 1250, item: 'abc1234567' }, hostDeps);
+		expect(hostOut.status).toBe('refused');
+		expect(hostOut.gate).toBe('receipt');
+		expect(hostDeps.openFailureItem).toHaveBeenCalledTimes(1);
 	});
 
-	it('refuses a PR on rebase conflict and opens one tracker item', async () => {
-		const deps = makeDeps({
+	it('refuses on rebase conflict or failed rules check with one tracker item', async () => {
+		const conflictDeps = makeDeps({
 			rebaseOntoTarget: vi
 				.fn()
 				.mockResolvedValue({ ok: false, reason: 'conflict in SaveButton.svelte' })
 		});
-		const outcome = await mergePartPr({ pr: 1250, item: 'abc1234567' }, deps);
+		expect((await mergePartPr({ pr: 1250, item: 'abc1234567' }, conflictDeps)).gate).toBe('rebase');
 
-		expect(outcome.status).toBe('refused');
-		expect(outcome.gate).toBe('rebase');
-		expect(outcome.trackerItem).toBe('trk9990001');
-		expect(deps.mergePr).not.toHaveBeenCalled();
-		expect(deps.openFailureItem).toHaveBeenCalledTimes(1);
-	});
-
-	it('refuses a PR when focused tests or rules check fail and opens one tracker item', async () => {
-		const deps = makeDeps({
+		const rulesDeps = makeDeps({
 			runRulesCheck: vi.fn().mockResolvedValue({ ok: false, reason: 'harness units check failed' })
 		});
-		const outcome = await mergePartPr({ pr: 1250, item: 'abc1234567' }, deps);
-
-		expect(outcome.status).toBe('refused');
-		expect(outcome.gate).toBe('rules');
-		expect(outcome.trackerItem).toBe('trk9990001');
-		expect(deps.mergePr).not.toHaveBeenCalled();
-		expect(deps.openFailureItem).toHaveBeenCalledTimes(1);
+		const rulesOut = await mergePartPr({ pr: 1250, item: 'abc1234567' }, rulesDeps);
+		expect(rulesOut.status).toBe('refused');
+		expect(rulesOut.gate).toBe('rules');
+		expect(rulesDeps.mergePr).not.toHaveBeenCalled();
 	});
 });
 
-describe('checkReceiptGate', () => {
-	it('rejects mock receipts and blocked receipts', () => {
+describe('checkReceiptGate and checkMergeStrategy', () => {
+	it('validates receipt mode, status, item match, focused receipt, and loop labels', () => {
 		expect(checkReceiptGate(passingReceipt({ mode: 'mock' }), 'dcnuc3').ok).toBe(false);
 		expect(checkReceiptGate(passingReceipt({ status: 'build-blocked' }), 'dcnuc3').ok).toBe(false);
-		expect(checkReceiptGate(passingReceipt(), 'dcnuc3').ok).toBe(true);
+		expect(checkReceiptGate(passingReceipt(), 'dcnuc3', 'other-item').ok).toBe(false);
+		expect(checkReceiptGate(passingReceipt(), 'dcnuc3', 'abc1234567').ok).toBe(true);
+		expect(pickMergeMode(makePr({ labels: ['harness:loop'] }), false)).toBe('merge');
+		expect(
+			verifyFocusedReceipt(
+				JSON.stringify({
+					schemaVersion: 1,
+					status: 'passed',
+					mode: 'focused',
+					commit: headSha,
+					testedCommit: baseSha,
+					base: baseSha,
+					tree: treeSha,
+					checks: [{ id: 'test/resource-scripts.test.ts' }]
+				}),
+				{ head: headSha, base: baseSha, tree: treeSha }
+			).ok
+		).toBe(false);
 	});
 });

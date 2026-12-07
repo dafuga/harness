@@ -10,6 +10,8 @@ export interface PullRequestInfo {
 	baseRefName: string;
 	labels: string[];
 	state: string;
+	isDraft?: boolean;
+	isCrossRepository?: boolean;
 }
 
 export interface RebaseResult {
@@ -58,10 +60,10 @@ export interface MergePartsDeps {
 	readPr(pr: number): Promise<PullRequestInfo>;
 	readJudgingHost(): Promise<string>;
 	readReceipt(item: string, receiptRef?: string): Promise<object | null | undefined>;
-	rebaseOntoTarget(pr: PullRequestInfo, target: string): Promise<RebaseResult>;
+	hasRegressionLoopNotes(pr: PullRequestInfo, target: string): Promise<boolean>;
+	rebaseOntoTarget(pr: PullRequestInfo, target: string, dryRun?: boolean): Promise<RebaseResult>;
 	runFocusedChecks(item: string, head: string): Promise<GateCheckResult>;
 	runRulesCheck(changedFiles: string[], partTests: string[]): Promise<GateCheckResult>;
-	hasRegressionLoopNotes(base: string, head: string): Promise<boolean>;
 	mergePr(pr: number, mode: MergeMode, head: string): Promise<void>;
 	openFailureItem(input: FailureItemInput): Promise<string>;
 }

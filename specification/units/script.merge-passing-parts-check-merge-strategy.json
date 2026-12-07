@@ -1,0 +1,122 @@
+{
+	"schemaVersion": 1,
+	"id": "script.merge-passing-parts-check-merge-strategy",
+	"kind": "script",
+	"title": "checkMergeStrategy",
+	"responsibility": "Owns the checkMergeStrategy build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/merge-passing-parts/checkMergeStrategy.ts"],
+		"symbols": ["pickMergeMode", "verifyFocusedReceipt"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "pickMergeMode.pr",
+				"type": "PullRequestInfo",
+				"required": true
+			},
+			{
+				"name": "pickMergeMode.hasLoopNotes",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "verifyFocusedReceipt.output",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "verifyFocusedReceipt.expected",
+				"type": "{ head: string; base: string; tree: string }",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "pickMergeMode",
+				"type": "MergeMode"
+			},
+			{
+				"name": "verifyFocusedReceipt",
+				"type": "{ ok: boolean; reason?: string }"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "pickMergeMode",
+				"inputs": [
+					{
+						"name": "pickMergeMode.pr",
+						"type": "PullRequestInfo",
+						"required": true
+					},
+					{
+						"name": "pickMergeMode.hasLoopNotes",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pickMergeMode",
+						"type": "MergeMode"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifyFocusedReceipt",
+				"inputs": [
+					{
+						"name": "verifyFocusedReceipt.output",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "verifyFocusedReceipt.expected",
+						"type": "{ head: string; base: string; tree: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyFocusedReceipt",
+						"type": "{ ok: boolean; reason?: string }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.merge-passing-parts-merge-parts-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/merge-passing-parts/checkMergeStrategy.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/merge-passing-parts/checkMergeStrategy.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
