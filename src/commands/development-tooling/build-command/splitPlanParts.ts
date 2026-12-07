@@ -6,6 +6,7 @@ import {
 	mergeControlVariants,
 	unmappedControlNeeds
 } from './controlVariants';
+import { dedupeSharedReuseEntries } from './dedupeSharedReuse';
 import { elementBoxes } from './designCropCandidates';
 import { cropCuts } from './designCropFacts';
 import { hasVisibleDetail } from './designCropSheet';
@@ -41,39 +42,38 @@ export async function reviewPlanParts(context: Context, stages: PlanSections) {
 		...sections.map((x, i) => ({ ...x, file: 'main-' + i + '.png' })),
 		...components.map((x, i) => ({ ...x, file: 'shared-' + i + '.png' }))
 	]);
+	const { elements, layouts } = context;
+	const catalog = context.sharedLibrary ?? [];
 	const removeFiles = async (files: string[]) => {
 		for (const file of files) await rm(join(context.session.run, file), { force: true });
 	};
 	const cleanShared = async () => {
-		const sep = separateMainAndSharedParts(context.elements, stages, review, name);
+		const sep = separateMainAndSharedParts(elements, stages, review, name);
 		for (const mv of sep.renameFiles)
 			await rename(join(context.session.run, mv.from), join(context.session.run, mv.to));
-		await removeFiles(sep.removeFiles);
-		await removeFiles(dropOpaqueEmbeddedParts(context.elements, stages, review, name));
-		await removeFiles(dropPlainTextSharedParts(context.elements, stages, review, name));
-		await removeFiles(mergeControlVariants(context.elements, stages, review));
-		await removeFiles(normalizeSegmentedControls(context.elements, stages, review, context.sharedLibrary ?? []));
-		await removeFiles(mergeStatusBadgeVariants(context.elements, stages, review));
-		await removeFiles(dropRepeatedInstanceUnions(context.elements, stages, review, name));
-		await removeFiles(dropSingleUseNestedWrappers(context.elements, stages, review));
-		await removeFiles(syncReviewPictures(stages, review));
+		await removeFiles([
+			...sep.removeFiles,
+			...dropOpaqueEmbeddedParts(elements, stages, review, name),
+			...dropPlainTextSharedParts(elements, stages, review, name),
+			...mergeControlVariants(elements, stages, review),
+			...normalizeSegmentedControls(elements, stages, review, catalog),
+			...mergeStatusBadgeVariants(elements, stages, review),
+			...dropRepeatedInstanceUnions(elements, stages, review, name),
+			...dropSingleUseNestedWrappers(elements, stages, review),
+			...syncReviewPictures(stages, review)
+		]);
 	};
 	await cleanShared();
 	await splitOversizedParts(context, stages, review);
 	await cleanShared();
-	attachControlSizeVariants(context.elements, stages, review, {
-		pageName: name,
-		layouts: context.layouts
-	});
-	normalizeChatMessageBubbles(context.elements, stages, review, context.sharedLibrary ?? []);
-	applySharedLibraryMatches(context.elements, stages, review, context.sharedLibrary ?? []);
-	await removeFiles(
-		collapseSingleUseLibraryWrappers(context.elements, stages, review, {
-			pageName: name,
-			catalog: context.sharedLibrary ?? []
-		})
-	);
-	await removeFiles(syncReviewPictures(stages, review));
+	attachControlSizeVariants(elements, stages, review, { pageName: name, layouts });
+	normalizeChatMessageBubbles(elements, stages, review, catalog);
+	applySharedLibraryMatches(elements, stages, review, catalog);
+	await removeFiles([
+		...collapseSingleUseLibraryWrappers(elements, stages, review, { pageName: name, catalog }),
+		...dedupeSharedReuseEntries(elements, stages, review),
+		...syncReviewPictures(stages, review)
+	]);
 	return review;
 }
 /**
