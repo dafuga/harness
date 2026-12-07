@@ -8,6 +8,7 @@ import { markedFor, reuseBrief, scaffoldBrief, sourcesRule } from './buildScaffo
 import { shellBrief } from './buildShellBrief';
 import { slotBrief } from './buildSlotBrief';
 import { fieldRows, fieldTextRule, showsNoText } from './part-tester/partOwnText';
+import { workerTestArgv } from './part-tester/workerTestArgv';
 import { declaredProps } from './partProps';
 import type { BuildPart, PlanPart, PublishedPlan, TaskBuild } from './buildTask.types';
 
@@ -22,6 +23,10 @@ const cropRule =
 
 const noTextRule =
 	'The crop shows no text: draw none. A label, count or caption near it belongs to the part that composes this one; an accessible name (aria-label) is not visible text. The shared tester fails this part if it shows any text of its own.';
+
+/** Keep part workers off slow repo-wide CLI/typecheck/audit/tmp loops; the build check runs after. */
+const verifyScopeRule = (test: string) =>
+	`Stay fast and scoped: run only \`${workerTestArgv(test).join(' ')}\` (plus any read-only existing tests named above) to verify your edits, then stop. Do not run \`harness\` CLI commands (\`contracts\`, \`units\`, \`audit\`, \`verify\`), repo-wide \`svelte-check\`/\`typecheck\`/\`audit\`, read \`AGENTS.md\`, or write \`/tmp\` scripts—the build runs the part tests and real-browser tester right after your turn and returns any failure for repair.`;
 
 /**
  * Pure: the example props the tester renders a part with. A part built from scratch exports its
@@ -90,7 +95,8 @@ export function buildTaskBrief(
 				? `Write ${part.test}: import the page with the line ${pageImport(part)} (a later plan finds the built page through it), render it with svelte/server and assert its visible text.`
 				: `Write ${part.test}: render it with svelte/server with two different sets of props and assert the visible text of each.`,
 			'Use the shared --hx-* tokens; no literal colours.',
-			`Write only ${part.target} and ${part.test}; the task refuses any other file.`
+			`Write only ${part.target} and ${part.test}; the task refuses any other file.`,
+			verifyScopeRule(part.test)
 		].join('\n\n');
 	return fitted(brief, Boolean(rows));
 }

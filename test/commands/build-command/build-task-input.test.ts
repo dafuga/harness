@@ -48,21 +48,19 @@ describe('build task input', () => {
 			}
 		});
 		expect(input.wantedContract?.inputs.map((row) => row.name)).toEqual(['openLists', 'itemCount']);
-		expect(input.instructions).toContain(`${plan.folder}/artboard-0.png`);
-		expect(input.instructions).toContain('designs/pages/HubListsPage/desktop.html');
-		// The phone artboard is a layout of its own, not the desktop layout stacked.
-		expect(input.instructions).toContain(
-			'Phone target: designs/pages/HubListsPage/phone.html is its own layout'
+		for (const expected of [
+			`${plan.folder}/artboard-0.png`,
+			'designs/pages/HubListsPage/desktop.html',
+			'Phone target: designs/pages/HubListsPage/phone.html is its own layout',
+			'- HubListsHeader: packages/hub/src/components/planning-collaboration/HubListsHeader.svelte',
+			`Write only ${target} and ${page.test}; the task refuses any other file.`,
+			checkArgv(page.test).join(' '),
+			'Build from this contract and the design crop only'
+		])
+			expect(input.instructions).toContain(expected);
+		expect(input.instructions).toMatch(
+			/Do not run `harness` CLI commands[\s\S]*svelte-check[\s\S]*\/tmp/i
 		);
-		// The page composes its built sections; it does not redraw them.
-		expect(input.instructions).toContain(
-			'- HubListsHeader: packages/hub/src/components/planning-collaboration/HubListsHeader.svelte'
-		);
-		// The worker refuses any write outside the module and its test, so the brief names exactly those.
-		expect(input.instructions).toContain(
-			`Write only ${target} and ${page.test}; the task refuses any other file.`
-		);
-		expect(input.instructions).toContain('Build from this contract and the design crop only');
 	});
 });
 

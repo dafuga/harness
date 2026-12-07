@@ -30,7 +30,10 @@ export function wireBrief({ crop, rows, shortlist, refusal }: WireBriefInput): s
 		crop ? `Design crop: ${crop}` : '',
 		rows.length ? `Contract rows:\n${rows.map(rowLine).join('\n')}` : '',
 		shortlist.length ? `Shortlisted modules:\n${shortlist.map(moduleLines).join('\n')}` : '',
-		refusal ? `Previous attempt refused: ${refusal}\nFix that refusal while staying wire-only.` : ''
+		refusal
+			? `Previous attempt refused: ${refusal}\nFix that refusal while staying wire-only.`
+			: '',
+		'Stay fast and scoped: edit only the allowed part files and exit—do not run `harness` CLI commands, repo-wide typecheck/svelte-check/audit, or `/tmp` scripts; the build tester judges your edits right after your turn.'
 	];
 	return sections.filter(Boolean).join('\n\n');
 }
