@@ -16,6 +16,21 @@
 			"at": "2026-12-04T19:14:58.576Z"
 		},
 		{
+			"component": "AddressField",
+			"target": "packages/hub/src/components/shared-primitives/AddressField.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/AddressField.svelte",
+				"packages/hub/test/components/shared-primitives/address-field.test.ts"
+			],
+			"owner": "PrivateBrowserViewerPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "0f582c057d4606e1b8f72c747a555649af072adf",
+			"receipt": "34223190896254a8620509a6ffef9337641fb4b02e873afb1c9c37c9ef40c22d",
+			"at": "2026-12-07T09:45:47.078Z",
+			"crop": "bb5369fe9d4ef730ff619a8be81eadda72042d968c2bc86131fc6746f4321b47"
+		},
+		{
 			"component": "AnswerTextarea",
 			"target": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
 			"files": [
