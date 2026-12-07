@@ -4053,7 +4053,7 @@
         "image": "shared-2.png",
         "decision": "reuse",
         "target": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
-        "test": "packages/hub/test/components/shared-primitives/status-filter-chip.test.ts",
+        "test": "packages/hub/test/components/shared-primitives/status-filter-chip.hub-work-dialog.test.ts",
         "task": "build-92xea7yymz-status-filter-chip",
         "uses": [],
         "reused": false,
@@ -4079,9 +4079,20 @@
             "minutes": 0.23996454591666697
           }
         ],
-        "existing": {},
-        "way": "script-wire",
-        "step": "script-wire"
+        "action": "edit",
+        "extended": "HubWorkDialog",
+        "reason": "existing component differs from the design: packages/hub/src/components/shared-primitives/StatusFilterChip.svelte: e202 [example] expected: text \"Show done\" visible to a person; seen: not in the page (DOM text: \"All | 5\") | e202 [style] expected: width ~91px, as the design draws StatusFilterChip; seen: 60px | e202 [style] expected: background rgb(250,252,254), border 1px solid rgb(207,214,224), padding 6px 12px 6px 12px, 91x29px, as the design draws this part (e202); seen: background rgb(13,26,38), border 1px solid rgb(13,26,38), padding 0px 12px 0px 12px, 59x30px | shared-2.png [picture] expected: the part 91x30 px, the size the design crop draws it (each side within 2px or 4%); seen: 60x30 px | shared-2.png [picture] expected: no background of its own: the design crop shows rgb(250,252,254) (white) behind the part, the colour around it; seen: background rgb(13,26,38) (dark blue) | shared-2.png [picture] expected: rgb(207,214,224) (light grey tinted blue) over 10% of the part, as in the design crop; seen: that colour over 1% of the built part; the built part is mostly rgb(13,26,38) (dark blue) | shared-2.png [picture] expected: no large area of rgb(13,26,38) (dark blue): the design crop has it over 0% of the part; seen: over 77% of the built part | shared-2.png [picture] expected: a border rgb(207,214,224) (light grey tinted blue) on all four sides, as the design crop draws it; seen: no border line | shared-2.png [picture] expected: the content (text and icons) 65x10 px at 13,10 from its top left corner, as in the design crop; seen: 33x9 px at 13,11 from its top left corner | shared-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 28% without one, mostly within 91x29 px at 0,1 of the part: another shape, size, weight, colour or place",
+        "module": "hub.component.shared-primitives-status-filter-chip",
+        "registered": "0cff5b5477eba9c300839343ad2b722161fb9a9b",
+        "tests": {
+          "existing": [
+            "packages/hub/test/components/shared-primitives/status-filter-chip.test.ts"
+          ],
+          "users": [],
+          "added": [
+            "packages/hub/test/components/shared-primitives/status-filter-chip.hub-work-dialog.test.ts"
+          ]
+        }
       },
       {
         "name": "SegmentedControl",
