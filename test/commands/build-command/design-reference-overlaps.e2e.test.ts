@@ -195,12 +195,13 @@ test('assembleSectionArtboard prevents literal \\n with normal quotes from leaki
 				expect(await defectFailure(page)).toBeUndefined();
 			}
 		);
-		const phoneClipHtml = `<!doctype html><html><body style="margin:0"><div style="display:flex;flex-direction:column;width:390px;height:844px;overflow:hidden"><div style="flex:1 1 auto;min-height:0;overflow:hidden">${Array.from({ length: 12 }, (_, i) => `<div style="height:82px;padding:8px"><strong>Entry ${i}</strong><div>Username</div></div>`).join('')}</div><nav style="background:#f5f2e8;padding:12px 6px 32px;border-top:1px solid #ccc">Home 3Tasks 2Reminders Agents More</nav></div></body></html>`;
+		const phoneClipHtml = `<!doctype html><html><body style="margin:0"><div class="hub-shell-frame" style="display:flex;flex-direction:column;width:390px;height:844px;overflow:hidden"><div class="hub-shell-content" style="flex:1 1 auto;min-height:0;overflow:hidden;background:#f2efe3"><div class="ve-page" style="background:#f2efe3;height:763px">${Array.from({ length: 12 }, (_, i) => `<div style="height:82px;padding:8px"><strong>Entry ${i}</strong><div>Username</div></div>`).join('')}<p>Vault unlocked · 8 entries</p></div></div><nav style="background:#f5f2e8;padding:12px 6px 32px;border-top:1px solid #ccc">Home 3Tasks 2Reminders Agents More</nav></div></body></html>`;
 		await withArtboardPage(
 			browser,
 			{ html: phoneClipHtml, size: { width: 390, height: 844 } },
 			async (p) => {
 				expect(await coveredTexts(p)).toEqual([]);
+				expect(await spilledTexts(p)).toEqual([]);
 			}
 		);
 		const sanitized = assembleSectionArtboard(
