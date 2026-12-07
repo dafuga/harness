@@ -4010,7 +4010,19 @@
         ],
         "module": "hub.component.shared-primitives-agent-row-card",
         "registered": "70350de428f03a998a1d11c828ebd2eb6aef9beb",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn",
+          "rows": 1
+        },
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/zvyn3db5n5/shared-1",
+          "doctor": "c62eh4mxpr",
+          "rows": 1
+        }
       },
       {
         "name": "Message bubble",
