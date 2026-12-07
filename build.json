@@ -4121,8 +4121,21 @@
           "branch": "build/integration-4dec",
           "commit": "12b55239be3d7f53a5887b8ba8392776ba983c54"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "pass",
+            "detail": "existing packages/hub/src/components/shared-primitives/WorkItemListRow.svelte matches its design: 3 rows seen; PASS, tolerated by eye review: 0 tier-1 rows (Title, subtitle, \"in 25m\" text, badge placement and size all match; the only difference is a very slight shift in the badge's tan tint and text shade, which a person viewing both at normal size would not notice.)",
+            "minutes": 0.22012974060000026
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "HubWorkDialog button",
