@@ -1,0 +1,98 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-page-header-vault-backup",
+	"uid": "u_vbdph7k2qm",
+	"kind": "component",
+	"title": "PageHeaderVaultBackup",
+	"responsibility": "Renders the actions area of the vault-backup-dialog PageHeader, showing caller-supplied actions or a labelled close button, and styles that variant.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PageHeaderVaultBackup.svelte"],
+		"symbols": ["PageHeaderVaultBackup"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PageHeaderVaultBackup.actions",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Snippet rendered inside the header actions container; when provided it replaces the default close button."
+			},
+			{
+				"name": "PageHeaderVaultBackup.closeLabel",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Accessible label for the close icon button; renders the close button only when actions is omitted and this label is non-empty."
+			},
+			{
+				"name": "PageHeaderVaultBackup.onClose",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Callback invoked when the close icon button is clicked."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PageHeaderVaultBackup",
+				"type": "markup",
+				"description": "Markup for the vault-backup-dialog header actions container (custom actions or labelled close button), or nothing when neither is set."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeaderVaultBackup.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeaderVaultBackup.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

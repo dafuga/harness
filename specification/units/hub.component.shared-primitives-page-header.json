@@ -28,6 +28,7 @@
 			"hub.component.shared-primitives-page-header-thread",
 			"hub.component.shared-primitives-page-header-toolbar",
 			"hub.component.shared-primitives-page-header-tracker-inbox-detail",
+			"hub.component.shared-primitives-page-header-vault-backup",
 			"hub.component.shared-primitives-page-header-vault-styles",
 			"hub.component.shared-primitives-page-header-view-spec-styles",
 			"hub.component.shared-primitives-page-header-work-dialog-styles",
@@ -73,6 +74,7 @@
 			"packages/hub/src/components/shared-primitives/PageHeader.examples/ThreadPage.ts",
 			"packages/hub/src/components/shared-primitives/PageHeader.examples/TrackerInboxDetailDialog.ts",
 			"packages/hub/src/components/shared-primitives/PageHeader.examples/VaultAddLoginDialog.ts",
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/VaultBackupDialog.ts",
 			"packages/hub/src/components/shared-primitives/PageHeader.examples/VaultImportDialog.ts",
 			"packages/hub/src/components/shared-primitives/PageHeader.examples/VaultRequestReviewDialog.ts",
 			"packages/hub/src/components/shared-primitives/PageHeader.examples/actions.ts",
@@ -109,6 +111,7 @@
 			"ThreadPage",
 			"TrackerInboxDetailDialog",
 			"VaultAddLoginDialog",
+			"VaultBackupDialog",
 			"VaultImportDialog",
 			"VaultRequestReviewDialog",
 			"toolbarExamples",
@@ -197,7 +200,7 @@
 				"type": "() => void",
 				"required": false,
 				"default": "undefined (omitted)",
-				"description": "Callback forwarded to the thread-page variant when the close control is used. Defaults to undefined, so nothing is called."
+				"description": "Callback forwarded to variants with a built-in close control (such as thread-page and vault-backup-dialog). Defaults to undefined, so nothing is called."
 			},
 			{
 				"name": "PageHeader.variant",
@@ -210,7 +213,8 @@
 				"name": "PageHeader.items",
 				"type": "StripItem[]",
 				"required": false,
-				"default": []
+				"default": [],
+				"description": "Status chips and compact phone counter buttons shown in the status-strip variant. Defaults to an empty array."
 			}
 		],
 		"outputs": [
@@ -348,6 +352,11 @@
 		},
 		{
 			"unit": "hub.component.shared-primitives-page-header-tracker-inbox-detail",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-vault-backup",
 			"via": "import",
 			"origin": "derived"
 		},

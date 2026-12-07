@@ -31,7 +31,8 @@ export type PageHeaderVariant =
 	| 'tracker-inbox-detail-dialog'
 	| 'thread-page'
 	| 'deploy-dialog'
-	| 'model-picker-dialog';
+	| 'model-picker-dialog'
+	| 'vault-backup-dialog';
 
 export interface PageHeaderProps {
 	title: string;
