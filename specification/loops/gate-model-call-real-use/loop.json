@@ -2,7 +2,7 @@
 	"name": "gate-model-call-real-use",
 	"goal": "The resource gate charges a running model call what it uses, so idle model workers do not hold queued work on an idle host (#1335)",
 	"createdAt": "2026-12-07T15:57:13.639Z",
-	"updatedAt": "2026-12-07T16:00:08.305Z",
+	"updatedAt": "2026-12-07T16:03:47.982Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T16:03:07.770Z",
+			"evidence": "Fix commit f8dad56afb: resourcePolicy.ts charges root jobs labelled Module task CLI modelCallUse (0.25 core, 512 MiB) in the host pool; grantChildren still uses the full reservation as the parent budget; label and use live in core resourceTypes.ts and taskProcess.ts uses the constant. Test unchanged since red."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T16:03:47.982Z",
+			"evidence": "Green at f8dad56afb: loop record --phase green passed with the red command unchanged (test/utils/resource-policy.test.ts, 25 tests)."
 		},
 		{
 			"id": "siblings",
