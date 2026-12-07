@@ -4,7 +4,6 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import { partTesterHash } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
-import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import {
 	badgeUnderBorder,
 	checkedPart,
@@ -13,9 +12,10 @@ import {
 	proofBadge,
 	proofPage,
 	proofStem,
-	saveProofRender
+	saveProofRender,
+	tabTallerHere
 } from './partPictureFixture';
-import { groundPage, groundSheet, groundTexts } from './partGroundFixture';
+import { groundFailures, groundSheet } from './partGroundFixture';
 import { planLookArtboard } from './partLookFixture';
 import { fixtureCheckArgv, partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 
@@ -181,20 +181,20 @@ describe('a part half a pixel down here, right under the border of the box aroun
 		expect(shots).toContain('proof-badge.design-28x22.png');
 		expect(report.picture?.box).toEqual({ x: 0, y: 0, width: 28, height: 22 });
 	}, 180_000);
+
+	test('a part with a slot, taller here, keeps its own border rows at its crop’s size', async () => {
+		// HubWorkDialog (#1393): Dialog frame, 11px taller here, was cut a row under its top border.
+		const { shots, top, bottom } = await tabTallerHere(workspace.root, out);
+		expect({ top, bottom }).toEqual({ top: [207, 214, 224], bottom: [207, 214, 224] });
+		expect(shots).toContain('proof-tab-here.design-30x36.png');
+	}, 180_000);
 });
 
 describe('the page against the approved phone artboard, as it is painted', () => {
 	let phoned: Awaited<ReturnType<typeof partTesterWorkspace>>;
 	const { PATH, HOME, TMPDIR, LD_LIBRARY_PATH } = process.env;
 
-	/** The page judged on the rows the contract stage fixed; its desktop crop here is a dot. */
-	async function painted(stem: string, wrong = '') {
-		const folder = join(phoned.root, '.cache/out');
-		const argv = fixtureCheckArgv(folder, groundPage, stem, { ...groundTexts, wrong });
-		await partTesterCheck(argv, phoned.root);
-		const report = JSON.parse(readFileSync(join(folder, `${stem}.json`), 'utf8')) as PartReport;
-		return report.failures.filter((failure) => failure.check !== 'picture');
-	}
+	const painted = (stem: string, wrong = '') => groundFailures(phoned.root, stem, wrong);
 
 	beforeAll(async () => {
 		phoned = await partTesterWorkspace();

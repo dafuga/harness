@@ -12,7 +12,9 @@ import { pngPixels } from '../../../src/commands/development-tooling/build-comma
 import type { DesignBox as Box } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import type { Picture } from '../../../src/commands/development-tooling/build-command/part-tester/partPicture.types';
 import { withTempDir } from '../../support/temporary';
-import { browserHere, cardPicture, cardProof, hereViewport, plannedCard } from './partHereFixture';
+import { browserHere, cardPicture, cardProof, hereViewport } from './partHereFixture';
+import { plannedCard, region } from './partHereFixture';
+import { tones } from './partPictureDraw';
 
 /** A grey picture with dark boxes drawn on it. */
 function drawn(width: number, height: number, boxes: Box[]): Picture {
@@ -164,5 +166,33 @@ describe('a part this computer draws taller than the plan cut it', () => {
 		expect(failures.map(({ expected, seen }) => [expected, seen])).toEqual([
 			[sizeRow, '120x320 px']
 		]);
+	});
+});
+
+describe('a part with one place left open that this computer draws taller', () => {
+	test('keeps its own edges here, at the size of its crop', async () => {
+		// HubWorkDialog (#1393): Dialog frame is 731px tall here, 720 in the plan. Cut at the crop's
+		// size where the render was most like the crop, it lost the frame's own top border row.
+		const open = { x: 8, y: 8, width: 104, height: 284 };
+		const middle = 4 + open.y + open.height / 2;
+		// The colour in the middle of a row of the cut, 128px wide.
+		const line = ({ data }: Picture, y: number) => [...data.subarray(y * 512 + 256).subarray(0, 3)];
+		const ownEdges = { top: tones.line, bottom: tones.line };
+		for (const by of [11, 60])
+			await withTempDir('part-here-', async (folder) => {
+				const { proof } = await cardProof(folder, taller(by));
+				const here = cardPicture(taller(by));
+				// The rows the open place is taller by here leave its middle: both own edges stay.
+				const above = region(here, { x: 0, y: 0, width: 128, height: middle });
+				const below = region(here, { x: 0, y: middle + by, width: 128, height: 308 - middle });
+				for (const other of [{ mask: open }, { slots: [open] }]) {
+					const report = { screenshots: [] as string[] };
+					await designDrift({ ...proof, ...other }, browserHere(taller(by)), report);
+					const cut = pngPixels(readFileSync(report.screenshots[0]));
+					expect([cut.width, cut.height]).toEqual([128, 308]);
+					expect({ top: line(cut, 4), bottom: line(cut, 303) }).toEqual(ownEdges);
+					expect(cut.data).toEqual(new Uint8Array([...above.data, ...below.data]));
+				}
+			});
 	});
 });
