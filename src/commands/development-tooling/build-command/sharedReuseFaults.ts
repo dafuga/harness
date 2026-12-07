@@ -1,8 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import type { CheckInput } from './checkDesignPlan.types';
 import type { Elements, RenderedItem } from './designCropCandidates.types';
-import { controlKind } from './oversizedParts';
-import { sameSize, treeReader } from './repeatedInstance';
+import { controlKind, heldElements } from './oversizedParts';
+import { likeSiblings, sameSize, treeReader } from './repeatedInstance';
 
 const wrapperName = /\b(card|frame|panel|box|shell|surface|container|wrapper)\b/i;
 const isWrapperName = (name: string) => wrapperName.test(name.replace(/([a-z])([A-Z])/g, '$1 $2'));
@@ -22,21 +22,93 @@ export function sharedLibraryKey(part: {
 	return name ? name.toLowerCase() : undefined;
 }
 
+export function sharedLeafKey(elements: Elements, ids: string[]): string | undefined {
+	const held = heldElements(elements, ids);
+	if (!held.length) return undefined;
+	const parents = new Set(held.map((e) => e.parent));
+	return sharedIdsKey(held.filter((e) => !parents.has(e.id)).map((e) => e.id));
+}
+
+export function isSingleItemContainerIds(
+	elements: Elements,
+	idsA: string[],
+	idsB: string[]
+): boolean {
+	if (idsA.length !== 1 || idsB.length !== 1 || idsA[0] === idsB[0]) return false;
+	const heldA = new Set(heldElements(elements, idsA).map((e) => e.id));
+	const heldB = new Set(heldElements(elements, idsB).map((e) => e.id));
+	return (
+		(heldA.has(idsB[0]) && likeSiblings(elements, idsB[0]).length === 0) ||
+		(heldB.has(idsA[0]) && likeSiblings(elements, idsA[0]).length === 0)
+	);
+}
+
+function childrenByParent(elements: Elements): Map<string, string[]> {
+	const map = new Map<string, string[]>();
+	for (const el of elements) {
+		if (el.parent === '-') continue;
+		const list = map.get(el.parent) ?? [];
+		list.push(el.id);
+		map.set(el.parent, list);
+	}
+	return map;
+}
+
+function enclosingRow(
+	ids: string[],
+	byId: Map<string, RenderedItem>,
+	kids: Map<string, string[]>
+): RenderedItem | undefined {
+	if (ids.length === 1) return byId.get(ids[0]);
+	const items = ids.map((id) => byId.get(id)).filter((e): e is RenderedItem => Boolean(e));
+	if (items.length < 2 || items.length !== ids.length) return undefined;
+	const parentId = items[0].parent;
+	if (parentId === '-' || items.some((e) => e.parent !== parentId)) return undefined;
+	const idSet = new Set(ids);
+	const siblings = kids.get(parentId) ?? [];
+	return siblings.length && siblings.every((id) => idSet.has(id)) ? byId.get(parentId) : undefined;
+}
+
 /** Pure: builds a lookup key for composite non-control sibling rows under the same parent. */
 export function siblingRowReader(elements: Elements) {
 	const byId = new Map(elements.map((e) => [e.id, e]));
-	const hasChild = new Set(elements.map((e) => e.parent));
+	const kids = childrenByParent(elements);
 	const tree = treeReader(elements);
+	const elementOf = (ids: string[]) => enclosingRow(ids, byId, kids);
 	return {
-		elementOf(ids: string[]): RenderedItem | undefined {
-			return ids.length === 1 ? byId.get(ids[0]) : undefined;
-		},
+		elementOf,
 		groupKey(ids: string[]): string | undefined {
-			const el = ids.length === 1 ? byId.get(ids[0]) : undefined;
-			if (!el || el.parent === '-' || controlKind(el) || !hasChild.has(el.id)) return undefined;
+			const el = elementOf(ids);
+			if (!el || el.parent === '-' || controlKind(el) || !kids.has(el.id)) return undefined;
 			return `${el.parent}:${tree(el)}`;
 		}
 	};
+}
+
+function sameLeavesFault(
+	plan: CheckInput,
+	vis: Map<string, string[]>,
+	elements: Elements
+): string | undefined {
+	const seen = new Map<string, { part: CheckInput['shared'][number]; ids: string[] }[]>();
+	for (const part of plan.shared) {
+		const ids = vis.get(part.image) ?? [];
+		const key = sharedLeafKey(elements, ids);
+		if (!key) continue;
+		const group = seen.get(key) ?? [];
+		const prev = group.find(
+			(g) =>
+				!wrapsSharedPart(g.part, part) &&
+				!wrapsSharedPart(part, g.part) &&
+				!isSingleItemContainerIds(elements, g.ids, ids)
+		);
+		if (prev) {
+			return `Duplicate shared components ("${prev.part.name ?? prev.part.image}" and "${part.name ?? part.image}") cover the same leaf elements (${key}): merge them into one shared entry.`;
+		}
+		group.push({ part, ids });
+		seen.set(key, group);
+	}
+	return undefined;
 }
 
 function sameIdsFault(plan: CheckInput, vis: Map<string, string[]>): string | undefined {
@@ -102,6 +174,9 @@ export function duplicateSharedReuseFault(
 	const libFault = sameLibraryFault(plan);
 	if (libFault || !vis) return libFault;
 	return (
-		sameIdsFault(plan, vis) ?? (elements ? siblingRowSplitFault(plan, vis, elements) : undefined)
+		sameIdsFault(plan, vis) ??
+		(elements
+			? (sameLeavesFault(plan, vis, elements) ?? siblingRowSplitFault(plan, vis, elements))
+			: undefined)
 	);
 }
