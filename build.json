@@ -3868,7 +3868,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "parts-built",
   "costUsd": 0.30497553000000005,
   "inventoryMinutes": 0.03523285671666666,
   "taskBuild": {
@@ -4381,6 +4381,9 @@
           "props": "{ appearance = 'card', density, variant, children }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/tracker/managed/88561988020f70e4b61efe57248c6c38e0925309bd75ad79ce08886399e39f84/hwd/.cache/harness/part-tester/HubWorkDialog/run-hlgx82/sheet.png"
     }
   }
 }
