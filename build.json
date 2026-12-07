@@ -335,7 +335,7 @@
           "owner": "HubScheduledPage",
           "branch": "build/integration-4dec",
           "commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107",
-          "state": "reuse"
+          "state": "differs"
         },
         "way": "write",
         "step": "haiku-write-3",
