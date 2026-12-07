@@ -4294,7 +4294,19 @@
         "scaffold": "atomic",
         "way": "write",
         "step": "haiku-write-3",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "sorted": {
+          "rule": "Spent 7",
+          "kind": "real",
+          "action": "escalate",
+          "why": "real rows still fail after both coder turns",
+          "rows": 7
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/92xea7yymz/shared-3",
+          "doctor": "fjv3f6daf2",
+          "rows": 7
+        }
       },
       {
         "name": "Work item list row",
