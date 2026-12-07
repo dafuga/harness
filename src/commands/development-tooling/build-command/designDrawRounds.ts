@@ -3,6 +3,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import { DesignCanvasService } from '../../../services/planning-collaboration/design-canvas-service/DesignCanvasService';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { drawSources } from './designDrawSources';
+import { runDesignWave } from './designConcurrency';
 import { boardName, drawLayout, saveArtboards } from './designFromReferences';
 import { referenceLayouts } from './designReferenceArtboards';
 import { extractPageContent } from './designSharedShell';
@@ -41,8 +42,8 @@ export function layoutBrief(state: RoundsState, layout: keyof Drawn): string {
 		return sources.brief;
 	const same =
 		layout === 'tablet'
-			? 'Keep the content, colour tokens, type, full-height sidebar and top-bar status chips of this desktop artboard (never move chips to the bottom or draw designer/explanatory notes):'
-			: 'Keep the content, colour tokens and type of this desktop artboard; show desktop top-bar status chips as compact icon badges in the top header bar, never hide list items without a visible "Show N more" control, and never draw designer/explanatory notes:';
+			? 'Keep the exact content, list structure (tiles stay tiles, rows stay rows), selected-item detail panel/card, colour tokens, type, full-height sidebar and top-bar status chips of this desktop artboard (never move chips to the bottom or draw designer/explanatory notes):'
+			: 'Keep the exact content, list structure (tiles stay 2-column content-height tiles, overview card rows stay rows), selected-item detail card/sheet (never drop selected-entry detail fields or actions shown on desktop), colour tokens and type of this desktop artboard; show desktop top-bar status chips as compact icon badges in the top header bar, never hide list items without a visible "Show N more" control, and never draw designer/explanatory notes:';
 	const desktopHtml = sources.sharedShell
 		? extractPageContent(drawn.desktop.html)
 		: drawn.desktop.html;
@@ -72,32 +73,41 @@ export function shouldCompareReference(
 	return compare && !sources.hasRework && !sources.fromApprovedRedraw;
 }
 
-/** Draw every layout, or only those the last check found a problem in. */
-async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
+async function drawOneLayout(
+	ask: RoundsAsk,
+	tools: DrawTools,
+	state: RoundsState,
+	layout: (typeof referenceLayouts)[number]
+) {
 	const problems = state.checks.at(-1)?.problems;
-	for (const layout of referenceLayouts) {
-		const own = problems?.filter((p) => p.artboard === boardName(layout));
-		if (own && !own.length) continue;
-		const fix = own && correction(state.drawn, layout, own, Boolean(state.sources.sharedShell));
-		const { root, target, compare } = ask;
-		const brief = layoutBrief(state, layout);
-		const { pictures, reworkHtml, sharedShell } = state.sources;
-		const existingHtml = existingContent(reworkHtml, layout, sharedShell, own);
-		state.drawn[layout] = await drawLayout(
-			{
-				root,
-				target,
-				layout,
-				pictures,
-				brief,
-				compare: shouldCompareReference(compare, state.sources),
-				fix,
-				existingHtml,
-				sharedShell
-			},
-			tools
-		);
-	}
+	const own = problems?.filter((p) => p.artboard === boardName(layout));
+	if (own && !own.length) return;
+	const fix = own && correction(state.drawn, layout, own, Boolean(state.sources.sharedShell));
+	const { root, target, compare } = ask;
+	const brief = layoutBrief(state, layout);
+	const { pictures, reworkHtml, sharedShell } = state.sources;
+	const existingHtml = existingContent(reworkHtml, layout, sharedShell, own);
+	state.drawn[layout] = await drawLayout(
+		{
+			root,
+			target,
+			layout,
+			pictures,
+			brief,
+			compare: shouldCompareReference(compare, state.sources),
+			fix,
+			existingHtml,
+			sharedShell
+		},
+		tools
+	);
+}
+
+/** Draw desktop first so tablet and phone inherit its structure, then draw tablet and phone in parallel. */
+async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {
+	await drawOneLayout(ask, tools, state, 'desktop');
+	const rest = referenceLayouts.filter((layout) => layout !== 'desktop');
+	await runDesignWave(tools.session, rest, (layout) => drawOneLayout(ask, tools, state, layout));
 }
 
 async function checkedRounds(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {

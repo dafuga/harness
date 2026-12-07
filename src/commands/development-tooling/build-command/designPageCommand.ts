@@ -73,7 +73,10 @@ export async function designPage(name: string, options: BuildOptions) {
 }
 
 function formatPageDesign(receipt: PageDesignReceipt) {
-	const { page, costUsd, budgetUsd, fixRounds, artboards, pictures, review } = receipt;
+	const { page, costUsd, budgetUsd, fixRounds, artboards, pictures, sheet, review } = receipt;
+	const footer = review
+		? `Review asked on ${review.item}: ${review.question}`
+		: `Local design run (--no-publish)${sheet ? ': ' + sheet : ''}`;
 	return [
 		...(receipt.mock ? [receipt.mock, ''] : []),
 		`${page} — drawn for review (USD ${costUsd.toFixed(2)} of ${budgetUsd}, ${fixRounds} fix rounds)`,
@@ -81,9 +84,10 @@ function formatPageDesign(receipt: PageDesignReceipt) {
 		'--- | --- | ---',
 		...artboards.map((a) => [a.name, a.size, a.path].join(' | ')),
 		'',
+		...(sheet ? [`Sheet: ${sheet}`] : []),
 		...pictures,
 		'',
-		`Review asked on ${review!.item}: ${review!.question}`
+		footer
 	].join('\n');
 }
 

@@ -49,6 +49,13 @@ export interface DrawSession {
 	call?: (cwd: string, request: { prompt: string }) => Promise<DesignAnswer>;
 	/** Overrides automatic per-section splitting (defaults to true on real model runs). */
 	splitSections?: boolean;
+	/** Runs independent section, viewport and per-board review calls in bounded parallel waves. */
+	parallelCalls?: boolean;
+}
+
+export interface SessionGate {
+	active: number;
+	waiters: (() => void)[];
 }
 
 /** What a design call returns that a drawing reads. */

@@ -39,4 +39,5 @@ export interface CheckRound {
 	round: number;
 	problems: DesignProblem[];
 	pictures: string[];
+	sheet?: string;
 }

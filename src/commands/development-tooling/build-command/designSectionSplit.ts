@@ -6,6 +6,7 @@ import {
 	splitStyleAndMarkup,
 	unescapeDoubleEscaped
 } from './designSectionCss';
+import { sanitizeDrawnHtml } from './designConcurrency';
 import type {
 	DesignSectionSpec,
 	ExtractedDesignDoc,
@@ -19,7 +20,7 @@ export const designSplitBudgets = {
 	maxSectionCallPromptChars: 11_000,
 	maxSectionsPerArtboard: 6,
 	maxReviewImagesPerCall: 2,
-	maxCompactBriefChars: 3_000,
+	maxCompactBriefChars: 6_200,
 	maxSharedCssHintChars: 1_200,
 	maxSectionSourceChars: 4_200
 } as const;
@@ -194,7 +195,7 @@ export function assembleSectionArtboard(
 	const body = sections
 		.map(
 			(s) =>
-				`<!-- harness-section:start:${s.id} -->\n${unescapeDoubleEscaped(s.html).trim()}\n<!-- harness-section:end:${s.id} -->`
+				`<!-- harness-section:start:${s.id} -->\n${sanitizeDrawnHtml(unescapeDoubleEscaped(s.html).trim())}\n<!-- harness-section:end:${s.id} -->`
 		)
 		.join('\n');
 	const inner = `${style}\n<div class="${outline.pageClass}">\n${body}\n</div>`;

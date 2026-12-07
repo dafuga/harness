@@ -3,10 +3,15 @@ import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { climb } from './designReferenceDrawing';
+import { filterOutlineSections, runDesignWave, sanitizeDrawnHtml } from './designConcurrency';
 import { checkArtboard } from './designReferenceArtboards';
 import { renderedCheck } from './designReferenceRender';
-import { adaptSharedCssForSize } from './designSectionCss';
-import { outlinePrompt, sectionPrompt } from './designSectionPrompts';
+import { extractedOutlineResult, outlinePrompt, sectionPrompt } from './designSectionPrompts';
+import {
+	keptSectionFeedback,
+	scopedSectionFeedback,
+	syncedDesktopFeedback
+} from './designSectionMatch';
 import {
 	assembleSectionArtboard,
 	designSplitBudgets,
@@ -67,34 +72,20 @@ async function resolveOutline(
 	tools: DrawTools,
 	ctx: Pick<SplitDrawContext, 'size' | 'allowedTokens' | 'images'>
 ): Promise<{ outline: ArtboardOutline; existingResults?: SectionDrawResult[] }> {
-	const sourceHtml = ask.fix
-		? extractEmbeddedHtml(ask.fix).html
-		: (ask.existingHtml ?? extractEmbeddedHtml(ask.brief).html);
-	const extracted = sourceHtml
-		? extractDesignSections(sourceHtml, { sharedCssOnly: !ask.fix })
-		: undefined;
-	if (extracted && extracted.sections.length >= 2) {
-		const outline: ArtboardOutline = {
-			title: `${ask.target.replace(/^the page\s+/i, '')}: ${ask.layout}`,
-			...extracted,
-			sharedCss: ask.fix
-				? extracted.sharedCss
-				: adaptSharedCssForSize(extracted.sharedCss, ctx.size, extracted.pageClass)
-		};
-		const existingResults = ask.fix
-			? extracted.sections.map((s) => ({ id: s.id, css: '', html: s.sourceHtml ?? '' }))
-			: undefined;
-		return { outline, existingResults };
-	}
+	const fixText = ask.fix ? extractEmbeddedHtml(ask.fix).text : undefined;
+	const reused = extractedOutlineResult(ask, ctx.size, fixText);
+	if (reused) return reused;
+	const outlineAsk = fixText ? { ...ask, brief: `${ask.brief}\n\n${fixText}` } : ask;
 	const step = {
 		stage: ask.layout,
 		part: 'outline',
 		...(ask.model ? { model: ask.model } : {}),
-		prompt: outlinePrompt(ask, ctx.size, ctx.allowedTokens),
+		prompt: outlinePrompt(outlineAsk, ctx.size, ctx.allowedTokens),
 		images: ctx.images,
 		schema: artboardOutlineSchema
 	};
-	return { outline: await climb(tools.session, step, () => {}) };
+	const planned = await climb(tools.session, step, () => {});
+	return { outline: { ...planned, sections: filterOutlineSections(ask.target, planned.sections) } };
 }
 
 async function drawOneSection(
@@ -117,21 +108,15 @@ async function drawOneSection(
 		const drawn = await climb(tools.session, step, () => {});
 		const tagFeedback = sectionForbiddenTagFeedback(drawn.html);
 		if (!tagFeedback) return { id: target.section.id, css: drawn.css, html: drawn.html };
-		if (attempt >= 2) throw new ExpectedCliError(`${ask.layout} artboard: ${tagFeedback}`);
+		if (attempt >= 2) {
+			const cleaned = sanitizeDrawnHtml(drawn.html);
+			const left = sectionForbiddenTagFeedback(cleaned);
+			if (!left) return { id: target.section.id, css: drawn.css, html: cleaned };
+			throw new ExpectedCliError(`${ask.layout} artboard: ${left}`);
+		}
 		section = { ...section, sourceHtml: drawn.html };
 		feedback = tagFeedback;
 	}
-}
-
-function keptSectionFeedback(
-	kept: SectionDrawResult | undefined,
-	redrawIds: Set<string>,
-	fallback?: string
-) {
-	if (!kept) return { reuse: false, feedback: fallback };
-	const tagFeedback = sectionForbiddenTagFeedback(kept.html);
-	if (tagFeedback) return { reuse: false, feedback: tagFeedback };
-	return { reuse: !redrawIds.has(kept.id), feedback: fallback };
 }
 
 async function drawInitialSections(
@@ -147,18 +132,21 @@ async function drawInitialSections(
 			? matchFailingSectionIds(existingResults, feedback)
 			: outline.sections.map((s) => s.id)
 	);
+	const desktopDoc =
+		ask.fix && ask.layout !== 'desktop'
+			? extractDesignSections(extractEmbeddedHtml(ask.brief).html ?? '')
+			: undefined;
 	const byId = new Map((existingResults ?? []).map((r) => [r.id, r]));
-	const results: SectionDrawResult[] = [];
-	for (const [index, section] of outline.sections.entries()) {
+	return runDesignWave(tools.session, outline.sections, async (section, index) => {
 		const kept = byId.get(section.id);
-		const plan = keptSectionFeedback(kept, redrawIds, feedback);
-		const target = { outline, section, index };
-		const next = plan.reuse
-			? kept!
-			: await drawOneSection(ask, tools, target, { ...ctx, feedback: plan.feedback });
-		results.push(next);
-	}
-	return results;
+		const own = existingResults
+			? scopedSectionFeedback(section.id, existingResults, feedback)
+			: feedback;
+		const plan = keptSectionFeedback(kept, redrawIds, own);
+		if (plan.reuse) return kept!;
+		const fb = syncedDesktopFeedback(plan.feedback, desktopDoc?.sections, section.id, index);
+		return drawOneSection(ask, tools, { outline, section, index }, { ...ctx, feedback: fb });
+	});
 }
 
 async function repairFailingSections(
@@ -168,13 +156,15 @@ async function repairFailingSections(
 	ctx: SplitDrawContext
 ) {
 	const failingIds = new Set(matchFailingSectionIds(state.results, state.failure));
-	for (const [index, sec] of state.outline.sections.entries()) {
-		if (!failingIds.has(sec.id)) continue;
+	const indices = state.outline.sections
+		.map((sec, index) => ({ sec, index }))
+		.filter(({ sec }) => failingIds.has(sec.id));
+	await runDesignWave(tools.session, indices, async ({ sec, index }) => {
 		const section = { ...sec, sourceHtml: state.results[index].html };
 		const feedback = sectionForbiddenTagFeedback(section.sourceHtml) ?? state.failure;
 		const target = { outline: state.outline, section, index };
 		state.results[index] = await drawOneSection(ask, tools, target, { ...ctx, feedback });
-	}
+	});
 }
 
 /** Draws a large artboard as bounded outline + per-section Haiku max calls with deterministic merge & targeted repair. */

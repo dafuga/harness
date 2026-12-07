@@ -52,6 +52,10 @@ function pageDrawOptions(command: Command) {
 		.option('--model <id>', 'Drawing model (always haiku / claude-haiku-5-5:max).')
 		.option('--redraw', 'Draw an approved page again, from its approved artboards.')
 		.option(
+			'--no-publish',
+			'Draw and self-check locally without pushing a branch or posting artifacts.'
+		)
+		.option(
 			'--shell-only',
 			'Re-render the shared layout shell around existing page content without redrawing it.'
 		)

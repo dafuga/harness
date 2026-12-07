@@ -139,7 +139,14 @@ export function buildSectionStyleTag(
 	size: ArtboardSize,
 	pageClass: string
 ): string {
+	const primary = pageClass.trim().split(/\s+/)[0];
+	const baseGap =
+		primary && /^[\w-]+$/.test(primary)
+			? `.${primary}{display:flex;flex-direction:column;gap:16px;box-sizing:border-box}`
+			: '';
 	const shared = adaptSharedCssForSize(cleanStyleBlock(sharedCss), size, pageClass);
-	const parts = [wrapSharedCss(shared), ...sectionCssList.map(cleanStyleBlock)].filter(Boolean);
+	const parts = [baseGap, wrapSharedCss(shared), ...sectionCssList.map(cleanStyleBlock)].filter(
+		Boolean
+	);
 	return `<style>\n${parts.join('\n')}\n</style>`;
 }

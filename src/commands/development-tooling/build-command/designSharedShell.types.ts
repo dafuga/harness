@@ -1,5 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import type { ReferenceLayout } from './designReferenceArtboards.types';
+import type { TopHeaderBox } from './designSelfCheckDefects.types';
+
+export interface CanonicalShellShot {
+	png: Buffer;
+	shellBox: TopHeaderBox;
+}
 
 export interface ShellNavItem {
 	label: string;

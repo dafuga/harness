@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { uiDesignGuide } from '../../../guides/development-tooling/uiDesign';
 import { designProductRules } from './designProductRules';
+import { runDesignWave } from './designConcurrency';
 import { climb } from './designReferenceDrawing';
 import { shrunkPictures } from './designReferenceRender';
 import { designSplitBudgets } from './designSectionSplit';
@@ -22,23 +23,24 @@ const reviewAnswer = z.object({
 });
 
 function reviewScopeClauses(target: string, singleBoard?: string) {
+	const quietNote =
+		'one quiet muted connection/sync status line below the main piece is allowed by ui-design and must never be flagged or moved to the header';
 	if (!singleBoard)
 		return {
 			lead: `Check the rendered artboards of ${target} against the UI design and product rules below.`,
 			scopeLead:
 				'Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure.',
-			chipItem:
-				'(4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar)',
+			chipItem: `(4) inconsistent attention/count chips across sizes (tablet attention chips sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar; ${quietNote})`,
 			crossSizeClause: ', or search/title/status mismatches across sizes'
 		};
 	const chipRule =
 		singleBoard === 'Phone'
-			? 'phone uses compact icon badges with counts in the top header bar'
-			: 'chips must sit in the top header bar';
+			? `phone uses compact icon badges with counts in the top header bar; ${quietNote}`
+			: `attention/count chips sit in the top header bar; ${quietNote}`;
 	return {
 		lead: `Check the attached ${singleBoard} artboard renders of ${target} against the UI design and product rules below.`,
 		scopeLead: `Review ONLY the attached ${singleBoard} pictures (other sizes are reviewed separately; never report missing or unattached artboards or compare against unattached sizes).`,
-		chipItem: `(4) status/attention chips or badges in the wrong place (${chipRule})`,
+		chipItem: `(4) attention/count chips or badges in the wrong place (${chipRule})`,
 		crossSizeClause: ''
 	};
 }
@@ -46,7 +48,7 @@ function reviewScopeClauses(target: string, singleBoard?: string) {
 function shellReviewClause(isOverlay: boolean, isHubPage: boolean): string {
 	if (isOverlay) return '(6) dialog or sheet framing issues';
 	if (isHubPage)
-		return '(6) app-shell drift from the shared Harness Hub shell (sidebar/logo/phone bottom tab bar, top header bar painted light-blue instead of the cream/dark page canvas, or wrong active nav item for the page)';
+		return "(6) app-shell drift from the shared Harness Hub shell (sidebar/logo/phone bottom tab bar, top header bar painted light-blue instead of the cream/dark page canvas, or wrong active nav item for the page; note the shared sidebar and phone bottom tab bar [Home, Tasks 3, Reminders 2, Agents, More] are canonical layout components injected by the tool, so never flag the bottom tab bar's own canonical Tasks/Reminders badges as page defects)";
 	return '(6) standalone page framing or navigation issues (this is not a Harness Hub shell page; do not require the Harness Hub sidebar, logo, or phone bottom tab bar)';
 }
 
@@ -122,15 +124,13 @@ export async function visionProblems(
 		made.length > designSplitBudgets.maxReviewImagesPerCall &&
 		boardNames.length > 1;
 	if (!split) return reviewGroup(ask, made, snapshots);
-	const all: DesignProblem[] = [];
-	for (const board of boardNames)
-		all.push(
-			...(await reviewGroup(
-				ask,
-				made.filter((m) => m.artboard === board),
-				snapshots.filter((s) => s.artboard === board),
-				board.toLowerCase()
-			))
-		);
-	return dedupe(all);
+	const groups = await runDesignWave(ask.session, boardNames, (board) =>
+		reviewGroup(
+			ask,
+			made.filter((m) => m.artboard === board),
+			snapshots.filter((s) => s.artboard === board),
+			board.toLowerCase()
+		)
+	);
+	return dedupe(groups.flat());
 }
