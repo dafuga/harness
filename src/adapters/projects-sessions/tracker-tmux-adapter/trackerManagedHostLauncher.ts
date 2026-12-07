@@ -44,7 +44,13 @@ export function trackerManagedHostLauncher(
 	config: TrackerManagedLaunchConfig,
 	options: TrackerManagedLauncherOptions
 ): TrackerHostLaunchPort {
-	const { client, platform = process.platform, transcriptRoots = [], agyModels } = options;
+	const {
+		client,
+		platform = process.platform,
+		transcriptRoots = [],
+		agyModels,
+		freeDiskGB
+	} = options;
 	const tmux = controlledTrackerExecutable(config.tmux);
 	const directory = privateTrackerDirectory(config.stateDirectory);
 	const executables = () => sessionExecutables(config);
@@ -64,7 +70,7 @@ export function trackerManagedHostLauncher(
 			confirmManagedStartupAbsent({ directory, tmux }, run, signal),
 		start: (input, signal) =>
 			startManagedSession(
-				{ directory, tmux, executables, platform, client, agyModels },
+				{ directory, tmux, executables, platform, client, agyModels, freeDiskGB },
 				input,
 				signal
 			)
@@ -85,7 +91,7 @@ function sessionExecutables(config: TrackerManagedLaunchConfig) {
 }
 
 async function startManagedSession(
-	{ directory, tmux, executables, platform, client, agyModels }: TrackerManagedStartBindings,
+	{ directory, tmux, executables, platform, client, ...probe }: TrackerManagedStartBindings,
 	input: TrackerHostStartRequest,
 	signal: AbortSignal
 ): Promise<TrackerHostStartReply> {
@@ -99,7 +105,7 @@ async function startManagedSession(
 	if (!command || !validStartInput(input)) return { status: 'rejected' };
 	const rejected = existsSync(runDirectory)
 		? undefined
-		: await managedProviderRejection(input, { trackerBin, command, agyModels }, signal);
+		: await managedProviderRejection(input, { trackerBin, command, ...probe }, signal);
 	if (rejected) return rejected;
 	let refusal: string | undefined;
 	if (reserveLaunchDirectory(runDirectory)) {
@@ -142,8 +148,9 @@ async function managedProviderRejection(
 	{
 		trackerBin,
 		command,
-		agyModels
-	}: Pick<TrackerManagedStartBindings, 'agyModels'> & {
+		agyModels,
+		freeDiskGB
+	}: Pick<TrackerManagedStartBindings, 'agyModels' | 'freeDiskGB'> & {
 		trackerBin: string;
 		command: TrackerManagedCommand;
 	},
@@ -156,7 +163,11 @@ async function managedProviderRejection(
 	}
 	if (selection.provider !== 'gemini') return undefined;
 	const environment = trackerManagedProviderEnvironment(trackerBin, command);
-	return trackerGeminiLaunchRejection(command, { environment, listed: agyModels?.() }, signal);
+	return trackerGeminiLaunchRejection(
+		command,
+		{ environment, listed: agyModels?.(), freeDiskGB },
+		signal
+	);
 }
 
 function validStartInput(input: TrackerHostStartRequest): boolean {
