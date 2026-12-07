@@ -8,7 +8,7 @@
   "budgetUsd": 5,
   "costUsd": 0,
   "inventoryMinutes": 0.07786054566666667,
-  "status": "registering-target",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/NewDeviceCodePage/run-s9Ibfh",
     "target": "packages/hub/src/routes/(accounts-access)/devices/new/+page.svelte",
@@ -23,7 +23,7 @@
     "concurrency": 12,
     "reserveUsd": 0.25,
     "sheet": {
-      "path": "/home/harness/.local/state/harness/build-a4wjkh-NewDeviceCodePage/.cache/harness/part-tester/NewDeviceCodePage/run-s9Ibfh/sheet.png"
+      "reason": "newPage: Target page, context or browser has been closed"
     },
     "parts": [
       {
