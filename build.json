@@ -380,6 +380,19 @@
             "way": "write",
             "step": "haiku-write-3",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 22.029147861533332,
+            "costUsd": 0,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-3",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
