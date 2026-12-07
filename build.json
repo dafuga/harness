@@ -6,7 +6,7 @@
   "name": "VaultRequestReviewDialog",
   "goal": "Build VaultRequestReviewDialog from approved plan d5d2ee3769a5 (run-d3et16)",
   "budgetUsd": 5,
-  "costUsd": 1.2176279300000001,
+  "costUsd": 1.6260191000000002,
   "inventoryMinutes": 0.06958748738333334,
   "status": "queued-task",
   "taskBuild": {
@@ -656,6 +656,18 @@
             "costUsd": 0,
             "turns": 1,
             "cause": "code"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed 2928c4e2b9cb4c869255f0bb395f9470cb01508a",
+            "minutes": 36.023584748999994,
+            "costUsd": 0.40839116999999997,
+            "turns": 1,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -666,7 +678,11 @@
           "branch": "share/s7weq1-textbutton-variants",
           "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
           "state": "differs"
-        }
+        },
+        "checkpoint": "2928c4e2b9cb4c869255f0bb395f9470cb01508a",
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Text input",
