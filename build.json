@@ -1083,7 +1083,19 @@
             "cause": "contract",
             "minutes": 0.000010793966675798099
           }
-        ]
+        ],
+        "sorted": {
+          "rule": "Spent 8",
+          "kind": "plan",
+          "action": "escalate",
+          "why": "the plan stopped it before any coder turn",
+          "rows": 1
+        },
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0zk96dmeef/main-1",
+          "doctor": "svb8chef2y",
+          "rows": 1
+        }
       },
       {
         "name": "Session key fingerprint section",
