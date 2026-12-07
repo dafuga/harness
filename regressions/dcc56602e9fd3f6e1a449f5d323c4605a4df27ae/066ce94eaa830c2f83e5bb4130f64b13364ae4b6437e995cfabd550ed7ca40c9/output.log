@@ -1,0 +1,62 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-VjmBHl/source
+
+stderr | test/commands/build-command/plan-cardframe-sheet-review.test.ts > hrgtn4 wb684m: partsSheetReview passes usedBy and exempts multi-use CardFrame wrapper
+MOCK replay step-parts-sheet-review-1 (recorded haiku, USD 0.0000 not spent); no model called.
+MOCK replay step-parts-sheet-review-1: its prompt changed since recording.
+
+stderr | test/commands/build-command/plan-cardframe-sheet-review.test.ts > y4kq5n run-mxnIoF: partsSheetReview rejects byte-identical and near-identical CardFrame/ProjectCard crops even if vision passed
+MOCK replay step-parts-sheet-review-1 (recorded haiku, USD 0.0000 not spent); no model called.
+MOCK replay step-parts-sheet-review-1: its prompt changed since recording.
+
+stderr | test/commands/build-command/plan-cardframe-sheet-review.test.ts > y4kq5n run-mxnIoF: partsSheetReview rejects byte-identical and near-identical CardFrame/ProjectCard crops even if vision passed
+MOCK replay step-parts-sheet-review-1 (recorded haiku, USD 0.0000 not spent); no model called.
+MOCK replay step-parts-sheet-review-1: its prompt changed since recording.
+
+stderr | test/commands/build-command/plan-cardframe-sheet-review.test.ts > d2vqex #1327: partsSheetReview allows filled ActionButton matched to TextButton but rejects segmented toggle
+MOCK replay step-parts-sheet-review-1 (recorded haiku, USD 0.0000 not spent); no model called.
+MOCK replay step-parts-sheet-review-1: its prompt changed since recording.
+
+ ❯ test/commands/build-command/plan-cardframe-sheet-review.test.ts (5 tests | 1 failed) 695ms
+   ✓ hrgtn4 wb684m: partsSheetReview passes usedBy and exempts multi-use CardFrame wrapper 221ms
+   ✓ hrgtn4: partsSheetReviewFault rejects single-use main CardFrame duplicate 43ms
+   ✓ y4kq5n run-mxnIoF: partsSheetReview rejects byte-identical and near-identical CardFrame/ProjectCard crops even if vision passed  311ms
+   ✓ y4kq5n run-mxnIoF: collapses CardFrame into new ProjectCard composing CardFrame and flags duplicate crop 2ms
+   × d2vqex #1327: partsSheetReview allows filled ActionButton matched to TextButton but rejects segmented toggle 112ms
+     → expected { passed: false, …(1) } to deeply equal { passed: true, findings: [] }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/plan-cardframe-sheet-review.test.ts > d2vqex #1327: partsSheetReview allows filled ActionButton matched to TextButton but rejects segmented toggle
+AssertionError: expected { passed: false, …(1) } to deeply equal { passed: true, findings: [] }
+
+- Expected
++ Received
+
+  {
+-   "findings": [],
+-   "passed": true,
++   "findings": [
++     {
++       "category": "part-type",
++       "parts": [
++         "ActionButton",
++       ],
++       "reason": "The tile renders a solid, filled brown 'Save changes' action button, but the metadata matches it to TextButton, which denotes a flat text-style control.",
++     },
++   ],
++   "passed": false,
+  }
+
+ ❯ test/commands/build-command/plan-cardframe-sheet-review.test.ts:220:26
+
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  13:44:48
+   Duration  5.51s (transform 588ms, setup 179ms, collect 694ms, tests 695ms, environment 0ms, prepare 43ms)
+
