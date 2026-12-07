@@ -2,7 +2,7 @@
 	"name": "part-last-verdict",
 	"goal": "The next round of a part reads the rows its last round failed and the picture of what it built (#1350)",
 	"createdAt": "2026-12-07T16:30:42.746Z",
-	"updatedAt": "2026-12-07T16:41:35.615Z",
+	"updatedAt": "2026-12-07T17:23:04.120Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T16:54:51.073Z",
+			"evidence": "siblings-6b0da308-6161-4af9-8d1b-582039219c9e.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T17:23:04.120Z",
+			"evidence": "dcnuc3: 245 of 245 pass across the 29 unit test files on the report lines, brief, judge and task build, tsc, eslint and audit clean; merged as 3c9f0c4152 (PR #1352). No app screen changed. Siblings: 1 confirmed site, buildPartCode.ts work(), the caller of the origin, covered by the fix. Not yet seen in a real build: whether a worker reads the kept file."
 		}
 	],
 	"evaluators": [

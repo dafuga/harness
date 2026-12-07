@@ -2,7 +2,7 @@
 	"name": "build-parts-not-blocked",
 	"goal": "A part that keeps failing no longer holds later parts that do not use it (#1348)",
 	"createdAt": "2026-12-07T16:11:46.892Z",
-	"updatedAt": "2026-12-07T16:26:08.480Z",
+	"updatedAt": "2026-12-07T17:22:23.469Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,12 +48,16 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T17:09:18.383Z",
+			"evidence": "siblings-c943e5a1-ddb3-4c5b-b839-784dad2c92ef.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T17:22:23.469Z",
+			"evidence": "dcnuc3: 197 of 197 pass across the 26 unit test files that drive the task build, tsc, eslint and audit clean; merged as 193df54817 (PR #1349). No app screen changed. Siblings: 0 confirmed, 6 unconfirmed, 42 dismissed. Live check in test build 4 showed a gap (a failing part alone in its wave still held later parts): follow-up loop build-lone-part-ahead, PR #1353."
 		}
 	],
 	"evaluators": [
