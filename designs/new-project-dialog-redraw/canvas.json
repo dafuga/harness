@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "NewProjectDialog: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "NewProjectDialog: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "NewProjectDialog: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "NewProjectDialog: phone"
+		}
+	]
+}
