@@ -77,6 +77,8 @@ export interface RawLandmark {
 	isDialogHead: boolean;
 	inMain: boolean;
 	inAside: boolean;
+	inSection: boolean;
+	hasHeading: boolean;
 	hasNav: boolean;
 }
 

@@ -12,31 +12,11 @@ import type {
 
 export const layoutRoleMeta: Record<LayoutRole, { id: string; name: string; description: string }> =
 	{
-		'app-shell': {
-			id: 'AppShell',
-			name: 'App shell',
-			description: 'Shared application shell framing navigation and page content.'
-		},
-		sidebar: {
-			id: 'Sidebar',
-			name: 'Sidebar',
-			description: 'Shared sidebar navigation shell with a page-content slot.'
-		},
-		'page-header': {
-			id: 'PageHeader',
-			name: 'Page header',
-			description: 'Shared header strip with title and actions.'
-		},
-		'dialog-frame': {
-			id: 'DialogFrame',
-			name: 'Dialog frame',
-			description: 'Shared modal dialog or sheet frame with a dialog-body slot.'
-		},
-		'phone-tab-bar': {
-			id: 'PhoneTabBar',
-			name: 'Phone tab bar',
-			description: 'Shared bottom navigation tab bar for phone screens.'
-		}
+		'app-shell': { id: 'AppShell', name: 'App shell', description: 'Shared application shell framing navigation and page content.' },
+		sidebar: { id: 'Sidebar', name: 'Sidebar', description: 'Shared sidebar navigation shell with a page-content slot.' },
+		'page-header': { id: 'PageHeader', name: 'Page header', description: 'Shared header strip with title and actions.' },
+		'dialog-frame': { id: 'DialogFrame', name: 'Dialog frame', description: 'Shared modal dialog or sheet frame with a dialog-body slot.' },
+		'phone-tab-bar': { id: 'PhoneTabBar', name: 'Phone tab bar', description: 'Shared bottom navigation tab bar for phone screens.' }
 	};
 
 /** Runs in-page: collects visible landmark candidates in body-document-order. */
@@ -51,17 +31,13 @@ function collectLayoutCandidates() {
 	const dlgKids = new Set(openDialog ? Array.from(openDialog.children) : []);
 	const layoutCls =
 		/\b(?:page-?head(?:er)?|tab-?bar|tabs|bottom-?nav|nav|app-?shell|hub-?frame)\b/i;
-	const isInteresting = (el: Element, tag: string, cls: string) => {
-		const role = el.getAttribute('role') ?? '';
-		const named = Boolean(el.getAttribute('data-layout')) || layoutCls.test(cls);
-		return (
-			el === openDialog ||
-			dlgKids.has(el) ||
-			['aside', 'nav', 'header'].includes(tag) ||
-			['tablist'].includes(role) ||
-			named
-		);
-	};
+	const isInteresting = (el: Element, tag: string, cls: string) =>
+		el === openDialog ||
+		dlgKids.has(el) ||
+		['aside', 'nav', 'header'].includes(tag) ||
+		el.getAttribute('role') === 'tablist' ||
+		Boolean(el.getAttribute('data-layout')) ||
+		layoutCls.test(cls);
 	const toRect = (el: Element) => {
 		const b = el.getBoundingClientRect();
 		const [x, y] = [Math.max(0, Math.floor(b.left)), Math.max(0, Math.floor(b.top))];
@@ -69,6 +45,9 @@ function collectLayoutCandidates() {
 		const height = Math.min(vh, Math.ceil(b.bottom)) - y;
 		return width > 0 && height > 0 ? { x, y, width, height } : null;
 	};
+	const inside = (el: Element, sel: string) => Boolean(el.parentElement?.closest(sel));
+	const hasNav = (el: Element) =>
+		Boolean(el.querySelector('nav,a,button')) || el.querySelectorAll('li,a,div').length >= 3;
 	const items: RawLandmark[] = [];
 	all.forEach((el, i) => {
 		if (!el.checkVisibility({ checkOpacity: true })) return;
@@ -86,9 +65,10 @@ function collectLayoutCandidates() {
 			isOpenDialog: el === openDialog,
 			isDialogHead: dlgKids.has(el),
 			inMain: Boolean(el.closest('main')),
-			inAside: Boolean(el.parentElement?.closest('aside')),
-			hasNav:
-				Boolean(el.querySelector('nav,a,button')) || el.querySelectorAll('li,a,div').length >= 3
+			inAside: inside(el, 'aside'),
+			inSection: inside(el, 'section,article,.card'),
+			hasHeading: Boolean(el.querySelector('h1,h2,[role="heading"]')),
+			hasNav: hasNav(el)
 		});
 	});
 	return { vw, vh, hasDialog: Boolean(openDialog), items };
@@ -107,10 +87,18 @@ function isDialogHead(c: RawLandmark) {
 	return c.tag === 'header' || /(?:^|\b|-)(?:head|hd|header)(?:\b|-|$)/i.test(c.cls);
 }
 
+function isHeaderStripSize(rect: CropRect) {
+	return rect.height >= 36 && rect.height <= 140 && rect.width >= 480;
+}
+
+function isNamedPageHeader(c: RawLandmark) {
+	return c.inMain && (c.dataLayout === 'page-header' || /\bpage-?head(?:er)?\b/i.test(c.cls));
+}
+
 function isMainPageHeader(c: RawLandmark) {
-	if (c.inDialog || !c.inMain || c.rect.y <= 40) return false;
-	const named = /\bpage-?head(?:er)?\b/i.test(c.cls);
-	return named && c.rect.height >= 36 && c.rect.height <= 140 && c.rect.width >= 480;
+	if (c.inDialog || c.inAside || c.inSection) return false;
+	if (!isHeaderStripSize(c.rect)) return false;
+	return isNamedPageHeader(c) || (c.tag === 'header' && c.hasHeading && c.rect.y <= 160);
 }
 
 function isPhoneTabNavElement(c: RawLandmark, vw: number) {
