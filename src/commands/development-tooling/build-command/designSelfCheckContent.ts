@@ -34,7 +34,7 @@ function findSearchAndStatus(page: Page): Promise<{
 				) && clean(el.textContent ?? '').length > 0
 		);
 		const statusBlocks = rawStatus
-			.filter((el) => !rawStatus.some((o) => o !== el && o.contains(o)))
+			.filter((el) => !rawStatus.some((o) => o !== el && el.contains(o)))
 			.map((el) => ({
 				text: clean(el.textContent ?? ''),
 				top: Math.round(el.getBoundingClientRect().top),
