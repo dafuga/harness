@@ -3876,7 +3876,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.32677158999999995,
   "inventoryMinutes": 0.037226430966666675,
   "taskBuild": {
     "plan": "output/build-plans/HubWorkDialog/run-hlgx82",
@@ -4094,11 +4094,27 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.0746452217000003
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 17.45080600005,
+            "costUsd": 0.32677158999999995,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "module": "hub.component.shared-primitives-segmented-control",
         "registered": "b21dc14b8b8a325b58582eb2555ef45b7cd34363",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Work item list row",
