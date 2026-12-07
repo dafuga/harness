@@ -2,7 +2,7 @@
 	"name": "click-chosen-option",
 	"goal": "Part tester passes the selected option of a one-of-many control that stays selected when clicked (#1341)",
 	"createdAt": "2026-12-07T15:12:36.950Z",
-	"updatedAt": "2026-12-07T15:17:02.796Z",
+	"updatedAt": "2026-12-07T15:21:57.625Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T15:21:16.501Z",
+			"evidence": "Fix commit 2ab75d5b60: partInteractPage.ts reads peers (same-kind states in the control's group); partInteractChecks.ts chosen() exempts a selected radio/tab or a pressed button whose peers are all unpressed. Tests unchanged since red."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-07T15:21:57.625Z",
+			"evidence": "Green at 2ab75d5b60: loop record --phase green passed with the red command unchanged (both interact test files, 20 tests)."
 		},
 		{
 			"id": "siblings",
