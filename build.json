@@ -1061,6 +1061,17 @@
             "way": "write",
             "step": "haiku-write-1",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge fc1a3253d2b5e76de430c107fe67e9155c35ff27ee999323e24471b70fa05015: 2 rows seen",
+            "minutes": 0,
+            "costUsd": 0,
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "checkpoint": "0b695dd55d0bf78a18d01036bad218a44b28d7cb",
