@@ -13,7 +13,6 @@ import { trackerRelayHealthFor } from './trackerRelayHealthFor';
 import { trackerCosRound } from './trackerCosRound';
 import type { TrackerHostEffects } from './nativeTrackerHostEffects.types';
 import {
-	activeWatchdogItem,
 	readWatchdogAlerts,
 	staleDispatchAlerts,
 	watchdogSnapshot
@@ -26,6 +25,8 @@ import { trackerCosInboxKinds, trackerCosInboxRetention } from './trackerCosInbo
 import { trackerWatchdogPort } from './trackerWatchdogPort';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { watchHostSessions } from './trackerWatchHostSessions';
+import { watchdogItemStates } from './trackerWatchdogItemStates';
+import type { WatchdogItemState } from './trackerWatchdogItemStates.types';
 import { trackerHubMessageDelivery } from './trackerHubMessages';
 import { trackerAnswerDelivery } from './trackerAnswerDelivery';
 import type { HostWatchdogOptions } from './trackerWatchHostSessions.types';
@@ -51,7 +52,7 @@ export function trackerHostWatchdog(
 	const cos = trackerCosRound(store, driver, {
 		now,
 		local: () => [
-			...localAlerts(store, items, now(), liveSessions),
+			...localAlerts(store, now(), liveSessions),
 			...(options.dispatchAlerts?.() ?? []),
 			...(relayHealth?.alerts() ?? [])
 		]
@@ -122,12 +123,12 @@ export function configuredHostWatchdog(
 
 function localAlerts(
 	store: TrackerPersistenceService,
-	items: TrackerItemReadRepository,
 	now: number,
 	liveSessions: ReadonlySet<string>
 ) {
+	const active = watchdogItemStates(store.database);
 	const open = Object.values(readWatchdogAlerts(store)).filter(
-		(alert) => unreadMessage(alert, now) || stillApplies(items, alert, liveSessions)
+		(alert) => unreadMessage(alert, now) || stillApplies(active, alert, liveSessions)
 	);
 	return open.map((alert) => withSlotSummary(store, alert));
 }
@@ -138,19 +139,19 @@ function unreadMessage({ kind, at }: TrackerWatchdogAlert, now: number) {
 }
 
 function stillApplies(
-	items: TrackerItemReadRepository,
+	active: (id: string) => WatchdogItemState | undefined,
 	{ item_id, kind, session, identity }: TrackerWatchdogAlert,
 	liveSessions: ReadonlySet<string>
 ) {
 	// A leaked pane or idle run matters whatever its item says.
 	if (slotAlerts.has(kind)) return true;
-	const item = activeWatchdogItem(items, item_id);
+	const item = active(item_id);
 	if (sessionAlerts.has(kind))
 		return item?.status === 'in_progress' && liveSessions.has(String(session));
 	const rotation = exposureRotationId(kind, identity);
 	if (rotation) {
 		// The scanner uses the first ten hex digits of its event hash as the rotation item ID.
-		return Boolean(activeWatchdogItem(items, rotation));
+		return Boolean(active(rotation));
 	}
 	if (recoveryFailures.has(kind))
 		return item?.status === 'blocked' && item.blocked_reason?.startsWith('Tracker recovery:');
