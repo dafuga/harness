@@ -379,6 +379,25 @@
 			"at": "2026-12-04T23:40:17.507Z"
 		},
 		{
+			"component": "MemberListRow",
+			"target": "packages/hub/src/components/shared-primitives/MemberListRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MemberListRow.svelte",
+				"packages/hub/test/components/shared-primitives/member-list-row.test.ts"
+			],
+			"owner": "HubMembersPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "8aab8ededecb76347a1fa77c47d1e7b0d00ace37",
+			"receipt": "6e100558ed248409a2b570ba71cf57250ce0fbfbd3b206efb05680868726e038",
+			"at": "2026-12-07T07:07:43.846Z",
+			"aliases": [
+				"MemberRow"
+			],
+			"note": "aliased MemberRow from HubMembersPage (matching crop 39c16f4c754d)",
+			"crop": "39c16f4c754d368c4bb26b41d9a3b0b94379fd90662c240b7384135068d40ea4"
+		},
+		{
 			"component": "MenuLinkList",
 			"target": "packages/hub/src/components/shared-primitives/MenuLinkList.svelte",
 			"files": [
