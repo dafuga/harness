@@ -1,0 +1,560 @@
+[
+  {
+    "id": "e152",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(250, 252, 254);fg:rgb(26, 35, 48);border:rgb(207, 214, 224)",
+    "trimmed": false,
+    "size": "560x552",
+    "rect": {
+      "x": 440,
+      "y": 96,
+      "width": 560,
+      "height": 554
+    }
+  },
+  {
+    "id": "e153",
+    "parent": "e152",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x48",
+    "rect": {
+      "x": 465,
+      "y": 121,
+      "width": 510,
+      "height": 44
+    }
+  },
+  {
+    "id": "e154",
+    "parent": "e153",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "New reminder",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "136x24",
+    "rect": {
+      "x": 465,
+      "y": 131,
+      "width": 136,
+      "height": 24
+    }
+  },
+  {
+    "id": "e155",
+    "parent": "e153",
+    "tag": "button",
+    "role": "",
+    "label": "Close",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "48x48",
+    "rect": {
+      "x": 941,
+      "y": 121,
+      "width": 44,
+      "height": 44
+    }
+  },
+  {
+    "id": "e156",
+    "parent": "e155",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 953,
+      "y": 133,
+      "width": 20,
+      "height": 20
+    }
+  },
+  {
+    "id": "e158",
+    "parent": "e152",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x72",
+    "rect": {
+      "x": 465,
+      "y": 181,
+      "width": 510,
+      "height": 70
+    }
+  },
+  {
+    "id": "e159",
+    "parent": "e158",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Title",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x24",
+    "rect": {
+      "x": 465,
+      "y": 181,
+      "width": 510,
+      "height": 20
+    }
+  },
+  {
+    "id": "e160",
+    "parent": "e158",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(255, 255, 255);fg:rgb(26, 35, 48);border:rgb(117, 82, 0)",
+    "trimmed": false,
+    "size": "512x48",
+    "rect": {
+      "x": 465,
+      "y": 206,
+      "width": 510,
+      "height": 45
+    }
+  },
+  {
+    "id": "e161",
+    "parent": "e160",
+    "tag": "input",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "488x24",
+    "rect": {
+      "x": 478,
+      "y": 217,
+      "width": 484,
+      "height": 23
+    }
+  },
+  {
+    "id": "e162",
+    "parent": "e152",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x72",
+    "rect": {
+      "x": 465,
+      "y": 266,
+      "width": 510,
+      "height": 70
+    }
+  },
+  {
+    "id": "e163",
+    "parent": "e162",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "248x72",
+    "rect": {
+      "x": 465,
+      "y": 266,
+      "width": 249,
+      "height": 70
+    }
+  },
+  {
+    "id": "e164",
+    "parent": "e163",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Date",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "248x24",
+    "rect": {
+      "x": 465,
+      "y": 266,
+      "width": 249,
+      "height": 20
+    }
+  },
+  {
+    "id": "e165",
+    "parent": "e163",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(255, 255, 255);fg:rgb(26, 35, 48);border:rgb(178, 184, 191)",
+    "trimmed": false,
+    "size": "248x48",
+    "rect": {
+      "x": 465,
+      "y": 292,
+      "width": 249,
+      "height": 44
+    }
+  },
+  {
+    "id": "e166",
+    "parent": "e165",
+    "tag": "input",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x24",
+    "rect": {
+      "x": 478,
+      "y": 302,
+      "width": 197,
+      "height": 24
+    }
+  },
+  {
+    "id": "e167",
+    "parent": "e165",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 683,
+      "y": 305,
+      "width": 18,
+      "height": 18
+    }
+  },
+  {
+    "id": "e170",
+    "parent": "e162",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "248x72",
+    "rect": {
+      "x": 726,
+      "y": 266,
+      "width": 249,
+      "height": 70
+    }
+  },
+  {
+    "id": "e171",
+    "parent": "e170",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Time",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "248x24",
+    "rect": {
+      "x": 726,
+      "y": 266,
+      "width": 249,
+      "height": 20
+    }
+  },
+  {
+    "id": "e172",
+    "parent": "e170",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(255, 255, 255);fg:rgb(26, 35, 48);border:rgb(178, 184, 191)",
+    "trimmed": false,
+    "size": "248x48",
+    "rect": {
+      "x": 726,
+      "y": 292,
+      "width": 249,
+      "height": 44
+    }
+  },
+  {
+    "id": "e173",
+    "parent": "e172",
+    "tag": "input",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "200x24",
+    "rect": {
+      "x": 739,
+      "y": 302,
+      "width": 197,
+      "height": 24
+    }
+  },
+  {
+    "id": "e174",
+    "parent": "e172",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 944,
+      "y": 305,
+      "width": 18,
+      "height": 18
+    }
+  },
+  {
+    "id": "e177",
+    "parent": "e152",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x72",
+    "rect": {
+      "x": 465,
+      "y": 352,
+      "width": 510,
+      "height": 70
+    }
+  },
+  {
+    "id": "e178",
+    "parent": "e177",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Repeat",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x24",
+    "rect": {
+      "x": 465,
+      "y": 352,
+      "width": 510,
+      "height": 20
+    }
+  },
+  {
+    "id": "e179",
+    "parent": "e177",
+    "tag": "button",
+    "role": "combobox",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "style": "bg:rgb(255, 255, 255);fg:rgb(13, 26, 38);border:rgb(178, 184, 191)",
+    "trimmed": false,
+    "size": "512x48",
+    "rect": {
+      "x": 465,
+      "y": 377,
+      "width": 510,
+      "height": 45
+    }
+  },
+  {
+    "id": "e180",
+    "parent": "e179",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Once",
+    "painted": true,
+    "style": "bg:rgb(255, 255, 255);fg:rgb(13, 26, 38);border:rgb(178, 184, 191)",
+    "trimmed": false,
+    "size": "512x48",
+    "rect": {
+      "x": 465,
+      "y": 377,
+      "width": 510,
+      "height": 45
+    }
+  },
+  {
+    "id": "e181",
+    "parent": "e179",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 944,
+      "y": 390,
+      "width": 18,
+      "height": 19
+    }
+  },
+  {
+    "id": "e183",
+    "parent": "e152",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x120",
+    "rect": {
+      "x": 465,
+      "y": 437,
+      "width": 510,
+      "height": 120
+    }
+  },
+  {
+    "id": "e184",
+    "parent": "e183",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Notes",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x24",
+    "rect": {
+      "x": 465,
+      "y": 437,
+      "width": 510,
+      "height": 20
+    }
+  },
+  {
+    "id": "e185",
+    "parent": "e183",
+    "tag": "textarea",
+    "role": "",
+    "label": "",
+    "text": "Include the planning summary from the shared folder.",
+    "painted": true,
+    "style": "bg:rgb(255, 255, 255);fg:rgb(13, 26, 38);border:rgb(178, 184, 191)",
+    "trimmed": false,
+    "size": "512x96",
+    "rect": {
+      "x": 465,
+      "y": 463,
+      "width": 510,
+      "height": 94
+    }
+  },
+  {
+    "id": "e186",
+    "parent": "e152",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "style": "",
+    "trimmed": false,
+    "size": "512x48",
+    "rect": {
+      "x": 465,
+      "y": 580,
+      "width": 510,
+      "height": 45
+    }
+  },
+  {
+    "id": "e187",
+    "parent": "e186",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Cancel",
+    "painted": true,
+    "style": "bg:rgb(255, 255, 255);fg:rgb(13, 26, 38);border:rgb(178, 184, 191)",
+    "trimmed": false,
+    "size": "80x48",
+    "rect": {
+      "x": 756,
+      "y": 580,
+      "width": 82,
+      "height": 45
+    }
+  },
+  {
+    "id": "e188",
+    "parent": "e186",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Add reminder",
+    "painted": true,
+    "style": "bg:rgb(110, 97, 47);fg:rgb(255, 255, 255);border:rgb(110, 97, 47)",
+    "trimmed": false,
+    "size": "128x48",
+    "rect": {
+      "x": 849,
+      "y": 580,
+      "width": 126,
+      "height": 45
+    }
+  }
+]

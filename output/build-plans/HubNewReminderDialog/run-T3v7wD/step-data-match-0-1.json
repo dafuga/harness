@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "prompt": "Step 1b. Match each planned non-visual code module below against Existing repo modules: set repoPath to an exact path from the list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules. Return every listed module in the same order.\nModules to match: [{\"name\":\"reminderDraftStore\",\"description\":\"Holds the in-progress new reminder values (title, date, time, repeat choice, notes), applies user edits to them, clears them when the dialog is cancelled or reopened, and tracks whether a save is in progress and any save error.\",\"usedBy\":[\"HubNewReminderDialog\"]},{\"name\":\"reminderFormValidation\",\"description\":\"Checks the draft before submission (title present, date and time complete and valid) and returns field-level errors keyed by field name so the dialog can show them.\",\"usedBy\":[\"HubNewReminderDialog\"]},{\"name\":\"reminderRepeatOptions\",\"description\":\"Defines the selectable repeat choices for a reminder, with a one-time option as the default, and maps the chosen option to the recurrence value sent on submit.\",\"usedBy\":[\"HubNewReminderDialog\"]}]\nExisting repo modules:\n- packages/hub/src/components/shared-primitives/DialogFrame.examples.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewReminderDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized conte\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collab\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubNewProjectDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/NewDeviceAccessDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog sn\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/services/request-session-service/authHttp.ts: Build uncached auth responses and validate bounded JSON requests and authentication header\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAccountMenuDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t\n- packages/hub/src/components/shared-primitives/DialogFrame.examples/HubAgentsDialog.ts: Provides the shared dialog or sheet panel: an optional PageHeader with title, supporting t",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-match-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0018757000000000001,
+    "minutes": 9.282636744700001,
+    "queuedMinutes": 9.053241500033334,
+    "usage": {
+      "input_tokens": 2582,
+      "output_tokens": 3235,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "reminderDraftStore",
+        "description": "Holds the in-progress new reminder values (title, date, time, repeat choice, notes), applies user edits to them, clears them when the dialog is cancelled or reopened, and tracks whether a save is in progress and any save error.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "reminderFormValidation",
+        "description": "Checks the draft before submission (title present, date and time complete and valid) and returns field-level errors keyed by field name so the dialog can show them.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "reminderRepeatOptions",
+        "description": "Defines the selectable repeat choices for a reminder, with a one-time option as the default, and maps the chosen option to the recurrence value sent on submit.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

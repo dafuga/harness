@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"TextInput\",\"description\":\"Single-line text entry field for the reminder title and the date and time values.\",\"contains\":[\"input\"],\"holdsWhole\":[\"span\"]},{\"name\":\"SelectFieldButton\",\"description\":\"Combobox-style field button that shows the current repeat option with a dropdown chevron.\",\"contains\":[\"span: Once\",\"svg\"],\"holdsWhole\":[\"button\"]},{\"name\":\"AnswerTextarea\",\"description\":\"Multi-line text area for free-form reminder notes, adapted from the answer text area so it can serve a general notes field.\",\"contains\":[\"textarea: Include the planning summary from the shared fol\"],\"holdsWhole\":[\"textarea\"]},{\"name\":\"TextButton\",\"description\":\"Text-only secondary button that dismisses the dialog without saving, used for the Cancel action.\",\"contains\":[\"button: Cancel\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"ActionButton\",\"description\":\"Primary dialog action button that submits the new reminder, used for the Add reminder action.\",\"contains\":[\"button: Add reminder\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "415ade311bb8a44d1519e4c390af5363fa308919f7b8e8d430e43530c91dc4e9",
+      "bc6f002e2e8f6c20f39f18fb1e136cb17b32c72dcb39d91f569f0b06606c9481",
+      "1c49e1498cfb5bfe5ec84ccf858f2bd26a75598e0729ed9f874df2d7a5db0a1a",
+      "ccc4ac03488ea1137a9a95b39810f893255239021dd146b39979dbab92341fe0",
+      "e5c43f5d2b1332e6ea978cdd81aef38c57416b8894801e0f7410b3f63a20cff1"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-6",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0034757,
+    "minutes": 6.086365121183327,
+    "queuedMinutes": 5.6006850205499985,
+    "usage": {
+      "input_tokens": 2842,
+      "output_tokens": 6383,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "TextInput",
+        "problem": "none",
+        "reason": "Whole single-line field: the border closes on all four rounded sides, with the value text inside and nothing beside it."
+      },
+      {
+        "name": "SelectFieldButton",
+        "problem": "none",
+        "reason": "Whole select button: full border on all sides, the 'Once' text and the dropdown chevron at right, with no other content shown."
+      },
+      {
+        "name": "AnswerTextarea",
+        "problem": "none",
+        "reason": "Whole multi-line textarea: all four borders and rounded corners are visible, with the note text inside and nothing beside it."
+      },
+      {
+        "name": "TextButton",
+        "problem": "none",
+        "reason": "Whole outlined Cancel button: all edges and rounded corners are visible with only a small margin, and no other content."
+      },
+      {
+        "name": "ActionButton",
+        "problem": "none",
+        "reason": "Whole filled Add reminder button: rounded edges show on every side with the white label, and no other content is visible."
+      }
+    ]
+  },
+  "validation": "passed"
+}

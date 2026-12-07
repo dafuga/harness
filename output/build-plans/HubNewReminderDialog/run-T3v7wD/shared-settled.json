@@ -1,0 +1,63 @@
+{
+  "components": [
+    {
+      "name": "LabeledFormRow",
+      "description": "Form field row with a visible label above its control, grouping the label text and the entry control as one field.",
+      "usedBy": [
+        "Title",
+        "Date and time",
+        "Repeat",
+        "Notes"
+      ],
+      "decision": "reuse",
+      "library": "LabeledFormRow"
+    },
+    {
+      "name": "TextInput",
+      "description": "Single-line text entry field for the reminder title and the date and time values.",
+      "usedBy": [
+        "Title",
+        "Date and time"
+      ],
+      "decision": "reuse",
+      "library": "TextInput"
+    },
+    {
+      "name": "SelectFieldButton",
+      "description": "Combobox-style field button that shows the current repeat option with a dropdown chevron.",
+      "usedBy": [
+        "Repeat"
+      ],
+      "decision": "reuse",
+      "library": "SelectFieldButton"
+    },
+    {
+      "name": "AnswerTextarea",
+      "description": "Multi-line text area for free-form reminder notes, adapted from the answer text area so it can serve a general notes field.",
+      "usedBy": [
+        "Notes"
+      ],
+      "decision": "adapt",
+      "library": "AnswerTextarea"
+    },
+    {
+      "name": "TextButton",
+      "description": "Text-only secondary button that dismisses the dialog without saving, used for the Cancel action.",
+      "usedBy": [
+        "HubNewReminderDialog"
+      ],
+      "decision": "reuse",
+      "library": "TextButton"
+    },
+    {
+      "name": "ActionButton",
+      "description": "Primary dialog action button that submits the new reminder, used for the Add reminder action.",
+      "usedBy": [
+        "HubNewReminderDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

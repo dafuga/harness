@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Title\",\"description\":\"Label 'Title' wrapping one text input with no visible text, spanning the full content width (e158–e161).\",\"contains\":[\"span: Title\",\"input\"],\"holdsWhole\":[\"label\"],\"section\":true},{\"name\":\"Date and time\",\"description\":\"Two labeled fields side by side in one row: 'Date' with an input and an icon, and 'Time' with an input and an icon. Neither input shows visible text (e162–e174).\",\"contains\":[\"span: Date\",\"input\",\"svg\",\"span: Time\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":2},{\"name\":\"Repeat\",\"description\":\"Labeled repeat selector: the 'Repeat' label with a combobox button that shows the visible text 'Once' and an icon (e177–e181).\",\"contains\":[\"span: Repeat\",\"span: Once\",\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":2},{\"name\":\"Notes\",\"description\":\"Labeled notes area: the 'Notes' label above a textarea whose visible text is 'Include the planning summary from the shared folder.' (e183–e185).\",\"contains\":[\"span: Notes\",\"textarea: Include the planning summary from the shared fol\"],\"holdsWhole\":[\"label\"],\"section\":true},{\"name\":\"LabeledFormRow\",\"description\":\"Form field row with a visible label above its control, grouping the label text and the entry control as one field.\",\"contains\":[\"span: Title\",\"input\"],\"holdsWhole\":[\"label\"]}]",
+    "images": [
+      "c74ec5edf400e8ed243e26eca1afa05f62a0d44933d1f4d0350a1d952b98568e",
+      "9a399a048b4cd2e93d2c87615cda1d0dc7297f09265421ceba030e091288514a",
+      "d2416802fc2b9f2e3f2a4c585bf4b2a52dbbaaf1a9f8f0aa2076a089cea263b0",
+      "cfba66a1dd1ef2191321fa21db7f00a1e955d0b07ce7102024d40495982f854f",
+      "c74ec5edf400e8ed243e26eca1afa05f62a0d44933d1f4d0350a1d952b98568e"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0047657,
+    "minutes": 5.941112598916663,
+    "queuedMinutes": 5.3253681876166645,
+    "usage": {
+      "input_tokens": 2862,
+      "output_tokens": 8959,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Title",
+        "problem": "none",
+        "reason": "The 'Title' label sits above the complete input, with its rounded border visible on both sides. The text inside is the input's own value, so nothing extra appears."
+      },
+      {
+        "name": "Date and time",
+        "problem": "none",
+        "reason": "Both labeled fields are complete side by side: 'Date' with its input and calendar icon, and 'Time' with its input and clock icon. The description names only these two fields, so the similar elements beside the crop are not part of this section."
+      },
+      {
+        "name": "Repeat",
+        "problem": "none",
+        "reason": "The 'Repeat' label and the full combobox are visible, including the 'Once' text and the chevron icon. Nothing beyond the selector appears."
+      },
+      {
+        "name": "Notes",
+        "problem": "none",
+        "reason": "The 'Notes' label sits above the complete textarea, with its border and the full text 'Include the planning summary from the shared folder.' visible."
+      },
+      {
+        "name": "LabeledFormRow",
+        "problem": "none",
+        "reason": "The 'Title' label and its input are shown together as one field with the full border and text. No neighbouring part is included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

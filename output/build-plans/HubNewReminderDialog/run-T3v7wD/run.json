@@ -1,0 +1,1534 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubNewReminderDialog",
+    "designRevision": "75c41bfd6d35855920f3d8a729b867c7b82b5425",
+    "approvalItem": "he9hr80a7z",
+    "imageFolder": "output/build-plans/HubNewReminderDialog/run-T3v7wD",
+    "pictures": [
+      {
+        "name": "HubNewReminderDialog",
+        "file": "artboard-0.png",
+        "sha256": "2665ecf7bb027f081a283d82070fc1e44f39142f9e42b21c684e36417a4d1ca9",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "eb1f85a390e4598a73f7d55bde54329c2fa8c963fe6a6867c12f820a1737815f",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "e0dad76c7d72802510d6af7dc4f3c4e1487453d1e863df15bf2761525fb277af",
+        "width": 560,
+        "height": 554,
+        "x": 440,
+        "y": 96
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "467fb817e047486aeb6440642462211aceb1c234428b1def0f0ef9173fd3e2be",
+        "width": 518,
+        "height": 52,
+        "x": 461,
+        "y": 117
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-3.png",
+        "sha256": "8b34a0fea8741287761f7add6ee3222586da64d3e1d8e3f316525535b303ba14",
+        "width": 390,
+        "height": 64,
+        "x": 0,
+        "y": 780
+      },
+      {
+        "name": "Date and time",
+        "file": "main-1.png",
+        "sha256": "b63ae180b626c04d0864a3f1a84623c75adf20a40e314aa6fa97723c84a6dca4",
+        "width": 518,
+        "height": 78,
+        "x": 461,
+        "y": 262
+      },
+      {
+        "name": "Repeat",
+        "file": "main-2.png",
+        "sha256": "099235e7287c59f3bcad0b61ba270a6d8887ea6d4a1dd83c2c57a82d1bb1fa22",
+        "width": 518,
+        "height": 78,
+        "x": 461,
+        "y": 348
+      },
+      {
+        "name": "Notes",
+        "file": "main-3.png",
+        "sha256": "76a9a54999f4accbf947c30019a2c5989d36b88eff9b67a94fc7fe1d0c5e60f7",
+        "width": 518,
+        "height": 128,
+        "x": 461,
+        "y": 433
+      },
+      {
+        "name": "LabeledFormRow",
+        "file": "shared-0.png",
+        "sha256": "db852d3bfb803fdc612cf21a9636dc6811109df7229e5c1835c2ab28a841e687",
+        "width": 518,
+        "height": 78,
+        "x": 461,
+        "y": 177
+      },
+      {
+        "name": "TextInput",
+        "file": "shared-1.png",
+        "sha256": "be39029a9b082f710c688335f094744f04fa9a682227710bc20bbdc162377fe4",
+        "width": 518,
+        "height": 53,
+        "x": 461,
+        "y": 202
+      },
+      {
+        "name": "SelectFieldButton",
+        "file": "shared-2.png",
+        "sha256": "52d0d560b23ac4206f2ec9369ff7c99b2c32817e6cb49c10ff74ecac5ce45b24",
+        "width": 518,
+        "height": 53,
+        "x": 461,
+        "y": 373
+      },
+      {
+        "name": "AnswerTextarea",
+        "file": "shared-3.png",
+        "sha256": "0ed701f2c4b74e2a89f8cbffa1ecf352dad155420dec654d4b3f1b7841568e36",
+        "width": 518,
+        "height": 102,
+        "x": 461,
+        "y": 459
+      },
+      {
+        "name": "TextButton",
+        "file": "shared-4.png",
+        "sha256": "930b2eea97797ad1175ce40f27b8957b0d9d42c7ed784216f703a4b5d867d999",
+        "width": 90,
+        "height": 53,
+        "x": 752,
+        "y": 576
+      },
+      {
+        "name": "HubNewReminderDialog button",
+        "file": "shared-5.png",
+        "sha256": "6eb340db83c8052569ff282153e0b50d0b338cdfef2990b472c0a8b9c42664e8",
+        "width": 52,
+        "height": 52,
+        "x": 937,
+        "y": 117
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0065753,
+          "minutes": 9.708921413966666,
+          "queuedMinutes": 8.797926602616666,
+          "usage": {
+            "input_tokens": 2203,
+            "output_tokens": 12710,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0018757000000000001,
+          "minutes": 9.282636744700001,
+          "queuedMinutes": 9.053241500033334,
+          "usage": {
+            "input_tokens": 2582,
+            "output_tokens": 3235,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "data-match-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0019479,
+          "minutes": 5.054651312333334,
+          "queuedMinutes": 4.813212133666667,
+          "usage": {
+            "input_tokens": 2549,
+            "output_tokens": 3386,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.009748399999999999,
+          "minutes": 7.139620176700002,
+          "queuedMinutes": 5.780108942683336,
+          "usage": {
+            "input_tokens": 2259,
+            "output_tokens": 19045,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared-part-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0091947,
+          "minutes": 6.7261180209833356,
+          "queuedMinutes": 5.470290747666666,
+          "usage": {
+            "input_tokens": 2802,
+            "output_tokens": 17829,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0030101000000000004,
+          "minutes": 3.1518592453500025,
+          "queuedMinutes": 2.758181620016663,
+          "usage": {
+            "input_tokens": 2476,
+            "output_tokens": 5525,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.001029,
+          "minutes": 6.342789675366661,
+          "queuedMinutes": 6.212232559466664,
+          "usage": {
+            "input_tokens": 2325,
+            "output_tokens": 1593,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.005417,
+          "minutes": 5.61147338186667,
+          "queuedMinutes": 4.835859324033334,
+          "usage": {
+            "input_tokens": 2410,
+            "output_tokens": 10352,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0045305,
+          "minutes": 4.97232846038333,
+          "queuedMinutes": 4.350446602183332,
+          "usage": {
+            "input_tokens": 2425,
+            "output_tokens": 8576,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0038058,
+          "minutes": 5.2858198496166615,
+          "queuedMinutes": 4.728807766183333,
+          "usage": {
+            "input_tokens": 2933,
+            "output_tokens": 7025,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0047657,
+          "minutes": 5.941112598916663,
+          "queuedMinutes": 5.3253681876166645,
+          "usage": {
+            "input_tokens": 2862,
+            "output_tokens": 8959,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-6",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0034757,
+          "minutes": 6.086365121183327,
+          "queuedMinutes": 5.6006850205499985,
+          "usage": {
+            "input_tokens": 2842,
+            "output_tokens": 6383,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "parts-sheet-review",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "fixed command route / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "max",
+          "costUsd": 0.0160761,
+          "minutes": 24.410787114449995,
+          "queuedMinutes": 22.22527397251666,
+          "usage": {
+            "input_tokens": 3091,
+            "output_tokens": 31534,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 99.71448311581665,
+      "costUsd": 0.0714519,
+      "artboard": "designs/hub-new-reminder-dialog-redraw/Desktop.html",
+      "artboardBlob": "5babb2e1ffb5cc54b1db6c80b6822c0270b034a5"
+    },
+    "main": [
+      {
+        "name": "HubNewReminderDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Date and time",
+        "description": "Two labeled fields side by side in one row: 'Date' with an input and an icon, and 'Time' with an input and an icon. Neither input shows visible text (e162–e174).",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Repeat",
+        "description": "Labeled repeat selector: the 'Repeat' label with a combobox button that shows the visible text 'Once' and an icon (e177–e181).",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Notes",
+        "description": "Labeled notes area: the 'Notes' label above a textarea whose visible text is 'Include the planning summary from the shared folder.' (e183–e185).",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "image": "main-3.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "LabeledFormRow",
+        "description": "Form field row with a visible label above its control, grouping the label text and the entry control as one field.",
+        "usedBy": [
+          "HubNewReminderDialog",
+          "Date and time",
+          "Repeat",
+          "Notes"
+        ],
+        "decision": "reuse",
+        "designMatch": "LabeledFormRow",
+        "image": "shared-0.png"
+      },
+      {
+        "name": "TextInput",
+        "description": "Single-line text entry field for the reminder title and the date and time values.",
+        "usedBy": [
+          "LabeledFormRow",
+          "Date and time"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextInput",
+        "image": "shared-1.png",
+        "sizeVariants": [
+          {
+            "size": "197x24",
+            "width": 197,
+            "height": 24,
+            "elementId": "e166",
+            "usedBy": [
+              "Date and time"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "SelectFieldButton",
+        "description": "Combobox-style field button that shows the current repeat option with a dropdown chevron.",
+        "usedBy": [
+          "Repeat"
+        ],
+        "decision": "reuse",
+        "designMatch": "SelectFieldButton",
+        "image": "shared-2.png"
+      },
+      {
+        "name": "AnswerTextarea",
+        "description": "Multi-line text area for free-form reminder notes, adapted from the answer text area so it can serve a general notes field.",
+        "usedBy": [
+          "Notes"
+        ],
+        "decision": "adapt",
+        "designMatch": "AnswerTextarea",
+        "image": "shared-3.png"
+      },
+      {
+        "name": "TextButton",
+        "description": "Text-only secondary button that dismisses the dialog without saving, used for the Cancel action. Also covers \"Add reminder\".",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "TextButton",
+        "image": "shared-4.png",
+        "sizeVariants": [
+          {
+            "size": "126x45",
+            "width": 126,
+            "height": 45,
+            "elementId": "e188",
+            "usedBy": [
+              "HubNewReminderDialog"
+            ]
+          }
+        ],
+        "styleVariants": [
+          {
+            "style": "bg:rgb(110, 97, 47);fg:rgb(255, 255, 255);border:rgb(110, 97, 47)",
+            "label": "Add reminder",
+            "elementId": "e188",
+            "usedBy": [
+              "HubNewReminderDialog"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "HubNewReminderDialog button",
+        "description": "The button inside HubNewReminderDialog, reading \"Close\".",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "IconOnlyCloseButton",
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "reminderDraftStore",
+        "description": "Holds the in-progress new reminder values (title, date, time, repeat choice, notes), applies user edits to them, clears them when the dialog is cancelled or reopened, and tracks whether a save is in progress and any save error.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "reminderFormValidation",
+        "description": "Checks the draft before submission (title present, date and time complete and valid) and returns field-level errors keyed by field name so the dialog can show them.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "reminderRepeatOptions",
+        "description": "Defines the selectable repeat choices for a reminder, with a one-time option as the default, and maps the chosen option to the recurrence value sent on submit.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "reminderDateTimeHelper",
+        "description": "Combines the separate date and time entries into one scheduled datetime value and reports when either part is missing or cannot be parsed.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "remindersApiClient",
+        "description": "Sends a validated new reminder to the backend and returns either the saved reminder or a normalized error the dialog can display.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "newReminderDialogController",
+        "description": "Coordinates the dialog actions: opening and closing it, cancelling and discarding the draft, running validation on submit, calling the reminders API, closing after a successful save, and keeping the dialog open with the error on failure.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-new-reminder-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 240,
+          "y": 0,
+          "width": 1200,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e152",
+        "rect": {
+          "x": 440,
+          "y": 96,
+          "width": 560,
+          "height": 554
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-new-reminder-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 440,
+          "y": 165,
+          "width": 560,
+          "height": 485
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e153",
+        "rect": {
+          "x": 465,
+          "y": 121,
+          "width": 510,
+          "height": 44
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-new-reminder-dialog-redraw/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e73",
+        "rect": {
+          "x": 0,
+          "y": 780,
+          "width": 390,
+          "height": 64
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/hub-new-reminder-dialog-redraw/Phone.html",
+        "artboardIndex": 2,
+        "slot": null,
+        "backdrop": true,
+        "image": "layout-3.png"
+      }
+    ],
+    "sizes": {
+      "views": [
+        {
+          "size": "desktop",
+          "theme": "light",
+          "artboard": "designs/hub-new-reminder-dialog-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.png"
+        },
+        {
+          "size": "desktop",
+          "theme": "dark",
+          "artboard": "designs/hub-new-reminder-dialog-redraw/Desktop.html",
+          "viewport": "1440x900",
+          "image": "artboard-0.dark.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "light",
+          "artboard": "designs/hub-new-reminder-dialog-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.png"
+        },
+        {
+          "size": "tablet",
+          "theme": "dark",
+          "artboard": "designs/hub-new-reminder-dialog-redraw/Tablet.html",
+          "viewport": "834x1194",
+          "image": "artboard-1.dark.png"
+        },
+        {
+          "size": "phone",
+          "theme": "light",
+          "artboard": "designs/hub-new-reminder-dialog-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.png"
+        },
+        {
+          "size": "phone",
+          "theme": "dark",
+          "artboard": "designs/hub-new-reminder-dialog-redraw/Phone.html",
+          "viewport": "390x844",
+          "image": "artboard-2.dark.png"
+        }
+      ],
+      "parts": [
+        {
+          "part": "HubNewReminderDialog",
+          "images": {
+            "desktop": {
+              "light": "artboard-0.png",
+              "dark": "artboard-0.dark.png"
+            },
+            "tablet": {
+              "light": "artboard-1.png",
+              "dark": "artboard-1.dark.png"
+            },
+            "phone": {
+              "light": "artboard-2.png",
+              "dark": "artboard-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Date and time",
+          "images": {
+            "desktop": {
+              "light": "main-1.png",
+              "dark": "main-1.dark.png"
+            },
+            "tablet": {
+              "light": "main-0.tablet.png",
+              "dark": "main-0.tablet.dark.png"
+            },
+            "phone": {
+              "light": "main-0.phone.png",
+              "dark": "main-0.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Repeat",
+          "images": {
+            "desktop": {
+              "light": "main-2.png",
+              "dark": "main-2.dark.png"
+            },
+            "tablet": {
+              "light": "main-1.tablet.png",
+              "dark": "main-1.tablet.dark.png"
+            },
+            "phone": {
+              "light": "main-1.phone.png",
+              "dark": "main-1.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Notes",
+          "images": {
+            "desktop": {
+              "light": "main-3.png",
+              "dark": "main-3.dark.png"
+            },
+            "tablet": {
+              "light": "main-2.tablet.png",
+              "dark": "main-2.tablet.dark.png"
+            },
+            "phone": {
+              "light": "main-2.phone.png",
+              "dark": "main-2.phone.dark.png"
+            }
+          }
+        },
+        {
+          "part": "LabeledFormRow",
+          "images": {
+            "desktop": {
+              "light": "shared-0.png",
+              "dark": "shared-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "TextInput",
+          "images": {
+            "desktop": {
+              "light": "shared-1.png",
+              "dark": "shared-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "SelectFieldButton",
+          "images": {
+            "desktop": {
+              "light": "shared-2.png",
+              "dark": "shared-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "AnswerTextarea",
+          "images": {
+            "desktop": {
+              "light": "shared-3.png",
+              "dark": "shared-3.dark.png"
+            }
+          }
+        },
+        {
+          "part": "TextButton",
+          "images": {
+            "desktop": {
+              "light": "shared-4.png",
+              "dark": "shared-4.dark.png"
+            }
+          }
+        },
+        {
+          "part": "HubNewReminderDialog button",
+          "images": {
+            "desktop": {
+              "light": "shared-5.png",
+              "dark": "shared-5.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Sidebar",
+          "images": {
+            "desktop": {
+              "light": "layout-0.png",
+              "dark": "layout-0.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Dialog frame",
+          "images": {
+            "desktop": {
+              "light": "layout-1.png",
+              "dark": "layout-1.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Page header",
+          "images": {
+            "desktop": {
+              "light": "layout-2.png",
+              "dark": "layout-2.dark.png"
+            }
+          }
+        },
+        {
+          "part": "Phone tab bar",
+          "images": {
+            "phone": {
+              "light": "layout-3.png",
+              "dark": "layout-3.dark.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubNewReminderDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole Reminders page at full frame: sidebar, header with search, card grid, footer line, and the New reminder modal centred over it. No edge cuts any content, and nothing outside the page appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2665ecf7bb027f081a283d82070fc1e44f39142f9e42b21c684e36417a4d1ca9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "eb1f85a390e4598a73f7d55bde54329c2fa8c963fe6a6867c12f820a1737815f"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e152"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e152.",
+        "sha256": "e0dad76c7d72802510d6af7dc4f3c4e1487453d1e863df15bf2761525fb277af"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e153"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e153.",
+        "sha256": "467fb817e047486aeb6440642462211aceb1c234428b1def0f0ef9173fd3e2be"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-3.png",
+        "elementIds": [
+          "e73"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e73.",
+        "sha256": "8b34a0fea8741287761f7add6ee3222586da64d3e1d8e3f316525535b303ba14"
+      },
+      {
+        "name": "Date and time",
+        "image": "main-1.png",
+        "elementIds": [
+          "e162"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both labeled fields are complete side by side: 'Date' with its input and calendar icon, and 'Time' with its input and clock icon. The description names only these two fields, so the similar elements beside the crop are not part of this section.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b63ae180b626c04d0864a3f1a84623c75adf20a40e314aa6fa97723c84a6dca4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Repeat",
+        "image": "main-2.png",
+        "elementIds": [
+          "e177"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The 'Repeat' label and the full combobox are visible, including the 'Once' text and the chevron icon. Nothing beyond the selector appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "099235e7287c59f3bcad0b61ba270a6d8887ea6d4a1dd83c2c57a82d1bb1fa22",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Notes",
+        "image": "main-3.png",
+        "elementIds": [
+          "e183"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The 'Notes' label sits above the complete textarea, with its border and the full text 'Include the planning summary from the shared folder.' visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "76a9a54999f4accbf947c30019a2c5989d36b88eff9b67a94fc7fe1d0c5e60f7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "LabeledFormRow",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e158"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The 'Title' label and its input are shown together as one field with the full border and text. No neighbouring part is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "db852d3bfb803fdc612cf21a9636dc6811109df7229e5c1835c2ab28a841e687",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "TextInput",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e160"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Whole single-line field: the border closes on all four rounded sides, with the value text inside and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "be39029a9b082f710c688335f094744f04fa9a682227710bc20bbdc162377fe4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "SelectFieldButton",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e179"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Whole select button: full border on all sides, the 'Once' text and the dropdown chevron at right, with no other content shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "52d0d560b23ac4206f2ec9369ff7c99b2c32817e6cb49c10ff74ecac5ce45b24",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "AnswerTextarea",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e185"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Whole multi-line textarea: all four borders and rounded corners are visible, with the note text inside and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0ed701f2c4b74e2a89f8cbffa1ecf352dad155420dec654d4b3f1b7841568e36",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "TextButton",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e187"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Whole outlined Cancel button: all edges and rounded corners are visible with only a small margin, and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "930b2eea97797ad1175ce40f27b8957b0d9d42c7ed784216f703a4b5d867d999",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "HubNewReminderDialog button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e155"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Cut by code from one design element to split HubNewReminderDialog; whole and not blank.",
+        "model": "code",
+        "sha256": "6eb340db83c8052569ff282153e0b50d0b338cdfef2990b472c0a8b9c42664e8",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 14,
+    "layout": 4,
+    "main": 4,
+    "shared": 6,
+    "behaviors": 6,
+    "chargedAttempts": 13
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubNewReminderDialog.json",
+    "artboards": [
+      {
+        "name": "HubNewReminderDialog: desktop",
+        "path": "designs/hub-new-reminder-dialog-redraw/Desktop.html",
+        "blob": "5babb2e1ffb5cc54b1db6c80b6822c0270b034a5"
+      },
+      {
+        "name": "HubNewReminderDialog: tablet",
+        "path": "designs/hub-new-reminder-dialog-redraw/Tablet.html",
+        "blob": "9af886684c539039b1fc6158c2caa816682c7803"
+      },
+      {
+        "name": "HubNewReminderDialog: phone",
+        "path": "designs/hub-new-reminder-dialog-redraw/Phone.html",
+        "blob": "724fdbecb22854e5a0dd143f86440a31dc7bd8b7"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "reminderDraftStore",
+          "description": "Holds the in-progress new reminder values (title, date, time, repeat choice, notes), applies user edits to them, clears them when the dialog is cancelled or reopened, and tracks whether a save is in progress and any save error.",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "reminderFormValidation",
+          "description": "Checks the draft before submission (title present, date and time complete and valid) and returns field-level errors keyed by field name so the dialog can show them.",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "reminderRepeatOptions",
+          "description": "Defines the selectable repeat choices for a reminder, with a one-time option as the default, and maps the chosen option to the recurrence value sent on submit.",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "reminderDateTimeHelper",
+          "description": "Combines the separate date and time entries into one scheduled datetime value and reports when either part is missing or cannot be parsed.",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "remindersApiClient",
+          "description": "Sends a validated new reminder to the backend and returns either the saved reminder or a normalized error the dialog can display.",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "newReminderDialogController",
+          "description": "Coordinates the dialog actions: opening and closing it, cancelling and discarding the draft, running validation on submit, calling the reminders API, closing after a successful save, and keeping the dialog open with the error on failure.",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Date and time",
+          "description": "Two labeled fields side by side in one row: 'Date' with an input and an icon, and 'Time' with an input and an icon. Neither input shows visible text (e162–e174)."
+        },
+        {
+          "name": "Repeat",
+          "description": "Labeled repeat selector: the 'Repeat' label with a combobox button that shows the visible text 'Once' and an icon (e177–e181)."
+        },
+        {
+          "name": "Notes",
+          "description": "Labeled notes area: the 'Notes' label above a textarea whose visible text is 'Include the planning summary from the shared folder.' (e183–e185)."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "LabeledFormRow",
+          "description": "Form field row with a visible label above its control, grouping the label text and the entry control as one field.",
+          "usedBy": [
+            "HubNewReminderDialog",
+            "Date and time",
+            "Repeat",
+            "Notes"
+          ],
+          "decision": "reuse",
+          "library": "LabeledFormRow"
+        },
+        {
+          "name": "TextInput",
+          "description": "Single-line text entry field for the reminder title and the date and time values.",
+          "usedBy": [
+            "LabeledFormRow",
+            "Date and time"
+          ],
+          "decision": "reuse",
+          "library": "TextInput",
+          "sizeVariants": [
+            {
+              "size": "197x24",
+              "width": 197,
+              "height": 24,
+              "elementId": "e166",
+              "usedBy": [
+                "Date and time"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "SelectFieldButton",
+          "description": "Combobox-style field button that shows the current repeat option with a dropdown chevron.",
+          "usedBy": [
+            "Repeat"
+          ],
+          "decision": "reuse",
+          "library": "SelectFieldButton"
+        },
+        {
+          "name": "AnswerTextarea",
+          "description": "Multi-line text area for free-form reminder notes, adapted from the answer text area so it can serve a general notes field.",
+          "usedBy": [
+            "Notes"
+          ],
+          "decision": "adapt",
+          "library": "AnswerTextarea"
+        },
+        {
+          "name": "TextButton",
+          "description": "Text-only secondary button that dismisses the dialog without saving, used for the Cancel action. Also covers \"Add reminder\".",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "decision": "reuse",
+          "library": "TextButton",
+          "sizeVariants": [
+            {
+              "size": "126x45",
+              "width": 126,
+              "height": 45,
+              "elementId": "e188",
+              "usedBy": [
+                "HubNewReminderDialog"
+              ]
+            }
+          ],
+          "styleVariants": [
+            {
+              "style": "bg:rgb(110, 97, 47);fg:rgb(255, 255, 255);border:rgb(110, 97, 47)",
+              "label": "Add reminder",
+              "elementId": "e188",
+              "usedBy": [
+                "HubNewReminderDialog"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HubNewReminderDialog button",
+          "description": "The button inside HubNewReminderDialog, reading \"Close\".",
+          "usedBy": [
+            "HubNewReminderDialog"
+          ],
+          "decision": "reuse",
+          "library": "IconOnlyCloseButton"
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubNewReminderDialog",
+      "file": "artboard-0.png",
+      "sha256": "2665ecf7bb027f081a283d82070fc1e44f39142f9e42b21c684e36417a4d1ca9",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "eb1f85a390e4598a73f7d55bde54329c2fa8c963fe6a6867c12f820a1737815f",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "e0dad76c7d72802510d6af7dc4f3c4e1487453d1e863df15bf2761525fb277af",
+      "width": 560,
+      "height": 554,
+      "x": 440,
+      "y": 96
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "467fb817e047486aeb6440642462211aceb1c234428b1def0f0ef9173fd3e2be",
+      "width": 518,
+      "height": 52,
+      "x": 461,
+      "y": 117
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-3.png",
+      "sha256": "8b34a0fea8741287761f7add6ee3222586da64d3e1d8e3f316525535b303ba14",
+      "width": 390,
+      "height": 64,
+      "x": 0,
+      "y": 780
+    },
+    {
+      "name": "Date and time",
+      "file": "main-1.png",
+      "sha256": "b63ae180b626c04d0864a3f1a84623c75adf20a40e314aa6fa97723c84a6dca4",
+      "width": 518,
+      "height": 78,
+      "x": 461,
+      "y": 262
+    },
+    {
+      "name": "Repeat",
+      "file": "main-2.png",
+      "sha256": "099235e7287c59f3bcad0b61ba270a6d8887ea6d4a1dd83c2c57a82d1bb1fa22",
+      "width": 518,
+      "height": 78,
+      "x": 461,
+      "y": 348
+    },
+    {
+      "name": "Notes",
+      "file": "main-3.png",
+      "sha256": "76a9a54999f4accbf947c30019a2c5989d36b88eff9b67a94fc7fe1d0c5e60f7",
+      "width": 518,
+      "height": 128,
+      "x": 461,
+      "y": 433
+    },
+    {
+      "name": "LabeledFormRow",
+      "file": "shared-0.png",
+      "sha256": "db852d3bfb803fdc612cf21a9636dc6811109df7229e5c1835c2ab28a841e687",
+      "width": 518,
+      "height": 78,
+      "x": 461,
+      "y": 177
+    },
+    {
+      "name": "TextInput",
+      "file": "shared-1.png",
+      "sha256": "be39029a9b082f710c688335f094744f04fa9a682227710bc20bbdc162377fe4",
+      "width": 518,
+      "height": 53,
+      "x": 461,
+      "y": 202
+    },
+    {
+      "name": "SelectFieldButton",
+      "file": "shared-2.png",
+      "sha256": "52d0d560b23ac4206f2ec9369ff7c99b2c32817e6cb49c10ff74ecac5ce45b24",
+      "width": 518,
+      "height": 53,
+      "x": 461,
+      "y": 373
+    },
+    {
+      "name": "AnswerTextarea",
+      "file": "shared-3.png",
+      "sha256": "0ed701f2c4b74e2a89f8cbffa1ecf352dad155420dec654d4b3f1b7841568e36",
+      "width": 518,
+      "height": 102,
+      "x": 461,
+      "y": 459
+    },
+    {
+      "name": "TextButton",
+      "file": "shared-4.png",
+      "sha256": "930b2eea97797ad1175ce40f27b8957b0d9d42c7ed784216f703a4b5d867d999",
+      "width": 90,
+      "height": 53,
+      "x": 752,
+      "y": 576
+    },
+    {
+      "name": "HubNewReminderDialog button",
+      "file": "shared-5.png",
+      "sha256": "6eb340db83c8052569ff282153e0b50d0b338cdfef2990b472c0a8b9c42664e8",
+      "width": 52,
+      "height": 52,
+      "x": 937,
+      "y": 117
+    }
+  ]
+}

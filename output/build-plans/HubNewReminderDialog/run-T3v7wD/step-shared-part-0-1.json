@@ -1,0 +1,90 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate reusable shared UI components visible in THIS region slice (card frame, repeated row/card item, label-value pair, chips/badges, progress bar, inputs, toggles, tables, and distinct button kinds like \"Action button\" or \"Icon button\"). Never mint single-use wrappers around library parts; skip plain text, layout wrappers, opaque browser viewports, and decorative icons. Use reuse/adapt with exact library/primitive name when matched, else new with empty library. For usedBy use exact section or component names.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage sections [\"HubNewReminderDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Phone tab bar\",\"Title\",\"Date and time\",\"Repeat\",\"Notes\"]\nKnown library & shared primitives [\"AddDesignButton\",\"AnswerTextarea\",\"AreaOptionButton\",\"BrokerStatusBadge\",\"BrokerStatusList\",\"BrokerStatusRow\",\"CanvasListRow\",\"CardFrame\",\"CloseIconButton\",\"ConfirmAnswerButton\",\"DenyButton\",\"DestinationRow\",\"DestinationsMenu\",\"DetailRow\",\"DetailsList\",\"DialogFrame\",\"DisconnectButton\",\"DiscussButton\",\"ExclusionList\",\"ExclusionListRow\",\"FlowStepChip\",\"FormFieldList\",\"HubFrame\",\"IconButton\",\"IconOnlyCloseButton\",\"IconTile\",\"InviteAccept\",\"ItemList\",\"LabeledFormRow\",\"LabeledIconButton\",\"LabelValuePair\",\"LoopStepList\",\"LoopStepRow\",\"MembersPanel\",\"MenuLinkList\",\"MenuLinkRow\",\"MilestoneChecklist\",\"MilestoneItem\",\"NewPlanButton\",\"NewReminderButton\",\"OpenPlanButton\",\"PageHeader\",\"PageHeaderActions\",\"PageHeaderMark\",\"PageHeaderToolbar\",\"PageHeaderVaultBackup\",\"PageTitleHeading\",\"PhoneTabBar\",\"PlanStepList\",\"PlanStepRow\",\"ProgressBar\",\"ReminderList\",\"ReminderRow\",\"ReminderRowActionButton\",\"ScheduleButton\",\"SectionHeading\",\"SelectFieldButton\",\"SendAnswerButton\",\"SessionCard\",\"Sidebar\",\"StatusBadge\",\"StatusChip\",\"StatusFilterChip\",\"StepRow\",\"TextButton\",\"TextInput\"]\nRegion 1/1 (page):\nid|parent|tag|role|accessible label|visible text|rough size\ne152|-|div|dialog|||560x552\ne158|e152|label||||512x72\ne159|e158|span|||Title|512x24\ne160|e158|span||||512x48\ne161|e160|input||||488x24\ne162|e152|div||||512x72\ne163|e162|label||||248x72\ne164|e163|span|||Date|248x24\ne165|e163|span||||248x48\ne166|e165|input||||200x24\ne167|e165|svg||||16x16\ne170|e162|label||||248x72\ne171|e170|span|||Time|248x24\ne172|e170|span||||248x48\ne173|e172|input||||200x24\ne174|e172|svg||||16x16\ne177|e152|div||||512x72\ne178|e177|span|||Repeat|512x24\ne179|e177|button|combobox|||512x48\ne180|e179|span|||Once|512x48\ne181|e179|svg||||16x16\ne183|e152|label||||512x120\ne184|e183|span|||Notes|512x24\ne185|e183|textarea|||Include the planning summary from the shared folder.|512x96\ne186|e152|div||||512x48\ne187|e186|button|||Cancel|80x48\ne188|e186|button|||Add reminder|128x48",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.0091947,
+    "minutes": 6.7261180209833356,
+    "queuedMinutes": 5.470290747666666,
+    "usage": {
+      "input_tokens": 2802,
+      "output_tokens": 17829,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "LabeledFormRow",
+        "description": "Form field row with a visible label above its control, grouping the label text and the entry control as one field.",
+        "usedBy": [
+          "Title",
+          "Date and time",
+          "Repeat",
+          "Notes"
+        ],
+        "decision": "reuse",
+        "library": "LabeledFormRow"
+      },
+      {
+        "name": "TextInput",
+        "description": "Single-line text entry field for the reminder title and the date and time values.",
+        "usedBy": [
+          "Title",
+          "Date and time"
+        ],
+        "decision": "reuse",
+        "library": "TextInput"
+      },
+      {
+        "name": "SelectFieldButton",
+        "description": "Combobox-style field button that shows the current repeat option with a dropdown chevron.",
+        "usedBy": [
+          "Repeat"
+        ],
+        "decision": "reuse",
+        "library": "SelectFieldButton"
+      },
+      {
+        "name": "AnswerTextarea",
+        "description": "Multi-line text area for free-form reminder notes, adapted from the answer text area so it can serve a general notes field.",
+        "usedBy": [
+          "Notes"
+        ],
+        "decision": "adapt",
+        "library": "AnswerTextarea"
+      },
+      {
+        "name": "TextButton",
+        "description": "Text-only secondary button that dismisses the dialog without saving, used for the Cancel action.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "reuse",
+        "library": "TextButton"
+      },
+      {
+        "name": "ActionButton",
+        "description": "Primary dialog action button that submits the new reminder, used for the Add reminder action.",
+        "usedBy": [
+          "HubNewReminderDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

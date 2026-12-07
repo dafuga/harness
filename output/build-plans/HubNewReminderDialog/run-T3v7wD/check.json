@@ -1,0 +1,211 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubNewReminderDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole Reminders page at full frame: sidebar, header with search, card grid, footer line, and the New reminder modal centred over it. No edge cuts any content, and nothing outside the page appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2665ecf7bb027f081a283d82070fc1e44f39142f9e42b21c684e36417a4d1ca9",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e3.",
+      "sha256": "eb1f85a390e4598a73f7d55bde54329c2fa8c963fe6a6867c12f820a1737815f"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e152"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e152.",
+      "sha256": "e0dad76c7d72802510d6af7dc4f3c4e1487453d1e863df15bf2761525fb277af"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e153"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e153.",
+      "sha256": "467fb817e047486aeb6440642462211aceb1c234428b1def0f0ef9173fd3e2be"
+    },
+    {
+      "name": "Phone tab bar",
+      "image": "layout-3.png",
+      "elementIds": [
+        "e73"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e73.",
+      "sha256": "8b34a0fea8741287761f7add6ee3222586da64d3e1d8e3f316525535b303ba14"
+    },
+    {
+      "name": "Date and time",
+      "image": "main-1.png",
+      "elementIds": [
+        "e162"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both labeled fields are complete side by side: 'Date' with its input and calendar icon, and 'Time' with its input and clock icon. The description names only these two fields, so the similar elements beside the crop are not part of this section.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b63ae180b626c04d0864a3f1a84623c75adf20a40e314aa6fa97723c84a6dca4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Repeat",
+      "image": "main-2.png",
+      "elementIds": [
+        "e177"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The 'Repeat' label and the full combobox are visible, including the 'Once' text and the chevron icon. Nothing beyond the selector appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "099235e7287c59f3bcad0b61ba270a6d8887ea6d4a1dd83c2c57a82d1bb1fa22",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Notes",
+      "image": "main-3.png",
+      "elementIds": [
+        "e183"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The 'Notes' label sits above the complete textarea, with its border and the full text 'Include the planning summary from the shared folder.' visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "76a9a54999f4accbf947c30019a2c5989d36b88eff9b67a94fc7fe1d0c5e60f7",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "LabeledFormRow",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e158"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The 'Title' label and its input are shown together as one field with the full border and text. No neighbouring part is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "db852d3bfb803fdc612cf21a9636dc6811109df7229e5c1835c2ab28a841e687",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "TextInput",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e160"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole single-line field: the border closes on all four rounded sides, with the value text inside and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "be39029a9b082f710c688335f094744f04fa9a682227710bc20bbdc162377fe4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "SelectFieldButton",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e179"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole select button: full border on all sides, the 'Once' text and the dropdown chevron at right, with no other content shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "52d0d560b23ac4206f2ec9369ff7c99b2c32817e6cb49c10ff74ecac5ce45b24",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "AnswerTextarea",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e185"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole multi-line textarea: all four borders and rounded corners are visible, with the note text inside and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0ed701f2c4b74e2a89f8cbffa1ecf352dad155420dec654d4b3f1b7841568e36",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "TextButton",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e187"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole outlined Cancel button: all edges and rounded corners are visible with only a small margin, and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "930b2eea97797ad1175ce40f27b8957b0d9d42c7ed784216f703a4b5d867d999",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "HubNewReminderDialog button",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e155"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Cut by code from one design element to split HubNewReminderDialog; whole and not blank.",
+      "model": "code",
+      "sha256": "6eb340db83c8052569ff282153e0b50d0b338cdfef2990b472c0a8b9c42664e8",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 14,
+  "layout": 4,
+  "main": 4,
+  "shared": 6,
+  "behaviors": 6,
+  "chargedAttempts": 13
+}

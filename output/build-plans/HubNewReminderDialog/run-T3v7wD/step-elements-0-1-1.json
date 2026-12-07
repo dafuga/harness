@@ -1,0 +1,39 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Notes\",\"description\":\"Labeled notes area: the 'Notes' label above a textarea whose visible text is 'Include the planning summary from the shared folder.' (e183–e185).\",\"section\":true,\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne152|-|div|dialog|||560x552\ne158|e152|label||||512x72\ne159|e158|span|||Title|512x24\ne160|e158|span||||512x48\ne161|e160|input||||488x24\ne162|e152|div||||512x72\ne163|e162|label||||248x72\ne164|e163|span|||Date|248x24\ne165|e163|span||||248x48\ne166|e165|input||||200x24\ne167|e165|svg||||16x16\ne170|e162|label||||248x72\ne171|e170|span|||Time|248x24\ne172|e170|span||||248x48\ne173|e172|input||||200x24\ne174|e172|svg||||16x16\ne177|e152|div||||512x72\ne178|e177|span|||Repeat|512x24\ne179|e177|button|combobox|||512x48\ne180|e179|span|||Once|512x48\ne181|e179|svg||||16x16\ne183|e152|label||||512x120\ne184|e183|span|||Notes|512x24\ne185|e183|textarea|||Include the planning summary from the shared folder.|512x96\ne186|e152|div||||512x48\ne187|e186|button|||Cancel|80x48\ne188|e186|button|||Add reminder|128x48",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.001029,
+    "minutes": 6.342789675366661,
+    "queuedMinutes": 6.212232559466664,
+    "usage": {
+      "input_tokens": 2325,
+      "output_tokens": 1593,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Notes",
+        "ids": [
+          "e183"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}
