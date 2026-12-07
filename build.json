@@ -78,6 +78,19 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.10898858193333338
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Task CLI timed out.",
+            "minutes": 20.133837429916664,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "infra",
+            "way": "write",
+            "step": "haiku-write-1",
+            "computer": "dcnuc3"
           }
         ],
         "registry": {
@@ -103,7 +116,10 @@
           "added": [
             "packages/hub/test/components/shared-primitives/card-frame.new-device-code-page.test.ts"
           ]
-        }
+        },
+        "way": "write",
+        "step": "haiku-write-1",
+        "computer": "dcnuc3"
       },
       {
         "name": "Pairing code card",
