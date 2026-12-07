@@ -122,3 +122,14 @@ describe('Phase 1 infra retries and inline wire brief', () => {
 		expect(text).toMatch(/do not run `harness` CLI commands/i);
 	});
 });
+
+test('resource gate wait reasons classify as infra failures', () => {
+	expect(isInfraFailure('waiting for resources (CPU reserve is exhausted)')).toBe(true);
+	expect(isInfraFailure('waiting for resources (Waiting for CPU and memory reservations)')).toBe(
+		true
+	);
+	expect(isInfraFailure('CPU reserve is exhausted')).toBe(true);
+	expect(isInfraFailure('Memory reserve is exhausted')).toBe(true);
+	expect(isInfraFailure('Resource telemetry is unavailable or stale')).toBe(true);
+	expect(isInfraFailure('Waiting for CPU and memory reservations')).toBe(true);
+});

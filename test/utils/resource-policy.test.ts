@@ -166,3 +166,22 @@ test('memory pressure still admits scoped verification checks, and only them', (
 	const low = snapshot({ memoryPressure: 'warning', memoryAvailableBytes: 100 * mib });
 	expect(resourcePolicy([scoped], low, config).granted).toEqual([]);
 });
+test('normal macOS sample above reserves admits a build task and reports real contention reason', () => {
+	const normal = snapshot({
+		usableCores: 10,
+		cpuAvailableCores: 4,
+		cpuUsedPercent: 60,
+		memoryTotalBytes: 36 * 1024 * mib,
+		memoryAvailableBytes: 12_908_855_296,
+		memoryPressure: 'normal'
+	});
+	const build = job({ id: 'build', priority: 'coding', cpus: 1, memoryMiB: 2048, sequence: 5 });
+	expect(resourcePolicy([build], normal, config)).toEqual({ granted: ['build'], reason: null });
+	const running = [1, 2, 3, 4].map((seq) =>
+		job({ id: `r${seq}`, state: 'running', cpus: 1, memoryMiB: 2048, sequence: seq })
+	);
+	expect(resourcePolicy([...running, build], normal, config)).toEqual({
+		granted: [],
+		reason: 'Waiting for CPU and memory reservations'
+	});
+});

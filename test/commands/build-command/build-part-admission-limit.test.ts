@@ -12,6 +12,15 @@ import {
 	workerOutcome
 } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 
+const runInput = () => ({
+	provider: 'claude' as const,
+	model: 'claude-haiku-5-5',
+	intelligence: 'max' as const,
+	cwd: '.',
+	prompt: 'Goal',
+	signal: new AbortController().signal
+});
+
 test('partLimit does not start counting until resource admission calls start()', async () => {
 	const limit = partLimit(60);
 	try {
@@ -44,21 +53,14 @@ test('Claude authentication_failed / no_credential surfaces a clear auth failure
 			})
 		].join('\n')
 	}));
-	await expect(
-		runner.run({
-			provider: 'claude',
-			model: 'claude-haiku-5-5',
-			intelligence: 'max',
-			cwd: '.',
-			prompt: 'Goal',
-			signal: new AbortController().signal
-		})
-	).rejects.toThrow(/authentication failed \(no_credential\)/i);
+	await expect(runner.run(runInput())).rejects.toThrow(/authentication failed \(no_credential\)/i);
 });
 
-test('ModuleTaskRunnerAdapter invokes onAdmitted when the executor admits the run', async () => {
+test('ModuleTaskRunnerAdapter invokes onAdmitted and forwards onWaiting to the executor', async () => {
 	let admittedCount = 0;
+	const waited: string[] = [];
 	const runner = new ModuleTaskRunnerAdapter(async (_command, input, admitted) => {
+		input.onWaiting?.('CPU reserve is exhausted');
 		admitted?.(input);
 		return {
 			code: 0,
@@ -69,17 +71,14 @@ test('ModuleTaskRunnerAdapter invokes onAdmitted when the executor admits the ru
 		};
 	});
 	await runner.run({
-		provider: 'claude',
-		model: 'claude-haiku-5-5',
-		intelligence: 'max',
-		cwd: '.',
-		prompt: 'Goal',
-		signal: new AbortController().signal,
+		...runInput(),
+		onWaiting: (reason) => waited.push(reason),
 		onAdmitted: () => {
 			admittedCount += 1;
 		}
 	});
 	expect(admittedCount).toBe(1);
+	expect(waited).toEqual(['CPU reserve is exhausted']);
 });
 
 function failedTask(error: string) {
@@ -105,15 +104,31 @@ function failedTask(error: string) {
 	};
 }
 
-test('queued part reports waiting for resources (memory pressure) instead of a code failure', async () => {
+test('queued part reports the real resource wait reason instead of hardcoded memory pressure', async () => {
 	const notices: string[] = [];
 	const limit = partLimit(60, (msg) => notices.push(msg), 20);
 	try {
 		await delay(40);
-		expect(notices).toEqual(['waiting for resources (memory pressure)']);
-		const result = workerOutcome(failedTask('Timed out waiting for resource reservation'), limit);
+		expect(notices).toEqual(['waiting for resources']);
+		limit.waiting('CPU reserve is exhausted');
+		limit.waiting('CPU reserve is exhausted');
+		limit.waiting('Waiting for CPU and memory reservations');
+		expect(notices).toEqual([
+			'waiting for resources',
+			'waiting for resources (CPU reserve is exhausted)',
+			'waiting for resources (Waiting for CPU and memory reservations)'
+		]);
+		const result = workerOutcome(
+			failedTask(
+				'Resource queue wait timed out; last reason: Waiting for CPU and memory reservations'
+			),
+			limit
+		);
 		expect(result.status).toBe('blocked');
-		expect(result.error).toContain('waiting for resources (memory pressure)');
+		expect(result.error).toContain(
+			'waiting for resources (Waiting for CPU and memory reservations)'
+		);
+		expect(result.error).not.toContain('memory pressure');
 		expect(isInfraFailure(result.error)).toBe(true);
 	} finally {
 		limit.clear();
@@ -135,14 +150,7 @@ test('pre-admission non-resource failures stay failed instead of reporting waiti
 
 test('Claude object-shaped auth errors and authentication_failed api_error surface clearly', async () => {
 	const runWith = (stdout: string) =>
-		new ModuleTaskRunnerAdapter(async () => ({ code: 1, stdout })).run({
-			provider: 'claude',
-			model: 'claude-haiku-5-5',
-			intelligence: 'max',
-			cwd: '.',
-			prompt: 'Goal',
-			signal: new AbortController().signal
-		});
+		new ModuleTaskRunnerAdapter(async () => ({ code: 1, stdout })).run(runInput());
 	await expect(
 		runWith(
 			JSON.stringify({
@@ -181,19 +189,10 @@ test('collectTaskProcess fails fast when Claude emits authentication_failed with
 		}
 	}) as unknown as TaskChild;
 	const meter = new ProviderSessionAdapter('claude', undefined);
-	const settled = collectTaskProcess(
-		child,
-		{
-			provider: 'claude',
-			model: 'claude-haiku-5-5',
-			intelligence: 'max',
-			cwd: '.',
-			prompt: 'Goal',
-			signal: new AbortController().signal
-		},
-		meter,
-		{ resultGraceMs: 25, closeGraceMs: 25 }
-	);
+	const settled = collectTaskProcess(child, runInput(), meter, {
+		resultGraceMs: 25,
+		closeGraceMs: 25
+	});
 	stdout.write(
 		JSON.stringify({
 			type: 'assistant',
