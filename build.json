@@ -6,7 +6,7 @@
   "name": "HubRemindersPage",
   "goal": "Build HubRemindersPage from approved plan HrIDzp (after #1169/#1182/#1185)",
   "budgetUsd": 5,
-  "costUsd": 1.9313643599999997,
+  "costUsd": 2.3741051399999997,
   "inventoryMinutes": 0.055057074983333336,
   "status": "queued-task",
   "taskBuild": {
@@ -984,10 +984,23 @@
             "way": "write",
             "step": "haiku-write-2",
             "computer": "dcnuc3"
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: stopped at the 17 min part limit",
+            "minutes": 22.13906682273334,
+            "costUsd": 0.44274077999999994,
+            "turns": 1,
+            "cause": "code",
+            "way": "write",
+            "step": "haiku-write-3",
+            "computer": "dcnuc3"
           }
         ],
         "way": "write",
-        "step": "haiku-write-2",
+        "step": "haiku-write-3",
         "computer": "dcnuc3"
       },
       {
