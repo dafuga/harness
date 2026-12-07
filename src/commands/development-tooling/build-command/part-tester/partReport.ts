@@ -38,7 +38,27 @@ export function partReportLines(report: PartReport, file?: string): string[] {
 	const last = report.failures.some(isUnread) ? unread : fixed;
 	const eye = report.eyeReview ? [clip(eyeReviewLine(report.eyeReview))] : [];
 	const tail = [...notes, ...eye, ...(failed ? [last] : [])];
-	return [head, ...sizesLine(report), ...rows, ...more, ...tail];
+	return [head, ...sizesLine(report), ...rows, ...more, ...sectionsLine(report), ...tail];
+}
+
+/**
+ * Pure: the section-level look beside the other two verdicts, so the three can be compared part
+ * by part: the sections that clearly differ, what the tier-1 rows said and what the eye said.
+ */
+export function sectionsLine(report: PartReport): string[] {
+	const { sections, failures, tolerated = [], eyeReview } = report;
+	if (!sections) return [];
+	const rows = [...failures, ...tolerated].filter((row) => row.check !== 'eye').length;
+	const flagged = sections.scores
+		.filter((score) => score.flagged)
+		.map((score) => `${score.name} ${Math.round(score.score * 100)}%`);
+	const said = flagged.length ? `differ: ${flagged.join(', ')}` : 'none differs';
+	const eye = eyeReview?.verdict ?? 'not run';
+	return [
+		clip(
+			`sections (${sections.source}, ${sections.scores.length}) ${said} | tier 1 ${rows ? 'fail' : 'pass'} | eye ${eye}`
+		)
+	];
 }
 
 /** Pure: where a judgement handed to another computer was captured; nothing for one made here. */

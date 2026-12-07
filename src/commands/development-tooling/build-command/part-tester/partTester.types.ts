@@ -6,6 +6,7 @@ import type { EyeReview } from './partEyeReview.types';
 import type { InteractInput, InteractSight } from './partInteract.types';
 import type { LayoutMark } from './partLayout.types';
 import type { BoardShot, DesignProof, PictureMeasure, ProofShot } from './partPicture.types';
+import type { SectionsMeasure } from './partSections.types';
 import type { ShellSeen } from './partShell.types';
 import type { FailureScreen, SizedReport, ThemeAsked } from './partThemes.types';
 import type { Edges, PageSight, WantedRow } from './partVisibility.types';
@@ -77,6 +78,8 @@ export interface PartReport extends JudgedOn, SizedReport {
 	advisory?: { design: DesignBox; built: DesignBox | null };
 	/** The picture proof: what was measured on the design crop and on the built picture. */
 	picture?: PictureMeasure;
+	/** The section-level look: which sections of the built picture clearly differ (#1328). */
+	sections?: SectionsMeasure;
 	/** A layout part with a content slot: the slot, and where its placeholder child was seen. */
 	shell?: ShellSeen;
 	/** A container or frame part's plan slots: filled by the tester and covered in eye review. */

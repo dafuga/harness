@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { StyleBorder } from './partStyle.types';
 import type { DesignBox } from '../buildPartRows.types';
+import type { PartSection, SectionsMeasure } from './partSections.types';
 
 /** Red, green and blue, each 0 to 255. */
 export type Rgb = [number, number, number];
@@ -166,6 +167,8 @@ export interface DesignProof {
 	mask?: DesignBox;
 	/** The places a container leaves open, in its own box: filled by the tester, left out. */
 	slots?: DesignBox[];
+	/** The sections the two pictures are held against each other in, inside the part's box. */
+	sections?: { source: SectionsMeasure['source']; sections: PartSection[] };
 	/** The standalone example screenshot on the real app background, before backdrop override. */
 	example?: string;
 	/** True when the part must paint its own surface rather than showing the page behind it. */

@@ -15,6 +15,8 @@ import { ownPicture } from './pictureFacts';
 import { innerMeasure } from './pictureInner';
 import { backdropColour } from './pictureFrame';
 import { maskSlot, shellOf } from './partShell';
+import { planSections } from './partSections';
+import { sectionsMeasure } from './partSectionScore';
 import { slotMasks } from './partSlotFill';
 import { pngPixels } from './pngPixels';
 import type { CropCut, DesignProof, PartPicture, Picture, ProofShot } from './partPicture.types';
@@ -135,6 +137,7 @@ export async function readDesignProof(
 			...{ crop: asked.crop, picture: part, room, shot, whole: !rows.box, own, mask },
 			...{ board: rows.board, mustFill: needsOwnFill(input), inner: rows.inner, pieces },
 			slots: slotMasks(rows.slots, rows.box),
+			sections: planSections(rows, box),
 			border: rows.style?.border
 		};
 		return { ...proof, ...(place ? { place } : {}), ...(backdrop ? { backdrop } : {}) };
@@ -206,6 +209,7 @@ export async function judgePicture(
 				(pictures, mask) => maskSlot(mask, pictures),
 				[design.picture, built]
 			);
+	if (design.sections) report.sections = sectionsMeasure(wanted, seen, design.sections);
 	const measure = comparePictures(picturePalette(wanted, colours), seen);
 	const inner = innerMeasure(design.inner, seen, measure.seen);
 	const own = ownBorder(measure.design, design.border);
