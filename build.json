@@ -1,9 +1,271 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "fjmtsm7y9g",
   "kind": "page",
   "name": "NewDeviceCodePage",
   "goal": "Build NewDeviceCodePage from approved plan fd956c04362c (run-s9Ibfh)",
-  "item": "fjmtsm7y9g",
   "budgetUsd": 5,
+  "costUsd": 0,
+  "inventoryMinutes": 0.07786054566666667,
+  "status": "build-blocked",
+  "taskBuild": {
+    "plan": "output/build-plans/NewDeviceCodePage/run-s9Ibfh",
+    "target": "packages/hub/src/routes/(accounts-access)/devices/new/+page.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "max",
+    "eyeModel": "claude-haiku-5-5:max",
+    "feature": "build-fjmtsm7y9g",
+    "worker": "build-fjmtsm7y9g",
+    "featureAdded": true,
+    "base": "698837e3f4f41f37c76fd79bf39a5cec77ccd6b4",
+    "changeOut": "/home/harness/.local/state/harness/build-a4wjkh-NewDeviceCodePage/.cache/harness/build-change/fjmtsm7y9g",
+    "concurrency": 12,
+    "reserveUsd": 0.25,
+    "sheet": {
+      "path": "/home/harness/.local/state/harness/build-a4wjkh-NewDeviceCodePage/.cache/harness/part-tester/NewDeviceCodePage/run-s9Ibfh/sheet.png"
+    },
+    "parts": [
+      {
+        "name": "Card frame",
+        "kind": "component",
+        "existing": {},
+        "component": "CardFrame",
+        "description": "Framed box (bordered or filled surface) that wraps a block of content; here it is the box around the pairing code.",
+        "image": "shared-0.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+        "test": "packages/hub/test/components/shared-primitives/card-frame.test.ts",
+        "task": "build-fjmtsm7y9g-card-frame",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "CardFrame",
+          "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+          "owner": "PrivateBrowsersPage",
+          "branch": "build/integration-4dec",
+          "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Pairing code card",
+        "kind": "component",
+        "component": "PairingCodeCard",
+        "description": "Specific card that shows the pairing code 482 913 as its only content.",
+        "image": "shared-1.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/PairingCodeCard.svelte",
+        "test": "packages/hub/test/components/shared-primitives/pairing-code-card.test.ts",
+        "task": "build-fjmtsm7y9g-pairing-code-card",
+        "uses": [
+          "Card frame"
+        ],
+        "reused": false,
+        "module": "hub.component.shared-primitives-pairing-code-card",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/fjmtsm7y9g/shared-1",
+          "doctor": "pq8akmsd0b",
+          "rows": 1
+        },
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "detail": "The design's look could not be read for 3 of 11 parts of NewDeviceCodePage (NewDeviceCodePage, Heading and account line, Approval status and expiry): e4 is at 497,240 446x34 in the plan and at 484,240 472x34 in the approved artboard as it renders now, and 2 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page NewDeviceCodePage) and build again.",
+            "minutes": 1.6192158577833335,
+            "costUsd": 0,
+            "cause": "contract"
+          }
+        ],
+        "registry": {
+          "mark": "new-shared",
+          "component": "PairingCodeCard",
+          "target": "packages/hub/src/components/shared-primitives/PairingCodeCard.svelte",
+          "owner": "NewDeviceCodePage",
+          "state": "build"
+        }
+      },
+      {
+        "name": "Action button",
+        "kind": "component",
+        "existing": {},
+        "component": "TextButton",
+        "description": "Button with the visible label 'Get a new code'.",
+        "image": "shared-2.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/text-button.test.ts",
+        "task": "build-fjmtsm7y9g-text-button",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "TextButton",
+          "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+          "owner": "s7weq1",
+          "branch": "share/s7weq1-textbutton-variants",
+          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Label and value pair",
+        "kind": "component",
+        "existing": {},
+        "component": "LabelValuePair",
+        "description": "Pairs the label 'This device' with the value 'harbor-mbp-2 (MacBook Pro, macOS)'.",
+        "image": "shared-3.png",
+        "decision": "reuse",
+        "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+        "test": "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
+        "task": "build-fjmtsm7y9g-label-value-pair",
+        "uses": [],
+        "reused": false,
+        "stages": [],
+        "registry": {
+          "mark": "reuse-existing",
+          "component": "LabelValuePair",
+          "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+          "owner": "VaultSettingsPage",
+          "branch": "build/integration-4dec",
+          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
+          "state": "reuse"
+        }
+      },
+      {
+        "name": "Heading and account line",
+        "kind": "section",
+        "component": "NewDeviceCodeHeadingAndAccountLine",
+        "description": "The page title 'Enter this code on your iPhone or Mac', with the account line 'Personal account' directly beneath it.",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodeHeadingAndAccountLine.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/new-device-code-heading-and-account-line.test.ts",
+        "task": "build-fjmtsm7y9g-new-device-code-heading-and-account-line",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-new-device-code-heading-and-account-line",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Pairing code",
+        "kind": "section",
+        "component": "NewDeviceCodePairingCode",
+        "description": "The six-digit code shown as '482 913' in a large, prominent block below the heading and account line.",
+        "image": "main-1.png",
+        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodePairingCode.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/new-device-code-pairing-code.test.ts",
+        "task": "build-fjmtsm7y9g-new-device-code-pairing-code",
+        "uses": [
+          "Pairing code card"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-new-device-code-pairing-code",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Approval status and expiry",
+        "kind": "section",
+        "component": "NewDeviceCodeApprovalStatusAndExpiry",
+        "description": "A single status row with a small leading icon, the message 'Waiting for approval from a trusted device…', and the countdown 'Code expires in 4:32'.",
+        "image": "main-2.png",
+        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodeApprovalStatusAndExpiry.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/new-device-code-approval-status-and-expiry.test.ts",
+        "task": "build-fjmtsm7y9g-new-device-code-approval-status-and-expiry",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-new-device-code-approval-status-and-expiry",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Get a new code button",
+        "kind": "section",
+        "component": "NewDeviceCodeGetANewCodeButton",
+        "description": "A button labelled 'Get a new code' for requesting a replacement pairing code.",
+        "image": "main-3.png",
+        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodeGetANewCodeButton.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/new-device-code-get-anew-code-button.test.ts",
+        "task": "build-fjmtsm7y9g-new-device-code-get-anew-code-button",
+        "uses": [
+          "Action button"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-new-device-code-get-anew-code-button",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Instructions",
+        "kind": "section",
+        "component": "NewDeviceCodeInstructions",
+        "description": "A short paragraph telling the user to open Harness on a device they already use, which will ask them to type this code.",
+        "image": "main-4.png",
+        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodeInstructions.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/new-device-code-instructions.test.ts",
+        "task": "build-fjmtsm7y9g-new-device-code-instructions",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-new-device-code-instructions",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "This device row",
+        "kind": "section",
+        "component": "NewDeviceCodeThisDeviceRow",
+        "description": "A row with the label 'This device' and the device name 'harbor-mbp-2 (MacBook Pro, macOS)'.",
+        "image": "main-5.png",
+        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodeThisDeviceRow.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/new-device-code-this-device-row.test.ts",
+        "task": "build-fjmtsm7y9g-new-device-code-this-device-row",
+        "uses": [
+          "Label and value pair"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-new-device-code-this-device-row",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "NewDeviceCodePage",
+        "kind": "page",
+        "component": "NewDeviceCodePage",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/routes/(accounts-access)/devices/new/+page.svelte",
+        "test": "packages/hub/test/routes/new-device-code-page.test.ts",
+        "task": "build-fjmtsm7y9g-new-device-code-page",
+        "uses": [
+          "Heading and account line",
+          "Pairing code",
+          "Approval status and expiry",
+          "Get a new code button",
+          "Instructions",
+          "This device row"
+        ],
+        "reused": false,
+        "module": "hub.page.accounts-access-devices-new",
+        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
+        "scaffold": "atomic",
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3810,274 +4072,5 @@
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
       }
     ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "build-blocked",
-  "costUsd": 0,
-  "inventoryMinutes": 0.07786054566666667,
-  "taskBuild": {
-    "plan": "output/build-plans/NewDeviceCodePage/run-s9Ibfh",
-    "target": "packages/hub/src/routes/(accounts-access)/devices/new/+page.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "max",
-    "eyeModel": "claude-haiku-5-5:max",
-    "base": "698837e3f4f41f37c76fd79bf39a5cec77ccd6b4",
-    "changeOut": "/home/harness/.local/state/harness/build-a4wjkh-NewDeviceCodePage/.cache/harness/build-change/fjmtsm7y9g",
-    "feature": "build-fjmtsm7y9g",
-    "worker": "build-fjmtsm7y9g",
-    "parts": [
-      {
-        "name": "Card frame",
-        "kind": "component",
-        "component": "CardFrame",
-        "description": "Framed box (bordered or filled surface) that wraps a block of content; here it is the box around the pairing code.",
-        "image": "shared-0.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
-        "test": "packages/hub/test/components/shared-primitives/card-frame.test.ts",
-        "task": "build-fjmtsm7y9g-card-frame",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "CardFrame",
-          "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
-          "owner": "PrivateBrowsersPage",
-          "branch": "build/integration-4dec",
-          "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Pairing code card",
-        "kind": "component",
-        "component": "PairingCodeCard",
-        "description": "Specific card that shows the pairing code 482 913 as its only content.",
-        "image": "shared-1.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/PairingCodeCard.svelte",
-        "test": "packages/hub/test/components/shared-primitives/pairing-code-card.test.ts",
-        "task": "build-fjmtsm7y9g-pairing-code-card",
-        "uses": [
-          "Card frame"
-        ],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "PairingCodeCard",
-          "target": "packages/hub/src/components/shared-primitives/PairingCodeCard.svelte",
-          "owner": "NewDeviceCodePage",
-          "state": "build"
-        },
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness build prepare",
-            "result": "fail",
-            "costUsd": 0,
-            "detail": "The design's look could not be read for 3 of 11 parts of NewDeviceCodePage (NewDeviceCodePage, Heading and account line, Approval status and expiry): e4 is at 497,240 446x34 in the plan and at 484,240 472x34 in the approved artboard as it renders now, and 2 more of the plan's elements moved. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page NewDeviceCodePage) and build again.",
-            "cause": "contract",
-            "minutes": 1.6192158577833335
-          }
-        ],
-        "module": "hub.component.shared-primitives-pairing-code-card",
-        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
-        "scaffold": "atomic",
-        "sorted": {
-          "rule": "Spent 8",
-          "kind": "plan",
-          "action": "escalate",
-          "why": "the plan stopped it before any coder turn",
-          "rows": 1
-        },
-        "handoff": {
-          "evidence": "/home/harness/.local/state/harness/build-failures/fjmtsm7y9g/shared-1",
-          "doctor": "pq8akmsd0b",
-          "rows": 1
-        }
-      },
-      {
-        "name": "Action button",
-        "kind": "component",
-        "component": "TextButton",
-        "description": "Button with the visible label 'Get a new code'.",
-        "image": "shared-2.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/text-button.test.ts",
-        "task": "build-fjmtsm7y9g-text-button",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "TextButton",
-          "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
-          "owner": "s7weq1",
-          "branch": "share/s7weq1-textbutton-variants",
-          "commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Label and value pair",
-        "kind": "component",
-        "component": "LabelValuePair",
-        "description": "Pairs the label 'This device' with the value 'harbor-mbp-2 (MacBook Pro, macOS)'.",
-        "image": "shared-3.png",
-        "decision": "reuse",
-        "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-        "test": "packages/hub/test/components/shared-primitives/label-value-pair.test.ts",
-        "task": "build-fjmtsm7y9g-label-value-pair",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "reuse-existing",
-          "component": "LabelValuePair",
-          "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
-          "owner": "VaultSettingsPage",
-          "branch": "build/integration-4dec",
-          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
-          "state": "reuse"
-        },
-        "stages": [],
-        "existing": {}
-      },
-      {
-        "name": "Heading and account line",
-        "kind": "section",
-        "component": "NewDeviceCodeHeadingAndAccountLine",
-        "description": "The page title 'Enter this code on your iPhone or Mac', with the account line 'Personal account' directly beneath it.",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodeHeadingAndAccountLine.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/new-device-code-heading-and-account-line.test.ts",
-        "task": "build-fjmtsm7y9g-new-device-code-heading-and-account-line",
-        "uses": [],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-new-device-code-heading-and-account-line",
-        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Pairing code",
-        "kind": "section",
-        "component": "NewDeviceCodePairingCode",
-        "description": "The six-digit code shown as '482 913' in a large, prominent block below the heading and account line.",
-        "image": "main-1.png",
-        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodePairingCode.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/new-device-code-pairing-code.test.ts",
-        "task": "build-fjmtsm7y9g-new-device-code-pairing-code",
-        "uses": [
-          "Pairing code card"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-new-device-code-pairing-code",
-        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Approval status and expiry",
-        "kind": "section",
-        "component": "NewDeviceCodeApprovalStatusAndExpiry",
-        "description": "A single status row with a small leading icon, the message 'Waiting for approval from a trusted device…', and the countdown 'Code expires in 4:32'.",
-        "image": "main-2.png",
-        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodeApprovalStatusAndExpiry.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/new-device-code-approval-status-and-expiry.test.ts",
-        "task": "build-fjmtsm7y9g-new-device-code-approval-status-and-expiry",
-        "uses": [],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-new-device-code-approval-status-and-expiry",
-        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Get a new code button",
-        "kind": "section",
-        "component": "NewDeviceCodeGetANewCodeButton",
-        "description": "A button labelled 'Get a new code' for requesting a replacement pairing code.",
-        "image": "main-3.png",
-        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodeGetANewCodeButton.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/new-device-code-get-anew-code-button.test.ts",
-        "task": "build-fjmtsm7y9g-new-device-code-get-anew-code-button",
-        "uses": [
-          "Action button"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-new-device-code-get-anew-code-button",
-        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Instructions",
-        "kind": "section",
-        "component": "NewDeviceCodeInstructions",
-        "description": "A short paragraph telling the user to open Harness on a device they already use, which will ask them to type this code.",
-        "image": "main-4.png",
-        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodeInstructions.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/new-device-code-instructions.test.ts",
-        "task": "build-fjmtsm7y9g-new-device-code-instructions",
-        "uses": [],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-new-device-code-instructions",
-        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "This device row",
-        "kind": "section",
-        "component": "NewDeviceCodeThisDeviceRow",
-        "description": "A row with the label 'This device' and the device name 'harbor-mbp-2 (MacBook Pro, macOS)'.",
-        "image": "main-5.png",
-        "target": "packages/hub/src/components/planning-collaboration/NewDeviceCodeThisDeviceRow.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/new-device-code-this-device-row.test.ts",
-        "task": "build-fjmtsm7y9g-new-device-code-this-device-row",
-        "uses": [
-          "Label and value pair"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-new-device-code-this-device-row",
-        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "NewDeviceCodePage",
-        "kind": "page",
-        "component": "NewDeviceCodePage",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/routes/(accounts-access)/devices/new/+page.svelte",
-        "test": "packages/hub/test/routes/new-device-code-page.test.ts",
-        "task": "build-fjmtsm7y9g-new-device-code-page",
-        "uses": [
-          "Heading and account line",
-          "Pairing code",
-          "Approval status and expiry",
-          "Get a new code button",
-          "Instructions",
-          "This device row"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.page.accounts-access-devices-new",
-        "registered": "b65d7f6ac2308911fed148c5e1f8565d90a23e81",
-        "scaffold": "atomic"
-      }
-    ],
-    "concurrency": 12,
-    "reserveUsd": 0.25,
-    "featureAdded": true,
-    "sheet": {
-      "path": "/home/harness/.local/state/harness/build-a4wjkh-NewDeviceCodePage/.cache/harness/part-tester/NewDeviceCodePage/run-s9Ibfh/sheet.png"
-    }
   }
 }
