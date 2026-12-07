@@ -9,6 +9,14 @@ import type { PartReport } from './part-tester/partTester.types';
 export const lastVerdictFile = (judge: Pick<BuildJudge, 'out'>, part: BuildPart) =>
 	join(judge.out, `${partStem(part)}.last.md`);
 
+/**
+ * Pure: whether a round of this part ran before in this build or a continue of it: its code row
+ * is on the part's receipt. The tester folder is named by the plan run, not by the build, so
+ * before a build's first round of a part whatever lies there for it is another build's.
+ */
+export const roundBefore = (part: Pick<BuildPart, 'stages'>) =>
+	part.stages.some((row) => row.stage === 'code' && row.step !== undefined);
+
 /** Pure: what the brief says of that file: a round after a failed one starts from it. */
 export const lastVerdictRule = (judge: Pick<BuildJudge, 'out'>, part: BuildPart) =>
 	`Last round: if the file ${lastVerdictFile(judge, part)} exists, an earlier round of this part did not pass. Read it before you write anything: it lists each row that failed, as what was expected and what was seen, and names a picture of what that round built. Open that picture beside the design crop and fix those rows first.`;
