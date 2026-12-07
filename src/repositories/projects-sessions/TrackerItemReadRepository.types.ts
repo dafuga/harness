@@ -109,6 +109,7 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		task_type?: TrackerTaskType;
 		task_type_inferred?: boolean;
 		sensitive: boolean;
+		cloud_eligible?: boolean;
 		recurring: boolean;
 		every: string | null;
 		every_tz: string | null;

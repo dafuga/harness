@@ -9,6 +9,7 @@ import type {
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
 import { inactive, matchesRequest, minute, skip } from './launchEligibility';
+import { monitorCloudOutcome } from './cloudRunMonitor';
 import { failRun, finishRun, recordRun, reviseRun } from './runReceipt';
 
 export function monitorRun(
@@ -22,10 +23,21 @@ export function monitorRun(
 	const { item } = snapshot;
 	if (item?.deleted) return abandon(run, 'item deleted', clock.now);
 	if (item?.status === 'done') return monitorDone(snapshot, run, event, clock);
+	const cloud = monitorCloudOutcome(snapshot, run, event, clock);
+	if (cloud) return cloud;
 	const ended = monitorEndedSession(run, event, clock.now);
 	if (ended) return ended;
+	return monitorActiveRun(snapshot, run, event, clock);
+}
+
+function monitorActiveRun(
+	snapshot: TrackerDispatchSnapshot,
+	run: TrackerRunReceipt,
+	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>,
+	clock: { policy: TrackerDispatchPolicy; now: number }
+): TrackerDispatchDecision {
 	if (run.state === 'verifying') {
-		if (!item) return skip('held', 'item missing during verification');
+		if (!snapshot.item) return skip('held', 'item missing during verification');
 		return recordRun(reviseRun(run, { state: 'running' }));
 	}
 	return monitorRunning(snapshot, run, event, clock);
@@ -97,9 +109,24 @@ function monitorRunning(
 	}
 	if (event.session === 'exited' || event.exitCode != null)
 		return finishExitedRun(snapshot, run, event, clock);
+	const cloud = cloudIdentityUpdate(run, event);
+	if (cloud) return cloud;
 	// The session is still alive here, so ending the run could start a second one beside it.
 	const overdue = overdueReason(run, item, event, clock);
 	return skip('held', overdue ? overdue + liveOverdueSuffix : 'run still active');
+}
+
+function cloudIdentityUpdate(
+	run: TrackerRunReceipt,
+	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>
+) {
+	if (!event.cloudSessionId || event.cloudSessionId === run.cloud_session_id) return undefined;
+	return recordRun(
+		reviseRun(run, {
+			cloud_session_id: event.cloudSessionId,
+			...(event.cloudUrl && { cloud_url: event.cloudUrl })
+		})
+	);
 }
 
 export const liveOverdueSuffix = '; its session is still alive';

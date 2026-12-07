@@ -16,6 +16,8 @@ const fleetAliases = new Map([
 	['mb2', 'harbor-mbp-2'],
 	['box', 'grok-box']
 ]);
+export const trackerCloudNode = 'claude-cloud';
+const cloudAliases = new Map([['cloud', trackerCloudNode]]);
 export const trackerFleetNodes = [...fleetAliases.values(), 'dcnuc3'];
 
 export function trackerNodeNames(node: string, hub: boolean): string[] {
@@ -35,18 +37,19 @@ export function canonicalNode(
 	policy: Pick<TrackerDispatchPolicy, 'resolveHost'>
 ): string {
 	const node = name.trim().toLowerCase();
-	return fleetAliases.get(node) ?? policy.resolveHost?.(node) ?? node;
+	return cloudAliases.get(node) ?? fleetAliases.get(node) ?? policy.resolveHost?.(node) ?? node;
 }
 
 export function knownNode(name: string, policy: TrackerDispatchPolicy): boolean {
-	const known = [...fleetAliases.keys(), ...trackerFleetNodes, policy.node];
+	const known = [...fleetAliases.keys(), ...trackerFleetNodes, ...cloudAliases.keys(), trackerCloudNode, policy.node];
 	return known.includes(name) || Boolean(policy.resolveHost?.(name));
 }
 
 export function ownsLaunch(intent: TrackerLaunchIntent, policy: TrackerDispatchPolicy): boolean {
-	return intent.target
-		? canonicalNode(intent.target, policy) === canonicalNode(policy.node, policy)
-		: policy.hub === true;
+	if (!intent.target) return policy.hub === true;
+	const target = canonicalNode(intent.target, policy);
+	if (target === trackerCloudNode) return policy.cloudEnabled === true;
+	return target === canonicalNode(policy.node, policy);
 }
 
 export function inactive(item: Pick<TrackerDispatchItem, 'deleted' | 'status'>) {

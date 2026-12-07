@@ -8,6 +8,7 @@ import type { TrackerHostSession } from './trackerHostLaunch.types';
 import { trackerHostStartupEvent, trackerItemStatus } from './trackerHostLaunchPort';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { contextCloseKey } from './trackerContextHandoff';
+import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { isContextCheckpoint } from './trackerWatchdogContext';
 
 export function recordedHostEvent(
@@ -17,13 +18,15 @@ export function recordedHostEvent(
 		sessions,
 		items,
 		store,
-		legacySession
+		legacySession,
+		now
 	}: {
 		key: string;
 		sessions: readonly TrackerHostSession[];
 		items: TrackerItemReadRepository;
 		store: TrackerPersistenceService;
 		legacySession: (run: TrackerRunReceipt) => TrackerHostSession | undefined;
+		now?: number;
 	}
 ): TrackerDispatchEvent | undefined {
 	const session = run.host_session_id
@@ -33,18 +36,48 @@ export function recordedHostEvent(
 			);
 	if (run.state === 'queued') return trackerHostStartupEvent(session);
 	if (!session || session.id !== (run.host_session_id ?? run.session_id))
-		return run.outcome === 'blocked'
-			? answeredClosedBlock(run, items)
-			: missingSessionEvent(run, items);
-	if (run.outcome === 'blocked' && session.state === 'live') return { type: 'resume', session };
-	if (run.outcome === 'blocked') return answeredClosedBlock(run, items);
+		return run.outcome === 'blocked' ? answeredClosedBlock(run, items) : missingSessionEvent(run, items);
+	if (run.outcome === 'blocked')
+		return session.state === 'live' ? { type: 'resume', session } : answeredClosedBlock(run, items);
+	recordCloudAlertIfPresent(store, run, session, now);
 	return {
 		type: 'monitor',
 		session: session.state,
 		activityAt: session.activityAt,
 		exitCode: session.exitCode,
 		diagnostic: session.diagnostic,
-		contextHandoff: confirmedContextHandoff(run, session, store, items)
+		contextHandoff: confirmedContextHandoff(run, session, store, items),
+		...cloudMonitorFields(session)
+	};
+}
+
+function recordCloudAlertIfPresent(
+	store: TrackerPersistenceService,
+	run: TrackerRunReceipt,
+	session: TrackerHostSession,
+	now?: number
+) {
+	if (!session.cloudAlert) return;
+	recordWatchdogAlert(
+		store,
+		{
+			itemId: run.item_id,
+			kind: 'cloud-alert',
+			reason: session.cloudAlert,
+			identity: `${run.id}:cloud-alert`
+		},
+		now ?? Date.now()
+	);
+}
+
+function cloudMonitorFields(session: TrackerHostSession) {
+	return {
+		...(session.usage && { usage: session.usage }),
+		...(session.cloudSessionId && { cloudSessionId: session.cloudSessionId }),
+		...(session.cloudUrl && { cloudUrl: session.cloudUrl }),
+		...(session.cloudOutcome && { cloudOutcome: session.cloudOutcome }),
+		...(session.cloudSummary && { cloudSummary: session.cloudSummary }),
+		...(session.cloudReason && { cloudReason: session.cloudReason })
 	};
 }
 

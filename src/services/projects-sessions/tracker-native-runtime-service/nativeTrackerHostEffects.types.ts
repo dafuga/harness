@@ -30,12 +30,22 @@ export interface TrackerHostEffects {
 	adapter?: TrackerHostAdapterConfig & { leaseFile: string };
 }
 
+export interface TrackerCloudLaunchConfig {
+	enabled?: boolean;
+	maxConcurrent?: number;
+	haikuMaxConcurrent?: number;
+	environment?: string;
+	permissionMode?: 'dontAsk' | 'acceptEdits' | 'auto' | 'plan';
+}
+
 export type TrackerHostLaunchConfig = TrackerHostResourceLimits & {
 	maxConcurrent?: number;
 	/** Optional explicit non-Harbor session ceiling on MB2. */
 	nonHarborSessionLimit?: number;
 	legacyRunDirectory?: string;
 	repositories: Record<string, TrackerHostRepository>;
+	/** Claude Code cloud execution configuration and concurrency caps. */
+	cloud?: TrackerCloudLaunchConfig;
 	/** No Codex starts before this ISO time. */
 	codexPausedUntil?: string;
 	/** Due tasks launch at their time unless this is false. */

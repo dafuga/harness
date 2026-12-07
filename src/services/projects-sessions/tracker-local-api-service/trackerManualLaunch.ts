@@ -65,13 +65,13 @@ function planTrackerExplicitLaunch(
 	context: TrackerItemMutationContext
 ) {
 	guardManualLaunch(item);
-	const { project, repo, computer, model, sensitive } = body;
+	const { project, repo, computer, model, sensitive, cloud_eligible } = body;
 	const reset = item.status === 'blocked' || item.status === 'done';
 	const plan = planTrackerItemMutation(
 		{
 			action: 'update',
 			item,
-			body: { project, repo, computer, model, sensitive, auto: true }
+			body: { project, repo, computer, model, sensitive, cloud_eligible, auto: true }
 		},
 		context
 	);

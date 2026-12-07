@@ -5,6 +5,12 @@ import {
 	freeHostSessionSlots,
 	trackerHostAdmission
 } from './trackerHostAdmission';
+import {
+	chooseCloudHost,
+	cloudHostConfigured,
+	isCloudTarget,
+	trackerCloudCapacity
+} from './trackerCloudAdmission';
 import { TrackerHostResourceAdapter } from '../../../adapters/projects-sessions/TrackerHostResourceAdapter';
 import { trackerHostLaunchPort } from './trackerHostLaunchPort';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
@@ -49,14 +55,19 @@ export function trackerHostLaunch(
 	} = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
 	const { adapter } = effects;
-	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
+	const driver = trackerHostLaunchPort(
+		config,
+		effects.workerClient,
+		effects.transcriptRoots,
+		effects.now
+	);
 	const node = canonicalNode(store.node, {});
 	const repositories = new Map(
 		Object.entries(config.repositories).map(([project, route]) => [project.toLowerCase(), route])
 	);
-	const opsWorkdir = 'managed' in config ? config.managed.opsWorkdir : undefined;
 	const hostResources =
 		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
+	const opsWorkdir = 'managed' in config ? config.managed.opsWorkdir : undefined;
 	const routeFor = (item: TrackerHostRouteItem) =>
 		approvedRoute(item, repositories, node, opsWorkdir);
 	const host = trackerHostRunner(store, driver, routeFor, {
@@ -74,18 +85,32 @@ export function trackerHostLaunch(
 			now: effects.now
 		}),
 		sessions: host.sessions,
-		policy: {
-			timezone: 'Europe/Lisbon',
-			recoverDroppedSessions: effects.recoverDroppedSessions,
-			automaticEnabled: effects.automaticEnabled,
-			chooseHost: chooseTrackerHost(routeFor, node),
-			localRepoAvailable: (item) => Boolean(routeFor(item)),
-			opsWorkdirAvailable: (item) => 'workdir' in (routeFor(item) ?? {}),
-			admit: trackerHostAdmission(store, { ...effects, config, routeFor, hostResources }),
-			providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
-			...trackerHostModelPolicy(store, config, { ...effects, routeFor })
-		},
+		policy: hostDispatchPolicy(store, config, effects, { routeFor, node, hostResources }),
 		...hostDueSchedule(config, adapter)
+	};
+}
+
+function hostDispatchPolicy(
+	store: TrackerPersistenceService,
+	config: TrackerHostLaunchConfig,
+	effects: NonNullable<Parameters<typeof trackerHostLaunch>[2]>,
+	{
+		routeFor,
+		node,
+		hostResources
+	}: { routeFor: TrackerHostRoute; node: string; hostResources?: TrackerHostResources }
+) {
+	return {
+		timezone: 'Europe/Lisbon',
+		recoverDroppedSessions: effects.recoverDroppedSessions,
+		automaticEnabled: effects.automaticEnabled,
+		chooseHost: chooseTrackerHost(routeFor, node, config),
+		cloudEnabled: cloudHostConfigured(config),
+		localRepoAvailable: (item: TrackerHostRouteItem) => Boolean(routeFor(item)),
+		opsWorkdirAvailable: (item: TrackerHostRouteItem) => 'workdir' in (routeFor(item) ?? {}),
+		admit: trackerHostAdmission(store, { ...effects, config, routeFor, hostResources }),
+		providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
+		...trackerHostModelPolicy(store, config, { ...effects, routeFor })
 	};
 }
 
@@ -129,17 +154,21 @@ function trackerCapacityRunner(
 		},
 		capacity: () => ({
 			freeSlots: freeHostSessionSlots(store, config, hostResources),
-			projects: adapterProjectCapacity(config, repositories)
+			projects: adapterProjectCapacity(config, repositories),
+			cloud: trackerCloudCapacity(store, config, now?.())
 		})
 	};
 }
 
 function chooseTrackerHost(
 	routeFor: TrackerHostRoute,
-	node: string
+	node: string,
+	config: TrackerHostLaunchConfig
 ): TrackerDispatchPolicy['chooseHost'] {
-	return (item, { requestedNode }) => {
+	return (item, { source, requestedNode }) => {
 		const route = routeFor(item);
+		if (requestedNode && isCloudTarget(requestedNode))
+			return chooseCloudHost(config, route, item, source);
 		if (!route || (requestedNode && canonicalNode(requestedNode, {}) !== node)) {
 			return {
 				node: null,

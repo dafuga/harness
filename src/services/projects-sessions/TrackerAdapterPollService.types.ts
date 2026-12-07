@@ -142,6 +142,9 @@ export interface TrackerAdapterEvent {
 	time: number;
 	note: string;
 	state?: TrackerAdapterRemoteState;
+	itemStatus?: 'done' | 'blocked';
+	blockedReason?: string;
+	alert?: string;
 	nudge?: boolean;
 }
 

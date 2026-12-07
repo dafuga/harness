@@ -51,6 +51,8 @@ export function serializeTrackerItem(
 		...launchFields(row, now),
 		model: nullIfEmpty(row.model),
 		sensitive: Boolean(Number(row.sensitive)),
+		...(row.cloud_eligible !== null &&
+			row.cloud_eligible !== undefined && { cloud_eligible: Boolean(Number(row.cloud_eligible)) }),
 		...recurrenceFields(row),
 		owner: row.owner,
 		agent: row.agent,

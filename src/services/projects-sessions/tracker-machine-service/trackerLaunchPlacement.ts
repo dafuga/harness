@@ -9,9 +9,14 @@ import {
 	sizeOf,
 	trackerTaskRoute
 } from '../../../utils/agents-providers/classifyTrackerTask';
+import {
+	isHaikuModel,
+	trackerCloudHold
+} from '../../../utils/projects-sessions/trackerCloudEligibility';
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
+import { trackerCloudNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
 
 const runnerAge = 120_000;
@@ -36,13 +41,15 @@ export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undef
  * Returns undefined when none is known to fit, or when the task names a local checkout.
  */
 export function trackerLaunchPlacement(
-	item: TrackerModelItem & { repo?: string | null },
+	item: TrackerModelItem & { repo?: string | null; cloud_eligible?: boolean },
 	view: TrackerFleetView,
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): TrackerPlacedLaunch | undefined {
 	if (item.repo) return undefined;
 	const project = (item.project ?? item.agent)?.toLowerCase();
 	if (!project) return undefined;
+	const cloud = cloudPlacement(item, project, view, reserved);
+	if (cloud) return cloud;
 	const sessionSlots = launcherNodes(
 		view,
 		{ project, onlyNode: trackerDesktopLaunchHost(item) },
@@ -68,12 +75,64 @@ export function trackerLaunchPlacement(
 	};
 }
 
-function pickedCli(item: TrackerModelItem, now: number): string | undefined {
+function cloudPlacement(
+	item: TrackerModelItem & { repo?: string | null; cloud_eligible?: boolean },
+	project: string,
+	view: TrackerFleetView,
+	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
+): TrackerPlacedLaunch | undefined {
+	if (trackerDesktopLaunchHost(item) || trackerCloudHold(item, { requireFlag: true }))
+		return undefined;
+	const now = view.now();
+	const model = pickedRung(item, now, { claudePreferredUntil: new Date(now + 60_000).toISOString() });
+	if (model?.cli !== 'claude') return undefined;
+	const reservedCloud = reserved?.get(trackerCloudNode)?.sessions ?? 0;
+	const ready = view
+		.samples()
+		.some((value) => hasCloudCapacitySample(value, { project, now, reservedCloud, haiku: isHaikuModel(model.model) }));
+	return ready
+		? { node: trackerCloudNode, why: 'cloud_eligible task placed on Claude cloud', demand: { cores: 0, ramGB: 0 } }
+		: undefined;
+}
+
+function hasCloudCapacitySample(
+	value: unknown,
+	{
+		project,
+		now,
+		reservedCloud,
+		haiku
+	}: { project: string; now: number; reservedCloud: number; haiku: boolean }
+): boolean {
+	const fresh = (at?: string | null) => Boolean(at) && Math.abs(now - Date.parse(at!)) <= runnerAge;
+	const sample = trackerMachineSample.safeParse(value).data;
+	if (!sample || !fresh(sample.at)) return false;
+	const { enabled, last_error, last_tick_at, capacity } = sample.runner;
+	const cloud = capacity?.cloud;
+	if (!enabled || last_error || !fresh(last_tick_at) || !capacity?.projects[project]) return false;
+	return hasFreeCloudSlots(cloud, reservedCloud, haiku);
+}
+
+function hasFreeCloudSlots(
+	cloud: { enabled: boolean; freeSlots: number; haikuFreeSlots: number } | undefined,
+	reservedCloud: number,
+	haiku: boolean
+): boolean {
+	if (!cloud?.enabled) return false;
+	const slots = cloud.freeSlots - reservedCloud;
+	return slots > 0 && (!haiku || cloud.haikuFreeSlots - reservedCloud > 0);
+}
+
+function pickedRung(item: TrackerModelItem, now: number, extra: { claudePreferredUntil?: string } = {}) {
 	try {
-		return pickTrackerModel(item, { now }).rung.cli;
+		return pickTrackerModel(item, { now, ...extra }).rung;
 	} catch {
 		return undefined;
 	}
+}
+
+function pickedCli(item: TrackerModelItem, now: number): string | undefined {
+	return pickedRung(item, now)?.cli;
 }
 
 function launcherNodes(

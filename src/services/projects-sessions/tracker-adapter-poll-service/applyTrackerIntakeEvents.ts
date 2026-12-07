@@ -12,6 +12,7 @@ import type {
 	TrackerAdapterIntakeRecord
 } from '../TrackerAdapterPollService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { trackerEventFields } from './commitTrackerIntake';
 
 export function applyTrackerIntakeEvents(
@@ -73,6 +74,17 @@ export function applyTrackerIntakeEvent(
 		repository.saveEvent(link, event.id);
 		if (event.state) repository.saveState(link, event.state);
 	});
+	if (event.alert)
+		recordWatchdogAlert(
+			store,
+			{
+				itemId: link.item_id,
+				kind: 'cloud-alert',
+				reason: event.alert,
+				identity: `${link.source_id}:${event.id}:cloud-alert`
+			},
+			event.time
+		);
 	return true;
 }
 

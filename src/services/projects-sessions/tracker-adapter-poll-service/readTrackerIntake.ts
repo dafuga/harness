@@ -1,4 +1,5 @@
 // @harness-uid u_wlip653voz
+import { parseTrackerCloudReport } from '../../../utils/projects-sessions/trackerCloudReport';
 import type { TrackerAdapterSource } from '../../../repositories/projects-sessions/TrackerAdapterRepository.types';
 import type {
 	TrackerAdapterAction,
@@ -137,7 +138,7 @@ function commentIntake(
 	const notesOnly = !dryRun && !commentsOnly;
 	return async (comment: TrackerGithubComment, event: TrackerAdapterCommentEvent) => {
 		const login = comment.user?.login?.toLowerCase();
-		if (followUp && isMaintainerComment(source, comment, login)) return { events: 0 };
+		if (followUp && ignoreMaintainerComment(source, comment, login)) return { events: 0 };
 		if (processFollowUp && followUp && trackerTesterLogin(followUp, login))
 			return { events: 0, action: await processFollowUp(comment, event) };
 		const link = notesOnly && repository.linkByKey(source.id, event.key);
@@ -153,6 +154,17 @@ export function trackerTesterLogin(rule: TrackerGithubFollowUpPolicy, actor?: st
 		[rule.author, ...(rule.additionalAuthors ?? [])].some(
 			(login) => githubAccountLogin(login) === githubAccountLogin(actor)
 		)
+	);
+}
+
+function ignoreMaintainerComment(
+	source: TrackerAdapterSource,
+	comment: TrackerGithubComment,
+	login: string | undefined
+): boolean {
+	return (
+		!parseTrackerCloudReport(comment.body ?? '') &&
+		isMaintainerComment(source, comment, login)
 	);
 }
 

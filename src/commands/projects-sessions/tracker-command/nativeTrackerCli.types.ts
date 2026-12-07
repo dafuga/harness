@@ -88,6 +88,7 @@ export interface NativeTrackerItemDetail extends NativeTrackerItem {
 	launch_target?: string;
 	model?: string;
 	sensitive?: boolean;
+	cloud_eligible?: boolean;
 	launch_status?: { computer: string | null; reason: string };
 	runs?: NativeTrackerListedRun[];
 	created_at?: string;

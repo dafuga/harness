@@ -6,6 +6,7 @@ import type {
 	TrackerDispatchSnapshot,
 	TrackerLaunchIntent,
 	TrackerLaunchOptions,
+	TrackerLaunchPick,
 	TrackerLaunchRequest
 } from '../TrackerDispatcherService.types';
 import {
@@ -98,7 +99,9 @@ function repeatedRequest(
 	const sameOptions =
 		(['project', 'repo', 'model'] as const).every(
 			(key) => (updated[key] ?? null) === (item[key] ?? null)
-		) && Boolean(updated.sensitive) === Boolean(item.sensitive);
+		) &&
+		Boolean(updated.sensitive) === Boolean(item.sensitive) &&
+		Boolean(updated.cloud_eligible) === Boolean(item.cloud_eligible);
 	if (sameTarget && sameOptions) return { result: { status: 'existing', intent } };
 	return skip(
 		'conflict',
@@ -137,7 +140,7 @@ function dueIntent(
 	if (snapshot.runs.some((run) => run.auto_token === token))
 		return skip('conflict', 'launch token was already used');
 	const choice = selectDueLaunch(item, dueOwner(item, due, policy), policy);
-	if (!choice.pick) return skip('held', choice.reason);
+	if (!('pick' in choice)) return skip('held', choice.reason);
 	const decision = writeIntent({
 		token,
 		target: choice.target,
@@ -154,7 +157,9 @@ export function previewDueLaunch(
 	snapshot: TrackerDispatchSnapshot,
 	policy: TrackerDispatchPolicy,
 	now: number
-) {
+):
+	| { reason: string }
+	| { target: string; pick: TrackerLaunchPick; reason: string; transferred: boolean } {
 	const { item, due } = snapshot;
 	if (!item || inactive(item)) return { reason: 'item is missing or inactive' };
 	const hold =
@@ -170,21 +175,22 @@ function selectDueLaunch(
 	item: TrackerDispatchItem,
 	owner: string | null,
 	policy: TrackerDispatchPolicy
-) {
+):
+	| { reason: string }
+	| { target: string; pick: TrackerLaunchPick; reason: string; transferred: boolean } {
 	const choice = chooseDueTarget(item, owner, policy);
 	if (!choice.node) return { reason: choice.why };
 	const pick = policy.pickModel(item, choice.node);
 	if ('error' in pick) return { reason: pick.error };
 	const held =
 		choice.node === policy.node ? policy.providerHold?.(pick.rung.cli, pick.rung.model) : null;
-	return held
-		? { reason: held }
-		: ({
-				target: choice.node,
-				pick,
-				reason: choice.why,
-				transferred: choice.transferred
-			} as const);
+	if (held) return { reason: held };
+	return {
+		target: choice.node,
+		pick,
+		reason: choice.why,
+		transferred: choice.transferred
+	} as const;
 }
 
 function dueIntentHold(

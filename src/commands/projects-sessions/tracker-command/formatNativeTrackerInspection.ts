@@ -135,6 +135,7 @@ function launchSettings(item: NativeTrackerItemDetail): string[] {
 		.filter(([, value]) => Boolean(value))
 		.map(([key, value]) => `${key} ${value}`);
 	if (item.sensitive) fields.push('sensitive');
+	if (item.cloud_eligible) fields.push('cloud-eligible');
 	return fields;
 }
 

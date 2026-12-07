@@ -38,6 +38,19 @@ const watchdogPolicy = {
 };
 const checkpoint = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/);
 
+const cloudLaunchPolicy = z
+	.strictObject({
+		enabled: z.boolean().optional(),
+		maxConcurrent: z.int().positive().max(100).optional(),
+		haikuMaxConcurrent: z.int().positive().max(100).optional(),
+		environment: z
+			.string()
+			.regex(/^ccpool_\w{6,64}$/)
+			.optional(),
+		permissionMode: z.enum(['dontAsk', 'acceptEdits', 'auto', 'plan']).optional()
+	})
+	.optional();
+
 const launchPolicy = {
 	maxConcurrent: z.int().positive().max(500).optional(),
 	nonHarborSessionLimit: z.int().positive().max(500).optional(),
@@ -45,6 +58,7 @@ const launchPolicy = {
 	...trackerRunLimits,
 	minAvailableMemMB: z.int().positive().optional(),
 	minFreeDiskGB: z.number().positive().optional(),
+	cloud: cloudLaunchPolicy,
 	repositories: z.record(
 		z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/),
 		z.strictObject({
