@@ -135,8 +135,9 @@
           "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
           "owner": "PrivateBrowsersPage",
           "branch": "build/integration-4dec",
-          "commit": "d14742bc874b0ceeb208f2875cecd93d5b9efa9c",
-          "state": "reuse"
+          "commit": "8fcdddff2a845848350296108566e9ec7cd1588d",
+          "state": "reuse",
+          "published": true
         },
         "action": "edit",
         "extended": "NewDeviceCodePage",
@@ -173,7 +174,8 @@
         "checkpoint": "a82ff61e9680ba90a96fb123387ee16f91d3df23",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "06e7c2c6cfd43bd0ee9d287dfbf12460b0d26897"
       },
       {
         "name": "Pairing code card",
@@ -390,8 +392,9 @@
           "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
           "owner": "VaultSettingsPage",
           "branch": "build/integration-4dec",
-          "commit": "45dadf975972312bf196cd7a3283e806a1acb5b0",
-          "state": "reuse"
+          "commit": "ca7890cde503c697f6f33665e42be702ad719c66",
+          "state": "reuse",
+          "published": true
         },
         "action": "edit",
         "extended": "NewDeviceCodePage",
@@ -428,7 +431,8 @@
         "checkpoint": "21040ceb7f955a4c58e275badff7825c266e961b",
         "way": "write",
         "step": "haiku-write-1",
-        "computer": "dcnuc3"
+        "computer": "dcnuc3",
+        "landed": "06e7c2c6cfd43bd0ee9d287dfbf12460b0d26897"
       },
       {
         "name": "Heading and account line",
