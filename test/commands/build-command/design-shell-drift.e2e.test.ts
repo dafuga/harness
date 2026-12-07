@@ -8,6 +8,13 @@ import {
 	loadSharedShell,
 	renderSharedShell
 } from '../../../src/commands/development-tooling/build-command/designSharedShell';
+import { withArtboardPage } from '../../../src/commands/development-tooling/build-command/designReferenceRender';
+import { reviewPrompt } from '../../../src/commands/development-tooling/build-command/designSelfCheckReview';
+import {
+	findTopHeaderBox,
+	shellPixelProblems
+} from '../../../src/commands/development-tooling/build-command/designShellPixelCheck';
+import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import { withTempDir } from '../../support/temporary';
 import { pageFixtureDraw } from './designPageDrawFixture';
 
@@ -136,3 +143,86 @@ test(
 		}),
 	90_000
 );
+
+const multiRowPhoneInner =
+	'<style>.vp{padding:16px;background:var(--hx-color-background)}.hd{padding:0;display:flex;flex-direction:column;gap:10px}' +
+	'.hd h1{margin:0;font-size:20px;line-height:24px}.sb{height:44px;border-radius:10px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface-card)}' +
+	'.act{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{height:44px;border-radius:10px;background:var(--hx-color-surface-card);border:1px solid var(--hx-color-border)}' +
+	'.pri{background:var(--hx-color-primary);color:var(--hx-color-primary-contrast)}</style>' +
+	'<div class="vp"><header class="hd"><h1>Vault</h1><div role="search" class="sb">Search</div><div class="act"><button class="btn">Lock</button><button class="btn pri">Add</button></div></header></div>';
+
+const phoneSnap = (top: Awaited<ReturnType<typeof findTopHeaderBox>>) => ({
+	artboard: 'Phone',
+	width: 390,
+	height: 844,
+	...top,
+	notes: [],
+	cards: [],
+	actions: [],
+	statusChips: [],
+	topIconBadges: [],
+	navItems: [],
+	activeNavItems: [],
+	topNavItems: [],
+	tabItems: [],
+	activeTabItems: [],
+	searchBoxes: [],
+	statusBlocks: [],
+	lists: [],
+	bodyText: 'Vault'
+});
+
+test('shellPixelProblems passes multi-row Phone header on canvas background with full-width search and action rows', async () => {
+	const shell = await loadSharedShell(repoRoot);
+	const size = { width: 390, height: 844 };
+	const { html } = composeSharedShellArtboard(
+		shell,
+		'VaultEntriesPage',
+		{ layout: 'phone', size },
+		multiRowPhoneInner
+	);
+	const browser = await (await loadChromium(repoRoot)).launch();
+	try {
+		const { bytes, top } = await withArtboardPage(
+			browser,
+			{ html, size, theme: 'light' },
+			async (p) => ({
+				bytes: await p.screenshot(),
+				top: await findTopHeaderBox(p)
+			})
+		);
+		const shot = {
+			artboard: 'Phone',
+			theme: 'light' as const,
+			path: 'Phone.light.png',
+			bytes,
+			sha256: '0',
+			...size
+		};
+		const snap = phoneSnap(top);
+		expect(
+			await shellPixelProblems(
+				{ browser, root: repoRoot, target: 'the page VaultEntriesPage' },
+				[shot],
+				[snap]
+			)
+		).toEqual([]);
+		const prompt = await reviewPrompt(
+			{
+				session: {} as never,
+				browser,
+				service: {} as never,
+				root: repoRoot,
+				canvas: 'v',
+				target: 'the page VaultEntriesPage',
+				round: 0
+			},
+			[shot],
+			[snap],
+			'phone'
+		);
+		expect(prompt).toMatch(/quiet muted connection\/sync status line below the main piece/i);
+	} finally {
+		await browser.close();
+	}
+}, 60_000);
