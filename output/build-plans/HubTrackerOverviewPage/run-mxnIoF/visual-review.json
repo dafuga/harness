@@ -1,0 +1,136 @@
+[
+  {
+    "name": "HubTrackerOverviewPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Whole page is visible: sidebar with logo and all nav items, Projects heading, New project button, All/Active tabs, and all ten project cards with their edges intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "66fa88ae797b59c388f35893312c059ec20e09d3d25abdc27a044bfffb355fe4",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "148022069b2d5bcae32c35564c2f2b3a148733783471a9343dfc779471028671"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e52"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e52.",
+    "sha256": "b3b58b97addbfa5dcf284672b28364da3ede1c372eb44cbb2cedd286cf613a4a"
+  },
+  {
+    "name": "Project list",
+    "image": "main-0.png",
+    "elementIds": [
+      "e61"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "Shows the whole list: all ten project cards in two rows of five (Harness through RNG), each with its tile, name and status line where drawn. The grid's outer edges and corners are complete on all sides, and no heading or other neighbouring part appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7d7f27d0d3ff73625bdf3288cdbc529302b1d5a55f1dcecd95b01a89ba4a4128",
+    "priorFailures": [
+      "clipped: Crop shows only the first four cards (Harness, Fluora, BuildFlexity, Elan). The description names ten cards in total, and the six others (Nudge, Harbor, Stepwise, Novaylo, Entrywise, RNG) lie beside the crop, so the section is incomplete."
+    ],
+    "retries": []
+  },
+  {
+    "name": "SegmentedControl",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e59",
+      "e60"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Both the selected All pill and the Active control are fully visible with their text; nothing else appears beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "93fcd0c2534acdd635bbc3d0bc83e3874be1f840d933120ba0abf2fca3f2efb7",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "CardFrame",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The complete rounded card border shows on all four sides, holding the H tile, Harness name and Active badge; only a small margin surrounds it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "ProjectCard",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "Shows one complete card frame with its H monogram tile, the Harness name and the Active status badge. All four edges and corners sit inside the crop with only a small margin, and no neighbouring card or list content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2139b58026ed7122c1d89825bab41e92ecbe97bdbcb3b61e6a561df673dbfb58",
+    "priorFailures": [
+      "clipped: Only the H monogram tile is visible; the card frame, the project name and the status badge are missing, so the card body is absent."
+    ],
+    "retries": []
+  },
+  {
+    "name": "ProjectMonogram",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e63"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole rounded H tile is shown with its letter centred and only a small margin around it; no other content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "eeaa4b1678eaca9b7696ddba4730cd52c4ee2a5ff0118c34d39ee5eeef25edde",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "StatusBadge",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The green dot and the full Active text are both visible with nothing else beside them; the rest of the crop is plain background.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c4ecc24c635243f72538cb3f43ccf11e8c22cefde0892b64e17415f078b6ba14",
+    "priorFailures": [],
+    "retries": []
+  }
+]

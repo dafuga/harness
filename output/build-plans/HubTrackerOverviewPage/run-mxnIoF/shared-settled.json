@@ -1,0 +1,53 @@
+{
+  "components": [
+    {
+      "name": "StatusFilterChip",
+      "description": "All and Active filter controls above the project cards. Each control filters the project list by status.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "reuse",
+      "library": "StatusFilterChip"
+    },
+    {
+      "name": "CardFrame",
+      "description": "Square card surface, about 216x216, that holds each project in the list.",
+      "usedBy": [
+        "ProjectCard"
+      ],
+      "decision": "reuse",
+      "library": "CardFrame"
+    },
+    {
+      "name": "ProjectCard",
+      "description": "Repeated project card in the list: monogram tile, project name, and an optional status badge inside a card frame. The Elan card shows only its name, with no status badge.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "ProjectMonogram",
+      "description": "40x40 tile showing the project's first letter (H, F, B, E) in place of an icon.",
+      "usedBy": [
+        "ProjectCard"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "StatusBadge",
+      "description": "Small status label with a leading 8x8 dot and the text \"Active\" under the project name.",
+      "usedBy": [
+        "ProjectCard"
+      ],
+      "decision": "reuse",
+      "library": "StatusBadge"
+    }
+  ],
+  "notes": [
+    "ProjectCard: library set to none, decision new",
+    "ProjectMonogram: library set to none, decision new"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Project list",
+      "image": "main-0.png",
+      "elementIds": [
+        "e62",
+        "e68",
+        "e74",
+        "e80"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "clipped",
+      "reason": "Crop shows only the first four cards (Harness, Fluora, BuildFlexity, Elan). The description names ten cards in total, and the six others (Nudge, Harbor, Stepwise, Novaylo, Entrywise, RNG) lie beside the crop, so the section is incomplete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c6e543aa36f96eab70b682a068d9d01a3a6030338dc8a795cb3e42931b0ed6ae",
+      "priorFailures": [
+        "clipped: Crop shows only the first four cards (Harness, Fluora, BuildFlexity, Elan). The description names ten cards in total, and the six others (Nudge, Harbor, Stepwise, Novaylo, Entrywise, RNG) lie beside the crop, so the section is incomplete."
+      ],
+      "retries": []
+    },
+    {
+      "name": "ProjectCard",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e63"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "clipped",
+      "reason": "Only the H monogram tile is visible; the card frame, the project name and the status badge are missing, so the card body is absent.",
+      "model": "claude-haiku-5-5",
+      "sha256": "eeaa4b1678eaca9b7696ddba4730cd52c4ee2a5ff0118c34d39ee5eeef25edde",
+      "priorFailures": [
+        "clipped: Only the H monogram tile is visible; the card frame, the project name and the status badge are missing, so the card body is absent."
+      ],
+      "retries": []
+    }
+  ]
+}

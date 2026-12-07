@@ -1,0 +1,64 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES (stores, API clients, data sources, helpers, actions, controllers) needed by THIS region slice. Do NOT list individual UI fields or labels. Return only new cohesive modules not already listed (or empty array if already covered).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; Only list page-specific content sections in Step 2 and reusable UI controls in Step 3 — a part is either page-specific or shared, never both. Ignore hidden dialogs and other screens. Do not speculate about implementation. Never use forbidden \"pairing\" wording in any module, section, or component name (use \"device code\" or \"sign-in code\" instead).\nPage HubTrackerOverviewPage outline: div; ul (10 li items)\nRegion 1/2 (div):\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne51|e1|main||||1224x600\ne57|e51|div||||1224x40\ne58|e57|div|tablist|||120x40\ne59|e58|div|tab||All|48x32\ne60|e58|div|tab||Active|64x32\ne61|e51|ul||||1224x472\ne62|e61|li||||216x216\ne63|e62|span|||H|40x40\ne64|e62|div||||184x40\ne65|e64|span|||Harness|184x16\ne66|e64|span|||Active|184x16\nt49|e66|text|||Active|40x16\ne67|e66|i||||8x8\ne68|e61|li||||216x216\ne69|e68|span|||F|40x40\ne70|e68|div||||184x40\ne71|e70|span|||Fluora|184x16\ne72|e70|span|||Active|184x16\nt56|e72|text|||Active|40x16\ne73|e72|i||||8x8\ne74|e61|li||||224x216\ne75|e74|span|||B|40x40\ne76|e74|div||||184x40\ne77|e76|span|||BuildFlexity|184x16\ne78|e76|span|||Active|184x16\nt63|e78|text|||Active|40x16\ne79|e78|i||||8x8\ne80|e61|li||||216x216\ne81|e80|span|||E|40x40\ne82|e80|div||||184x16\ne83|e82|span|||Elan|184x16\nAlternate layouts summary: Projects: phone: h1:Projects, button:All, button:Active, section:Projects grid",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data-part-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "fixed command route / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "max",
+    "costUsd": 0.007783099999999999,
+    "minutes": 1.1568411507,
+    "queuedMinutes": 0.00012620346666665985,
+    "usage": {
+      "input_tokens": 2156,
+      "output_tokens": 15135,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Project list data source",
+        "description": "Loads the projects shown on the overview. Each project has an identifier, a name, and an optional status. Does no filtering; the overview store applies the selected filter to these results.",
+        "usedBy": [
+          "Projects grid",
+          "HubTrackerOverviewPage"
+        ]
+      },
+      {
+        "name": "Project overview store",
+        "description": "Holds the loaded projects and the selected status filter, which starts on All. Exposes the projects that match the current filter (All shows every project; Active shows only projects whose status counts as Active) and an action that changes the filter when a filter tab is chosen. Loads the project list when the overview opens.",
+        "usedBy": [
+          "Status filter tabs",
+          "Projects grid",
+          "HubTrackerOverviewPage"
+        ]
+      },
+      {
+        "name": "Project status rules",
+        "description": "Defines which project statuses count as Active. A project with no status is not treated as Active and shows no status text. Used by the overview store for the Active filter and by the project card for the status it shows.",
+        "usedBy": [
+          "Project overview store",
+          "Project card"
+        ]
+      },
+      {
+        "name": "Project card view model",
+        "description": "Turns one project record into the values a project card needs: the uppercase first letter of the name for the avatar (Harness gives H, Elan gives E), the name itself, and the status to show when the project has one.",
+        "usedBy": [
+          "Project card"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
