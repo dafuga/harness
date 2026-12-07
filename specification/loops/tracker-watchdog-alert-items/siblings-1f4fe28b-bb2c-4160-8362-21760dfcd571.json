@@ -63,15 +63,7 @@
 				"weight": 1
 			}
 		],
-		"contextTerms": [
-			"alerts",
-			"runs",
-			"sessions",
-			"status",
-			"notes",
-			"repository",
-			"serialize"
-		],
+		"contextTerms": ["alerts", "runs", "sessions", "status", "notes", "repository", "serialize"],
 		"pathHints": [
 			{
 				"contains": "src/repositories/",
