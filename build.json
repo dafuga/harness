@@ -3868,7 +3868,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.04333118175,
   "taskBuild": {
@@ -4027,7 +4027,10 @@
           "owner": "HubWorkDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-segmented-control",
+        "registered": "1b2ada29b6e2918e01b227d7a8865f3a17089ca4",
+        "scaffold": "atomic"
       },
       {
         "name": "Work item list row",
@@ -4048,7 +4051,10 @@
           "owner": "HubWorkDialog",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-work-item-list-row",
+        "registered": "1b2ada29b6e2918e01b227d7a8865f3a17089ca4",
+        "scaffold": "atomic"
       },
       {
         "name": "HubWorkDialog button",
@@ -4088,7 +4094,10 @@
           "SegmentedControl"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-work-dialog-work-list-toolbar",
+        "registered": "1b2ada29b6e2918e01b227d7a8865f3a17089ca4",
+        "scaffold": "atomic"
       },
       {
         "name": "Work item list",
@@ -4104,7 +4113,10 @@
           "Work item list row"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-work-dialog-work-item-list",
+        "registered": "1b2ada29b6e2918e01b227d7a8865f3a17089ca4",
+        "scaffold": "atomic"
       },
       {
         "name": "HubWorkDialog",
@@ -4122,8 +4134,13 @@
           "Work item list"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.projects-sessions-hub-work-dialog",
+        "registered": "1b2ada29b6e2918e01b227d7a8865f3a17089ca4",
+        "scaffold": "atomic"
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
