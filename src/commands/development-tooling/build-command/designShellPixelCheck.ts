@@ -16,13 +16,8 @@ import {
 	loadSharedShell,
 	usesHubShell
 } from './designSharedShell';
-import type { SharedHubShell } from './designSharedShell.types';
+import type { CanonicalShellShot, SharedHubShell } from './designSharedShell.types';
 import { compareShellRegions } from './designShellPixelCompare';
-
-interface CanonicalShellShot {
-	png: Buffer;
-	shellBox: TopHeaderBox;
-}
 
 const maxShellPixelDiff = 0.008;
 const minHeaderCanvasMatch = 0.45;
@@ -88,7 +83,8 @@ function headerRegionFor(
 	const x = Math.max(contentLeft, Math.floor(topHeader.x));
 	const y = Math.max(0, Math.floor(topHeader.y));
 	const right = Math.min(size.width, Math.ceil(topHeader.x + topHeader.width));
-	const height = Math.max(24, Math.min(size.height - y, Math.floor(topHeader.height) - 2));
+	const maxBand = layout === 'phone' ? 32 : 44;
+	const height = Math.max(24, Math.min(maxBand, size.height - y, Math.floor(topHeader.height) - 2));
 	return { x, y, width: Math.max(1, right - x), height };
 }
 

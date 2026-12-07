@@ -23,23 +23,24 @@ const reviewAnswer = z.object({
 });
 
 function reviewScopeClauses(target: string, singleBoard?: string) {
+	const quietNote =
+		'one quiet muted connection/sync status line below the main piece is allowed by ui-design and must never be flagged or moved to the header';
 	if (!singleBoard)
 		return {
 			lead: `Check the rendered artboards of ${target} against the UI design and product rules below.`,
 			scopeLead:
 				'Compare all three sizes (Desktop, Tablet, Phone) for the same content and structure.',
-			chipItem:
-				'(4) inconsistent status/attention chips across sizes (tablet chips must sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar)',
+			chipItem: `(4) inconsistent attention/count chips across sizes (tablet attention chips sit in the top header bar like desktop; phone uses compact icon badges with counts in the top header bar; ${quietNote})`,
 			crossSizeClause: ', or search/title/status mismatches across sizes'
 		};
 	const chipRule =
 		singleBoard === 'Phone'
-			? 'phone uses compact icon badges with counts in the top header bar'
-			: 'chips must sit in the top header bar';
+			? `phone uses compact icon badges with counts in the top header bar; ${quietNote}`
+			: `attention/count chips sit in the top header bar; ${quietNote}`;
 	return {
 		lead: `Check the attached ${singleBoard} artboard renders of ${target} against the UI design and product rules below.`,
 		scopeLead: `Review ONLY the attached ${singleBoard} pictures (other sizes are reviewed separately; never report missing or unattached artboards or compare against unattached sizes).`,
-		chipItem: `(4) status/attention chips or badges in the wrong place (${chipRule})`,
+		chipItem: `(4) attention/count chips or badges in the wrong place (${chipRule})`,
 		crossSizeClause: ''
 	};
 }
