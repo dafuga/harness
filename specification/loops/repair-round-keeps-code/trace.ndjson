@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-07T19:24:27.618Z","name":"repair-round-keeps-code","goal":"A part's repair round starts from the files its failed round left, not from the scaffold (#1362)","template":"bug-fix","templateLineage":["bug-fix"]}
