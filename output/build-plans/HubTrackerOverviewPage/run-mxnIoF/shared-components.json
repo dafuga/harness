@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "page": "HubTrackerOverviewPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubTrackerOverviewPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Project list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f17b856bc5e346f4162f643541dff22e0e4bd1de"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "837473152b1658d080c9a5f63f686c08c00c46ab"
+    },
+    {
+      "part": "SegmentedControl",
+      "component": "SegmentedControl",
+      "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+      "owner": "HubWorkDialog",
+      "mark": "reuse-planned"
+    },
+    {
+      "part": "CardFrame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "NewDeviceCodePage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "8fcdddff2a845848350296108566e9ec7cd1588d"
+    },
+    {
+      "part": "ProjectCard",
+      "component": "ProjectCard",
+      "target": "packages/hub/src/components/shared-primitives/ProjectCard.svelte",
+      "owner": "HubTrackerOverviewPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "ProjectMonogram",
+      "component": "ProjectInitialTile",
+      "target": "packages/hub/src/components/shared-primitives/ProjectInitialTile.svelte",
+      "owner": "HubTrackerOverviewPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "StatusBadge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "HubMembersPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "a2d68a2b50c6b007cedbefa0f6a7347e0052a09a"
+    }
+  ]
+}
