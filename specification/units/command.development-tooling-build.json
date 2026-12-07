@@ -1352,6 +1352,8 @@
 			"extractMarkedSharedCss",
 			"extractMarkedSectionCss",
 			"stripMarkedSectionCss",
+			"extractUndefinedVarNames",
+			"healUndefinedVarsInCss",
 			"adaptSharedCssForSize",
 			"splitStyleAndMarkup",
 			"unescapeDoubleEscaped",
@@ -8122,6 +8124,21 @@
 			{
 				"name": "stripMarkedSectionCss.css",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractUndefinedVarNames.failure",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "healUndefinedVarsInCss.css",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "healUndefinedVarsInCss.unsetVars",
+				"type": "string[]",
 				"required": true
 			},
 			{
@@ -28101,6 +28118,47 @@
 				"outputs": [
 					{
 						"name": "stripMarkedSectionCss",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractUndefinedVarNames",
+				"inputs": [
+					{
+						"name": "extractUndefinedVarNames.failure",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractUndefinedVarNames",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "healUndefinedVarsInCss",
+				"inputs": [
+					{
+						"name": "healUndefinedVarsInCss.css",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "healUndefinedVarsInCss.unsetVars",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "healUndefinedVarsInCss",
 						"type": "string"
 					}
 				],
