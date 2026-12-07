@@ -177,7 +177,7 @@ export interface PartLook {
 export interface PartPage {
 	look(input: PartLook): Promise<PageSight>;
 	/** Picture a region of a static design page, scripts off, as the plan pictures its artboard. */
-	board?(input: BoardShot): Promise<void>;
+	board?(input: BoardShot): Promise<DesignBox | undefined>;
 	/** Hover, focus and click the part's controls with the part mounted in a page of its own. */
 	interact?(input: InteractInput): Promise<InteractSight>;
 	close(): Promise<void>;

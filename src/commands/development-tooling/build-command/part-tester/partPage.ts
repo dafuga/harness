@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { chromium, type Browser, type Page } from '@playwright/test';
 import type { DesignBox } from '../buildPartRows.types';
+import { elementBoxes, renderedCropBoxes } from '../designCropCandidates';
 import { captureLaunch, type TextMode } from './captureText';
 import { interactIn } from './partInteractRun';
 import type { LayoutCopy, LayoutMark } from './partLayout.types';
@@ -97,8 +98,18 @@ function launchChromium(libs?: string, text: TextMode = 'gray') {
 	return chromium.launch({ env, ...captureLaunch(text) });
 }
 
-/** A region of a static design page, scripts off, as the plan pictures its artboard. */
-async function boardPicture(browser: Browser, { html, viewport, clip, shot }: BoardShot) {
+/** The box around a part's root elements as the page draws them, measured as the plan measures. */
+async function rootsBox(page: Page, roots: string[] = []): Promise<DesignBox | undefined> {
+	if (!roots.length) return undefined;
+	// A root the page does not draw has no box: the part is then looked for by its picture.
+	return elementBoxes(await renderedCropBoxes(page), roots).at(0);
+}
+
+/**
+ * A region of a static design page, scripts off, as the plan pictures its artboard, and the box
+ * of the part's roots on that page when they are asked for and drawn.
+ */
+async function boardPicture(browser: Browser, { html, viewport, clip, shot, roots }: BoardShot) {
 	const still = { viewport, javaScriptEnabled: false, serviceWorkers: 'block' as const };
 	const context = await browser.newContext(still);
 	try {
@@ -106,6 +117,7 @@ async function boardPicture(browser: Browser, { html, viewport, clip, shot }: Bo
 		const page = await context.newPage();
 		await page.setContent(html, { waitUntil: 'load' });
 		await page.screenshot({ path: shot, clip, animations: 'disabled' });
+		return await rootsBox(page, roots).catch(() => undefined);
 	} finally {
 		await context.close();
 	}

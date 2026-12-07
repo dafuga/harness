@@ -135,6 +135,11 @@ export interface RenderRecord {
 export interface BoardShot extends RenderRecord {
 	clip: DesignBox;
 	shot: string;
+	/**
+	 * The part's root elements, by plan id: the box around them as the artboard renders now is
+	 * measured and given back; nothing when one of them is not drawn.
+	 */
+	roots?: string[];
 }
 
 /** What a picture check expected and what the built picture shows. */

@@ -10,6 +10,7 @@ import { picturePalette } from './partPicturePalette';
 import { placesNotes, proofPieces } from './partPicturePieces';
 import type { ColourToken } from './partStyle.types';
 import { pictureFailures } from './partPictureChecks';
+import { plannedSize } from './partPictureShape';
 import { standaloneFill } from './partOwnFill';
 import { comparePictures } from './pictureDifference';
 import { ownPicture } from './pictureFacts';
@@ -189,7 +190,7 @@ export async function judgePicture(
 	if (design.sections) report.sections = sectionsMeasure(wanted, seen, design.sections);
 	const measure = comparePictures(picturePalette(wanted, colours), seen);
 	const inner = innerMeasure(design.inner, seen, measure.seen);
-	const own = ownBorder(measure.design, design.border);
+	const own = plannedSize(ownBorder(measure.design, design.border), proof.picture.box);
 	report.picture = {
 		...{ crop: design.crop, built: sized, box: design.picture.box },
 		...measure,

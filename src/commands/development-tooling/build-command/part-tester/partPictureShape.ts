@@ -15,6 +15,16 @@ export function sizeFailures(design: PictureFacts, built: PictureFacts): Picture
 	];
 }
 
+/**
+ * Pure: a design's measurements with the size the plan's crop draws the part at. The design
+ * may be this computer's render of the artboard, which draws the part at its own size here;
+ * the built part's size is held against the plan's all the same, within the same limit.
+ */
+export const plannedSize = (
+	design: PictureFacts,
+	{ width, height }: { width: number; height: number }
+): PictureFacts => ({ ...design, width, height });
+
 /** Pure: where the text and icons sit inside the part, and the box they take. */
 export function contentFailures(design: PictureFacts, built: PictureFacts): PictureSaid[] {
 	const [wanted, seen] = [design.content, built.content];
