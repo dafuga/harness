@@ -35,7 +35,7 @@
 			},
 			{
 				"name": "LabelValuePair.variant",
-				"type": "'identity' | 'detail'",
+				"type": "'identity' | 'inline'",
 				"required": false,
 				"default": "undefined (omitted)"
 			}

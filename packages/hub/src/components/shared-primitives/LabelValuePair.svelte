@@ -5,12 +5,16 @@
 	export const example = { label: 'Task', value: 'Rotate OpenAI key' };
 	export const examples = {
 		VaultSettingsPage: { label: 'Studio Mac', value: 'Active now', variant: 'identity' },
-		VaultRequestReviewDialog: { label: 'Broker', value: 'Atlas-Mac', variant: 'detail' }
+		NewDeviceCodePage: {
+			label: 'This device',
+			value: 'harbor-mbp-2 (MacBook Pro, macOS)',
+			variant: 'inline'
+		}
 	};
 </script>
 
 <script lang="ts">
-	let { label, value, variant }: { label: string; value: string; variant?: 'identity' | 'detail' } =
+	let { label, value, variant }: { label: string; value: string; variant?: 'identity' | 'inline' } =
 		$props();
 </script>
 
@@ -78,16 +82,30 @@
 		font-weight: var(--hx-style-weight-regular);
 	}
 
-	/* Detail variant: the label and value keep their sizes, weights and colours; their line boxes are
-	   normal, so the 12px label, 2px gap and 14px value fill a 34px box. */
-	.lvp[data-variant='detail'] {
-		height: 34px;
+	/* Inline variant: label and value share one 13px line, 7px apart, the value semibold. */
+	.lvp[data-variant='inline'] {
+		display: flex;
+		align-items: baseline;
+		gap: var(--hx-space-7);
+		width: max-content;
 	}
 
-	.lvp[data-variant='detail'] .lvp-label,
-	.lvp[data-variant='detail'] .lvp-value {
+	.lvp[data-variant='inline'] .lvp-label,
+	.lvp[data-variant='inline'] .lvp-value {
 		height: auto;
+		margin-top: 0;
 		letter-spacing: normal;
-		line-height: normal;
+		font-size: var(--hx-type-size-compact);
+		line-height: var(--hx-style-leading-snug);
+	}
+
+	.lvp[data-variant='inline'] .lvp-label {
+		color: var(--hx-color-text-muted);
+		font-weight: var(--hx-style-weight-regular);
+	}
+
+	.lvp[data-variant='inline'] .lvp-value {
+		color: var(--hx-color-chip-grey-text);
+		font-weight: var(--hx-style-weight-semibold);
 	}
 </style>
